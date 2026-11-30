@@ -24,7 +24,7 @@ An integration is a small program that connects OpenCTI or OpenAEV to another sy
 | Injector | OpenAEV | Runs injects: sends emails, runs scans, calls other tools | [Injectors](/develop/integration-model/injectors/) |
 | Executor | OpenAEV | Deploys and runs OpenAEV agents on endpoints | [Executors](/develop/integration-model/executors/) |
 
-The catalog of available integrations is the [XTM Hub integrations library](https://hub.filigran.io/cybersecurity-solutions/open-cti-integrations). Each platform also shows its own catalog: :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connector catalog] before 7.260811) in OpenCTI, **Integrations** > **Catalog** in OpenAEV.
+The catalog of available integrations is the [XTM Hub integrations library](https://hub.filigran.io/cybersecurity-solutions/open-cti-integrations). Each platform also shows its own catalog: :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connector catalog] before 7.260811) in OpenCTI, **Integrations**, **Available** tab in OpenAEV.
 
 ### Built-in and external
 
@@ -66,6 +66,14 @@ The token decides what the integration can do. OpenCTI recommends one user per c
 | [By hand](/deploy/integrations/manual/) | Add a service to a Compose file, or run the Python program | An integration that is not in the catalog, or a deployment without Enterprise Edition |
 
 You can combine them: the default integrations run as Compose services while XTM Composer runs the ones you add later.
+
+### How integrations get new images
+
+An image on a moving tag (`latest`, `rolling`, or no tag) changes when its publisher pushes a new build under the same tag. An image on a version, such as `opencti/connector-mitre:7.261030.1`, or on a `@sha256:` digest, stays the one you deployed. Who fetches the new build depends on how the integration runs:
+
+- XTM Composer redeploys an integration on a moving tag when the tag points to a new image. While the integration runs, XTM Composer reads the digest of its tag in the registry, then again every 10 minutes by default (`manager.image_update_interval`, `0` turns it off). On Docker, Podman, Docker Swarm and Portainer, it pulls the new image before it redeploys: when the pull fails, the running integration stays. On Kubernetes, it points the Deployment to the new digest and the cluster pulls: the previous pod keeps running until the new one starts. The OpenAEV catalog deploys every integration on `rolling`, so they follow each new build. The OpenCTI catalog gives images on a version, which XTM Composer never looks up. See [Configure XTM Composer](/deploy/integrations/configure-composer/#xtm-composer-itself).
+- The default integrations of xtm-docker run on `latest`, but Docker Compose never pulls on its own: `docker compose pull`, then `docker compose up -d`, updates them with their platform.
+- An integration you run by hand keeps its image until you pull and start it again.
 
 ## The default integrations of xtm-docker
 

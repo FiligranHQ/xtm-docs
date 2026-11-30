@@ -8,9 +8,9 @@ lanes:
   - label: Shared services
     tone: store
     nodes:
-      - {id: es, label: Elasticsearch, icon: Server, note: "Or OpenSearch 2.9+ for OpenCTI; image 8.19.18"}
+      - {id: es, label: Elasticsearch, icon: Server, note: "Or OpenSearch 2.9+ for OpenCTI; image 8.19.23"}
       - {id: mq, label: RabbitMQ, icon: ArrowLeftRight, note: "Image 4.3-management"}
-      - {id: redis, label: Redis, icon: Activity, note: "Image 8.8.0"}
+      - {id: redis, label: Redis, icon: Activity, note: "Image 8.8.3"}
       - {id: s3, label: S3 storage, icon: Boxes, note: "RustFS or MinIO; image rustfs/rustfs"}
       - {id: pg, label: PostgreSQL, icon: Server, note: "pgvector pg17, shared with XTM One"}
 edges:

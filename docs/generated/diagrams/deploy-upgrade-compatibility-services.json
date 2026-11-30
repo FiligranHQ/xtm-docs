@@ -1,4 +1,4 @@
-{"hash": "fbf2316a5f2d933c",
+{"hash": "59cd459cd0af1827",
 "full": {
   "width": 853, "height": 465,
   "lanes": [
@@ -8,9 +8,9 @@
   "nodes": {
     "opencti": {"x":28,"y":161,"w":208,"h":58,"note":["Minimum versions it needs"]},
     "openaev": {"x":28,"y":239,"w":208,"h":58,"note":["Versions it recommends"]},
-    "es": {"x":546,"y":364,"w":279,"h":73,"note":["Or OpenSearch 2.9+ for OpenCTI; image","8.19.18"]},
+    "es": {"x":546,"y":364,"w":279,"h":73,"note":["Or OpenSearch 2.9+ for OpenCTI; image","8.19.23"]},
     "mq": {"x":546,"y":130,"w":279,"h":58,"note":["Image 4.3-management"]},
-    "redis": {"x":546,"y":52,"w":279,"h":58,"note":["Image 8.8.0"]},
+    "redis": {"x":546,"y":52,"w":279,"h":58,"note":["Image 8.8.3"]},
     "s3": {"x":546,"y":208,"w":279,"h":58,"note":["RustFS or MinIO; image rustfs/rustfs"]},
     "pg": {"x":546,"y":286,"w":279,"h":58,"note":["pgvector pg17, shared with XTM One"]}
   },

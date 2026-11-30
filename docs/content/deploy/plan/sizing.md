@@ -48,13 +48,13 @@ The minimum for each component on its own machine or container, as the OpenCTI a
 | --- | --- | --- | --- | --- | --- |
 | Elasticsearch or OpenSearch | OpenCTI, OpenAEV | 2 cores | 8 GB or more | SSD | 16 GB or more |
 | PostgreSQL | OpenAEV, OpenCRQ, XTM One | 2 cores | 8 GB or more | SSD | 16 GB or more |
-| Redis | OpenCTI | 1 core | 1 GB or more | SSD | 16 GB or more |
+| Redis | OpenCTI, XTM One | 1 core | 1 GB or more | SSD | 16 GB or more |
 | RabbitMQ | OpenCTI, OpenAEV | 1 core | 512 MB or more | Standard | 2 GB or more |
-| S3 storage | OpenCTI, OpenAEV, OpenCRQ | 1 core | 128 MB or more | SSD | 16 GB or more |
+| S3 storage | OpenCTI, OpenAEV, OpenCRQ, XTM One | 1 core | 128 MB or more | SSD | 16 GB or more |
 
 ### Platforms and integrations
 
-The platforms, workers and integrations keep no data on disk: their state is in the shared services.
+The platforms, workers and integrations keep no data on disk: their state is in the shared services. XTM Composer is the exception: keep its private key (the `rsakeys` volume in xtm-docker), which decrypts the configurations of the integrations.
 
 ::::tabs
 :::tab[OpenCTI]

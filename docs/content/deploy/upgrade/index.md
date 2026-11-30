@@ -24,6 +24,7 @@ This page upgrades an XTM stack deployed with the official Docker deployment, [F
 - Check the [compatibility matrix](/deploy/upgrade/compatibility/) when you upgrade one module and not the others.
 - Plan a maintenance window: the platforms are stopped during the backup and while they migrate their data. The first start after an upgrade can take longer than usual.
 - Run the commands from the `xtm-docker` folder that holds your `.env`.
+- If the `minio` service of your stack still runs MinIO or Silo (`docker compose images minio`), move its storage before step 2: the service now runs RustFS, which does not start on an `s3data` volume that MinIO or Silo wrote. The xtm-docker README, [From MinIO or Silo](https://github.com/FiligranHQ/xtm-docker#from-minio-or-silo), links the guide, whose first steps run before `git pull`.
 
 ## What migrates on its own
 
@@ -66,15 +67,15 @@ To go back to the version you had, restore the backup you take in step 1: the ol
    git pull
    ```
 
-   The new files split the stack: `docker-compose.yml` includes one file per shared service, in `infra/`, and one per module, in `modules/`. The services, their settings and the volume names stay the same, so your data is kept. If `git pull` refuses because you changed `docker-compose.yml`, move your changes to `docker-compose.override.yml` first: see [Stay on a version or an LTS line](#stay-on-a-version-or-an-lts-line). If you pinned the versions, set the new ones now, as that section describes. If `docker volume ls` lists a volume whose name ends in `pgsqlxtmonedata`, your deployment still has two PostgreSQL containers: follow [Move to the shared PostgreSQL instance](#move-to-the-shared-postgresql-instance) instead of steps 2 and 3.
+   The new files split the stack: `docker-compose.yml` includes one file per shared service, in `infra/`, and one per module, in `modules/`. The service names and the volumes stay the same, except PostgreSQL, which moved to a new `pgsqlshareddata` volume, and the `minio` service, which now runs RustFS (see [Before you start](#before-you-start)). A `.env` written before OpenCRQ joined the stack needs `OPENCRQ_ADMIN_TOKEN` and `OPENCRQ_POSTGRES_PASSWORD`, as in `.env.sample`, with values of your own: without the password, `opencrq-db-init` fails and OpenCRQ does not start. If `git pull` refuses because you changed `docker-compose.yml`, move your changes to `docker-compose.override.yml` first: see [Stay on a version or an LTS line](#stay-on-a-version-or-an-lts-line). If you pinned the versions, set the new ones now, as that section describes. If `docker volume ls` lists a volume whose name ends in `pgsqldata` or `pgsqlxtmonedata`, your deployment still has its own PostgreSQL containers: follow [Move to the shared PostgreSQL instance](#move-to-the-shared-postgresql-instance) instead of steps 2 and 3.
 
-   The whole stack always starts, and XTM Composer always manages both OpenCTI and OpenAEV. A `COMPOSE_PROFILES` line, `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE` left in `.env` does nothing: remove them.
+   Every module always starts, and XTM Composer always manages both OpenCTI and OpenAEV: the only profile left is `opensandbox`, the optional OpenSandbox server of XTM One. A `COMPOSE_PROFILES` line that names modules, `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE` left in `.env` does nothing: remove them, but keep `COMPOSE_PROFILES=opensandbox` if you run OpenSandbox.
 
    ```bash
-   sed -i.bak -E '/^(COMPOSE_PROFILES|XTM_COMPOSER_OPENCTI_ENABLE|XTM_COMPOSER_OPENAEV_ENABLE)=/d' .env
+   sed -i.bak -E '/^(XTM_COMPOSER_OPENCTI_ENABLE|XTM_COMPOSER_OPENAEV_ENABLE)=/d; s/^COMPOSE_PROFILES=.*opensandbox.*/COMPOSE_PROFILES=opensandbox/; /^COMPOSE_PROFILES=/{/=opensandbox$/!d;}' .env
    ```
 
-   A service of `docker-compose.override.yml` with a `profiles:` line starts only while one of its profiles is turned on. Without `COMPOSE_PROFILES`, a service you added with a line such as `profiles: ["opencti-connectors"]` no longer starts: remove that line from it.
+   A service of `docker-compose.override.yml` with a `profiles:` line starts only while one of its profiles is turned on. Without its profile in `COMPOSE_PROFILES`, a service you added with a line such as `profiles: ["opencti-connectors"]` no longer starts: remove that line from it.
 
    :::verify
    ```bash
@@ -108,7 +109,7 @@ To go back to the version you had, restore the backup you take in step 1: the ol
    curl -fsS "http://localhost:$XTM_ONE_PORT/api/health/ready" >/dev/null && echo "XTM One OK"
    ```
 
-   The container of XTM One stays `healthy` even when its start fails, so its line checks readiness instead, which succeeds only once the migrations and the start are complete. Until then, `curl -sS "http://localhost:$XTM_ONE_PORT/api/health/ready"` answers `"status":"starting"`, with a `startup_error` that gives the reason when the start failed, such as `The database is ahead of this image` after a rollback without the backup.
+   The container of XTM One stays `healthy` even when its start fails, so its line checks readiness instead, which succeeds only once the migrations and the start are complete. Until then, `curl -sS "http://localhost:$XTM_ONE_PORT/api/health/ready"` answers `{"status": "starting", ...}`, with a `startup_error` that gives the reason when the start failed, such as `RuntimeError: The database is ahead of this image...` after a rollback without the backup.
    :::
 
 5. Apply the actions the [breaking changes](/deploy/upgrade/breaking-changes/) of your new version ask for after the upgrade.
@@ -118,11 +119,11 @@ If a platform does not become healthy, read its logs, for example `docker compos
 
 ## Tune the OpenCTI migrations
 
-OpenCTI logs each data migration with the `[MIGRATION]` prefix, and runs each one once. Two of them read your configuration.
+OpenCTI logs each data migration with the `[MIGRATION]` prefix, and runs each one once. Four of them read your configuration: the two below, and two that only run on an upgrade from a release older than August 2023, which read `app:enforce_references` and `app:account_statuses_default`.
 
 ### Re-index of the targets relationships
 
-On a platform that has not run it yet, a migration re-indexes the `targets` relationships of every region, country and sector. Its logs start with `Re-indexing targets for region / countries / sectors`. On a large platform, its bulk requests to Elasticsearch can time out and stop the start. Three keys set them; they are read only while this migration runs.
+On a platform that has not run it yet, a migration re-indexes the `targets` relationships of every region, country and sector. Its first log line reads `[OPENCTI] Re-indexing targets for region / countries / sectors...`, its last `[MIGRATION] Re-indexed targets for region / countries / sectors in <n> ms`. On a large platform, its bulk requests to Elasticsearch can time out and stop the start. Three keys set them; they are read only while this migration runs.
 
 | Key | Default | What it does |
 | --- | --- | --- |
@@ -141,15 +142,15 @@ services:
       - MIGRATIONS__REINDEX_TARGETS_REL__MAX_CONCURRENCY=1
 ```
 
-Remove these lines once the platform is healthy. The other migration keys are in the [Technical](/reference/opencti/configuration/#technical) section of the configuration reference.
+Remove these lines once the platform is healthy. The configuration reference lists these three keys in its [Technical](/reference/opencti/configuration/#technical) section.
 
 ### AI switch
 
-When you upgrade from a version released before September 2025, a migration sets the **Generative AI (AI Insight, NLQ)** switch of :menu[Settings > Filigran Experience] from `ai:enabled` (`AI__ENABLED`): on when the key is unset or `true`, off when it is `false`. After that, you change the switch in the interface, and `ai:enabled` must still be `true` for OpenCTI to reach its model. The model itself is set as [Connect OpenCTI to your own language model](/deploy/configure/ai-extraction/#connect-opencti-to-your-own-language-model) describes.
+When you upgrade from a version released before September 2025, a migration sets the platform's generative AI setting from `ai:enabled` (`AI__ENABLED`): on when the key is unset or `true`, off when it is `false`. After that, without XTM One, you change it with the **Generative AI (AI Insight, NLQ)** switch of :menu[Settings > Filigran Experience], and `ai:enabled` must still be `true` for OpenCTI to reach its model. With XTM One registered, as in xtm-docker, that switch is hidden: the **XTM One (Agentic AI)** switch governs the AI features. The model itself is set as [Connect OpenCTI to your own language model](/deploy/configure/ai-extraction/#connect-opencti-to-your-own-language-model) describes.
 
 ## Move to the shared PostgreSQL instance
 
-Earlier versions of xtm-docker ran two PostgreSQL containers: `pgsql` for OpenAEV and `pgsql-xtm-one` for XTM One. OpenAEV and XTM One now share one pgvector instance, on a new `pgsqlshareddata` volume. The old volumes are left untouched, so the new version starts with empty databases unless you move the data.
+Earlier versions of xtm-docker ran two PostgreSQL containers: `pgsql` for OpenAEV, on the `pgsqldata` volume, and `pgsql-xtm-one` for XTM One, on `pgsqlxtmonedata`; versions from before XTM One joined the stack ran only `pgsql`. OpenAEV and XTM One now share one pgvector instance, on a new `pgsqlshareddata` volume. The old volumes are left untouched, so the new version starts with empty databases unless you move the data.
 
 :::steps
 1. Before you get the new files, dump both databases.
@@ -161,6 +162,8 @@ Earlier versions of xtm-docker ran two PostgreSQL containers: `pgsql` for OpenAE
    docker compose exec -T pgsql-xtm-one sh -c 'pg_dump -U "$POSTGRES_USER" -Fc xtm_one' > xtm_one.dump
    docker compose down
    ```
+
+   If your deployment has no `pgsql-xtm-one` service, leave out `pgsql-xtm-one`, `xtm-one` and `xtm-one-worker` and the `xtm_one` dump here, and the `xtm_one` restore in step 2.
 
    :::verify
    `ls -lh openaev.dump xtm_one.dump` lists two files, none of them empty.
@@ -195,7 +198,7 @@ Your data is still in the old volumes. The `xtm_pgsqlshareddata` volume holds th
 
 ## Stay on a version or an LTS line
 
-xtm-docker starts every image with the `latest` tag, so each upgrade moves to the latest release. To stay on a version, for example an [LTS line](/deploy/upgrade/lifecycle/) of OpenCTI, set the image tags in `docker-compose.override.yml` with the commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions). With `OPENCTI_VERSION=7.260811.0-lts.1` in them, every OpenCTI image (platform, worker and default connectors) uses `7.260811.0-lts.1`. Give `OPENAEV_VERSION` and `XTM_ONE_VERSION` the releases you run, or `latest`.
+xtm-docker starts the platforms, their workers and their integrations with the `latest` tag (the shared services have fixed tags), so each upgrade moves to the latest release. To stay on a version, for example an [LTS line](/deploy/upgrade/lifecycle/) of OpenCTI, set the image tags in `docker-compose.override.yml` with the commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions). With `OPENCTI_VERSION=7.260811.0-lts.1` in them, every OpenCTI image (platform, worker and default connectors) uses `7.260811.0-lts.1`. Give `OPENAEV_VERSION`, `XTM_ONE_VERSION` and `OPENCRQ_VERSION` the releases you run, or `latest`.
 
 :::verify
 ```bash
@@ -208,7 +211,7 @@ An LTS release needs an LTS license key: see [Versioning and LTS](/deploy/upgrad
 
 | OpenCTI line | Release documented | Supported until |
 | --- | --- | --- |
-| Latest | 7.261030.1 | Replaced by each new release |
+| Latest | 7.261119.0 | Replaced by each new release |
 | 7.260811-lts | 7.260811.0-lts.1 | September 2027 |
 | 7.260309-lts | 7.260309.0-lts.8 | April 2027 |
 

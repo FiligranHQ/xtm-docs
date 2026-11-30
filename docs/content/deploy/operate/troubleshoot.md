@@ -39,7 +39,7 @@ In production, keep the platforms at `error` or `warn` level. To investigate, ra
 | Workers | `WORKER_LOG_LEVEL` | `error`, `warning`, `info` (default), `debug` |
 | Connectors | `CONNECTOR_LOG_LEVEL` | `error`, `warning`, `info`, `debug` |
 
-`APP__APP_LOGS__LOGS_CONSOLE=true` writes the platform logs to the console, the default. Workers and connectors write JSON while `OPENCTI_JSON_LOGGING` is `true`, the default for workers.
+`APP__APP_LOGS__LOGS_CONSOLE=true` writes the platform logs to the console, the default. Workers and connectors write JSON while `OPENCTI_JSON_LOGGING` is `true`, the default for both.
 
 ```yaml
 services:
@@ -65,11 +65,12 @@ services:
 
 ## Control what OpenCTI logs
 
-Besides the console, the platform writes two log files: `error.log`, errors only, and `opencti.log`, every entry at the configured level. They rotate daily. In a container, they stay inside it and are lost when it is recreated: collect the console output instead, and turn the files off.
+Besides the console, the platform writes three log files: `error.log`, errors only, `opencti.log`, every entry at the configured level, and the audit log, `audit.log`, with its own settings under `app:audit_logs`. They rotate daily. In a container, they stay inside it and are lost when it is recreated: collect the console output instead, and turn the files off, with `app:app_logs:logs_files` and `app:audit_logs:logs_files`. The support log, in the `.support` folder, has no setting: the [support package](/deploy/operate/support-package/) collects it.
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `app:app_logs:logs_files` | `true` | Writes the log files |
+| `app:app_logs:logs_files` | `true` | Writes `error.log` and `opencti.log` |
+| `app:audit_logs:logs_files` | `true` | Writes `audit.log` |
 | `app:app_logs:logs_directory` | `./logs` | Folder of the files, relative to the folder the platform runs from |
 | `app:app_logs:logs_max_files` | `7` | Daily files kept for each log |
 
@@ -95,6 +96,7 @@ services:
     environment:
       - APP__APP_LOGS__LOGS_LEVEL=info
       - APP__APP_LOGS__LOGS_FILES=false
+      - APP__AUDIT_LOGS__LOGS_FILES=false
       - APP__APP_LOGS__EXTENDED_ERROR_MESSAGE=true
 ```
 
@@ -109,7 +111,7 @@ Set `APP__APP_LOGS__EXTENDED_ERROR_MESSAGE` back to `false` once you have found 
 | A platform stays `starting` or `unhealthy` | One of its dependencies is not healthy: check `docker compose ps`, then the logs of the platform and of the dependency. Check that every variable of `.env` has a value |
 | OpenAEV stops at start with `FATAL: password authentication failed for user` | The PostgreSQL credentials do not match. PostgreSQL takes `POSTGRES_USER` and `POSTGRES_PASSWORD` only when it creates its data volume, `pgsqlshareddata`: changing them in `.env` afterwards does not change the existing user. Set them back to the values the volume was created with, or change the password inside PostgreSQL with `ALTER USER`. On a manual installation, `spring.datasource.username` and `spring.datasource.password` must be those of the PostgreSQL user |
 | `xtm-one-db-init` fails | Its logs say why: `XTM_ONE_POSTGRES_USER` and `XTM_ONE_POSTGRES_PASSWORD` must be set, and `XTM_ONE_POSTGRES_USER` must differ from `POSTGRES_USER` |
-| The platforms run but do not see each other | Check the tokens. `PLATFORM_REGISTRATION_TOKEN` must be the same for XTM One, OpenCTI and OpenAEV, also when they run in separate deployments |
+| The platforms run but do not see each other | Check the tokens. `PLATFORM_REGISTRATION_TOKEN` must be the same for XTM One, OpenCTI, OpenAEV and OpenCRQ, also when they run in separate deployments |
 
 ## OpenCTI ingestion errors
 
@@ -120,7 +122,7 @@ OpenCTI reports the errors of the bundles it could not write in the works of eac
 | Error | Meaning and fix |
 | --- | --- |
 | `MISSING_REFERENCE_ERROR`, `Element(s) not found` | An object refers to another one that does not exist, such as a relationship whose target is missing. It is raised after several retries, in case the missing object arrives in the meantime. It usually comes from a connector that produces inconsistent STIX 2.1 bundles |
-| `Cant upsert inferred entity. Too many entities resolved` | An inference rule produced an entity that matches several existing entities, such as two entities that share a name or an alias, and OpenCTI does not choose which one to update. Data from connectors does not raise it: OpenCTI merges the matching entities. Merge the duplicates in the platform |
+| `Cant upsert inferred entity. Too many entities resolved` | An inference rule produced an entity that matches several existing entities, such as two entities that share a name or an alias, and OpenCTI does not choose which one to update. Data from connectors does not raise it: OpenCTI updates one of the matching entities, and merges them only in some cases. Merge the duplicates in the platform |
 | `LOCK_ERROR`, `Execution timeout, too many concurrent call on the same entities` | Several workers changed the same entities at the same time and waited too long for each other. It depends on the throughput of Elasticsearch, the number of workers, the dependencies between the data and the merges. Lower the number of workers, then find the balance between workers, connectors and Elasticsearch sizing. See [Scale](/deploy/operate/scale/) |
 
 ### Data errors
@@ -129,7 +131,7 @@ OpenCTI reports the errors of the bundles it could not write in the works of eac
 | --- | --- |
 | `INCORRECT_INDICATOR_FORMAT` | The pattern of an Indicator is not valid, such as a malformed YARA rule. Fix it at the source |
 | `INCORRECT_OBSERVABLE_FORMAT` | The value of an observable is not valid for its type, such as an IPv4 address that is not one |
-| `INDICATOR_PATTERN_EXCLUDED` | The pattern of an Indicator contains a value of one of your exclusion lists, so the Indicator is rejected on purpose; the rest of the bundle is imported. The error gives the value and the list. If the value should not be excluded, edit the list in :menu[Settings > Customization > Exclusion lists] |
+| `INDICATOR_PATTERN_EXCLUDED` | The pattern of an Indicator contains a value of one of your exclusion lists, so the Indicator is rejected on purpose, and the relationships that point to it fail with `MISSING_REFERENCE_ERROR`; the rest of the bundle is imported. The error gives the value and the list. If the value should not be excluded, edit the list in :menu[Settings > Customization > Exclusion lists] |
 
 ## Elasticsearch errors
 

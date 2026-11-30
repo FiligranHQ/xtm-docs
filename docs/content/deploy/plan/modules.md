@@ -20,7 +20,7 @@ The XTM stack is always deployed whole: XTM One, OpenCTI, OpenAEV, OpenCRQ, thei
 
 ## What starts
 
-In [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), `docker-compose.yml` includes one file per module, in `modules/`, and one file per shared service, in `infra/`. `docker compose pull`, then `docker compose up -d`, starts the 32 services of these files. No setting leaves a module out.
+In [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), `docker-compose.yml` includes one file per module, in `modules/`, and one file per shared service, in `infra/`. `docker compose pull`, then `docker compose up -d`, starts the 32 services of these files. A 33rd, `opensandbox`, where XTM One runs the code of its custom tools and code interpreter, starts only with its profile (`COMPOSE_PROFILES=opensandbox` in `.env`). No setting leaves a module out.
 
 | Module | Compose file | Services it runs | Shared services it uses |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ In [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), `docker-co
 | OpenCTI | `modules/opencti.yml` | `opencti`, `worker` (3 replicas), and 10 default connectors | Elasticsearch, RabbitMQ, Redis, S3 storage |
 | OpenAEV | `modules/openaev.yml` | `openaev`, 4 default collectors and 2 default injectors | Elasticsearch, RabbitMQ, S3 storage, PostgreSQL |
 | OpenCRQ | `modules/opencrq.yml` | `opencrq`, and the `opencrq-db-init` and `opencrq-bucket-init` jobs | S3 storage, PostgreSQL |
-| XTM Composer | `modules/xtm-composer.yml` | `xtm-composer`, and the `rsa-key-generator` job | None |
+| XTM Composer | `modules/xtm-composer.yml` | `xtm-composer`, and `rsa-key-generator`, which creates its RSA key at the first start, then stays idle | None |
 
 :::verify[Check what will start]
 ```bash
@@ -123,11 +123,13 @@ XTM Composer mounts the Docker socket of the host (`/var/run/docker.sock`) to st
 
 ## OpenCRQ
 
-OpenCRQ quantifies cyber risk in money, from the threats of OpenCTI and the validation results of OpenAEV, and registers with XTM One, without which it does not start. It connects to the shared PostgreSQL as `POSTGRES_USER`, like OpenAEV, and needs these values in `.env`:
+OpenCRQ quantifies cyber risk in money, from the threats of OpenCTI and the validation results of OpenAEV, and registers with XTM One, without which it does not start. It connects to the shared PostgreSQL with a role of its own, which `opencrq-db-init` creates, and needs these values in `.env`:
 
 | Variable | What to put |
 | --- | --- |
 | `OPENCRQ_EXTERNAL_SCHEME`, `OPENCRQ_HOST`, `OPENCRQ_PORT` | The public URL of OpenCRQ, also its identity towards XTM One. The host publishes it on port 8082 whatever `OPENCRQ_PORT` says |
+| `OPENCRQ_POSTGRES_USER`, `OPENCRQ_POSTGRES_PASSWORD` | Its PostgreSQL role, `opencrq` by default. It must differ from `POSTGRES_USER` and `XTM_ONE_POSTGRES_USER`; without the password, OpenCRQ does not start |
+| `OPENCRQ_ADMIN_TOKEN` | A UUIDv4, such as the output of `uuidgen`: the admin token of the OpenCRQ API. Another value, such as the placeholder of `.env.sample`, stops OpenCRQ at start |
 
 See [Finish the setup of OpenCRQ](/deploy/configure/opencrq/#finish-the-setup-after-the-install) for the first start and its first administrator.
 

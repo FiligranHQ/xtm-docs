@@ -1,25 +1,25 @@
-{"hash": "bf9382e5e69e86a2",
+{"hash": "98c0a9f4d37c6c3e",
 "full": {
-  "width": 1589, "height": 246,
+  "width": 1606, "height": 246,
   "lanes": [
-    {"x":16,"y":26,"w":284,"h":121,"header":{"x":28,"y":37,"w":26.4,"h":14}},
-    {"x":444,"y":34,"w":233,"h":106,"header":{"x":456,"y":45,"w":117.6,"h":14}},
-    {"x":853,"y":16,"w":276,"h":214,"header":{"x":865,"y":27,"w":71,"h":14}},
-    {"x":1288,"y":29,"w":285,"h":121,"header":{"x":1300,"y":40,"w":34.2,"h":14}}
+    {"x":16,"y":26,"w":301,"h":121,"header":{"x":28,"y":37,"w":26.4,"h":14}},
+    {"x":461,"y":34,"w":233,"h":106,"header":{"x":473,"y":45,"w":117.6,"h":14}},
+    {"x":870,"y":16,"w":276,"h":214,"header":{"x":882,"y":27,"w":71,"h":14}},
+    {"x":1305,"y":29,"w":285,"h":121,"header":{"x":1317,"y":40,"w":34.2,"h":14}}
   ],
   "nodes": {
-    "env": {"x":28,"y":62,"w":260,"h":73,"note":["COMPOSE_PROFILES and Composer","switches out"]},
-    "up": {"x":456,"y":70,"w":209,"h":58,"note":["After docker compose pull"]},
-    "kept": {"x":865,"y":52,"w":252,"h":73,"note":["Recreated when their configuration","changed"]},
-    "new": {"x":865,"y":145,"w":252,"h":73,"note":["Created: OpenCTI, OpenAEV, XTM","Composer..."]},
-    "volumes": {"x":1300,"y":65,"w":261,"h":73,"note":["esdata, pgsqlshareddata, s3data and","others"]}
+    "env": {"x":28,"y":62,"w":277,"h":73,"note":["Module profiles and Composer switches","out, opensandbox kept"]},
+    "up": {"x":473,"y":70,"w":209,"h":58,"note":["After docker compose pull"]},
+    "kept": {"x":882,"y":52,"w":252,"h":73,"note":["Recreated when their configuration","changed"]},
+    "new": {"x":882,"y":145,"w":252,"h":73,"note":["Created: OpenCTI, OpenAEV, XTM","Composer..."]},
+    "volumes": {"x":1317,"y":65,"w":261,"h":73,"note":["esdata, pgsqlshareddata, s3data and","others"]}
   },
   "edges": [
-    {"points":[[288,98.5],[456,98.5]],"label":{"x":333,"y":88,"w":78,"h":20}},
-    {"points":[[665,89.3],[865,89.3]],"label":{"x":710,"y":78,"w":110,"h":20}},
-    {"points":[[665,108.7],[694,108.7],[694,182],[865,182]],"label":{"x":742,"y":171,"w":46,"h":20}},
-    {"points":[[1117,88.5],[1300,88.5]],"label":{"x":1174.5,"y":78,"w":68,"h":20}},
-    {"points":[[1117,181.5],[1267,181.5],[1267,114],[1300,114]],"label":{"x":1162,"y":171,"w":93,"h":20}}
+    {"points":[[305,98.5],[473,98.5]],"label":{"x":350,"y":88,"w":78,"h":20}},
+    {"points":[[682,89.3],[882,89.3]],"label":{"x":727,"y":78,"w":110,"h":20}},
+    {"points":[[682,108.7],[711,108.7],[711,182],[882,182]],"label":{"x":759,"y":171,"w":46,"h":20}},
+    {"points":[[1134,88.5],[1317,88.5]],"label":{"x":1191.5,"y":78,"w":68,"h":20}},
+    {"points":[[1134,181.5],[1284,181.5],[1284,114],[1317,114]],"label":{"x":1179,"y":171,"w":93,"h":20}}
   ]
 },
 "mini": {

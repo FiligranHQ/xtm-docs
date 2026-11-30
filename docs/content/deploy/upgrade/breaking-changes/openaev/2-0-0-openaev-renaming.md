@@ -20,7 +20,7 @@ OpenBAS (Open Breach and Attack Simulation) became OpenAEV (Open Adversarial Exp
 | Deprecated in | OpenBAS 1.18.20 |
 | Removed in | OpenAEV 2.0.0 |
 
-The first start of OpenAEV 2.0.0 takes longer than usual: it applies every change.
+The first start of OpenAEV 2.0.0 takes longer than usual: it migrates what it can on its own. The changes below are yours.
 
 ## Before you start
 
@@ -31,8 +31,8 @@ The first start of OpenAEV 2.0.0 takes longer than usual: it applies every chang
 | What | Before | From 2.0.0 | What to do |
 | --- | --- | --- | --- |
 | Docker images | `openbas/*` | `openaev/*`, for example `openaev/platform` | Pull the images from the [OpenAEV namespace on Docker Hub](https://hub.docker.com/u/openaev). xtm-docker already uses it |
-| Configuration | `OPENBAS_*` variables, such as `OPENBAS_PROVIDER_XXX` for SAML | `OPENAEV_*`, such as `OPENAEV_PROVIDER_XXX` | Migrated on its own. If OpenAEV does not start, compare your variables with the [OpenAEV configuration reference](/reference/openaev/configuration/), SAML ones first |
-| CrowdStrike response scripts | `OpenBAS Subprocessor (XXX)` | `OpenAEV Subprocessor (XXX)` | Check the response script names in the CrowdStrike settings of your platform properties or environment variables: see [How integrations run](/deploy/integrations/how-they-run/) |
+| Configuration | `OPENBAS_*` variables, such as `OPENBAS_PROVIDER_XXX` for SAML | `OPENAEV_*`, such as `OPENAEV_PROVIDER_XXX` | Not migrated. OpenAEV still reads some `OPENBAS_*` variables, such as the RabbitMQ ones, and when both names are set, the `OPENBAS_*` value wins. It ignores `OPENBAS_PROVIDER_*` (SAML, OpenID): rename these to `OPENAEV_PROVIDER_*`, then remove the old `OPENBAS_*` variables. Compare your variables with the [OpenAEV configuration reference](/reference/openaev/configuration/) |
+| CrowdStrike response scripts | `OpenBAS Subprocessor (XXX)` | `OpenAEV Subprocessor (XXX)` | Rename your two Falcon scripts, or set **Executor Crowdstrike Windows Script Name** and **Executor Crowdstrike Unix Script Name** in the CrowdStrike executor to their old names: see [CrowdStrike](/openaev/use/executors/crowdstrike/) |
 | S3 bucket (`minio.bucket`) | `openbas` | `openaev` | If you used the default bucket, move its content to `openaev`, or set `MINIO_BUCKET=openbas` to keep it |
 | RabbitMQ queue prefix (`openaev.rabbitmq.prefix`) | `openbas` | `openaev` | Let running simulations finish before the upgrade |
 | Elasticsearch or OpenSearch index prefix (`engine.index-prefix`) | `openbas` | `openaev` | After the migration, delete the `openbas` indices to free space |
@@ -42,7 +42,7 @@ The first start of OpenAEV 2.0.0 takes longer than usual: it applies every chang
 OpenAEV moves the agent folders on the assets from OpenBAS to OpenAEV, except for agents installed as user services through the advanced installation. The old folder keeps the attack logs and execution files, so no data is lost.
 
 :::steps
-1. On each endpoint whose agent runs as a user service, uninstall the OpenBAS agent, with the command for its operating system in [OpenAEV agents](/openaev/use/agents/).
+1. On each endpoint whose agent runs as a user service, stop and remove the OpenBAS agent's service and folder. The uninstall commands of [OpenAEV agents](/openaev/use/agents/) follow the same steps, with the OpenAEV names in place of the OpenBAS ones: adapt them, as they are written they remove nothing of the OpenBAS agent.
 2. Install the OpenAEV agent on it.
 
    :::verify

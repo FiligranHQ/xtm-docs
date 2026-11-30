@@ -25,19 +25,19 @@ The modules and shared services of the XTM stack can all run on one host, or be 
 
 ## One host
 
-The official deployment, xtm-docker, runs the whole stack on one machine with Docker Compose: XTM One, OpenCTI, OpenAEV, their default integrations, XTM Composer and one instance of each shared service. It is the fastest way to start, and the [quick start](/deploy/quick-start/) uses it.
+The official deployment, xtm-docker, runs the whole stack on one machine with Docker Compose: XTM One, OpenCTI, OpenAEV, OpenCRQ, their default integrations, XTM Composer and one instance of each shared service. It is the fastest way to start, and the [quick start](/deploy/quick-start/) uses it.
 
-Everything runs once. Elasticsearch runs as a single node, and OpenCTI creates its indices without replicas (`ELASTICSEARCH__NUMBER_OF_REPLICAS=0`). If the machine stops, the whole stack stops. The xtm-docker README asks for 16 GB of RAM at least and 32 GB for production.
+Each shared service and each platform runs once; only the OpenCTI worker runs 3 replicas. Elasticsearch runs as a single node, and OpenCTI creates its indices without replicas (`ELASTICSEARCH__NUMBER_OF_REPLICAS=0`). If the machine stops, the whole stack stops. The xtm-docker README asks for 16 GB of RAM at least and 32 GB for production.
 
 ## Separate shared services
 
-For production, Filigran recommends running OpenCTI and all its dependencies in containers, on native cloud services or an orchestrator such as Kubernetes. The shared services are the part to move first: they hold all the data, while the platforms, workers and integrations keep none on disk.
+For production, Filigran recommends running OpenCTI and all its dependencies in containers, on native cloud services or an orchestrator such as Kubernetes. The shared services are the part to move first: they hold all the data, while the platforms, workers and integrations keep none on disk. The exception is the private key of XTM Composer (the `rsakeys` volume in xtm-docker), which must move with it: another key cannot decrypt the secrets of the integrations already configured.
 
 Each shared service can be a cluster you run or a managed service:
 
 | Shared service | OpenCTI also works with | OpenAEV also works with |
 | --- | --- | --- |
-| Elasticsearch | OpenSearch, and the AWS, GCP and Azure search services based on the Elasticsearch query language | Elasticsearch 9 and OpenSearch, detected from the URL (3.261029.0) |
+| Elasticsearch | OpenSearch, and the AWS, GCP and Azure search services based on the Elasticsearch query language | Elasticsearch 9 and OpenSearch, which OpenAEV detects by asking the server at its URL (3.261029.0); Amazon OpenSearch Service with AWS signing (`ENGINE_ENGINE_AWS_MODE`) |
 | Redis | ElastiCache, Memorystore, and the AWS, GCP and Azure services based on the Redis protocol | Not used |
 | RabbitMQ | Amazon MQ, CloudAMQP, and the AWS, GCP and Azure services based on AMQP | No alternative documented |
 | S3 storage | Any service that follows the S3 standard | No alternative documented |

@@ -22,7 +22,7 @@ This page lists what a deployment of the XTM stack needs before you install it: 
 | Requirement | Value |
 | --- | --- |
 | Docker Engine | 20.10 or later |
-| Docker Compose | 2.24.4 or later: `docker compose version` prints it. The `docker-compose.yml` of xtm-docker uses `required: false` under `depends_on`, which needs 2.20, and the `!reset` and `!override` tags of the override files in this documentation need 2.24.4. An earlier v2 stops on the first of them |
+| Docker Compose | 2.24.4 or later: `docker compose version` prints it. The `docker-compose.yml` of xtm-docker is a top-level `include` list, which needs 2.20, and the `!reset` and `!override` tags of the override files in this documentation need 2.24.4. An earlier v2 stops on the first of them |
 | Processor | `linux/amd64`. XTM One images exist for this platform only: on an ARM machine they run through emulation. On a Mac with an Apple chip, turn on **Use Rosetta for x86_64/amd64 emulation** in Docker Desktop |
 | Memory and disk | 16 GB of RAM and 50 GB of free disk at least: see [Sizing](/deploy/plan/sizing/) |
 | Free ports | The ports the stack publishes: see [Network and ports](/deploy/plan/network/) |
@@ -59,13 +59,13 @@ The versions each module supports, and the version xtm-docker runs. A module mar
 
 | Service | xtm-docker runs | OpenCTI | OpenAEV | XTM One | OpenCRQ |
 | --- | --- | --- | --- | --- | --- |
-| Elasticsearch or OpenSearch | Elasticsearch 8.19.18 | Elasticsearch 8.0 or later, or OpenSearch 2.9 or later | Elasticsearch 8.19 or later | Not used | Not used |
+| Elasticsearch or OpenSearch | Elasticsearch 8.19.23 | Elasticsearch 8.0 or later, or OpenSearch 2.9 or later | Elasticsearch 8.19 or later | Not used | Not used |
 | RabbitMQ | 4.3, with the management plugin | 3.11 or later | 4.1 or later | Not used | Not used |
-| Redis | 8.8.0 | 7.1 or later | Not used | Used, no minimum version documented | Not used |
+| Redis | 8.8.3 | 7.1 or later | Not used | Used, no minimum version documented | Not used |
 | S3-compatible storage | RustFS 1.0.4 | Any S3-compatible service; MinIO RELEASE.2023-02 or later | MinIO RELEASE.2025-06-13T11-33-47Z or later | Used, no minimum version documented | Any S3-compatible service, its bucket created beforehand |
 | PostgreSQL | 17, with the pgvector extension | Not used | 17 or later | With the pgvector extension | 17 recommended, 16 at least; it creates the `unaccent` extension |
 
-The OpenAEV versions are the recommended ones: OpenAEV may work with earlier versions, but they are not supported. OpenAEV 3.261029.0 detects the search engine from its URL and works with Elasticsearch 8, Elasticsearch 9 or OpenSearch. OpenCTI also works with search, cache and queue services that speak the same protocols, such as managed cloud services: see [Topologies](/deploy/plan/topologies/).
+The OpenAEV versions are the recommended ones: OpenAEV may work with earlier versions, but they are not supported. Since 3.261029.0, OpenAEV detects the search engine by asking the server at its URL, and works with Elasticsearch 8, Elasticsearch 9 or OpenSearch. OpenCTI also works with search, cache and queue services that speak the same protocols, such as managed cloud services: see [Topologies](/deploy/plan/topologies/).
 
 ### Settings the shared services need
 

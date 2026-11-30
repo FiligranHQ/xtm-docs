@@ -60,7 +60,7 @@ The platform runs Elasticsearch 8.19, which extracts attachments without a plugi
 ```yaml
 services:
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.18
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.23
   opencti:
     environment:
       FILE_INDEX_MANAGER__ENABLED: "true"

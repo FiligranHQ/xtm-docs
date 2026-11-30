@@ -15,7 +15,7 @@ This tutorial starts the XTM platform on one machine with the official Docker de
 ::diagram{id=deploy-quick-start}
 
 :::tip[Let an AI agent do it]
-Every step below has a command and a check, so a coding agent such as Claude Code can follow it on its own. See [Deploy with an AI agent](/deploy/quick-start/with-an-ai-agent/).
+The steps that set up the platform are commands, and the configuration and the start each end with a check, so a coding agent such as Claude Code can follow them on its own. See [Deploy with an AI agent](/deploy/quick-start/with-an-ai-agent/).
 :::
 
 ## What you need
@@ -23,7 +23,7 @@ Every step below has a command and a check, so a coding agent such as Claude Cod
 - Docker Engine 20.10 or later with Docker Compose 2.20.2 or later (the stack is split into included files): `docker compose version` answers.
 - On a Mac with an Apple chip: Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for Intel processors only and runs through emulation.
 - 16 GB of RAM for the whole platform, 32 GB recommended, and 50 GB of free disk.
-- Git, to get the deployment. Nothing else: the configuration is generated in a container, and the same commands work on Linux, macOS and Windows.
+- Git, to get the deployment. On Linux, raise the memory map limit of Elasticsearch once: `sudo sysctl -w vm.max_map_count=262144`. Nothing else: the configuration is generated in a container, and the same commands work on Linux, macOS and Windows.
 - Free ports on the machine: 8080 (OpenCTI), 8081 (OpenAEV), 8082 (OpenCRQ), 8090 (XTM One), and 9200, 9000, 5672, 15672 and 6379 for the shared services.
 
 ## What the stack runs
@@ -48,7 +48,7 @@ Every module starts, with the shared services they use, and each platform answer
    docker compose -f init.yml run --rm init
    ```
 
-   A temporary container creates `.env` from `.env.sample`: a random value for every password, key and token, the users of the shared services, and mail sent to the local machine. It prints the address and the admin password of each platform. Every secret stays in `.env`, which only you can read; the command never overwrites an existing `.env`.
+   A temporary container creates `.env` from `.env.sample`: a random value for every password, key and token, the users of the shared services, and mail sent to `localhost` inside each container, where nothing receives it: no email goes out until you set your SMTP server in `.env`. It prints the address and the admin password of each platform. Every secret stays in `.env`, which only you can read; the command never overwrites an existing `.env`.
 
    :::verify
    ```bash

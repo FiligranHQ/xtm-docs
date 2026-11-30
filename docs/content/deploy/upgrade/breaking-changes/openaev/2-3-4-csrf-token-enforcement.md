@@ -1,6 +1,6 @@
 ---
 title: CSRF token enforcement
-description: From OpenAEV 2.3.4, API calls from the interface carry a CSRF token. Upgrade the integrations and agents together with the platform to avoid 401 and 403 errors.
+description: From OpenAEV 2.3.4, API calls that change data and send a cookie must carry a CSRF token. Upgrade the integrations and agents together with the platform to avoid 401 and 403 errors.
 doc_type: how-to
 products:
   - openaev
@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/deployment/breaking-changes/2.3.4-csrf-token-enforcement/
 ---
 
-From OpenAEV 2.3.4, every API call that the OpenAEV interface makes must carry a valid Cross-Site Request Forgery (CSRF) token. It protects signed-in sessions, and every component that calls the OpenAEV API through a signed-in web session must support it. This page says what to upgrade together and how to check the result.
+From OpenAEV 2.3.4, every API call that changes data (`POST`, `PUT`, `PATCH`, `DELETE`) and sends a cookie must carry a valid Cross-Site Request Forgery (CSRF) token. Reads and sign-in are not checked. A component that sends a cookie with its calls, a session cookie or any other, such as the affinity cookie of a load balancer, must send the token on its writes. A component that authenticates with its token alone, in the `Authorization: Bearer` header and with no cookie, is not checked. This page says what to upgrade together and how to check the result.
 
 ::diagram{id=breaking-openaev-2-3-4-csrf-token-enforcement}
 
@@ -21,7 +21,7 @@ From OpenAEV 2.3.4, every API call that the OpenAEV interface makes must carry a
 
 ## What breaks with mixed versions
 
-When the platform is on 2.3.4 or later and some components are older, API calls can fail at sign-in or when they change data:
+When the platform is on 2.3.4 or later and some components are older, their API calls that change data can fail:
 
 - `401 Unauthorized` responses.
 - `403 Forbidden` responses, for a missing or invalid CSRF token.
@@ -41,7 +41,7 @@ In the same maintenance window, upgrade the platform and every component that ca
 Do not run mixed versions in production, for example OpenAEV 2.3.4 with older injectors or collectors.
 :::
 
-With xtm-docker, the default collectors and injectors (the `openaev-integrations` profile) use the `latest` tag: `docker compose pull` and `docker compose up -d` upgrade them with the platform. See [Upgrade](/deploy/upgrade/).
+With xtm-docker, the default collectors and injectors start with the platform and use the `latest` tag: `docker compose pull` and `docker compose up -d` upgrade them with the platform. See [Upgrade](/deploy/upgrade/).
 
 ## Check that it works
 
@@ -52,7 +52,7 @@ With xtm-docker, the default collectors and injectors (the `openaev-integrations
    The action succeeds, with no authentication error.
    :::
 
-2. Look for `401` and `403` responses in the logs of the platform and of the integrations.
+2. Look for `401` and `403` errors in the logs of the integrations: at its default log level, the platform does not log the requests it refuses.
 
    ```bash
    docker compose logs --since 1h | grep -wE '401|403'

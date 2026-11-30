@@ -3,7 +3,7 @@ lanes:
   - label: You
     tone: external
     nodes:
-      - {id: env, label: Clean .env, icon: FileText, note: "COMPOSE_PROFILES and Composer switches out"}
+      - {id: env, label: Clean .env, icon: FileText, note: "Module profiles and Composer switches out, opensandbox kept"}
   - label: Docker Compose
     tone: product
     nodes:

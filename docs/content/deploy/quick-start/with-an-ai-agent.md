@@ -10,7 +10,7 @@ owner: docs-platform
 last_reviewed: 2026-10-31
 ---
 
-A coding agent such as Claude Code can deploy the XTM platform on your machine by following [Run the XTM platform locally](/deploy/quick-start/). That page is written for it as much as for you: every step is a command, and every step ends with a check whose expected result is written down.
+A coding agent such as Claude Code can deploy the XTM platform on your machine by following [Run the XTM platform locally](/deploy/quick-start/). That page is written for it as much as for you: every step that changes something is a command, and the configuration and the start each end with a check whose expected result is written down.
 
 ::diagram{id=deploy-quick-start-with-an-ai-agent}
 
@@ -21,7 +21,7 @@ A coding agent such as Claude Code can deploy the XTM platform on your machine b
 
 ## Give it this prompt
 
-The deployment starts the whole stack: XTM One, OpenCTI, OpenAEV, XTM Composer and the default integrations of each platform. The prompt has no module to choose.
+The deployment starts the whole stack: XTM One, OpenCTI, OpenAEV, OpenCRQ, XTM Composer, the default integrations of each platform and the shared services. Only the optional OpenSandbox server of XTM One waits for its profile. The prompt has no module to choose.
 
 ```text
 Deploy the XTM platform on this machine with Docker, following

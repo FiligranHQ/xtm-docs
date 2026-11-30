@@ -19,7 +19,7 @@ Filigran and the community publish hundreds of integrations for OpenCTI and Open
 
 | Resource | What you find there |
 | --- | --- |
-| The catalog of the platform: :menu[Integrations], **Available** tab in OpenCTI (:menu[Data > Ingestion > Connectors catalog] before 7.260811); **Integrations** > **Catalog** in OpenAEV | The integrations your platform version can run, with their description, their settings and, with XTM Composer, a **Deploy** button. OpenCTI builds it from the catalog embedded in each release and from your own catalogs ([Integration manifest](/develop/build/manifest/)) |
+| The catalog of the platform: :menu[Integrations], **Available** tab in OpenCTI (:menu[Data > Ingestion > Connectors catalog] before 7.260811); **Integrations**, **Available** tab in OpenAEV | The integrations your platform version can run, with their description, their settings and, with XTM Composer, a **Deploy** button. OpenCTI builds it from the catalog embedded in each release and from your own catalogs ([Integration manifest](/develop/build/manifest/)) |
 | [XTM Hub integrations library](https://hub.filigran.io/cybersecurity-solutions/open-cti-integrations) | The same integrations, to browse without a platform, with the use cases they serve |
 
 ## XTM Composer

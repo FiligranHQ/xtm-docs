@@ -78,7 +78,7 @@ LTS releases are container images, published like regular releases, for example 
 2. Request an LTS license for your deployment.
 3. Set the license key and the image tags you receive in your deployment. With xtm-docker, see [Stay on a version or an LTS line](/deploy/upgrade/#stay-on-a-version-or-an-lts-line).
 
-Until an LTS license is applied, an LTS release opens on the **OpenCTI LTS license agreement** dialog and refuses the other API requests, with the error `LTS_REQUIRED_ACTIVATION`, connectors included: a standard or trial license does not open it. Plan the license before you switch the images. See [Long-term support versions](/start/editions/#long-term-support-versions).
+Until an LTS license is applied, an LTS release opens on the **OpenCTI LTS license agreement** dialog and its GraphQL API refuses the other requests, with the error `LTS_REQUIRED_ACTIVATION`, connectors included: a standard or trial license does not open it. Plan the license before you switch the images. See [Long-term support versions](/start/editions/#long-term-support-versions).
 
 ## What's next
 

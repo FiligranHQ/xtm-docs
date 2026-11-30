@@ -25,9 +25,10 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 | Change | What to do |
 | --- | --- |
-| `docker-compose.yml` includes one file per shared service, in `infra/`, and one per module, in `modules/`. The services, their settings and the volume names do not change, and the data is kept. A `git pull` over a changed `docker-compose.yml` refuses to merge | Move your changes to `docker-compose.override.yml` before you pull: [Stay on a version or an LTS line](/deploy/upgrade/#stay-on-a-version-or-an-lts-line) |
-| The whole stack always starts, and XTM Composer always manages both OpenCTI and OpenAEV. A `COMPOSE_PROFILES` line, `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE` left in `.env` does nothing | Remove these lines from `.env`: step 2 of [Upgrade the stack](/deploy/upgrade/#upgrade-the-stack) |
+| `docker-compose.yml` includes one file per shared service, in `infra/`, and one per module, in `modules/`. The service names and the volumes do not change, except as the rows below say. A `git pull` over a changed `docker-compose.yml` refuses to merge | Move your changes to `docker-compose.override.yml` before you pull: [Stay on a version or an LTS line](/deploy/upgrade/#stay-on-a-version-or-an-lts-line) |
+| Every module always starts, and XTM Composer always manages both OpenCTI and OpenAEV; only the optional OpenSandbox server of XTM One waits for its profile, `opensandbox`. A `COMPOSE_PROFILES` line that names modules, `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE` left in `.env` does nothing | Remove these lines from `.env`: step 2 of [Upgrade the stack](/deploy/upgrade/#upgrade-the-stack). Keep `COMPOSE_PROFILES=opensandbox` if you run the OpenSandbox server |
 | OpenAEV and XTM One share one PostgreSQL instance, on a new volume. The new version starts with empty OpenAEV and XTM One databases unless you move the data | Dump both databases before you pull the new version: [Move to the shared PostgreSQL instance](/deploy/upgrade/#move-to-the-shared-postgresql-instance) |
+| The `minio` service runs RustFS instead of MinIO or Silo, on the same `s3data` volume and with the same `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD`. RustFS does not start on a volume that MinIO or Silo wrote (`Permission denied`), and that volume holds the files of every platform | Back up the `s3data` volume and move it with the guide that the xtm-docker README, [From MinIO or Silo](https://github.com/FiligranHQ/xtm-docker#from-minio-or-silo), links. Its first steps run before `git pull`: see [Before you start](/deploy/upgrade/#before-you-start) |
 
 ## OpenCTI
 
@@ -81,7 +82,7 @@ A change is **deprecated** in the version that announces it, while the old behav
 | [Password encryption](/deploy/upgrade/breaking-changes/openaev/2-1-0-password-encryption/) | | 2.1.0 |
 | [OpenAEV renaming](/deploy/upgrade/breaking-changes/openaev/2-0-0-openaev-renaming/) | OpenBAS 1.18.20 | 2.0.0 |
 
-- **2.3.4**: API calls from the OpenAEV interface carry a Cross-Site Request Forgery (CSRF) token. Upgrade the collectors, injectors, OpenAEV agents and custom integrations together with the platform.
+- **2.3.4**: API calls that change data and send a cookie must carry a Cross-Site Request Forgery (CSRF) token. Upgrade the collectors, injectors, OpenAEV agents and custom integrations together with the platform.
 - **2.2.0**: OpenAEV 2.2.0 works only with OpenCTI 7, and OpenCTI 7 only with OpenAEV 2.2.0 or later. OpenAEV 2.2.1 works with older OpenCTI versions again.
 - **2.1.0**: two settings become mandatory, `openaev.admin.encryption_key` and `openaev.admin.encryption_salt`, to encrypt the secrets of the integrations stored in the database.
 - **2.0.0**: OpenBAS becomes OpenAEV. Images, configuration variables, the default bucket, queues and indices are renamed.
@@ -108,7 +109,7 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 ### XTM One 1.261114.0
 
-**Shared state limits lowered.** No migration, but the platform trims the entries already past the new limits. The size of a shared state value counts the characters of its JSON. Agents now get a warning when they read back a value past 32,768 characters (was 65,536). A write that leaves a value past 65,536 characters (was 524,288) is refused, unless it makes the value smaller. A write that makes a top-level list longer than 500 items is refused too, while there was no cap before. A write to an archive entry drops its oldest items instead of being refused. The scheduler compacts the entries already past either limit: it drops the oldest items of their lists, and adds a note to the entry with the count. The items an archive write moved are deleted after 14 days (was 30). To keep the previous limits, set these variables on the platform and the worker before you upgrade, `0` turning the list cap off:
+**Shared state limits lowered.** No migration, but the platform trims the entries already past the new limits. The size of a shared state value counts the characters of its JSON. Agents now get a warning when they read back a value past 32,768 characters (was 65,536). A write that leaves a value past 65,536 characters (was 524,288) is refused, unless it makes the value smaller. A write that makes a top-level list longer than 500 items is refused too, while there was no cap before. A write to an archive entry drops its oldest items instead, and is refused only when the items it archives do not fit under the limit on their own. The scheduler compacts the entries already past either limit: it drops the oldest items of their lists, and adds a note to the entry with the count. The items an archive write moved are deleted after 14 days (was 30). To keep the previous limits, set these variables on the platform and the worker before you upgrade, `0` turning the list cap off:
 
 ```bash
 SHARED_STATE_VALUE_SOFT_LIMIT_CHARS=65536
@@ -119,7 +120,7 @@ SHARED_STATE_ARCHIVE_RETENTION_DAYS=30
 
 See [Review what agents did](/xtm-one/use/work-history/) for what shared state holds.
 
-**OpenSandbox images 0.6.** By default, XTM One now asks the OpenSandbox server for `sandbox-python:0.6` and `sandbox-nodejs:0.6`, instead of `sandbox-python:0.5` and `sandbox-nodejs:0.4`. `sandbox-python:0.6` adds PyAV, which decodes the frames of a video in the code interpreter. Before you upgrade, check that the server can pull or find them: they are published as `xtmone/sandbox-python` and `xtmone/sandbox-nodejs`, or built with `backend/sandbox/build-image.sh`. Otherwise, sandbox creation fails. To keep the previous images, set `OPENSANDBOX_IMAGES=python:sandbox-python:0.5,nodejs:sandbox-nodejs:0.4` on the platform and the worker: both stay published. On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`: move it to the new image with the default.
+**OpenSandbox images 0.6.** By default, XTM One 1.261114.0 asks the OpenSandbox server for `sandbox-python:0.6` and `sandbox-nodejs:0.6`, instead of `sandbox-python:0.5` and `sandbox-nodejs:0.4`; XTM One 1.261119.1 asks for `sandbox-python:0.8` and `sandbox-nodejs:0.8`. xtm-docker sets `OPENSANDBOX_IMAGES` to the 0.4 images, so there the default does not apply. `sandbox-python:0.6` adds PyAV, which decodes the frames of a video in the code interpreter. Before you upgrade, check that the server can pull or find them: they are published as `xtmone/sandbox-python` and `xtmone/sandbox-nodejs`, or built with `backend/sandbox/build-image.sh`. Otherwise, sandbox creation fails. To keep the previous images, set `OPENSANDBOX_IMAGES=python:sandbox-python:0.5,nodejs:sandbox-nodejs:0.4` on the platform and the worker: both stay published. On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`: move it to the new image with the default.
 
 ### XTM One 1.261112.0
 

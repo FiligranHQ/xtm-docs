@@ -1,4 +1,4 @@
-{"hash": "0854c25c528d4e09",
+{"hash": "aa208d5ba7cfb70c",
 "full": {
   "width": 1055, "height": 372,
   "lanes": [
@@ -10,8 +10,8 @@
     "opencti": {"x":28,"y":133,"w":251,"h":58,"note":["Elasticsearch, RabbitMQ, Redis, S3"]},
     "openaev": {"x":28,"y":211,"w":251,"h":73,"note":["Elasticsearch, RabbitMQ, S3,","PostgreSQL"]},
     "xtmone": {"x":376,"y":145,"w":201,"h":58,"note":["linux/amd64 images only"]},
-    "esmq": {"x":780,"y":286,"w":247,"h":58,"note":["xtm-docker runs 8.19.18 and 4.3"]},
-    "redis": {"x":780,"y":52,"w":247,"h":58,"note":["xtm-docker runs 8.8.0"]},
+    "esmq": {"x":780,"y":286,"w":247,"h":58,"note":["xtm-docker runs 8.19.23 and 4.3"]},
+    "redis": {"x":780,"y":52,"w":247,"h":58,"note":["xtm-docker runs 8.8.3"]},
     "s3": {"x":780,"y":130,"w":247,"h":58,"note":["RustFS in xtm-docker"]},
     "pg": {"x":780,"y":208,"w":247,"h":58,"note":["17, with pgvector"]}
   },
