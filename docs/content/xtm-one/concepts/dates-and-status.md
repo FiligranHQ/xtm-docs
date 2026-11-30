@@ -60,14 +60,14 @@ A recent **Updated** date on an agent means its configuration changed, not that 
 
 ## Statuses of a work item
 
-A work item is a piece of work agents track across runs, in :menu[Work > Operations], tab **Work Items**. It moves through **Open**, **Claimed**, **In Progress**, **Blocked**, then **Done** or **Cancelled**. **Stale** is not a status but a warning XTM One computes when you look:
+A work item is a piece of work agents track across runs, in :menu[Work > Tasks], tab **Work Items**. It moves through **Open**, **Claimed**, **In Progress**, **Blocked**, then **Done** or **Cancelled**. **Stale** is not a status but a warning XTM One computes when you look:
 
 - the item is past its due date, or
 - it is **Claimed**, **In Progress** or **Blocked** and nothing happened on it for 24 hours (`WORK_ITEM_STALE_AFTER_HOURS`).
 
 An **Open** item nobody picked up is backlog, never stale for its age alone. The **Stale** view lists the items that need someone to look.
 
-::screenshot{id=xtm-one-dates-and-status-work-items alt="The Work Items tab of Operations with its status filters from Claimed to Cancelled, and the All items or Stale switch."}
+::screenshot{id=xtm-one-dates-and-status-work-items alt="The Work Items tab of Tasks, next to Value and Workspaces: the Status menu, the Waiting for me and Stale buttons, both at 0, the search and Filters."}
 
 ## Health of a connected platform
 
@@ -78,7 +78,7 @@ On Monday 13 April 2026 at 09:30, Julien Bernard, SOC manager at Grand Meridian 
 
 - The run of **Weekly Velvet Harbor brief** is **Completed**: it started at 08:00 and took 2 minutes. The **Updated** date of **Velvet Harbor watcher** is 2 April: Sophie Laurent last changed the agent then, and it has run every Monday since.
 - A run of **Night shift triage** is **Awaiting Input** since 03:12: the agent asks Paul Garnier's approval before creating a Jira ticket. Its output is not final until someone answers.
-- The work item "Check the booking platform logs for the Velvet Harbor loader" is **In Progress** and flagged **Stale**: nobody touched it since Saturday.
+- In :menu[Work > Tasks], the work item "Check the booking platform logs for the Velvet Harbor loader" is **In Progress** and flagged **Stale**: nobody touched it since Saturday.
 :::
 
 ## What's next

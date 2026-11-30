@@ -16,7 +16,7 @@ XTM One records what every AI agent does: each answer in a chat, each assignment
 
 - **The four tabs** are for administrators. A user who is neither an administrator nor a group manager does not see the **Observability** row, and its addresses take them back home.
 - **A group manager** sees one row, **Model usage**, narrowed to the current members of the groups they manage, administrators excepted. They cannot open **Outcomes**, **Traces**, **Sessions** or a team member's trace. See [Group managers](/xtm-one/concepts/access/#group-managers).
-- **An agent's owner**, and the people a personal agent is shared with as **Full access (incl. chats)**, read that agent's traces on its **Observability** tab and open each trace from there. Nobody but an administrator reads the traces of a company-managed agent.
+- **An agent's owner**, and the people a personal agent is shared with as **Full access (incl. chats)**, read that agent's traces on its **Observability** tab and open each trace from there. Once an agent is company-managed, only an administrator and the owner it kept read its traces.
 - **Traces exist** while **Enable local trace storage** is on. You set it in :menu[Administration > Settings], tab **Usage and quotas**, section **Observability**, with **Configure**. With **Store full payloads** off, a trace keeps timings, tokens, cost, model, status and failure cause, but no prompt, answer or tool result. Traces are deleted after **Trace retention (days)**, 90 by default.
 - **Costs** need a price for each model, set in the same tab, section **Model pricing**. When the deployment sets `OBSERVABILITY_COST_DATA_ENABLED=false`, every cost shows as `--$`: see the [configuration reference](/reference/xtm-one/configuration/#advanced-tuning).
 - **Outcomes** counts only the agents and fleets that declare a unit of work: see [Count what an agent produces](/xtm-one/build/agents/#count-what-an-agent-produces).
@@ -26,7 +26,7 @@ XTM One records what every AI agent does: each answer in a chat, each assignment
 Open :menu[Administration > Observability], tab **Model usage**. Everything on the tab answers for the window and the filters at the top.
 
 - **The window**: **24H**, **7D**, **30D** (the default), **90D**, **6M**, **1Y** or **Custom** dates. A window longer than 7 days is read from daily totals that XTM One keeps after the traces are deleted, so **6M** and **1Y** still answer with a 90-day retention.
-- **The filters**: **All groups**, **All agents**, **All models** and **All sources** narrow every card at once. A group means its current members: a person who changes group takes their past usage along. **Clear all filters** resets them, with the count of filters in use. The window and the filters stay in the address, so you can send a view to a colleague.
+- **The filters**: **All groups**, **All agents**, **All models** and **All sources** narrow every card at once. A group means its current members: a person who changes group takes their past usage along. **Clear filters**, with the count of filters in use (a window other than **30D** counts as one), resets them and the window. The window and the filters stay in the address, so you can send a view to a colleague.
 - **Refresh Analytics**, for administrators, rebuilds the missing daily totals of the last 30 complete days in the background. "Analytics refresh started" confirms it, and you are notified when it ends. Use it when the tab says "Stats may be incomplete", with the age of the last build: the daily totals have not been built for more than 48 hours.
 
 ### The key figures
@@ -47,8 +47,8 @@ Each figure carries a badge with its change against the previous window of the s
 ### The cards
 
 - **Usage over time**: the cost per model, or the traces per source, by **Day**, **Week** or **Month**. **Stacked** draws the six largest series and groups the others as **Other**; **Total** draws one bar. Click a series under the chart to hide it.
-- **Top agents**, **Top models** and **Top users** rank by **Cost**, **Traces**, **Tokens**, **Cost / trace** or **Avg latency**, over the **Top 5**, **Top 10** or **Top 25**. A group manager reads **Top team members**. Click an agent to open its page, when you may open it. A deleted agent carries a **Deleted** chip, a disabled one **Disabled**. To read the whole tab for one agent, pick it in **All agents**.
-- **Traces by source**: where the work came from. **Agent Chat** is a conversation with an agent, **General Chat** with the General Assistant, **Assignment** a scheduled or triggered run; the other sources gather the platform's own model calls. Click a source to filter the page on it.
+- **Top agents** ranks by **Cost**, **Traces**, **Cost / trace** or **Avg latency**; **Top models** and **Top users** by **Cost**, **Traces** or **Tokens**. Each shows the **Top 5**, **Top 10** or **Top 25**. A group manager reads **Top team members**. Click an agent to open its page, when you may open it. A deleted agent carries a **Deleted** chip, a disabled one **Disabled**. To read the whole tab for one agent, pick it in **All agents**.
+- **Traces by source**: where the work came from. **Agent Chat** is a conversation with an agent, **General Chat** with the General Assistant, **Assignment** a scheduled or triggered run; the other sources gather the platform's own model calls, such as **Platform Health** for the explanations it writes of a module's open findings. Click a source to filter the page on it.
 - **Latency**: **Percentiles** (P50 to P99 over the window), **Daily median**, or **By model** (the median and P95 of the ten busiest models). The headline reads "Median 4.2s, 95% under 12s": the second number is what the slowest answers cost your users.
 - **Cost breakdown**: one table, **By agent**, **By user**, **By group** or **By model**. Click a row to open the agent, or, for an administrator, the person or the group.
   - **By agent** shows each agent's owner, or a **Company** badge for a company-managed agent. Its **Status** filter keeps the **Active**, **Disabled** or **Deleted** agents.
@@ -59,7 +59,7 @@ Each figure carries a badge with its change against the previous window of the s
   Runs with no account behind them (an anonymous channel sender, a public widget visitor, the global MCP key) show apart as **No user account**. A person in several groups counts in each, so the groups can add up to more than the total. When a view cannot be read, the card says "Could not load this breakdown." with **Retry**.
 - **Top errors**: the failed traces of the window, grouped by their message (its first 200 characters), agent and model, with the **Count** and when each was **Last Seen**. Its **Agent** and **Model** filters narrow the list.
 
-The tables sort on every column and search. They show 10, 25, 50 or 100 rows a page, hide columns with **Columns**, and **Clear all filters** resets their filters. Your browser keeps each table's page size and hidden columns for your next visit. In a narrow window, a few columns step aside (**Agents** and **Avg cost / trace** of **By user**, **Input Cost**, **Output Cost** and **P50** of **By model**): **Columns** brings them back. Large figures read short, such as $61.2k. **Export CSV** downloads every row that matches the search, with the exact figures.
+The tables sort on every column and search. They show 10, 25, 50 or 100 rows a page, hide columns with **Columns**, and **Clear all filters** resets their filters. Your browser keeps each table's page size and hidden columns for your next visit. In a narrow window, a few columns step aside (**Avg cost / trace**, **Avg latency** and **Avg feedback** of **By agent**, **Agents** and **Avg cost / trace** of **By user**, **Input Cost**, **Output Cost** and **P50** of **By model**): **Columns** brings them back. Large figures read short, such as $61.2k. **Export CSV** downloads every row that matches the search, with the exact figures.
 
 ## Read what the agents' work is worth in Outcomes
 
@@ -68,7 +68,7 @@ Open :menu[Administration > Observability], tab **Outcomes**. It says what the a
 ::screenshot{id=xtm-one-observability-outcomes alt="The Outcomes tab over the last 30 days: the Hours saved, Net value and Review rate cards, then the table of the agents and fleets that count a unit of work, with Velvet Harbor watcher and its runs, units, hours saved, cost and net value."}
 
 - **The window**: **7D**, **30D** (the default), **90D** or **All**. **Export CSV** downloads the table, **Export PDF** a one-page value report.
-- **Open Value** opens the Value page at the organization's scope. Every user reads there the value of the agents and fleets they can open.
+- **Open Value** opens the **Value** tab of :menu[Work > Tasks] at the organization's scope. Every user reads there the value of the agents and fleets they can open.
 - **An estimate**: while some minutes or rates are still the catalog's defaults, a note says "Estimated: some minutes or rates are catalog defaults. Set your own to replace them." **Units and rates** opens the place to set them, in [Settings](/xtm-one/administer/settings/#organization).
 
 | Card | What it measures |
@@ -105,7 +105,7 @@ Open :menu[Administration > Observability], tab **Traces**. The newest traces co
 ::screenshot{id=xtm-one-observability-traces alt="The Traces list: the search and the Filters pill in the toolbar with the total at its end, and the traces of Night shift triage, Crisis briefer, Velvet Harbor watcher and the CTEM agents, each with its timestamp, name, agent, user, model, duration and tokens."}
 
 - **Filters**: in the table's toolbar, **Search trace name...**, then the **Filters** pill, which opens **Status** (**OK** or **Error**), **Time range** (**From** and **To**), a switch per provider type under **Sources** (`openai`, `anthropic`, `azure_openai`, `ollama`...), **Groups**, **Agents**, **Models** and **Failure cause**. The pill shows how many filters are in use, and **Clear all filters** resets them and keeps the sort. The total at the end of the toolbar then reads "n of N": the traces that match out of every trace you may read.
-- **Columns**: **Timestamp**, **Name**, **Agent**, **User**, **Model** (**Platform default** when the agent uses the platform's default model), **Duration**, **Tokens (in/out)**, **Cost**, **Status** and **Score**, a check when someone rated the answer. Every column but **Agent**, **User** and **Score** sorts. **User**, **Tokens (in/out)** and **Score** step aside in a narrow window, and **Columns** hides the ones you do not need. The list shows 10, 25, 50 or 100 traces a page.
+- **Columns**: **Timestamp**, **Name**, **Agent**, **User**, **Model** (**Platform default** when the agent uses the platform's default model), **Duration**, **Tokens (in/out)**, **Cost**, **Status** and **Score**, a check when someone rated the answer. Every column but **Agent**, **User** and **Score** sorts (**Cost** too, unless the deployment hides costs). **User**, **Tokens (in/out)** and **Score** step aside in a narrow window; **Columns** hides or brings back **User**. The list shows 10, 25, 50 or 100 traces a page.
 - **A failed trace** names its cause in a tooltip on its status.
 - **View Traces**, on an assignment or one of its runs, opens this list scoped to it: the scope shows as a chip after **Scoped to:**, which you remove to see every trace again.
 
@@ -121,12 +121,12 @@ The **Failure cause** filter groups the causes by who the failure points at. The
 | **Request** | Context overflow, Request too large, Model declined to answer | The agent's builder: shorten what the agent sends, or pick a model with a larger context |
 | **Provider** | Provider rate limited, Provider overloaded, Provider rejected credentials, Provider timed out, All providers failed | You or the provider: check the API key, the provider's limits, or add a fallback provider |
 | **Run control** | Run budget exhausted, Cancelled | The run stopped as asked: raise the [run budget](/xtm-one/use/run-budgets/) if the work is legitimate |
-| **Orchestration** | Never claimed by a worker, Attempts exhausted, Deadline exceeded | The platform engineer: the workers did not take or finish the work. See [Monitor and troubleshoot XTM One](/deploy/operate/xtm-one/) |
+| **Orchestration** | Never claimed by a worker, Attempts exhausted, Deadline exceeded, Never started in time | The platform engineer: the workers did not take or finish the work. Never started in time marks an assignment run or a background task that waited in the queue for a free worker longer than `ORCHESTRATION_MAX_QUEUE_WAIT_SECONDS`, 3600 seconds by default: nothing ran and nothing was charged. See [Monitor and troubleshoot XTM One](/deploy/operate/xtm-one/) |
 | **Unattributed** | Unattributed, No cause recorded | Read the trace's error message |
 
 ## Follow one trace step by step
 
-A trace's page, `/traces/` followed by its identifier, shows the trace whole.
+A trace's page, `/observability/traces/` followed by its identifier, shows the trace whole. The four tabs live under `/observability` too: `/observability`, `/observability/outcomes`, `/observability/traces` and `/observability/sessions`. A link saved under the former addresses (`/analytics`, `/traces`, `/trace-sessions`) opens **Page not found**: open the trace again from **Traces**.
 
 ::screenshot{id=xtm-one-observability-trace-detail alt="The trace of Night shift triage testing a Sigma rule: the header with its latency, agent, provider, cost and tokens, the tree of its iterations and tool calls on the left, and the code interpreter call selected on the right with its arguments and output."}
 
@@ -147,7 +147,7 @@ Use it when a person reports "the agent went wrong somewhere in our conversation
 On Monday 13 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels, sees **Total Cost** at $412 on **30D**, up 38 % **vs previous 30 days**, while **Traces** only rose 6 %. Heavier runs, not more of them.
 
 1. In **Top agents**, she switches the metric to **Cost / trace**: **Crisis briefer** comes first at $1.90 a trace, ahead of **Night shift triage** at $0.31.
-2. She picks **Crisis briefer** in **All agents**: every card now reads that agent alone. **Usage over time**, **By model**, shows the jump on 2 April. That day, Sophie Laurent moved the agent from the platform default to a larger model for the crisis cell's decks.
+2. She picks **Crisis briefer** in **All agents**: every card now reads that agent alone. **Usage over time**, on **Cost**, shows the jump on 2 April in the new model's series. That day, Sophie Laurent moved the agent from the platform default to a larger model for the crisis cell's decks.
 3. **Top errors** lists 14 failures of **Night shift triage**, all "Provider rate limited", last seen at 02:04. She opens the **Traces** tab and sets, in **Filters**:
 
    | Filter | Value |

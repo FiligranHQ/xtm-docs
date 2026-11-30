@@ -28,7 +28,7 @@ XTM One is one platform with two editions, and every deployment contains all of 
 | Chat, in XTM One, in messaging apps and in the assistants of OpenCTI, OpenAEV and OpenCRQ (in OpenCRQ, only when the license names it as a Sub-License) | No | Yes |
 | Agents and their assignments, background tasks, workspaces | No | Yes |
 | :menu[Orchestration > Fleets]: [teams of agents](/xtm-one/build/fleets/) that work in one workspace | No | Yes |
-| :menu[Work > Value]: [what the agents' work is worth](/xtm-one/use/value/), in hours saved and net value | No | Yes |
+| The **Value** tab of :menu[Work > Tasks]: [what the agents' work is worth](/xtm-one/use/value/), in hours saved and net value | No | Yes |
 | :menu[Agent Studio]: knowledge bases, prompts, templates, skills | No | Yes |
 | Connecting a new integration, MCP server or custom tool; creating variables | No | Yes |
 | The agent MCP endpoints and Agent-to-Agent interoperability | No | Yes |
@@ -44,15 +44,15 @@ In the Community Edition, the locked areas stay in the menu with a lock, and hov
 Two ways, neither needs a redeployment:
 
 - **Connect a platform in Enterprise Edition.** Register an OpenCTI or OpenAEV instance that holds its own Enterprise Edition license: XTM One is in Enterprise Edition as soon as the registration is accepted. OpenCRQ sends no license when it registers, so registering it does not change the edition of XTM One. See [Connect the modules to each other](/deploy/configure/connect-modules/).
-- **Install an XTM One license.** In :menu[Administration > Settings > Platform], the card **Enterprise License** shows the **Instance ID** that Filigran needs to issue the license. Click **Install License**, paste the license's PEM certificate and confirm. You can set it in `ENTERPRISE_LICENSE` instead, on the platform and on the worker, then restart: the variable wins over a license pasted in the interface. See the [XTM One configuration](/reference/xtm-one/configuration/#platform-mode).
+- **Install an XTM One license.** In :menu[Administration > Settings > Platform], copy the **Instance ID** from the card of that name at the top: Filigran needs it to issue the license. Then, in the **Enterprise License** card, click **Install License**, paste the license's PEM certificate and confirm. You can set it in `ENTERPRISE_LICENSE` instead, on the platform and on the worker, then restart: the variable wins over a license pasted in the interface. See the [XTM One configuration](/reference/xtm-one/configuration/#platform-mode).
 
-A license is refused when it was not issued by Filigran for XTM One, for another instance, or has ended. After its end date, a standard license keeps working for a 90-day grace period, and the card warns **License expires within 3 months** beforehand; a trial license stops at its end date.
+A license is refused when it was not issued by Filigran for XTM One, or has ended. After its end date, a standard license keeps working for a 90-day grace period, and the card warns **License expires within 3 months** beforehand; a trial license stops at its end date.
 
 ## What a license carries
 
 A license carries two things, and never switches a capability on or off:
 
-- **Agentic capacity**: how many agentic executions the deployment may run per day, per month and per year. One agentic execution is one complete request: a chat turn, an assignment run, a background task, however many agents and tools it involves. The card shows it under **Agentic capacity**; a period the license sets no ceiling for reads **Unlimited**.
+- **Agentic capacity**: how many agentic executions the deployment may run per day, per month and per year. One agentic execution is one complete request: a chat turn, an assignment run, a background task, however many agents and tools it involves. The card lists the capped periods under **Agentic capacity**, such as `50k / year`; a period the license sets no ceiling for is left out, and the card reads **Unlimited** when none is capped.
 - **Sub-Licenses**: the OpenCTI, OpenAEV and OpenCRQ instances the license also puts in Enterprise Edition, by instance or **Global** for every instance of that module. Each gets its Enterprise Edition from XTM One when it registers.
 
 ::screenshot{id=xtm-one-editions-license-card alt="The Enterprise License card with its Enterprise Edition badge: the organization Filigran, a Standard license that expires on Dec 1, 2026, read from an environment variable, an agentic capacity of 50k a year, and OpenCTI, OpenAEV and OpenCRQ as Global sub-licenses."}
@@ -65,9 +65,9 @@ When the Enterprise Edition comes from a connected instance and no XTM One licen
 
 ## When the Enterprise Edition ends
 
-A deployment returns to the Community Edition when its last source goes: the connected platform reports, when it registers again, that it lost its Enterprise Edition, or it is unregistered; or the license is removed or ends. Within a few seconds, AI stops starting, in the interface and in the automations:
+A deployment returns to the Community Edition when its last source goes: the connected platform reports, when it registers again, that it lost its Enterprise Edition, or it is unregistered; or the license is removed or ends. Within a few seconds, or up to five minutes after a license reaches its end, AI stops starting, in the interface and in the automations:
 
-- Schedules, integration events, webhooks and messaging bots start no AI work. A person writing to a bot is told that the Enterprise Edition is required; a webhook sender receives a `403` with the same explanation.
+- Schedules, integration events, webhooks and messaging bots start no AI work. A person writing to a bot is told that the Enterprise Edition is required; an assignment's webhook answers its sender with a `403` and the same explanation, a flow's webhook with a `429` asking to retry later.
 - A run that comes due is **Held** and starts by itself once the Enterprise Edition is back, or fails with the cause **AI not licensed** after `AI_UNAVAILABLE_HOLD_MAX_SECONDS` (one week by default).
 - Nothing is deleted, paused or charged. When the Enterprise Edition is back, everything resumes on its own; a schedule that missed several occurrences runs once, not once per occurrence.
 
@@ -78,21 +78,16 @@ Grand Meridian Hotels runs OpenCTI in Enterprise Edition. Marc Dupuis installs X
 
 - As soon as OpenCTI registers, the **Enterprise License** card reads that the Enterprise Edition is active through the connected platform, under the included allowance of 30 executions per day. Sophie Laurent builds **Velvet Harbor watcher** and the SOC tries **Night shift triage**.
 - After two weeks, the SOC uses the allowance by mid-morning. Hélène sends the **Instance ID** to Filigran and receives a license with a daily capacity sized for the three teams, and OpenAEV and OpenCRQ as **Sub-Licenses**.
-- Marc keeps the license in the deployment's configuration rather than in the database, and gives it to both services:
+- Marc keeps the license in the deployment's configuration rather than in the database. The reference deployment already passes `XTM_ONE_ENTERPRISE_LICENSE`, from `.env`, to `xtm-one` and `xtm-one-worker` as `ENTERPRISE_LICENSE`: he sets it in `.env` to the PEM certificate, between double quotes, and restarts.
 
-  ```yaml
-  # docker-compose.override.yml
-  services:
-    platform:
-      environment:
-        ENTERPRISE_LICENSE: ${ENTERPRISE_LICENSE}
-    worker:
-      environment:
-        ENTERPRISE_LICENSE: ${ENTERPRISE_LICENSE}
+  ```bash
+  # .env
+  XTM_ONE_ENTERPRISE_LICENSE="-----BEGIN CERTIFICATE-----
+  ...
+  -----END CERTIFICATE-----"
   ```
 
   ```bash
-  export ENTERPRISE_LICENSE="$(cat /etc/xtm-one/grand-meridian-xtm-one.pem)"
   docker compose up -d
   ```
 

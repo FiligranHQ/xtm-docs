@@ -26,7 +26,7 @@ An agent bundles everything it needs to do one job. Its page, under :menu[Orches
 | Instructions and persona | What the agent is for and how it answers | In the agent |
 | Model | The AI provider and model it calls | In the agent; the providers are in :menu[Administration > Settings > AI and models > Models] |
 | Linked resources | The knowledge bases, prompts, skills, integrations, MCP servers and tools it may use, chosen in **Configuration** | Each resource is its own object, linked |
-| Assignments | The rules that start its work on its own: a trigger (**Scheduled**, **Webhook**, **Integration event**, **Manual** or **Work item**) and the task to do | In the agent: an assignment belongs to one agent |
+| Assignments | The rules that start its work on its own: a trigger (**Scheduled**, **Webhook**, **Integration event**, **Manual**, **Work item**, **Platform event** or **CTEM signal**) and the task to do | In the agent: an assignment belongs to one agent |
 | Memory | What it learned from past conversations and runs | In the agent, in the **Memory** tab |
 | Budget | How much one run may spend | In the agent, in the **Value** tab, under what the agent's work returns ([how XTM One computes it](/xtm-one/concepts/value-methodology/)) |
 | Versions | Every saved configuration, to compare or restore | In the agent, in the **Versioning** tab |
@@ -40,7 +40,7 @@ Resources live on their own and serve many agents. One prompt, skill, knowledge 
 | Group | Resources | What they give an agent |
 | --- | --- | --- |
 | :menu[Agent Studio] | **Knowledge**, **Prompts**, **Templates**, **Skills** | What it knows and how it words and structures its work |
-| :menu[Tools & Integrations] | **MCP Servers**, **Tools**, **Integrations**, and **Connections**, whose tabs hold the **Browser profiles**, **Variables** and **Relays** | What it can act on, with which credentials and by which network path |
+| :menu[Tools & Integrations] | **MCP Servers**, **Tools**, **Integrations**, and **Connections**, whose tabs hold the **Browser profiles** and **Relays**, plus **Variables** once an administrator turns them on (off by default on XTM One) | What it can act on, with which credentials and by which network path |
 
 How to build each one is in [What agents are made of](/xtm-one/concepts/agents/).
 
@@ -49,10 +49,10 @@ How to build each one is in [What agents are made of](/xtm-one/concepts/agents/)
 | Record | Created when | Where to find it |
 | --- | --- | --- |
 | Conversation | Someone chats with an agent, in XTM One, in a messaging app or from another module | :menu[Chat], and the agent's **Chats** tab |
-| Workspace | Someone groups conversations on one topic, with the work items and shared state their agents build there | :menu[Work > Operations], tab **Workspaces** |
+| Workspace | Someone groups conversations on one topic, with the work items and shared state their agents build there | :menu[Work > Tasks], tab **Workspaces** |
 | Run | An assignment fires, a person starts one, or a run hands work to another agent | :menu[Work > Operations], tab **Executions**; each run has its own page |
 | Background task | An agent delegates a task to another agent during a conversation or a run | :menu[Work > Operations], tab **Background Tasks** |
-| Work item | An agent records a piece of work to track across runs, such as a ticket to follow up | :menu[Work > Operations], tab **Work Items** |
+| Work item | An agent records a piece of work to track across runs, such as a ticket to follow up | :menu[Work > Tasks], tab **Work Items** |
 | Files and presentations | An agent generates or receives a file, or builds a deck | :menu[Work > Files] and :menu[Work > Presentations] |
 | Trace | Any call to a model: prompts, tool calls, tokens, timing | :menu[Administration > Observability], tab **Traces**, for administrators |
 

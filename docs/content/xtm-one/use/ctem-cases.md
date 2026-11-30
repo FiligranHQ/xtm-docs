@@ -1,14 +1,14 @@
 ---
 title: Track the fixes that close your exposures
-description: Follow each fix that closes the open vulnerabilities you see in OpenCTI and OpenAEV as an XTM One case, from its owner and due date to its evidence or accepted risk.
+description: Follow each fix that closes the exposures of your organization as an XTM One case, from the signal that opens it through the CTEM loop to its evidence or accepted risk.
 doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [soc-manager, soc-analyst, executive]
 owner: docs-xtm-one
-last_reviewed: 2026-11-16
+last_reviewed: 2026-11-26
 ---
 
-In continuous threat exposure management (CTEM), a case is one fix and the open issues it closes. XTM One groups the issues you can see in OpenCTI and OpenAEV into cases. You then follow each fix from **Needs attention** to **In progress**, then to **Resolved** or **Accepted risk**. Cases are shared across your organization, and each one keeps the history of who changed what.
+In continuous threat exposure management (CTEM), a case is one fix and the open issues it closes. XTM One opens a case when a signal about your organization passes the scope gate, then keeps it up to date on its own. You follow each fix from **New** through the CTEM loop to **Resolved** or **Accepted risk**. Cases are shared across your organization, and each one keeps the history of who changed what.
 
 ::diagram{id=xtm-one-ctem-cases}
 
@@ -16,73 +16,112 @@ In continuous threat exposure management (CTEM), a case is one fix and the open 
 
 XTM One reads the open issues with your own access, through the OpenCTI and OpenAEV integrations of your organization:
 
-- From OpenCTI, the vulnerabilities that affect a software of the **Tech stack** in your organization profile. A software matches by its Common Platform Enumeration (CPE) name, or by its product and vendor. Without a tech stack, OpenCTI adds nothing.
-- From OpenAEV, the common vulnerabilities and exposures (CVE) findings created in the last 90 days.
+- From OpenCTI, the vulnerabilities that affect a software of your organization, listed in the **Software** tab of :menu[CTEM > Inventory]. A software matches by its Common Platform Enumeration (CPE) name, or by its product and vendor. Without software, OpenCTI adds nothing.
+- From OpenAEV, the common vulnerabilities and exposures (CVE) findings still open and seen in the last 90 days.
 
-It then groups the issues by the fix that closes them:
+Each open issue becomes a signal: **New vulnerability on a running version** for OpenCTI, **Proven exploitable to a primary asset** for OpenAEV. XTM One ties the signal to your assets, asset groups, primary assets and software. A signal it cannot tie stays to validate. A signal that a verdict contradicts, or that your exposure policy excludes, is discarded.
+
+The scope gate then weighs each signal:
+
+- Its criticality is the highest of the assets that run the software, the primary assets and the OpenCRQ risk scenarios it touches.
+- At or above the scope minimum of the [prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy), **High** by default, the signal is confirmed. Below it, or unknown, the signal goes to the watchlist.
+- The other thresholds of the policy can also send a signal to the watchlist. Examples are a minimum Common Vulnerability Scoring System (CVSS) score, a minimum Exploit Prediction Scoring System (EPSS) score, or internet exposure.
+
+A confirmed signal opens the case of its fix, or joins the open case of that fix. XTM One finds the fix that closes each issue:
 
 - A course of action that remediates or mitigates a vulnerability gives a case named after it.
 - Otherwise, the affected product gives an upgrade case, such as "Upgrade Example Networks Example Edge Gateway to a fixed version". When the fixed version is known, the name gives it.
 - An OpenAEV finding joins the OpenCTI case of the same CVE.
 - An issue with no known fix opens no case.
 
-Cases cover cyber exposures only. You see a case when you can see at least one of its issues in OpenCTI or OpenAEV. Its other issues count as restricted, without their details. Anyone who sees a case can change it.
+Signals of other kinds also open cases, such as **New exposure**, **Credential or secret leak** or **Blind spot or coverage gap**. You see a case when you can see at least one of its issues in OpenCTI or OpenAEV, or one of its signals. Its other issues count as restricted, without their details.
 
-The priority comes from the issues you can see:
+The priority is the more urgent of the severity of the signal and of the issues you can see:
 
-- **Critical**: an issue is in the Known Exploited Vulnerabilities (KEV) catalog, or has a Common Vulnerability Scoring System (CVSS) score of 9 or more.
-- **High**: a CVSS score of 7 or more, or an Exploit Prediction Scoring System (EPSS) score of 0.5 or more.
+- **Critical**: an issue is in the Known Exploited Vulnerabilities (KEV) catalog, or has a CVSS score of 9 or more.
+- **High**: a CVSS score of 7 or more, or an EPSS score of 0.5 or more.
 - **Medium**: a CVSS score of 4 or more, or an EPSS score of 0.1 or more.
-- **Low**: the other cases.
 
-**Recompute**, at the top right of the list, reads the issues again with your access. It adds the new issues and reopens the cases whose issues are open again. It marks an issue closed only when your read shows it closed at the source. It never changes a state, an owner, a due date or a note. If OpenCTI or OpenAEV does not answer, the message names it and no case changes. You can recompute once per minute.
+A priority rises with new issues, and never drops while they stay open. The prioritization policy gives each priority its service-level agreement (SLA): by default 24 hours for **Critical**, 72 hours for **High** and 30 days for **Medium**.
 
-When every issue of a case is closed, **System** resolves the case, unless its risk is accepted. A resolved case whose issues open again returns to **Needs attention**. Each day, the accepted risks that have expired also return to **Needs attention**.
+A case a signal opens also carries the severity of the CTEM loop, P1, P2 or P3, which the scope gate computes from the criticality of what the signal reaches and from how many lenses saw it: a critical asset seen by one lens is P2, by two lenses P1. Its SLA sets the case's due date: by default 24 hours for P1, 72 hours for P2 and 30 days for P3. When the loop takes up the open cases nobody works yet, it takes them P1 first, then the soonest SLA. A ticket the loop opens maps the severity to the priority of the ticketing system: see [Set the risk appetite and the case sync](/xtm-one/administer/organization-profile/#set-the-risk-appetite-and-the-case-sync).
+
+### How cases stay up to date
+
+XTM One reads the issues again every 15 minutes by default. No screen sets this interval: an admin changes it through the organization profile API, in `cases_recompute.interval_minutes`, from 5 minutes to 24 hours. When you open the list after a longer time, it reads them for you. The top of the list shows when it was last updated, with the exact time on hover, or **Not computed yet**.
+
+A read adds the new issues, and closes an issue only when your read shows it closed at the source. It never changes a status, an owner, a due date or a note. If OpenCTI or OpenAEV does not answer, a line names it with the time, and no case changes. Its link opens the integration.
+
+When every issue of a case is closed, **System** resolves the case, unless its risk is accepted or a validation is still pending. An upgrade case resolves when the inventory shows every asset on the fixed version or later. A resolved case whose issues open again returns to **New**. An accepted risk returns to **New** on its expiry date.
 
 ## Before you start
 
 - [Connect OpenCTI or OpenAEV](/xtm-one/build/integrations/) to XTM One, with your own access to it: XTM One reads the issues as you.
-- For OpenCTI vulnerabilities, fill in the **Tech stack** of your [organization profile](/xtm-one/administer/organization-profile/). Without a primary organization, the list stays empty.
+- In :menu[CTEM > Inventory], list your software and the assets that run it, each with its criticality. The scope gate weighs the signals by them. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
+- Set the primary organization in the [organization profile](/xtm-one/administer/organization-profile/). Without it, the list stays empty.
+- To read cases, you need **View signals and cases**. To change them, you need **View and decide** or the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - Cases call no model: they work with AI switched off, in every edition. Only the agents that update cases need the Enterprise Edition.
 
 ## Open the cases
 
 :::steps
-1. On the home page, click **Open Cases** in the **Cases** widget. **View all cases**, on the **Remediation** stage of the [dashboard](/xtm-one/use/dashboard/#follow-the-funnel-and-the-cases), opens the same list.
-2. The list opens on **Needs attention**. The other tabs are **In progress**, **Resolved**, **Accepted risk** and **All**, each with its count.
-3. Type in **Search fix, product or version** to find a fix, or narrow the rows with the **Priority**, **Owner**, **Due** and **Crown jewels** filters.
+1. Go to :menu[CTEM > Cases]. **Open Cases**, in the **Cases** widget of the home page, and **View all cases**, on the **Remediation** stage of the [dashboard](/xtm-one/use/dashboard/#follow-the-funnel-and-the-cases), open the same list.
+2. The list opens on **Open**: the cases in **New**, **Analyzing**, **Waiting for decision**, **Remediating** and **Validating**. The other scopes are **Waiting for decision**, **Closed** and **All**, each with its count.
+3. Narrow the rows with **Mine**, **Unassigned**, **Overdue** or **Critical and high**, which combine. Type in **Search fix, product or version** to find a fix.
 
-::screenshot{id=xtm-one-ctem-cases-list alt="The Cases list of Hélène Marchetti on the Needs attention tab: one Critical case, Upgrade Example Networks Example Edge Gateway to a fixed version, Unassigned; Recompute at the top right."}
+::screenshot{id=xtm-one-ctem-cases-list alt="The Cases list of Hélène Marchetti on the Open scope: one Critical case, Upgrade Example Networks Example Edge Gateway to a fixed version, Unassigned, with the time of the last update and Group by at the top."}
 :::
 
-Each row gives the **Priority**, the **Fix** and its **Issues**, with those restricted to you. It also gives the **Crown jewels** it touches, whether an issue is in **KEV**, the **Owner**, the **Due** date and the **State**. The rows are sorted by priority, 25 per page, and you can export them as CSV.
+Each row gives the **Priority**, the **Fix**, the **Primary assets** it touches, whether an issue is in **KEV**, and the **Assets**. It also gives the **Owner**, the **Due** date, the date **Created**, the **Last change**, the **Status** and who the case **Waits on**. **To validate**, next to the priority, means the running version is not verified yet. The **Issues**, **Signals** and **Age** columns are hidden by default. The rows are sorted by priority, 25 per page, and you can export them as CSV.
 
-In the **Due** filter, **Overdue** keeps the open cases past their due date. **Accepted risk expiring** keeps the accepted risks that expire within 14 days. In the **Owner** filter, **Unassigned** finds the cases nobody holds yet.
+**Closed** holds the resolved cases and the accepted risks. The cases in **Mitigated, watching** show in **All** only.
 
-When no issue of your stack is open, the list says **No open exposure on your stack**. If OpenCTI or OpenAEV could not be read, the list says so, because open exposures there may be missing.
+The filters narrow the rows further: **Status**, **CTEM phase**, **Priority**, **Opened by**, **Owner**, **Due**, **Waits on**, **Primary assets**, **KEV** and **Created**. In **Due**, **Overdue** keeps the open cases past their due date. **Accepted risk expiring** keeps the accepted risks that expire within 14 days. **Opened by** tells **A signal** from **A split**, and from the **Legacy** cases opened before signals.
+
+When no issue of your software is open, the list says **No open exposure on your software**. When an admin turned case opening off, it says **Case opening is off**. If OpenCTI or OpenAEV could not be read, the list says so, because open exposures there may be missing.
+
+### Group, save and switch views
+
+- **Group by** gathers the rows by **Owner**, **Status**, **CTEM phase**, **Priority** or **Fix family**. **No grouping** goes back to one list.
+- **Views** keeps the current list under a **Name of the view** when you click **Save view**. Views are saved in this browser only.
+- **Kanban view** shows every case as a card, in one column per status, or per CTEM phase when you group by phase. **List view** goes back to the rows.
 
 ## Take a case in hand
 
+Changing a case needs **View and decide** or the admin role. With **View signals and cases**, the case is read only.
+
 In the list, select one or more cases, then click an action:
 
-- **Start** moves the cases to **In progress**. You become the owner of those without one; the others keep theirs.
+- **Start** moves the cases to **Remediating**. You become the owner of those without one; the others keep theirs.
 - **Assign owner** gives the cases to a person: type two letters of their name in **Owner**. The owner must see at least one issue of each case.
 - **Set due date** sets the **Due date**, 30 days ahead by default.
 
-Each action opens a dialog for the selected cases, confirmed by the button of the same name. XTM One then tells you how many cases it updated. It lists each refused case with the rule it breaks: for example, a case moves to **In progress** only with an owner.
+Each action opens a dialog for the selected cases, confirmed by the button of the same name. XTM One then tells you how many cases it updated. It lists each refused case with the rule it breaks: for example, a case moves to **Remediating** only with an owner.
 
-On the case page, **Start** does the same for that case: you become its owner if it has none.
+On the case page, **Start** opens **Start this case**: you become its owner if it has none.
+
+### Follow the CTEM loop
+
+An open case moves through the statuses of the CTEM loop. The CTEM loop agents move it, or you do:
+
+- **New**: a signal or a split opened the case, or it was reopened.
+- **Analyzing**: the triage has begun.
+- **Waiting for decision**: a step waits on a person. The **Waits on** column names who, and since when.
+- **Remediating**: a ticket, a plan or a change is under way.
+- **Validating**: the ticket is done and a re-test is pending. A failed re-test returns the case to **Remediating**.
+
+A passing re-test resolves the case. When it proves only a mitigation, the case moves to **Mitigated, watching**. A case with a validation plan closes only on a passing validation, unless a person decides.
 
 ## Resolve or reopen a case
 
 :::steps
 1. Open the case from the list.
-2. Click **Resolve**.
+2. On a case in **Remediating** or **Validating**, click **Resolve**.
 3. In **Evidence**, give what closed the exposure: a ticket, a change or a validation run.
 4. Confirm. The case moves to **Resolved**.
 :::
 
-A case is resolved only with evidence. **Reopen**, on a resolved case or an accepted risk, asks for a **Reason** and returns the case to **Needs attention**.
+A case is resolved only with evidence. **Reopen**, on a closed case or one in **Mitigated, watching**, asks for a **Reason** and returns the case to **New**.
 
 ## Accept the risk
 
@@ -91,7 +130,7 @@ When you decide not to fix an exposure for now, accept its risk for a time. Only
 :::steps
 1. On the case page, click **Accept risk**. In the list, select the cases, then click **Accept risk**.
 2. Enter the **Reason**, up to 500 characters.
-3. In **Expires on**, choose a day at most 90 days away. The case returns to **Needs attention** on that day.
+3. In **Expires on**, choose a day at most 90 days away. The case returns to **New** on that day.
 4. In the list, also choose the **Owner**. On the case page, the case keeps its owner, or you become its owner.
 5. Confirm. The case moves to **Accepted risk**, and its page shows the reason and the expiry date.
 :::
@@ -108,35 +147,62 @@ Split a case when some of its issues need another fix:
 3. Enter the **Name of the new case**, then confirm.
 :::
 
-The new case opens. It starts in **Needs attention** and keeps these issues through every recompute. A closed issue stays with its case.
+The new case opens. It starts in **New** and keeps these issues through every read. A closed issue stays with its case.
 
-To merge cases that share one fix, select two cases or more in the list, then click **Merge**. Choose the **Case to keep**: it keeps its state, owner and history, and takes the issues and history of the others. The other cases disappear, and later recomputes add their issues to the case you kept.
+To merge cases that share one fix, select two cases or more in the list, then click **Merge**. Choose the **Case to keep**: it keeps its status, owner, SLA and history, and takes the issues and history of the others. The other cases disappear, and later reads never reopen them. On the case page, **Merge into another case**, in **More actions**, asks for the **Case to merge into**.
+
+## Pause case opening or delete cases
+
+Admins choose when cases open, and remove the cases opened by mistake.
+
+The **Case opening** switch, on the **Cases** and **Signals** pages, is on by default. While it is off, the confirmed signals wait instead of opening cases, and the switch counts them. A manual split still creates a case. When you turn the switch on with signals waiting, confirm with **Turn on** in **Turn case opening on?**. The signals then open or join cases at once.
+
+To delete cases:
+
+:::steps
+1. In the list, select the cases, then click **Delete**. The trash icon of a row deletes that case only.
+2. Read the preview: the cases, their history, and the open work items and timers that stop. Their signals return to the scope gate.
+3. Type the confirmation, then confirm. This cannot be undone.
+:::
+
+A deleted case whose signals still match opens again, fresh, at the next read. To remove a duplicate, merge it into the case you keep instead.
 
 ## Read a case
 
-The case page shows the fix as its title, with its state, priority and owner. Its cards count the **Open issues** and the **KEV** ones, the **Max CVSS** of the issues you can see, and the **Assets** with their crown jewels.
+The case page shows the fix as its title, with its status, its priority, **To validate** when it applies, and its owner. **Why this case needs attention now** opens the page, and **Waits for a decision** shows the step that waits on a person.
 
-The **Issues** table gives each issue with its **Source**, **CVSS**, **EPSS**, **KEV**, **Assets** and **State**. Type in **Search CVE** to find one, and filter the **Source** on OpenCTI, OpenAEV or the restricted issues.
+When nothing works the case yet, a card offers three ways:
 
-The **History** lists every change with its actor: **System** for recomputes, a person, or **Agent**. It records the creation, the issues added and closed, the changes of state, owner and due date, the splits and the merges. It also shows the notes that agents add.
+- **Use the built-in CTEM loop**: an admin gets **Set up the CTEM loop**. Anyone else gets **Open the CTEM loop fleet**, which opens the loop in [fleets](/xtm-one/build/fleets/), or the list of fleets when there is no loop.
+- **Use your own fleet or agent**: **Add a case automation** hands the case to them.
+- **Work it yourself**: **Start** makes you the owner and moves the case to **Remediating**.
 
-If a link opens **Case not found**, the case does not exist, or none of its issues is visible to you in OpenCTI or OpenAEV.
+The cards count the **Open issues** and the **KEV** ones, the **Max CVSS** of the issues you can see, and the **Assets** with their primary assets. An upgrade case lists its **Running versions**, then the **Affected assets**. **Opened by** groups the signals of the case by trigger path, each with its source.
+
+The cards **How it would be exploited**, **Attack path and blast radius**, **Analyst review**, **Validation**, **Remediation decision**, **Treatment plan** and **Mobilization** fill in as the loop works the case.
+
+The **Issues** table gives each issue with its **Source**, **CVSS**, **EPSS**, **KEV**, **Assets**, **Re-test**, **Fixed version** and **State**. Type in **Search CVE** to find one, and filter the **Source**.
+
+The **History** groups every change by CTEM phase, with its actor: **System**, a person, or **Agent**. It records the creation, the signals and issues, the changes of status, owner and due date, the splits, the merges and the notes.
+
+If a link opens **Case not found**, the case does not exist, or none of its issues or signals is visible to you.
 
 ## Let agents update cases
 
-This requires the Enterprise Edition with AI switched on. The built-in agents **Remediation Coordinator** and **CTEM Mobilization Analyst** can work on cases from the [chat](/xtm-one/use/chat/) or in their runs. They list and read cases, split open issues into a new case, and change the owner, the due date, a note or the state.
+This requires the Enterprise Edition with AI switched on. The built-in agents **Loop Orchestrator**, **Vuln Orchestrator**, **Remediation Coordinator** and **CTEM Mobilization Analyst** work on cases from the [chat](/xtm-one/use/chat/) or in their runs. They list and read cases, split, merge and update several at once. They change the owner, the due date, a note or the status, record tickets and validations, and decide the remediation.
 
-An agent acts as the person of the conversation or the run, and sees only the cases that person sees. It never accepts a risk, and it resolves a case only with evidence. The **History** records each of its changes as **Agent**.
+An agent acts as the person of the conversation or the run, and sees only the cases that person sees. It never accepts a risk, resolves a case only with evidence, and deletes one only for an admin. The **History** records each of its changes as **Agent**.
 
 :::example[Grand Meridian closes an exploited gateway flaw]
-On Monday 13 April 2026, Hélène Marchetti, the CISO of Grand Meridian, opens the cases. **Needs attention** holds "Upgrade Example Networks Example Edge Gateway to a fixed version", **Critical**: its CVE-2024-3400 is in KEV with a CVSS score of 10.
+On Monday 13 April 2026, Hélène Marchetti, the CISO of Grand Meridian, opens :menu[CTEM > Cases]. **Open** holds "Upgrade Example Networks Example Edge Gateway to a fixed version", **Critical**. A signal on the Paris data center edge gateway opened it: its CVE-2024-3400 is in KEV with a CVSS score of 10.
 
-She selects it, assigns it to Julien Bernard of the security operations center (SOC), and sets the due date to 20 April. Julien opens the case and clicks **Start**. On 17 April, he resolves it with the evidence "Change CHG-2026-0414: every Example Edge Gateway upgraded; OpenAEV validation run passed".
+She selects it, assigns it to Julien Bernard of the security operations center (SOC), a member of `CTEM Operators`, and sets the due date to 20 April. Julien opens the case and clicks **Start**: it moves to **Remediating**. On 17 April, he resolves it with the evidence "Change CHG-2026-0414: every Example Edge Gateway upgraded; OpenAEV validation run passed".
 :::
 
 ## What's next
 
 - [Follow the funnel and the cases](/xtm-one/use/dashboard/#follow-the-funnel-and-the-cases) on the dashboard.
-- [Set up the organization profile agents read](/xtm-one/administer/organization-profile/), its tech stack included.
+- [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy) that sets the scope minimum and the SLA.
+- [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - [Ask the agents](/xtm-one/use/chat/) to prepare the fixes.
 - [Review what the agents did](/xtm-one/use/work-history/).

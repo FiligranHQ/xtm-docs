@@ -5,29 +5,30 @@ doc_type: how-to
 products: [xtm-one, opencrq]
 personas: [executive, risk-manager, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-16
+last_reviewed: 2026-11-26
 ---
 
-The **Governance & Risk** page of XTM One answers two questions a CISO gets from the board: are we where we said we would be, and which risks did we accept? It draws your exposure posture over the last 90 days against the posture target your organization set, and shades the gap. It places the accepted risks of the prioritization policy by the days left before they expire, the expired ones in red. The page reads the posture history and the organization profile only, and never calls a model. The posture itself is explained in [Read the home dashboard](/xtm-one/use/dashboard/#read-the-exposure-posture).
+The **Governance & Risk** page of XTM One answers the questions a CISO gets from the board: are we where we said we would be, which risks did we accept, and how fast do we close exposures? It draws your exposure posture over the last 90 days against the posture target your organization set, and shades the gap. It lists the CTEM cases waiting for a decision and counts those whose risk was accepted. It places the accepted risks of the prioritization policy by the days left before they expire, the expired ones in red. Last, it measures how long the steps of the CTEM loop take. The page reads the posture history, the organization profile and the history of the cases, and never calls a model. The posture itself is explained in [Read the home dashboard](/xtm-one/use/dashboard/#read-the-exposure-posture).
 
-::screenshot{id=xtm-one-governance-posture-target alt="The Governance & Risk page of Hélène Marchetti: the header with the exposure posture and its band, the posture target of 75 and the gap to it, the Posture against target chart on the five band zones with the dashed target line, then the Accepted risks strip with three risks of Grand Meridian Hotels, one expired in red, and the SLA adherence card marked Soon."}
+::screenshot{id=xtm-one-governance-posture-target alt="The Governance & Risk page of Hélène Marchetti: above the title, the red badge 46 points below the target of 75; the exposure posture of 29, Critical, and the posture target of 75; the Posture against target chart on the five band zones with the dashed Target 75 line and a single day, Trend after 2 days of history; the Decisions and accepted risks card with no case yet; then the titles of the Accepted risks and SLA adherence cards."}
 
 ## Before you start
 
 - XTM One runs as the XTM platform's command center, with OpenCTI or OpenAEV connected: the posture comes from them. See [Read the home dashboard](/xtm-one/use/dashboard/#what-you-see-depends-on-the-platform).
-- Every user opens the page. Only an administrator sets the posture target and edits the accepted risks.
+- You are an administrator, or a member of a group with a CTEM right: **View signals and cases** or **View and decide**. Every new account joins the `CTEM Viewers` group, which grants the first. Without a right, the address of the page sends you to the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- Only an administrator sets the posture target and edits the accepted risks of the prioritization policy.
 - The page reads the vertical you chose on the dashboard: **Cyber**, **FIMI** or **Fraud**.
 
 ## Open the page
 
-On the home dashboard, the last column of **Exposure lifecycle** is **Governance & Risk**: click it, or its **Open Governance & Risk**. The **Governance & Risk** card, which **Add a widget** offers, has the same button. **Back to Command Center**, at the top of the page, returns to the dashboard.
+On the home dashboard, the last column of **Exposure lifecycle** is **Governance & Risk**: click it, or its **Open Governance & Risk**. The **Governance & Risk** card, which **Add a widget** offers, has the same button. **Back to Command Center**, above the header of the page, returns to the dashboard.
 
 The header gives two figures:
 
 - **Exposure posture**: the measured score out of 100, and its band, the same as on the dashboard.
 - **Posture target**: the score the organization aims for, or `--` while none is set.
 
-Next to **Back to Command Center**, a badge says where the posture stands: "12 points below the target of 75" in red, or "At or above the target of 75" in green. The info button next to the title, **About Governance & Risk**, says what the page shows.
+Above the title, a badge says where the posture stands: "12 points below the target of 75" in red, or "At or above the target of 75" in green. The info button next to the title, **About Governance & Risk**, says what the page shows.
 
 ## Read the posture against its target
 
@@ -47,9 +48,19 @@ The target is a dashed line, labelled "Target 75" for a target of 75. Where the 
 
 Before any day is recorded, the card says "No posture recorded yet: the first day appears after the next sync". With a single day, it shows the point and "Trend after 2 days of history". While no target is set, the card says so instead of the target line: see [Set the posture target](#set-the-posture-target).
 
+## Follow the decisions waiting on cases
+
+**Decisions and accepted risks**, under the chart, reads the CTEM cases you can see, across every phase of the loop. It answers two questions: which cases wait for someone to decide, and which exposures did a person choose not to fix for now?
+
+- A count per status, each a link to the **Cases** list on that status: **Waiting for decision** and **Accepted risk**, such as "Accepted risk: 2 cases".
+- "2 decisions waiting", then up to five of these cases, the oldest wait first, each with "waiting since" and how long ago. Click one to open its case; its **Back to Governance & Risk** returns here.
+- **Open the decisions waiting** opens the **Cases** list on **Waiting for decision**.
+
+With no decision waiting and no accepted risk, the card says "No decision waiting and no accepted risk." Before any case exists, it says that cases appear when a signal matches your scope or when open issues on your software share a fix. To decide on a case or accept its risk, see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+
 ## Check the accepted risks
 
-**Accepted risks** reads the accepted risks of the organization's prioritization policy, each with its subject, its decision owner and its expiry date. Each risk is a dot on a strip that runs from **Today** to 90 days:
+The accepted risks of cases, above, are decisions taken on one case. The **Accepted risks** card below them reads another list: the accepted risks of the organization's prioritization policy, each with its subject, its decision owner and its expiry date. Each risk is a dot on a strip that runs from **Today** to 90 days:
 
 - red: expired;
 - orange: expires within 30 days;
@@ -57,13 +68,30 @@ Before any day is recorded, the card says "No posture recorded yet: the first da
 
 Hover a dot to read the risk and its days. Under the strip, the five risks that expire first are listed, the expired ones at the top, such as "Expired 7 days ago", "Expires today" or "Expires in 18 days". A risk with no subject is left out.
 
-An expired risk is a decision to review with its owner. To change a risk, an administrator edits **Accepted risks** in the **Prioritization policy** card: see [Set up the organization profile agents read](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
+An expired risk is a decision to review with its owner. To change a risk, an administrator edits **Accepted risks** in the **Prioritization policy** card, on the **Exposure policy** tab of :menu[CTEM > Inventory]: see [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
 
-With no accepted risk, the card says "No accepted risk with an expiry in the prioritization policy". An administrator gets **Open the prioritization policy**, which opens the **Exposure** tab of :menu[Administration > Settings > Organization] on the **Prioritization policy** card, where **Accepted risks** is edited.
+With no accepted risk, the card says "No accepted risk with an expiry in the prioritization policy". An administrator gets **Open the prioritization policy**, which opens the **Exposure policy** tab of :menu[CTEM > Inventory] on the **Prioritization policy** card, where **Accepted risks** is edited.
 
 ## Read the SLA adherence
 
 **SLA adherence** is marked **Soon**: it will measure the remediation service level agreements (SLAs) from OpenCRQ. Without OpenCRQ, the card says "SLA adherence needs OpenCRQ". Once an OpenCRQ instance is registered, it says "OpenCRQ is connected: SLA adherence arrives with its remediation SLAs", with a button that opens OpenCRQ.
+
+## Measure how fast the loop runs
+
+**Loop measures**, at the bottom of the page, tells the board how long exposures take to move through the CTEM loop. Each duration is the median over the cases you can see, read from their history: nothing is estimated.
+
+| Measure | From | To |
+| --- | --- | --- |
+| **Signal to case** | The earliest signal behind the case that you may read, when it was observed | The case opening |
+| **Case to first validation** | The case opening | The first validation recorded on the case |
+| **Case to decision** | The case opening | The first move to **Remediating** or **Accepted risk** |
+| **Case to passing re-test** | The case opening | The first validation that passes: passed, or not exposed. An inconclusive result never counts |
+
+A duration under one hour reads "Under 1 hour". Under 48 hours it reads in hours, and beyond in days, both to one decimal. "Median of 4 cases" under the figure says how many cases reached that step. A step no case reached yet says "No case yet", never 0.
+
+**Closed on proof** is the share of resolved cases whose latest validation passes, such as "75%" over "3 of 4 resolved cases". A case resolved on written evidence alone does not count as proven. Before any case is resolved, it says "No resolved case yet".
+
+Before the first case, the card says "No case yet: the measures start with the first case the loop opens".
 
 ## Set the posture target
 
@@ -77,6 +105,8 @@ The posture target is the score the organization commits to, such as 75 for a po
 :::
 
 "Posture target saved" confirms it. The target line and the gap show at once, and the dashboard's **Governance & Risk** column gives the target too. Each save writes a new version of the organization profile. The target is not part of the organization summary agents receive.
+
+Only the target is saved: the rest of the profile stays as stored. When someone saved the profile after you opened the page, "The posture target was not saved" says that the profile changed since your version: reload the page and set the target again.
 
 Anyone else reads "No posture target yet: an administrator sets it" until one is set.
 
@@ -93,6 +123,8 @@ On Sunday 12 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels, prep
    | `CVE-2023-4966` on the Madrid VPN gateway | Julien Bernard | "Expired 7 days ago", in red |
    | `CVE-2024-3094` on the legacy build server | Marc Dupuis | "Expires in 18 days", in orange |
    | Front-desk printer firmware 2.1 in Paris | Hélène Marchetti | "Expires in 79 days" |
+
+5. In **Decisions and accepted risks**, she reads "No decision waiting and no accepted risk.": no case waits for the committee.
 
 She asks Julien Bernard to renew the Madrid decision or to patch the gateway before Monday. The committee then sees one commitment, one gap, and every accepted risk with its owner.
 :::

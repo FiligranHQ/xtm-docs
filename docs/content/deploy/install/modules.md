@@ -44,7 +44,7 @@ XTM Composer always manages both OpenCTI and OpenAEV.
    git pull
    ```
 
-2. Remove the lines that no longer do anything from `.env`: `XTM_COMPOSER_OPENCTI_ENABLE` and `XTM_COMPOSER_OPENAEV_ENABLE`, which turned XTM Composer off for one platform, and the module names of `COMPOSE_PROFILES`, which listed the modules to start. Keep `COMPOSE_PROFILES=opensandbox` if you run OpenSandbox.
+2. Remove the lines that no longer do anything from `.env`: `XTM_COMPOSER_OPENCTI_ENABLE` and `XTM_COMPOSER_OPENAEV_ENABLE`, which turned XTM Composer off for one platform, and the module names of `COMPOSE_PROFILES`, which listed the modules to start. The only profile left is `opensandbox`, which starts the OpenSandbox server of XTM One: the command turns a `COMPOSE_PROFILES` line that names it into `COMPOSE_PROFILES=opensandbox`, and removes the others. Keep `COMPOSE_PROFILES=opensandbox` if you run OpenSandbox.
 
    ```bash
    sed -i.bak -E '/^(XTM_COMPOSER_OPENCTI_ENABLE|XTM_COMPOSER_OPENAEV_ENABLE)=/d; s/^COMPOSE_PROFILES=.*opensandbox.*/COMPOSE_PROFILES=opensandbox/; /^COMPOSE_PROFILES=/{/=opensandbox$/!d;}' .env

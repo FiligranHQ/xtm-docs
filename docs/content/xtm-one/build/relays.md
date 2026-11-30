@@ -10,7 +10,7 @@ migrated_from:
   - xtm-one:/usage/resources/relays/
 ---
 
-A relay lets XTM One reach the services of a network it cannot reach directly, such as a SIEM in your datacenter, an internal API or an on-premises OpenCTI, without opening a single inbound connection to that network. You install the relay on a machine or in a container inside the network. It connects out to XTM One over HTTPS and carries the requests of the integrations and MCP servers routed through it. This page creates a relay group, enrolls a relay, routes a resource through it and follows its traffic.
+A relay lets XTM One reach the services of a network it cannot reach directly, such as a SIEM in your datacenter, an internal API or an on-premises OpenCTI, without opening a single inbound connection to that network. You install the relay on a machine or in a container inside the network. It connects out to XTM One over HTTPS and carries the requests of the integrations, MCP servers and flow HTTP steps routed through it. This page creates a relay group, enrolls a relay, routes a resource through it and follows its traffic.
 
 ::diagram{id=xtm-one-build-relays-path}
 
@@ -53,7 +53,7 @@ Two lists decide what a relay reaches, and a request must pass both:
 
 ::screenshot{id=xtm-one-build-relays-enroll alt="The Enroll a relay in Paris datacenter dialog on Docker: the optional relay name, booking-tools.grand-meridian.example:443 under What may it reach?, taken from the group's allowed destinations, and Generate the install command."}
 
-The enrollment key in the command is shown only once. A key for one machine enrolls one relay and expires soon; a key for several Kubernetes replicas stays valid for 7 days, and each replica enrolls as its own relay. Your XTM One serves the relay installers itself, so a deployment without internet access needs nothing else. A relay installed as a service updates itself; a relay in a container is updated by pulling a newer image.
+The enrollment key in the command is shown only once. A key for one machine enrolls one relay and expires soon; a key for several Kubernetes replicas stays valid for 7 days, and each replica enrolls as its own relay. Your XTM One serves the Linux, Windows and macOS installers itself; the Docker and Kubernetes commands pull the `xtmone/relay` image, so on a network without internet access, make it available from a registry the network reaches. A relay installed as a service updates itself; a relay in a container is updated by pulling a newer image.
 
 ### Change what a relay reaches
 
@@ -72,24 +72,35 @@ On the relay's machine, `xtm-one-relay status` says whether it is enrolled and c
 
 ## Route a resource through the group
 
-On the configuration of an integration or of a remote MCP server, choose the group under **Route through** instead of **Direct (from the platform)**. The field warns you when no relay of the group is online, or when the group's or a relay's list does not include the resource's address. An integration of a service reached only through a relay, such as an LM Studio model server, offers no **Direct (from the platform)**: it cannot be created without a group. A local MCP server (**Subprocess (stdio)**) runs on the platform itself and cannot be routed.
+On the configuration of an integration or of a remote MCP server, choose the group under **Route through** instead of **Direct (from the platform)**. The field warns you when no relay of the group is online, when the group's list does not include the resource's address, or when none of the relays' lists does. A local MCP server (**Subprocess (stdio)**) runs on the platform itself and cannot be routed.
 
 See [Connect an MCP server](/xtm-one/build/mcp-servers/) and [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
 
 ## Follow a group
+
+The **Relays** tab of :menu[Tools & Integrations > Connections] lists the relay groups you can see: the company-managed ones, the ones shared with you and your own. A line above the cards counts the relays online across them and the resources routed through them. Each card shows:
+
+- The group's name, zone and description, with a **Company-managed** or **Shared** badge.
+- Its relays online out of its relays enrolled. The dot is green while one relay is online, amber when the group has relays and none is online, grey when it has none yet.
+- How many integrations and MCP servers are routed through it.
+- How many **Allowed destinations** it sets, or **Each relay's list** when it sets none and leaves the decision to the relays.
+
+The search box finds a group by its name, zone, description or tags. Click a card to open the group's page.
+
+::screenshot{id=xtm-one-build-relays-list alt="The Relays tab of Connections for an administrator: the Paris datacenter card, zone Paris and company-managed, with one allowed destination and no relay enrolled yet, beside the New relay group button."}
 
 The group's page has six tabs:
 
 - **Overview**: relays online, requests and failures over the last 24 hours, latency, traffic and the destination policy.
 - **Relays**: each relay with its status, version, connection (**WebSocket** or **Long-poll**), what its own list allows and when it was last seen. **Revoke** cuts a relay off at once; **Enrollment keys** lists the keys.
 - **Routed resources**: what is routed through the group.
-- **Activity**: every request a relay carried, newest first, with its method and address, its outcome, its source (an integration, an MCP server, a flow or a test), the relay, the duration and the size. Never a header, a body or a credential. Search by host, narrow the list with the **Outcome** (**Succeeded** or **Failed**) and **Relay** filters, where you can pick several relays at once, and **Clear all filters** to start over. Click **When** to put the oldest first, and **Export CSV** to download the rows of the page. The page size and the columns you hide under **Columns** are kept in your browser for your next visit. Hover a failed outcome to read why it failed and what to check.
+- **Activity**: the requests the relays carried, kept 30 days by default, newest first, with its method and address, its outcome, its source (an integration, an MCP server, a flow or a test), the relay, the duration and the size. Never a header, a body or a credential. Search by host, narrow the list with the **Outcome** (**Succeeded** or **Failed**) and **Relay** filters, where you can pick several relays at once, and **Clear all filters** to start over. Click **When** to put the oldest first, and **Export CSV** to download the rows of the page. The page size and the columns you hide under **Columns** are kept in your browser for your next visit. Hover a failed outcome to read why it failed and what to check.
 - **Diagnostics**: **Test a destination** sends one request from the group's network, and the commands to run on the relay's machine when something does not connect.
 - **Settings**: name, zone, allowed destinations, sharing, and **Delete this group**, refused while something is still routed through it.
 
 <!-- shot: xtm-one-build-relays-group -->
 
-The security audit, in :menu[Administration > Settings > Access and security > Security audit], reports relays that allow every destination, relays older than the minimum supported version, groups in use with no relay online, and groups with a single relay.
+The security audit, in :menu[Administration > Settings > Access and security > Security audit], reports relays that allow every destination, relays older than `RELAY_MIN_SUPPORTED_VERSION` (or that no minimum version is set), and, among the groups resources are routed through, those with no relay online and those that rely on a single relay.
 
 :::example[Reach the booking platform in the Paris datacenter]
 The internal MCP server of the hotel booking platform listens on `booking-tools.grand-meridian.example:443`, inside the Paris datacenter, which accepts no inbound connection from the internet. Hélène Marchetti creates the group in :menu[Tools & Integrations > Connections], tab **Relays**, **New relay group**:

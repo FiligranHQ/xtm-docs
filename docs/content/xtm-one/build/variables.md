@@ -34,9 +34,9 @@ A variable is a named value you store once in XTM One and reference wherever an 
 
 ::screenshot{id=xtm-one-build-variables-board alt="The Variables tab of Connections for Sophie Laurent: BOOKING_API_TOKEN with its Secret badge and its value masked, and SOC_ESCALATION_EMAIL showing its address, each with its Copy reference button and its tags."}
 
-Clicking a card opens the same dialog to edit or **Delete** the variable. There is no detail page.
+Clicking a card opens the same dialog to edit or **Delete** the variable. There is no detail page: an administrator who opens a colleague's private variable from :menu[Administration > Objects] lands on this tab with its dialog open, even though the list itself does not show that variable.
 
-The view switch shows the variables as cards or as a table with their **Value**, **Type**, **Tags** and **Updated** date, where clicking a row opens the same dialog. Search them by name or description and filter them by tag; **Clear all filters** resets both. **Columns** hides the columns you do not need, and your browser keeps that choice and the page size for your next visit.
+The view switch shows the variables as cards or as a table with their **Value**, **Type**, **Tags** and **Updated** date, where clicking a row opens the same dialog. Search them by name, description or value and filter them by tag; **Clear all filters** resets both. **Columns** hides the columns you do not need, and your browser keeps that choice and the page size for your next visit.
 
 ## Reference it
 
@@ -53,7 +53,7 @@ A reference is replaced only for the person the work runs as, and only if that p
 
 | The work | Runs as |
 | --- | --- |
-| A chat | The person chatting |
+| A chat | The person chatting; a chat through the agent's public link reads company-managed variables only |
 | An assignment run | The person who triggered it, else its run-as user, else its owner |
 | A flow | Its owner, or the person who ran it |
 | An integration's **API key** or **Client secret** | The integration's owner; an integration with no owner reads company-managed variables only |

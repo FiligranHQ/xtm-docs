@@ -5,23 +5,23 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-26
 ---
 
 Your organization's profile tells agents who you are. Tracked organizations tell them who you depend on and who you serve: the providers whose breach can reach you, the customers whose breach is your exposure, your partners and your subsidiaries. This page adds them one by one or drafts a whole list with AI, links each one to its organization in OpenCTI, and says where agents read them.
 
-::screenshot{id=xtm-one-administer-tracked-organizations alt="The Tracked organizations card of the Business tab of Settings > Organization, with Draft with AI and Add an organization at the top right, and four organizations of Grand Meridian Hotels: Tidewell Payments, Lanternway Hotel Cloud, Grand Meridian Iberia and Example CERT, each with its relationship, criticality, OpenCTI link and Monitoring off."}
+::screenshot{id=xtm-one-administer-tracked-organizations alt="The Tracked organizations card of the Business tab of CTEM > Inventory, with Draft with AI and Add an organization at the top right, and four organizations of Grand Meridian Hotels: Tidewell Payments, Lanternway Hotel Cloud, Grand Meridian Iberia and Example CERT, each with its relationship, criticality, OpenCTI link and Monitoring off."}
 
 ## Before you start
 
-- Your account is an administrator. Only administrators open Settings, and only they add, change or archive a tracked organization.
+- Your account is an administrator. Every user with a CTEM right reads the list on :menu[CTEM > Inventory], without its buttons; see [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem). Only administrators add, change or archive a tracked organization.
 - To link an organization to OpenCTI, the platform has a company-managed OpenCTI integration, and it gives you a token: the search runs on that OpenCTI, as you. See [Connect agents to your tools](/xtm-one/build/integrations/).
-- **Draft with AI** needs the Enterprise Edition and AI switched on. Otherwise, the button shows a lock and opens no draft. Each run spends your agentic quota. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
+- **Draft with AI** needs the Enterprise Edition and AI switched on. Otherwise, the button shows a lock and opens no draft. Each run spends your agentic quota, unless all its names are tracked already. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 
 ## Add an organization
 
 :::steps
-1. Open :menu[Administration > Settings > Organization], then the **Business** tab of the profile. The **Tracked organizations** card is under **Crown jewels**. Its address, `/settings/organization/profile/business`, opens that tab directly.
+1. Open :menu[CTEM > Inventory], then the **Business** tab. The **Tracked organizations** card is under **Primary assets and business services**. Its address, `/ctem/inventory/business`, opens that tab directly.
 2. Click **Add an organization**.
 3. In **Name**, type the name agents will use for it in briefs and reports.
 4. In **Relationship**, pick what it is to your organization: **Provider** (it supplies a product or a service you depend on), **Customer**, **Partner** or **Subsidiary**. Agents word their briefs from it: a provider's breach can reach you, a customer's breach is your exposure.
@@ -49,7 +49,7 @@ To add many organizations at once, for example from a supplier export, let a mod
 
 A run drafts the first 50 names: run it again for the next ones. It takes one agentic request of your quota per 10 names not yet tracked. When your quota is spent, the dialog says "Your agentic quota is spent." and links to :menu[Administration > Settings > Usage and quotas].
 
-For each name, the model reads your organization's profile and proposes a sector, regions, a relationship and a criticality, with how sure it is and why. XTM One also searches the connected OpenCTI for organizations of that name or alias, and picks the match when exactly one has that very name.
+For each name, the model reads your organization's profile and proposes a sector, regions, a relationship and a criticality, with how sure it is and why. XTM One also searches the connected OpenCTI for organizations of that name or alias, and picks the match when exactly one has that very name or alias.
 
 ## Review the draft
 
@@ -58,18 +58,18 @@ The review page, **Review drafted organizations**, lists one row per name, with 
 ::screenshot{id=xtm-one-administer-tracked-organizations-review alt="The Review drafted organizations page of a supplier export: Corvane Guest Wi-Fi and Saltmarsh CERT with High confidence, Harbourline Linen Services with Low confidence, and Tidewell Payments marked Already tracked, with Discard draft and Create accepted (0) at the top right."}
 
 :::steps
-1. Check each row's **OpenCTI organization**. Pick another match, or clear it. A row with **No match** is created without a link.
+1. Check each row's **OpenCTI organization**. Pick another match. Clearing a match the draft picked does not remove it: the organization is still created linked to it, so change its OpenCTI organization afterwards with its edit icon. A row with **No match** is created without a link.
 2. Click the accept or reject icon of each row, or select rows and click **Accept selected** or **Reject selected**.
 3. Click **Create accepted**. The button shows how many rows you accepted.
 :::
 
-Only the accepted rows are created, each one with **Monitoring off**, and you are back on :menu[Administration > Settings > Organization], on its first tab, **Identity and risk**. Open **Business** to see them in the list. Each one's sector and regions become its profile. The rows still to review are rejected, and the draft is closed: nothing more can be created from it. **Discard draft** closes it without creating anything.
+Only the accepted rows are created, each one with **Monitoring off**, and you are back on :menu[Administration > Settings > Organization], on its first tab, **Organization**. Open the **Business** tab of :menu[CTEM > Inventory] to see them in the list. Each one's sector and regions become its profile. The rows still to review are rejected, and the draft is closed: nothing more can be created from it. **Discard draft** closes it without creating anything.
 
 The review page has its own address, `/settings/organization/tracked/ai-draft/` followed by the draft's id: keep it to come back to a draft you have not decided yet, or to send it to another administrator. A decided draft still opens, read-only, with each row marked **Accepted** or **Rejected** and the line "This draft was already decided; nothing more can be created from it."
 
 An agent can decide a draft for you too. A draft waiting for review is a pending proposal of the organization profile. An agent with the built-in tool group **Organization Profile Editing**, on a turn that acts for an administrator, lists the pending proposals and accepts or rejects one. It names the rows it accepts; the others are rejected, as with **Create accepted**. Each accepted row keeps the OpenCTI organization the draft picked, and each decision writes an audit log entry. The review page then opens read-only. See [Let an agent maintain the profile](/xtm-one/administer/organization-profile/#let-an-agent-maintain-the-profile).
 
-Some rows may show **Already tracked**, with the line "See it in Tracked organizations", or **Not drafted**. Neither can be selected. Click an **Already tracked** row to go back to :menu[Administration > Settings > Organization]: the organization is listed on its **Business** tab. When the model failed on some names, a line says how many, **Details** says why, and **Retry** opens the dialog again with those names, for a new run. When OpenCTI could not be searched, every row shows **No match**: check the OpenCTI integration and your token, then draft again.
+Some rows may show **Already tracked**, with the line "See it in Tracked organizations", or **Not drafted**. Neither can be selected. Click an **Already tracked** row to go back to :menu[Administration > Settings > Organization]: the organization is listed on the **Business** tab of :menu[CTEM > Inventory]. When the model failed on some names, a line says how many, **Details** says why, and **Retry** opens the dialog again with those names, for a new run. When OpenCTI could not be searched, every row shows **No match**: check the OpenCTI integration and your token, then draft again.
 
 ## Change or archive an organization
 

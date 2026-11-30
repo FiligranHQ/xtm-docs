@@ -61,21 +61,21 @@ To go back to the version you had, restore the backup you take in step 1: the ol
    It lists one `.tgz` file for each volume of your deployment but `esdata`, none of them empty.
    :::
 
-2. Get the new deployment files.
+2. Get the new deployment files. If your stack runs MinIO or Silo as its S3 storage, first move the `s3data` volume as *From MinIO or Silo* in the [XTM Docker README](https://github.com/FiligranHQ/xtm-docker#readme) describes: the new `minio` service runs RustFS, which does not start on a volume written by MinIO or Silo, and the first steps of that move run before the pull.
 
    ```bash
    git pull
    ```
 
-   The new files split the stack: `docker-compose.yml` includes one file per shared service, in `infra/`, and one per module, in `modules/`. The service names and the volumes stay the same, except PostgreSQL, which moved to a new `pgsqlshareddata` volume, and the `minio` service, which now runs RustFS (see [Before you start](#before-you-start)). A `.env` written before OpenCRQ joined the stack needs `OPENCRQ_ADMIN_TOKEN` and `OPENCRQ_POSTGRES_PASSWORD`, as in `.env.sample`, with values of your own: without the password, `opencrq-db-init` fails and OpenCRQ does not start. If `git pull` refuses because you changed `docker-compose.yml`, move your changes to `docker-compose.override.yml` first: see [Stay on a version or an LTS line](#stay-on-a-version-or-an-lts-line). If you pinned the versions, set the new ones now, as that section describes. If `docker volume ls` lists a volume whose name ends in `pgsqldata` or `pgsqlxtmonedata`, your deployment still has its own PostgreSQL containers: follow [Move to the shared PostgreSQL instance](#move-to-the-shared-postgresql-instance) instead of steps 2 and 3.
+   The new files split the stack: `docker-compose.yml` includes one file per shared service, in `infra/`, and one per module, in `modules/`. The service names, their settings and the volumes stay the same, except PostgreSQL, which moved to a new `pgsqlshareddata` volume, and the `minio` service, which now runs RustFS (see [Before you start](#before-you-start)). A `.env` written before OpenCRQ joined the stack needs `OPENCRQ_ADMIN_TOKEN` and `OPENCRQ_POSTGRES_PASSWORD`, as in `.env.sample`, with values of your own: without the password, `opencrq-db-init` fails and OpenCRQ does not start. If `git pull` refuses because you changed `docker-compose.yml`, move your changes to `docker-compose.override.yml` first: see [Stay on a version or an LTS line](#stay-on-a-version-or-an-lts-line). If you pinned the versions, set the new ones now, as that section describes. If `docker volume ls` lists a volume whose name ends in `pgsqldata` or `pgsqlxtmonedata`, your deployment still has its own PostgreSQL containers: follow [Move to the shared PostgreSQL instance](#move-to-the-shared-postgresql-instance) instead of steps 2 and 3.
 
-   Every module always starts, and XTM Composer always manages both OpenCTI and OpenAEV: the only profile left is `opensandbox`, the optional OpenSandbox server of XTM One. A `COMPOSE_PROFILES` line that names modules, `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE` left in `.env` does nothing: remove them, but keep `COMPOSE_PROFILES=opensandbox` if you run OpenSandbox.
+   Every module always starts, and XTM Composer always manages both OpenCTI and OpenAEV: the only profile left is `opensandbox`, which starts the optional OpenSandbox server of XTM One. A `COMPOSE_PROFILES` line that names modules, `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE` left in `.env` does nothing: remove them, but keep `COMPOSE_PROFILES=opensandbox` if you run OpenSandbox. The command turns a `COMPOSE_PROFILES` line that names `opensandbox` into `COMPOSE_PROFILES=opensandbox`, and removes the others.
 
    ```bash
    sed -i.bak -E '/^(XTM_COMPOSER_OPENCTI_ENABLE|XTM_COMPOSER_OPENAEV_ENABLE)=/d; s/^COMPOSE_PROFILES=.*opensandbox.*/COMPOSE_PROFILES=opensandbox/; /^COMPOSE_PROFILES=/{/=opensandbox$/!d;}' .env
    ```
 
-   A service of `docker-compose.override.yml` with a `profiles:` line starts only while one of its profiles is turned on. Without its profile in `COMPOSE_PROFILES`, a service you added with a line such as `profiles: ["opencti-connectors"]` no longer starts: remove that line from it.
+   A service of `docker-compose.override.yml` with a `profiles:` line starts only while one of its profiles is turned on. Unless `COMPOSE_PROFILES` turns its profile on, a service you added with a line such as `profiles: ["opencti-connectors"]` no longer starts: remove that line from it.
 
    :::verify
    ```bash

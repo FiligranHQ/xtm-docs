@@ -97,7 +97,7 @@ Each AI feature of OpenCTI is a task XTM One calls an intent. When OpenCTI regis
 
 | Intent | What it does in OpenCTI | Built-in agent |
 | --- | --- | --- |
-| `global.assistant` | **Ask Ariane** | **CTEM Assistant**, which hands the conversation to the **OpenCTI Assistant** for a question about OpenCTI |
+| `global.assistant` | **Ask Ariane** | **OpenCTI Assistant**, which hands the conversation to another agent, such as the **CTEM Assistant**, for a question beyond OpenCTI |
 | `global.fix_spelling`, `global.make_it_shorter`, `global.make_it_longer`, `global.change_tone`, `global.summarize`, `global.explain` | **Ask AI** next to text fields | **OpenCTI Assistant** |
 | `cti.container_summary` | **AI Insights**: **Container summary** and **Containers digest** | **OpenCTI Entity Insights** |
 | `cti.entity_activity`, `cti.entity_forecast`, `cti.entity_history` | **AI Insights**: **Activity**, **Forecast**, **Internal history** | **OpenCTI Entity Insights** |

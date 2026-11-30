@@ -67,7 +67,7 @@ Each AI feature of OpenAEV is a task XTM One calls an intent. When OpenAEV regis
 
 | Intent | What it does in OpenAEV | Built-in agent |
 | --- | --- | --- |
-| `global.assistant` | **Ask Ariane** | **CTEM Assistant**, which hands the conversation to the **OpenAEV Assistant** for a question about OpenAEV |
+| `global.assistant` | **Ask Ariane** | **OpenAEV Assistant**, which hands the conversation to another agent, such as the **CTEM Assistant**, for a question beyond OpenAEV |
 | `global.fix_spelling`, `global.make_it_shorter`, `global.make_it_longer`, `global.change_tone`, `global.summarize`, `global.explain` | **Ask AI** next to text fields | **OpenAEV Assistant** |
 | `aev.message_generator` | **Ask AI** > **Generate a message**, in the content of an inject | **OpenAEV Assistant** |
 | `aev.media_article_generator` | **Ask AI** > **Generate an article**, in a media article | **OpenAEV Assistant** |

@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-26
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/integrations/
@@ -24,7 +24,7 @@ An integration connects XTM One to a service your team works in, such as Jira, S
 
 ## The integrations of the registered modules
 
-When an administrator registers OpenCTI, OpenAEV or OpenCRQ with XTM One, the registration creates a company-managed integration named after the platform, for example **Grand Meridian OpenCTI**. Its **Authentication Mode** is **Managed by the platform**: it stores no credential, and every call carries a short-lived token signed for the person the agent works for. An agent bound to it reads and writes in OpenCTI with that person's rights, never more.
+When an administrator registers OpenCTI, OpenAEV or OpenCRQ with XTM One, the registration creates a company-managed integration named after the platform, for example **Grand Meridian OpenCTI**. Its **Authentication mode** is **Managed by the platform**: it stores no credential, and every call carries a short-lived token signed for the person the agent works for. An agent bound to it reads and writes in OpenCTI with that person's rights, never more.
 
 Its configuration is kept up to date by the registration and cannot be edited, with a few exceptions. An administrator changes them with **Edit** on the **Configuration** card, then **Save changes**, and the next registration keeps them:
 
@@ -45,14 +45,14 @@ When the deployment sets a Brave Search or a Google Search API key, XTM One crea
 
 :::steps
 1. Open :menu[Tools & Integrations > Integrations] and click **New Integration**.
-2. Search the catalog, or narrow it with the filters on its left, and pick the service. A filter whose name is too long for the column ends with an ellipsis: hover it to read it whole. **Certified** marks the integrations Filigran qualifies and supports: the Filigran products, and the services its own agent fleets run on every day in production. Among them are Jira, GitHub, Slack, Microsoft 365, Google, Notion, HubSpot, Microsoft Defender and HackerOne. **Preview** marks the others. A provider an administrator switched off shows **Disabled by your administrator**.
+2. Search the catalog, or narrow it with the filters on its left, and pick the service. A filter whose name is too long for the column ends with an ellipsis: hover it to read it whole. **Certified** marks the integrations Filigran qualifies and supports: the Filigran products, and the services its own agent fleets run on every day in production. Among them are Jira, GitHub, Slack, Microsoft 365, Google, Notion, HubSpot, Microsoft Defender and HackerOne. **Preview** marks the other built-in services; a custom integration your organization defined carries neither. A provider an administrator switched off shows **Disabled by your administrator**.
 3. Enter a **Name** your colleagues will recognize, and a **Description** of what the connection reaches. Agents read the description as context for its tools, so say which workspace, site or projects it covers.
 4. Fill in the credentials the **Authentication mode** asks for:
-   - **OAuth**: keep **Use admin pre-configured credentials** when your administrator set up the app, or enter your own **Client ID** and **Client Secret**. Register your platform's address followed by `/api/oauth/callback` as the redirect URI of your own app.
+   - **OAuth**: when your administrator set up the app, the form reads **OAuth credentials pre-configured by admin** and asks for nothing. To use your own app instead, click **I want to use my own Client ID & Secret instead** and enter its **Client ID** and **Client Secret**; **Use admin pre-configured credentials** takes you back. Register your platform's address followed by `/api/oauth/callback` as the redirect URI of your own app.
    - **API key** or **Bot token**: paste the key the service issued for XTM One.
 
-   The line under each credential field says where your account of the service shows it, and refers to the **Setup guide** when the provider has one.
-5. For a service inside your network, choose its relay group in **Route through**. A service reached only through a relay, such as an LM Studio model server, offers no **Direct (from the platform)** choice: **Create integration** stays unavailable until you pick a group. See [Reach on-premise tools through a relay](/xtm-one/build/relays/).
+   The fields follow the mode you choose, and so does the **Setup guide** when the provider has one. The line under each credential field says where your account of the service shows it. Some services also ask for settings of their own, such as their address: the bubble next to a field's name explains it, and **Optional** marks a field you may leave empty. A value the field does not accept, such as a number out of its range, is named under it, and XTM One saves nothing until you correct it.
+5. For a service inside your network, choose its relay group in **Route through**, or keep **Direct (from the platform)** when the platform reaches it. A model server such as LM Studio works either way: enter its address as the platform, or the relay, reaches it. See [Reach on-premise tools through a relay](/xtm-one/build/relays/).
 6. Click **Create integration**, then, for OAuth, click **Authorize** and sign in at the service with the account the agents will act as. Accept every permission the consent screen asks for.
 7. Click **Test connection**. A **Connection successful** answer means the credentials work.
 :::
@@ -65,7 +65,7 @@ The status badge of each card on the list page tells you at a glance whether a c
 
 Open the integration's **Configuration** tab. The **Available Tools** card splits its tools into **Read Tools**, which retrieve information, and **Write Tools**, which change something in the service. That split is how you judge the risk of binding it. Hover a tool and click **Test** to try it with the real credentials before any agent does.
 
-Some write tools reach far. The Microsoft Intune integration creates and updates configuration policies and remediation scripts, runs a remediation on a device, and assigns a policy, script or app to groups, to every device or to every user. The Microsoft integration posts in Teams chats as the signed-in account, and adds or removes an emoji reaction on any message of a chat that account belongs to. It also renames and moves OneDrive and SharePoint files and folders, sends them to the recycle bin, and converts a Word, PowerPoint or Excel file to PDF, kept in the conversation or also saved beside the original. The OpenAEV integration reads and changes OpenAEV's runtime settings, such as the inject execution threshold, except a setting its environment variable pins. The OVHcloud integration reboots, starts and stops bare metal servers, Public Cloud instances, VPS and Hosted Private Cloud virtual machines. The Grafana integration creates, updates and deletes Grafana-managed alert rules. Keep such tools for the agents whose task needs them.
+Some write tools reach far. The Microsoft Intune integration creates and updates configuration policies and remediation scripts, runs a remediation on a device, and assigns a policy, script or app to groups, to every device or to every user. The Microsoft integration posts in Teams chats as the signed-in account, and adds or removes an emoji reaction on any message of a chat that account belongs to. It also renames and moves OneDrive and SharePoint files and folders, sends them to the recycle bin, and converts a Word, PowerPoint or Excel file to PDF, kept in the conversation or also saved beside the original. It writes the metadata columns of a file in a SharePoint document library. It adds people to a team, or to a private or shared channel, as members or owners, and removes them. The permissions these tools need, TeamMember.ReadWrite.All and ChannelMember.ReadWrite.All, take an administrator's consent in most tenants. The OpenAEV integration reads and changes OpenAEV's runtime settings, such as the inject execution threshold, except a setting its environment variable pins. The OVHcloud integration reboots, starts and stops bare metal servers, Public Cloud instances, VPS and Hosted Private Cloud virtual machines. The Grafana integration creates, updates and deletes Grafana-managed alert rules. Keep such tools for the agents whose task needs them.
 
 The XTM Hub integration gives one tool per operation of the XTM Hub API, each acting with the personal API token the integration holds. The tools of its queries read and those of its mutations write, so a read-only binding keeps the reads.
 
@@ -75,12 +75,57 @@ The GIPHY integration, connected with an API key from the GIPHY Developers dashb
 
 On the same tab:
 
-- **Ask for approval before running its tools** makes an agent that asks before running tools stop for a person's decision on every tool of this integration. See [Govern how AI is used](/xtm-one/administer/ai-governance/).
-- For a service that sends events, a card says which changes an agent can react to and how they arrive. New Slack messages, and new Microsoft 365 emails and Teams messages, are read every 5 minutes with no setup. For Slack messages in real time, set the URL the card shows as the Request URL of your Slack app, and store the app's Signing Secret in the integration's **Signing secret** field (or in the Slack OAuth default, when your administrator provides the app). Store the secret before you enter the URL.
-- A Jira integration wakes the assignments that react to Jira: new issues, changes, transitions, reassignments and comments are read every minute. For a Jira integration connected with OAuth, XTM One also registers a Jira webhook, so that a change arrives the moment it is made, when the platform's address is a public `https` URL Jira can call. [Create an agent](/xtm-one/build/agents/) sets up these assignments. When an agent mentions a Jira user in a comment, a description or a worklog it writes, the mention is a real one, and Jira notifies that person.
-- A Wordsmith integration wakes the assignments that react to Wordsmith events, such as a task assigned, a review completed or an input request from a Wordsmith agent. For each enabled assignment, XTM One creates a signed webhook endpoint in Wordsmith, checks it every 6 hours, and deletes it when the assignment stops reading Wordsmith. Every 15 minutes it also reads the Wordsmith event log, so a delivery Wordsmith gave up on still runs once. Connected with OAuth, XTM One registers itself with Wordsmith: there is no client ID to enter, but Wordsmith must first allow the platform's redirect URI. Until then, use an API key.
+- **Ask for approval before running its tools** makes an agent that asks before running tools stop for a person's decision on every tool of this integration. See [Protect your data and approve what agents do](/xtm-one/administer/ai-governance/).
+- For a service that sends events, the **Event Triggers** card lists the changes an agent can react to, and the **Webhooks** card what to set up in the service. See [Let agents react to a service's events](#let-agents-react-to-a-service-s-events).
 
 The **Overview** tab says why a connection works or does not (authentication, authorized and missing scopes). Its **Who can use it** card lists everyone who reaches the integration: look there before you change a shared integration. See [Share it](#share-it).
+
+## Let agents react to a service's events
+
+An assignment can wake an agent when something changes in a service: a message, a ticket, an alert. [Create an agent](/xtm-one/build/agents/) sets up these assignments. On the integration's **Configuration** tab, the **Event Triggers** card lists the events and how each one arrives: read by polling, sent by the service to a webhook, or read in real time from an event stream. When the service sends its events, the **Webhooks** card gives the address to enter in it. A service whose events are all read by polling needs nothing: its creation form says that no webhook needs to be configured.
+
+- New Slack messages, and new Microsoft 365 emails and Teams messages, are read every 5 minutes with no setup. For Slack messages in real time, set the URL of the **Webhooks** card as the Request URL of your Slack app. Store the app's Signing Secret in the integration's **Signing secret** field (or in the Slack OAuth default, when your administrator provides the app) before you enter the URL.
+- A Jira integration wakes the assignments that react to Jira: new issues, changes, transitions, reassignments and comments are read every minute. For a Jira integration connected with OAuth, XTM One also registers a Jira webhook, so that a change arrives the moment it is made, when the platform's address is a public `https` URL Jira can call. When an agent mentions a Jira user in a comment, a description or a worklog it writes, the mention is a real one, and Jira notifies that person.
+- A Wordsmith integration wakes the assignments that react to Wordsmith events, such as a task assigned, a review completed or an input request from a Wordsmith agent. For each enabled assignment, XTM One creates a signed webhook endpoint in Wordsmith, checks it every 6 hours, and deletes it when the assignment stops reading Wordsmith. Every 15 minutes it also reads the Wordsmith event log, so a delivery Wordsmith gave up on still runs once. Connected with OAuth, XTM One registers itself with Wordsmith: there is no client ID to enter, but Wordsmith must first allow the platform's redirect URI. Until then, use an API key.
+
+### Receive Notion's events
+
+A Notion integration wakes the assignments that react to a new comment, a new page, a change of a page's properties or content, or a change of the rows of a database. Notion sends them through its webhooks: XTM One polls nothing. Only the people who manage the integration see its setup.
+
+:::steps
+1. Open the Notion integration, then its **Configuration** tab. In the **Webhooks** card, copy the URL of the **Notion webhook setup**.
+2. In Notion, open the connection's Webhooks tab, and create a subscription with this URL. Notion sends a verification token to XTM One.
+3. Back on the integration's page, click **Copy the verification token** under the URL. While the card still says that no verification token was received, reload the page.
+4. In Notion, paste the token in the Verify form of the subscription.
+:::
+
+XTM One keeps the token encrypted, and refuses every event that is not signed with it. It keeps the first token it receives, and refuses another subscription's while it holds one. A delivery Notion sends again runs once.
+
+### Receive Drata's events
+
+Drata sends its events from its workflows, when a control, a piece of evidence, a risk or a person changes. Each one wakes the assignments that react to Drata.
+
+:::steps
+1. Choose a long random secret. On the Drata integration's **Configuration** card, click **Edit**, enter the secret in **Webhook token**, and click **Save changes**.
+2. Copy the URL of the **Webhooks** card.
+3. In Drata, open Workflows, create a workflow on a control, evidence, risk or personnel trigger, and add a Send webhook step.
+4. In that step, enter the URL, add the custom header `Authorization` with the value `Bearer` followed by a space and the secret, and select the properties the agent needs.
+:::
+
+XTM One refuses a delivery without the secret or with another one, and every delivery while the integration holds no secret. A delivery Drata sends again runs once.
+
+### Receive Microsoft Defender XDR alerts in real time
+
+A Microsoft Defender XDR integration wakes the assignments that react to **Defender XDR alert raised** or **Defender XDR alert evidence**. Defender streams its alerts to an Azure Event Hub of your tenant, and XTM One reads that hub: the service calls no URL.
+
+:::steps
+1. In the Microsoft Defender portal, open Settings > Microsoft Defender XDR > Streaming API, and stream the AlertInfo and AlertEvidence tables to an Event Hub.
+2. Give the integration's Entra app the Azure Event Hubs Data Receiver role on that hub, or copy a connection string of the hub.
+3. On the integration's **Configuration** card, click **Edit**. Enter the **Event Hub namespace**, its `<name>.servicebus.windows.net` host, and the **Event Hub name**.
+4. Enter the **Event Hub connection string** if you use one, and an **Event Hub consumer group** other than `$Default` if you need one. Click **Save changes**.
+:::
+
+XTM One reads the hub only while an enabled assignment reacts to these alerts, over port 443. It starts with the newest alerts, without going back over older ones, and runs each alert once. An integration routed through a relay gets no alerts this way.
 
 ## Bind it to an agent
 
@@ -123,7 +168,7 @@ The agent-to-agent (A2A) protocol lets an agent outside the platform, at a partn
 
 The **Direction**, chosen at creation, decides what binding the integration to an agent does. It cannot change while an agent binds the integration.
 
-- **Inbound: a partner tasks our agents**: binding it exposes the agent to the partner. The partner's work runs as the agent's owner, or as the user an administrator chose for a company-managed agent, and sees what that user sees. It uses the agent's whole tool set, and that of the agents it hands work over to: bind only agents whose tools you accept to lend.
+- **Inbound: a partner tasks our agents**: binding it exposes the agent to the partner. The partner's work runs as the agent's owner, or as the user an administrator chose for a company-managed agent, and sees what that user sees. It uses the agent's whole tool set, and that of the agents it hands work over to: bind only agents whose tools you accept to lend. It reads the agent's fleet only once **Partners read this agent's fleet** is on: see [See its A2A partners](/xtm-one/build/fleets/#see-its-a2a-partners).
 - **Outbound: our agents task a partner**: you enter the partner's agent card URLs, its token endpoint, and the client ID and secret it issued you. Each partner agent XTM One verifies becomes one tool the bound agent uses to delegate work. In a chat, the agent can continue the partner's task in a later message of the same conversation: answer the partner's question, or collect its result.
 
 ### Give a partner its credential
@@ -169,6 +214,32 @@ Any REST API that publishes a Swagger 2.0 or OpenAPI 3 document can become an in
 
 An OpenAPI integration is bound as that specific integration, never per user: for the members of a shared agent to use it, share it with their groups.
 
+## Let agents send email from the platform's address
+
+The **Platform email** integration lets agents send email from the platform's own address, through the mail server of the deployment. The catalog lists it only for administrators, and only once the deployment sets a mail server, as [Mail](/deploy/configure/xtm-one/#mail) shows. It holds no credential, and it is always company-managed.
+
+:::steps
+1. Open :menu[Tools & Integrations > Integrations], click **New Integration**, and pick **Platform email**.
+2. Under **Allowed recipient domains**, type each domain agents may write to, such as `example.com`, and press Enter. With none, every send is refused.
+3. Set **Emails per agent per day**, from 0 to 1000. It is 50 by default, and 0 stops every send.
+4. Click **Create integration**, then **Test connection**. The test fails without a mail server, and warns when no domain is allowed or the limit is 0.
+5. Bind it to the agents that may send, as in [Bind it to an agent](#bind-it-to-an-agent).
+:::
+
+The agent writes a subject and a body in Markdown, which XTM One sends as HTML in the platform's email layout. One email reaches 50 recipients at most, copies and blind copies included, and can attach files of the conversation, up to 20 MB together. Each recipient's domain must be an allowed domain itself, not a subdomain of one: a single address outside them refuses the whole email. A message identical to one the agent just sent to the same recipients is held back.
+
+Every send, delivered or refused by the mail server, writes an entry in the [audit logs](/xtm-one/administer/audit-logs/) with the agent, the recipients and the subject. The daily limit counts these entries for each agent, and starts again at 00:00 UTC. For an agent set to ask before running tools, every email waits for a person's decision, whatever standing approval it has. See [Protect your data and approve what agents do](/xtm-one/administer/ai-governance/).
+
+:::example[Let the crisis briefer email the on-call team]
+Grand Meridian Hotels gave XTM One a mail server. Hélène Marchetti wants **Crisis briefer** to send its situation reports to the SOC on-call mailbox, and to nobody outside the company. She opens :menu[Tools & Integrations > Integrations], **New Integration**, **Platform email**:
+
+- **Name**: `Grand Meridian mail`
+- **Allowed recipient domains**: `grand-meridian.example`
+- **Emails per agent per day**: `20`
+
+She clicks **Create integration**, then **Test connection**, and binds `Grand Meridian mail` to **Crisis briefer**. Its next report goes to `soc-oncall@grand-meridian.example`. An email that also names an address at `harbor-cti.example`, or at a subdomain such as `paris.grand-meridian.example`, is refused whole.
+:::
+
 ## Keep agents under the row level security of a Supabase project
 
 A Supabase integration connected with a Management API personal access token reaches the project's data with roles that bypass row level security, and gives agents free SQL tools. To hold agents to what your row level security allows, give them a Postgres login role of their own. The **Database access** tab of the integration shows to the people who manage it.
@@ -191,9 +262,9 @@ Julien opens :menu[Tools & Integrations > Integrations], **New Integration**, **
 
 - **Name**: `Jira SOC`
 - **Description**: `Grand Meridian Jira site: the SOC incident project and its service desk queue.`
-- **Authentication Mode**: **OAuth**, with **Use admin pre-configured credentials**
+- **Authentication mode**: **OAuth**. The form reads **OAuth credentials pre-configured by admin**, so he enters no client ID.
 
-He clicks **Create Integration**, **Authorize** with the SOC service account, then **Test Connection**: **Connection successful**. He shares **Jira SOC** with the group **SOC**, and confirms that its members will act with the service account.
+He clicks **Create integration**, **Authorize** with the SOC service account, then **Test connection**: **Connection successful**. He shares **Jira SOC** with the group **SOC**, and confirms that its members will act with the service account.
 
 Sophie Laurent binds **Jira SOC** to **Night shift triage** in **Tooling**, keeps only its search and read tools in the tool scope, and selects the incident project under **Scope(s)**, as guidance. The agent now quotes the open ticket in its triage notes, and cannot create, comment on or close one.
 :::

@@ -65,20 +65,20 @@ On an agent that asks before running tools, every tool call stops until a person
 
 1. Open :menu[Administration > Settings > Access and security > Tool approvals]. The top says whether approvals are **In use**, **Not in use** or **Suspended**, and lists the agents that ask.
 2. To make every agent ask, turn on **Every agent asks by default** and confirm. Agents left on **Follow the platform default** follow it, the General Assistant included where chat is available.
-3. To make one agent ask, open the agent, then **Configuration** > **Tooling**, and set **Ask before running tools** to **Ask**. **Don't ask** exempts one agent from the default. This works on the built-in agents too: it is the one setting an administrator may change on them, and it survives restarts.
-4. Review **Tool rules** (below), then save.
+3. To make one agent ask, open the agent, then **Configuration** > **Tooling**, and set **Ask before running tools** to **Ask**. **Don't ask** exempts one agent from the default. This works on the built-in agents too: it is part of what an administrator may change on them, with their integrations, knowledge bases, skills, model and organization notes, and every release keeps it. The built-in agents of the built-in fleets are the exception: they never ask, whatever this setting, and their fleet's [human approval level](/xtm-one/build/fleets/#choose-what-waits-for-a-person) sets what waits for a person.
+4. Review **Tool rules** (below). Every change applies at once: there is nothing to save.
 
 :::
 
-Every tool call is recorded with why it ran: allowed by a rule, covered by a saved approval, approved by a person, or run while approvals were off. Every change of these settings is recorded in :menu[Administration > Audit logs].
+Every tool call is recorded with why it ran: allowed by a rule, covered by a saved approval, approved by a person, or run while approvals were off. Changes to the default, the suspension and the tool rules are recorded in :menu[Administration > Audit logs]; the **Approval for connected platforms** choices are not.
 
 ### Which tools ask first
 
-On an agent that asks, a tool asks first unless a rule lets it run. XTM One ships rules that let the tools that only read (search, list, fetch) run without asking, including the read tools of your integrations, of the company-managed MCP servers and of the connected modules. A tool nobody considered yet, a new integration or a custom tool, asks.
+On an agent that asks, a tool asks first unless a rule lets it run. XTM One ships rules that let the tools that only read (search, list, fetch) run without asking, including the read tools of your integrations, of the company-managed MCP servers and of the connected modules. The read tools of a newly connected integration run without asking at once. A tool nobody considered yet, such as a custom tool, asks.
 
 **Tool rules** lists every tool and whether it asks first:
 
-- **Let it run without asking** trusts a tool for everyone, even one that deletes: XTM One warns but does not refuse. **Add a tool by name** does it for a tool not connected yet.
+- **Let it run without asking** trusts a tool for everyone, even one that deletes: XTM One warns but does not refuse. The few tools that always ask, whose every call changes something a person must see first, keep asking whatever the rule. **Add a tool by name** does it for a tool not connected yet.
 - **Make it ask first** gates a read tool XTM One ships as trusted. The choice survives upgrades. **Back to the default** undoes it.
 - **Make all its reads ask first** gates every read tool of a connected platform at once.
 
@@ -90,10 +90,10 @@ The tools of a Slack, Teams or Discord bot are never trusted automatically, sinc
 
 ### Answer an approval
 
-The reviewer sees the tool, what it does and each argument with its description, then answers **Yes**, **No** (the agent is told and can propose something else) or **Yes, always**. They answer on the run itself, or in :menu[Work > Operations], where **Awaiting Input** filters the paused runs and several can be answered at once. **Reject** over several runs asks for one reason, applied to each. The notification bell says a run is waiting and links to it.
+The reviewer sees the tool, what it does and each argument with its description, then answers **Yes**, **No** (the agent is told and can propose something else) or **Yes, always**. They answer on the run itself, or in :menu[Work > Operations], where **Awaiting input** filters the paused runs and several can be answered at once. **Reject** over several runs asks for one reason, applied to each. The notification bell says a run is waiting and links to it.
 
 - **Yes, always** saves a preference for that person only, which also covers their scheduled runs. Another person is still asked. It is dropped when the tool's parameters change. It covers the tool of one MCP server or one custom tool: a tool of the same name on another server asks again. An approval of an MCP tool given before 1.261110.2 names no server, so the person is asked once more.
-- **Allow every tool for me**, in each person's **Tool approvals** of their profile, stops asking them about anything, tools that delete included. It is recorded in **Audit logs**.
+- **Allow every tool for me**, in each person's **Tool approvals** of their profile, stops asking them, tools that delete included, except for the tools that always ask and in the runs of company-managed agents. It is recorded in **Audit logs**.
 - A scheduled run that reaches a gated tool pauses and waits, without time limit, and its owner is notified. To let an agent's scheduled work run unattended, let its tools run without asking, or set the agent to **Don't ask**.
 
 ### Suspend all approvals
@@ -121,7 +121,7 @@ Application logs and metrics are kept by your own log and monitoring systems. Se
 2. In :menu[Administration > Settings > Access and security > Tool approvals], Hélène checks **Tool rules**: the OpenCTI and OpenAEV reads run without asking, the Jira ticket creation asks first. She clicks **Make it ask first** on `code_interpreter`.
 3. **Every agent asks by default** stays off: "Crisis briefer" and "Velvet Harbor watcher" only draft text.
 
-At 2:40, the agent proposes to create a Jira ticket for an alert on the PowerShell loader of Velvet Harbor. The run pauses; Paul reads the summary and priority it proposes in :menu[Work > Operations], **Awaiting Input**, and answers **Yes**. Its OpenCTI searches never stopped.
+At 2:40, the agent proposes to create a Jira ticket for an alert on the PowerShell loader of Velvet Harbor. The run pauses; Paul reads the summary and priority it proposes in :menu[Work > Operations], **Awaiting input**, and answers **Yes**. Its OpenCTI searches never stopped.
 :::
 
 ## What's next

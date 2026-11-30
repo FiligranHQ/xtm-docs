@@ -221,3 +221,18 @@
     - {url: /openaev/use/injectors/, label: Deploy the injectors your scenarios need}
     - {url: /deploy/integrations/migrate/, label: Move the integrations you run by hand}
     - {url: /deploy/integrations/troubleshoot/, label: Fix an integration that does not start}
+
+- id: ctem-loop
+  title: From signal to fix with the CTEM loop
+  outcome: A signal that lands on your primary assets opens a case, a person decides each step that writes outside XTM One, Jira carries the ticket, OpenAEV proves the fix, Defender XDR receives the detection with its rollback, and OpenCRQ prices the case and its treatment.
+  products: [xtm-one, openaev, opencrq]
+  shot: xtm-one-ctem-signals-list
+  steps:
+    - {url: /xtm-one/use/ctem-signals/, label: Follow the signals through the scope gate}
+    - {url: /xtm-one/use/ctem-cases/, label: Work one case per fix}
+    - {url: /xtm-one/build/fleets/, label: Set up the loop and choose what waits}
+    - {url: /xtm-one/use/decision-links/, label: Answer the decisions}
+    - {url: /xtm-one/administer/organization-profile/, label: Send the cases to Jira}
+    - {url: /openaev/use/simulations/, label: Prove the fix in OpenAEV}
+    - {url: /xtm-one/build/integrations/, label: Push the detection with its rollback}
+    - {url: /opencrq/use/decide/treatment-plans/, label: Price the case and its treatment}

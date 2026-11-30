@@ -11,13 +11,13 @@ migrated_from:
   - xtm-one:/usage/resources/skills/
 ---
 
-A skill is a written procedure an agent follows for one kind of task: writing a detection rule, building a STIX bundle, drafting in a house style. You write it once as a Markdown file (a `SKILL.md`, in the open [Agent Skills](https://agentskills.io) format), attach it to the agents that need it, and each agent loads its full text only when a task calls for it. Ten attached skills cost an agent about as much prompt space as one. This page adds a skill, attaches it, keeps it current and adapts a copy of one; how skills sit beside prompts, knowledge bases and tools is in [What agents are made of](/xtm-one/concepts/agents/).
+A skill is a written procedure an agent follows for one kind of task: writing a detection rule, building a STIX bundle, drafting in a house style. You write it once as a Markdown file (a `SKILL.md`, in the open [Agent Skills](https://agentskills.io) format), attach it to the agents that need it, and each agent loads its full text only when a task calls for it. Ten attached skills cost an agent ten short catalog entries, not ten full procedures. This page adds a skill, attaches it, keeps it current and adapts a copy of one; how skills sit beside prompts, knowledge bases and tools is in [What agents are made of](/xtm-one/concepts/agents/).
 
 ::diagram{id=xtm-one-build-skills-loading}
 
 ## How an agent uses a skill
 
-An agent does not carry the text of every skill attached to it. Its prompt holds a catalog: for each skill, the name, the description, the compatibility note and the names of the files the skill bundles. When a task matches an entry, the agent loads the skill and its full instructions arrive at that point in the conversation; it can then read the bundled files it needs.
+An agent does not carry the text of every skill attached to it. Its prompt holds a catalog: for each skill, the name, the description, the compatibility note and the names of the first three files the skill bundles (the others are counted). When a task matches an entry, the agent loads the skill and its full instructions arrive at that point in the conversation; it can then read the bundled files it needs.
 
 This is why the description matters most: it is all the agent sees until it decides to load the skill. Say when to use the skill, not only what it contains. Every load is a tool call in the run's trace, so the trace tells you which skill shaped an answer, and no load means the description did not match the task.
 
@@ -25,7 +25,7 @@ A platform engineer can cap how much one load returns and how many skills one ru
 
 ## Before you start
 
-- Skills are an AI area: the platform runs the Enterprise Edition and AI is switched on. Otherwise **Add Skill** opens the Enterprise Edition notice.
+- Skills are an AI area: the platform runs the Enterprise Edition and AI is switched on. Without the Enterprise Edition, **Add Skill** opens the Enterprise Edition notice; with AI switched off, it is disabled.
 - Any user can create a private skill. Only an administrator can make it **Company-managed skill** (shared with all users, editable by administrators only).
 
 ## Add a skill
@@ -37,27 +37,29 @@ A platform engineer can cap how much one load returns and how many skills one ru
    - **Paste Content**: paste the instructions in **Skill Content (markdown)**.
    - **Upload File**: a `.md` or `.txt` file.
 
-   A YAML frontmatter with `name`, `description` and `compatibility` fills the matching fields; otherwise fill **Name (optional)**, **Description (optional)** and **Compatibility (optional)** yourself.
-3. Add **Tags**, and, as an administrator, turn on **Company-managed skill** to offer it to everyone.
+   A YAML frontmatter with `name`, `description` and `compatibility` gives the skill its name, description and compatibility; without a `name`, a skill from a URL or a file is named after the file. With **Paste Content**, **Name (optional)**, **Description (optional)** and **Compatibility (optional)** take precedence over the frontmatter when you fill them.
+3. Add **Tags**, and, as an administrator, turn on **Company-managed skill** to offer it to everyone. An uploaded file always makes a private skill without tags: set them on the skill's page afterwards.
 4. Click **Fetch & Create**, **Create Skill** or **Select & Upload**, depending on the source. The skill's page opens.
 :::
 
 ::screenshot{id=xtm-one-build-skills-catalog alt="The Instructions tab of the skill write-a-sigma-rule: its frontmatter with the name and the description agents choose it by, above the four steps of the procedure, with Edit to change the SKILL.md content."}
 
-To bring several skills at once, **Import Package** on the list takes a `.zip` (or a single `SKILL.md`). XTM One reads it first and shows the skills it found, the files it ignored and why, and a checkbox per skill. For a skill whose name you already have, choose **Skip** (the default), **Replace** or **Import as new**. Each skill is imported on its own, so one that fails does not undo the others.
+To bring several skills at once, **Import Package** on the list takes a `.zip`. XTM One reads it first and shows the skills it found, the files it ignored and why, and a checkbox per skill. For a skill whose name you already have, choose **Skip** (the default), **Replace** or **Import as new**. Each skill is imported on its own, so one that fails does not undo the others. **Import Package** also takes a single `SKILL.md`: it is imported at once, without this review, and refused when you already have a skill of that name.
 
 ## What a package brings with it
 
 A skill package is a folder: its `SKILL.md`, and the folders the Agent Skills format defines. Two of them become platform objects when you import it:
 
-- **`scripts/`**: each `.py` or `.js` script becomes a custom tool named after the skill and the file, so the agent can run it. They run only where custom tools are enabled: see [Write custom tools](/xtm-one/build/tools/).
+- **`scripts/`**: each `.py`, `.js`, `.mjs` or `.cjs` script becomes a custom tool named after the skill and the file, so the agent can run it. A Python project (an `__init__.py` among several `.py` files) becomes a single tool. They run only where custom tools are enabled: see [Write custom tools](/xtm-one/build/tools/).
 - **`references/`**: each text file becomes a document of a knowledge base named `<skill name>-references`. The documents are searchable once the platform has indexed them.
 
-These resources belong to the skill, not to the agent. Attaching the skill attaches them, marked **Via skill** in the agent's **Custom Tools** and **Knowledge Bases** cards; detaching or deleting the skill removes them. A packaged tool or knowledge base takes the skill's sharing, so a company-managed skill brings company-managed resources. The skill's **Resources** tab lists the tools it created.
+These resources belong to the skill, not to the agent. Attaching the skill attaches them, marked **Via skill** in the agent's **Custom Tools** and **Knowledge Bases** cards; detaching or deleting the skill removes them. A packaged tool or knowledge base takes the skill's sharing when the import creates it, and a newly imported skill is private; sharing the skill afterwards does not change them. The skill's **Resources** tab lists the tools it created.
 
 ## Attach it to an agent
 
-On the agent's page, open **Configuration**, then the **Knowledge** section. In the **Skills** card, click **Edit**, select the skill and **Save**. **Quick Add by URL** creates a skill from a URL and attaches it in one go. The creation wizard offers the same choice under **Skills** in its advanced options: see [Create an agent](/xtm-one/build/agents/).
+On the agent's page, open **Configuration**, then the **Knowledge** section. In the **Skills** card, click **Edit**, select the skill and **Save**. To create a skill from a URL and attach it in one go, click **Add new skill by URL**, paste the URL, click **Create & Attach**, then **Save**. The creation wizard offers the same choice under **Skills** in its advanced options: see [Create an agent](/xtm-one/build/agents/).
+
+The card offers the enabled skills you see on the Skills page, and only the company-managed ones on a company-managed agent. The built-in skills of Platform Health's own agents (its Memory Steward, Quality Analyst, Experimenter and Flow Lab) appear in neither: they stay attached to those agents only.
 
 The pin next to an attached skill, **Always load this skill**, puts its full instructions in the system prompt on every turn instead of the catalog. Keep it for the one skill that defines how the agent works; pinning every skill rebuilds the oversized prompt the catalog avoids.
 

@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, cti-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-26
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/knowledge-bases/
@@ -17,7 +17,7 @@ A knowledge base is a collection of your documents that XTM One splits into pass
 
 ## Before you start
 
-- Knowledge bases are an AI area: AI is switched on and the platform runs the Enterprise Edition. Automatic import sources also need an OpenCTI or OpenAEV in Enterprise Edition registered with XTM One.
+- Knowledge bases are an AI area: AI is switched on and the platform runs the Enterprise Edition.
 - Any user can create a private knowledge base. Only an administrator can create a **Company-managed knowledge base**, open to every user and editable by administrators only.
 - Search the list first: a collection that already exists can be shared with you instead of copied.
 
@@ -40,7 +40,7 @@ XTM One keeps each document whole, not only its passages: downloading it returns
 
 From a Word document, XTM One indexes the body with its tables, headers and footers, and the text of its content controls, text boxes and fields. The pictures it holds are not read.
 
-Only the text layer of a PDF is indexed by default: what a diagram, a chart, a screenshot or a scanned page shows is never found by a search. To index it too, open **Configuration**, click **Edit**, turn on **Describe PDF figures**, and click **Save changes** before you upload the PDFs: the switch applies to PDFs uploaded from then on, so a PDF already there is described only if you upload it again. The platform's vision model reads each page that carries a figure or has no text layer, and its description is indexed next to the page's text. Each such page costs one model call, up to 30 pages per document. On **Documents**, the PDF shows **Figures pending** until its pages are read, then how many pages had their figures described. **Figures partly described** and **Figures not described** say why when you hover them, for example when no model was available to read the pages.
+Only the text layer of a PDF is indexed by default: what a diagram, a chart, a screenshot or a scanned page shows is never found by a search. To index it too, open **Configuration**, click **Edit**, turn on **Describe PDF figures**, and click **Save changes** before you upload the PDFs: the switch applies to PDFs uploaded from then on, so a PDF already there is described only if you upload it again. The model XTM One uses for the person who added the PDF, else for the knowledge base's owner, reads each page that carries a figure or has no text layer as an image, and its description is indexed next to the page's text. Each such page costs one model call, up to 30 pages per document. On **Documents**, the PDF shows **Figures pending** until its pages are read, then how many pages had their figures described. **Figures partly described** and **Figures not described** say why when you hover them, for example when no model was available to read the pages.
 
 ## Keep it in sync with a source
 
@@ -55,7 +55,7 @@ On **Import Sources**, click **Configure Source**, pick the source type, fill it
 | **OneDrive / SharePoint**, **Google Drive** | The files of a folder. | A connected Microsoft or Google integration |
 | **Drata Policies** | Your compliance policies, in the **Policy statuses** you list (`ACTIVE` when you list none). | A connected Drata integration |
 
-A source that needs an integration stays visible but disabled until one is connected. You can only choose an integration you can see; the source then syncs with it on every run, whoever starts it. When a sync fails, the people who can manage the knowledge base see the full error, which may name internal hosts; everyone else sees a short description.
+A source that needs an integration stays visible but disabled until one is connected. You can only choose your own integration or a company-managed one you can see; an administrator can choose any. The source then syncs with it on every run, whoever starts it. When a sync fails, the people who can manage the knowledge base see the full error, which may name internal hosts; everyone else sees a short description.
 
 A Word file synced from OneDrive, SharePoint or Google Drive is checked after its text is read. When far less text came out than the file holds, or almost none from a large file such as a scan, its document is flagged. Agents that list or read it are warned that its text may be incomplete and that they should open the original file.
 
@@ -85,6 +85,8 @@ In the agent wizard, pick it in **Knowledge bases to search**. On an existing ag
 
 A company-managed agent accepts only company-managed knowledge bases. Sharing a knowledge base with people and groups, at **Read only** or **Can configure**, works as for every resource: see [Share agents and resources](/xtm-one/build/sharing/).
 
+Sharing an agent also lends it your knowledge bases: it searches and reads them for everyone it serves, and adds to those it may write to. The confirmation shown before you share the agent lists them.
+
 :::example[The security policies the Velvet Harbor watcher quotes]
 Sophie Laurent creates the knowledge base the **Velvet Harbor watcher** and the **Crisis briefer** agents search:
 
@@ -101,18 +103,18 @@ In **Test Search**, she asks `When must a guest data breach be escalated to the 
 :::
 
 :::xtm-one[Agents can file what they learn]
-An agent with write access to a knowledge base stores documents in it and revises them, for example a running list of the indicators seen in Velvet Harbor reports. A revised document is re-indexed and shows **pending** for a moment, and **Activity** records every change with its author.
+An agent with write access to a knowledge base stores documents in it and revises them, for example a running list of the indicators seen in Velvet Harbor reports. A revised document is re-indexed and shows **pending** for a moment, and **Activity** records the revision as an agent's update, without naming the agent. A document an agent stores may not show there.
 :::
 
 ## Read the page
 
 | Tab | What it is for |
 | --- | --- |
-| **Overview** | How much is indexed, the recent documents, the embedding model, the agents bound to it. Start here. |
+| **Overview** | How much is indexed and searched, the recent documents, the agents bound to it, and for an administrator the vector dimensions stored. Start here. |
 | **Documents** | The files themselves: add, download, delete, reprocess, and whether the figures of a PDF were described. |
 | **Import Sources** | The sources kept in sync, their schedule and last status. Not shown for a system-managed knowledge base. |
 | **Configuration** | Name, description, tags, the read-only and indexing switches, sharing, owner. |
-| **Activity** | Every sync, document and embedding event, with its source and how many documents it concerned. Check it when answers change. |
+| **Activity** | The sync, document and embedding events, with their source and how many documents they concerned; a document an agent stores may leave none. Check it when answers change. |
 
 **Activity** shows one event per row: **When**, **Event**, **Details**, **Source** and **Documents**. Search it, filter it by **Event type** (**Syncs**, **Documents**, **Embeddings**, several at once), sort it by time, and export it. When a search or a filter narrows the list, its total says how many of all the events it keeps.
 

@@ -14,11 +14,12 @@ Before you quote the value of your AI agents to a committee, you need to know wh
 
 ## Where to find it
 
-Every user opens it, on any edition, from three places:
+Every user opens it, on any edition, from these places:
 
-- **Read the methodology**, at the bottom of every **How this is computed** popover: on the [Value page](/xtm-one/use/value/), and on the **Value** tab of an agent that counts a unit of work, where its **ROI** section comes before its run budget.
-- **How value is computed**, on the value card of the home dashboard, while no value is recorded yet.
-- The address `/value/methodology`. **Back to Value** returns to the Value page.
+- **Read the methodology**, at the bottom of every **How this is computed** popover: on the [Value page](/xtm-one/use/value/), the **Value** tab of :menu[Work > Tasks], and on the **Value** tab of an agent that counts a unit of work, where its **ROI** section comes before its run budget.
+- **How value is computed**, on the **Value** tile of the home command center, while no value is recorded yet. The command center is the home page of XTM One mode for administrators and members of a group with a CTEM right.
+- **Declare a unit of work**, on the **Top value drivers** card of the other home page, while no value is recorded yet.
+- The address `/tasks/value/methodology`. **Back to Value** returns to the **Value** tab of **Tasks**.
 
 The page is static text: it shows the model, not your organization's numbers. Your numbers are in **How this is computed**, beside each figure of the Value page.
 
@@ -42,7 +43,7 @@ Each formula reads these inputs:
 | **Review minutes** | The time a person spends checking the output: measured where the run records it, the catalog's value otherwise. |
 | **Hourly rate** | The loaded hourly rate of the role that would do the work. |
 | **AI cost** | What was spent: the measured cost of each model call in the period. A call counts once, for the person it is attributed to, its agent and that agent's fleet, and is never shared out over other work. Calls of automations, of chat and every other call count. |
-| **Setup cost** | Zero unless declared. **Payback** reads "Under a month" when one month of net value covers it. |
+| **Setup cost** | None is recorded in this version, so **Payback** reads "Under a month", captioned "No setup cost", whenever the net value is positive, and nothing otherwise. |
 
 ## Where each input comes from
 
@@ -55,6 +56,7 @@ Every input carries one label and its source. You read them in **How this is com
 | **Assumption** | A reasoned figure, until a study exists | The reasoning |
 | **Measured** | Read from the platform: the AI cost, a recorded review time | The period measured |
 | **Customized** | Changed by an administrator | Who changed it, when, and the default value |
+| **Published estimate and assumption** | A published low bound, with an assumed likely and high value, such as the minutes of a CVE assessed | The publication and the reasoning |
 
 Before you present a figure, read the labels of its inputs. A figure built on **Assumption** and **Default** inputs is an estimate. Once your administrator sets your own minutes and rates, they read **Customized**, and the figure describes your organization.
 
@@ -65,7 +67,7 @@ Three sources make the total, and every breakdown adds up to it:
 | Source | What it counts |
 | --- | --- |
 | **Automations** | The runs and the work items, valued with the formulas above. |
-| **Chat (estimated)** | The decks, reports, videos and documents an agent finished in a conversation, counted on the low side: the low manual time, minus the time spent in the chat plus 25%. The **From chat, estimated** card of the Value page shows the same figure, line by line. |
+| **Chat (estimated)** | The decks, reports, videos and documents an agent finished in a conversation, once used (exported, shared, published by link, presented, sent or attached) or 7 days after their last edit. Each counts on the low side: the low manual time for its size, minus the time spent in the chat plus 25%, capped for each kind. A person's correction replaces the estimate. The **From chat, estimated** card of the Value page shows the same figure, line by line. |
 | **Other AI usage** | The cost of every other model call. It adds cost and no value. |
 
 **How this is computed** then reads "Value = the sum of its sources, chat included", followed by each source and its amount. When showing one source would single out a small group, only the total shows, so a hidden source is never found by subtraction.
@@ -82,9 +84,9 @@ Each deliverable made in a conversation is listed only to the person who made it
 ## Who sees what
 
 - **Mine** is what you did: your own runs, chats and AI cost, on any agent you use and in the general chat. It never includes a colleague's work on an agent you can see.
-- An agent or a fleet shows the work of everyone who used it, in aggregate, to whoever can open it.
+- An agent or a fleet shows the work of everyone who used it, in aggregate, to whoever can open it, once at least as many people as the threshold (5 by default) used it. Until then, a reader who is not an administrator sees only their own share.
 - The organization total is the same figure for an administrator and for every user, as long as **Organization totals for every user** is on. Agents and fleets you can't open are summed in **Other agents and fleets**.
-- Nobody is identifiable. A user never sees another person's name, email or deliverable titles. For a user, a fleet, agent, unit of work or week backed by fewer people than the threshold is summed into an **Other** row. The threshold is 5 people by default. Your own figures and the organization total are never folded, and an administrator sees every row. The exports and the agents' tools apply the same rule.
+- Nobody is identifiable. A user never sees another person's name, email or deliverable titles. For a user, a fleet, agent or unit of work backed by fewer people than the threshold is summed into an **Other** row, with the next smallest row when it would be folded alone. A week backed by too few people is merged with the next one. The threshold is 5 people by default. Your own figures and the organization total are never folded, and an administrator sees every row. The exports and the agents' tools apply the same rule.
 - The breakdown by person is for administrators only. It is off by default, and every read of it is written to the audit log.
 
 An administrator sets the three rules in :menu[Administration > Settings > Organization > Rates by role], on the **Value visibility and privacy** card, with **Edit**:
@@ -116,7 +118,7 @@ Changing a minute or a rate moves the past too: the figure of last quarter chang
 - **CSV**: the figures, then the methodology line and every assumption with its label and source.
 - **PDF**: the value report, then a last page with the formula, the report's own numbers and the assumptions.
 
-Both are on the **Outcomes** tab of [Observability](/xtm-one/administer/observability/), for administrators.
+**Export CSV** and **Export PDF**, next to the period on the Value page, download the view you read: every user exports **Mine**, and the **Whole organization** when they may see it (see [Export the figures](/xtm-one/use/value/#export-the-figures)). Administrators also find them on the **Outcomes** tab of [Observability](/xtm-one/administer/observability/), and the readers of a fleet on its **ROI** tab.
 
 :::example[Check a figure before the committee quotes it]
 Hélène Marchetti, CISO of Grand Meridian Hotels, prepares the quarterly security committee. On the Value page, she opens **How this is computed** beside **Value**, then **Read the methodology**.

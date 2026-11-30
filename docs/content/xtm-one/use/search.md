@@ -19,7 +19,7 @@ Search needs no AI: it is open to every user, in every edition. It finds only wh
 - agents, fleets, flows, knowledge bases, prompts, skills, templates, presentations, videos, integrations, MCP servers and custom tools: your own, those shared with you or one of your groups, and the company-managed ones, unless their access is restricted;
 - assignments: those of the agents you see;
 - conversations: your own, those shared with you or one of your groups, and those whose link is open to the organization;
-- work items: those you can read on the **Work Items** tab of :menu[Work > Operations];
+- work items: those you can read on the **Work Items** tab of :menu[Work > Tasks];
 - documents: those of the knowledge bases you see;
 - files: those you may download, as on :menu[Work > Files];
 - reports: your own;
@@ -49,7 +49,7 @@ A result opens where you work on it:
 | Result | Opens |
 | --- | --- |
 | A conversation | The conversation, in :menu[Chat] |
-| A work item | The **Work Items** tab of :menu[Work > Operations], with the item open |
+| A work item | The **Work Items** tab of :menu[Work > Tasks], with the item open |
 | A document | Its knowledge base |
 | A file | :menu[Work > Files] |
 | A flow | Its builder |
@@ -81,7 +81,7 @@ Start the search with one of two characters to change what the field finds:
 
 | Start with | The list shows |
 | --- | --- |
-| `>` | The commands open to you on the page you are on, each after the name of its area, such as **Create an agent** and **Import an agent from a file** for agents, or **Invite a user** for users. Type a few letters to narrow them |
+| `>` | The commands open to you, whatever the page you are on, each after the name of its area, such as **Create an agent** and **Import an agent from a file** for agents, or **Invite a user** for users. The tabs of :menu[Work > Operations] and :menu[Work > Tasks] are commands too, such as **Work Items** after **Tasks**. Type a few letters to narrow them |
 | `@` | The tabs and sections of the page you are on: choose one to jump to it. On a page without any, the list says "This page has no sections to jump to" |
 
 A command that needs the Enterprise Edition with AI switched on carries a badge when your platform lacks it: choosing it opens a dialog that says why.

@@ -32,14 +32,14 @@ A runner connects out to XTM One and pulls the commands sent to its machine. XTM
    - **Desktop (recommended)**: every capability, for the machine you sit at. Turn on **Shell commands need approval** to confirm each command in the chat.
    - **Locked down**: screenshots and browser control only. Enable more later on the machine's card.
    - **Custom**: choose the mode, the capabilities and the approval gate yourself, for servers and fleets.
-3. Turn on **Reusable fleet key** to enroll several machines with one key; otherwise the key expires after one machine enrolls.
+3. Turn on **Reusable fleet key** to enroll several machines with one key; otherwise the key enrolls one machine and expires 15 minutes after you create it.
 4. Click **Create key**. The key is shown only once: copy it with this instance's URL.
 5. On a workstation, download XTM One Desktop from the same page (**Download for** your system), install it, and paste the URL and the key into its connect screen. On a server, copy the command under **Servers and headless machines (command line)**, put the key in it, and run it on the machine.
 :::
 
-The machine then appears under **Your machines**, online. It stores a durable credential in its system keychain and stays connected across reboots: you never paste the key again. Each enrolled machine is one runner you can name and label. Reinstalling on the same machine updates its record instead of creating a second one.
+The machine then appears under **Your machines**, online. It stores a durable credential in its system keychain and stays connected across reboots: you never paste the key again. Each enrolled machine is one runner you can name and label. Reinstalling on the same machine with one of your keys updates its record instead of creating a second one, and keeps its permissions; a revoked machine comes back as a new one.
 
-**Your machines** lists every machine you can see: yours, the ones shared with you and the company-managed ones. Each shows as a card by default, sorted by name; inside XTM One Desktop, the machine you are using comes first, marked **This machine**. To find one among many, search by name, hostname, label or tag, and filter by **Status** (**Online**, **Offline**, **Revoked**), **Platform** or **Permission mode**. **List view** compares the machines in a table (**Name**, **Status**, **Platform**, **Hostname**, **Permission mode**, **Commands**, **Last seen**) that **Export CSV** downloads; click a row to open the machine's page, its card expanded. The view you choose is kept in your browser.
+**Your machines** lists every machine you can see: yours, the ones shared with you and the company-managed ones. Each shows as a card by default, sorted by name; inside XTM One Desktop, the machine you are using comes first, marked **This machine**. To find one among many, search by name, hostname, label or tag, and filter by **Status** (**Online**, **Offline**, **Revoked**), **Platform** or **Permission mode**. **List view** compares the machines in a table (**Name**, **Status**, **Platform**, **Hostname**, **Permission mode**, **Commands**, **Last seen**) that **Export CSV** downloads; click a row to open the machine's page, its card expanded. A link to a machine that was deleted, or that you cannot see, opens **Page not found** instead. The view you choose is kept in your browser.
 
 On macOS, the system asks for **Screen Recording** and **Accessibility** permissions the first time an agent captures the screen or controls input. Screenshots, mouse and keyboard need a signed-in desktop session; shell commands, files and browser control also work on a headless server.
 
@@ -50,15 +50,15 @@ Each machine has its own permissions, on its card of the XTM One Desktop page (*
 <!-- shot: xtm-one-build-runners-permissions -->
 
 - **Permission mode**:
-  - **Restricted**, the default: only the capabilities you enable run, **Screenshots**, **Mouse & Keyboard**, **Shell Commands**, **File Operations** and **Browser Control**. Enabling a capability is the consent: it then runs without asking.
+  - **Restricted**, the default: only the capabilities you enable run, **Screenshots**, **Mouse & Keyboard**, **Shell Commands**, **File Operations** and **Browser Control**. Enabling a capability is the consent: it then runs without asking, except shell commands while **Require approval for shell commands** is on.
   - **Full control**: every capability and every command, with no lists and no approval. Keep it for machines you fully trust for automation.
 - For shell commands, in **Restricted** mode:
-  - **Allowed shell commands**: a command that matches one of them runs at once. With approval off, only these commands run at all.
+  - **Allowed shell commands**: a command that matches one of them runs at once. With approval off, only these commands run; left empty, every command runs.
   - **Blocked shell commands**: a command containing one of these words is always refused. The block list wins over the allow list.
-  - **Require approval for shell commands**: any other command waits for a person, in the chat when it was asked from XTM One Desktop, otherwise on the XTM One Desktop page. **Approve & always allow** and **Reject & always block** add the command to the matching list, so it never asks again.
-- **Allowed paths**: file operations stay under these folders. Empty means no path restriction.
+  - **Require approval for shell commands**: any other command waits for a person, in the chat when it was asked from XTM One Desktop, otherwise on the XTM One Desktop page. **Approve & always allow** and **Reject & always block** on the page (**Always allow** and **Always block** in the chat) add the command to the matching list, so it never asks again.
+- **Allowed paths**: file operations stay under these folders. Empty means no path restriction. A path that leads outside them through a link runs with a warning, unless an administrator turns on **Strict runner folder confinement** in :menu[Administration > Settings > Access and security > Security options].
 
-Revoking a machine (**Revoke runner**) cuts it off at once: its credential stops working, its queued commands end and its connection closes. Revoke a machine as soon as it is decommissioned. Uninstalling the app does not revoke it.
+Revoking a machine (**Revoke** on its card, then confirm) cuts it off at once: its credential stops working, its queued commands end and its connection closes. Revoke a machine as soon as it is decommissioned. Uninstalling the app does not revoke it.
 
 ## Give an agent its machines
 
@@ -69,7 +69,7 @@ Revoking a machine (**Revoke runner**) cuts it off at once: its credential stops
 4. Click **Save**.
 :::
 
-An assignment of the agent can narrow that selection, never widen it. When more than one eligible machine is online, the agent must name the machine for any command that changes something, so a command never lands on the wrong one. In a chat opened in XTM One Desktop, the agent's commands go to the machine you are typing on unless you name another.
+An assignment of the agent can narrow that selection, never widen it. When more than one eligible machine is online, the agent must name the machine for every command, so a command never lands on the wrong one. In a chat opened in XTM One Desktop, the agent's commands go to the machine you are typing on unless you name another.
 
 Each command shows in the conversation as a card: a shell command with its exit code and output, a file with a preview, a screenshot you can enlarge. Screenshots and files come back as files of the conversation, ready for an evidence workflow.
 
@@ -96,9 +96,9 @@ On the XTM One Desktop page, **New enrollment key**:
 - **Custom**, mode **Restricted**, capabilities **Shell Commands** and **File Operations**
 - **Shell commands need approval**: on
 
-Marc Dupuis runs the headless install command on `soc-jump-01` with the key. On the machine's card, Sophie adds the label `soc`, sets **Allowed shell commands** to `last`, `journalctl -u sshd`, **Blocked shell commands** to `rm -rf`, `shutdown`, and **Allowed paths** to `/var/log`.
+Marc Dupuis runs the headless install command on `soc-jump-01` with the key. On the machine's card, Sophie adds the label `soc`, sets **Allowed shell commands** to `last`, `journalctl -u sshd`, **Blocked shell commands** to `rm -rf`, `shutdown`, and **Allowed paths** to `/var/log`, and shares the machine with Paul at **Can configure**.
 
-On **Night shift triage**, she adds **Computer Use (Runners)** and, in the **Runners** card, the label `soc`. The agent now reads the SSH logins of the jump host when Paul asks, and any other command waits for Paul's approval.
+On **Night shift triage**, she adds **Computer Use (Runners)** and, in the **Runners** card, the label `soc`. The agent now reads the SSH logins of the jump host when Paul asks, and any other command waits for Paul's approval: in the chat when he asks from XTM One Desktop, otherwise on the XTM One Desktop page.
 :::
 
 ## What's next

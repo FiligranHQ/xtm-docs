@@ -35,7 +35,7 @@ The chat is where you talk to XTM One AI agents in plain language: ask for the c
    ::screenshot{id=xtm-one-chat-conversation alt="Paul Garnier's conversation with Night shift triage: the EDR alert on FD-PAR-03 at 02:04, and the answer To escalate, with the evidence from OpenCTI, the same path as the January incident and the next step; his conversations are listed on the left, the composer waits at the bottom."}
 :::
 
-A new conversation starts with the default agent of your profile. Without one, it starts with the agent marked **Assistant**. On XTM One, without either, the **CTEM Assistant** answers and routes your request to the right specialist. Opening the chat from an agent's card or page selects that agent for you. The agent's name, at the top of the conversation, opens its page.
+A new conversation starts with the default agent of your profile, when it is enabled and open to chat. Otherwise, it starts with the agent marked **Assistant**. On XTM One, without either, the **CTEM Assistant** answers and routes your request to the right specialist. When it is disabled or closed to chat, the first agent your company manages answers instead, and the **General Assistant** when there is none. Opening the chat from an agent's card or page selects that agent for you. The agent's name, at the top of the conversation, opens its page.
 
 A conversation keeps its context and its agent: open it again from the list to go on where you stopped. To have another agent answer it, [hand it over](#hand-the-conversation-to-another-agent).
 
@@ -62,12 +62,14 @@ A line under the composer reminds you that AI can make mistakes. Check what matt
 
 ## Ask several agents at once
 
-Type `@` and pick an agent to mention it. Mention several to get each one's answer to the same message:
+Type `@` and pick an agent to mention it. Mention several, up to five besides the conversation's agent, to get each one's answer to the same message:
 
 - In a new conversation, the first agent you mention becomes the conversation's agent. The conversation's agent answers first, then each mentioned agent in the order you named them, each in its own message labelled with its name.
 - Every agent receives your whole message and its attachments, and reads the answers given before its own.
 - A mention of an agent you cannot chat with (not shared with you, disabled, not open to chat) is ignored; the others still answer. An agent you mention twice answers once.
 - Each answering agent counts as one agentic execution. When your quota runs out, the agent that could not be charged says so, and the agents after it are not asked.
+- Past five, a note takes the place of each extra agent.
+- The mentioned agents share one time limit: when it runs out, a note names the agents that were not asked.
 - **Stop** ends the turn: the agents that have not answered yet are not asked.
 
 In Slack, Teams and the other messaging channels, mentions work only once an administrator turns them on: see [Talk to agents from your messaging apps](/xtm-one/administer/channels/).
@@ -154,11 +156,21 @@ A conversation is not tied to where it started. Open it, then **Conversation opt
 - A tool call that waits for your approval is answered in XTM One: Slack and Teams cannot show the approval card.
 - **Stop**, in the same dialog, ends the continuation.
 
-The option appears only when the conversation's agent answers on that app and the bot takes direct messages. Bots are set up by an administrator: see [Talk to agents from your messaging apps](/xtm-one/administer/channels/).
+In the dialog, an app that cannot take the conversation says why, such as no bot connected, a bot that does not answer direct messages or an agent that does not answer on that app, and its button stays unavailable. Bots are set up by an administrator: see [Talk to agents from your messaging apps](/xtm-one/administer/channels/).
+
+## Approve a command on your computer
+
+When you chat from XTM One Desktop and the agent wants to run a command that your machine holds for approval, the agent waits for you. A card above the composer asks the question, such as "Run this shell command on SOC jump host?", shows the command, and counts down the time the agent still waits for your decision. Several held commands stack in **Commands waiting for your approval**, which scrolls so the composer stays in view.
+
+- **Approve** runs the command once; the machine asks again next time.
+- **Reject** does not run it. The agent is told and can adapt.
+- For a shell command, **Always allow** and **Always block** also add this exact command to the machine's allow-list or block-list. Both ask a second time: click **Confirm: Always allow** or **Confirm: Always block**, or **Back**.
+
+The card shows only to someone who manages the machine. When nobody answers within 90 seconds, the command stays queued on the XTM One Desktop page: once approved there, it runs, and its output goes to the machine's command history, not to the conversation. Which commands wait for approval is set on the machine: see [Let agents act on a computer with XTM One Desktop](/xtm-one/build/runners/).
 
 ## Export a conversation
 
-**Conversation options** > **Export as Markdown** or **Export as PDF** downloads the conversation: every message in order, with who wrote it and when, a chart written as a table of its values. Anyone who can read the conversation can export it; the 2,000 most recent messages are exported.
+**Conversation options** > **Export as Markdown** or **Export as PDF** downloads the conversation: your messages and the agents' answers in order, each under **User** or **Assistant** with its time in UTC, a chart written as a table of its values. Anyone who can read the conversation can export it; the 2,000 most recent messages are exported.
 
 ## When an answer takes long or stops
 

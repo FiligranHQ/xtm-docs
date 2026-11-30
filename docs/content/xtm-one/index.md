@@ -11,7 +11,7 @@ sidebar_position: 0
 ---
 
 :::product-hero{eyebrow="AI for the XTM platform" title="Put AI agents to work on your security, under your rules" primary-label="Start here" primary-to="#start-here" secondary-label="Deploy the XTM platform" secondary-to="/deploy/install/docker-compose/" shot=xtm-one-agent-overview alt="The Overview of the agent Velvet Harbor watcher, built by Sophie Laurent: two active assignments, three runs, two chat queries, one connected integration and its last activity on 12 April, then what it does next under Coming up, with the Weekly Velvet Harbor brief of Monday morning."}
-XTM One is where the AI of the XTM platform lives. Its agents read what OpenCTI knows, what OpenAEV measures and what OpenCRQ prices, and they act: they summarize a week of reports, triage an alert with the night shift, draft a crisis briefing, write the detection rule a simulation showed missing. You talk to them in the chat or from Slack and Teams, give them recurring work, or call them from inside the other modules. Each agent reaches only the data and tools you give it, and every run leaves a trace.
+XTM One is where the AI of the XTM platform lives. Its agents read what OpenCTI knows, what OpenAEV measures and what OpenCRQ prices, and they act: they summarize a week of reports, triage an alert with the night shift, draft a crisis briefing, write the detection rule a simulation showed missing. You talk to them in the chat or from Slack and Teams, give them recurring work, or call them from inside the other modules. Each agent reaches only the data and tools you give it, and every run leaves a trace while trace storage is on, as it is by default.
 :::
 
 ## Start here
@@ -58,7 +58,8 @@ You see what AI does for the teams and keep it within bounds.
 
 1. [What each edition of XTM One brings](/xtm-one/administer/editions/): what the Enterprise Edition adds to the XTM platform.
 2. [Read the home dashboard](/xtm-one/use/dashboard/): the CTEM Command Center, the exposure of the organization across the XTM platform and what its agents do about it.
-3. [Get answers about the platform's own activity](/xtm-one/use/platform-insights/): who uses AI, for what, at which cost.
+3. [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/): the cases of the **CTEM** menu, from the open exposure to its fix or accepted risk.
+4. [Get answers about the platform's own activity](/xtm-one/use/platform-insights/): who uses AI, for what, at which cost.
 :::
 ::::
 
@@ -66,7 +67,7 @@ You see what AI does for the teams and keep it within bounds.
 
 ::::split
 :::column
-An agent does not wait to be asked. [An assignment](/xtm-one/build/agents/#give-it-recurring-work-with-an-assignment) runs it on a schedule, on a webhook from another tool or on an event of an integration, and its result lands where your team reads it: a brief in your inbox every Monday, a message in the SOC's channel, a file in OpenCTI. Several agents can hand work to each other, and [the Agentic Flow](/xtm-one/use/agentic-flow/) shows them working together. [The work history](/xtm-one/use/work-history/) keeps every run, its tools and its cost.
+An agent does not wait to be asked. [An assignment](/xtm-one/build/agents/#give-it-recurring-work-with-an-assignment) runs it on a schedule, on a webhook from another tool or on an event of an integration, and its result lands where your team reads it: a brief in your inbox every Monday, a message in the SOC's channel, a file in OpenCTI. Several agents can hand work to each other, and [the Agentic Flow](/xtm-one/use/agentic-flow/) shows them working together. [**Operations**](/xtm-one/use/work-history/), in the **Work** menu, keeps every run, its tools and its cost.
 :::
 :::column
 ::diagram{id=xtm-one-overview}

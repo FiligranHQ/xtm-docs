@@ -25,10 +25,10 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 | Change | What to do |
 | --- | --- |
-| `docker-compose.yml` includes one file per shared service, in `infra/`, and one per module, in `modules/`. The service names and the volumes do not change, except as the rows below say. A `git pull` over a changed `docker-compose.yml` refuses to merge | Move your changes to `docker-compose.override.yml` before you pull: [Stay on a version or an LTS line](/deploy/upgrade/#stay-on-a-version-or-an-lts-line) |
-| Every module always starts, and XTM Composer always manages both OpenCTI and OpenAEV; only the optional OpenSandbox server of XTM One waits for its profile, `opensandbox`. A `COMPOSE_PROFILES` line that names modules, `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE` left in `.env` does nothing | Remove these lines from `.env`: step 2 of [Upgrade the stack](/deploy/upgrade/#upgrade-the-stack). Keep `COMPOSE_PROFILES=opensandbox` if you run the OpenSandbox server |
+| `docker-compose.yml` includes one file per shared service, in `infra/`, and one per module, in `modules/`. The service names, their settings and the volumes do not change, except as the rows below say. A `git pull` over a changed `docker-compose.yml` refuses to merge | Move your changes to `docker-compose.override.yml` before you pull: [Stay on a version or an LTS line](/deploy/upgrade/#stay-on-a-version-or-an-lts-line) |
+| Every module always starts, and XTM Composer always manages both OpenCTI and OpenAEV; only the optional OpenSandbox server of XTM One waits for its profile, `opensandbox`. A `COMPOSE_PROFILES` line that names modules, `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE` left in `.env` does nothing | Remove these lines from `.env`, but keep `COMPOSE_PROFILES=opensandbox` if you run the OpenSandbox server: step 2 of [Upgrade the stack](/deploy/upgrade/#upgrade-the-stack) |
 | OpenAEV and XTM One share one PostgreSQL instance, on a new volume. The new version starts with empty OpenAEV and XTM One databases unless you move the data | Dump both databases before you pull the new version: [Move to the shared PostgreSQL instance](/deploy/upgrade/#move-to-the-shared-postgresql-instance) |
-| The `minio` service runs RustFS instead of MinIO or Silo, on the same `s3data` volume and with the same `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD`. RustFS does not start on a volume that MinIO or Silo wrote (`Permission denied`), and that volume holds the files of every platform | Back up the `s3data` volume and move it with the guide that the xtm-docker README, [From MinIO or Silo](https://github.com/FiligranHQ/xtm-docker#from-minio-or-silo), links. Its first steps run before `git pull`: see [Before you start](/deploy/upgrade/#before-you-start) |
+| The `minio` service runs RustFS instead of MinIO or Silo, on the same `s3data` volume and with the same `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD`. RustFS does not start on a volume that MinIO or Silo wrote (`Permission denied`): `docker compose up -d` stops on an unhealthy `minio` service, and that volume holds the files of every platform | Back up the `s3data` volume and move it with the guide that the xtm-docker README, [From MinIO or Silo](https://github.com/FiligranHQ/xtm-docker#from-minio-or-silo), links. Its first steps run before `git pull`: see [Before you start](/deploy/upgrade/#before-you-start) |
 
 ## OpenCTI
 
@@ -91,6 +91,10 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [A user's email changed by an administrator only](#xtm-one-1-261126-1) | | 1.261126.1 |
+| [OpenSandbox images 0.9](#xtm-one-1-261126-1) | | 1.261126.1 |
+| [Finished runs deleted after 90 days](#xtm-one-1-261126-0) | | 1.261126.0 |
+| [Filigran AI Gateway offered on every deployment](#xtm-one-1-261126-0) | | 1.261126.0 |
 | [Built-in web search on Brave Search](#xtm-one-1-261116-0) | 1.261116.0 | |
 | [Shared state limits lowered](#xtm-one-1-261114-0) | | 1.261114.0 |
 | [OpenSandbox images 0.6](#xtm-one-1-261114-0) | | 1.261114.0 |
@@ -103,13 +107,48 @@ A change is **deprecated** in the version that announces it, while the old behav
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
 
+### XTM One 1.261126.1
+
+**A user's email changed by an administrator only.** No migration. People can no longer change their own email from their profile: the other modules find a person's account by this address. `PUT /api/v1/settings/preferences` now answers `422` when it carries a new address, and still accepts the current one. Update a script that changed emails through that route: it must call `PUT /api/v1/users/{user_id}/email` with `{"email": "jane.doe@example.com"}`, as an administrator. In the interface, an administrator changes it in the **Email** card of the user's page: see [A user's page](/xtm-one/concepts/access/#a-user-s-page).
+
+- It applies to single sign-on accounts too, to align them with the identity provider.
+- The account of `ADMIN_EMAIL` keeps its email, and no other account can take that address.
+- A password reset link stops working once the account's email is no longer the address it was sent to.
+- With a mail server configured, the old and the new address both get a notice.
+
+The same release drops the `evaluations.speed_tolerance` column, which no recent release reads: every evaluation keeps its tolerance in `performance_tolerance`. No action is needed.
+
+**OpenSandbox images 0.9.** By default, XTM One now asks the OpenSandbox server for `sandbox-python:0.9` and `sandbox-nodejs:0.9`, instead of `0.6` for both; 1.261119.0 and 1.261119.1 asked for `0.7` and `0.8`. The Python image adds PyYAML, openpyxl, XlsxWriter, pypdf and pypdfium2 to the code interpreter. Before you upgrade, check that the server can pull or find them: they are published as `xtmone/sandbox-python` and `xtmone/sandbox-nodejs`, or built with `backend/sandbox/build-image.sh`. Otherwise, sandbox creation fails. To keep the previous images, set `OPENSANDBOX_IMAGES=python:sandbox-python:0.6,nodejs:sandbox-nodejs:0.6` on the platform and the worker. On Kubernetes, move each pool's image too. XTM Docker is not concerned: it sets its own images, `docker.io/xtmone/sandbox-python:0.4` and `docker.io/xtmone/sandbox-nodejs:0.4`, which `XTM_ONE_OPENSANDBOX_IMAGES` in `.env` changes.
+
+### XTM One 1.261126.0
+
+**Finished runs deleted after 90 days.** Before, XTM One kept every run of **Operations** > **Executions** until an administrator purged them. Now an hourly retention pass deletes a finished run (completed, failed, skipped or cancelled) 90 days after it ended, and records the count in the audit log. It never deletes a run that is still working or waiting for a person, that holds the claim of an open work item or a shared state lease, that has a background task still pending or running, or whose child run is kept. To keep runs longer, set `ASSIGNMENT_RUN_RETENTION_DAYS` on the platform and the worker before you upgrade, `0` keeping every run. In xtm-docker, put it in `docker-compose.override.yml`:
+
+```yaml
+services:
+  xtm-one:
+    environment:
+      - ASSIGNMENT_RUN_RETENTION_DAYS=365
+  xtm-one-worker:
+    environment:
+      - ASSIGNMENT_RUN_RETENTION_DAYS=365
+```
+
+After the upgrade, **Runs (days)**, in the **Coordination retention** card of **Settings** > **Usage and quotas** > **Observability**, sets the window, and a value saved there wins over the variable. The same card sets the windows of closed work items and resolved shared state, whose defaults, `WORK_ITEM_RESOLVED_RETENTION_DAYS` and `SHARED_STATE_RESOLVED_RETENTION_DAYS`, go from 30 to 90 days: they are kept longer, with no action needed. See [Review what agents did](/xtm-one/use/work-history/).
+
+**Filigran AI Gateway offered on every deployment.** No migration. An administrator adds a Filigran AI Gateway provider in **Settings** > **AI and models** > **Models**, on every deployment, without a feature flag. A `FILIGRAN_GATEWAY_PROVIDER` value left in `ENABLED_FEATURES` is logged as unknown at start and ignored: remove it. The gateway's throttles also slow assignments down now:
+
+- A run that meets the gateway's throttle or its load shedding backs its assignment off, as a provider's rate limit (HTTP 429) already did.
+- A chat call to the gateway is sent at most 6 times, instead of up to 18.
+- An error marked `x-should-retry: false`, such as a spent gateway quota, fails at once on every OpenAI-compatible provider instead of after 5 retries.
+
 ### XTM One 1.261116.0
 
 **Built-in web search on Brave Search.** Google Custom Search, the built-in web search that `BUILTIN_GOOGLE_SEARCH_API_KEY` turns on, is closed to new customers and stops on 1 January 2027. Before that date, create a key in the Brave Search API dashboard, and set it as `BUILTIN_BRAVE_SEARCH_API_KEY` on the platform and the worker. XTM One sets up one built-in web search: Brave Search when this key is set, otherwise Google. With both keys set, it removes the built-in Google Search integration at the next start. The web and image tools of Brave Search also answer to the names of the Google tools, `search_google_web` and `search_google_images`, so the instructions that name them keep working.
 
 ### XTM One 1.261114.0
 
-**Shared state limits lowered.** No migration, but the platform trims the entries already past the new limits. The size of a shared state value counts the characters of its JSON. Agents now get a warning when they read back a value past 32,768 characters (was 65,536). A write that leaves a value past 65,536 characters (was 524,288) is refused, unless it makes the value smaller. A write that makes a top-level list longer than 500 items is refused too, while there was no cap before. A write to an archive entry drops its oldest items instead, and is refused only when the items it archives do not fit under the limit on their own. The scheduler compacts the entries already past either limit: it drops the oldest items of their lists, and adds a note to the entry with the count. The items an archive write moved are deleted after 14 days (was 30). To keep the previous limits, set these variables on the platform and the worker before you upgrade, `0` turning the list cap off:
+**Shared state limits lowered.** No migration, but the platform trims the entries already past the new limits. The size of a shared state value counts the characters of its JSON. Agents now get a warning when they read back a value past 32,768 characters (was 65,536). A write that leaves a value past 65,536 characters (was 524,288) is refused, unless it makes the value smaller. A write that makes a top-level list longer than 500 items is refused too, while there was no cap before. A write to an archive entry drops its oldest items instead of being refused, unless the items it archives pass the limit on their own. The scheduler compacts the entries already past either limit: it drops the oldest items of their lists, and adds a note to the entry with the count. The items an archive write moved are deleted after 14 days (was 30). To keep the previous limits, set these variables on the platform and the worker before you upgrade, `0` turning the list cap off:
 
 ```bash
 SHARED_STATE_VALUE_SOFT_LIMIT_CHARS=65536
@@ -172,7 +211,7 @@ A switch your `.env` sets applies at the next `docker compose up -d`. A switch t
 grep -E '^[A-Z_]+=(true|false)' .env
 ```
 
-**The custom tool sandbox of `.env.sample` takes effect.** The same file now also passes `CUSTOM_TOOL_SANDBOX` and the `OPENSANDBOX_*` variables. `.env.sample` sets `CUSTOM_TOOL_SANDBOX=opensandbox`, which had no effect in 1.261030.0. Once you turn them on, the code interpreter and custom tools fail unless the `opensandbox` service runs: `Custom tool sandbox is set to 'opensandbox' but the OpenSandbox server is not reachable`. Run that service with its profile, or set `CUSTOM_TOOL_SANDBOX=auto`: see the [OpenSandbox](/reference/xtm-one/configuration/#opensandbox) settings. A `docker-compose.override.yml` that passed these variables to `platform`, `worker` and `worker-preview` can drop them.
+**The custom tool sandbox of `.env.sample` takes effect.** The same file now also passes `CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_DOMAIN`, `OPENSANDBOX_PROTOCOL`, `OPENSANDBOX_API_KEY`, `OPENSANDBOX_USE_SERVER_PROXY` and `OPENSANDBOX_NETWORK_ALLOW`, but not `OPENSANDBOX_IMAGES`. `.env.sample` sets `CUSTOM_TOOL_SANDBOX=opensandbox`, which had no effect in 1.261030.0. Once you turn them on, the code interpreter and custom tools fail unless the `opensandbox` service runs: `Custom tool sandbox is set to 'opensandbox' but the OpenSandbox server is not reachable`. Run that service with its profile, or set `CUSTOM_TOOL_SANDBOX=auto`: see the [OpenSandbox](/reference/xtm-one/configuration/#opensandbox) settings. A `docker-compose.override.yml` that passed these variables to `platform`, `worker` and `worker-preview` can drop them, but keeps `OPENSANDBOX_IMAGES` if it sets it.
 
 **New OpenSandbox images.** By default, XTM One now asks the OpenSandbox server for `sandbox-python:0.5` and `sandbox-nodejs:0.4`, instead of `0.3` for both. The server must pull or find them. They are published as `xtmone/sandbox-python` and `xtmone/sandbox-nodejs`, or built with `backend/sandbox/build-image.sh`. Otherwise, sandbox creation fails. To keep the previous images, set `OPENSANDBOX_IMAGES=python:sandbox-python:0.3,nodejs:sandbox-nodejs:0.3` on the platform and the worker: `0.3` stays published. On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`.
 

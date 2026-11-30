@@ -1,13 +1,13 @@
 {
   "name": "mcp-tools",
-  "version": "1.261119.1",
-  "source": "XTM-One-Platform/xtm-one@cd3a70e: backend/app/api/v1/mcp_platform.py, backend/app/integrations/providers",
-  "intro": "Every tool of the Model Context Protocol (MCP) servers XTM One exposes for OpenCTI, OpenAEV and OpenCRQ: 164 tools. An assistant or an agent of your own calls them with a user's personal API key or an OAuth access token, and works with that user's rights in each product: see [MCP servers](/develop/apis/mcp/) for the endpoints, the protocol and the authentication. A tool marked Write changes data, or mixes reads and writes as the `manage_` tools do; a read-only key cannot call it.",
+  "version": "1.261126.1",
+  "source": "XTM-One-Platform/xtm-one@a0f8c71: backend/app/api/v1/mcp_platform.py, backend/app/integrations/providers",
+  "intro": "Every tool of the Model Context Protocol (MCP) servers XTM One exposes for OpenCTI, OpenAEV and OpenCRQ: 176 tools. An assistant or an agent of your own calls them with a user's personal API key or an OAuth access token, and works with that user's rights in each product: see [MCP servers](/develop/apis/mcp/) for the endpoints, the protocol and the authentication. A tool marked Write changes data, or mixes reads and writes as the `manage_` tools do; a read-only key cannot call it.",
   "filter": "Filter by tool or by what it does",
   "sections": [
     {
       "title": "OpenCTI server",
-      "text": "`/mcp/opencti` on XTM One: 29 tools on the knowledge of OpenCTI: entities, observables, indicators, relationships, containers, notes, labels and markings. A read-only API key calls the 11 marked Read.",
+      "text": "`/mcp/opencti` on XTM One: 31 tools on the knowledge of OpenCTI: entities, observables, indicators, relationships, containers, notes, labels and markings. A read-only API key calls the 12 marked Read.",
       "columns": [
         "Tool",
         "Group",
@@ -22,6 +22,15 @@
             "Read / search",
             "Read",
             "Search for entities in OpenCTI by keyword."
+          ]
+        },
+        {
+          "key": "get_opencti_platform_version",
+          "cells": [
+            "`get_opencti_platform_version`",
+            "Read / search",
+            "Read",
+            "Read the version the bound OpenCTI platform runs (GraphQL about)."
           ]
         },
         {
@@ -112,6 +121,15 @@
             "Read / search",
             "Read",
             "Validate NLQ filter"
+          ]
+        },
+        {
+          "key": "get_opencti_schema_attributes",
+          "cells": [
+            "`get_opencti_schema_attributes`",
+            "Read / search",
+            "Write",
+            "List the fields of one OpenCTI entity or relationship type as this instance defines them: each field's description (what to put, its format, an example), whether this instance makes it mandatory at creation, its default values, and the ins…"
           ]
         },
         {
@@ -294,7 +312,7 @@
             "`search_openaev_assets`",
             "Search / read",
             "Read",
-            "Search for assets (endpoints) in OpenAEV by name, hostname, or IP address."
+            "Search for assets (endpoints) in OpenAEV by name, hostname, or IP address, or count them by model keys (asset_status, asset_category...) with filter_group."
           ]
         },
         {
@@ -618,7 +636,7 @@
             "`manage_openaev_finding`",
             "Business domain managers",
             "Write",
-            "Manage OpenAEV findings."
+            "Read an OpenAEV finding (read-only: findings are produced by inject detections, one per type, value and location)."
           ]
         },
         {
@@ -742,7 +760,7 @@
     },
     {
       "title": "OpenCRQ server",
-      "text": "`/mcp/opencrq` on XTM One: 85 tools on the frameworks, controls, assessments, risk scenarios, assets and findings of OpenCRQ. A read-only API key calls the 57 marked Read. An organization, as these tools name it (`organization_id`), is what OpenCRQ shows as a risk scope.",
+      "text": "`/mcp/opencrq` on XTM One: 95 tools on the frameworks, controls, assessments, risk scenarios, assets and findings of OpenCRQ. A read-only API key calls the 64 marked Read. An organization, as these tools name it (`organization_id`), is what OpenCRQ shows as a risk scope.",
       "columns": [
         "Tool",
         "Group",
@@ -760,12 +778,30 @@
           ]
         },
         {
+          "key": "get_opencrq_platform_version",
+          "cells": [
+            "`get_opencrq_platform_version`",
+            "Tenancy / catalog",
+            "Read",
+            "Read the version the bound OpenCRQ platform runs (tRPC health)."
+          ]
+        },
+        {
           "key": "list_opencrq_organizations",
           "cells": [
             "`list_opencrq_organizations`",
             "Tenancy / catalog",
             "Read",
             "List the organizations of an OpenCRQ tenant."
+          ]
+        },
+        {
+          "key": "get_opencrq_organization",
+          "cells": [
+            "`get_opencrq_organization`",
+            "Tenancy / catalog",
+            "Read",
+            "Read one OpenCRQ organization's stored fields: sector, country, domain, revenue band, employee count, estate mode, reaction times, mapped asset count."
           ]
         },
         {
@@ -967,6 +1003,24 @@
           ]
         },
         {
+          "key": "get_opencrq_cve_exploitation",
+          "cells": [
+            "`get_opencrq_cve_exploitation`",
+            "Risk",
+            "Read",
+            "How a CVE would be exploited on an OpenCRQ risk scenario's assets: per exposure and per supporting asset reached (30 by impact), the ATT&CK techniques in attack order, the reading that produced them (a mapping naming the CVE, or the topolo…"
+          ]
+        },
+        {
+          "key": "get_opencrq_attack_path_reach",
+          "cells": [
+            "`get_opencrq_attack_path_reach`",
+            "Risk",
+            "Read",
+            "What a finding on an OpenCRQ supporting asset reaches along the attack paths OpenAEV showed: the hops nearest first, each proven by an execution or inferred with its simulation, the assets reached and the primary assets behind them (the bl…"
+          ]
+        },
+        {
           "key": "list_opencrq_attack_outcomes",
           "cells": [
             "`list_opencrq_attack_outcomes`",
@@ -999,7 +1053,7 @@
             "`run_opencrq_crq_simulation`",
             "CRQ",
             "Write",
-            "Enqueue a cyber risk quantification (CRQ) Monte Carlo simulation for an OpenCRQ risk scenario."
+            "Enqueue a cyber risk quantification (CRQ) Monte Carlo simulation for an OpenCRQ risk scenario, or with family one figure family alone (levers: the control upgrade what-ifs get_opencrq_crq_what_if reads)."
           ]
         },
         {
@@ -1098,7 +1152,16 @@
             "`list_opencrq_primary_assets`",
             "Assets & vulnerabilities",
             "Read",
-            "List the primary (business) assets of an OpenCRQ organization - the business processes and information targeted by risk scenarios - with their business value categories."
+            "List the primary (business) assets of an OpenCRQ organization - the business processes and information targeted by risk scenarios - with their business value categories, reference, security needs (availability/integrity/confidentiality/tra…"
+          ]
+        },
+        {
+          "key": "get_opencrq_primary_asset",
+          "cells": [
+            "`get_opencrq_primary_asset`",
+            "Assets & vulnerabilities",
+            "Read",
+            "Get every field of one OpenCRQ primary (business) asset: organization, owner, reference, business function, description, business value categories, the four security needs (availability, integrity, confidentiality, traceability; scale low…"
           ]
         },
         {
@@ -1116,7 +1179,7 @@
             "`create_opencrq_primary_asset`",
             "Assets & vulnerabilities",
             "Write",
-            "Create a primary (business) asset in an OpenCRQ organization, classified into one or more business value categories (list_opencrq_business_value_categories)."
+            "Create a primary (business) asset in an OpenCRQ organization, classified into one or more business value categories (list_opencrq_business_value_categories), with optional reference, business function, security needs (low < medium < high <…"
           ]
         },
         {
@@ -1125,7 +1188,7 @@
             "`update_opencrq_primary_asset`",
             "Assets & vulnerabilities",
             "Write",
-            "Update a primary (business) asset in OpenCRQ (name, description, owner, business value categories)."
+            "Update a primary (business) asset in OpenCRQ (name, description, owner, business value categories, reference, business function, security needs on the scale low < medium < high < very_high, RTO/RPO/MTPD in minutes)."
           ]
         },
         {
@@ -1197,7 +1260,52 @@
             "`list_opencrq_asset_dependencies`",
             "Assets & vulnerabilities",
             "Read",
-            "List the dependency links of an OpenCRQ asset: support-to-primary links (which business assets a technical asset supports, and with which roles) and support-to-support links (technical dependency chains)."
+            "List the dependency links of an OpenCRQ asset: support-to-primary links (which business assets a technical asset supports, with which roles, set by a person or written by a dependency rule) and support-to-support links (technical dependenc…"
+          ]
+        },
+        {
+          "key": "list_opencrq_dependency_rules",
+          "cells": [
+            "`list_opencrq_dependency_rules`",
+            "Assets & vulnerabilities",
+            "Read",
+            "List the tenant's OpenCRQ dependency rules: each rule's conditions, the primary asset and roles it links matching supporting assets to, whether it is enabled, and how many links it holds."
+          ]
+        },
+        {
+          "key": "preview_opencrq_dependency_rule",
+          "cells": [
+            "`preview_opencrq_dependency_rule`",
+            "Assets & vulnerabilities",
+            "Read",
+            "Preview what an OpenCRQ dependency rule would link if applied now: the matching supporting assets, and how many are left alone because a person linked or unlinked them."
+          ]
+        },
+        {
+          "key": "create_opencrq_dependency_rule",
+          "cells": [
+            "`create_opencrq_dependency_rule`",
+            "Assets & vulnerabilities",
+            "Write",
+            "Create an OpenCRQ dependency rule: every supporting asset matching all its conditions is linked to the primary asset with its roles, kept current at each apply."
+          ]
+        },
+        {
+          "key": "update_opencrq_dependency_rule",
+          "cells": [
+            "`update_opencrq_dependency_rule`",
+            "Assets & vulnerabilities",
+            "Write",
+            "Change an OpenCRQ dependency rule; what is not passed keeps its value. enabled false disables it: its links are removed at the next apply."
+          ]
+        },
+        {
+          "key": "delete_opencrq_dependency_rules",
+          "cells": [
+            "`delete_opencrq_dependency_rules`",
+            "Assets & vulnerabilities",
+            "Write",
+            "Delete OpenCRQ dependency rules: the links they wrote are deleted with them, links a person took over stay."
           ]
         },
         {
@@ -1368,7 +1476,7 @@
             "`get_opencrq_job`",
             "Job tracking",
             "Read",
-            "Get an OpenCRQ background job's status and its enqueue and start times (use after run_opencrq_crq_simulation to see whether it is queued, running or finished). list_opencrq_jobs also shows progress and errors."
+            "Get an OpenCRQ background job's status and times (use after run_opencrq_crq_simulation to see whether it is queued, running or finished); with MANAGE_SECURITY or platform access also its kind, finish time, progress, current step, last erro…"
           ]
         },
         {

@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "1.261119.1",
-  "source": "XTM-One-Platform/xtm-one@cd3a70e: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "version": "1.261126.1",
+  "source": "XTM-One-Platform/xtm-one@a0f8c71: backend/app/core/config.py, docs/docs/deployment/configuration.md",
   "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations**, and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [
@@ -527,6 +527,15 @@
           ]
         },
         {
+          "key": "REDIS_KEY_PREFIX",
+          "cells": [
+            "`REDIS_KEY_PREFIX`",
+            "",
+            "",
+            "Prefix of every key, job queue and pub/sub channel the platform and the workers use, such as `xtm-one-prod:`, to share a Redis with other platforms or applications. A Redis user limited to the prefix is then enough: `ACL SETUSER xtm-one on >password ~xtm-one-prod:* &xtm-one-prod:* +@all`. No spaces and none of `* ? [ ] \\`. Give the platform and the workers the same prefix. Changing it starts from an empty Redis: queued jobs and the other keys stay under the former prefix."
+          ]
+        },
+        {
           "key": "REDIS_SSL",
           "cells": [
             "`REDIS_SSL`",
@@ -979,7 +988,7 @@
             "`WORKER_SHUTDOWN_GRACE_PERIOD`",
             "",
             "`20`",
-            "Seconds a stopping worker gives its in-flight jobs to finish. Keep it about 10 seconds below the container's kill deadline (`terminationGracePeriodSeconds` in Kubernetes, `stop_grace_period` in Docker Compose, both 30 seconds by default). `0` cancels them at once."
+            "Seconds a stopping worker gives its in-flight jobs to finish. Keep it about 15 seconds below the container's kill deadline (`terminationGracePeriodSeconds` in Kubernetes, `stop_grace_period` in Docker Compose, both 30 seconds by default). `0` cancels them at once."
           ]
         },
         {
@@ -1379,6 +1388,15 @@
             "",
             "`10`",
             "Near-identical calls before the refusal; pages of one target are refused at three times this value. `0` = never refuse."
+          ]
+        },
+        {
+          "key": "AGENT_LOOP_EVENT_RUN_WORKING_WINDOW_TOKENS",
+          "cells": [
+            "`AGENT_LOOP_EVENT_RUN_WORKING_WINDOW_TOKENS`",
+            "",
+            "`128000`",
+            "Working window, in tokens, of a run started by a platform event, an integration event or a webhook: on a model with a larger window, older tool results are cleared and the conversation compacted as they would be on this window, so a long automated loop does not re-send its whole history on every step. The model's own window still bounds each request. `0` = the model's window."
           ]
         },
         {
@@ -1810,6 +1828,15 @@
           ]
         },
         {
+          "key": "PLATFORM_HEALTH_SPEND_LIMITS_UNLOCKED",
+          "cells": [
+            "`PLATFORM_HEALTH_SPEND_LIMITS_UNLOCKED`",
+            "",
+            "`false`",
+            "Platform Health spends outside the agentic quota, bounded only by its own spend ceilings: **Budget**, **Analysis** and **Module Analyst**, in Settings > Agents and automations > Platform Health. Unset or `false`, those ceilings stay at their built-in defaults, shown locked, and a change to them is refused; a stored value is kept, not applied. `true`: the stored values apply and the ceilings are editable. The platform reads it at startup."
+          ]
+        },
+        {
           "key": "DISABLE_SANDBOX_QUOTA_USAGE",
           "cells": [
             "`DISABLE_SANDBOX_QUOTA_USAGE`",
@@ -2234,6 +2261,15 @@
           ]
         },
         {
+          "key": "CODE_INTERPRETER_OPEN_EGRESS",
+          "cells": [
+            "`CODE_INTERPRETER_OPEN_EGRESS`",
+            "",
+            "`false`",
+            "Outbound internet for the OpenSandbox code interpreter only (one-shot runs and the session kernel): its container gets a default-allow egress policy that still denies the cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`), the cluster's internal names (`*.svc`, `*.cluster.local`, `*.internal`, `*.local`) and every loopback, private, CGNAT and link-local range, and `socket`, `http`, `urllib`, `requests`, `httpx` and `aiohttp` become importable; the escape modules stay blocked. Outbound only: no credential is ever put in the sandbox. The local code interpreter shares the backend's network and is never opened. A deployment network policy on the code interpreter's Pool stays the packet-level floor and must let it out too. `false` turns it back off."
+          ]
+        },
+        {
           "key": "SANDBOX_REGISTRY_MIRROR_URL",
           "cells": [
             "`SANDBOX_REGISTRY_MIRROR_URL`",
@@ -2353,6 +2389,42 @@
           ]
         },
         {
+          "key": "ASSIGNMENT_FAIR_SHARE_ENABLED",
+          "cells": [
+            "`ASSIGNMENT_FAIR_SHARE_ENABLED`",
+            "",
+            "`true`",
+            "Share the worker pool between fleets when a free slot claims the next run: a delegated sub-agent run whose parent is still running goes first, then one run per fleet in turn (an agent outside any fleet counts as its own fleet), oldest first within a fleet. A storm of one fleet's events then delays another fleet's scheduled or event run by one slot release at most. `false` restores the strict oldest-first claim."
+          ]
+        },
+        {
+          "key": "ASSIGNMENT_FLEET_MAX_SHARE",
+          "cells": [
+            "`ASSIGNMENT_FLEET_MAX_SHARE`",
+            "",
+            "`0.5`",
+            "The share of the pool (`MAX_CONCURRENT_RUNS` times the workers) one fleet may hold while another fleet has runs waiting; past it, its runs go after the others'. Nothing is refused: an otherwise idle pool still runs them. `0` or `1` lifts the cap."
+          ]
+        },
+        {
+          "key": "ASSIGNMENT_AGENT_MAX_SHARE",
+          "cells": [
+            "`ASSIGNMENT_AGENT_MAX_SHARE`",
+            "",
+            "`0.5`",
+            "The same share for one agent, inside or outside a fleet. `0` or `1` lifts the cap."
+          ]
+        },
+        {
+          "key": "DELEGATION_RESERVE_SLOTS",
+          "cells": [
+            "`DELEGATION_RESERVE_SLOTS`",
+            "",
+            "`2`",
+            "Slots per worker above the shared pool that only a delegated child (an assignment child run or a background task) whose parent run is still running may take, once the pool is full: parents waiting on their own children never hold the pool until a deadline. `0` turns the reserve off."
+          ]
+        },
+        {
           "key": "ASSIGNMENT_QUEUE_BACKLOG_SECONDS",
           "cells": [
             "`ASSIGNMENT_QUEUE_BACKLOG_SECONDS`",
@@ -2368,6 +2440,15 @@
             "",
             "`60`",
             "How long an assignment's concurrency cap stays halved after one of its runs met an HTTP 429, from a model provider or an integration. Only that assignment backs off; a 429 met anywhere else (a chat, an evaluation, an embedding) throttles nothing. The window starts at the first 429 and is not extended by the ones that follow. The providers' own retries are unchanged. `0` disables the back-off."
+          ]
+        },
+        {
+          "key": "ORCHESTRATION_MAX_QUEUE_WAIT_SECONDS",
+          "cells": [
+            "`ORCHESTRATION_MAX_QUEUE_WAIT_SECONDS`",
+            "",
+            "`3600`",
+            "How long an assignment run or a background task may wait for a free worker before it fails with the cause `deadline_exceeded_before_start` (nothing runs, nothing is charged, no `run.failed` event). A run's `timeout_seconds` is its execution time and counts from the moment a worker starts it, never from its creation, so time spent in the queue is not taken from it. `0` removes the queue bound. An assignment's `trigger_config.max_queue_wait_seconds` overrides it."
           ]
         },
         {
@@ -2474,6 +2555,26 @@
       ]
     },
     {
+      "title": "CTEM case owner",
+      "columns": [
+        "Variable",
+        "Required",
+        "Default",
+        "Description"
+      ],
+      "rows": [
+        {
+          "key": "CTEM_CASE_DEFAULT_OWNER",
+          "cells": [
+            "`CTEM_CASE_DEFAULT_OWNER`",
+            "",
+            "`(empty)`",
+            "Email of the account a new case is assigned to when no affected asset or asset group names an owner with an account. Empty: the case opens without an owner."
+          ]
+        }
+      ]
+    },
+    {
       "title": "Messaging channels",
       "columns": [
         "Variable",
@@ -2489,6 +2590,15 @@
             "",
             "`false`",
             "On Slack, Teams, WhatsApp, Telegram, Discord and Google Chat, let an identified user's `@agent-key` (an agent's slug, else its hyphenated name) make that agent answer after the routed one, in the same reply - only an agent whose own channel settings let it answer that message (enabled, set to **Receive** and **Publish** on that channel, past the bot's receive whitelist, private-conversation and only-mention rules). Each agent that answers counts as one agentic action. `false`: a channel message is answered by its routed agent alone, whatever it mentions. The web chat's mentions are not affected by this setting."
+          ]
+        },
+        {
+          "key": "DECISIONS_READ_ENABLED",
+          "cells": [
+            "`DECISIONS_READ_ENABLED`",
+            "",
+            "`false`",
+            "Human gates: let the inbox, the bell and the decision cards read the unified decisions store. It takes effect only once every open question (a paused run, a pending tool approval, a flow waiting on a person, a work item waiting for an answer) has its decision: `GET /api/v1/decisions/backfill` (administrators) shows the count per source and whether the switch is on. `false`: they read each engine's own state, which stays current either way."
           ]
         }
       ]
@@ -3017,6 +3127,15 @@
           ]
         },
         {
+          "key": "DECISION_LINK_PREVIOUS_SECRETS",
+          "cells": [
+            "`DECISION_LINK_PREVIOUS_SECRETS`",
+            "",
+            "",
+            "The former values of `SECRET_KEY`, comma-separated, still accepted to verify the decision answer links (`/decide/<token>`) already sent in Teams, Google Chat or by email; new links are always signed with `SECRET_KEY`. Set it when you rotate `SECRET_KEY`, so the links people already received keep working until they expire, at the decision's deadline or after 7 days. Empty by default."
+          ]
+        },
+        {
           "key": "DB_POOL_PRE_PING",
           "cells": [
             "`DB_POOL_PRE_PING`",
@@ -3530,6 +3649,15 @@
           ]
         },
         {
+          "key": "HUMAN_GATE_QUEUE_RELEASE_HOURS",
+          "cells": [
+            "`HUMAN_GATE_QUEUE_RELEASE_HOURS`",
+            "",
+            "`4.0`",
+            "How long, in hours, an assignment run paused for a person's decision holds its assignment (4 by default, fractions accepted). Past it, a run started by a schedule, an event or a delivery stops blocking the assignment, so its later triggers run, and it stays resumable once the person answers. A run started from a chat always holds its assignment, and one paused on a tool approval never does. `0` turns the release off."
+          ]
+        },
+        {
           "key": "INTEGRATION_EVENT_JIRA_WEBHOOKS_ENABLED",
           "cells": [
             "`INTEGRATION_EVENT_JIRA_WEBHOOKS_ENABLED`",
@@ -3851,6 +3979,15 @@
             "",
             "`600`",
             "Per-statement timeout (seconds) applied to the bulk KB embedding purge that runs when the platform embedding model/dimensions change (see `_reset_kb_embeddings_for_new_model` in api/v1/settings.py)."
+          ]
+        },
+        {
+          "key": "SANDBOX_WORKSPACE_COMMIT_STATEMENT_TIMEOUT_SECS",
+          "cells": [
+            "`SANDBOX_WORKSPACE_COMMIT_STATEMENT_TIMEOUT_SECS`",
+            "",
+            "`300`",
+            "How long, in seconds, PostgreSQL lets the transaction that saves the files of an agent's sandbox workspace run (300 by default), instead of the 30 seconds every other query of the platform gets, so a large save, such as the checkout of thousands of files, completes. `0` keeps the 30 seconds."
           ]
         },
         {
@@ -4299,8 +4436,8 @@
           "cells": [
             "`SHARED_STATE_RESOLVED_RETENTION_DAYS`",
             "",
-            "`30`",
-            "- `resolved` entries are purged by the autonomous sweep once their resolution is older than this many days (kept briefly for audit)."
+            "`90`",
+            "How long, in days, a resolved shared state entry is kept after its last update before the cleanup sweep deletes it (90 by default). `0` keeps them. Also in Settings > Usage and quotas > Observability, under **Coordination retention**, as **Resolved shared state**: a value saved there, from 0 to 3650, wins over the variable."
           ]
         },
         {
@@ -4362,8 +4499,17 @@
           "cells": [
             "`WORK_ITEM_RESOLVED_RETENTION_DAYS`",
             "",
-            "`30`",
-            "- Terminal (done/cancelled) items are purged by the sweep once they are older than this many days (kept briefly for audit)."
+            "`90`",
+            "How long, in days, a closed work item (done or cancelled) is kept after its last update before the cleanup sweep deletes it (90 by default). `0` keeps them. Also in Settings > Usage and quotas > Observability, under **Coordination retention**, as **Closed work items**: a value saved there, from 0 to 3650, wins over the variable."
+          ]
+        },
+        {
+          "key": "ASSIGNMENT_RUN_RETENTION_DAYS",
+          "cells": [
+            "`ASSIGNMENT_RUN_RETENTION_DAYS`",
+            "",
+            "`90`",
+            "How long, in days, a finished assignment run (completed, failed, skipped or cancelled) is kept after its last activity, its end or else its start (90 by default). An hourly pass deletes up to 2000 runs, oldest first, with their attached files, and records one entry in the audit logs when it deleted some. A run is never deleted while it holds an open work item or a shared state entry, has a background task pending or running, or is the parent of a run that is kept. `0` keeps every run. Also in Settings > Usage and quotas > Observability, under **Coordination retention**, as **Runs (Operations > Executions)**: a value saved there, from 0 to 3650, wins over the variable."
           ]
         },
         {
@@ -4436,6 +4582,24 @@
             "",
             "`5`",
             "- Max times a failing work-item dispatch is retried before the item is parked in `blocked` (so a permanently-failing item can't re-dispatch forever)."
+          ]
+        },
+        {
+          "key": "WORK_ITEM_RECIPIENT_INACTIVE_DAYS",
+          "cells": [
+            "`WORK_ITEM_RECIPIENT_INACTIVE_DAYS`",
+            "",
+            "`7`",
+            "The number of days without signing in after which the person a decision is addressed to counts as inactive (7 by default, at least 1; `0` reads as 7). When an agent addresses a decision to a person who has not signed in for that long, or never, to the seed administrator account (`ADMIN_EMAIL`), or to a group none of whose members has, the write still lands, with a warning in the agent's tool answer, and the fleet health reports it (`decision_recipient_inactive`)."
+          ]
+        },
+        {
+          "key": "WORK_ITEM_DECISION_UNSEEN_HOURS",
+          "cells": [
+            "`WORK_ITEM_DECISION_UNSEEN_HOURS`",
+            "",
+            "`24`",
+            "How long, in hours, a decision waiting for a person may stay unopened before its recipient is reminded (24 by default, at least 1; `0` reads as 24). The person, or the active members of the group, get one reminder in the notification bell, and the platform raises `work_item.needs_human_unseen`; administrators hear only of the decisions nobody can answer, in one summary each per pass. The fleet health reports these decisions (`decision_unseen`)."
           ]
         },
         {
@@ -4835,6 +4999,33 @@
             "",
             "",
             "Read from the environment by `backend/app/services/code_interpreter.py`, not by the settings of `backend/app/core/config.py`."
+          ]
+        },
+        {
+          "key": "CTEM_CASE_SWEEP_SECONDS",
+          "cells": [
+            "`CTEM_CASE_SWEEP_SECONDS`",
+            "",
+            "",
+            "How often, in seconds, the worker sweeps the CTEM cases (3600, one hour, by default; a value under 60 is raised to 60, and one that is not a whole number reads as the default). The sweep checks again the signals parked without a case, opens the cases of the confirmed signals still waiting unless case opening is paused, gives an owner to the open cases that have none, closes the cases whose assets were archived or removed, marks the cases past their SLA (`ctem_case.sla_breached`) and raises the stalled ones (`CTEM_CASE_STALL_HOURS`). It is skipped while a purge of every signal runs. Without Redis, the worker sweeps at every tick."
+          ]
+        },
+        {
+          "key": "CTEM_CASE_STALL_HOURS",
+          "cells": [
+            "`CTEM_CASE_STALL_HOURS`",
+            "",
+            "",
+            "How long, in hours, an open CTEM case may go without activity before it counts as stalled (6 by default; a value under 1 is raised to 1). A case with no open decision, no reminder set and no activity for that long gets a `stalled` event and raises `ctem_case.stalled`, and the fleet that owns it runs its loop again; the same case is raised at most once per window. The case sweep (`CTEM_CASE_SWEEP_SECONDS`) checks it, up to 100 cases each time."
+          ]
+        },
+        {
+          "key": "CTEM_TICKETING_SYNC_SECONDS",
+          "cells": [
+            "`CTEM_TICKETING_SYNC_SECONDS`",
+            "",
+            "",
+            "How often, in seconds, the worker syncs the CTEM cases with the tickets of the case management system the organization declares, Jira or ServiceNow (300, 5 minutes, by default; a value under 60 is raised to 60). Each pass takes the 200 most recently updated cases of the primary organization, reads the status of their tickets (ServiceNow does not push its changes), writes the case's state to a ticket that disagrees, and asks for the re-test of a case whose ticket is done (`ctem_case.retest_requested`). It never opens a ticket: a case gets one only once its Mobilize decision is taken. With no ticketing declared, the pass does nothing."
           ]
         },
         {

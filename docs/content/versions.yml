@@ -23,8 +23,8 @@ openaev:
     tag: 3.261126.1
 xtm-one:
   latest:
-    version: 1.261119.1
-    tag: 1.261119.1
+    version: 1.261126.1
+    tag: 1.261126.1
 # XTM Composer runs the integrations of OpenCTI and OpenAEV, on releases of its own: the documentation
 # describes its latest one (its configuration reference, docs/generated/composer/<version>/).
 composer:

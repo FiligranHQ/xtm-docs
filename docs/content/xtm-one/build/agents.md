@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti]
 personas: [ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-26
 edition: ee
 migrated_from:
   - xtm-one:/usage/agents/
@@ -70,7 +70,7 @@ The registered OpenCTI integration is managed by the platform: every call carrie
 
 ::screenshot{id=xtm-one-build-agents-tool-scope alt="The Tool Scope dialog of OpenCTI - Cyber Threat Intelligence Platform for the Velvet Harbor watcher, opened on All tools: 63 tools (all), each with its checkbox and description, the search, the All tools and None buttons, and Apply."}
 
-To make the integration read-only for this agent instead, ask the General Assistant in the chat, for example "Make the OpenCTI - Cyber Threat Intelligence Platform integration read-only on the Velvet Harbor watcher agent". A read-only integration keeps its tools that list, get, search and download, and loses every other one, including tools added to it later. XTM One enforces it when the agent runs: a write tool is not offered to the agent, and a call that names one is refused, whatever the prompt says. The same integration can stay writable on another agent. Removing the integration from the agent removes the mark.
+To make the integration read-only for this agent instead, ask the General Assistant in the chat, for example "Make the OpenCTI - Cyber Threat Intelligence Platform integration read-only on the Velvet Harbor watcher agent". A read-only integration keeps its tools that only read, those named to list, get, search, fetch, query, download and the like, and loses every other one, including a tool whose name does not say it reads and tools added to it later. XTM One enforces it when the agent runs: a write tool is not offered to the agent, and a call that names one is refused, whatever the prompt says. The same integration can stay writable on another agent. Removing the integration from the agent removes the mark.
 
 By default, an agent that may write to OpenCTI does not change the knowledge directly: its changes wait in an OpenCTI [draft](/opencti/use/ingest/drafts/) that a person reviews and approves. The integration decides it with its own Live writes setting, off by default (see [Connect agents to your tools with integrations](/xtm-one/build/integrations/)), and each agent can override it. In the **Integrations** card, click **Edit**, then choose **Writes** under each bound OpenCTI integration:
 
@@ -84,16 +84,17 @@ Knowledge bases follow the same rule: under **Configuration** > **Knowledge**, e
 
 ## Choose what it knows about your organization
 
-An agent can start each chat and run with a short summary of your organization profile: its name, sector, regions, size and risk appetite, then one line per category of the profile, with the `get_organization_context` tool to read the rest. Your administrator sets the default for every agent, on unless changed, in **Organization context in agents**, under :menu[Administration > Settings > Organization] (see [Choose what every agent receives](/xtm-one/administer/organization-profile/#choose-what-every-agent-receives)). Each agent can override it, and each assignment can override its agent.
+An agent can start each chat and run with a short profile of your organization, and the tools to read the rest. The profile gives its name, sector, regions, size and risk appetite, then one line per category of the profile. A last line gives the size of your inventory: assets, software, asset groups and primary assets. The agent reads a category with `get_organization_context`, and your assets and software with the inventory tools, such as `search_assets` or `find_assets_running`. Nothing else is loaded into its prompt.
+
+Your administrator sets the default for every agent, on unless changed, in **Organization context in agents**, under :menu[Administration > Settings > Organization] (see [Choose what every agent receives](/xtm-one/administer/organization-profile/#choose-what-every-agent-receives)). Each agent can override it, and each assignment can override its agent.
 
 :::steps
 1. On the agent's page, open **Configuration** > **General**, and click **Edit**.
-2. In **Organization context**, choose **Inherit** to follow the platform, **Always** to give the agent the summary whatever the platform says, or **Off** to remove the summary and the `get_organization_context` tool. The line under the field says what is in effect and where it comes from, such as "On, from the platform".
-3. Unless you chose **Off**, choose in **Preloaded organization categories** the categories loaded in full into the prompt after the summary: **Inherit** follows the platform's list, and **Choose** sets the agent's own among **Crown jewels**, **Tech stack**, **AI systems inventory**, **Priority intelligence requirements (PIRs)** and **Tracked organizations**. An empty list preloads nothing: every category stays one `get_organization_context` call away.
-4. Click **Save**.
+2. In **Organization context**, choose **Inherit** to follow the platform, **Always** to give the agent the profile whatever the platform says, or **Off** to remove the profile and its reading tools. The line under the field says what is in effect and where it comes from, such as "On, from the platform".
+3. Click **Save**.
 :::
 
-Give the summary to an agent that ranks, scopes or estimates for your company, and turn it off for one whose job does not depend on it, to keep its prompt short. The **Advanced** form of **Create New Agent** asks it as one switch, **Organization context**, on by default: turned off, the agent is created with **Off**. On an assignment's page, the **Parameters** card of **Overview** has the same two fields; set to **Inherit**, the assignment follows the agent, then the platform.
+Give the profile to an agent that ranks, scopes or estimates for your company, and turn it off for one whose job does not depend on it, to keep its prompt short. The **Advanced** form of **Create New Agent** asks it as one switch, **Organization context**, on by default: turned off, the agent is created with **Off**. On an assignment's page, the **Parameters** card of **Overview** has the same field; set to **Inherit**, the assignment follows the agent, then the platform.
 
 ## Share it with a team
 
@@ -106,7 +107,7 @@ A new agent is private. To let a group use it:
 4. If XTM One shows **Before you save**, read who newly gets what, and confirm.
 :::
 
-The members find the agent in their **Agents** list and can chat with it at once. Sharing lends what the agent carries: they run it with its integrations, MCP servers and custom tools. With a platform-managed integration such as the registered OpenCTI, each member still reads only what their own OpenCTI rights allow. Personal integrations on a shared agent, levels, company-managed agents and the confirmation are explained in [Share agents and resources](/xtm-one/build/sharing/).
+The members find the agent in their **Agents** list and can chat with it at once. Sharing lends what the agent carries: they run it with its integrations, MCP servers and custom tools, and with the knowledge bases, skills and prompts attached to it, even those not shared with them. **Before you save** lists them all. With a platform-managed integration such as the registered OpenCTI, each member still reads only what their own OpenCTI rights allow. Personal integrations on a shared agent, levels, company-managed agents and the confirmation are explained in [Share agents and resources](/xtm-one/build/sharing/).
 
 On a company-managed agent, an administrator can also turn on **Hide activity from non-admins** in **Configuration** > **General**: the agent's runs, traces, work items and shared state are then visible only to administrators and to its owner. The other users still use the agent and see the runs made as them.
 
@@ -139,10 +140,13 @@ An assignment is a task the agent runs on its own: a prompt, and a trigger that 
    - **Event**: when a bound integration reports an event, such as a new email, a Slack message, or a Jira issue created, assigned or moved to another status. Offered only when one of the agent's integrations sends events: pick it in **Integration**, then the event in **Event Type**. XTM One reads Jira every minute, from the moment the assignment exists, and runs once per change. Jira can also call XTM One as soon as an issue changes: see [Advanced tuning](/reference/xtm-one/configuration/#advanced-tuning) in the configuration reference.
    - **manual**: only when someone clicks **Run Now**. Manual input fields, shown in a form at each run, are added later under **Input Parameters**. A **Select** field lists its choices in **Options**: press Enter after each one. Its **Default value** is one of them, or **No default**.
    - **Work item**: the agent's inbox, which picks up the work items due for this agent. See [Give agents recurring work](/xtm-one/use/work-items/).
+   - **CTEM signal**: when the CTEM loop records a signal or its scope gate changes the signal's verdict. In **Starts a run when a signal is**, pick **Recorded**, **Triaged** or **Recorded or triaged**. The optional **Trigger path**, **Verdict**, **Lens**, **Subject kind** and **Source** narrow the signals; left empty, each takes **Every signal**. The agent reads the signal with `list_ctem_signals`, within the permissions of the identity it runs as. A signal recorded by an integration reaches only an assignment that runs as an administrator. Offered only when the platform runs in its XTM One mode.
 4. In **Action prompt**, write what the agent must do at each run. It comes on top of the persona: say the period, the output and who it is for.
 5. On a company-managed agent, an administrator chooses in **Run as** whose identity the automatic runs use: their integrations, model and memory. A private agent's automatic runs act as its owner. A manual run always acts as the person who clicks **Run Now**.
 6. Click **Create Assignment**. Its page opens from the **Assignments** list of the agent's **Overview**.
 :::
+
+A CTEM case that no automation works offers **Add a case automation**: pick the agent, and **Continue** opens this panel on its page. The panel comes filled with the name **Work CTEM cases** and the **Platform event** trigger on a case opened or reopened. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
 
 On the assignment's page, **Overview** holds the trigger, the run-as identity and the parameters. Under **Output visibility**, **Show as notification** (off by default) sends a bell notification when a run completes, and **Show in latest results** lists the result in the dashboard digest. Under **Safety & reliability**, **Simulate without executing actions** stubs every tool call, so the runs only describe their plan: use it to try an assignment that writes, and turn it off once the plan is right. **Prompt & Bindings** narrows the integrations and knowledge bases the assignment uses, **Channels & Bots** posts its result to a messaging channel, and **Activity** lists its runs. **Run Now** starts a run at once; **Pause** and **Resume** stop and restart its trigger.
 
@@ -203,7 +207,7 @@ At Grand Meridian Hotels, Camille Roux and the CTI team want a summary of every 
 | **Model** | | **Platform default** |
 | **Guardrails** | | `Never create, change or delete anything in OpenCTI. Never copy guest personal data into a summary.` |
 
-After **Create the agent**, she narrows **OpenCTI - Cyber Threat Intelligence Platform** to the tools matching `search_opencti`, `get_opencti` and `list_opencti`, and shares the agent with the **CTI team** group in **Read only**. In **Chat with Agent** she asks "What is new on Velvet Harbor since 1 April 2026?". The answer lists the new reports with their OpenCTI links, quotes the escalation section of the incident response policy, and **View trace** shows calls to `search_opencti` and the knowledge base search only. Camille Roux now finds **Velvet Harbor watcher** in her **Agents** list.
+After **Create the agent**, she narrows **OpenCTI - Cyber Threat Intelligence Platform** to the tools matching `search_opencti`, `get_opencti` and `list_opencti`, and shares the agent with the **CTI team** group in **Read only**. In **Chat with Agent** she asks "What is new on Velvet Harbor since 1 April 2026?". The answer lists the new reports with their OpenCTI links, quotes the escalation section of the incident response policy, and **Reasoning details** shows calls to `search_opencti` and the knowledge base search only. Camille Roux now finds **Velvet Harbor watcher** in her **Agents** list.
 
 Last, Sophie clicks **Add Assignment** and creates **Weekly Velvet Harbor brief**: trigger **schedule**, **Custom cron** `0 6 * * 1` (Monday 08:00 in Paris in summer time), **Action prompt** `Summarize what is new on Velvet Harbor in OpenCTI over the last seven days for the CTI team, with the escalation the incident response policy requires.` She turns on **Show as notification** and posts the result to the CTI team's channel from **Channels & Bots**. Every Monday morning, the brief runs as Sophie and the CTI team reads it before the weekly meeting.
 
@@ -211,7 +215,7 @@ To show what the brief is worth, Sophie opens **Configuration** > **Outcomes**, 
 :::
 
 :::xtm-one[Build or change an agent from the chat]
-The General Assistant builds agents too. Describe the agent in the chat: it creates it with its model, tools, read-only integrations and knowledge bases in one step, lists the integrations it bound, and runs it once on a prompt so you see an answer before anything is scheduled. It can also share an agent with a group or with named colleagues who have an account. It acts as you, with the same checks as the screens.
+The General Assistant builds agents too. Describe the agent in the chat: it creates it with its model, tools, read-only integrations and knowledge bases in one step, lists the integrations it bound, and runs it once on a prompt so you see an answer before anything is scheduled. To try an agent that sends or writes, ask for a dry run: its reads run live, and each write is logged and answered as not executed. It can also share an agent with a group or with named colleagues who have an account. It acts as you, with the same checks as the screens.
 :::
 
 ## Let Platform Health improve it
@@ -221,30 +225,27 @@ Platform Health is the platform's built-in supervisor. Its own agents read the a
 Platform Health works only once an administrator turns on **Enable Platform Health**, off by default, in :menu[Administration > Settings > Agents and automations > Platform Health], and only on the agents its **Supervision scope** covers. See [Set up the platform in Settings](/xtm-one/administer/settings/#agents-and-automations).
 
 :::steps
-1. On the agent's **Overview**, find the **Improvement by Platform Health** card.
-2. Read the notice under the switch: what Platform Health reads once the agent is opted in, and who sees it.
-3. Turn on **Opt in to improvement**. Only the people who can manage the agent change it; the others read "Only the agent's managers can change this."
+1. At the bottom of the agent's **Overview**, under its configuration, find the **Improvement by Platform Health** row.
+2. Turn on **Opt in to improvement**. Only the people who can manage the agent change it; the others read "Only the agent's managers can change this."
+3. **Let Platform Health improve this agent?** says what Platform Health reads once the agent is opted in, and who sees it. Click **Turn on**.
 :::
 
-::screenshot{id=xtm-one-build-agents-health-opt-in alt="The Improvement by Platform Health card of the Velvet Harbor watcher's Overview, with Opt in to improvement turned on and the notice on what Platform Health reads and who sees it."}
+::screenshot{id=xtm-one-build-agents-health-opt-in alt="The Improvement by Platform Health row at the bottom of the Velvet Harbor watcher's Overview: Opt in to improvement turned on, the badge No proposal awaits approval, and the Proposals and cycles button."}
 
-Once the agent is opted in, Platform Health reads its memories and the content of its conversations. Excerpts of those conversations become evaluation cases, unredacted, which the agent's managers and the administrators can see. A person who turns on **Opt out of Platform Health** in their [profile](/xtm-one/use/profile/) is left out: their memories and conversations are never read, and the cases already built from them are deleted. Turning **Opt in to improvement** off stops every read at once, and withdraws the cases built from the agent's content.
+Once the agent is opted in, Platform Health reads its memories and the content of its conversations. Excerpts of those conversations become evaluation cases, unredacted, which the agent's managers and the administrators can see. A person who turns on **Opt out of Platform Health** in their [profile](/xtm-one/use/profile/) is left out: their memories and conversations are never read, and the cases already built from them are deleted. Turning **Opt in to improvement** off asks nothing: it stops every read at once, and withdraws the cases built from the agent's content.
 
-The people who can manage the agent also get the **Improvements** card on its **Overview**: what Platform Health proposes for the agent, and its **Cycles**, each investigation it ran. **Improve with Platform Health** asks it to investigate the agent now; the button takes the name your administrator gave Platform Health. When it cannot start, a message says why: Platform Health is not enabled, the agent is outside its supervision scope, it is already working on the agent, or its budget is reached.
+For the people who can manage the agent, the row also counts the proposals waiting for approval, such as "2 proposals await approval". **Proposals and cycles** opens the rest in a dialog: the notice on what Platform Health reads, what it proposes for the agent, and its **Cycles**, each investigation it ran. **Improve with Platform Health** asks it to investigate the agent now; the button takes the name your administrator gave Platform Health. When it cannot start, a message says why: Platform Health is not enabled, the agent is outside its supervision scope, it is already working on the agent, or its budget is reached.
 
 Each proposal shows its type (**Persona**, **Skill**, **Assignment prompt**), what its experiment measured (**Measured gain**, **No measured change**, **Measured regression** or **Unmeasured**) and its status: **Awaiting your decision** on a proposal you can decide, **Awaiting approval** for the others until someone decides. Expand it to read the change as a diff, the figures under **Measured** and the traces, ratings and runs it rests on, then click **Approve** or **Reject**. An approved change is applied and watched: one that measures worse afterwards is rolled back.
 
-The built-in tools of **Configuration** > **Tooling** list the tool suites of Platform Health too:
+The built-in tools of **Configuration** > **Tooling** list **Platform Health** too: it reads its signals, cycles and digests, and asks it to investigate an agent or a flow. In a person's chat, it reads only the agents and flows that person manages.
 
-- **Platform Health** reads its signals, cycles and digests, and asks it to investigate an agent or a flow. In a person's chat, it reads only the agents and flows that person manages.
-- **Improvement Proposals** lists the proposals on the agents, skills, assignments and flows the caller may read, with the verdict of their experiment.
-- **Health Sandbox** and **Health Evaluation** copy agents and flows into a sandbox where every write is intercepted, and measure them on cases from production, for Platform Health and administrators.
-- **Memory Steward**, **Health Diagnosis**, **Health Experiments** and **Health Flow Lab** are the tools of Platform Health's own agents. They work only inside a Platform Health run, and a chat never offers them.
+The tools of Platform Health's own agents, **Platform Health specialists**, are internal: diagnosis, experiments and evaluations on sandbox copies, the Flow Lab, memory consolidation, module checks and improvement proposals. They are listed only on those agents, and their writes refuse any caller but Platform Health: neither a tool picker, a chat nor :menu[Tools & Integrations > Tools] offers them.
 
 :::example[The CTI team rates the watcher's answers down]
-In May 2026, Camille Roux and the CTI team rate several answers of the Velvet Harbor watcher **Not helpful**: its summaries leave out the indicators. Hélène Marchetti, the CISO, has turned on **Enable Platform Health**. Sophie Laurent opens the watcher's **Overview**, turns on **Opt in to improvement** in **Improvement by Platform Health**, then clicks **Improve with Platform Health** in the **Improvements** card.
+In May 2026, Camille Roux and the CTI team rate several answers of the Velvet Harbor watcher **Not helpful**: its summaries leave out the indicators. Hélène Marchetti, the CISO, has turned on **Enable Platform Health**. Sophie Laurent opens the watcher's **Overview**, turns on **Opt in to improvement** in **Improvement by Platform Health** and confirms with **Turn on**. She then clicks **Proposals and cycles**, then **Improve with Platform Health**.
 
-A few days later, the card lists a **Persona** proposal with **Measured gain**, **Awaiting your decision**. Sophie expands it: the diff adds a line that asks for the indicators of each report, in a table, and **Measured** compares the current persona and the variant on the conversations the team rated. She clicks **Approve**. The next summaries list the indicators, and Platform Health keeps watching the ratings in case the change measures worse.
+A few days later, the row reads "1 proposal awaits approval". In **Proposals and cycles**, Sophie finds a **Persona** proposal with **Measured gain**, **Awaiting your decision**. She expands it: the diff adds a line that asks for the indicators of each report, in a table, and **Measured** compares the current persona and the variant on the conversations the team rated. She clicks **Approve**. The next summaries list the indicators, and Platform Health keeps watching the ratings in case the change measures worse.
 :::
 
 ## The agent's page
@@ -253,9 +254,9 @@ A few days later, the card lists a **Persona** proposal with **Measured gain**, 
 
 | Tab | What it is for |
 | --- | --- |
-| **Overview** | What the agent does and what is bound to it, at a glance, and its assignments. Its **Fleet** card names the [fleet](/xtm-one/build/fleets/) the agent belongs to, the agent it reports to and the fleets that connect it, with **Open the fleet** and how many of its automations are on; an agent in no fleet says **In no fleet: this agent is in the playground.** The **Improvement by Platform Health** card opts the agent in to Platform Health, and its managers also get the **Improvements** card: see [Let Platform Health improve it](#let-platform-health-improve-it). |
+| **Overview** | What the agent does and what is bound to it, at a glance, and its assignments. Its **Fleet** card names the [fleet](/xtm-one/build/fleets/) the agent belongs to, the agent it reports to and the fleets that connect it, with **Open the fleet** and how many of its automations are on; an agent in no fleet says **In no fleet: this agent is in the playground.** The **Improvement by Platform Health** row, at the bottom, opts the agent in to Platform Health and opens its proposals: see [Let Platform Health improve it](#let-platform-health-improve-it). |
 | **Configuration** | **General** (persona, guardrails, model, organization context, sharing), **Tooling** (built-in tools, integrations, MCP servers, custom tools), **Knowledge** (knowledge bases, memory, prompts, skills), **Channels & Bots**, which lets the agent answer in Slack, Microsoft Teams and other messaging apps ([Talk to agents from your messaging apps](/xtm-one/administer/channels/)), and **Outcomes**, the unit of work its runs count in ROI. A built-in tool this deployment switched off shows **Unavailable**. |
-| **Value** | What the agent returns, then what one run may spend. Its **ROI** comes first ([Count what an agent produces](#count-what-an-agent-produces)), then the caps on a run's spend. Lowering a limit is open to whoever edits the agent; raising one above the platform's own is an administrator's. See [Limit what an agent run may spend](/xtm-one/use/run-budgets/). A link to the former **Budget** tab, or to the ROI of the **Overview**, opens **Value**. |
+| **Value** | What the agent returns, then what one run may spend. Its **ROI** comes first ([Count what an agent produces](#count-what-an-agent-produces)), then the caps on a run's spend. Lowering a limit is open to whoever edits the agent; raising one above the platform's own is an administrator's. See [Limit what an agent run may spend](/xtm-one/use/run-budgets/). |
 | **Versioning** | Every version of the persona and the tracked settings, to compare and roll back. |
 | **Memory** | What the agent learned, for the people who can manage it. |
 | **Chats**, **Delegations** | Its conversations, and the work it sent to or received from other agents. A conversation opens read-only, drawn as in the chat, with **Back to Chats** above it. |
@@ -267,6 +268,15 @@ Another agent can call this one, to consult it or hand it a background task, and
 A disabled agent stays listed, dimmed: its chat is limited and its assignments do not run. **Disable agent** and **Enable agent** are in the page header.
 
 The agents of Platform Health's own [fleet](/xtm-one/build/fleets/) ship with the platform and are read-only for everyone, administrators included: their header shows **Read-only**, whose tip reads "Platform Health is built in and read-only.", and nobody changes, disables, duplicates or deletes them. An administrator tunes Platform Health in :menu[Administration > Settings > Agents and automations > Platform Health] instead.
+
+In XTM One mode, the other built-in agents keep a part that is your organization's. Their banner reads "Its persona, handovers and gates are locked; its organization notes and integrations stay yours." **Configuration** > **General** starts with **What you can change on this built-in agent**:
+
+- **Locked by the product**: the persona, the role and handovers, the gates and their defaults, the assignments and their prompts, and the built-in tools. Each release rewrites them. To change them, [duplicate the fleet](/xtm-one/build/fleets/#change-copy-or-delete-a-fleet).
+- **Yours**: the integrations and their tools, MCP servers, knowledge bases, skills and custom tools, organization notes, model and tool approvals. Each one shows **Set** once someone changed it, and every release keeps it. Only an administrator changes them.
+- **Organization notes**: what every run reads after the product's persona, never in its place, such as who owns which asset, how tickets are routed and what to leave alone. Up to 4,000 characters. An administrator writes them and clicks **Save**; the others read them.
+- **Learned skill**: the lessons the agent recorded while working for your organization, read on every run, and its latest changes with the run behind each. The skill is created with the first lesson. **Open its history** opens the skill's **Versioning**, where an administrator edits, clears or rolls back a lesson. Tagged `learned-frozen`, the skill shows **Frozen** and the agent writes nothing more to it.
+
+Access to a built-in agent cannot be changed: its sharing card is read-only.
 
 Deleting an agent, from the bin icon of the page header, removes it and all its assignments for good; its conversations are kept with their whole history. On a narrow screen, **Duplicate**, **Export** and **Delete agent** are under **More actions**. In **Continue its conversations with**, pick an enabled agent to take them over: the conversations of the people who can use it continue with that agent, which reads the earlier answers. With **No agent**, each owner can continue a conversation with an agent of theirs from its menu. Click **Delete**; for a shared agent, click **Continue**, then type its name in **Delete Shared Agent** to confirm.
 

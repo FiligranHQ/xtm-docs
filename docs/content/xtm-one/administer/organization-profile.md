@@ -1,142 +1,96 @@
 ---
 title: Set up the organization profile agents read
-description: Fill the organization profile XTM One agents read, import and sync it from OpenCTI, OpenAEV and OpenCRQ, list your assets, set the prioritization policy, and choose what every agent receives.
+description: Fill the organization profile XTM One agents read, draft it from your platforms and documents, set the risk appetite, CTEM case sync and prioritization policy, and choose what agents receive.
 doc_type: how-to
 products: [xtm-one]
 personas: [admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-26
 ---
 
-Agents rank, scope and estimate with what they know of your organization: its sector and regions, its crown jewels, its tech stack, its assets and what the internet can reach. They read it in the organization profile, in :menu[Administration > Settings > Organization], split into five tabs. This page fills the profile from your platforms or by hand, keeps it in sync, sets the rules the CTEM funnel applies, and chooses how much of it every agent receives.
+Agents rank, scope and estimate with what they know of your organization: its sector and regions, its primary assets, its software, its risk appetite and costs. They read it in the organization profile. Who you are and what you can lose sit in :menu[Administration > Settings > Organization], on two tabs. What you run sits on :menu[CTEM > Inventory]: assets, asset groups, software, primary assets and the exposure policy. This page fills the Settings part, from your platforms and documents or by hand, sets the prioritization policy, and chooses how much of the profile every agent receives.
 
-::screenshot{id=xtm-one-administer-organization-import alt="The Import from the platforms dialog of Settings > Organization at its first step, What to import: the sections Assets, Asset groups, AI systems, Tech stack, Crown jewels and PIRs, and Quick setup to fill the empty fields from every connected platform."}
+::screenshot{id=xtm-one-administer-organization-import alt="The Draft dialog of Settings > Organization: Platform facts, the connected platforms read on every draft, then Description, Documents and Website for the model to read, the note About one chat turn of your quota, and the Draft button."}
 
 ## Before you start
 
-- Your account is an administrator. Only administrators open Settings, and only they change the profile.
+- Your account is an administrator. Only administrators open Settings, and only they change the profile. Every user with a CTEM right reads :menu[CTEM > Inventory] (see [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem)), and only administrators edit it.
 - The profile is shared context. The info bubble next to its title, **About the organization profile**, says it: "Shared context: the whole profile is visible to every user and every agent of this XTM One platform."
-- An import reads the source with your own permissions. The source's access rules, such as organization segregation and markings, are not carried over. This applies to the profile only: integrations, dashboards and every other feature keep each user's permissions.
-- **From the platforms** needs OpenCTI, OpenAEV or OpenCRQ connected, and readable by you. It uses no AI and works on the Community Edition.
-- **With AI** and **From a connected integration** need AI switched on. See [Run XTM One with AI switched off](/xtm-one/administer/running-without-ai/).
+- **Draft** reads the connected OpenCTI, OpenAEV and OpenCRQ: connect them in :menu[Administration > Settings > Integrations].
+- **Draft** reads a description, documents and a website only with a model. With AI switched off, it reads the platforms only. See [Run XTM One with AI switched off](/xtm-one/administer/running-without-ai/).
 
 ## What the profile holds
 
-Each card of **Profile** is one part of what agents read, and each card sits on one of five tabs. A list card shows how many rows it holds, and a badge when some rows need attention.
+The profile has two tabs on Settings, and the parts that describe what you run sit on the inventory. Each card is one part of what agents read.
 
-| Tab | Card | What agents learn from it |
+| Where | Card | What agents learn from it |
 | --- | --- | --- |
-| **Identity and risk** | **Identity**, **Risk appetite and costs**, **Ticketing and intelligence** | Size, regions, money thresholds, the ticketing project and the OpenCTI PIRs to follow |
-| **Business** | **Crown jewels and business services** | What matters most, its owner, its criticality and the assets it runs on |
-| **Business** | **Tracked organizations** | The providers, customers, partners and subsidiaries you depend on: see [Track the organizations your company depends on](/xtm-one/administer/tracked-organizations/) |
-| **Technology** | **Tech stack** and **AI systems inventory** | The products you run, and the AI systems you expose |
-| **Exposure** | **Assets and exposure** and **Asset groups** | What runs where, and what the internet can reach |
-| **Exposure** | **Prioritization policy** | The rules the CTEM funnel and its agents apply to findings |
-| **Knowledge and sources** | **Enterprise knowledge** | Your procedures, which agents search on demand |
-| **Knowledge and sources** | **Syncs** and **Organization context in agents** | Not read by agents: the imports run on a schedule, and how much of the profile every agent receives |
+| **Organization** | **Identity** | The name, size, sector, sub-sector and regions of operation |
+| **Organization** | **Enterprise knowledge** | Your procedures, which agents search on demand |
+| **Organization** | **Organization context in agents** | Not read by agents: how much of the profile every agent receives |
+| **Risk and response** | **Risk appetite and costs** | The currency, the hourly rate and the money thresholds |
+| **Risk and response** | **CTEM case sync** | The ticketing project CTEM cases go to, and how the tickets follow the cases |
+| **Risk and response** | **Reference exchange rates** | The rates that convert an amount priced in another currency |
+| :menu[CTEM > Inventory] | The **Assets**, **Asset groups**, **Software**, **Business** and **Exposure policy** tabs | What runs where, the software, the primary assets, the shipped products, the tracked organizations, and the rules the CTEM funnel applies |
 
-Each tab has its own address, so you can bookmark it or send it to a colleague: `/settings/organization` for **Identity and risk**, then `/settings/organization/profile/` followed by `business`, `technology`, `exposure` or `knowledge`. Add `?card=` and a card's key, such as `?card=tech_stack`, to open the tab on that card. The CTEM pages link there when a stage lacks its data: **Add tech stack** opens the **Tech stack** card of **Technology**.
+Each tab has its own address, so you can bookmark it or send it to a colleague: `/settings/organization` for **Organization**, `/settings/organization/profile/risk` for **Risk and response**. The addresses of the former tabs, such as `/settings/organization/profile/technology`, open **Organization**. Add `?card=` and a card's key to open the tab on that card. A card that moved to :menu[CTEM > Inventory] has its own address there, such as `/ctem/inventory/software`: its key after `?card=` opens nothing.
 
-::screenshot{id=xtm-one-administer-organization-profile-tabs alt="The Technology tab of the organization profile of Grand Meridian Hotels. Above the tabs, the line that counts the fields not filled, with Continue onboarding in chat. On the tab bar, Identity and risk 4/10, Business 0/1 and Technology 1/2. At the top of the tab, AI systems inventory among the fields not filled, then the Tech stack card with Example Edge Gateway."}
+::screenshot{id=xtm-one-administer-organization-profile-tabs alt="The Risk and response tab of the organization profile of Grand Meridian Hotels. Above the tabs, the line that counts the fields not filled on this tab, with Continue onboarding in chat. At the top of the tab, the fields not filled, among them Risk tolerance per scenario, Escalation threshold and Ticketing target, then the Risk appetite and costs card."}
 
-Agents read some fields of the profile as a contract: the organization name, sector, regions and size, the crown jewels, the tech stack, the AI systems, the PIRs, the money thresholds, the hourly rate, the currency and the ticketing target. A tab that holds some of them shows how many are filled, such as `1/2`. While fields are not filled, a line above the tabs counts them, with **Continue onboarding in chat**, and each tab lists its own at the top under "Fields not filled, reported by every agent that needs them:". Click one to open the form on that field.
+Agents read some fields of the profile as a contract: the organization name, sector, regions and size, the primary assets, the software, the PIRs, the two money thresholds, the hourly rate, the currency and the ticketing target. Settings reports the fields of its two tabs, and :menu[CTEM > Inventory] the others. A tab with fields not filled shows their number on the tab bar. A line above the tabs counts those of the open tab, names the other tab's, and offers **Continue onboarding in chat**. Each tab lists its own at the top under "Fields not filled, reported by every agent that needs them:". Click one to open the form on that field. The ticketing target is filled once **CTEM case sync** has both its **Ticketing integration** and its **Ticketing project**.
 
-Each save writes a new version of the profile. Agents cite the fields they used and name the ones not filled; they never guess them.
+Each save writes a new version of the profile. The line under the title gives its number and date, and says whether it came from a draft of the platforms or from the form. Agents cite the fields they used and name the ones not filled; they never guess them.
 
-**Edit** opens the whole profile, on every tab. Switching tabs keeps what you typed, and one **Save** at the bottom saves every tab. Until then, a tab shows a dot when it holds changes not saved yet, a sparkle when a draft filled some of its fields, and an alert when one of its fields is refused: **Save** opens the tab of the refused field. Closing or reloading the browser page with an edit not saved asks you first.
+**Edit** opens the form on both tabs. Switching tabs keeps what you typed, a tab with changes not saved shows **Unsaved**, and one **Save** at the bottom saves both. Leaving the page with an edit not saved asks you first. **Enterprise knowledge**, **Organization context in agents** and **Reference exchange rates** have their own **Edit**, and save on their own.
 
-## Import a section from the platforms
+## Draft the profile from your platforms and documents
 
-An import fills one section from one platform. Nothing is saved before you import, and the rows typed by hand are kept.
-
-:::steps
-1. Open :menu[Administration > Settings > Organization], click **Draft**, then **From the platforms**.
-2. In **What to import**, pick the section: **Assets**, **Asset groups**, **AI systems**, **Tech stack**, **Crown jewels** or **PIRs**.
-3. In **Source**, pick the platform. A platform you cannot read is greyed out with its reason: connect it in :menu[Administration > Settings > Integrations].
-4. In **Filters**, narrow what is read. The pickers list the source's own values: labels, markings, asset groups, tags, criticality, exposure, platform, creation date and more.
-5. In **Mapping**, check which field of the source fills each column of the profile, with an example value.
-6. In **Preview**, check the counts and the sample rows.
-7. Click the import button. It names the rows it writes, such as "Import 42 rows".
-:::
-
-Each section has its own sources. Assets come from OpenAEV or OpenCTI, and crown jewels from OpenCRQ. Asset groups, AI systems and the security platforms of the tech stack come from OpenAEV, and PIRs from OpenCTI. When OpenCTI gives an asset no type, **Type when OpenCTI gives none** sets it. An OpenCRQ asset rated Very high becomes a **Critical** crown jewel.
-
-The preview counts the rows in four kinds:
-
-- **New**: rows the profile does not hold yet.
-- **Updated**: rows a previous import from this platform wrote.
-- **Unchanged**: rows the profile already holds as the platform does.
-- **Skipped**: a row typed by hand has the same name, and it is kept as typed.
-
-Rows a previous import wrote that the platform no longer holds are kept by default. A switch under the counts removes them.
-
-**Quick setup**, on the first step, fills every empty field from every connected platform in one click. The values land in the form for you to review, and nothing is saved before **Save**. The form opens on the first tab the platforms filled, a sparkle marks each tab they filled, and a notice lists each field filled and its platform, tab by tab, with their number. A draft **With AI** groups its proposals by tab in the same way; applied during an edit, it opens the first tab it changed.
-
-## Keep a section in sync
-
-An import runs once. To run it again on a schedule, turn on **Keep in sync** on its preview, then set the schedule:
-
-- **Frequency**: **Hourly**, **Daily** or **Weekly**. A run saves a new version only when something changed.
-- **Minute past the hour**, for an hourly sync, or **Time** and **Day**, for a daily or weekly one.
-- **Time zone**: your browser's by default.
-
-The button then reads "Import n rows and keep in sync". The sync runs as you: the preview says so.
-
-The **Syncs** card, on the **Knowledge and sources** tab, lists every scheduled import, with its section, source, filters, schedule, last and next run, and who it runs as. Its **Status** is **Enabled**, **Disabled**, or **Paused** with the reason. From a row:
-
-- **Run now** runs it at once.
-- **Edit** opens the import again. Saving makes the sync run as you, and resumes it when it was paused.
-- **Delete** stops it. The rows it imported stay in the profile.
-
-## Fill the assets from a connected integration
-
-When your assets live in a tool XTM One connects to, an agent can read it and propose the rows.
+**Draft** reads your platforms, and with a model your own words and documents, then proposes values for the fields of the two tabs. Nothing is saved until you click **Save**.
 
 :::steps
-1. Click **Draft**, then **From a connected integration**.
-2. In **Integration**, pick the connected integration to read. The agent gets read-only access to it.
-3. To run it every day, turn on **Keep the assets in sync every day**.
-4. Click **Open the chat**.
+1. Open :menu[Administration > Settings > Organization] and click **Draft**.
+2. Check **Platform facts**: the connected OpenCTI, OpenAEV and OpenCRQ, read on every draft. When none is connected, the dialog reads "No platform is connected." with a link to :menu[Administration > Settings > Integrations].
+3. To give the model more to read, fill **Description**, **Documents** or **Website**.
+4. Click **Draft**.
+5. Review the proposals, then click **Save accepted (n)**.
 :::
 
-The chat opens with the request written. The agent previews the assets in the chat, and nothing is saved until you confirm. With the daily sync, an assignment of the agent applies the changes every day at 06:00, and keeps the rows written by hand. Turn it off in the agent's assignments.
+What the model reads:
 
-## Edit a list
+- **Description**: up to 4,000 characters on your organization.
+- **Documents**: up to 5 files of 10 MB each, 60,000 characters in all. They are read for this draft and not stored.
+- **Website**: one page, and at most 4 links of the same site. Private addresses are refused.
 
-Each list card has its own **Edit**: crown jewels, tech stack, AI systems, assets, asset groups. One card is edited at a time. The other cards wait, with "Save or cancel the edit first."
+A draft that calls the model costs about one chat turn of your quota. When the quota is used up, the dialog says so, with a link to your usage.
 
-- On crown jewels, tech stack and AI systems, **Paste a list** adds many rows at once. Type one row per line, the fields in the order of the columns, separated by a comma, a tab, a semicolon or a dash. A CSV exported from the same list works too. The preview says, line by line, what is added, already in the list or not read.
-- **Add a crown jewel**, **Add a product**, **Add an AI system**, **Add an asset** and **Add a group** add one row.
-- Select rows to set a field on all of them: owner, criticality or business service of crown jewels, vendor of products, owner, kind or exposure of AI systems.
-- **Owner** and **Vendor** suggest the values already in the list, so one owner is not typed three ways.
+The platforms' values come first, with high confidence, and the model completes the rest. The review, "Review: n proposals", groups them by tab:
 
-The card's **Save** writes the new version.
+- A badge gives each proposal's confidence, **High confidence**, **Medium confidence** or **Low confidence**, and its tooltip the source.
+- **Replaces your value** shows the current value the proposal would replace. **Check this** marks a value to verify.
+- **Edit** changes a value before you accept it, and **Done** keeps the change. **Accept** and **Reject** decide one row.
+- **Accept all** accepts the others, but skips the values that replace yours, those to check and those of low confidence, then says how many it accepted and skipped.
+- "Unchanged (n)" lists the values the profile already holds. A platform that could not be read is named.
 
-## List your assets and exposure
+From the read profile, **Save accepted (n)** saves a new version, then the chat opens to continue the onboarding. With the form open, **Apply accepted (n)** fills it instead, on the first tab it changed, and nothing is saved before **Save**. When the draft proposes nothing, **Back to inputs** returns to the dialog's fields.
 
-**Assets and exposure**, on the **Exposure** tab, holds what runs where, and what the internet can reach. The prioritization funnel needs it to tell internet-facing findings apart.
+## Set the risk appetite and the case sync
 
-- **Type** follows OpenAEV's taxonomy, such as **Host**, **Web application**, **Cloud resource** or **Security platform**, with its subcategories.
-- **Criticality** goes from **Low** to **Very high**, or **Criticality unknown**.
-- **Exposure** is **Internet-facing**, **Internal only** or **Exposure unknown**.
-- **Asset group** is a group of the **Asset groups** card, or none.
+**Risk and response** holds the money agents weigh, and where CTEM cases go. Click **Edit** to change it.
 
-Link each crown jewel to its assets in the **Assets** column of **Crown jewels and business services**, on the **Business** tab: in edit, **Link assets** lists the asset groups and the assets.
+- In **Risk appetite and costs**, pick **Currency of the amounts** first: every amount of the card is in it. **Loaded hourly rate** feeds the ROI figures, and the card previews what one hour saved is worth in them. **Risk tolerance per scenario** ranks first the scenarios above it, and **Escalation threshold** flags them for approval.
+- In **CTEM case sync**, pick the **Ticketing integration** and the **Ticketing project** where CTEM cases become tickets. Then set which cases get a ticket, the record type, the labels, the priority by severity and the status mapping. Without an integration and a project, cases stay in XTM One. A change applies to the next sync. The priority by severity maps the loop severity of a case, P1 to P3, to a priority of the project: by default P1 is Highest, P2 High and P3 Medium in Jira, and urgency 1, 2 and 3 in ServiceNow. Saving a priority the Jira project does not offer is refused, with the ones it allows; set Blocker for P1 when the project offers it. Each ticket links back to its case and its loop trace. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+- **Reference exchange rates** lists the rates agents use to convert an amount priced in another currency, such as an OpenCRQ figure in USD, into yours. Without a rate, the comparison is reported as unknown, never guessed. Its own **Edit** opens the rows, and **Add a rate** takes **From currency**, **To currency**, **Rate**, **As of** and **Source**.
 
-To load many assets, click **Import CSV**, then **Choose a CSV file**. Its header row names the columns, and only `name` is required:
+## Fill the inventory
 
-- `category` and `subcategory` (or the older `type`), `criticality`, `environment`, `owner` and `group`.
-- `internet_facing`: yes, no or unknown.
-- `tech_stack`, `tags` and `crown_jewels`: several values separated by `;`.
-
-A file holds up to 5,000 rows and 2 MB. The preview counts the assets read and the existing ones replaced, lists the crown jewel links, and gives each error by line. **Apply** writes them: a row replaces the asset of the same name, and the other assets stay.
+Assets, asset groups, software, primary assets and the exposure policy sit on :menu[CTEM > Inventory]. Every user with a CTEM right reads them, and an administrator edits each card with its own **Edit**. The imports and the syncs from OpenCTI, OpenAEV and OpenCRQ are on its **Sources** page. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
 
 ## Set the prioritization policy
 
-**Prioritization policy**, on the **Exposure** tab, holds the rules the CTEM funnel and its agents apply. Money thresholds stay in **Risk appetite and costs**, on **Identity and risk**. Without a policy, findings rank as before: click **Edit**, then **Use the recommended policy** to start from CVSS 7, EPSS 0.1 and known exploited vulnerabilities always in.
+**Prioritization policy**, on the **Exposure policy** tab of :menu[CTEM > Inventory], holds the rules the CTEM funnel and its agents apply. Money thresholds stay in **Risk appetite and costs**, on **Risk and response**. Without a policy, findings rank as before: click the card's **Edit**, then **Use the recommended policy** to start from CVSS 7, EPSS 0.1 and known exploited vulnerabilities always in.
 
 - **CVSS minimum**, from 0 to 10, and **EPSS minimum**, from 0 to 1. Empty: no threshold.
-- **Minimum crown jewel criticality** keeps only findings on assets linked to a crown jewel at this level or above. **Any criticality** keeps them all.
+- **Minimum primary asset criticality** keeps only findings on assets linked to a primary asset at this level or above. **Any criticality** keeps them all.
 - **Known exploited vulnerabilities always in**, on by default: a vulnerability in CISA KEV passes the thresholds whatever its scores.
 - **Internet exposure required**, off by default, keeps only findings on internet-facing assets. It drops the findings on user endpoints too.
 
@@ -144,24 +98,23 @@ A file holds up to 5,000 rows and 2 MB. The preview counts the assets read and t
 
 ## Point agents to your procedures
 
-**Enterprise knowledge**, on the **Knowledge and sources** tab, links the knowledge bases of your procedures, such as runbooks and patch policies. Click **Link a knowledge base**, pick it, and choose its **Kind**: **Standard operating procedure**, **Runbook**, **Patch policy**, **Reference** or **Other**.
+**Enterprise knowledge**, on the **Organization** tab, links the knowledge bases of your procedures, such as runbooks and patch policies. Click **Link a knowledge base**, pick it, and choose its **Kind**: **Standard operating procedure**, **Runbook**, **Patch policy**, **Reference** or **Other**.
 
 Agents search them on demand, each within the knowledge bases its user can read. A knowledge base you cannot read shows **Not readable by you**.
 
 ## Choose what every agent receives
 
-**Organization context in agents**, on the **Knowledge and sources** tab, is the default of every agent and assignment. Click **Edit** to change it.
+**Organization context in agents**, on the **Organization** tab, is the default of every agent and assignment. Click **Edit** to change it.
 
-- **Use organization context in every agent**, on by default, starts each agent with a summary of the profile. The summary gives the name, sector, regions, size and risk appetite, and one line per part of the profile.
-- **Preloaded organization categories** adds whole parts of the profile to that summary. Empty, nothing more is preloaded: an agent reads each part with `get_organization_context` when it needs it.
+**Use organization context in every agent**, on by default, starts each agent with a summary of the profile: the name, sector, regions, size and risk appetite, then one line with the size of the inventory, its assets, software, asset groups and primary assets, and the functions that query it. The rows themselves are not preloaded, except in an assignment run of a fleet member, which starts from the whole profile, its primary assets and software included. An agent searches the inventory when it needs it, such as the assets that run a given software, and reads the rest of the profile with `get_organization_context`.
 
-An agent's **Configuration** > **General**, and an assignment's parameters, set **Organization context** to Inherit, Always or Off. Inherit follows this card. Off also takes the reading tool away. See [Create an agent](/xtm-one/build/agents/).
+An agent's **Configuration** > **General**, and an assignment's parameters, set **Organization context** to Inherit, Always or Off. Inherit follows this card. Off also takes the reading tools away. See [Create an agent](/xtm-one/build/agents/).
 
 ## Let an agent maintain the profile
 
-The built-in tool group **Organization Profile Editing** lets an agent change the profile, run imports, and list, create and run syncs. Only an administrator binds it to an agent. Its tools are offered only on a turn that acts for an administrator. Each change is a new version authored by that administrator, with the agent and its basis kept.
+The built-in tool group **Organization Profile Editing** lets an agent change the profile, add or remove rows of the inventory, run imports, and list, create, run and update syncs. It also lists the past versions of the profile, and restores fields from one of them. Only an administrator binds it to an agent. Its tools are offered only on a turn that acts for an administrator. Each change is a new version authored by that administrator, with the agent and its basis kept.
 
-The same group decides the proposals waiting for review. A proposal is a change nobody has applied yet: a batch of tracked organizations drafted with a model, or the fields the CTEM Assistant or Platform Health noted in a chat with an administrator, such as "add Salesforce to our tech stack". Neither writes the profile itself. The agent lists the proposals, newest first, by state (pending, accepted or rejected), then accepts or rejects one as the administrator it acts for:
+The same group decides the proposals waiting for review. A proposal is a change nobody has applied yet: a batch of tracked organizations drafted with a model, or the fields the CTEM Assistant or Platform Health noted in a chat with an administrator, such as "add Salesforce to our software". Neither writes the profile itself. The agent lists the proposals, newest first, by state (pending, accepted or rejected), then accepts or rejects one as the administrator it acts for:
 
 - It names the fields, or the organizations, it keeps. Naming none rejects the whole proposal, for example one already applied by hand.
 - An accepted field is checked against the current version of the profile, so a save made since the proposal is never overwritten by a field it did not name. The result is a new version.
@@ -169,21 +122,21 @@ The same group decides the proposals waiting for review. A proposal is a change 
 
 Each decision writes an entry in :menu[Administration > Audit logs], "Organization proposal accepted by agent" or "rejected by agent", followed by the agent's name. For the drafts of tracked organizations, see [Track the organizations your company depends on](/xtm-one/administer/tracked-organizations/).
 
-:::example[Grand Meridian Hotels loads its attack surface]
-Hélène Marchetti, CISO of Grand Meridian Hotels, wants the CTEM funnel to rank findings on the hotels' real assets.
+:::example[Grand Meridian Hotels drafts its profile]
+Hélène Marchetti, CISO of Grand Meridian Hotels, wants every agent to estimate in euros and send the CTEM cases to the security team's Jira project.
 
-- **Draft** > **From the platforms**: she picks **Assets** and OpenAEV, keeps the asset group of the Paris hotels in **Filters**, and reads 42 **New** rows in the preview.
-- She turns on **Keep in sync**, **Daily** at 06:00, and clicks "Import 42 rows and keep in sync". The **Syncs** card now lists it, running as her.
-- In **Crown jewels and business services**, she links the booking engine to its web servers with **Link assets**.
-- In **Prioritization policy**, she clicks **Use the recommended policy**, then sets **Minimum crown jewel criticality** to **High**.
-- In **Accepted risks**, she adds `CVE-2024-3094` on a legacy build server, with Marc Dupuis as **Decision owner**, until the server is retired.
+- She clicks **Draft**. **Platform facts** lists OpenCTI and OpenAEV. In **Description**, she types that the group runs 38 hotels in France and Spain, then clicks **Draft**.
+- The review proposes the sector and the regions with **High confidence**, from the platforms, and the size with **Medium confidence**, from her description. She clicks **Accept all**, then **Save accepted (3)**.
+- On **Risk and response**, she clicks **Edit**, sets **Currency of the amounts** to EUR, **Loaded hourly rate** to 85 and **Risk tolerance per scenario** to 250,000, then picks the Jira integration and the SEC project in **CTEM case sync**. She clicks **Save**.
 - In **Enterprise knowledge**, she links "Grand Meridian security policies" as a **Runbook**.
+- On the **Exposure policy** tab of :menu[CTEM > Inventory], she clicks the card's **Edit**, then **Use the recommended policy**, and adds `CVE-2024-3094` on the legacy build server to **Accepted risks**, with Marc Dupuis as **Decision owner**, until the server is retired at the end of April.
 
-The next morning, the sync finds no change and saves no version. The funnel now keeps only the findings on assets linked to a crown jewel rated High or above, such as the booking engine's web servers.
+On **Risk and response**, only **Escalation threshold** is still among the fields not filled. The risk quantifier now ranks first the scenarios above 250,000 euros a year, and the next sync sends the CTEM cases to SEC.
 :::
 
 ## What's next
 
+- [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/)
 - [Track the organizations your company depends on](/xtm-one/administer/tracked-organizations/)
 - [Set up the platform in Settings](/xtm-one/administer/settings/)
 - [Create an agent](/xtm-one/build/agents/)

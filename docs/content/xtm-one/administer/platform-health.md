@@ -1,19 +1,23 @@
 ---
 title: Review what Platform Health finds and proposes for your agents
-description: Approve or reject the improvements Platform Health proposes for your agents, and read the cycles it ran and the signals that started them.
+description: Read the health score and the findings of each module, approve or reject the improvements Platform Health proposes for your agents, and read the cycles it ran and the signals that started them.
 doc_type: how-to
 products: [xtm-one]
 personas: [admin, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-26
 edition: ee
 ---
 
-Platform Health is the supervisor built into XTM One: a fleet of AI agents that consolidates memories, diagnoses the agents and flows their managers opted in, measures a variant on sandbox copies, and proposes the change that earned it. Its page, :menu[Administration > Platform Health], is where an administrator reviews that work: the proposals to approve or reject on **Improvements**, what each run found and spent on **Cycles**, and the measures that started a run on **Signals**.
+Platform Health is the supervisor built into XTM One. Its checks score the health of each module without any model call. A fleet of AI agents consolidates memories, diagnoses the agents and flows their managers opted in, measures a variant on sandbox copies, and proposes the change that earned it. On XTM One, its Health Checkers also read OpenCTI, OpenAEV and OpenCRQ through their integrations.
 
-::screenshot{id=xtm-one-administer-platform-health alt="The Platform Health page under Administration: its title with the About Platform Health info button, Platform Health settings at the top right, and the Improvements, Cycles and Signals tabs, Improvements open."}
+Its page, :menu[Administration > Platform Health], is where an administrator reviews that work: the score and the findings of each module on **Overview**, the proposals to approve or reject on **Improvements**, what each run found and spent on **Cycles**, and the measures that started a run on **Signals**.
+
+::screenshot{id=xtm-one-administer-platform-health alt="The Platform Health page under Administration: its title with the About Platform Health info button, Platform Health settings at the top right, and the Overview, Improvements, Cycles and Signals tabs, Overview open."}
 
 ## How Platform Health works
+
+Platform Health's checks run on their own, every few minutes, and fill **Overview**: see [Read the health of each module](#read-the-health-of-each-module). An improvement of an agent or a flow goes through these steps:
 
 1. An administrator turns Platform Health on, and the manager of an agent or a flow opts it in.
 2. A cycle starts: on a schedule, when a signal crosses its threshold, or on demand from the agent's page.
@@ -24,18 +28,93 @@ Platform Health is the supervisor built into XTM One: a fleet of AI agents that 
 
 ## Before you start
 
-- XTM One runs the Enterprise Edition with AI switched on. Otherwise the menu entry is marked unavailable: the page still opens on past work, but no new cycle starts.
-- Your account is an administrator. The page lists every proposal, cycle and signal of the platform. A person who manages an agent decides its proposals from the agent's page: see [let Platform Health improve an agent](/xtm-one/build/agents/#let-platform-health-improve-it).
-- **Enable Platform Health** is on, in the [Platform Health settings](/xtm-one/administer/settings/#agents-and-automations). It is off by default; the **Platform Health settings** button, at the top right of the page, leads there, and **Open Platform Health** in the settings leads back.
-- The agents and flows to supervise are opted in by their managers, and inside the **Supervision scope** of the settings. Until then, the three tabs stay empty.
+- XTM One runs the Enterprise Edition with AI switched on. Otherwise the menu entry is marked unavailable: the page still opens on past work, but no new cycle starts. The checks of **Overview** call no model: they run in every edition, AI switched off included.
+- Your account is an administrator. The page lists every finding, proposal, cycle and signal of the platform. A person who manages an agent decides its proposals from the agent's page: see [let Platform Health improve an agent](/xtm-one/build/agents/#let-platform-health-improve-it).
+- **Enable Platform Health** is on, in the [Platform Health settings](/xtm-one/administer/settings/#agents-and-automations). It is off by default; the **Platform Health settings** button, at the top right of the page, leads there, and **Open Platform Health** in the settings leads back. The checks of **Overview** run even while it is off.
+- The agents and flows to supervise are opted in by their managers, and inside the **Supervision scope** of the settings. Until then, **Improvements**, **Cycles** and **Signals** stay empty. The checks of the **Agents** and **Fleets** cards also read only the agents and fleets opted in.
 
 An administrator who turns on **Show the companion** in their [profile](/xtm-one/use/profile/) also sees the open findings of Platform Health in the companion's bubble, where **Open Platform Health** leads to this page.
+
+## Read the health of each module
+
+:menu[Administration > Platform Health] opens on **Overview**: one card per module, with its score from 0 to 100.
+
+- **Agents** and **Fleets** show on every platform. **XTM One**, **OpenCTI**, **OpenAEV** and **OpenCRQ** show on XTM One only.
+- A module starts at 100 and loses 25 points per open critical finding, 8 per warning and 1 per info, down to 0. A dismissed finding costs nothing.
+- Under the score, the card counts the open findings by severity, then compares with the score of 7 days before, such as "0 critical, 1 warning, 0 info · -8 in 7 days".
+
+::screenshot{id=xtm-one-administer-platform-health-overview alt="The Overview tab of Platform Health: one card per module, Agents, Fleets, XTM One, OpenCTI, OpenAEV and OpenCRQ, each with its score from 0 to 100 and its open findings by severity, above the Score history header and its 7, 30 and 90 days buttons."}
+
+**Score history** draws the daily score of each module over 7, 30 or 90 days, 30 by default. Scores are kept 90 days.
+
+Below, the findings table gives the **Severity** (**Critical**, **Warning** or **Info**), the **Finding**, the **Module**, the **Category** and when the check **Last seen** it. **Open findings**, **Dismissed findings** and **Resolved findings** switch the list, each with its count. **Search...**, the **Severity**, **Module** and **Category** filters, and the CSV export work as on the other tabs. A list shows its 200 most severe and most recent findings; an info mark in the toolbar counts the others.
+
+Click a row to open its detail:
+
+- **Recommendation**: what to do, such as "Add OpenCTI workers or slow the connectors that fill the queue."
+- **Evidence**: the values the check read, and the **Threshold** they crossed.
+- The identifier of the check, such as `opencti.queue_depth`, and **Documentation**, which opens its documentation.
+- **Dismiss finding** on an open finding, **Restore** on a dismissed one. A dismissed finding also says who set it aside, and why.
+
+How a finding opens and closes:
+
+- The checks of XTM One and of the modules run every 5 minutes; the version and the certificate checks run once a day. The checks of agents run every 15 minutes.
+- A finding opens after two failing reads in a row, and resolves after two passing reads.
+- For 10 minutes after XTM One or a module restarts, a service that does not answer opens nothing.
+- The checks of OpenCTI, OpenAEV and OpenCRQ read what each registered instance sends XTM One with its heartbeat. An instance that stops sending raises only its heartbeat finding.
+
+| Card | Finding | Opens when |
+| --- | --- | --- |
+| **OpenCTI** | **OpenCTI heartbeat missing** | No heartbeat for 15 minutes: critical |
+| **OpenCTI** | **OpenCTI connector stale** | An active connector has not reported for 30 minutes |
+| **OpenCTI** | **OpenCTI connector in error** | A connector has more than 10 works in error |
+| **OpenCTI** | **OpenCTI queue backlog** | More than 100,000 messages wait in the broker |
+| **OpenCTI** | **OpenCTI queue without consumer** | Messages wait in the broker and nothing reads them: critical |
+| **OpenCTI** | **OpenCTI search engine unhealthy** | The search engine is yellow, or red: critical |
+| **OpenCTI** | **OpenCTI search disk filling up** | The search engine's disk is more than 85 % full |
+| **OpenCTI** | **OpenCTI ingestion lagging** | Ingestion lags by more than 15 minutes |
+| **OpenAEV** | **OpenAEV heartbeat missing** | No heartbeat for 15 minutes: critical |
+| **OpenAEV** | **OpenAEV health check failing** | OpenAEV reports a failing health check: critical for an error |
+| **OpenAEV** | **OpenAEV integration silent** | An injector, a collector or an executor has been silent for 60 minutes |
+| **OpenAEV** | **OpenAEV agents offline** | More than half of the OpenAEV agents are offline |
+| **OpenCRQ** | **OpenCRQ heartbeat missing** | No heartbeat for 15 minutes: critical |
+| **OpenCRQ** | **OpenCRQ job failing** | The last run of a kind of job ended in the dead-letter queue |
+
+The other findings are warnings. The thresholds are defaults: change them in the [Platform Health settings](/xtm-one/administer/settings/#agents-and-automations), under **Health checks**. The **XTM One** card checks the platform itself, such as **No default model**, **Worker absent**, **License expiring** or **Certificate expiring**. The **Agents** card watches the opted-in agents, such as **Assignment failing**, **Run failures rising** or **Owner account disabled**.
+
+### Dismiss a finding you accept
+
+:::steps
+
+1. Click the row of the finding, then **Dismiss finding**. To set several aside at once, select their rows: the button of the toolbar counts them. Without a selection, **Dismiss all** takes every finding of the list.
+2. In **Reason**, say why, such as `Backfill of the Example CERT feed, ends on Friday`. The reason is required, up to 500 characters, and recorded in the audit trail.
+3. In **For how long**, choose 7, 30 or 90 days, or **Until it resolves**. 30 days is the default.
+4. Click **Dismiss finding**.
+
+:::
+
+The finding moves to **Dismissed findings** and leaves the score. When the dismissal lapses, the finding opens again if its check still fails. **Restore**, or **Restore all** on **Dismissed findings**, puts it back in the open list at once. The [audit logs](/xtm-one/administer/audit-logs/) record each dismissal and restore, such as "Dismissed Platform Health finding opencti.queue_depth".
+
+### Let the Health Checkers read OpenCTI, OpenAEV and OpenCRQ
+
+On XTM One, with the Enterprise Edition and AI switched on, the cards of **OpenCTI**, **OpenAEV** and **OpenCRQ** also show the work of AI agents:
+
+- **OpenCTI Health Checker**, **OpenAEV Health Checker** and **OpenCRQ Health Checker** run a check round on each registered instance of their module. They read it through the integration its registration created, with read tools only, and never write to it.
+- A round runs once a day on every instance, and again when the open findings of an instance change, at most every 2 hours. **Run checks now**, in the card's menu, starts one on each instance of the module.
+- Each check of a round passes, warns, fails or does not run. A warning opens an **Agentic** finding as a warning, a failure as a critical, at once. A pass resolves it.
+- A Health Checker also attaches a recommendation to the findings of its module. The finding's detail shows it under **Module Analyst**, with its confidence and the reads it rests on, such as "Based on 3 reads of the module".
+
+The card's block gives the **Last check round**: its status, its date and its trigger, **Daily**, **Findings changed** or **On demand**. Under it, **Agentic checks** counts the checks of the last rounds, such as "9 passed, 2 warnings, 1 failed", and **Show the checks** lists them with their verdict.
+
+The rounds run as the user chosen in **Run checks as**, in the Platform Health settings. Until then, the card says "Checks need a run-as user with OpenCTI access.", and **Set the run-as user** leads to the setting. That user must reach every registered module. The model calls of the rounds are not counted in the agentic quotas: they spend the **Module Analyst** ceilings of the settings instead. **Investigate the modules**, in the same settings, turns the rounds off.
+
+When **Analyse the findings** is on in the settings, a module with open findings also gets an **AI summary**: once a day at most, when its findings changed, on the routing model. **Analyse now**, in the card's menu, runs it at once, and **Show more** reads it whole. An analysis that could not run says why, such as "No routing model is configured."
 
 ## Decide a proposal
 
 :::steps
 
-1. Open :menu[Administration > Platform Health]. **Improvements** opens first, newest proposals first, 25 per page, with the columns **When**, **Type**, **Verdict**, **Status** and **Summary**.
+1. Open :menu[Administration > Platform Health] and click **Improvements**: newest proposals first, 25 per page, with the columns **When**, **Type**, **Verdict**, **Status** and **Summary**.
 2. Narrow the list: **Search proposals...** searches the summaries, and the **Type** and **Status** filters keep the kinds you want. **Export CSV** downloads the rows of the page shown.
 3. Look for the status **Awaiting your decision**: you may decide those proposals. A proposal that another person decides shows **Awaiting approval**.
 4. Click the row. It opens in place, with the full summary, the diff of the change, what was **Measured**, and the **Evidence** the finding rests on. **Open the target** opens the agent or the flow.
@@ -58,7 +137,7 @@ The **Type** says what the change is: **Persona** or **Skill** of an agent, **As
 - For 7 days by default, Platform Health measures the target again. A regression rolls the change back as a new version: **Rolled back**. When a person edited the target in the meantime, their edit stays: **Kept after a human edit**.
 - A watch that ends without regression gives **Kept**. When nothing could be measured, the status is **Failed** and the change stays: roll it back from the target's version history if you need to.
 - A proposal whose target changed since it was filed cannot be approved, for example "The persona changed since this rewrite was proposed. Reject it and ask for a new one."
-- **Reject** leaves the target as it is, and is recorded in the audit logs. Platform Health does not propose a rejected change of an agent again.
+- **Reject** leaves the target as it is, and is recorded in the audit logs. Platform Health does not propose the same change on the same evidence again; new evidence can bring it back.
 - An **Agent to flow** proposal first runs **In shadow**, beside the assignment it replaces, then is watched like the others.
 
 The watch goes on to its end even after Platform Health or AI is turned off.
@@ -71,17 +150,20 @@ The watch goes on to its end even after Platform Health or AI is turned off.
 
 ## Read a cycle
 
-**Cycles** lists the 50 newest cycles. Each row gives the status, the specialist that ran it, the trigger and the date:
+**Cycles** lists the 50 newest cycles. Each row gives the status, the specialist that ran it, its target, the trigger and the date:
 
 - Status: **In progress**, **Completed**, **Partly completed**, **Budget reached**, **Failed** or **Cancelled**.
-- Specialist: Platform Health itself, **Memory Steward**, **Quality Analyst**, **Flow Lab** or **Experimenter**.
+- Specialist: Platform Health itself, **Memory Steward**, **Quality Analyst**, **Flow Lab**, **Experimenter**, or the Health Checker of a module, such as **OpenCTI Health Checker** followed by the name of the instance it read.
 - Trigger: **Schedule**, **Signal** with the signal's kind, or **On demand**.
 
 Click a row to read its digest: **Findings**, **Experiments**, **Proposals** ("1 filed · 0 applied · 0 rolled back"), **Consolidations** for the memory work, **Budget spent**, **Writes logged in dry-run, not executed**, **Skipped or not completed**, and the specialist's report. **Open the target** opens the agent or the flow. A cycle still open says "The cycle is still running; its digest is written when it ends."
 
+- The digest of a Health Checker gives **Recommendations attached**, with their confidence, and the **Agentic findings** it opened and resolved, instead of **Findings** and **Experiments**. Its spend reads **Spent on the Module Analyst ceiling**.
+- The weekly digest adds **Module checks**: per module, the rounds and the instances they read, the checks passed, warned and failed, and the checks that **Failed most**.
+
 - A target has one open cycle at a time. A cycle still open after 24 hours closes as **Failed**.
-- The schedules run in UTC: memory every day at 02:00, quality on Mondays at 03:00, flows on Mondays at 04:00, and a weekly digest on Mondays at 07:00.
-- By default, a cycle spends at most 500,000 tokens or $5, and Platform Health at most 10,000,000 tokens or $100 a month. A cycle that reaches its cap ends as **Budget reached**.
+- The schedules run in the **Timezone** of the settings, UTC by default: memory every day at 02:00, quality on Mondays at 03:00, flows on Mondays at 04:00, and a weekly digest on Mondays at 07:00.
+- By default, a cycle spends at most 500,000 tokens or $5, and Platform Health at most 10,000,000 tokens or $100 a month. A cycle that reaches its cap ends as **Budget reached**. The Health Checkers spend the **Module Analyst** ceilings instead, such as 80,000 tokens per cycle.
 - In dry run, Platform Health files no proposal: the digest counts the writes it would have made.
 
 ## Read the signals
@@ -106,11 +188,14 @@ The reasons **Cycle** may give:
 - "Platform Health is already working on this target."
 - "Platform Health's budget per cycle is reached." or "Platform Health's monthly budget is reached."
 - "Platform Health could not start this work."
+- "Platform Health could not check its budget. Try again shortly."
+- `Agentic AI is turned off on this platform.` or `Agentic AI needs a licence on this platform.`
+- "Target not found."
 
 The **Name** setting renames Platform Health in these messages and in the page's content. The menu entry and the page's title keep Platform Health.
 
 :::xtm-one[Ask Platform Health from the chat]
-The built-in tool suite **Platform Health** lets an agent list the signals and the cycles, read a cycle's digest, and request a cycle. In an administrator's chat, it acts as Platform Health: every cycle, and the signals of the whole scope. Anyone else reaches only the agents and flows they manage. Ask "which signals are crossed on Velvet Harbor watcher?" or "start a cycle on Velvet Harbor watcher".
+The built-in tool suite **Platform Health** lets an agent list the signals and the cycles, read a cycle's digest, and request a cycle. In an administrator's chat with one of Platform Health's own agents, it acts as Platform Health: every cycle, and the signals of the whole scope. Otherwise it reaches only the agents and flows the person manages. Ask "which signals are crossed on Velvet Harbor watcher?" or "start a cycle on Velvet Harbor watcher".
 :::
 
 :::example[Follow the improvement of the Velvet Harbor watcher]
@@ -119,9 +204,20 @@ In May 2026, Hélène Marchetti, CISO of Grand Meridian Hotels and administrator
 1. A few days later, Hélène opens :menu[Administration > Platform Health] and clicks **Cycles**. The top row is **Completed**, Platform Health, **On demand**.
 2. She clicks the row. Its digest gives **Proposals** "1 filed · 0 applied · 0 rolled back" and **Budget spent** "212,480 tokens · $1.64".
 3. On **Improvements**, the new row is **Persona**, **Measured gain**, **Awaiting approval**. The diff adds a line that asks for the indicators of each report, in a table.
-4. Hélène cannot decide: the agent is Sophie's. Sophie opens the agent's page, and approves the proposal from its **Improvements** card.
+4. Hélène cannot decide: the agent is Sophie's. Sophie opens the agent's page, clicks **Proposals and cycles** on its **Improvement by Platform Health** row, and approves the proposal.
 
 The status turns **Watching**, then **Kept** 7 days later, when no regression shows.
+:::
+
+:::example[Set aside an OpenCTI backlog during a backfill]
+On a Monday of June 2026, the CTI team of Grand Meridian Hotels loads a year of reports from the Example CERT feed into OpenCTI. Hélène Marchetti opens :menu[Administration > Platform Health].
+
+1. On **Overview**, the **OpenCTI** card reads 92: "0 critical, 1 warning, 0 info · -8 in 7 days".
+2. She clicks the row **OpenCTI queue backlog**. **Evidence** gives **Queued messages** 182,000 and **Threshold** 100,000, and the **Recommendation** says "Add OpenCTI workers or slow the connectors that fill the queue."
+3. The backlog is expected: she clicks **Dismiss finding**, types `Backfill of the Example CERT feed, ends on Friday` in **Reason**, and chooses 7 days in **For how long**.
+4. She clicks **Dismiss finding**.
+
+The **OpenCTI** card is back at 100. If more than 100,000 messages still wait the next Monday, the finding opens again.
 :::
 
 ## What's next

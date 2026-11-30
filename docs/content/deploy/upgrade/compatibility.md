@@ -24,7 +24,7 @@ The documentation, and the stack its screenshots are taken from, run these versi
 | --- | --- | --- |
 | OpenCTI | 7.261127.0 | `opencti/platform:7.261127.0` |
 | OpenAEV | 3.261126.1 | `openaev/platform:3.261126.1` |
-| XTM One | 1.261119.1 | `xtmone/platform:1.261119.1` |
+| XTM One | 1.261126.1 | `xtmone/platform:1.261126.1` |
 | XTM Composer | 3.261127.0 | `filigran/xtm-composer:3.261127.0`, or `filigran/xtm-composer:3.261127.0-fips` for FIPS 140-3 |
 
 The OpenCTI LTS lines, [7.260811-lts and 7.260309-lts](/deploy/upgrade/lifecycle/#supported-lts-lines), are documented for OpenCTI alone: no OpenAEV or XTM One version is documented with them.

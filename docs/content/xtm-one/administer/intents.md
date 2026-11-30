@@ -52,7 +52,7 @@ An intent a platform declared and no agent is bound to shows **Unbound** in the 
 
 ::screenshot{id=xtm-one-administer-intents-bindings alt="The dialog of the intent cti.container_summary: its description, then the cti group where Velvet Harbor watcher, priority 1, is above the built-in OpenCTI Entity Insights, with the priority arrows; Edit Intent and Add Binding at the bottom."}
 
-The agent now answers the feature in every module of that vertical. The same bindings are on the agent's side: open the agent, then **Configuration**, and the **Intent Bindings** card lists the intents it answers, to add or remove one without leaving the agent.
+The agent now answers the feature in every module of that vertical, for the people who can see the agent. The same bindings are on the agent's side: open the agent, then **Configuration**, and the **Intent Bindings** card lists the intents it answers, to add or remove one without leaving the agent.
 
 Some lists of the connected modules, which let the person choose an agent, only show the agents tagged with the module's name, `opencti` or `openaev`. Tag your agent to appear there.
 
@@ -75,8 +75,8 @@ XTM One binds its built-in agents to the intents the modules declare. These bind
 
 | Intent | What the module asks | Built-in agent | Vertical |
 | --- | --- | --- | --- |
-| `global.assistant` | The assistant behind the in-module chat | **CTEM Assistant** and **XTM-One Assistant**, then the assistant of each module | all |
-| `global.summarize`, `global.explain`, `global.fix_spelling`, `global.change_tone`... | Rewrite a text | **OpenCTI Assistant**, **OpenAEV Assistant** | `cti`, `aev` |
+| `global.assistant` | The assistant behind the in-module chat | The assistant of each module in its vertical, then **CTEM Assistant**, then **XTM-One Assistant** | all |
+| `global.summarize`, `global.explain`, `global.fix_spelling`, `global.change_tone`... | Rewrite a text | **OpenCTI Assistant**, **OpenAEV Assistant**, **FIMI Analyst** | `cti`, `aev`, `fimi` |
 | `cti.nlq_search` | Turn a question into OpenCTI search filters | **OpenCTI NLQ** | `cti` |
 | `cti.container_summary`, `cti.container_report`, `cti.entity_activity`... | Summarize a report, a grouping or a case, or an entity's activity | **OpenCTI Entity Insights** | `cti` |
 | `cti.stix_harvester` | Extract a STIX 2.1 bundle from a document | **CTI STIX Harvester (Filigran AI)**, then **CTI STIX Harvester** | `cti` |
@@ -84,15 +84,15 @@ XTM One binds its built-in agents to the intents the modules declare. These bind
 | `cti.ttp_harvester` | Extract techniques from documents | **CTI TTP Harvester (Filigran AI)** | `aev` |
 | `aev.attack_path_orchestrator` | Drive an autonomous attack path in OpenAEV | **OpenAEV Attack Path Orchestrator** | `aev` |
 | `aev.phishing_email_html_generator`, `aev.detection_rules_generator`... | Write a phishing lure or detection rules for an exercise | The AEV generators | `aev` |
-| `global.assistant` | **Ask Ariane**, the assistant of OpenCRQ | **OpenCRQ Assistant** | `grc` |
+| `global.assistant` | **Ask Ariane**, the assistant of OpenCRQ | **OpenCRQ Assistant** | `crq` |
 
-OpenCRQ registers with the vertical `crq`. It declares the text tasks, `crq.control_gap_analysis` and `crq.risk_scenario_generator`, but its screens ask only for `global.assistant`, for **Ask Ariane**. In this version, XTM One binds the built-in **OpenCRQ Assistant** to the vertical `grc`: for `global.assistant`, the text tasks, and its own intents `grc.control_gap_analysis`, `grc.risk_scenario_generator` and `grc.assessment_summary`.
+OpenCRQ registers with the vertical `crq`. It declares the text tasks, `crq.control_gap_analysis` and `crq.risk_scenario_generator`, but its screens ask only for `global.assistant`, for **Ask Ariane**. In this version, XTM One binds the built-in **OpenCRQ Assistant** to `global.assistant` only, for the vertical `crq`: the text tasks have no built-in binding for `crq`, and the two `crq.` intents none at all.
 
-The **Intents** page of your platform is the reference: it shows what the connected modules declared and what is bound today, and **Export CSV** downloads it as filtered and sorted, with the description of each intent. The **CTEM Assistant** has the highest priority on `global.assistant`, and hands the conversation to the assistant of the module.
+The **Intents** page of your platform is the reference: it shows what the connected modules declared and what is bound today, and **Export CSV** downloads it as filtered and sorted, with the description of each intent. On `global.assistant`, the assistant of each module, priority 5 in its vertical, comes before the **CTEM Assistant**, priority 4 on every vertical, which can hand the conversation to the assistant of a module.
 
 ## Personal bindings and custom intents
 
-The bindings an administrator creates apply to everyone. A user's own binding applies to their own requests only, unless an administrator locked the binding for everyone through the API.
+The bindings an administrator creates apply to everyone. A binding created by anyone else is their personal binding. An administrator can lock a binding through the API: no personal binding can then be added to that intent and vertical.
 
 **Create Intent** adds an intent in dotted notation, `product.feature.action`, with a description. It only matters when something asks for it by name: a platform that declares it, or your own integration. Until then, with no binding, it shows **Unused**. **Edit Intent**, in the intent's dialog or as the pencil of its row, renames it or changes its description; it is unavailable on a built-in intent. An intent with no binding left can be deleted through the API.
 

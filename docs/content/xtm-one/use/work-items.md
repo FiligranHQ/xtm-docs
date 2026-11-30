@@ -64,7 +64,7 @@ A scheduled action is private to the person who asked for it, whatever the agent
 | --- | --- |
 | The conversation | The card, then the outcome. Ask the agent "what did you schedule for me?" to list them |
 | :menu[Orchestration > Agentic Flow], **Schedule** view of the **Agent-to-agent map** | Every action waiting, marked **One-off**, on the same timeline as the assignments, which are **Recurring**: see [Follow how agents hand work to each other](/xtm-one/use/agentic-flow/) |
-| :menu[Work > Operations], **Work Items** tab | Each action as a work item marked **Scheduled**: its time, its tool and target, a preview, then its outcome and **View the run**. The **Scheduled** filter shows them alone |
+| :menu[Work > Tasks], **Work Items** tab | Each action as a work item marked **Scheduled**: its time, its tool and target, a preview, then its outcome and **View the run**. The **Scheduled** filter shows them alone |
 | The agent's **Overview** | The **Coming up** card: your actions on that agent and its next assignment runs |
 
 **Cancel** and **Reschedule** work everywhere the action shows, and from the chat ("move it to 08:00"). Cancelling before the time runs nothing. A running action can no longer be moved, and one that ran cannot be moved: schedule a new one.

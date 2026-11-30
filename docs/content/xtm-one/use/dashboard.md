@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [executive, soc-manager, cti-lead]
 owner: docs-xtm-one
-last_reviewed: 2026-11-16
+last_reviewed: 2026-11-26
 migrated_from:
   - xtm-one:/usage/home-dashboard/
 ---
@@ -27,15 +27,17 @@ The top of the command center says which edition the platform runs, and each par
 
 Above it, notices say what waits for a person, and go away once it is done:
 
-- the work items waiting for you, naming the one waiting longest: **Review** opens it, or the **Waiting for me** view of :menu[Work > Operations] when several wait;
+- the work items waiting for you, naming the one waiting longest: **Review** opens it, or the **Waiting for me** view of :menu[Work > Tasks] when several wait;
 - a missing default model or AI provider, with **Configure** or **Configure AI Models** for an administrator;
 - knowledge base documents that failed to index, or that are being indexed again, with **View Docs**;
 - an integration of yours that shares your personal OAuth credentials: **Stop sharing** opens it, and its cross, **Keep sharing**, closes the notice on every device;
 - in the Community Edition, **AI is not activated - this deployment runs Community Edition**, with **Start free trial**, **Contact sales** and, for an administrator, **Activate**.
 
-The first time an administrator signs in, while the organization profile was never saved, **Set up your organization profile** proposes to fill in the profile that every agent and fleet reads before it acts. **Set up now** opens :menu[Administration > Settings > Organization] in edit mode, with the **Draft** menu to start **From the platforms** or **With AI**; nothing is saved before **Save**. **Later** and **Dismiss** close it. The first answer is kept for the whole platform: the proposal never comes back, for anyone. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
+The command center reads CTEM data: it shows to administrators and to the members of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 
-An administrator also reads whether the organization context is complete. **Set up your organization context** says the analysis and its qualitative score need it: crown jewels, tech stack, sector and risk priorities. **Your organization context is incomplete** names the missing fields. **Set up organization context** or **Complete organization context** opens :menu[Administration > Settings > Organization]. The cross of the notice hides it, on every device, until another field goes missing.
+The first time an administrator signs in, **Set up the CTEM loop** proposes a guided setup, from the organization profile to the first case, in about fifteen minutes. **Set up now** starts it: you connect your modules and security stack, choose which actions wait for a person, then preview the runs. Each step saves on its own and can be skipped, and nothing runs until the last step. **Later** and **Dismiss** close it. It is proposed once per version; you find it later on the command center and on the page of the CTEM loop fleet.
+
+An administrator also reads whether the organization context is complete. **Set up your organization context** says the analysis and its qualitative score need it: primary assets, software, sector and risk priorities. **Your organization context is incomplete** names the missing fields. **Set up organization context** or **Complete organization context** opens :menu[Administration > Settings > Organization]. The cross of the notice hides it, on every device, until another field goes missing.
 
 ### When AI cannot run
 
@@ -54,12 +56,12 @@ The **Posture overview** at the top gives the exposure posture out of 100, acros
 | --- | --- |
 | **Exposure posture** | The measured score, its band, and its change since the start of the period. Click it to read how it is computed |
 | **Organization** | The score in your organization context, and its band. Without a context, it says "No organization context" |
-| **Top risk** | In **Cyber**, the known-exploited exposures, those of your tech stack when the profile names one, and their change. Click it to open the **Prioritization** stage. Without OpenCTI, it offers **Connect OpenCTI** |
+| **Top risk** | In **Cyber**, the known-exploited exposures, those of your software when :menu[CTEM > Inventory] lists some, and their change. Click it to open the **Prioritization** stage. Without OpenCTI, it offers **Connect OpenCTI** |
 
 Click the posture, in its ring or in the row, to read **How the Exposure Posture is computed**. The posture is two weighted averages of the five stage scores, one per reading:
 
 - **Measured** reads the data of the connected modules alone.
-- **In your context** weighs each measured score by how much of the organization context is filled in: 40%, plus 60% of the share filled in. For **Prioritization**, it also counts the known-exploited vulnerabilities of your tech stack.
+- **In your context** weighs each measured score by how much of the organization context is filled in: 40%, plus 60% of the share filled in. For **Prioritization**, it also counts the known-exploited vulnerabilities of your software.
 
 Each average is renormalized over the stages that have a score, so a stage with no connected module never lowers it. The weights depend on the vertical. Without an organization context, the dialog says to add it in Settings. Both scores read on one scale: under 40 is critical, then at risk, fair, good, and strong from 90. In a narrow overview, the score becomes a chip that opens the same dialog.
 
@@ -83,7 +85,7 @@ When some widgets keep a period of their own, a chip says how many: hover it to 
 - the stage's key figure as a bar, with its change: breadth of the scope, detection coverage, critical exposures, attacks prevented, or fixes closed;
 - a trend line over 30 days, and a dot when a recommended action for the stage waits.
 
-Hover a column to read every figure. A stage with no connected module gives a link such as **Connect OpenCTI**, or says **No data**. A stage with too little data says **Not enough data to score**. A stage measured without an organization context offers **Add organization context**. A spinner shows while the posture or the stage's assessment is computed again. **Export CSV** downloads the posture, the stages and their figures as a CSV file, once the posture is computed from a connected instance. When the known-exploited count of your tech stack is computed, the file also gives **Known-exploited in your tech stack** and **Tech stack products affected**.
+Hover a column to read every figure. A stage with no connected module gives a link such as **Connect OpenCTI**, or says **No data**. A stage with too little data says **Not enough data to score**. A stage measured without an organization context offers **Add organization context**. A spinner shows while the posture or the stage's assessment is computed again. **Export CSV** downloads the posture, the stages and their figures as a CSV file, once the posture is computed from a connected instance. When the known-exploited count of your software is computed, the file also gives **Known-exploited in your software** and the products affected.
 
 Click a column to open the stage's page. Its header gives the **Stage score** and the score in your **Organization** context, with **Back to Command Center**. **History** draws the scores over **30 days** or **90 days**. The **AI assessment** is the stage analyst agent's reading of the stage. When AI can run, it is written again on your visit once it is more than 7 days old, marked **Out of date** meanwhile. Opening the dashboard does the same for every covered stage. **Refresh** writes it now, and **Follow up in chat** continues it in a conversation.
 
@@ -100,7 +102,7 @@ The last column, **Governance & Risk**, sets your exposure posture against its t
 
 **Show more** draws every finding and step. The refresh button, **Generate my briefing**, writes yours now; **View full briefing** opens it on its own page, with **Refresh** and **Back to Command Center**. Until your first briefing is written, the widget shows a greyed sample marked **Sample**.
 
-While the organization profile was never saved, your briefing says **This briefing is generic**: the analyst cannot rank findings by your sector, regions, crown jewels or tech stack. An administrator gets **Set up organization context**, then generates the briefing again; anyone else reads that an administrator can set it up. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
+While the organization profile was never saved, your briefing says **This briefing is generic**: the analyst cannot rank findings by your sector, regions, primary assets or software. An administrator gets **Set up organization context**, then generates the briefing again; anyone else reads that an administrator can set it up. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
 
 ## Act on what comes first
 
@@ -114,26 +116,26 @@ A bar above the rows splits the queue by source, each with its count: **Posture*
 
 The button of a row opens what to act on: the waiting work items, the executions, the page of its stage, or the connection steps. **Triage**, on the known-exploited row, opens the **Prioritization** stage, beside the top exposures. **Review**, on a failed expectation, opens the **Validation** stage, with the failed expectations per type and their simulations. Three rows show; **Show all** opens the others. The queue leaves the briefing's next steps to the briefing. With nothing to act on, it says "No recommended action yet".
 
-When the organization profile names a **Tech stack** that OpenCTI knows as software, the known-exploited row counts only the known-exploited vulnerabilities of that software. Its reason then names the products of your tech stack it affects, up to three, in the order of the profile. Otherwise, it counts every known-exploited vulnerability in OpenCTI.
+When the **Software** tab of :menu[CTEM > Inventory] lists software, the known-exploited row counts only the known-exploited vulnerabilities of the listed software that OpenCTI knows: when OpenCTI knows none of it, the count is 0 and the row does not show. Its reason names the products of your software it affects, up to three, in the order of the list. With no software listed, it counts every known-exploited vulnerability in OpenCTI.
 
 **Ask AI**, on the rows of what the connected modules found and on the setup rows, opens the chat with the row in the composer. The message gives the row's title, why it is there, its stage, and asks the agent for step-by-step guidance. Read it, then send it yourself. **Ask AI** is not offered when AI cannot run.
 
-While none of these rows is tailored to the organization profile, **These actions are generic** says they come from module-wide figures. An administrator gets **Set up organization context**, or **Review organization context** once a profile exists. It opens :menu[Administration > Settings > Organization] in edit mode, as **Set up now** does. Anyone else reads that an administrator can set it up.
+While none of these rows is tailored to the organization profile, **These actions are generic** says they come from module-wide figures. An administrator gets **Set up organization context**, or **Review organization context** once a profile exists. It opens :menu[Administration > Settings > Organization] in edit mode. Anyone else reads that an administrator can set it up.
 
 ## Follow the funnel and the cases
 
-**Prioritization funnel** narrows the vulnerabilities OpenCTI knows down to the cases open on them, one layer at a time. The layers go from the known vulnerabilities to those relevant to you, exploitable, exposed, with a business impact, and left after your policy. Each layer gives its count: click it to open its list in OpenCTI, or the cases. A layer not configured yet says **Not configured** and is counted apart. Its link opens the organization profile on the tab and card that set it:
+**Prioritization funnel** narrows the vulnerabilities OpenCTI knows down to the cases open on them, one layer at a time. The layers go from the known vulnerabilities to those relevant to you, exploitable, exposed, with a business impact, and left after your policy. Each layer gives its count: click it to open its list in OpenCTI, or the cases. A layer not configured yet is left out of the widget and counted under it, such as "2 layers not configured". On the **Prioritization** stage, it says **Not configured**, and its link opens :menu[CTEM > Inventory] on the tab and card that set it:
 
-| Link | Opens, in :menu[Administration > Settings > Organization] |
+| Link | Opens, in :menu[CTEM > Inventory] |
 | --- | --- |
-| **Add your tech stack** (relevant to you, and the cases) | The **Technology** tab, on **Tech stack** |
-| **Add your assets and exposure** (exposed) | The **Exposure** tab, on **Assets and exposure** |
-| **Map crown jewels to assets** (business impact) | The **Business** tab, on **Crown jewels** |
-| **Set a prioritization policy** (after policy) | The **Exposure** tab, on **Prioritization policy** |
+| **Add your software** (relevant to you, and the cases) | The **Software** tab |
+| **Add your assets and exposure** (exposed) | The **Assets** tab |
+| **Map primary assets to assets** (business impact) | The **Business** tab, on **Primary assets and business services** |
+| **Set a prioritization policy** (after policy) | The **Exposure policy** tab, on **Prioritization policy** |
 
-**Open Prioritization** opens the stage. Without OpenCTI, the widget shows a sample.
+The widget ends with the open cases, then **In a case**: the vulnerabilities an open case carries, and how many cases were resolved in the last 30 days. Both open the list of cases. **Open Prioritization** opens the stage. Without OpenCTI, the widget shows a sample.
 
-**Cases** counts the cases you can see, by state: **Needs attention**, **In progress**, **Resolved** and **Accepted risk**. Click a state to open the list of cases on it; **Open Cases** opens them all. To work on them, see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/). The widget also says how many cases are overdue, and how many accepted risks expire within 14 days. Cases appear when open issues on your stack share a fix. While the organization profile names no tech stack and OpenAEV is not connected, the widget proposes **Add tech stack**, which opens the **Tech stack** card of the profile's **Technology** tab, and **Connect OpenAEV**.
+**Cases** counts the cases you can see, by status, on one bar. Hover a segment to read its count and share, and click a status to open the list of cases on it; **Open Cases** opens them all. To work on them, see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/). The widget also says how many cases are overdue, how many accepted risks expire within 14 days, and how many wait for a decision. Cases appear when open issues on your software share a fix. While there is no case, no organization profile was ever saved and OpenAEV is not connected, the widget is replaced by **Build cases from your software**: **Add software** opens the **Software** tab of :menu[CTEM > Inventory], **Connect OpenAEV** opens the dialog that connects it, and the cross closes the row.
 
 ## Read the coverage and the stats
 
@@ -143,9 +145,9 @@ While none of these rows is tailored to the organization profile, **These action
 | --- | --- |
 | **Score by week** | A heat map of the five stages over the last 8 weeks: each cell is the week's mean score, in the color of its band. Hover a cell to read it; click a stage to open it |
 | **Change over the period** | One bar per stage, green when its score went up and red when it went down, with the change at its end |
-| **Findings** | The three headline figures of the vertical, each with its trend over 30 days. For **Cyber**: **Known-exploited** (actively exploited vulnerabilities, KEV), **Detection coverage** (the share of ATT&CK techniques with a detection) and **Validation success** (prevention and detection in OpenAEV). **Known-exploited** counts those of your tech stack when the organization profile names one. A large figure is rounded, such as 1.3K: hover it for the exact one. Click a figure to open the page of its stage |
+| **Findings** | The three headline figures of the vertical, each with its trend over 30 days. For **Cyber**: **Known-exploited** (actively exploited vulnerabilities, KEV), **Detection coverage** (the share of ATT&CK techniques with a detection) and **Validation success** (prevention and detection in OpenAEV). **Known-exploited** counts those of your software when :menu[CTEM > Inventory] lists some. A large figure is rounded, such as 1.3K: hover it for the exact one. Click a figure to open the page of its stage |
 
-In **Cyber**, while **Known-exploited** is not tailored to your tech stack, **These figures are module-wide** says it counts every such vulnerability in OpenCTI. An administrator gets the same button as in **Act now**; anyone else reads that an administrator can set it up.
+In **Cyber**, while **Known-exploited** is not tailored to your software, **These figures are module-wide** says it counts every such vulnerability in OpenCTI. An administrator gets the same button as in **Act now**; anyone else reads that an administrator can set it up.
 
 ## See what was done for you
 

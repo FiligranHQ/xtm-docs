@@ -9,20 +9,20 @@ last_reviewed: 2026-11-16
 edition: ee
 ---
 
-The **Value** page answers the question a committee asks about AI agents: what is their work worth? It shows the hours of work your agents saved people, and what those hours are worth at the rate of the role that would have done them. It subtracts the AI cost, then gives the net value, the return on investment (ROI) and the payback. You read it for what you did or for the whole organization, by fleet, by agent or by unit of work, and export it as a CSV file or a PDF report. Every figure opens on how it is computed, so you can defend it.
+The **Value** tab of :menu[Work > Tasks] answers the question a committee asks about AI agents: what is their work worth? It shows the hours of work your agents saved people, and what those hours are worth at the rate of the role that would have done them. It subtracts the AI cost, then gives the net value, the return on investment (ROI) and the payback. You read it for what you did or for the whole organization, by fleet, by agent or by unit of work, and export it as a CSV file or a PDF report. Every figure opens on how it is computed, so you can defend it.
 
-::screenshot{id=xtm-one-value-page alt="The Value page of the whole organization over the last 30 days, with Export CSV and Export PDF next to the period: the cards from Hours saved to Payback, then the By agent tab, where Velvet Harbor watcher shows its runs, units, hours saved, value and net value."}
+::screenshot{id=xtm-one-value-page alt="The Value tab of Tasks for the whole organization over the last 30 days, with Export CSV and Export PDF next to the period: the cards from Hours saved to Payback, then the By agent tab, where Velvet Harbor watcher shows its runs, units, hours saved, value and net value."}
 
 ## Before you start
 
-- **The Enterprise Edition**: on the Community Edition, the page says "Value is part of Enterprise Edition." with the ways to upgrade. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
-- **Every user** opens it: from :menu[Work > Value], from **See the value** on the **Value** card of the [home dashboard](/xtm-one/use/dashboard/), or from **Open Value** in [Observability](/xtm-one/administer/observability/). It stays open when AI is switched off: reading it never starts a run nor calls a model.
-- **Only declared work counts**: an agent's runs count once it declares a unit of work, such as a threat report triaged, and the minutes a person would spend on it. Decks, reports, videos and documents an agent finishes in a chat count on their own. See [Create an agent](/xtm-one/build/agents/) and [Run agents as a team with fleets](/xtm-one/build/fleets/).
+- **The Enterprise Edition**: on the Community Edition, the tab says "Value is part of Enterprise Edition." with the ways to upgrade. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
+- **Every user** opens it: from the **Value** tab of :menu[Work > Tasks], at `/tasks/value`, from **See the value** on the **Value** card of the [home dashboard](/xtm-one/use/dashboard/), or from **Open Value** in [Observability](/xtm-one/administer/observability/). It stays open when AI is switched off: reading it never starts a run nor calls a model.
+- **Only declared work counts**: an agent's runs count once it declares a unit of work, such as a threat report triaged, and the minutes a person would spend on it. A unit counted **Per run** counts nothing for a run its **Tool check** or **Gate prompt** skipped, since that run did no work: see [Skip the runs with nothing to do](/xtm-one/build/agents/#skip-the-runs-with-nothing-to-do). Decks, reports, videos and documents an agent finishes in a chat count on their own. See [Create an agent](/xtm-one/build/agents/) and [Run agents as a team with fleets](/xtm-one/build/fleets/).
 
 ## Read the value of your agents
 
 :::steps
-1. Open :menu[Work > Value].
+1. Open :menu[Work > Tasks] and click the **Value** tab.
 2. Pick the scope, next to the line that names it:
    - **Mine** ("What you did"): the work that counts for you, on any agent and in the general chat. A run counts for the person it ran as, otherwise the owner of its assignment, otherwise the owner of its agent. A work item counts for the person it works for, and a deliverable finished in a chat for the person who asked for it. The AI cost is the cost of your own model calls.
    - **Whole organization**: everyone's work, the same totals for every reader. An administrator opens the page on it. Anyone else gets it while **Organization totals for every user** is on, which is the default; they open the page on **Mine**.
@@ -32,7 +32,7 @@ The **Value** page answers the question a committee asks about AI agents: what i
 6. To take the figures away, click **Export CSV** or **Export PDF**, next to the period.
 :::
 
-The scope, the period, the tab, the search and the sort stay in the address: a colleague who opens your link gets the same view, within what they may read.
+The scope, the period, the tab, the search and the sort stay in the address, such as `/tasks/value/agents?scope=organization`: a colleague who opens your link gets the same view, within what they may read. A reader's default scope stays out of the address: a link an administrator copies on **Whole organization** carries no scope, so anyone else opens it on **Mine**. A link saved on an older version, under `/value`, opens **Page not found**: open the tab from the menu and save its new address.
 
 ## What the figures say
 
@@ -47,7 +47,7 @@ The scope, the period, the tab, the search and the sort stay in the address: a c
 
 Under a figure, a range such as "96 to 170 h" goes from a low to a high estimate: the catalog gives each unit a low, likely and high number of manual minutes. A figure that reads "-" has a **Why there is no figure** tip: "Not enough data in this period to compute it." The ROI has none when no model cost was recorded, and the payback none when the net value is not positive.
 
-**How this is computed** opens on the period, the formula with its numbers, and the **Inputs**. The value is the sum of its sources, such as "Automations $327 + Chat (estimated) $120 = $447": **Automations** for the runs and work items of agents, **Chat (estimated)** for the deliverables of the [From chat, estimated](#count-what-agents-finished-in-a-chat) card. A line then says what was counted, such as "Counted: 13 units from 13 runs and 4 chat deliverables". Each input carries its origin: **Default**, **Customized**, **Assumption**, **Published estimate** or **Measured**, with its source. It also says what was counted and what was not. **Read the methodology** opens the full model: see [How XTM One computes the value of agents' work](/xtm-one/concepts/value-methodology/).
+**How this is computed** opens on the period, the formula with its numbers, and the **Inputs**. The value is the sum of its sources, such as "Automations $327 + Chat (estimated) $120 = $447": **Automations** for the runs and work items of agents, **Chat (estimated)** for the deliverables of the [From chat, estimated](#count-what-agents-finished-in-a-chat) card. A line then says what was counted, such as "Counted: 13 units from 13 runs and 4 chat deliverables". Each input carries its origin: **Default**, **Customized**, **Assumption**, **Published estimate**, **Published estimate and assumption** or **Measured**, with its source. It also says what was counted and what was not. **Read the methodology** opens the full model: see [How XTM One computes the value of agents' work](/xtm-one/concepts/value-methodology/).
 
 While some minutes or rates are still the catalog's, a note says "Estimated: some minutes or rates are catalog defaults. Set your own to replace them." **Units and rates** opens the units of work in Settings, for an administrator. Present the figures as an estimate until your own minutes and rates replace the defaults.
 
@@ -115,7 +115,7 @@ When the deployment hides cost data, every view, for every reader including admi
 The file is named after the view and the period, such as `xtm-one-value-90d.pdf` for the organization, or `xtm-one-value-mine-90d.csv`. An export that fails says "The export failed." The [Observability](/xtm-one/administer/observability/) **Outcomes** tab exports the organization's figures too.
 
 :::example[Bring the agents' value to the quarterly committee]
-On Monday 13 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels and XTM One administrator, prepares the quarterly security committee. She opens :menu[Work > Value]: the page opens on **Whole organization**. She picks **Last 90 days**.
+On Monday 13 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels and XTM One administrator, prepares the quarterly security committee. She opens :menu[Work > Tasks], tab **Value**: it opens on **Whole organization**. She picks **Last 90 days**.
 
 On **By agent**, **Velvet Harbor watcher** comes first. Its assignment **Weekly Velvet Harbor brief** ran 13 times, and each run counts one **Threat report triaged for relevance**: 13 units x (20 - 3) minutes at $88.73 an hour, about $327. On the **Value** card, **How this is computed** shows it on the **Automations** line. Its **Inputs** mark the 20 minutes as an **Assumption** and the analyst's rate as a **Published estimate**.
 

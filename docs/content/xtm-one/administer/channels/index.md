@@ -127,7 +127,9 @@ XTM One matches the sender to an account by email address. A matched sender gets
 | --- | --- | --- |
 | Slack, Google Chat | Yes | Anonymous, if allowed |
 | Microsoft Teams | Yes, or read from the sender's Entra ID identity | Anonymous, if allowed |
-| WhatsApp, Telegram, Discord | No | Anonymous if allowed; otherwise the sender reads that their account could not be identified |
+| WhatsApp, Telegram, Discord | No | Anonymous, if allowed |
+
+An unmatched sender is served anonymously only when **Allow anonymous users** is on, on the bot and on the agent that would answer. Otherwise, in a direct conversation, the sender reads that their account could not be identified (or, when only the bot allows anonymous users, that no suitable agent was found); a group message is ignored without a reply.
 
 Once a sender is matched by email, XTM One remembers their identity on that app. For WhatsApp, Telegram and Discord, an administrator links a person's phone number or user ID to their account through the API: see [Recognize your colleagues](/xtm-one/administer/channels/whatsapp/#recognize-your-colleagues).
 

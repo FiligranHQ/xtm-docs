@@ -2679,8 +2679,8 @@
     ]
   },
   "xtm-one": {
-    "done": 73,
-    "total": 73,
+    "done": 79,
+    "total": 79,
     "groups": [
       {
         "id": "concepts",
@@ -3093,6 +3093,78 @@
             "products": [
               "xtm-one",
               "opencrq"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "use"
+          },
+          {
+            "target": "/xtm-one/use/ctem-asset/",
+            "title": "Read everything known about an asset",
+            "doc_type": "how-to",
+            "products": [
+              "xtm-one"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "use"
+          },
+          {
+            "target": "/xtm-one/use/ctem-inventory/",
+            "title": "Keep the inventory of what your organization runs",
+            "doc_type": "how-to",
+            "products": [
+              "xtm-one"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "use"
+          },
+          {
+            "target": "/xtm-one/use/ctem-primary-asset/",
+            "title": "Find which assets support a primary asset",
+            "doc_type": "how-to",
+            "products": [
+              "xtm-one"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "use"
+          },
+          {
+            "target": "/xtm-one/use/ctem-signals/",
+            "title": "Follow the signals that start the CTEM loop",
+            "doc_type": "how-to",
+            "products": [
+              "xtm-one"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "use"
+          },
+          {
+            "target": "/xtm-one/use/ctem-software/",
+            "title": "Find where a software runs",
+            "doc_type": "how-to",
+            "products": [
+              "xtm-one"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "use"
+          },
+          {
+            "target": "/xtm-one/use/decision-links/",
+            "title": "Give your decision from a Teams message or an email",
+            "doc_type": "how-to",
+            "products": [
+              "xtm-one"
             ],
             "status": "migrated",
             "more": 0,
@@ -3512,8 +3584,8 @@
     ]
   },
   "workflows": {
-    "done": 15,
-    "total": 15,
+    "done": 16,
+    "total": 16,
     "groups": [
       {
         "id": "ctem-cycle",
@@ -3533,6 +3605,26 @@
             "more": 0,
             "more_done": 0,
             "group": "ctem-cycle"
+          }
+        ]
+      },
+      {
+        "id": "ctem-loop",
+        "label": "CTEM loop",
+        "pages": [
+          {
+            "target": "/workflows/ctem-loop/",
+            "title": "From signal to fix with the CTEM loop",
+            "doc_type": "journey",
+            "products": [
+              "xtm-one",
+              "openaev",
+              "opencrq"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "ctem-loop"
           }
         ]
       },

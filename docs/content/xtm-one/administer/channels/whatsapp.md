@@ -66,7 +66,7 @@ The app needs the `whatsapp_business_messaging` permission to send and receive m
 4. Decide on **Allow private conversations** (direct conversations) and **Allow anonymous users** (people XTM One cannot match to an account), and click **Save**. Leave **Only when mentioned** off.
 :::
 
-Whitelist entries are phone numbers for direct conversations and group identifiers for groups. With **Publish** on, the agent can send a text message, send an approved template, mark a message as read, and react with an emoji.
+Whitelist entries are phone numbers for direct conversations and group identifiers for groups. With **Publish** on, the agent can send a text message or a decision as reply buttons, send an approved template, send a file of the conversation, mark a message as read, and react with an emoji. When no whitelist restricts the bot, it can also download a media it received.
 
 ## What is different on WhatsApp
 
@@ -77,7 +77,7 @@ Whitelist entries are phone numbers for direct conversations and group identifie
 
 ## Recognize your colleagues
 
-WhatsApp gives a phone number, not an email, so XTM One cannot match a sender to an account by itself. Without a match, the sender is served anonymously when **Allow anonymous users** is on, and otherwise reads that their account could not be identified.
+WhatsApp gives a phone number, not an email, so XTM One cannot match a sender to an account by itself. Without a match, the sender is served anonymously when **Allow anonymous users** is on, on the bot and on the agent. Otherwise, a direct conversation reads that their account could not be identified (or, when only the bot allows anonymous users, that no suitable agent was found), and a group message is ignored without a reply.
 
 To let a colleague use an agent with their own access, an administrator links their WhatsApp number to their XTM One account once, through the API, with an API key from the **API Keys** tab of **My Profile** (the user menu, at the top right). The number is written as WhatsApp sends it: country code and number, digits only. The same call links a Telegram user ID (`telegram`) or a Discord user ID (`discord`).
 

@@ -6,7 +6,7 @@ products:
   - xtm-one
 personas: [admin, platform-engineer]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-26
 migrated_from:
   - xtm-one:/administration/settings/
 ---
@@ -21,7 +21,7 @@ migrated_from:
 - While AI is switched off, **AI and models**, the **Agent runs** and **CTEM stage agents** sections of **Agents and automations**, and the **Observability** section of **Usage and quotas** are read-only. On Community Edition, prepare providers, users and groups now: nothing you configure is lost when the Enterprise Edition is activated. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - A value set by an environment variable shows an **Env** badge and cannot be changed here: change the variable and restart. The variables are in the [XTM One configuration reference](/reference/xtm-one/configuration/).
 
-Each tab and each of its sections has its own address, such as `/settings/usage/observability`. The addresses of the former tabs (`/settings/parameters`, `/settings/models`, `/settings/channels`, `/settings/quotas`...) take you to their new place, so older bookmarks still work.
+Each tab and each of its sections has its own address, such as `/settings/usage/observability`. The addresses of the former tabs (`/settings/parameters`, `/settings/models`, `/settings/channels`, `/settings/quotas`...) are no longer redirected: they show "Page not found". Update the bookmarks that still use them.
 
 ## Set up the platform
 
@@ -34,7 +34,7 @@ Each tab and each of its sections has its own address, such as `/settings/usage/
 5. In **Usage and quotas** > **Quotas**, set the agentic limit per user, then the exceptions per group or per user.
 6. In **Integrations** > **Channels & Bots**, connect the messaging apps your teams use. See [Talk to agents from your messaging apps](/xtm-one/administer/channels/).
 7. In **Usage and quotas** > **Observability**, choose how long traces and audit log entries are kept, and whether traces keep the prompts and answers. In **Storage & retention**, choose how long the files people upload and agents create are kept.
-8. In **Organization** > **Profile**, fill in the profile of your organization that agents read: sector, regions, crown jewels, tech stack, assets, risk appetite. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
+8. In **Organization** > **Profile**, fill in the profile of your organization that agents read: sector, regions, risk appetite and costs. Map your primary assets, software and assets in :menu[CTEM > Inventory]. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
 
 :::
 
@@ -81,16 +81,16 @@ What Microsoft Entra sends:
 
 The other attributes (phone numbers, addresses, manager) are accepted and ignored. When Entra creates a person whose email already has an account, created by single sign-on or by an administrator, XTM One links that account instead of creating a second one, and the **Users** list then shows the account comes from SCIM. To provision groups, turn on the group mappings in Entra: SCIM then only removes the members it added itself, never one an administrator or the SAML group sync added.
 
-When Entra disables, unassigns or deletes a person, XTM One deactivates the account at once, as **Disable** does on the person's page: sign-in is refused, the personal API keys are revoked, the runs stop, the private agents are disabled, and what the person shared moves to an administrator. Nothing is deleted: a deletion in Entra also shows **Removed by the identity provider**. Reactivating the person in Entra brings their agents and assignments back. See [How access works in XTM One](/xtm-one/concepts/access/).
+When Entra disables, unassigns or deletes a person, XTM One deactivates the account at once, as **Disable** does on the person's page: sign-in is refused, the personal API keys are revoked, the runs stop, the private agents are disabled, the person's own credentials on integrations are deleted and their private integrations disconnected, and what the person shared moves to an administrator. The account itself is not deleted: a deletion in Entra also shows **Removed by the identity provider**. Reactivating the person in Entra brings their agents and assignments back. See [How access works in XTM One](/xtm-one/concepts/access/).
 
-**Deactivation review**, on the same page, lists each account deactivated this way or any other way, with what the deactivation did to each of its objects: **Disabled**, **Moved**, **Paused**, **Disconnected**, **Kept, no administrator** (no other active administrator could take it) or **Used by another agent**. Check each item, then record what you decided with **Mark as kept**, **Mark as reassigned** or **Mark as deleted**: these buttons only record your review, and the transfer or the deletion itself is yours to make. The account's group memberships are kept for audit.
+**Deactivation review**, on the same page, lists each account deactivated this way or any other way, with what the deactivation did to each of its objects: **Moved**, **Paused**, **Disconnected**, **Kept, no administrator** (no other active administrator could take it) or **Used by another agent**. Check each item, then record what you decided with **Mark as kept**, **Mark as reassigned** or **Mark as deleted**: these buttons only record your review, and the transfer or the deletion itself is yours to make. The account's group memberships are kept for audit.
 
 **Revoke**, beside a token, cuts the identity provider off: it can no longer create, update or deactivate accounts until you generate a new token and paste it in **Secret Token**. Each token makes at most 600 calls a minute; beyond, Entra waits and retries on its own. Every change it makes is recorded in :menu[Administration > Audit logs] under the token's name.
 
 :::example[Let Microsoft Entra ID manage the Grand Meridian accounts]
 Grand Meridian Hotels signs its staff in with Microsoft Entra ID through OpenID Connect. Hélène Marchetti opens **Provisioning** on `https://xtm-one.grand-meridian.example`, types `Microsoft Entra production` in **Token name** and selects **Generate token**. In the Entra admin center, she creates the enterprise application "XTM One", pastes `https://xtm-one.grand-meridian.example/api/v1/scim/v2` in **Tenant URL** and the token in **Secret Token**, and **Test Connection** succeeds. She assigns the Entra groups of the SOC and of the CTI team, runs **Provision on demand** for Camille Roux, whose existing account is linked rather than duplicated, and sets **Provisioning Status** to **On**.
 
-When Paul Garnier leaves the SOC, Entra deactivates his account in its next cycle. **Deactivation review** lists his private agent as **Disabled** and the agent he shared with the SOC as **Moved** to the administrator of the platform. Hélène Marchetti gives that agent to Julien Bernard, then selects **Mark as reassigned**.
+When Paul Garnier leaves the SOC, Entra deactivates his account in its next cycle. His private agent is disabled, and not listed for review; **Deactivation review** lists the agent he shared with the SOC as **Moved** to the administrator of the platform. Hélène Marchetti gives that agent to Julien Bernard, then selects **Mark as reassigned**.
 :::
 
 ## The tabs
@@ -99,23 +99,18 @@ When Paul Garnier leaves the SOC, Entra deactivates his account in its next cycl
 
 What agents know about your organization, and what the Value page counts their work with.
 
-**Profile** is the **Organization profile** every agent and fleet reads before it ranks, scopes or estimates. It is shared context: every user and every agent of the platform sees it, as its info bubble **About the organization profile** recalls. Agents cite the fields they used and name the ones not filled, never guess them; each save is a new version. It has five tabs, each with its own address:
+**Profile** is the **Organization profile** every agent and fleet reads before it ranks, scopes or estimates. It is shared context: every user and every agent of the platform sees it, as its info bubble **About the organization profile** recalls. Agents cite the fields they used and name the ones not filled, never guess them; each save is a new version. It has two tabs, each with its own address:
 
 | Tab | What it holds | Address |
 | --- | --- | --- |
-| **Identity and risk** | **Identity** (size, regions of operation), **Risk appetite and costs**, **Ticketing and intelligence** (the ticketing integration and project, the OpenCTI PIRs agents follow) | `/settings/organization` |
-| **Business** | **Crown jewels and business services**, and **Tracked organizations**: your providers, customers, partners and subsidiaries. See [Track the organizations your company depends on](/xtm-one/administer/tracked-organizations/). | `/settings/organization/profile/business` |
-| **Technology** | **Tech stack**, **AI systems inventory** | `/settings/organization/profile/technology` |
-| **Exposure** | **Assets and exposure**, **Asset groups**, the **Prioritization policy** of the CTEM funnel | `/settings/organization/profile/exposure` |
-| **Knowledge and sources** | **Enterprise knowledge**; **Syncs**, which runs the platform imports again on a schedule; **Organization context in agents**, which chooses whether every agent starts with a summary of the profile | `/settings/organization/profile/knowledge` |
+| **Organization** | **Identity** (name, size, sector, regions of operation), **Enterprise knowledge**, and **Organization context in agents**, which chooses how much of the profile every agent receives | `/settings/organization` |
+| **Risk and response** | **Risk appetite and costs**, **CTEM case sync** (the ticketing project CTEM cases go to), **Reference exchange rates** | `/settings/organization/profile/risk` |
 
-Each tab shows how many of its fields are filled, such as `3/5`, and a mark when a draft filled some of them, when it holds changes not saved yet, or when one of its fields is refused. The fields not filled are listed at the top of their tab, under "Fields not filled, reported by every agent that needs them": each one opens the form on that field. An address followed by `?card=` and a card's key opens the tab on that card: the CTEM pages link there when a stage lacks its data, such as **Add tech stack** or **Map crown jewels to assets**.
+What you run sits on :menu[CTEM > Inventory]: the assets, the asset groups, the software, the **Prioritization policy**, and on **Business** the primary assets and the [tracked organizations](/xtm-one/administer/tracked-organizations/). Its **Sources** page runs the imports and the syncs from the platforms. Every user with a CTEM right reads the inventory, and only administrators edit it. The addresses of the former tabs, such as `/settings/organization/profile/technology`, open **Organization**.
 
-**Edit** opens the whole profile: switching tabs keeps what you typed, one **Save** saves every tab, and closing or reloading the browser page before you save asks first. Outside edit mode, the lists read as tables you search, filter and export to CSV; each list card has its own **Edit**. **Draft** fills the profile **From the platforms**, **With AI** or **From a connected integration**; a draft from the platforms lists the fields it filled tab by tab, with their number. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
+A tab with fields not filled shows their number. The fields are listed at the top of their tab, under "Fields not filled, reported by every agent that needs them:": each one opens the form on that field. An address followed by `?card=` and a card's key opens the tab on that card. **Draft** fills the profile from the connected platforms and, with a model, from a description, documents or a website. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
 
-While fields are not filled, a line above the tabs counts them, with **Continue onboarding in chat**. It opens a new chat with your default assistant, which asks for the missing fields one at a time, proposes a value when it can infer one, and saves each answer you confirm as a new version. You can skip a field for now, and a chat started later resumes at the next field. The same interview starts after an AI draft saved outside edit mode. It requires the Enterprise Edition and AI switched on.
-
-The first administrator to sign in while the profile was never saved gets the **Set up your organization profile** dialog: **Set up now** opens this profile in edit mode, with the **Draft** menu to start **From the platforms** or **With AI**, and nothing is saved before **Save**. The dialog shows once for the whole platform, whatever the answer.
+While fields are not filled, a line above the tabs counts them, with **Continue onboarding in chat**. It opens a new chat with your default assistant, which asks for the missing fields one at a time, proposes a value when it can infer one, and saves each answer you confirm as a new version. You can skip a field for now, and a chat started later resumes at the next field. It requires the Enterprise Edition and AI switched on.
 
 The other sections of the tab:
 
@@ -132,19 +127,25 @@ The other sections of the tab:
 - **CTEM stage agents**, on XTM One only: the platform's default analyst for the dashboard briefing and for each of the five CTEM stages, per vertical. Each user can still pick their own in their profile.
 - **Agent runs** bounds the `wait` tool for every run of chat, assignments and evaluations: **Longest single wait** and **Total wait per run**, in seconds. An agent or an assignment may lower them, never raise them. **Waits on named work are not counted** leaves out of the total the waits that name the tasks or runs they wait for.
 - **Quality**: the feedback criteria people score when they rate an agent's work, beyond the thumbs up or down. A criterion is a **Scale** (1 to 5, for example), **Categorical** (options, each worth a score from 0 to 1) or **Numeric**, with a weight. Its kind cannot change once created. Deleting a criterion deletes the scores given on it; switch it off to keep them.
-- **Platform Health** (`/settings/automations/health`) sets up the platform's own maintenance agents. They consolidate memories, diagnose agents and flows, try changes on sandbox copies and propose improvements that the managers approve. **Open Platform Health** leads to what it found and proposes, in :menu[Administration > Platform Health]: see [Review what Platform Health finds and proposes for your agents](/xtm-one/administer/platform-health/). **Edit** opens the settings below, and one **Save** keeps them together:
-  - **Enable Platform Health** is off by default. While it is off, Platform Health reads nothing and starts no work, and its settings are kept. **Name** is what people call it on its page, in the inbox and on its agent: up to 40 characters, "Platform Health" when empty.
+- **Platform Health** (`/settings/automations/health`) sets up the platform's own maintenance agents. They consolidate memories, diagnose agents and flows, try changes on sandbox copies and propose improvements that the managers approve. **Open Platform Health** leads to what it found and proposes, in :menu[Administration > Platform Health]: see [Review what Platform Health finds and proposes for your agents](/xtm-one/administer/platform-health/). **Edit** opens the settings below, and one **Save** keeps them together. A bar at the top jumps to each group: **Status and scope**, **Spend limits**, **Health checks**, **Alerts** and **Companion pets**.
+  - **Enable Platform Health** is off by default. While it is off, Platform Health starts no cycle, and its settings are kept. The checks of its **Overview** tab still run. **Name** is what people call it on its page, in the inbox and on its agent: up to 40 characters, "Platform Health" when empty.
   - **Supervision scope**: **All agents and flows**, the default, or **Selected agents and flows**, picked in **Supervised agents** and **Supervised flows**. Either way, it reads an agent or a flow only once its managers opted it in, and never the memories and conversations of a user who opted out.
-  - **Budget**: Platform Health's own caps, on top of the license and the quotas. A cycle that reaches **Tokens per cycle**, 500,000 by default, or **Cost per cycle (USD)**, 5, starts no more work. Past **Tokens per month**, 10,000,000, or **Cost per month (USD)**, 100, it starts nothing until the next month. An empty cap reads **No cap**, and the line below the caps gives what it spent this month.
+  - **Budget**: Platform Health's own caps, on top of the license and the quotas. A cycle that reaches **Tokens per cycle**, 500,000 by default, or **Cost per cycle (USD)**, 5, starts no more work. Past **Tokens per month**, 10,000,000, or **Cost per month (USD)**, 100, it starts nothing until the next month. The line below the caps gives what it spent this month.
+  - **Analysis**: **Analyse the findings**, off by default, writes an AI summary of each module whose findings changed, once a day at most, on the routing model. Its ceilings default to 100,000 tokens and 1 USD a day, 3,100,000 tokens and 31 USD a month.
+  - **Module Analyst**, on XTM One only: **Investigate the modules**, on by default, lets the Health Checkers read OpenCTI, OpenAEV and OpenCRQ, never writing to them. Its ceilings default to 80,000 tokens per cycle, 500,000 tokens and 4 USD a day, 10,000,000 tokens and 60 USD a month. An empty ceiling refuses every call. **Today** and **This month** give what it spent.
+  - The spend of **Analysis** and **Module Analyst** is outside the agentic quotas. So all the spend ceilings stay locked at their defaults: set `PLATFORM_HEALTH_SPEND_LIMITS_UNLOCKED` to `true` to change them. The switches stay editable. See the [XTM One configuration reference](/reference/xtm-one/configuration/).
+  - **Run checks as**, on XTM One only: the **User** the Health Checkers read the modules as. The XTM One administrator often has no access to the modules: choose a user who has. Until it is set, no module check round runs. Saving refuses a user who is deactivated or cannot reach a registered module.
+  - **Module thresholds**, on XTM One only: what the checks of OpenCTI and OpenAEV compare with, read at the next pass, within 5 minutes. For OpenCTI, **Connector silent after** (30 minutes by default), **Connector errors above** (10 works), **Queue depth above** (100,000 messages), **Search engine disk above** (85 %) and **Ingestion lag above** (15 minutes). For OpenAEV, **Integration silent after** (60 minutes) and **Agents offline above** (50 %).
   - **Schedule**: when each fleet-wide cycle starts, as a **Cron expression** read in the **Timezone** (UTC by default). **Memory consolidation** runs every day at 02:00 (`0 2 * * *`); **Quality review**, **Flow review** and **Weekly digest** run every Monday at 03:00, 04:00 and 07:00. Each one can be switched off.
   - **Signals**: thresholds read without any model call. A crossing starts one investigation on its agent or flow, never a second while one is open there. **Feedback drop**: a score down 10 points over 3 days, with at least 10 ratings. **Failure spike**: above 5 % over the last 20 runs. **Cost drift**: up by 20 % over 7 days, with at least 10 runs. **Model change**: the model of a supervised agent changes.
   - **Durations**: an applied improvement is watched for **Watch an applied proposal**, 7 days, and a regression in that time proposes the rollback. A flow that replaces an assignment first runs beside it without acting, for **Flow shadow** (3 days) and **Shadow pairs needed** (5 runs side by side). Once it replaced the assignment, it is watched for **Watch a switched-over flow**, 7 days.
   - **Dry-run**: **Log every write instead of executing it**, off by default, logs every write of Platform Health's agents (memories, proposals, sandbox copies) without making it. Use it to see what Platform Health would do before letting it act.
+  - **Alert emails**: **Send alert emails**, off by default, emails what the checks find to up to 20 **Recipients**, from the platform sender. Nothing is sent while the platform email (SMTP) is not configured. **Critical findings at once** sends one email per critical finding still open after **Send after**, 15 minutes by default, so that a restart sends nothing; `0` sends it at once. **Daily digest** lists once a day (UTC) the open findings at or above the **Minimum severity**, warnings by default, and only when there is one. No model is called.
   - **Companion pets**, outside **Edit**: the pets users may pick for their companion. **Add a pet** takes a package of up to 8 MB in the Codex pet format: `pet.json` and an 8-column spritesheet of 192x208 cells, in PNG or WebP. Upload it as one `.zip` or as the two files. The pets that come with the platform show **Built-in** and stay. Removing a pet you added gives the users who picked it the default pet.
 
-  Platform Health works only with AI switched on and the Enterprise Edition.
+  The cycles, the analysis and the Health Checkers work only with AI switched on and the Enterprise Edition. The checks and the alert emails call no model and run in every edition.
 
-::screenshot{id=xtm-one-administer-settings-health alt="The Platform Health section of Settings > Agents and automations at rest, with Open Platform Health and Edit: Enable Platform Health reads Off and the name Platform Health, Supervise reads All agents and flows, and the Budget block shows its four caps, 500,000 and 10,000,000 tokens, 5 and 100 USD."}
+::screenshot{id=xtm-one-administer-settings-health alt="The Platform Health section of Settings > Agents and automations at rest, with Open Platform Health and Edit, under the bar of its groups from Status and scope to Companion pets: Enable Platform Health reads Off and the name Platform Health, Supervise reads All agents and flows, and the Budget block shows its four caps, 500,000 and 10,000,000 tokens, 5 and 100 USD."}
 
 ### Integrations
 
@@ -164,7 +165,7 @@ Three choices on a provider card matter for governance:
 
 - **Access** restricts a provider to some groups and people, for example to bill each team's runs to its own API key. The card shows **Restricted**. A run only considers the providers its user may use; keep one provider unrestricted, since callers without an account and platform maintenance only use those.
 - **Never use for people and groups**, in **Access**, keeps some people off a provider whatever else grants it, for example where a regulation forbids a vendor for one jurisdiction. The card shows **Exclusions**. Embeddings and image generation are platform-wide: an excluded person's knowledge base searches and image requests are refused rather than sent to that provider.
-- **Delete** first shows what moves to another provider: the default models, the agents and users that picked a model on it. The embedding model is never switched automatically: it is cleared, because content indexed with one model cannot be found with another.
+- **Delete** first shows what moves to another provider: the default models, the agents and users that picked a model on it. The embedding model moves only to a remaining provider that serves the same model; otherwise it is cleared, never switched to another model, because content indexed with one model cannot be found with another.
 
 When every chat provider is configured but offers no model, the section says so: "The configured LLM providers offer no model". Agents and the features that call a model wait until one does. For a provider set by environment variables, it names the `LLM_PROVIDER_<NAME>_MODELS` variable to set before a restart, or `LLM_PROVIDER_MODELS_EDITABLE=true` to choose its models here; otherwise, select models on a provider of the section. See [AI providers](/reference/xtm-one/configuration/#ai-providers).
 
@@ -178,6 +179,7 @@ See [Protect your data and approve what agents do](/xtm-one/administer/ai-govern
 
 **General Assistant** is the assistant every user can talk to without picking an agent: its prompt, its model, the tools and resources it may use (**Built-in Tools**), the agents it may hand work to (**Agent Handover**), its **Skills** and its behavior on the channels (**Channels & Routing**).
 
+- **Reply suggestions**, on by default: once an agent has answered, the routing model proposes the user's next message in the chat's message box, taken with the Tab key. Without a routing model, none is written. Each user can turn it off in their profile.
 - **Max Iterations** is the number of tool-calling rounds an agent takes before it is asked to wrap up: 300 by default, up to 1000. An agent's own value wins.
 - **Link to Agent** makes an enabled company-managed agent answer in the assistant's place, with its own model, tools and persona. Only an agent every user can chat with can be linked. On XTM One, the assistant is linked to the **CTEM Assistant**.
 
@@ -193,7 +195,7 @@ Nine sections, each with its own address under `/settings/security/`:
 | **Security options** | The platform-wide security switches: session lifetime and idle timeout, password length, link lifetimes, webhook secrets, the prompt guard, the code interpreter and custom tools. **Trusted certificates for web fetches** takes the PEM certificate of a private certificate authority, or a host's self-signed one, so that `web_fetch`, the knowledge base URL crawl and Deep Investigation reach an internal site. Verification stays on and the host name must still match; paste the certificate only, never its private key. Empty, only the system certificate store is trusted. Each option is also an environment variable, which wins, such as `WEB_FETCH_TRUSTED_CA_CERTIFICATES`. See [Security switches](/reference/xtm-one/configuration/#security-switches). |
 | **Tool approvals** | Whether agents ask a person before running tools, and which tools ask. See [Protect your data and approve what agents do](/xtm-one/administer/ai-governance/#approve-what-agents-do). |
 | **Authentication** | Local accounts, OpenID Connect, SAML and allowed email domains. See [Configure single sign-on](/xtm-one/administer/sso/). |
-| **Provisioning** | **SCIM provisioning**, the endpoint and the tokens an identity provider creates and deactivates accounts with; **Deactivation review**, what each deactivation moved or disabled; **Latest SCIM changes**. See [Provision accounts from Microsoft Entra](#provision-accounts-from-microsoft-entra). |
+| **Provisioning** | **SCIM provisioning**, the endpoint and the tokens an identity provider creates and deactivates accounts with; **Deactivation review**, what each deactivation moved, paused, disconnected or kept; **Latest SCIM changes**. See [Provision accounts from Microsoft Entra](#provision-accounts-from-microsoft-entra). |
 | **Secret vaults** | The vaults secret fields read from. See [Keep secrets in your vault](/xtm-one/administer/secret-vaults/). |
 | **API keys** | Every personal API key of the platform, whoever owns it, with **Revoke**. The key itself is never shown. |
 | **Emergency stop** | The token that stops every agent from outside a session. See [Stop every agent at once](/xtm-one/administer/emergency-stop/). |
@@ -236,8 +238,8 @@ A change to the two switches applies within seconds, to the traces written from 
 - **The last use** of a file is a download, a preview or an agent reading it.
 - **Edit** takes a number of days per category, from 0 to 3650. `0` keeps the files for good.
 - **A category set by its environment variable** shows "Set by" and the variable, such as `FILE_RETENTION_CHAT_DAYS`, and cannot be changed here. See [Performance](/reference/xtm-one/configuration/#performance) in the configuration reference.
-- **A sweep runs every hour**, and the line below the table dates the next one and the last one. It never deletes a file younger than an hour, or one that a work item, a workset, a shared state, a presentation, a report or a video still uses.
-- **A deleted file** stays in its conversation as a card, "Deleted on {date} by the retention policy": only its content goes, and it can no longer be downloaded. See [Find the files agents created and received](/xtm-one/use/files/).
+- **A sweep runs every hour**, and the line below the table dates the next one and the last one. It never deletes a file younger than an hour, or one that a work item, a workset, a shared state, a presentation, a report or a video still uses. Past their days, check pictures are kept only while a video uses them.
+- **A deleted file**, except a check picture, stays in its conversation as a card, "Deleted on {date} by the retention policy": only its content goes, and it can no longer be downloaded. A check picture goes entirely. See [Find the files agents created and received](/xtm-one/use/files/).
 
 Shortening a retention, or giving days to a category kept **Never**, deletes files at the next sweep. **Save** then waits for **Preview**, which counts what the next sweep would delete, per category and in all, and the files kept because they are in use.
 
@@ -267,7 +269,7 @@ Hélène Marchetti sets up `https://xtm-one.grand-meridian.example`, which Marc 
 - **Usage and quotas** > **Observability**: **Trace retention (days)** at `30`, **Store full payloads** off, **Audit log retention (days)** at `365`.
 - **Usage and quotas** > **Storage & retention**: **Chat uploads** at `365` days, as the company's data policy asks. **Preview** finds nothing older to delete, and she saves.
 - **Agents and automations** > **Platform Health**: she turns on **Enable Platform Health** with **Log every write instead of executing it**, to read what it would change before letting it act.
-- **Organization** > **Profile**: hospitality and Europe on **Identity and risk**, the payment platform and the booking engine as crown jewels on **Business**. She imports the hotels' assets from OpenAEV with **Draft** > **From the platforms**, which fills the **Exposure** tab, and keeps them in sync every day from **Knowledge and sources**.
+- **Organization** > **Profile**: hospitality and Europe on **Organization**, the euro and an hourly rate of 85 on **Risk and response**. On the **Business** tab of :menu[CTEM > Inventory], she adds the payment platform and the booking engine as primary assets.
 
 The next morning, the audit shows no `Critical` finding, and Julien Bernard sees the SOC's usage in **Model usage**.
 :::

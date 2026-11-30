@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, soc-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-26
 edition: ee
 migrated_from:
   - xtm-one:/usage/workspaces/
@@ -23,12 +23,12 @@ A workspace is a named place for one line of work: an investigation, an audit, a
 ## Create a workspace
 
 :::steps
-1. Open :menu[Work > Operations], then the **Workspaces** tab. Each workspace is a card: its name, what it holds and how many work items are still open, its owner and when it changed. Hover its name for the rest, such as its description.
+1. Open :menu[Work > Tasks], then the **Workspaces** tab. Each workspace is a card: its name, what it holds and how many work items are still open, its owner and when it changed. Hover its name for the rest, such as its description.
 2. Click **New workspace**, at the top right of the page.
 3. Enter a **Name** and, if you like, a **Description** of what it is for.
 4. Click **Create**. The workspace is yours: nobody else sees it until you share it.
 
-::screenshot{id=xtm-one-workspaces-list alt="The Workspaces tab of Operations, one card per workspace: Camille Roux's default workspace General, with nothing filed yet, and Velvet Harbor investigation, Shared, holding 2 conversations and 1 knowledge base; the search and the Owner and Status filters above the cards, New workspace at the top right."}
+::screenshot{id=xtm-one-workspaces-list alt="The Workspaces tab of Tasks, one card per workspace: Camille Roux's default workspace General, with nothing filed yet, and Velvet Harbor investigation, Shared, holding 2 conversations and 1 knowledge base; the search and the Owner and Status filters above the cards, New workspace at the top right."}
 :::
 
 You can also create one from the chat: **New workspace**, next to **Workspaces** in the sidebar, takes a name and creates it on Enter.
@@ -75,7 +75,7 @@ The other tabs of the workspace's page show what it holds:
 
 | Tab | What it shows |
 | --- | --- |
-| **Operations** | What is filed in the workspace, one list at a time: **Work Items**, **Shared State** or **Worksets**, with the filters of :menu[Work > Operations] |
+| **Operations** | What is filed in the workspace, one list at a time: **Work Items**, with the filters of :menu[Work > Tasks], or **Shared State** and **Worksets**, with those of :menu[Work > Operations] |
 | **Conversations** | **Your conversations**: your own conversations filed in the workspace; click one to open it in the chat. The conversations other people filed are not listed, but the agents can search them |
 | **Team** | Only when the workspace hosts a [fleet](/xtm-one/build/fleets/): the fleet's members, and **Open the fleet graph** |
 
@@ -126,5 +126,5 @@ She files her conversations with **Velvet Harbor watcher** into it. Paul files h
 ## What's next
 
 - [Get answers from an agent in the chat](/xtm-one/use/chat/), where workspaces are organized from the sidebar.
-- [Review what agents did](/xtm-one/use/work-history/): the work items and shared state of a workspace are also on the other tabs of :menu[Work > Operations].
+- [Review what agents did](/xtm-one/use/work-history/): the work items of a workspace are also in :menu[Work > Tasks], and its shared state in :menu[Work > Operations].
 - [Share agents and resources](/xtm-one/build/sharing/), for the same sharing rules on agents and knowledge bases.
