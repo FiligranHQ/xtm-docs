@@ -10,6 +10,12 @@ last_reviewed: 2026-11-26
 
 A signal is a change in your exposure: a new vulnerability on a software you run, a leaked credential, a host newly seen from the internet. The **Signals** page lists every signal your sources recorded, where it came from, and what the CTEM loop decided for it. You see which signals opened a case, which wait and why, and you triage the ones the loop set aside. Administrators choose the sources that record each kind of signal.
 
+XTM One sees your exposure through three lenses: **Inside**, what your own tools see in your environment; **Outside**, what an attacker sees of you from the internet; and **World**, what happens in the threat landscape that may concern you. Each signal has one of twelve signal types, or trigger paths, spread across the three lenses. A source delivers its signals live, as a **Live listener**, a **PIR playbook** or a **Signed webhook**, or on a schedule, as a **Scheduled pass**. Some live sources are objects XTM One installs inside a module, such as the OpenCTI live trigger and the OpenCTI PIR playbooks.
+
+:::warning
+Two controls of these pages change data, not only the view: the **Case opening** switch of **Signal sources** decides whether confirmed signals open cases, and the trash icon **Purge all signals** of **Signals** deletes every signal and the cases they opened. To show the pages to someone, read them; turn the switch or open the purge only when you mean it.
+:::
+
 ::screenshot{id=xtm-one-ctem-signals-list alt="The Signals page of Hélène Marchetti: Sources and the purge icon at the top right, the four summary cards, the state filter from All to Case opened, then the table with the signal CVE-2024-3400 from OpenCTI on the trigger path New vulnerability on a running version, Case opened, with its case Upgrade Example Networks Example Edge Gateway to a fixed version."}
 
 ## Before you start
@@ -59,7 +65,7 @@ On a case page, a signal under **Opened by** opens the same panel, with **Open i
 
 ### How signals are recorded
 
-A source records a signal once. When it sees the same thing again, the signal moves its last sighting and counts one more under **Seen**: its state, its decision and its case stay. Signals come from the live listeners of your integrations, from scheduled passes, from signed webhooks, from agents with the [CTEM tools](/xtm-one/build/tools/), and from the API, `POST /api/v1/ctem-signals`.
+A source records a signal once. When it sees the same thing again, the signal moves its last sighting and counts one more under **Seen**: its state, its decision and its case stay. Signals come from the live listeners of your integrations, from scheduled passes, from signed webhooks, from agents with the [CTEM tools](/xtm-one/build/tools/), and from the API, `POST /api/v1/ctem-signals`. Recording a signal calls no model, and neither does the first decision on it: the reconcile and the scope gate apply the rules of your policy, and the state they give carries its reason under **State and why**.
 
 ## Triage the signals
 
