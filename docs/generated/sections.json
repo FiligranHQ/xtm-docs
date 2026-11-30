@@ -3584,8 +3584,8 @@
     ]
   },
   "workflows": {
-    "done": 22,
-    "total": 22,
+    "done": 23,
+    "total": 23,
     "groups": [
       {
         "id": "ctem-cycle",
@@ -3740,6 +3740,26 @@
             "more": 0,
             "more_done": 0,
             "group": "ctem-exposure-gate"
+          }
+        ]
+      },
+      {
+        "id": "ctem-case",
+        "label": "CTEM case",
+        "pages": [
+          {
+            "target": "/workflows/ctem-case/",
+            "title": "Follow one exposure as a case, from its signal to its fix, in XTM One",
+            "doc_type": "journey",
+            "products": [
+              "xtm-one",
+              "opencti",
+              "openaev"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "ctem-case"
           }
         ]
       },

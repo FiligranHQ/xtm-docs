@@ -312,3 +312,16 @@
     - {url: /xtm-one/use/ctem-signals/, label: Follow a signal through the gate}
     - {url: /xtm-one/use/ctem-signals/, label: Add what the loop could not match}
     - {url: /xtm-one/use/ctem-cases/, label: Open the case a signal opened}
+
+- id: ctem-case
+  title: Follow one exposure as a case, from its signal to its fix, in XTM One
+  outcome: The cases board holds one case per fix, each with its priority and due date; a case shows the signals that opened it, the assets and primary assets it reaches and who runs it, the vulnerability is checked in OpenCTI, someone chooses who works the case, and a unit of work says what the work is worth.
+  products: [xtm-one, opencti, openaev]
+  shot: xtm-one-ctem-cases-list
+  steps:
+    - {url: /xtm-one/use/ctem-cases/, label: Open the cases board}
+    - {url: /xtm-one/use/ctem-cases/, label: Read the case at the top}
+    - {url: /opencti/use/explore/arsenal/, label: Check the vulnerability in OpenCTI}
+    - {url: /xtm-one/use/ctem-cases/, label: Choose who works the case}
+    - {url: /xtm-one/use/chat/, label: Ask the chat about the case}
+    - {url: /xtm-one/administer/settings/, label: Read the unit of work}
