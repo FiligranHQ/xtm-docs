@@ -1,19 +1,19 @@
-{"hash": "35ae916f45ca3336",
+{"hash": "48018a9d22ed5e8b",
 "full": {
-  "width": 1086, "height": 294,
+  "width": 1099, "height": 294,
   "lanes": [
     {"x":16,"y":16,"w":229,"h":262,"header":{"x":28,"y":27,"w":59.3,"h":14}},
     {"x":442,"y":94,"w":257,"h":106,"header":{"x":454,"y":105,"w":112.9,"h":14}},
-    {"x":861,"y":16,"w":209,"h":262,"header":{"x":873,"y":27,"w":39.7,"h":14}}
+    {"x":861,"y":16,"w":222,"h":262,"header":{"x":873,"y":27,"w":39.7,"h":14}}
   ],
   "nodes": {
     "you": {"x":28,"y":130,"w":205,"h":58,"note":["Create or import"]},
     "injectors": {"x":28,"y":208,"w":205,"h":58,"note":["Their own actions"]},
     "collectors": {"x":28,"y":52,"w":205,"h":58,"note":["Such as Atomic Red Team"]},
     "actions": {"x":454,"y":130,"w":233,"h":58,"note":["Verified, unverified, deprecated"]},
-    "atomic": {"x":873,"y":52,"w":185,"h":58,"note":["One action, now"]},
-    "scenarios": {"x":873,"y":130,"w":185,"h":58,"note":["Actions as injects"]},
-    "chained": {"x":873,"y":208,"w":185,"h":58,"note":["Actions as steps"]}
+    "atomic": {"x":873,"y":52,"w":198,"h":58,"note":["One action, you launch it"]},
+    "scenarios": {"x":873,"y":130,"w":198,"h":58,"note":["Actions as injects"]},
+    "chained": {"x":873,"y":208,"w":198,"h":58,"note":["Actions as steps"]}
   },
   "edges": [
     {"points":[[233,159],[454,159]],"label":{"x":309,"y":148,"w":69,"h":20}},

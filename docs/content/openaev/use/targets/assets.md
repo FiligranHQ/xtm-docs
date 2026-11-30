@@ -1,6 +1,6 @@
 ---
 title: Add the assets your simulations target
-description: Let OpenAEV agents register your endpoints, describe your other assets by category, import hosts from a CSV file, and gather assets in asset groups by hand or by rule.
+description: Let OpenAEV agents register your endpoints, describe your other assets by category, reclassify them in bulk, import them from a CSV file, and gather assets in asset groups by hand or by rule.
 doc_type: how-to
 products:
   - openaev
@@ -31,6 +31,9 @@ The **Status** column tells whether the asset can run injects that need an agent
 | **Active** | At least one of its agents contacted OpenAEV in the last hour |
 | **Inactive** | Its agents have been silent for more than an hour: check the agent's service on the endpoint |
 | **Agentless** | No agent runs on it: injects that run commands through an agent cannot act on it, while injects that work from outside, such as a scan, can |
+| **Stale** | Its agents have not reported for longer than your tenant's threshold, whatever their own status: hover the icon next to it for the last contact and the threshold |
+
+**Stale** is off by default. An administrator turns it on for a tenant through the API, with the tenant setting `asset_stale_after_days`, a number of days. The status turns **Stale** as soon as the threshold passes; every hour, OpenAEV also sends one update event per asset that just turned stale, for notifications and the stream. Only agents mark an asset as seen, so an asset without an agent never turns **Stale**. A stale asset leaves that status as soon as one of its agents reports again.
 
 The same host can run several agents, for example the OpenAEV agent as a service and as a user session, or an EDR used as executor. Its page lists each one under **Agents**: the account it runs as, its executor, its status, then its **Privilege**, **Deployment**, **Version** and **Last Seen**.
 
@@ -50,18 +53,19 @@ Describe the assets no agent registers: a web application to scan, a cloud resou
    | --- | --- | --- |
    | **Host** | A physical or virtual machine, server or workstation | **Platform** and **Architecture** (required), **Hostname**, **IP Addresses**, **MAC Addresses**, **Internet-facing**, **End of Life** |
    | **Web application** | A website, web API or web service | **URL** (required), **Hostname**, **IP Addresses**, **Internet-facing** |
-   | **Cloud resource** | A compute, storage, database, network or serverless resource | **Cloud provider** (required), **Native type**, **Region**, **Account ID**, **Resource ID / ARN** |
-   | **Container / Workload** | A container, an image, a Kubernetes object, a serverless function | **Image** |
-   | **Network device** | A router, switch, firewall or load balancer | **IP Addresses** (required), **Vendor**, **Model**, **Hostname** |
-   | **Mobile device** | A smartphone or a tablet | **Platform** (iOS or Android), **OS version** |
-   | **IoT / OT device** | A sensor, camera, PLC or SCADA system | **IP Addresses** (required), **Vendor**, **Model**, **Protocol** |
+   | **Cloud resource** | A compute, storage, database, network or serverless resource | **Cloud provider** and **Native type** (required), **Region**, **Account ID**, **Resource ID / ARN**, **URL**, **IP Addresses**, **Internet-facing** |
+   | **Container / Workload** | A container, an image, a Kubernetes object, a serverless function | **Image**, **Architecture**, **Hostname**, **IP Addresses**, **Internet-facing** |
+   | **Network device** | A router, switch, firewall or load balancer | **IP Addresses** (required), **Vendor**, **Model**, **Hostname**, **MAC Addresses**, **Internet-facing** |
+   | **Mobile device** | A smartphone or a tablet | **Platform** (iOS or Android, required), **OS version**, **IP Addresses**, **MAC Addresses** |
+   | **IoT / OT device** | A sensor, camera, PLC or SCADA system | **IP Addresses** (required), **Vendor**, **Model**, **Protocol**, **MAC Addresses** |
    | **Identity** | A user, service account, group or role | **Person**, **Identity provider**, **Principal / email** |
-   | **SaaS application** | A software-as-a-service application or tenant | **Vendor** |
+   | **SaaS application** | A software-as-a-service application or tenant | **Vendor**, **URL**, **Internet-facing** |
    | **AI target** | A language model, AI agent, MCP server or RAG pipeline to test | **Provider**, **Modality**, **Model**, **Endpoint URL**, **API token (optional)**, **System prompt (optional)** |
-   | **Generic asset** | Anything that fits no other category yet | None |
+   | **Source code** | A code repository, pipeline or package your teams build and ship | **URL**, **Internet-facing** |
+   | **Generic asset** | Anything that fits no other category yet | **Hostname**, **URL**, **IP Addresses**, **Internet-facing** |
 
-3. Enter the **Name**, and optionally a **Description** and a **Subcategory**, such as **Server** or **Workstation** for a host.
-4. Fill in the fields of the category. On a host, **Platform** starts at Linux and **Architecture** at x86_64: set them to the real ones, because injects that run commands pick their command by platform and architecture. Turn on **End of Life** for a host its vendor no longer supports: it changes nothing in how injects run, but a dashboard list widget can show it as a column, to find the hosts to replace among those a simulation got through.
+3. Enter the **Name**, and optionally a **Description** and a **Subcategory** (required for a cloud resource), such as **Server** or **Workstation** for a host, or **Code repository**, **CI/CD pipeline**, **Package registry** or **Software package** for source code.
+4. Fill in the fields of the category. On a host, **Platform** starts at Linux and **Architecture** at x86_64: set them to the real ones, because injects that run commands pick their command by platform and architecture. Turn on **End of Life** for a host its vendor no longer supports: it changes nothing in how injects run, but a dashboard list widget can show it as a column, to find the hosts to replace among those a simulation got through. The endpoint pickers of injects can filter on it; the list of assets cannot.
 5. Set the **Criticality**: **Very high**, **High**, **Medium**, **Low** or **Unknown**, the default. It ranks the assets in lists and filters, and asset groups can select by it.
 6. Add **Tags**, then click **Create**.
 :::
@@ -70,9 +74,28 @@ The asset appears in the list with its **Category**, its **Criticality** and, on
 
 To change or delete an asset, open the menu at the end of its line and choose **Update** or **Delete**. Select several lines to delete them together.
 
+When you update an asset, its **Category** field moves it to another category. The form then shows the fields of the new category, required ones included, and clears a **Subcategory** of the old one. An AI target keeps its category, and no other asset can become one.
+
+### Reclassify several assets at once
+
+Fix the category, subcategory, URL, criticality or tags of many assets in one go, such as hosts imported without their real category.
+
+:::steps
+1. In :menu[Assets], select the lines of the assets, or **Select all** to take every asset of the filtered list.
+2. Click **Edit classification** in the toolbar above the list.
+3. Set the fields to change: **Category**, **URL**, **Criticality** and **Tags to add**. **Subcategory** shows once you choose a category. A field you leave empty keeps each asset's own value.
+4. Click **Update**.
+:::
+
+Set at least one field. **Tags to add** adds tags to each asset and removes none. An asset moved to **Web application** without a **URL** asks for one the next time you update it.
+
+::screenshot{id=openaev-assets-edit-classification alt="The Edit classification dialog for two selected front-desk workstations: it counts the selected assets, then shows the Category, URL, Criticality and Tags to add fields, empty so that each asset keeps its values."}
+
 ## Import hosts from a CSV file
 
-To create many hosts at once, click **Import** above the list and choose a CSV file. Each line becomes a **Host**, with the columns `asset_name`, `asset_description`, `asset_hostname`, `asset_ips`, `endpoint_platform`, `endpoint_arch`, `asset_mac_addresses`, `asset_tags` and `endpoint_is_eol`. IP and MAC addresses are JSON lists, and tags a JSON list of names and colors. The simplest way to get the format right is to export a few hosts first with **Export this list**, and edit that file.
+To create many hosts at once, click **Import** above the list and choose a CSV file. Each line becomes an asset, with the columns `asset_name`, `asset_description`, `asset_hostname`, `asset_ips`, `endpoint_platform`, `endpoint_arch`, `asset_mac_addresses`, `asset_tags` and `endpoint_is_eol`. IP and MAC addresses are JSON lists, and tags a JSON list of names and colors.
+
+Three optional columns follow: `asset_category`, `asset_subcategory` and `asset_url`. They take the values of the API, such as `WEB_APPLICATION` and `WEBSITE`. A line without a category becomes a **Host**. The simplest way to get the format right is to export a few hosts first with **Export this list**, and edit that file.
 
 ## Gather assets in an asset group
 
@@ -82,10 +105,10 @@ An asset group is what most injects target: one inject on a group runs on each o
 1. Open :menu[Asset groups] and click **Create**. The **Create a new asset group** panel opens.
 2. Enter the **Name**, and optionally a **Description** and **Tags**.
 3. Under **Rule**, add the filters that select the assets. Leave the rule empty to choose every member by hand. A rule can filter on:
-   - what describes the asset: **Tags**, **Name**, **Description**, **External reference**, **Category**, **Subcategory**, **Criticality** and **Status** (**Active**, **Inactive** or **Agentless**)
+   - what describes the asset: **Tags**, **Name**, **Description**, **External reference**, **Category**, **Subcategory**, **Criticality** and **Status** (**Active**, **Inactive**, **Agentless** or **Stale**)
    - its exposure and its cloud: **Internet-facing**, **Cloud provider**, **Cloud region** and **Cloud native type**
    - its network: **Hostname**, **IP addresses**, **Seen IP Address**, **MAC Addresses** and **URL**
-   - its system: **Platform** and **Architecture**, which only hosts have. A rule that uses them selects hosts only.
+   - its system: **Platform** and **Architecture**. Hosts have both, mobile devices a platform and containers an architecture; the other assets you describe by hand hold Unknown, and AI targets are left out of a rule on them.
 4. Click **Create**.
 5. To add assets by hand, open the menu at the end of the group's line, choose **Manage assets**, and add them.
 :::

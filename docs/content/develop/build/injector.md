@@ -17,7 +17,7 @@ This page builds an external injector that adds a new inject type to OpenAEV: **
 
 ## Before you start
 
-- An OpenAEV 3.261029.0 platform, here at `https://openaev.example.com`, and the identifier of the tenant the injector serves. The address of the interface shows it after the host; a platform with one tenant has the default tenant, `2cffad3a-0001-4078-b0e2-ef74274022c3`.
+- An OpenAEV 3.261126.1 platform, here at `https://openaev.example.com`, and the identifier of the tenant the injector serves. The address of the interface shows it after the host; a platform with one tenant has the default tenant, `2cffad3a-0001-4078-b0e2-ef74274022c3`.
 - A user for the injector, with a role that grants **Manage tenant settings** (to register) and **Manage assessment** (to report results), and its API token from its profile.
 - RabbitMQ reachable from where the injector runs, under the host name and port of the platform's `openaev.rabbitmq.hostname` and `openaev.rabbitmq.port` ([`openaev.rabbitmq` block](/reference/openaev/configuration/#openaev-rabbitmq)): the platform hands these to the injector.
 - Python 3.10 or later, and Docker for the last step.

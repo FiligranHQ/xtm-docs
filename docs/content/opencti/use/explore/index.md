@@ -97,9 +97,11 @@ Each type shows the tabs that make sense for it, in this order:
 | [Content](#content) | Documents written or attached in the platform | Most types |
 | [Analyses](#analyses) | Reports, groupings and cases that contain the object | Threats, arsenal, attack patterns, narratives, entities, locations, observables, indicators, infrastructures, incidents |
 | [Sightings](#sightings) | Where the object, or an indicator about it, was seen | Observables, artifacts, indicators, entities, locations |
-| [Entities, Observables, Relationships](#entities-observables-and-relationships) | Tables of what a container holds | Reports, groupings, cases, observed data |
+| [Entities, Observables, Relationships](#entities-observables-and-relationships) | Tables of what a container holds | Reports, groupings, incident responses, requests for information and for takedown; observed data has **Entities** and **Observables** only |
 | [Data](#data) | Files, exports, workbenches and drafts | Every type |
-| [History](#history) | Every change to the object and its relationships | Every type except containers, whose history is in **Data** |
+| [History](#history) | Every change to the object and its relationships | Every type except reports, groupings, incident responses, requests for information and for takedown, whose history is in **Data** |
+
+An opinion has no tabs: its page shows only its overview.
 
 :::only{opencti=">=7.260811"}
 Administrators can add [custom views](/opencti/use/dashboards/custom-views/) to an entity type. They appear as extra tabs, and the default one can replace **Overview** as the tab the page opens on. When a type has several views besides the default one, they are grouped in a **Custom view** menu.
@@ -276,7 +278,11 @@ Markdown fields, here and in descriptions, accept images: paste them, drop them 
 
 ### Entities, Observables and Relationships
 
-Containers list what they hold in three tables, with search and filters: **Entities** for STIX domain objects, **Observables** for STIX cyber observables, **Relationships** for the relationships. A line shows whether the object was added directly or by an [inference rule](/opencti/use/enrich/inferences/).
+Containers list what they hold in tables, with search and filters: **Entities** for STIX domain objects, **Observables** for STIX cyber observables, **Relationships** for the relationships. A line shows whether the object was added directly or by an [inference rule](/opencti/use/enrich/inferences/).
+
+:::only{opencti="<7.261119"}
+No container has a **Relationships** tab: they show **Entities** and **Observables** only.
+:::
 
 ### Data
 

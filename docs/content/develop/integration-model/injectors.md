@@ -1,6 +1,6 @@
 ---
 title: Injectors
-description: How an external OpenAEV injector registers its contracts, receives each inject from its RabbitMQ queue and reports the result, as the platform implements it in 3.261029.0.
+description: How an external OpenAEV injector registers its contracts, receives each inject from its RabbitMQ queue and reports the result, as the platform implements it in 3.261126.1.
 doc_type: explanation
 products:
   - openaev
@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/integrations/injectors/injectors/
 ---
 
-An injector is the OpenAEV integration that carries out an inject: it sends the message, calls the API, runs the scan. An external injector is a program of its own, in any language, that talks to the platform through its REST API and a RabbitMQ queue. This page explains that protocol as OpenAEV 3.261029.0 implements it: what the injector declares when it registers, what each inject message holds, how the injector reports a result, and what keeps it shown as running. To write one step by step, follow [Build an OpenAEV injector](/develop/build/injector/); to choose between the injectors that exist, read [How injectors deliver your injects](/openaev/use/injectors/).
+An injector is the OpenAEV integration that carries out an inject: it sends the message, calls the API, runs the scan. An external injector is a program of its own, in any language, that talks to the platform through its REST API and a RabbitMQ queue. This page explains that protocol as OpenAEV 3.261126.1 implements it: what the injector declares when it registers, what each inject message holds, how the injector reports a result, and what keeps it shown as running. To write one step by step, follow [Build an OpenAEV injector](/develop/build/injector/); to choose between the injectors that exist, read [How injectors deliver your injects](/openaev/use/injectors/).
 
 ::diagram{id=develop-integration-model-injectors}
 
@@ -40,6 +40,7 @@ The injector posts a multipart request to `POST /api/tenants/<tenant id>/injecto
 | `injector_executor_commands` | No | The command that starts the injector on an endpoint, per platform and architecture |
 | `injector_executor_clear_commands` | No | The command that cleans up after it, per platform and architecture |
 | `injector_author` | No | The organization the contracts are attributed to. Without it, the platform attributes them to an organization named after the injector |
+| `injector_commit` | No | The commit of the injector's code. The platform stores it at each registration and returns it with the injector |
 
 The answer is the injector's connection to RabbitMQ:
 
@@ -93,7 +94,7 @@ A contract is one kind of inject the injector offers: its label in the inject ty
 }
 ```
 
-Each field has a `key`, which becomes the key of its value in the inject, a `label`, a `type`, and `mandatory` and `readOnly`. The types are `text`, `number`, `checkbox`, `textarea`, `select`, `choice`, `dependency-select`, `attachment`, `team`, `expectation`, `asset`, `asset-group`, `ai-target`, `payload`, `targeted-asset`, `credential-reference`, `article` and `challenge`. Conditions between fields use `mandatoryGroups`, `mandatoryConditionFields` and `mandatoryConditionValues`, `visibleConditionFields` and `visibleConditionValues`. An `expectation` field lets the user choose the expectations of the inject, such as **Detection** and **Prevention**, which collectors then answer.
+Each field has a `key`, which becomes the key of its value in the inject, a `label`, a `type`, and `mandatory` and `readOnly`. The types are `text`, `number`, `checkbox`, `textarea`, `select`, `choice`, `dependency-select`, `attachment`, `team`, `expectation`, `asset`, `asset-group`, `asset-group-reference`, `tags`, `ai-target`, `payload`, `targeted-asset`, `document`, `credential-reference`, `article` and `challenge`. `asset-group-reference`, `tags` and `document` store the identifiers chosen in the inject's content, under the field's `key`: unlike `asset-group`, an `asset-group-reference` field does not make the inject target the group. Conditions between fields use `mandatoryGroups`, `mandatoryConditionFields` and `mandatoryConditionValues`, `visibleConditionFields` and `visibleConditionValues`. An `expectation` field lets the user choose the expectations of the inject, such as **Detection** and **Prevention**, which collectors then answer.
 
 ## The queue
 
@@ -139,7 +140,7 @@ The platform accepts `complete` only on an inject in **Pending**, so post the re
 
 ## Staying shown as running
 
-The interface shows an external injector as running while its last registration is less than two minutes old, and as stopped after that. Register again every 40 seconds or so: the platform recognizes a registration that changes nothing and does not write it to the audit log. A stopped injector keeps its contracts and its injects; the injects published meanwhile wait in its queue until it comes back. To remove an injector for good, stop it, then delete it from :menu[Integrations].
+The interface shows an external injector as running while its last registration is less than two minutes old, and as stopped after that. Register again every 40 seconds or so: the platform recognizes a registration that changes nothing and does not write it to the audit log. A stopped injector keeps its contracts and its injects; the injects published meanwhile wait in its queue until it comes back. To remove an injector for good, stop it, then delete it from :menu[Integrations]: the platform refuses to delete an injector whose last registration is less than two minutes old. Deleting it also deletes its queue, with the injects still waiting in it, unless a process still consumes the queue.
 
 The platform also refuses to run an inject when the injector was deployed by XTM Composer and its deployment is not started, with the trace `No started connector instance found for injector type`. An injector you run yourself has no deployment, and the platform runs its injects.
 

@@ -60,7 +60,7 @@ Dashboards offer 17 visualizations. A data set is one group of filters; the pers
 | **List (distribution)** | Rank the top values of an attribute | 1 | All |
 | **Donut**, **Radar**, **Polar Area**, **Word Cloud** | Show the share of each value of an attribute | 1 | All |
 | **Tree** | Compare volumes as nested blocks | 1 | All |
-| **Horizontal Bar** | Rank the top values, optionally broken down by a second attribute | 2 | All |
+| **Horizontal Bar** | Rank the top values, optionally broken down by a second attribute | 2, 1 in **Activity & history** | All |
 | **Line**, **Area**, **Vertical Bar** | Follow volumes over time and compare data sets | 5 | All |
 | **Heatmap** | Spot when activity peaks, for several data sets | 5 | All |
 | **Timeline** | Show objects in date order | 1 | Entities, Knowledge graph |
@@ -116,7 +116,7 @@ The parameters depend on the visualization:
 | --- | --- |
 | **Attribute** | The attribute to count by, such as the entity, the author, a label or the malware type |
 | **Display the source** | In **Knowledge graph**, show the entities at the source of the relationships when on, at the target when off |
-| **Date attribute** | The date the dashboard period filters on. `created_at (Technical date)`, the default, is when the object reached the platform; `created (Functional date)` is when it was true in the world, such as the publication date of a report. Use the functional date for intelligence imported late, or old reports would count as new. Relationships also offer `start_time` and `stop_time`, entities `first_seen` and `last_seen`. When a data set has a **Label**, the field shows that label instead of **Date attribute** |
+| **Date attribute** | The date the dashboard period filters on. `created_at (Technical date)`, the default, is when the object reached the platform; `created (Functional date)` is when it was true in the world, such as the publication date of a report. Use the functional date for intelligence imported late, or old reports would count as new. Other dates, such as `start_time` or `first_seen`, depend on the data and the visualization, as the paragraphs after this table say. When a data set has a **Label**, the field shows that label instead of **Date attribute** |
 | **Interval** | For charts over time: **Day**, **Week**, **Month**, **Quarter** or **Year** |
 | **Number of results** | How many values or objects to show: up to 500 for **List**, up to 100 otherwise |
 | **Sort by**, **Sort mode** | The order of a list |
@@ -124,6 +124,14 @@ The parameters depend on the visualization:
 | **Distributed** | Give each block of a **Tree** its own color |
 | **Center latitude**, **Center longitude**, **Zoom** | The initial view of a **Map** |
 | **Customize columns** | The columns of a **List** |
+
+:::only{opencti=">=7.261119"}
+The **Date attribute** of a **Knowledge graph** widget also offers `start_time` and `stop_time`. Sightings and **Entities** widgets offer `first_seen` and `last_seen` instead.
+:::
+
+:::only{opencti="<7.261119"}
+The **Date attribute** of a visualization that can count relationships also offers `start_time` and `stop_time`, whatever the perspective, and, except on a **List** or a **Timeline**, `first_seen` and `last_seen`.
+:::
 
 :::only{opencti=">=7.260811"}
 In **Activity & history**, **Number**, **Line** and **Area** widgets can count the **Distinct** values of a field, for example the number of different users who logged in. Above 40,000 distinct values, the count is an estimate.

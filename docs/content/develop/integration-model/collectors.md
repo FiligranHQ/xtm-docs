@@ -1,6 +1,6 @@
 ---
 title: Collectors
-description: How an OpenAEV collector registers with its security platform, reads the expectations it has not answered, and writes verdicts and alert traces, as of OpenAEV 3.261029.0.
+description: How an OpenAEV collector registers with its security platform, reads the expectations it has not answered, and writes verdicts and alert traces, as of OpenAEV 3.261126.1.
 doc_type: explanation
 products:
   - openaev
@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/integrations/collectors/collectors/
 ---
 
-A collector is the OpenAEV integration that reads another system for the platform. Most collectors read a security tool, such as an endpoint detection and response (EDR) tool or a security information and event management (SIEM) system, to tell whether each attack of a simulation was detected or prevented. A collector is a program of its own, in any language, that only calls the REST API of the platform. This page explains that protocol as OpenAEV 3.261029.0 implements it: the registration and the security platform, the expectations a collector reads, the signatures it matches, and the verdicts it writes. To write one step by step, follow [Build an OpenAEV collector](/develop/build/collector/); to choose among the existing collectors, read [How collectors measure what your security tools saw](/openaev/use/collectors/).
+A collector is the OpenAEV integration that reads another system for the platform. Most collectors read a security tool, such as an endpoint detection and response (EDR) tool or a security information and event management (SIEM) system, to tell whether each attack of a simulation was detected or prevented. A collector is a program of its own, in any language, that only calls the REST API of the platform. This page explains that protocol as OpenAEV 3.261126.1 implements it: the registration and the security platform, the expectations a collector reads, the signatures it matches, and the verdicts it writes. To write one step by step, follow [Build an OpenAEV collector](/develop/build/collector/); to choose among the existing collectors, read [How collectors measure what your security tools saw](/openaev/use/collectors/).
 
 ::diagram{id=develop-integration-model-collectors}
 
@@ -54,6 +54,7 @@ The collector posts a multipart request to `POST /api/tenants/<tenant id>/collec
 | `collector_period` | No | The time between two runs. The platform stores it at the first registration and never changes it afterwards |
 | `collector_security_platform` | No | The `asset_id` of its security platform. Without it, the results carry no security platform |
 | `collector_author` | No | The organization the payloads and contracts it imports are attributed to. Without it, the collector's name |
+| `collector_supported_expectation_types` | No | The expectation types the collector answers, such as `["DETECTION", "PREVENTION"]`. The platform replaces the list at each registration and ignores the values it does not know. Without it, detection and prevention |
 
 A registration with a known `collector_id` in the same tenant updates the name, the type and the security platform. The platform recognizes a registration that changes nothing and keeps it out of the audit log, so register at every run: the interface shows an external collector as running while its last registration or its last execution is less than two minutes old.
 
@@ -66,6 +67,8 @@ The collector reads the expectations no source has answered for it yet, the ones
 | `assets/<collector id>` | The detection and prevention expectations of agents. With `?expiration_time=<minutes>`, only those created in the last minutes |
 | `detection/<collector id>`, `prevention/<collector id>` | One type only |
 | `ai/<collector id>` | The detection and prevention expectations of AI targets, which have no agent, for the collectors of AI defense tools |
+
+A fourth type, `LOGGING`, checks that the attack left raw events in the tool, whatever its alerts say. It is a preview feature, off by default: `LOGGING_EXPECTATION` in `openaev.enabled-dev-features`. A collector answers it only when its registration lists `LOGGING`, and reads it from `logging/<collector id>` alone, which returns an empty list while the feature is off.
 
 Each route returns at most 10,000 expectations, the oldest first. An expectation another collector answered stays in the list of yours until yours answers it too: each source gives its own result, and the platform combines them.
 

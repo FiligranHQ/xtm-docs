@@ -53,7 +53,7 @@ The connections to the shared services have their own settings. Each takes the p
 Write a list as JSON, for example `'REDIS__CA=["/opt/opencti/certs/internal-ca.pem"]'`. The RabbitMQ and mail server checks are off by default: set them to `true` once the CA is in place.
 :::
 :::tab[OpenAEV]
-OpenAEV adds to the CAs of Java the certificates it finds in the folder named by `OPENAEV_EXTRA-TRUSTED-CERTS-DIR`. Most outgoing HTTPS clients use them: the integrations, the calls to OpenCTI and XTM One, RabbitMQ and the Elasticsearch 9 client. The Elasticsearch 8 client (xtm-docker runs Elasticsearch 8.19), the OpenSearch client and the calls to the AI provider read only the Java trust store: import your CA into it to reach such a server over HTTPS.
+OpenAEV adds to the CAs of Java the certificates it finds in the folder named by `OPENAEV_EXTRA-TRUSTED-CERTS-DIR`. Most of its outgoing HTTPS clients use them: the integrations, the calls to OpenCTI and XTM One, RabbitMQ and the Elasticsearch 9 client. The Elasticsearch 8 client (the one the Elasticsearch 8.19 of xtm-docker gets), the OpenSearch client, the webhook notifiers and the calls to the AI provider trust only the CAs of Java: for those, add your CA to the trust store of Java in the image.
 
 xtm-docker already sets `OPENAEV_EXTRA-TRUSTED-CERTS-DIR=/opt/openaev/additional_certs` but mounts nothing there. Add the folder to the `openaev` service in `docker-compose.override.yml`, then run `docker compose up -d`:
 
@@ -80,7 +80,7 @@ It lists `internal-ca.pem`.
 :::only{opencti=">=7.261109"}
 ## Check certificates on every outgoing connection of OpenCTI
 
-`TLS__REJECT_UNAUTHORIZED` sets, in one place, whether OpenCTI checks the certificate of the servers it connects to. It applies to every outgoing connection that does not set its own check:
+`TLS__REJECT_UNAUTHORIZED` sets, in one place, whether OpenCTI checks the certificate of the servers it connects to. It applies to the connections below when they do not set their own check:
 
 - the HTTPS proxy (`HTTPS_PROXY_REJECT_UNAUTHORIZED`), a value also passed to the integrations XTM Composer deploys;
 - RabbitMQ and its management API (`RABBITMQ__USE_SSL_REJECT_UNAUTHORIZED`, `RABBITMQ__MANAGEMENT_SSL_REJECT_UNAUTHORIZED`);
@@ -88,9 +88,9 @@ It lists `internal-ca.pem`.
 - the remote credentials provider of a service;
 - the other HTTPS calls that set no SSL verification of their own, such as a synchronization with a remote OpenCTI, or a CSV, RSS or TAXII feed. A JSON feed with no setting of its own checks the certificate whatever this value.
 
-A variable of the list above, when you set it, wins over `TLS__REJECT_UNAUTHORIZED`. Elasticsearch and OpenSearch keep `ELASTICSEARCH__SSL__REJECT_UNAUTHORIZED`, `true` by default.
+A variable of the list above, when you set it, wins over `TLS__REJECT_UNAUTHORIZED`. Elasticsearch and OpenSearch keep `ELASTICSEARCH__SSL__REJECT_UNAUTHORIZED`, `true` by default. Redis and the OpenID Connect providers always check certificates, whatever its value, and so does a JSON feed unless its own SSL verification is off.
 
-`TLS__REJECT_UNAUTHORIZED` is `false` by default, and OpenCTI logs a warning at each start while it is: `TLS certificate verification is disabled for the outgoing connections that do not set their own option`. A later version turns it on by default. Turn it on once your CA is trusted, so that the change of default does not cut a connection:
+`TLS__REJECT_UNAUTHORIZED` is `false` by default, and OpenCTI logs a warning at each start while it is: `TLS certificate verification is disabled for the outgoing connections that do not set their own option`. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides it: set `APP__APP_LOGS__LOGS_LEVEL=warn` to see it. A later version turns it on by default. Turn it on once your CA is trusted, so that the change of default does not cut a connection:
 
 ```yaml
 services:
@@ -100,7 +100,7 @@ services:
       - TLS__REJECT_UNAUTHORIZED=true
 ```
 
-After `docker compose up -d`, the warning is gone from the logs of `opencti`, and a connection to a server whose certificate your CA did not sign fails with a certificate error instead of going through.
+After `docker compose up -d`, the warning is gone from the logs of `opencti` (at the `warn` level), and a connection to a server whose certificate your CA did not sign fails with a certificate error instead of going through.
 
 Check your mail server before you turn it on. When OpenCTI logs in to it (a username, or OAuth2) without `SMTP__USE_SSL=true`, `TLS__REJECT_UNAUTHORIZED=true` also makes it require STARTTLS: a server that does not offer STARTTLS fails, OpenCTI logs `SMTP seems down, email notification may not work` at start, and no email goes out. Set `SMTP__USE_SSL=true` for a server that serves TLS on its port, or `SMTP__REQUIRE_TLS=false` for one that cannot. While STARTTLS is not required, OpenCTI logs at each start that `SMTP credentials may be sent over an unencrypted connection`. A mail server set in :menu[Settings > Security > SMTP configuration], with **Use configuration in interface** on, has its own **Require STARTTLS** switch instead: see the [SMTP configuration](/opencti/administer/smtp/).
 :::
@@ -131,7 +131,7 @@ XTM Composer and the integrations it runs have their own settings: see [Run inte
 
 ## Send OpenCTI traffic through a proxy
 
-OpenCTI sends its outgoing HTTP and HTTPS requests through the proxy you set, except to the hosts you exclude. Add the variables to the `opencti` service in `docker-compose.override.yml`:
+OpenCTI sends its outgoing HTTP and HTTPS requests through the proxy you set, except to the hosts you exclude. An OpenID Connect provider goes through it only when its **Use proxy** option is on, and Elasticsearch has its own `ELASTICSEARCH__PROXY`. Add the variables to the `opencti` service in `docker-compose.override.yml`:
 
 | Variable | Default | Set it to |
 | --- | --- | --- |

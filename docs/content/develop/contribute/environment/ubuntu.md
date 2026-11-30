@@ -24,12 +24,12 @@ This page installs on Ubuntu the tools you need to run OpenCTI or OpenAEV from s
 
 - Ubuntu 24.04 LTS, with `sudo` rights. Ubuntu 24.04 ships Python 3.12, the version the OpenCTI images and its continuous integration (CI) use.
 - At least 8 GB of memory for OpenCTI: its development Elasticsearch alone starts with a 2 GB Java heap (`ES_JAVA_OPTS=-Xms2G -Xmx2G` in `opencti-platform/opencti-dev/docker-compose.yml`).
-- The versions below come from the code of OpenCTI 7.261127 and OpenAEV 3.261029. Contributions go to the default branches, `master` for OpenCTI and `main` for OpenAEV. The LTS branches of OpenCTI use older tools.
+- The versions below come from the code of OpenCTI 7.261127 and OpenAEV 3.261126.1. Contributions go to the default branches, `master` for OpenCTI and `main` for OpenAEV. The LTS branches of OpenCTI use older tools.
 
 | Tool | OpenCTI | OpenAEV | Where the code sets it |
 | --- | --- | --- | --- |
 | Node.js | 22.18.0 or later; the images and CI run Node.js 22 | 24.11.0 or later | `engines` in `package.json` |
-| Yarn | 4.19.0, through Corepack | 4.18.1, through Corepack | `packageManager` in `package.json` |
+| Yarn | 4.19.0, through Corepack | 4.19.0, through Corepack | `packageManager` in `package.json` |
 | Python | 3.12 | Not needed | Images `node:22-alpine3.23` and `python:3.12-alpine` |
 | Java | Not needed | 21 | `java.version` in `pom.xml` |
 | Maven | Not needed | 3.9 or later | OpenAEV development guide |

@@ -33,7 +33,7 @@ The human side of a simulation needs people to reach: the front-desk employees w
 
 To keep the persons in step with your directory instead of typing them, run a collector that imports them, such as Microsoft Entra or Google Workspace: see [How collectors measure what your security tools saw](/openaev/use/collectors/).
 
-A person is a user of OpenAEV without a password: they receive injects, and sign in only if an administrator gives them access. When the email address already belongs to a user, **Create** adds that user to your persons and keeps their own details. To change or delete a person, open the menu at the end of their line; the platform administrator account can be updated, never deleted. **Export this list** saves the persons as a CSV file.
+A person is a user of OpenAEV without a password: they receive injects, and sign in only if an administrator gives them access. When the email address already belongs to a user, **Create** adds that user to your persons and keeps their own details. To change or delete a person, open the menu at the end of their line; a platform administrator account can be updated only by an administrator and never deleted, and you cannot delete your own account. **Export this list** saves the persons as a CSV file.
 
 ::screenshot{id=openaev-person-create alt="The Create a new person panel: email address, first and last name, organization, country, phone numbers, PGP public key and tags."}
 
@@ -47,9 +47,9 @@ A person is a user of OpenAEV without a password: they receive injects, and sign
 5. Click **Add players**, select the persons, and click **Add**.
 :::
 
-In **Manage persons**, the **Options** column shows three icons for each member: an email address, a PGP key and a phone number, green when the person has one and orange when not. Check it before a simulation: a person without a phone number cannot receive SMS injects, and one without a PGP key cannot receive encrypted emails.
+In **Manage persons**, the **Options** column shows three icons for each member: an email address, a PGP key and a phone number, green when the person has one and orange when not. Check it before a simulation: a person without a phone number cannot receive SMS injects, and one without a PGP key cannot receive encrypted emails. The members are sorted by **Email address**; click the **Organization** header to sort them by the name of their organization instead, for example to review one subsidiary's front desk at a time.
 
-The list shows each team with the number of its **Persons**. Open a team to see its members, the scenarios and simulations it takes part in, and its results.
+The list shows each team with the number of its **Persons**. Open a team to see its persons, how many scenarios and simulations it takes part in, its expectations and score, its findings and the injects it played.
 
 A team created from inside a scenario or a simulation, with **Only in this context** checked, exists there only: it does not appear in :menu[Teams], and its name only has to be unique in that scenario. Use it for a role that makes sense in one exercise, such as the fake journalists of a crisis scenario.
 
@@ -65,7 +65,7 @@ An organization groups the persons and teams of one company or subsidiary, such 
 3. Set the organization in the **Organization** field of its persons and teams.
 :::
 
-The organization's page lists its **Members**, its **Teams**, and the findings and injects that concern them. An organization belongs to one tenant, and a person who belongs to several tenants has one organization in each: setting it in one tenant leaves their organization in the others unchanged. An organization sorts and filters; it does not hide anything. To keep the people, scenarios and results of two subsidiaries apart, give each its own tenant: see [Give each organization its own tenant](/openaev/administer/multi-tenancy/).
+The organization's page lists its **Members**, the findings of its teams and the injects that concern it, and counts its **Teams**. An organization belongs to one tenant, and a person who belongs to several tenants has one organization in each: setting it in one tenant leaves their organization in the others unchanged. An organization sorts and filters; it does not hide anything. To keep the people, scenarios and results of two subsidiaries apart, give each its own tenant: see [Give each organization its own tenant](/openaev/administer/multi-tenancy/).
 
 ## Add a team to a scenario
 

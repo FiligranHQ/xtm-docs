@@ -1,4 +1,4 @@
-title: Each platform trusts your internal certificate authority on its outgoing HTTPS calls, and OpenCTI sends them through your proxy except to the hosts in NO_PROXY
+title: OpenCTI trusts your internal certificate authority on its outgoing HTTPS calls, OpenAEV on most of them, and OpenCTI sends them through your proxy except to the hosts in NO_PROXY
 lanes:
   - label: Your CA
     tone: external
@@ -8,7 +8,7 @@ lanes:
     tone: product
     nodes:
       - {id: opencti, label: OpenCTI, icon: LogoOpenCTI, note: NODE_EXTRA_CA_CERTS}
-      - {id: openaev, label: OpenAEV, icon: LogoOpenAEV, note: "OPENAEV_EXTRA-TRUSTED-CERTS-DIR"}
+      - {id: openaev, label: OpenAEV, icon: LogoOpenAEV, note: "OPENAEV_EXTRA-TRUSTED-CERTS-DIR for most clients; Java trust store for ES 8, webhooks, AI"}
   - label: Proxy
     tone: external
     nodes:
@@ -20,7 +20,7 @@ lanes:
       - {id: stack, label: Services of the stack, icon: Boxes, note: "In NO_PROXY: opencti, openaev, redis..."}
 edges:
   - {from: ca, to: opencti, label: trusted}
-  - {from: ca, to: openaev, label: trusted}
+  - {from: ca, to: openaev, label: trusted by most clients}
   - {from: opencti, to: proxy, label: outgoing requests}
   - {from: proxy, to: services, label: HTTPS}
   - {from: openaev, to: services, label: HTTPS}

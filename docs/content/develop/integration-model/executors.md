@@ -1,6 +1,6 @@
 ---
 title: Executors
-description: How an OpenAEV executor starts the implant on each targeted endpoint, the parts an executor has in the platform code, and what a contributor writes to add one, as of 3.261029.0.
+description: How an OpenAEV executor starts the implant on each targeted endpoint, the parts an executor has in the platform code, and what a contributor writes to add one, as of 3.261126.1.
 doc_type: explanation
 products:
   - openaev
@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/integrations/executors/executors/
 ---
 
-An executor is the OpenAEV integration that runs attack actions on endpoints: for each targeted agent, it starts the implant, and the implant runs the payload and reports to the platform. Unlike injectors and collectors, executors are not separate programs: they live in the code of the platform and run inside it, whether you deploy them from the catalog or not. This page explains, as OpenAEV 3.261029.0 implements it, how an inject reaches an executor, what an executor is made of, and what you write to add one to the [OpenAEV repository](https://github.com/OpenAEV-Platform/openaev). To choose and set up an executor, read [Choose between the OpenAEV agent and your EDR](/openaev/use/executors/).
+An executor is the OpenAEV integration that runs attack actions on endpoints: for each targeted agent, it starts the implant, and the implant runs the payload and reports to the platform. Unlike injectors and collectors, executors are not separate programs: they live in the code of the platform and run inside it, whether you deploy them from the catalog or not. This page explains, as OpenAEV 3.261126.1 implements it, how an inject reaches an executor, what an executor is made of, and what you write to add one to the [OpenAEV repository](https://github.com/OpenAEV-Platform/openaev). To choose and set up an executor, read [Choose between the OpenAEV agent and your EDR](/openaev/use/executors/).
 
 ::diagram{id=develop-integration-model-executors}
 
@@ -22,7 +22,7 @@ An executor is the OpenAEV integration that runs attack actions on endpoints: fo
 | OpenAEV agent | `openaev_agent` | It saves a job; the OpenAEV agent of the endpoint fetches its jobs from the API and runs them |
 | Caldera | `openaev_caldera_executor` | Through the Caldera agents of the endpoints |
 | CrowdStrike Falcon | `openaev_crowdstrike_executor` | A Real Time Response script, in batches |
-| Microsoft Defender for Endpoint | `openaev_mde_executor` | A Live Response script |
+| Microsoft Defender for Endpoint | `openaev_mde_executor` | A Live Response script, in batches |
 | Palo Alto Cortex | `openaev_paloaltocortex_executor` | A script of the agent script library, in batches |
 | SentinelOne | `openaev_sentinelone_executor` | A Remote Ops script, in batches |
 | Tanium | `openaev_tanium` | A Tanium package, in batches |
@@ -62,6 +62,8 @@ An executor is a set of Spring classes of the platform:
 | Executor context | `ExecutorContextService` | Launches the implant: `launchBatchExecutorSubprocess` for many agents at once, which returns the agents it handled, and `launchExecutorSubprocess` for one agent |
 | Endpoint import | A `Runnable` the integration schedules | Reads the hosts and groups of the vendor and turns them into endpoints, agents of the executor and asset groups (`EndpointService.syncAgentsEndpoints`, `AssetGroupService`) |
 | Cleanup | A `Runnable` the integration schedules | Deletes the old implant and payload folders on the endpoints |
+
+The executor contexts of the EDRs extend `BatchExecutorContextService`, which sends the actions in paced batches: 100 every 5 seconds by default, 10 a minute for Microsoft Defender for Endpoint. When the EDR answers that a device is busy, it tries again every 30 seconds, up to 14 times, which stays within the 10 minutes after which an agent that never started times out. Another failure is logged and does not stop the rest of the batch.
 
 The CrowdStrike executor shows every part: `CrowdStrikeExecutorIntegrationFactory`, `CrowdStrikeExecutorIntegration`, `CrowdStrikeExecutorConfig`, `CrowdStrikeExecutorContextService`, `CrowdStrikeExecutorService` and `CrowdStrikeGarbageCollectorService`. Its integration registers the executor for Windows, Linux and macOS, imports the endpoints every `EXECUTOR_CROWDSTRIKE_API_REGISTER_INTERVAL` seconds (1,200 by default) and cleans them every `EXECUTOR_CROWDSTRIKE_CLEAN_IMPLANT_INTERVAL` hours (8 by default).
 
