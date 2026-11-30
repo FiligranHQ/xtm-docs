@@ -251,3 +251,16 @@
     - {url: /opencti/use/automate/playbooks/monitor/, label: Check the PIR playbooks run}
     - {url: /opencti/use/automate/notifications/, label: Find the live trigger of XTM One}
     - {url: /xtm-one/use/ctem-signals/, label: Follow the signals in XTM One}
+
+- id: ctem-outside-lens
+  title: See your attack surface from the outside, with OpenAEV and XTM One
+  outcome: OpenAEV discovers your exposed assets with scheduled scenarios and shows on its graph what was tested and how, the live triggers XTM One installs in OpenAEV hand each change to the CTEM loop, and the outside pass of XTM One raises a signal for any host or port nobody declared.
+  products: [openaev, xtm-one]
+  shot: openaev-notifications-triggers
+  steps:
+    - {url: /openaev/use/targets/assets/, label: Declare the assets to test}
+    - {url: /openaev/use/scenarios/build/, label: Schedule the discovery scenarios}
+    - {url: /openaev/use/findings/, label: Read the graph and the findings}
+    - {url: /openaev/configure/notifications/, label: Find the live triggers of XTM One}
+    - {url: /xtm-one/use/ctem-signals/, label: Choose which events become signals}
+    - {url: /xtm-one/use/ctem-inventory/, label: Set what the outside pass looks up}

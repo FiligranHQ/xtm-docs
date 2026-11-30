@@ -3584,8 +3584,8 @@
     ]
   },
   "workflows": {
-    "done": 17,
-    "total": 17,
+    "done": 18,
+    "total": 18,
     "groups": [
       {
         "id": "ctem-cycle",
@@ -3644,6 +3644,25 @@
             "more": 0,
             "more_done": 0,
             "group": "ctem-threat-informed-defense"
+          }
+        ]
+      },
+      {
+        "id": "ctem-outside-lens",
+        "label": "CTEM outside lens",
+        "pages": [
+          {
+            "target": "/workflows/ctem-outside-lens/",
+            "title": "See your attack surface from the outside, with OpenAEV and XTM One",
+            "doc_type": "journey",
+            "products": [
+              "openaev",
+              "xtm-one"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "ctem-outside-lens"
           }
         ]
       },
