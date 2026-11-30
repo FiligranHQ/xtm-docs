@@ -3584,8 +3584,8 @@
     ]
   },
   "workflows": {
-    "done": 21,
-    "total": 21,
+    "done": 22,
+    "total": 22,
     "groups": [
       {
         "id": "ctem-cycle",
@@ -3721,6 +3721,25 @@
             "more": 0,
             "more_done": 0,
             "group": "ctem-true-risk-in-money"
+          }
+        ]
+      },
+      {
+        "id": "ctem-exposure-gate",
+        "label": "CTEM exposure gate",
+        "pages": [
+          {
+            "target": "/workflows/ctem-exposure-gate/",
+            "title": "Read how the CTEM loop gates each signal, in XTM One",
+            "doc_type": "journey",
+            "products": [
+              "xtm-one",
+              "opencti"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "ctem-exposure-gate"
           }
         ]
       },

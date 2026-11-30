@@ -1,0 +1,95 @@
+---
+title: Read how the CTEM loop gates each signal, in XTM One
+description: Read the exposure policy the loop applies, then follow signals through the gate on the Signals page, with the state each one reaches and why.
+doc_type: journey
+journey: ctem-exposure-gate
+products:
+  - xtm-one
+  - opencti
+personas: [soc-manager, admin]
+owner: docs-suite
+last_reviewed: 2026-11-30
+---
+
+At the end of this journey, you know why one signal opens a case and another waits. Every signal the CTEM loop of XTM One records meets two things: the exposure policy of your organization, which says what deserves a case, and the context of your organization, which says what you run and what it serves. The gate between them is a set of rules, not a model: the same signal against the same policy and context always gets the same state, and that state always says why. The steps below are the pages to follow, in order; the [organization context journey](/workflows/ctem-organization-context/) fills the context, and the [CTEM loop journey](/workflows/ctem-loop/) takes a case from there to the fix.
+
+::diagram{id=journey-ctem-exposure-gate}
+
+## Who takes part
+
+- **The administrator** owns the exposure policy and is the only one who changes it (steps 1 and 2).
+- **The SOC manager** reads the signals, the state each one reached and why, and adds to the inventory what the loop could not match (steps 3 and 4).
+
+## Why it spans two modules
+
+Each part lives where its data is:
+
+- **OpenCTI** holds the threats and the vulnerabilities: a relevant threat or a new vulnerability reaches the loop from it as a signal, with its scores.
+- **XTM One** holds the exposure policy, the inventory and the gate, records the signals of every lens and opens the cases.
+
+## What you need
+
+- **XTM One** in the Enterprise Edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- **OpenCTI** connected to XTM One, with its signal sources on: see [Choose the sources of each trigger path](/xtm-one/use/ctem-signals/#choose-the-sources-of-each-trigger-path).
+
+## How it unfolds
+
+The story: Grand Meridian Hotels, a hotel group with a public booking site and offices across Europe, runs the CTEM loop of XTM One. Its SOC manager wants to know why some signals opened a case and others did not, before she trusts the loop with the next ones.
+
+### The exposure policy says what deserves a case
+
+Open :menu[CTEM > Inventory], then the **Exposure policy** tab. Its cards hold the rules the gate applies. Every card has its own **Edit**, for administrators; to follow the journey, read the cards and leave them as they are ([step 1](/xtm-one/use/ctem-inventory/#business-and-exposure-policy)).
+
+| Card | What the gate reads from it |
+| --- | --- |
+| **Prioritization policy** | The **CVSS minimum** and the **EPSS minimum** of a vulnerability, the **Minimum primary asset criticality** of what it reaches, and whether **Known exploited vulnerabilities always in** lets a vulnerability in CISA KEV pass the scores |
+| **Accepted risks** | What the organization accepts until a date, with its decision owner: a signal on it waits until the date passes |
+| **Intelligence policy** | The priority intelligence requirements (PIRs) read from OpenCTI, each with its **Minimum score** and its **Enabled in signals** switch. **Refresh now** reads them at once |
+| **Owned domains and outside lens** | The domains and address ranges that are yours, and the outside lens that watches them from the internet |
+
+The scores apply together: a vulnerability passes when it reaches the CVSS minimum and the EPSS minimum, each read from the signal, then from OpenCTI. When the policy keeps known exploited vulnerabilities always in, a vulnerability in CISA KEV skips both scores; it still meets the other rules. The fields of each card are in [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy) ([step 2](/xtm-one/administer/organization-profile/)).
+
+### The gate decides each signal by rules, in order
+
+A signal first goes through the reconcile: XTM One matches what it names, a host, a software, a CVE, a threat, to your inventory and your primary assets. Then the gate checks, in order, and stops at the first rule that fails: an accepted risk, the scores, internet exposure when the policy requires it, the minimum primary asset criticality, a risk scenario when the policy requires one, and the scope threshold. Every rule passed opens or joins a case, with its priority.
+
+No model takes part: recording a signal and deciding it calls none. A held signal is decided again when its context changes: a new sighting decides a **Watchlist** signal again, so a rising EPSS or a new KEV flag can open its case, and a change of the inventory or the profile decides the **Unmatched** signals again.
+
+### The loop trace shows each step of one signal
+
+Open :menu[CTEM > Signals]. Type a CVE in **Search signal, type or source**, then click its row. **Loop trace** opens ([step 3](/xtm-one/use/ctem-signals/#follow-a-signal-through-the-loop)):
+
+- **Initial event**: the trigger path and its lens, the subject, the state with its reason, the key figures and the evidence of its source.
+- **Loop progress**: the steps of the loop, from **Signal received**, **Reconcile** and **Scope gate** to **Case opened** and **Prioritize**, each passed, current, or the one where the signal stopped, with its reason and its next step.
+- **Policy funnel**: each rule of the policy the signal passed or failed.
+
+### Three signals, three states
+
+Read three signals from the list, each with its **State and why**:
+
+| Signal | Trigger path and lens | State | Why |
+| --- | --- | --- | --- |
+| A threat that targets software you run, from OpenCTI | **Relevant new threat or actor**, World | **Case opened** | The threat reaches what the inventory holds, above the scope threshold: the signal opened or joined a case |
+| An undeclared host answers on 443/tcp under one of your domains | **Attack-surface drift**, Outside | **Watchlist** | The host is under an owned domain, but nothing gives it a criticality: below the scope threshold, it waits instead of opening a case of its own |
+| A subject your inventory does not hold | Any | **Unmatched** | "Not in your inventory": it stays there until your inventory holds it |
+
+The next step under each held signal says what would move it, such as "Becomes a case if a primary asset at or above High holds it". On an **Unmatched** signal, an administrator can select it and click **Add to inventory**: the host, the software or the email domain joins the inventory, and the loop decides the signal again ([step 4](/xtm-one/use/ctem-signals/#triage-the-signals)).
+
+### The tabs read the states left to right
+
+The state filter above the table reads the states in the order of the loop: **All**, **New**, **Confirmed**, **Unmatched**, **Discarded**, **Watchlist** and **Case opened**. **New** waits for the reconcile, **Confirmed** passed the gate and waits for its case, **Discarded** was dismissed by a person, contradicted by its source or excluded by the policy. Click a tab to read its signals, each with its reason under **State and why** ([step 3](/xtm-one/use/ctem-signals/#read-the-signals)).
+
+A case opened by a signal shows it under **Opened by**, with the same loop trace: see [how cases are built](/xtm-one/use/ctem-cases/#how-cases-are-built) ([step 5](/xtm-one/use/ctem-cases/)).
+
+## The steps
+
+Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
+
+::journey-steps
+
+## Where to go next
+
+- [Give the CTEM loop the context of your organization, in XTM One](/workflows/ctem-organization-context/), the inventory and primary assets the gate weighs each signal against.
+- [Feed the CTEM loop with the threats that matter, from OpenCTI](/workflows/ctem-threat-informed-defense/), where the relevant threats come from.
+- [See your attack surface from the outside, with OpenAEV and XTM One](/workflows/ctem-outside-lens/), where the attack-surface drift comes from.
+- [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what XTM One does with a case once the gate opened it.

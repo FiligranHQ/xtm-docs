@@ -300,3 +300,15 @@
     - {url: /opencrq/configure/quantification-engine/, label: Read how rules link the assets}
     - {url: /opencrq/use/quantify/risk-scenarios/, label: Read the price and coverage of a scenario}
     - {url: /xtm-one/use/ctem-signals/, label: Find where the loop reads OpenCRQ}
+
+- id: ctem-exposure-gate
+  title: Read how the CTEM loop gates each signal, in XTM One
+  outcome: The exposure policy says what deserves a case, the gate applies it to every signal by rules and never by a model, the loop trace shows each step one signal took, and each signal opens a case, waits on the watchlist or stays unmatched, always with its reason.
+  products: [xtm-one, opencti]
+  shot: xtm-one-ctem-signals-list
+  steps:
+    - {url: /xtm-one/use/ctem-inventory/, label: Read the exposure policy}
+    - {url: /xtm-one/administer/organization-profile/, label: Read the prioritization policy fields}
+    - {url: /xtm-one/use/ctem-signals/, label: Follow a signal through the gate}
+    - {url: /xtm-one/use/ctem-signals/, label: Add what the loop could not match}
+    - {url: /xtm-one/use/ctem-cases/, label: Open the case a signal opened}
