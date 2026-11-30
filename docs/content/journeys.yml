@@ -277,3 +277,14 @@
     - {url: /xtm-one/use/ctem-primary-asset/, label: Find what supports a primary asset}
     - {url: /xtm-one/administer/tracked-organizations/, label: Track the organizations you depend on}
     - {url: /xtm-one/use/ctem-software/, label: Find where a software runs}
+
+- id: ctem-command-center
+  title: Read where the CTEM loop starts, in XTM One
+  outcome: The command center gives the exposure posture and how it is computed, the modules that feed it with their builds, the five stages of the lifecycle and the funnel from the known vulnerabilities to the open cases, and the CTEM loop fleet waits, not set up and at full human gates, until an administrator sets it up.
+  products: [xtm-one, opencti, openaev]
+  shot: xtm-one-dashboard-command-center
+  steps:
+    - {url: /xtm-one/use/dashboard/, label: Read the posture and the stages}
+    - {url: /xtm-one/use/governance/, label: Follow the posture against its target}
+    - {url: /xtm-one/use/ctem-cases/, label: Open the cases the funnel ends on}
+    - {url: /xtm-one/build/fleets/, label: Read the CTEM loop fleet before its setup}

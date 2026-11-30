@@ -3584,8 +3584,8 @@
     ]
   },
   "workflows": {
-    "done": 19,
-    "total": 19,
+    "done": 20,
+    "total": 20,
     "groups": [
       {
         "id": "ctem-cycle",
@@ -3682,6 +3682,26 @@
             "more": 0,
             "more_done": 0,
             "group": "ctem-organization-context"
+          }
+        ]
+      },
+      {
+        "id": "ctem-command-center",
+        "label": "CTEM command center",
+        "pages": [
+          {
+            "target": "/workflows/ctem-command-center/",
+            "title": "Read where the CTEM loop starts, in XTM One",
+            "doc_type": "journey",
+            "products": [
+              "xtm-one",
+              "opencti",
+              "openaev"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "ctem-command-center"
           }
         ]
       },
