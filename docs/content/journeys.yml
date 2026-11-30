@@ -288,3 +288,15 @@
     - {url: /xtm-one/use/governance/, label: Follow the posture against its target}
     - {url: /xtm-one/use/ctem-cases/, label: Open the cases the funnel ends on}
     - {url: /xtm-one/build/fleets/, label: Read the CTEM loop fleet before its setup}
+
+- id: ctem-true-risk-in-money
+  title: Read the true risk of your exposure in money, with OpenCRQ and XTM One
+  outcome: OpenCRQ gives the likelihood, loss magnitude and annual loss exposure of a risk scope, the supporting assets behind each primary asset and the rules that link them, the loss exceedance curve and technique coverage of each scenario, and XTM One reads its evidence on a schedule as CTEM signals.
+  products: [opencrq, xtm-one]
+  shot: opencrq-dashboards-aggregate-risk
+  steps:
+    - {url: /opencrq/use/decide/dashboards/, label: Read the risk of the scope in money}
+    - {url: /opencrq/concepts/risk-scopes-and-assets/, label: Find what carries a primary asset}
+    - {url: /opencrq/configure/quantification-engine/, label: Read how rules link the assets}
+    - {url: /opencrq/use/quantify/risk-scenarios/, label: Read the price and coverage of a scenario}
+    - {url: /xtm-one/use/ctem-signals/, label: Find where the loop reads OpenCRQ}
