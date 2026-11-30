@@ -1,0 +1,16 @@
+title: The CTEM loop fleet prepares each step alone, and every step that writes outside XTM One or closes a case waits for a person
+lanes:
+  - label: The fleet
+    tone: core
+    nodes:
+      - {id: board, label: Cases board, icon: LogoXTMOne, note: "Analyzing, waiting for decision", href: /xtm-one/use/ctem-cases/#follow-the-ctem-loop}
+      - {id: evidence, label: Evidence request, icon: Workflow, note: "A fact the fleet cannot read", href: /xtm-one/use/work-history/#read-a-work-item}
+  - label: A person decides
+    tone: product
+    nodes:
+      - {id: ticket, label: Open the ticket, icon: Users, note: "P1 case to Remediating", href: /xtm-one/use/ctem-cases/#read-a-case}
+      - {id: close, label: Close as not relevant, icon: Users, note: "Low relevance, recorded", href: /xtm-one/use/ctem-cases/#follow-the-ctem-loop}
+edges:
+  - {from: board, to: ticket, label: mobilize}
+  - {from: board, to: evidence, label: asks}
+  - {from: evidence, to: close, label: scoping}

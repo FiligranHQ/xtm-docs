@@ -79,9 +79,7 @@ On **Security stack**, the fleet chooses one integration per capability, for eve
 
 A capability left empty only limits what the agents can do; nothing breaks.
 
-:::warning
-Known issue: in one run of this setup, the Microsoft Defender XDR choices did not stay chosen once the setup moved on ([xtm-one#3241](https://github.com/XTM-One-Platform/xtm-one/issues/3241)). Before you switch the fleet on, open the **Capabilities** card on the fleet's **Members** tab and check that each capability shows the integration you chose; choose it again there if it does not.
-:::
+An integration offered on several capabilities, such as Microsoft Defender XDR for EDR / XDR, SIEM and Vulnerability scanner, stays chosen on each capability you pick it for. Removing it from one capability also removes it from the other capabilities of the same agents, so the setup asks first (**Remove** or **Keep it**). The **Capabilities** card on the fleet's **Members** tab shows, for each capability, the integration it uses.
 
 ### Choose what waits for a person
 

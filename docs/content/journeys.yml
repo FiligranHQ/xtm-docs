@@ -338,3 +338,16 @@
     - {url: /xtm-one/build/fleets/, label: Keep the human gates}
     - {url: /xtm-one/build/fleets/, label: Switch the automations on}
     - {url: /xtm-one/use/ctem-cases/, label: Read who owns the case}
+
+- id: ctem-first-decisions
+  title: Answer the first decisions of the CTEM loop fleet, in XTM One
+  outcome: At full human gates the CTEM loop fleet prepares each step of its first cases alone, asks for the evidence it cannot read, and waits for a person before the ticket of a P1 case and before closing two cases as not relevant.
+  products: [xtm-one, opencti]
+  shot: xtm-one-ctem-cases-list
+  steps:
+    - {url: /xtm-one/use/ctem-cases/, label: Read the board the fleet works}
+    - {url: /xtm-one/use/work-history/, label: Answer the ticket decision}
+    - {url: /xtm-one/use/ctem-cases/, label: Read the case in remediation}
+    - {url: /xtm-one/use/work-history/, label: Answer the evidence request}
+    - {url: /xtm-one/use/ctem-cases/, label: Close a case as not relevant}
+    - {url: /xtm-one/build/fleets/, label: Read what waits for a person}

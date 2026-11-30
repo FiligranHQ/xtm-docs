@@ -3584,8 +3584,8 @@
     ]
   },
   "workflows": {
-    "done": 24,
-    "total": 24,
+    "done": 25,
+    "total": 25,
     "groups": [
       {
         "id": "ctem-cycle",
@@ -3781,6 +3781,25 @@
             "more": 0,
             "more_done": 0,
             "group": "ctem-fleet-setup"
+          }
+        ]
+      },
+      {
+        "id": "ctem-first-decisions",
+        "label": "CTEM first decisions",
+        "pages": [
+          {
+            "target": "/workflows/ctem-first-decisions/",
+            "title": "Answer the first decisions of the CTEM loop fleet, in XTM One",
+            "doc_type": "journey",
+            "products": [
+              "xtm-one",
+              "opencti"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "ctem-first-decisions"
           }
         ]
       },
