@@ -236,3 +236,18 @@
     - {url: /openaev/use/simulations/, label: Prove the fix in OpenAEV}
     - {url: /xtm-one/build/integrations/, label: Push the detection with its rollback}
     - {url: /opencrq/use/decide/treatment-plans/, label: Price the case and its treatment}
+
+- id: ctem-threat-informed-defense
+  title: Feed the CTEM loop with the threats that matter, from OpenCTI
+  outcome: The connectors bring the intelligence in, a PIR scores each threat against your priorities, reports, graphs and dashboards explain it, and the PIR playbooks and the live trigger XTM One provisions in OpenCTI hand each relevant change to the CTEM loop as a signal.
+  products: [opencti, xtm-one]
+  shot: opencti-pir-threats
+  steps:
+    - {url: /opencti/use/ingest/connectors/, label: Check the deployed connectors and the catalog}
+    - {url: /opencti/use/analyze/pir/, label: Score the threats against a PIR}
+    - {url: /opencti/use/explore/analysis/, label: Read the latest reports}
+    - {url: /opencti/use/dashboards/, label: Follow the sector on a dashboard}
+    - {url: /opencti/use/analyze/graphs/, label: Read how the threats connect}
+    - {url: /opencti/use/automate/playbooks/monitor/, label: Check the PIR playbooks run}
+    - {url: /opencti/use/automate/notifications/, label: Find the live trigger of XTM One}
+    - {url: /xtm-one/use/ctem-signals/, label: Follow the signals in XTM One}
