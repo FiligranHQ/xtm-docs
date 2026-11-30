@@ -264,3 +264,16 @@
     - {url: /openaev/configure/notifications/, label: Find the live triggers of XTM One}
     - {url: /xtm-one/use/ctem-signals/, label: Choose which events become signals}
     - {url: /xtm-one/use/ctem-inventory/, label: Set what the outside pass looks up}
+
+- id: ctem-organization-context
+  title: Give the CTEM loop the context of your organization, in XTM One
+  outcome: The versioned organization profile says who you are and what an hour and a loss cost you, the syncs feed the inventory from the platforms you can plug in, asset matching merges their records into one asset, and the CTEM loop weighs every signal against what you run and what it serves.
+  products: [xtm-one, opencrq]
+  shot: xtm-one-ctem-inventory-asset-matching
+  steps:
+    - {url: /xtm-one/administer/organization-profile/, label: Set the profile and its risk appetite}
+    - {url: /xtm-one/use/ctem-inventory/, label: Feed the inventory and match the assets}
+    - {url: /xtm-one/use/ctem-asset/, label: Read everything known about an asset}
+    - {url: /xtm-one/use/ctem-primary-asset/, label: Find what supports a primary asset}
+    - {url: /xtm-one/administer/tracked-organizations/, label: Track the organizations you depend on}
+    - {url: /xtm-one/use/ctem-software/, label: Find where a software runs}
