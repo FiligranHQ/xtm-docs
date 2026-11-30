@@ -32,7 +32,7 @@ A report that a connector imports today about a campaign of last spring has a **
 
 ::diagram{id=opencti-dates-sources}
 
-Every entity and relationship carries four dates about the data itself. The overview of an object shows them in its **Basic information** card.
+Every entity and relationship carries four dates about the data itself. The **Basic information** card of its overview shows the first three.
 
 | Label | Set by | Meaning |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ Dated relationships are how you follow an actor over time: Velvet Harbor uses Sp
 
 ## How a new import moves the dates
 
-When an object is updated, by hand or because a source sends it again, each date follows its own rule:
+When a source sends an object again, each date follows its own rule. An edit by hand sets the date you type.
 
 - **Platform creation date** never changes.
 - **Modification date**, both fields, moves to the date of the change, whenever something actually changes. An import that brings nothing new leaves it as it is.
@@ -74,11 +74,19 @@ When an object is updated, by hand or because a source sends it again, each date
 - **Start time** of a relationship only moves back and **Stop time** only moves forward. **First seen** and **Last seen** of a sighting, and **First observed** and **Last observed** of observed data, do the same. The period widens to cover what every source reported. When it widens, a sighting adds the incoming **Count** to its own, and observed data adds the incoming **Number observed**.
 - **First seen** and **Last seen** of an entity, such as an Intrusion Set or a Campaign, do not widen: a source allowed to change the entity replaces them with its own values, even later ones. An Infrastructure keeps its values and only takes the source's when it has none.
 
-:::only{opencti=">=7.261030"}
-Observed data also has a **Number seen**, which counts the times the observation was received: each import adds to it, whether the period widens or not.
+:::only{opencti=">=7.261124"}
+A source that sends an entity without **First seen** or **Last seen** leaves the stored dates as they are: a feed that gives no dates for Velvet Harbor does not erase the period your analysts recorded. One exception keeps the period valid. When the source moves **First seen** after the stored **Last seen** and sends no **Last seen**, the stored **Last seen** is cleared, and the same goes for a **Last seen** moved before the stored **First seen**. A synchronizer set to **Use perfect synchronization** still copies the dates of its source exactly, empty ones included.
 :::
 
-A source is "allowed to change" an object when its confidence is at least the object's. A source with a lower confidence only fills the dates that are empty. See [What an incoming duplicate can change](/opencti/concepts/deduplication/#what-an-incoming-duplicate-can-change).
+:::only{opencti="<7.261124"}
+In this version, a source allowed to change an entity that sends it without **First seen** or **Last seen** empties the stored dates.
+:::
+
+:::only{opencti=">=7.261030"}
+Observed data also has a **Number seen**, which counts the times the observation was received: each import allowed to change the observed data adds to it, whether the period widens or not.
+:::
+
+A source is "allowed to change" an object when its confidence, capped by the max confidence level of the account that sends it, is at least the object's. A source with a lower confidence only fills the dates that are empty, such as the **First seen** of an Infrastructure that has none. On Intrusion Sets, Campaigns, Malware, Threat Actors, Incidents, relationships and sightings, a date that the first source did not give is stored as a placeholder, not left empty, so a source with a lower confidence cannot fill it. See [What an incoming duplicate can change](/opencti/concepts/deduplication/#what-an-incoming-duplicate-can-change).
 
 :::example[Two sources report when Velvet Harbor used spearphishing]
 Your platform holds the relationship "Velvet Harbor uses Spearphishing Attachment", with **Start time** 4 March 2025, **Stop time** 30 September 2025 and a confidence of 75. A partner feed sends the same relationship at confidence 80, with **Start time** 20 February 2025 and **Stop time** 15 October 2025.
@@ -94,7 +102,7 @@ Some dates take part in recognizing an object, so a different date can mean a di
 
 - Two reports with the same name but different **Publication date** values are two reports.
 - Incidents, groupings, notes, opinions and cases are identified with their **Original creation date**.
-- Two relationships between the same objects are the same relationship only when their start times and stop times are within 30 days of each other, by default.
+- Two relationships of the same type between the same objects are the same relationship when they share a STIX ID, or when the start and stop times that the incoming one gives are within 30 days of the stored ones, by default. An incoming relationship without start and stop times matches whatever their dates.
 
 See [Deduplication](/opencti/concepts/deduplication/) for the full rules.
 

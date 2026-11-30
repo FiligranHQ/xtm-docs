@@ -103,7 +103,7 @@ The architect of Example CERT, which serves hotel chains, wants to see how OpenC
 ELASTIC_MEMORY_SIZE=2G
 ```
 
-Ten minutes after the start, the architect types `Phishing` in **Search the platform...** at the top and opens the attack pattern **Phishing** (T1566). Its **Overview** gives its sub-techniques and the courses of action that mitigate it, and its **Knowledge** tab lists the intrusion sets that use it, all imported from ATT&CK.
+Ten minutes after the start, the architect types `Phishing` in the search bar at the top and opens the attack pattern **Phishing** (T1566). Its **Overview** gives its sub-techniques and the courses of action that mitigate it, and its **Knowledge** tab lists the intrusion sets that use it, all imported from ATT&CK.
 :::
 
 ## Stop and start over

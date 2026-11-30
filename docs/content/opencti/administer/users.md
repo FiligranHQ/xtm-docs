@@ -145,7 +145,7 @@ services:
       APP__LOCKED_ACCOUNT_STATUSES__LOCKED: Your account is locked for security reasons. Write to soc@example.com to unlock it.
 ```
 
-After a restart, the first login of a newcomer creates their account as **Inactive** and shows them the approval message. The administrator finds the account in :menu[Settings > Security > Users], checks its groups, and sets **Account Status** to **Active**. Accounts that feeds create for themselves are **Inactive** too: activate them when you create the feed. The platform administrator always starts **Active**. Since **Inactive** now means waiting for approval, close the accounts of people who leave with **Locked**.
+After a restart, the first login of a newcomer creates their account as **Inactive** and shows them the approval message. The administrator finds the account in :menu[Settings > Security > Users], checks its groups, and sets **Account Status** to **Active**. Accounts that feeds create for themselves are **Inactive** too: activate them when you create the feed. The platform administrator starts **Active**, unless `app:admin:externally_managed` is `true`: it is then **Locked**. Since **Inactive** now means waiting for approval, close the accounts of people who leave with **Locked**.
 :::
 
 :::note
@@ -162,6 +162,10 @@ Deleting a user also:
 - deletes their notifications, triggers and digests;
 - deletes the investigations and dashboards where they are the only administrator;
 - turns private the public live streams, TAXII collections and CSV feeds that share data with this user's rights. Give them another user to make them public again.
+
+:::only{opencti=">=7.261127"}
+OpenCTI also removes the user from the administrators of every organization they administered, whoever deletes the account, an organization administrator included.
+:::
 
 ::::only{opencti=">=7.261109"}
 ## Merge two accounts of the same person
@@ -221,7 +225,7 @@ The user page has three tabs: **Overview**, **Analytics** and **History**. Use t
 - **Basic information**. For a user: the **Email address**, the **2FA state**, the **API Tokens**, **Firstname**, **Lastname**, **Account status** and **Account expiration date**. For a service account: **Account type**, **Account status**, **Account expiration date**, **API Tokens**, and who created it and when.
   To reset the two-factor authentication of a user who lost their device, click the delete icon next to **2FA state**. The user can then set it up again.
 - **Permissions**: the **Roles**, **Groups** and **Organizations** the user gets, their open **Sessions**, their **Hidden entity types** and their effective **Max Confidence Level**. A tooltip next to the level says where it comes from: a group, the user, or **Bypass all capabilities**. Per-type levels follow, each marked **from group** with the group's name, or **from user**.
-- **Triggers and Digests**: the notifications sent to the user. Service accounts have none.
+- **Triggers and Digests**: the notifications sent to the user. The card is not shown for a service account.
 - **Operations**: the **Number of operations** of the user per month. Requires Enterprise Edition.
 - **History**: the latest changes the user made, with links to every entity and relationship they created. It requires the **Access security activity** capability. Each line gives the date, then the user's name and what they did; a line too long for the card is cut, and hovering over it shows it whole.
 
@@ -296,6 +300,10 @@ A session starts at each login. :menu[Settings > Security > Sessions] lists the 
 Disabling or deleting a user ends their sessions on its own. End them by hand when you suspect a session was stolen, or to make a user log in again.
 
 How long a session lasts is set by `app:session_timeout`, 20 minutes without activity by default. See [Cookies](/opencti/administer/cookies/). To limit how many sessions a user can open at the same time, set **Max concurrent sessions** in [Manage login providers in the UI](/opencti/administer/authentications/#set-platform-wide-login-policies): beyond it, a new login ends the oldest sessions of the user.
+
+:::only{opencti=">=7.261127"}
+To make every user log in again after a fixed time, whatever their activity, set `app:session_max_lifetime` (`APP__SESSION_MAX_LIFETIME`), in milliseconds from the login, `0` (no limit) by default. A session that reaches it ends at the user's next request, and the activity log records a logout. :menu[Settings > Security > Authentications] shows the value under **Maximum session lifetime**, read-only. See [Basic parameters](/reference/opencti/configuration/#basic-parameters).
+:::
 
 ## Who sees which users
 

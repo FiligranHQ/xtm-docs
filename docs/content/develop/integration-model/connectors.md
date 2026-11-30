@@ -11,7 +11,7 @@ migrated_from:
   - opencti:/deployment/connectors/
 ---
 
-A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261030, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
+A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261127.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
 
 ::diagram{id=develop-integration-model-connectors}
 
@@ -22,7 +22,7 @@ A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data w
 | Type | Started by | Receives | Returns | `CONNECTOR_SCOPE` | Example |
 | --- | --- | --- | --- | --- | --- |
 | `EXTERNAL_IMPORT` | Its own schedule | Nothing: it fetches from its source | STIX bundles | The types it imports, informative | MITRE ATT&CK, MISP, a vendor feed |
-| `INTERNAL_ENRICHMENT` | A user, a playbook, or the platform on each new entity in scope | One entity and the objects around it | A STIX bundle that adds to the entity | Entity types, such as `IPv4-Addr,Domain-Name` | IP reputation, passive DNS |
+| `INTERNAL_ENRICHMENT` | A user, a playbook, or, with `CONNECTOR_AUTO=true`, the platform on each new entity in scope that the connector's user can read | One entity and the objects around it | A STIX bundle that adds to the entity | Entity types, such as `IPv4-Addr,Domain-Name` | IP reputation, passive DNS |
 | `INTERNAL_IMPORT_FILE` | A file uploaded to the platform | The file and its context | A STIX bundle, written directly or kept in a workbench or a draft | MIME types, such as `application/pdf` | Import document, import STIX file |
 | `INTERNAL_ANALYSIS` | A user who asks for an analysis of a container | The fields or the file to analyze | An analysis file attached to the entity | MIME types | Import document |
 | `INTERNAL_EXPORT_FILE` | A user who asks for an export | The export request: format, scope, filters | A file in the platform storage | MIME types it produces, such as `text/csv` | Export STIX, CSV, TXT |
@@ -35,7 +35,7 @@ The first and the last types run on their own; the others wait for the platform.
 
 ## What the callback receives
 
-The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261030.
+The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261127.0.
 
 ::::tabs
 :::tab[Enrichment]
@@ -76,18 +76,18 @@ Read the file with `helper.api.fetch_opencti_file(helper.opencti_url + data["fil
     "event_type": "INTERNAL_ANALYSIS",
     "entity_id": "report--...",
     "entity_type": "Report",
-    "content_type": "FIELDS",    # or "FILE"
+    "content_type": "fields",    # or "file"
     "content_source": "content_mapping",
-    "content_fields": "description content",  # with FIELDS
-    "file_id": "...", "file_mime": "...", "file_fetch": "...",  # with FILE
-    "analysis_name": "FIELDS_analysis_content_mapping.analysis",
+    "content_fields": "description content",  # with "fields"
+    "file_id": "...", "file_mime": "...", "file_fetch": "...",  # with "file"
+    "analysis_name": "fields_analysis_content_mapping.analysis",  # with "file": file_analysis_<file name>.analysis
 }
 ```
 :::
 :::tab[Export]
 ```python
 {
-    "event_type": "INTERNAL_EXPORT_FILE",
+    "event_type": "INTERNAL_EXPORT_FILE",  # with "single" and "selection"
     "export_scope": "single",    # "single", "query" or "selection"
     "export_type": "simple",     # "simple" or "full"
     "format": "text/csv",
@@ -113,7 +113,7 @@ A connector registers with the token in `OPENCTI_TOKEN`, and the platform record
 | --- | --- |
 | `EXTERNAL_IMPORT`, `STREAM` | The connector's user |
 | `INTERNAL_ENRICHMENT`, `INTERNAL_ANALYSIS` | The connector's user: the platform sends the job without the user who asked |
-| `INTERNAL_IMPORT_FILE` | The user who uploaded the file: the helper sends the bundle on their behalf |
+| `INTERNAL_IMPORT_FILE` | The user who uploaded the file: the helper sends the bundle on their behalf. With `CONNECTOR_QUEUE_PROTOCOL=api`, the connector's user instead |
 | `INTERNAL_EXPORT_FILE` | The user who asked for the export: the helper reads through `helper.api_impersonate`, with that user's markings, so an export never leaks what they cannot see |
 
 OpenCTI honors a request on behalf of another user only from a user that bypasses capabilities, and silently ignores it otherwise. An export connector whose user does not bypass capabilities therefore reads with its own rights, and its exports can hold what the requester may not see. Run export connectors with a user of a group whose role bypasses capabilities, such as an Administrator role. The other types run with a user of the `Connectors` group: for file imports, the workers write on behalf of the uploader themselves.
@@ -123,7 +123,11 @@ The worker writes each object with the confidence level of the user it writes as
 - A new object gets the confidence of the bundle, capped at the user's maximum confidence level. An object without `confidence` gets the user's maximum.
 - An existing object takes the new values only when the new confidence is at least the one it has. With a lower confidence, the worker still fills the fields that are empty and adds the labels and external references, but changes nothing else.
 
-So the confidence of the connector's user is the ceiling of everything it imports. With `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, the connector creates its own user at start: `[C] <CONNECTOR_NAME>`, in the `Connectors` group, with the maximum confidence level `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL` (50 by default). XTM Composer does the same from the catalog: its form proposes the `max_confidence_level` of the [manifest](/develop/build/manifest/).
+:::only{opencti=">=7.261127"}
+A start or end date your bundle leaves out no longer erases the one the object has. OpenCTI fills a missing `first_seen`, `start_time` or similar date with a placeholder, `1970-01-01T00:00:00.000Z` for a start and `5138-11-16T09:46:40.000Z` for an end. An existing object keeps its stored `first_seen`, `last_seen`, `start_time`, `stop_time`, `valid_from`, `valid_until`, `first_observed` or `last_observed` instead of that placeholder. Two exceptions: a full synchronization (the `synchronized-upsert: true` header, from a user that bypasses capabilities) replaces every value, and the placeholder still applies when the stored date would no longer bound the new period, such as a stored end date before the new start date. [How a new import moves the dates](/opencti/concepts/dates/#how-a-new-import-moves-the-dates) gives the rules for each date.
+:::
+
+So the confidence of the connector's user is the ceiling of everything it imports. With `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, the connector creates its own user at start: `[C] <CONNECTOR_NAME>`, in the `Connectors` group, with the maximum confidence level `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL` (50 by default in pycti; the xtm-docker stack sets 100, and 75 for MITRE ATT&CK). XTM Composer does the same from the catalog: its form proposes the `max_confidence_level` of the [manifest](/develop/build/manifest/).
 
 ## The settings that depend on the type
 
@@ -131,7 +135,7 @@ pycti reads these settings for every connector; each one matters to some types o
 
 | Setting | Types | What it changes |
 | --- | --- | --- |
-| `CONNECTOR_AUTO` | Enrichment, file import | `true`: the platform sends every new entity or file in scope, not only what a user asks for |
+| `CONNECTOR_AUTO` | Enrichment, file import | `true`: the platform also sends the new files in scope and the new entities in scope that the connector's user can read, not only what a user asks for. **Trigger filters** set on the connector replace it for entities |
 | `CONNECTOR_AUTO_UPDATE` | Enrichment | `true`: also the entities in scope that are updated |
 | `CONNECTOR_ENRICHMENT_RESOLUTION` | Enrichment | `none` or `stix_bundle`: see the **Enrichment** tab above |
 | `CONNECTOR_ONLY_CONTEXTUAL` | File import | `true`: only files uploaded on an entity, never files imported on their own |
@@ -139,7 +143,7 @@ pycti reads these settings for every connector; each one matters to some types o
 | `CONNECTOR_DURATION_PERIOD` | External import | Time between two runs, as an ISO 8601 duration (`PT1H`); `0` runs once |
 | `CONNECTOR_RUN_AND_TERMINATE` | External import | `true`: run once and exit, for a connector started by cron or a Kubernetes job |
 | `CONNECTOR_QUEUE_THRESHOLD` | External import | Size of the connector's queue, in megabytes, above which a scheduled run is skipped until the workers catch up. 500 by default |
-| `CONNECTOR_LIVE_STREAM_ID` | Stream | The live stream to follow, from :menu[Data > Data sharing > Live streams]; unset, the raw stream of all events |
+| `CONNECTOR_LIVE_STREAM_ID` | Stream | The live stream to follow, from :menu[Data > Data sharing > Live streams]; unset, the raw stream of all events, which only a user that bypasses capabilities can read |
 | `CONNECTOR_LIVE_STREAM_LISTEN_DELETE` | Stream | `false`: skip deletion events |
 | `CONNECTOR_LIVE_STREAM_NO_DEPENDENCIES` | Stream | `false`: also send the objects each event depends on |
 | `CONNECTOR_LIVE_STREAM_WITH_INFERENCES` | Stream | `true`: also send what the inference rules created |
@@ -183,7 +187,7 @@ A connector can also write each bundle elsewhere, for an audit or to move data b
 | `INTERNAL_ENRICHMENT`, `INTERNAL_IMPORT_FILE`, `INTERNAL_ANALYSIS`, `INTERNAL_EXPORT_FILE` | One or more. Each process handles one job at a time; copies with the same ID share the `listen_` queue | Run more replicas of the same connector |
 | `STREAM` | One. The state holds its position in the stream | One connector per target system or per live stream |
 
-A process takes a job off the queue before it handles it: a job that a crash interrupts is not delivered again, and its work stays in progress. The [Scale](/deploy/operate/scale/) page sizes the workers.
+Over RabbitMQ, a process takes a job off the queue before it handles it: a job that a crash interrupts is not delivered again, and its work stays in progress. With `CONNECTOR_LISTEN_PROTOCOL=API`, the worker puts back in the queue a job it could not post or that timed out, so that job runs again. The [Scale](/deploy/operate/scale/) page sizes the workers.
 
 Each connector has two RabbitMQ queues named after its ID, `push_<id>` for what it sends and `listen_<id>` for its jobs, created at its first registration. The **Deployed** tab of :menu[Integrations] shows the messages waiting in them. Removing a connector from the interface deletes its queues and its works.
 

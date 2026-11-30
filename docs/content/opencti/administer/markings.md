@@ -23,9 +23,25 @@ Markings classify each object by sensitivity, such as TLP:AMBER or PAP:RED, and 
 
 A marking has a **Type**, such as `TLP`, and an **Order** inside that type. To see an object, a user needs access to every marking on it, through at least one of their groups. Access to a marking also opens the markings of the same type with a lower or equal order: a group allowed TLP:AMBER sees TLP:GREEN and TLP:CLEAR.
 
-For each type, an object keeps only the markings of the highest order. When markings of the same type but different orders meet, OpenCTI drops the lower ones: at creation, when an update or a connector adds one, and when entities are merged. Markings of the same type and the same order are all kept, and so are markings of other types. A report created with PAP:AMBER, PAP:RED, TLP:AMBER+STRICT, TLP:CLEAR and the statement `Partner NDA` ends up with PAP:RED, TLP:AMBER+STRICT and `Partner NDA`. A connector therefore cannot downgrade a marking already on an object. When you pick a marking of another order of the same type by hand, OpenCTI asks you to confirm.
+For each type, an object keeps only the markings of the highest order. When markings of the same type but different orders meet, OpenCTI drops the lower ones: at creation, when an update or a connector adds one, and when entities are merged. Markings of the same type and the same order are all kept, and so are markings of other types. A report created with PAP:AMBER, PAP:RED, TLP:AMBER+STRICT, TLP:CLEAR and the statement `Partner NDA` ends up with PAP:RED, TLP:AMBER+STRICT and `Partner NDA`. A connector therefore cannot downgrade a marking already on an object, except in a full synchronization (the `synchronized-upsert: true` header, from a user that bypasses capabilities), which replaces all the markings. When you pick a marking of another order of the same type by hand, OpenCTI asks you to confirm.
 
 The Structured Threat Information Expression (STIX) 2.1 standard does not allow versioning marking definitions, so a change of definition never changes the markings of existing objects indirectly.
+
+:::only{opencti=">=7.261127"}
+## Recognize the TLP markings of other STIX producers
+
+Many STIX producers mark their objects with the TLP 2.0 marking definitions that OASIS publishes, whose ids differ from those of the built-in TLP markings. OpenCTI keeps each OASIS id as another STIX id of the matching built-in marking, so a reference to it resolves to that marking, and the groups allowed it see the object:
+
+| Built-in marking | OASIS TLP 2.0 id |
+| --- | --- |
+| TLP:CLEAR | `marking-definition--94868c89-83c2-464b-929b-a1a8aa3c8487` |
+| TLP:GREEN | `marking-definition--bab4a63c-aed9-4cf5-a766-dfca5abac2bb` |
+| TLP:AMBER | `marking-definition--55d920b0-5e8b-4f79-9ee9-91f868d9b421` |
+| TLP:AMBER+STRICT | `marking-definition--939a9414-2ddd-4d32-a0cd-375ea402b003` |
+| TLP:RED | `marking-definition--e828b379-4e03-4974-9ac4-e53a884c97c1` |
+
+A new platform gives these ids to its TLP markings when it creates them; an upgraded platform adds them at its first start on this version. When another marking definition of the platform already holds one of these ids, for example a copy imported earlier from such a bundle, it keeps that id, and the migration logs a warning that names it.
+:::
 
 ## Create a marking
 
@@ -41,17 +57,17 @@ The Structured Threat Information Expression (STIX) 2.1 standard does not allow 
 
 :::
 
-Nobody sees data with the new marking until a group is allowed it, except users who bypass all capabilities.
+Only some users see data with the new marking: the members of the groups you allow it, of the groups allowed a higher marking of the same type, and of the groups automatically authorized to new markings (Administrators and Connectors on a new platform), and the users who bypass all capabilities.
 
 :::example[Keep partner reports to the CTI team]
 Grand Meridian Hotels receives reports from its partners under a non-disclosure agreement, and only its CTI team may read them.
 
 - **Type**: `Statement`, a type of its own, so that the marking does not interfere with TLP.
 - **Definition**: `Partner NDA`.
-- **Color**: `#d84315`, to stand out next to the TLP markings.
+- **Color**: `#6a1b9a`, a color no TLP marking uses, to stand out next to them.
 - **Order**: `10`. It is the only marking of its type for now; a later, more restrictive statement takes a higher order.
 
-Then, in the **Markings** tab of the CTI analysts group, check `Partner NDA` under **Allowed marking definitions** and set Statement to **Not shareable** under **Maximum shareable marking definitions**. A report marked TLP:GREEN and `Partner NDA` is visible to Ana Duval and Leo Martin only, and never leaves in an export.
+Then, in the **Markings** tab of the CTI analysts group, check `Partner NDA` under **Allowed marking definitions** and set Statement to **Not shareable** under **Maximum shareable marking definitions**. Among the analysts, only Ana Duval and Leo Martin see a report marked TLP:GREEN and `Partner NDA`, and their exports never carry it. The groups automatically authorized to new markings see it too.
 :::
 
 ## Give a group access to markings
@@ -68,7 +84,7 @@ The group page lists the result under **Allowed markings** and **Auto new markin
 
 ## Apply markings by default
 
-Default markings are added to the objects that members of a group create. It takes two settings:
+Default markings fill the markings of the objects that members of a group create without choosing any. It takes two settings:
 
 :::steps
 
@@ -100,7 +116,7 @@ Markings restrict by clearance. To restrict one object to named users, groups or
 
 The **Restricted entities** list, in :menu[Data > Restriction > Restricted entities], shows every entity restricted this way, with its **Restriction Date**, so that you can review them. Select entities and click **Remove access restriction** in the toolbar: they become visible again to everyone their markings, and their organizations, allow. Only users with **Bypass all capabilities** see :menu[Data > Restriction].
 
-The screen needs an Enterprise Edition license: without it, it shows the **Access restriction** Enterprise Edition notice instead of the list. Markings themselves work without the license. See [Editions and licensing](/start/editions/).
+The **Restricted entities** list needs an Enterprise Edition license: without it, :menu[Data > Restriction] shows only **Restricted drafts**. Markings themselves work without the license. See [Editions and licensing](/start/editions/).
 
 ::screenshot{id=opencti-markings-restricted-entities alt="The Restricted entities list of the Data Restriction screen, with the incident response case Front-desk account compromise at Grand Meridian Hotels, its author, its markings and its Restriction Date."}
 

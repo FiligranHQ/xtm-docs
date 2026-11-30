@@ -1,4 +1,4 @@
-{"hash": "2a1be279bc957d7b",
+{"hash": "b36bacd2c219622a",
 "full": {
   "width": 1328, "height": 216,
   "lanes": [
@@ -9,7 +9,7 @@
   "nodes": {
     "composer": {"x":28,"y":52,"w":214,"h":58,"note":["2 or later"]},
     "aevint": {"x":28,"y":130,"w":214,"h":58,"note":["Collectors, injectors, agents"]},
-    "opencti": {"x":450,"y":52,"w":240,"h":58,"note":["7.261119.0"]},
+    "opencti": {"x":450,"y":52,"w":240,"h":58,"note":["7.261127.0"]},
     "openaev": {"x":858,"y":61.7,"w":240,"h":58,"note":["3.261118.0"]},
     "xtmone": {"x":1150,"y":52,"w":150,"h":58,"note":["1.261119.1"]}
   },

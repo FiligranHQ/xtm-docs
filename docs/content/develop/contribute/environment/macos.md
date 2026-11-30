@@ -23,12 +23,12 @@ This page installs on macOS the tools you need to run OpenCTI or OpenAEV from so
 
 - A recent macOS, with administrator rights, and Homebrew installed.
 - Enough memory to give the Linux virtual machine of the container engine 8 GB: the development services run in it, and Elasticsearch alone starts with a 2 GB Java heap in both modules.
-- The versions below come from the code of OpenCTI 7.261030 and OpenAEV 3.261029. Contributions go to the default branches, `master` for OpenCTI and `main` for OpenAEV.
+- The versions below come from the code of OpenCTI 7.261127 and OpenAEV 3.261029. Contributions go to the default branches, `master` for OpenCTI and `main` for OpenAEV.
 
 | Tool | OpenCTI | OpenAEV | Where the code sets it |
 | --- | --- | --- | --- |
 | Node.js | 22.18.0 or later; the images and CI run Node.js 22 | 24.11.0 or later | `engines` in `package.json` |
-| Yarn | 4.18.1, through Corepack | 4.18.1, through Corepack | `packageManager` in `package.json` |
+| Yarn | 4.19.0, through Corepack | 4.18.1, through Corepack | `packageManager` in `package.json` |
 | Python | 3.12 | Not needed | Images `node:22-alpine3.23` and `python:3.12-alpine` |
 | Java | Not needed | 21 | `java.version` in `pom.xml` |
 | Maven | Not needed | 3.9 or later | OpenAEV development guide |
@@ -119,7 +119,7 @@ node --version
 python3.12 --version
 docker compose version
 ```
-Node.js prints `v22.18.0` or later, Python prints `Python 3.12`, and Compose prints its version. In your OpenCTI clone, `yarn --version` prints `4.18.1`.
+Node.js prints `v22.18.0` or later, Python prints `Python 3.12`, and Compose prints its version. In your OpenCTI clone, `yarn --version` prints `4.19.0`.
 :::
 
 The Elasticsearch service of `opencti-platform/opencti-dev/docker-compose.yml` sets `ES_JAVA_OPTS=-Xms2G -Xmx2G` and nothing for Apple silicon. If it stops at start on an Apple silicon Mac, add `-XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0` to `ES_JAVA_OPTS` in a Compose override file of your own, as OpenAEV's development stack does.

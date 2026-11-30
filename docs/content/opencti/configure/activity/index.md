@@ -33,13 +33,13 @@ You find it in :menu[Settings > Activity]. It requires an Enterprise Edition lic
 | --- | --- | --- | --- |
 | Knowledge history | Creation, update and deletion of STIX knowledge: reports, indicators, relationships | Everyone, without Enterprise Edition | The **History** of each entity, and the events screen with **Include knowledge** |
 | Audit | Administration and security actions: logins, users, groups, roles, settings, connectors, feeds, customization | Everyone, as soon as Enterprise Edition is on. It cannot be turned off | The events screen and the audit log |
-| Extended activity | Reads of knowledge and dashboards, file uploads and downloads, imports, exports, enrichments, global searches | Only the users, groups and organizations you [listen to](/opencti/configure/activity/configuration/) | The events screen |
+| Extended activity | Reads of knowledge and dashboards, file uploads and downloads, imports, exports, enrichments, global searches | Only the users, groups and organizations you [listen to](/opencti/configure/activity/configuration/) | The events screen with **Include knowledge**, which needs the **Access knowledge** capability |
 
 Extended activity is off by default because it records a lot: every read is an event. Turn it on for the people who need it.
 
 ## How it works
 
-Every action a user takes through the interface or the API is handed to the activity listener. The listener drops extended actions of users nobody listens to, writes administration actions to the audit log, and passes everything else to the activity manager. The manager stores the events, shown in :menu[Settings > Activity > Events], and checks them against your activity triggers.
+Every action a user takes through the interface or the API is handed to the activity listener. The listener drops extended actions of users nobody listens to, writes administration actions to the audit log, and passes every event it keeps, administration ones included, to the activity manager. The manager stores the events, shown in :menu[Settings > Activity > Events], and checks them against your activity triggers.
 
 ::diagram{id=opencti-configure-activity-flow}
 
@@ -47,7 +47,7 @@ Rules that surprise people:
 
 - **Nothing is recorded before you listen.** Extended activity starts when you add a user, a group or an organization; past actions are not recovered.
 - **Reads are counted once an hour.** A user who opens the same report ten times in an hour leaves one read event.
-- **The audit log holds administration events only**, by default. The events screen holds both kinds. To ship extended events to the log as well, see [Choose what activity is recorded](/opencti/configure/activity/configuration/#send-activity-to-your-log-pipeline).
+- **The audit log holds administration events only**, by default. The events screen lists audit events, and extended ones too when you tick **Include knowledge**, which needs the **Access knowledge** capability. To ship extended events to the log as well, see [Choose what activity is recorded](/opencti/configure/activity/configuration/#send-activity-to-your-log-pipeline).
 - **Demo mode hides names.** On a platform in demo mode, the names in the activity are redacted.
 
 [Activity events](/opencti/configure/activity/events/) explains every event type and scope, and the [audit event reference](/reference/opencti/audit-events/) lists each event the platform publishes.

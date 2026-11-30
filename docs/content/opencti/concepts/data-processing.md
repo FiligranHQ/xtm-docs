@@ -48,7 +48,7 @@ When the data goes to a [draft](/opencti/use/ingest/drafts/) instead, as an impo
 
 The platform identifies each object by a few properties, such as the name and aliases of an Intrusion Set or the value of an IP address. Data that matches an existing object enriches it instead of creating a copy: the report keeps its own link to it, and the object gains the new source's details.
 
-Relationships match on their type, their source and their target. When they have dates, the start and stop times must also be within 30 days of the existing ones. So "Velvet Harbor uses Spearphishing Attachment from March 2025" and the same link starting in October 2025 stay two relationships, which is how you follow an actor's techniques over time. The properties of each type are in [Deduplication](/opencti/concepts/deduplication/).
+Relationships match on their STIX ID, or on their type, their source and their target. When they have dates, the start and stop times must also be within 30 days of the existing ones. So "Velvet Harbor uses Spearphishing Attachment from March 2025" and the same link starting in October 2025 stay two relationships, which is how you follow an actor's techniques over time. The properties of each type are in [Deduplication](/opencti/concepts/deduplication/).
 
 ## Confidence levels
 

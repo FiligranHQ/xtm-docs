@@ -131,11 +131,15 @@ A system can describe one of your own assets, such as the booking platform of a 
 
 The values of **Criticality** and **Internet facing** are fixed; the other lists are vocabularies an administrator can extend in [Taxonomies](/opencti/configure/taxonomies/). Every field is optional.
 
+:::only{opencti=">=7.261124"}
+A system can also be a code asset your teams build and ship: choose the category **Source code**, then **Code repository**, **CI/CD pipeline**, **Package registry**, **Software package** or **Other code asset**. A platform upgraded from an earlier version gets this category and its subcategories too. Renaming a category keeps its subcategories.
+:::
+
 To fill them in:
 
 :::steps
 1. Open :menu[Entities > Systems], then the system, and click **Update**.
-2. Choose the **System category**, then the **System subcategory**: the list keeps the subcategories of the category you chose. Without a category, it lists them all, grouped by category.
+2. Choose the **System category**, then the **System subcategory**: the list keeps the subcategories of the category you chose, and those that belong to no category. Without a category, it lists them all, grouped by category.
 3. Set **Internet facing**, **Criticality**, **Environment** and **Platform**, and type the **Asset owner**. Each field is saved when you change it.
 :::
 

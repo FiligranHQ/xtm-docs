@@ -93,7 +93,7 @@ The OpenCTI map loads its tiles in the browser from `map.opencti.io`. On a netwo
 
 ## Switch OpenCTI to its FIPS images
 
-The FIPS 140-3 images of OpenCTI are built on Alpine Linux with the OpenSSL FIPS provider enabled, from the [base image that Filigran maintains](https://github.com/FiligranHQ/docker-python-nodejs-fips). They exist for the platform, the worker and the connectors, with the tag of the version followed by `-fips`: `7.261119.0-fips`, or `7.260811.0-lts.1-fips` for a long-term support release. XTM Composer has a FIPS image too, which deploys the FIPS images of the connectors. OpenAEV and XTM One have no FIPS images.
+The FIPS 140-3 images of OpenCTI are built on Alpine Linux with the OpenSSL FIPS provider enabled, from the [base image that Filigran maintains](https://github.com/FiligranHQ/docker-python-nodejs-fips). They exist for the platform, the worker and the connectors, with the tag of the version followed by `-fips`: `7.261127.0-fips`, or `7.260811.0-lts.1-fips` for a long-term support release. XTM Composer has a FIPS image too, which deploys the FIPS images of the connectors. OpenAEV and XTM One have no FIPS images.
 
 :::steps
 1. Pin the versions as [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) describes.
@@ -101,7 +101,7 @@ The FIPS 140-3 images of OpenCTI are built on Alpine Linux with the OpenSSL FIPS
 2. Switch every OpenCTI image to its `-fips` tag in `docker-compose.override.yml`. The Import External Reference connector has no FIPS image and keeps its tag. Run this command again each time you run the pinning commands: they write the tags without `-fips`.
 
    ```bash
-   OPENCTI_VERSION=7.261119.0
+   OPENCTI_VERSION=7.261127.0
    sed -i.bak -E \
      -e "s#image: (opencti/[a-z0-9-]+):${OPENCTI_VERSION}\$#image: \1:${OPENCTI_VERSION}-fips#" \
      -e "s#(connector-import-external-reference):${OPENCTI_VERSION}-fips#\1:${OPENCTI_VERSION}#" \
@@ -122,7 +122,7 @@ The FIPS 140-3 images of OpenCTI are built on Alpine Linux with the OpenSSL FIPS
        image: filigran/xtm-composer:3.261127.0-fips
    ```
 
-   The FIPS image of XTM Composer sets `manager.image_tag_suffix` (`MANAGER__IMAGE_TAG_SUFFIX`) to `-fips`: it adds `-fips` to the tag of every integration it deploys. `opencti/connector-mitre:7.261119.0` runs as `opencti/connector-mitre:7.261119.0-fips`, and an image without a tag as `latest-fips`. A tag that already ends with `-fips`, or an image pinned by digest, stays as it is. On a host without internet access, the registry XTM Composer pulls from must hold these `-fips` tags: see [Pull integrations from a private registry](/deploy/integrations/private-registry/).
+   The FIPS image of XTM Composer sets `manager.image_tag_suffix` (`MANAGER__IMAGE_TAG_SUFFIX`) to `-fips`: it adds `-fips` to the tag of every integration it deploys. `opencti/connector-mitre:7.261127.0` runs as `opencti/connector-mitre:7.261127.0-fips`, and an image without a tag as `latest-fips`. A tag that already ends with `-fips`, or an image pinned by digest, stays as it is. On a host without internet access, the registry XTM Composer pulls from must hold these `-fips` tags: see [Pull integrations from a private registry](/deploy/integrations/private-registry/).
 
    :::verify
    ```bash
@@ -170,9 +170,9 @@ Each OpenCTI release publishes a software bill of materials (SBOM) for each vari
 
 | Image variant | Image tag | SBOM asset |
 | --- | --- | --- |
-| Standard | `7.261030.1` | `sbom-opencti-platform-7.261030.1.cdx.json` |
-| FIPS 140-3 | `7.261030.1-fips` | `sbom-opencti-platform_fips-7.261030.1.cdx.json` |
-| Red Hat Universal Base Image 9 | `7.261030.1-ubi9` | `sbom-opencti-platform_ubi9-7.261030.1.cdx.json` |
+| Standard | `7.261127.0` | `sbom-opencti-platform-7.261127.0.cdx.json` |
+| FIPS 140-3 | `7.261127.0-fips` | `sbom-opencti-platform_fips-7.261127.0.cdx.json` |
+| Red Hat Universal Base Image 9 | `7.261127.0-ubi9` | `sbom-opencti-platform_ubi9-7.261127.0.cdx.json` |
 
 Each file is in the CycloneDX JSON format. Its top component is OpenCTI, with one child component for each part, each with its own dependencies: `filigran/platform`, the platform image, with its Alpine and Python packages; `opencti-front`, the web interface; `opencti-graphql`, the GraphQL API; and `filigran/worker`, the worker image. The connectors are not in it: each has its own image.
 

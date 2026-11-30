@@ -100,7 +100,7 @@ A screenshot is never an image file you add by hand. It is a specification the f
 5. Capture what is missing, for one version:
 
    ```bash
-   npm run capture:refresh -- 7.261030.1 --missing
+   npm run capture:refresh -- 7.261127.0 --missing
    ```
 :::
 

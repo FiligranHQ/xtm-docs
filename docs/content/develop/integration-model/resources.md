@@ -45,7 +45,7 @@ Each connector folder has the same layout: `src/` for the code, `__metadata__/` 
 
 | Library | Language | Use it to | Install |
 | --- | --- | --- | --- |
-| `pycti` | Python | Call the OpenCTI API, and write connectors with its `OpenCTIConnectorHelper`: [Script OpenCTI in Python](/develop/build/python-client/) | From [PyPI](https://pypi.org/project/pycti/), at the version of your platform: `pip install pycti==7.261030.1` for OpenCTI 7.261030.1 |
+| `pycti` | Python | Call the OpenCTI API, and write connectors with its `OpenCTIConnectorHelper`: [Script OpenCTI in Python](/develop/build/python-client/) | From [PyPI](https://pypi.org/project/pycti/), at the version of your platform: `pip install pycti==7.261127.0` for OpenCTI 7.261127.0 |
 | `connectors-sdk` | Python | Write connectors with typed settings, STIX models and a ready-made run loop, on top of `pycti`. The connectors repository templates use it | From the `connectors-sdk/` folder of the connectors repository, with `pip install "connectors-sdk @ git+https://github.com/OpenCTI-Platform/connectors.git@master#subdirectory=connectors-sdk"` |
 | `pyoaev` | Python | Call the OpenAEV API, and write collectors and injectors | From [PyPI](https://pypi.org/project/pyoaev/) |
 

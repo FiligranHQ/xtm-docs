@@ -35,7 +35,7 @@ OpenCTI stores what you know about threats as a graph. Velvet Harbor is an Intru
 Four rules explain most of the model, and most of what surprises analysts:
 
 1. **Every link is an object.** A relationship has its own author, confidence, markings and dates, and its own page. "Velvet Harbor uses Harbor Stealer" is rated 30 because a single source says so, while "Velvet Harbor uses Velvet Loader" is rated 75. A report can contain a relationship, and a note or an opinion can be about one.
-2. **Not every pair of types can be linked.** OpenCTI only accepts the relationship types that make sense between two types: an Intrusion Set `uses` a Malware, an Indicator `indicates` an Intrusion Set. The creation forms only offer the types allowed between the two objects you picked. The [data model reference](/reference/opencti/data-model/) gives the relationships each type can start.
+2. **Not every relationship type fits every pair of types.** OpenCTI accepts the relationship types that make sense between two types, such as an Intrusion Set `uses` a Malware or an Indicator `indicates` an Intrusion Set, and `related-to` between any two objects. The creation forms only offer the types allowed between the two objects you picked. The [data model reference](/reference/opencti/data-model/) gives the relationships each type can start.
 3. **One fact, one object.** OpenCTI recognizes an object it already has, so two reports that name Velvet Harbor point to the same Intrusion Set, and two sources that say "Velvet Harbor uses Velvet Loader" share one relationship. Each report still lists it, so you see every source of a fact. [Deduplication](/opencti/concepts/deduplication/) gives the properties that identify each type.
 4. **Author, markings and labels are links too.** In STIX, an object names its author, markings and labels inside its own attributes. OpenCTI stores each of these as a relationship, so you can pivot on them: from Example CERT to everything it authored. See [Nested objects](/opencti/concepts/nested-objects/).
 
@@ -82,7 +82,7 @@ The left menu groups the types by family, in nine menus:
 | **Entities** | Sectors, events, organizations, security platforms, systems, individuals |
 | **Locations** | Regions, countries, administrative areas, cities, positions |
 
-Relationships have no menu of their own. You find them on the **Knowledge** tab of the objects they link, and all of them in :menu[Data > Relationships]. How to read any entity page, from who says so to its links and sources, is in [Explore knowledge](/opencti/use/explore/). The [data model reference](/reference/opencti/data-model/) lists every type of your version in the order of the menus.
+Relationships have no menu of their own. You find them on the **Knowledge** tab of the objects they link, the relationships between entities in :menu[Data > Relationships] and the sightings in :menu[Events > Sightings]. How to read any entity page, from who says so to its links and sources, is in [Explore knowledge](/opencti/use/explore/). The [data model reference](/reference/opencti/data-model/) lists every type of your version in the order of the menus.
 
 ## What OpenCTI adds to STIX 2.1
 
@@ -102,10 +102,14 @@ Each type adds its own attributes to the common ones: author, markings, labels, 
 A System, such as a hotel chain's booking platform, also describes the asset it is: **System category** and **System subcategory**, **Internet facing**, **Criticality**, **Environment**, **Platform** and **Asset owner**. All but **Asset owner**, a free text, take their values from vocabularies, and the values of **Criticality** and **Internet facing** are fixed. These fields follow the asset taxonomy of OpenAEV, so a System maps to an OpenAEV or XTM One asset. You can filter on each of them.
 :::
 
+:::only{opencti=">=7.261124"}
+A System can also be a code asset your teams build and ship: the **Source code** category, with the subcategories **Code repository**, **CI/CD pipeline**, **Package registry**, **Software package** and **Other code asset**. A Software observable carries a **PURL**, the package URL that identifies the package in its ecosystem, such as `pkg:npm/lodash@4.17.21`. You can filter on it, and a STIX export writes it as `purl` in the OpenCTI extension of the observable.
+:::
+
 - The [data model reference](/reference/opencti/data-model/) gives, for each type of your version, the attributes it adds, which ones are required and the inherited attributes of each family.
 - :menu[Settings > Customization > Entity types] lets administrators make attributes mandatory or give them default values. See [Entity types](/opencti/configure/entities/).
 - The [GraphQL schema reference](/reference/opencti/graphql-schema/) documents every type and attribute of the API, for scripts and integrations.
-- To read every type of the API, such as `IntrusionSet`, with its fields, open the [GraphQL schema reference](/reference/opencti/graphql-schema/). The **Playground** button of the **API access** card of your profile opens the GraphQL playground to run queries; it needs the **Allow token usage** capability and shows while the playground is on (`app:graphql:playground:enabled`). Its schema documentation stays empty unless an administrator allows introspection (`app:graphql:playground:force_disabled_introspection`, `true` by default, see [Harden](/deploy/operate/harden/#graphql-playground)).
+- To read every type of the API, such as `IntrusionSet`, with its fields, open the [GraphQL schema reference](/reference/opencti/graphql-schema/). The **Playground** button of the **API access** card of your profile opens the GraphQL playground to run queries; it needs the **Allow token usage** capability and shows while the playground is on (`app:graphql:playground:enabled`). Its schema documentation stays empty while introspection is refused (`app:graphql:playground:force_disabled_introspection`, `true` in OpenCTI's own configuration and `false` in the xtm-docker stack, see [Harden](/deploy/operate/harden/#graphql-playground)).
 
 ## What's next
 

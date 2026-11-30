@@ -41,7 +41,7 @@ OpenCTI decides, for every user, what they can do and which data they can see. I
 Five rules explain most of what you will see:
 
 1. **Capabilities add up.** A user gets every capability of every role of every group they belong to. No capability removes another: to give fewer rights, use a group with a narrower role.
-2. **Groups carry everything.** Roles, allowed markings, the maximum confidence level, the default dashboard and the hidden entity types are set on groups. A user in no group with a role can do nothing.
+2. **Groups carry everything.** Roles, allowed markings, the maximum confidence level, the default dashboard and the hidden entity types are set on groups. A user in no group with a role can do nothing, except the platform administrator, the account defined by `app:admin:email`, which always has **Bypass all capabilities**.
 3. **A capability says what, markings and organizations say which.** A user who can update knowledge still sees only the objects whose markings their groups allow and, with organization segregation, the objects shared with their organization.
 4. **Confidence limits changes.** A user creates or changes data only up to their maximum confidence level: the highest of their groups, unless one is set on the user. Without one, they cannot write at all.
 5. **Bypass all capabilities bypasses almost everything.** A user with it has every capability, sees all data and has a maximum confidence level of 100. Only the right to change [sensitive configuration](/opencti/administer/sensitive-configuration/) is set apart.
@@ -58,7 +58,7 @@ Applying the five rules:
 
 - **What she can do.** She creates reports and indicators and updates them, but cannot delete or merge anything: no group of hers gives **Delete knowledge** or **Merge knowledge**.
 - **Which data she sees.** The objects shared with Grand Meridian Hotels, plus the types that are never segregated, such as sectors and locations, and among them only those marked up to TLP:AMBER. The Velvet Harbor report that Example CERT shared with the hotel shows; a TLP:RED incident case of Example CERT does not, even if someone shares it with the hotel.
-- **How much she can change.** An indicator another analyst rated at a confidence of 80 stays read-only for her: 80 is above her 75.
+- **How much she can change.** She cannot edit an indicator another analyst rated at a confidence of 80: 80 is above her 75. Her imports can only fill its empty fields and add labels and external references.
 - **What she can release.** Her exports and public dashboards carry data up to TLP:GREEN only.
 
 To let her delete only what she created, do not add **Delete knowledge** to the Analyst role, which every analyst shares. Give her a second group whose role has it, and turn on **Do not allow these users to delete content created by other users** on both her groups: the option applies only when every group of a user has it. See [Organize users in groups](/opencti/administer/groups/#group-options).
@@ -107,7 +107,15 @@ Each choice below closes a gap that administrators often find too late:
 **SMTP configuration** does not exist in this version.
 :::
 
+:::only{opencti=">=7.261127"}
+An organization administrator without **Manage credentials** sees **Users** and **Organizations**, limited to the organizations they administer, and **Email templates**. They can read the templates; creating, changing, deleting or test-sending a template still requires **Manage credentials**.
+
+A Security page opened by its URL follows the same rules as the menu: a user whose capabilities do not show the page is sent to the first **Settings** page they can open, or to the home page when there is none. The menu and the URL only decide what the screen shows: the API checks the capability of every request, whatever the screen.
+:::
+
+:::only{opencti="<7.261127"}
 An organization administrator without **Manage credentials** sees only **Users** and **Organizations**, limited to the organizations they administer.
+:::
 
 ## What's next
 

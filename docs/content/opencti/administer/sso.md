@@ -17,7 +17,7 @@ Single sign-on (SSO) lets people log in to OpenCTI with their account in your id
 
 ## Before you start
 
-- Your platform has an Enterprise Edition license. Without it, you can still configure providers, but only local login (email and password) works.
+- Your platform has an Enterprise Edition license. Without it, you can still create providers in the interface, but OpenCTI refuses the logins through them: only local login (email and password) works.
 - Your role has the **Manage authentication** capability.
 - You have administrator access to your IdP, to register OpenCTI as a client application.
 - `app:base_url` is the public URL users reach OpenCTI at (see [Basic parameters](/reference/opencti/configuration/#basic-parameters)). Callback URLs are built from it.
@@ -168,6 +168,10 @@ The group search returns the directory groups the user is a member of, and their
 If the IdP is down or a mapping is wrong, nobody can log in through SSO, administrators included. Keep a local administrator account, with a strong password stored in your vault, and use it only in that case.
 
 The platform administrator is the account defined by `app:admin:email` and `app:admin:password` (see [Basic parameters](/reference/opencti/configuration/#basic-parameters)). OpenCTI resets its password to `app:admin:password` at every start. Keep local login on until you have logged in through SSO with the right groups and organizations.
+
+:::only{opencti=">=7.261127"}
+At every start, OpenCTI also checks `app:admin:password` against the password policy of the **Local** settings, unless `app:admin:externally_managed` is `true`. A password that fails it logs a warning; with `app:admin:secure_by_default` (`APP__ADMIN__SECURE_BY_DEFAULT`) set to `true`, the platform refuses to start instead, and refuses a new policy that the password does not meet. Choose an emergency password that meets your policy. See [Basic parameters](/reference/opencti/configuration/#basic-parameters).
+:::
 
 Three safety nets protect local login:
 

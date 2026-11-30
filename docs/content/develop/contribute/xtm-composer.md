@@ -40,7 +40,7 @@ This page sets up XTM Composer for development. You build it from source and run
 | `config/default.yaml` | The defaults of the main keys. Some keys are only commented examples there, and the `manager.debug` keys take their defaults from `src/config/settings.rs` |
 | `dev/` | IntelliJ IDEA run configurations, and examples for Podman and Kubernetes |
 
-A new container engine implements the `Orchestrator` trait of `src/orchestrator/mod.rs`: `get`, `list`, `start`, `stop`, `remove`, `refresh`, `deploy`, `logs` and `state_converter`, and `pull` when XTM Composer pulls the image itself. `src/orchestrator/composer.rs` calls `pull` before every deploy and refresh: when it fails, nothing is deployed and the running workload is kept. Docker, Podman, Swarm and Portainer implement it; Kubernetes keeps the default, which does nothing, because its nodes pull the image, and reports a pod stuck on its image through the `image_pull_error` of the container `get` returns.
+A new container engine implements the `Orchestrator` trait of `src/orchestrator/mod.rs`: `get`, `list`, `start`, `stop`, `remove`, `refresh`, `deploy`, `logs`, and `state_converter`, which turns the state of a container into the status XTM Composer reports to the platform, plus `pull` when XTM Composer pulls the image itself. `src/orchestrator/composer.rs` calls `pull` before every deploy and refresh: when it fails, nothing is deployed and the running workload is kept. Docker, Podman, Swarm and Portainer implement it; Kubernetes keeps the default, which does nothing, because its nodes pull the image, and reports a pod stuck on its image through the `image_pull_error` of the container `get` returns.
 
 Since 3.261127.0, XTM Composer redeploys a workload on a moving tag (`latest`, `rolling` or no tag) when the tag points to a new image. Two more methods of the trait serve it, both with a default:
 
@@ -95,7 +95,7 @@ Tag every workload with `self.labels(workload)`, which writes the `xtm-manager`,
 
    - `manager.id`: generate it once (`python3 -c 'import uuid; print(uuid.uuid4())'`) and keep it. OpenCTI accepts one XTM Composer per platform and refuses the registration of a second identifier.
    - `opencti.token`: the `app:admin:token` of your OpenCTI `development.json`.
-   - `opencti.daemon.selector`: `docker` or `podman`. The default is `kubernetes`.
+   - `opencti.daemon.selector`: `docker` or `podman`. The default is `kubernetes`. Each selector reads the block of its own engine: with `podman`, write the options under `podman:` instead of `docker:`, or XTM Composer ignores them.
    - `network_mode: host`, on Linux: XTM Composer gives each connector its own `opencti.url` as `OPENCTI_URL`, and OpenCTI gives it the RabbitMQ host of its configuration, `localhost` in development. On the host network, a connector reaches both. Without it, `localhost` in a container is the container itself.
 
 4. Run it from the root of the clone, with the development configuration:
@@ -111,7 +111,19 @@ Tag every workload with `self.labels(workload)`, which writes the `xtm-manager`,
 The console prints `Starting XTM composer`, then `Successfully loaded RSA private key (PKCS#8 format)` and `Manager registered`. In OpenCTI, at `http://localhost:3000`, deploy a connector from the catalog: XTM Composer starts its container, and `docker ps` lists it.
 :::
 
-To see more, set `manager.logger.level` to `trace`, and `manager.debug.show_env_vars` to `true` to print the environment variables of each connector XTM Composer starts (`show_sensitive_env_vars` also prints the secrets). Run with `RUST_BACKTRACE=1` to get the backtrace of a panic. Log files go to `logs/` next to the binary, `target/debug/logs/` for `cargo run`.
+To see more, set `manager.logger.level` to `trace`, and `manager.debug.show_env_vars` to `true` to log the environment variables of each connector when XTM Composer starts it, with the secrets masked unless `show_sensitive_env_vars` is `true`. Run with `RUST_BACKTRACE=1` to get the backtrace of a panic. Log files go to `logs/` next to the binary, `target/debug/logs/` for `cargo run`.
+
+### Change the RSA key
+
+XTM Composer sends its public key to OpenCTI each time it registers, at start. OpenCTI gives each connector it deploys an API token in its `OPENCTI_TOKEN` variable, encrypted with that key. It keeps the encrypted token in Redis for `app:composer_token_expiration` seconds, seven days by default, renewed at each read.
+
+:::only{opencti=">=7.261127"}
+Each connector has its own token, held by the user the connector runs as and named `Composer managed token (connector: <connector id>)`. When you generate a new key and restart XTM Composer, OpenCTI revokes the token of each connector and issues a new one, encrypted with the new key. The token is part of the configuration hash, so XTM Composer then refreshes the container of every connector. Deleting a connector, or making it run as another user, revokes its token.
+:::
+
+:::only{opencti="<7.261127"}
+The connectors that run as one user share its token, named `Composer managed token`, and OpenCTI keeps serving the token it encrypted with the previous key. After you generate a new key, revoke the `Composer managed token` of each connector user in OpenCTI: OpenCTI then issues a new token, encrypted with the new key.
+:::
 
 ## Test it
 

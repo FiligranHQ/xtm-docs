@@ -16,17 +16,34 @@ To check an IP address, a domain, a URL or a hash from an alert, paste it into t
 
 ## Before you start
 
-- Your role has the **Access knowledge** capability. The search bar only shows with it.
+- Your role has the **Access knowledge** capability.
 - **Ask AI** and **Files search** need an Enterprise Edition license. **Ask AI** also needs generative AI configured on the platform, and **Files search** needs [file indexing](/opencti/configure/file-indexing/) started.
+
+:::only{opencti="<7.261127"}
+Without **Access knowledge**, the search bar does not show.
+:::
+
+:::only{opencti=">=7.261127"}
+Without **Access knowledge**, the search bar only finds the pages of the platform you can open: see [Open a page of the platform](#open-a-page-of-the-platform).
+:::
 
 ## Check one value
 
-:::steps
-1. Click **Search the platform...** in the top bar and paste the value as you received it. Defanged values such as `hxxp://` or `example[.]com` are refanged before the search.
+::::steps
+1. Click the search bar in the top bar and paste the value as you received it. Defanged values such as `hxxp://` or `example[.]com` are refanged before the search.
+
+   :::only{opencti="<7.261127"}
+   The search bar reads **Search the platform...**.
+   :::
+
+   :::only{opencti=">=7.261127"}
+   The search bar reads **Type / to search**: press `/` on any screen to put the cursor in it, unless you are typing in another field or a dialog is open. To pick another key, or to turn the shortcut off so that the bar reads **Search the platform...**, see [Choose the key that opens the search](/opencti/use/profile/#choose-the-key-that-opens-the-search).
+   :::
+
 2. Press Enter. The **Knowledge search** tab lists the objects that match, the best matches first.
 3. Read each line: **Type** says what the value is in the platform, **Author** who reported it, **Labels** how it was tagged, and **Analyses** in how many reports and cases it appears.
 4. Click the observable or the indicator. Its **Overview** gives the score, the threats it relates to and the latest reports about it: [Explore observations](/opencti/use/explore/observations/#read-what-opencti-knows-about-a-value) explains how to read it.
-:::
+::::
 
 ::screenshot{id=opencti-search-keyword-results alt="Knowledge search results for 203.0.113.10: an indicator and an IPv4 address of that value, both by Example CERT and labeled c2, then two reports that mention the address."}
 
@@ -57,8 +74,8 @@ Your team checks dozens of values a day. In your browser settings, add a site se
 Bulk search checks a whole list at once, such as the addresses of a firewall alert or the CVEs of a bulletin, and splits it into what the platform knows and what it does not.
 
 :::steps
-1. In the search bar, click **Bulk search**, paste your values and press Enter. The bulk search page opens with your values in **Keywords to search**, one per line.
-2. Add or change values in **Keywords to search**, one per line or separated by commas. The results update as you type.
+1. In the search bar, click **Bulk search**. The bulk search page opens at once.
+2. Paste your values in **Keywords to search**, one per line or separated by commas. The results update as you type. A value of a single character is ignored.
 3. Read **Known entities**: the objects that match a value, with the number of **items** on the tab. Export them, or select them to act on them as in any list.
 4. Open **Unknown entities** to see the values the platform does not know.
 5. To record some of them, select them and click **Create unknown entities** in the toolbar. The **Import data** panel opens with a file of the selected values, which you can import directly or into a draft. See [Import files](/opencti/use/ingest/files/).
@@ -82,7 +99,7 @@ Bulk search looks for a case-insensitive exact match, not a partial one, in thes
 
 ## Find knowledge by keyword
 
-The same search bar finds threats, reports and any other object by name. It searches all STIX domain objects and STIX cyber observables you can access. Results are sorted by relevance: matches in the name, aliases and identifiers come first, then in the description, then in other attributes. Narrow them with filters, for example on the entity type or the author, as in any list. Pasting an internal or STIX identifier finds its object.
+The same search bar finds threats, reports and any other object by name. It searches all STIX domain objects and STIX cyber observables you can access. Results are sorted by relevance: matches in the name, the abstract and the identifiers come first, then in the description, then in other attributes such as the aliases. Narrow them with filters, for example on the entity type or the author, as in any list. Pasting an internal or STIX identifier finds its object.
 
 Every word you type gets an implicit trailing wildcard: `apt2` also finds `apt28` and `apt29`. You can also use:
 
@@ -107,12 +124,35 @@ Three sources reported the same intrusion set under slightly different names, an
 The list keeps three intrusion sets: **Velvet Harbor** by Example CERT, **Velvet Harbour** by Saltmarsh CERT and **Velvet Harbor Group** by Bluefin Labs. Without the filter, the reports, malware, indicators and infrastructure that mention the name follow them. [Merge them](/opencti/use/enrich/merge/) to keep one.
 :::
 
+::::only{opencti=">=7.261127"}
+## Open a page of the platform
+
+The search bar also finds the pages of the platform, such as a list, a tab or a settings page, so you reach them without going through the menus.
+
+:::steps
+1. In the search bar, type a few words of the page you want. From the second character, a list opens under the field.
+2. Each word you type must start a word of the page name, of its place in the menus or of the keywords the page is known by, in any order. Case and accents do not matter, and English words work whatever your language.
+3. Read the list. Its first line, **Search** followed by what you typed, runs a knowledge search. Up to ten pages follow, those whose name matches first. Each page shows its place in the menus, such as :menu[Data > Data sharing], and between quotes the keyword that matched when its name and place do not show it.
+4. Click a page, or highlight it with the arrow keys and press Enter: the page opens and the search bar empties. Ctrl-click or Command-click opens the page in a new tab, and Escape closes the list.
+:::
+
+::screenshot{id=opencti-search-application-pages alt="The top bar search with blocklist typed: under the field, the Search: blocklist line, then the pages Indicators, under Observations, and CSV feeds, under Data > Data sharing, each with the keyword blocklist in quotes."}
+
+The list only holds the pages you can open, as your capabilities, the license and the current draft allow, and leaves out the entity types your administrator hid. Without the **Access knowledge** capability, the list has no **Search** line, and Enter does nothing until you highlight a page.
+
+When you press Enter on a keyword instead, the **Knowledge search** tab shows the matching pages in an **Application pages** card above the results: two pages first, then up to ten with **Show more**.
+
+:::example[Find where the blocklist is published]
+A member hotel asks which feed carries your blocklist, and you no longer remember the menu of the feeds. Type `blocklist` in the search bar. Under the **Search** line, the list shows **Indicators**, under :menu[Observations], and **CSV feeds**, under :menu[Data > Data sharing], both with the keyword “blocklist”. Click **CSV feeds**: the list of the CSV feeds the platform publishes opens, and the search bar is empty again.
+:::
+::::
+
 ## Ask a question in plain language
 
 **Ask AI** turns a question into filters. For example, *intrusion sets targeting the hospitality sector in Europe* becomes filters on the type, the targeted sector and the targeted region.
 
 :::steps
-1. In the search bar, click **Ask AI**. If the Filigran AI Terms have not been accepted yet, the platform asks an administrator to validate them first.
+1. In the search bar, click **Ask AI**.
 2. Type your question or statement and press Enter.
 3. Check the filters the model built above the results, and adjust them if needed. A message says when some entities you mentioned were not found, or when no filter matched the question.
 :::
@@ -121,7 +161,7 @@ The model builds one level of filters joined by a single and/or mode, so check t
 
 ::::only{opencti=">=7.260811"}
 :::xtm-one[Natural language search with XTM One]
-When XTM One is connected to the platform, an XTM One agent can translate your question into filters instead of the platform model. If no agent is available for this task, the search says so. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+When XTM One is connected to the platform, an XTM One agent can translate your question into filters instead of the platform model. Until the Filigran AI Terms are accepted, **Ask AI** shows them to users with **Manage parameters** and stays disabled for other users, with a message to contact their administrator. If no agent is available for this task, the search says so. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 :::
 ::::
 
@@ -131,7 +171,7 @@ To choose which XTM One agent translates your question, click **Choose AI agent*
 
 ## Search inside files
 
-**Files search** extends a keyword search to the text of the files uploaded to the platform, in :menu[Data > Import] or in the **Data** tab of an object. It finds what was never turned into structured knowledge, for example a hostname that appears only in the PDF of a vendor report.
+**Files search** extends a keyword search to the text of the files that file indexing has indexed: the files in the **Data** tab of objects, and those of :menu[Data > Import] only if the indexing settings include them, within the file types and the maximum size set there. It finds what was never turned into structured knowledge, for example a hostname that appears only in the PDF of a vendor report.
 
 :::steps
 1. Search a keyword from the search bar.
@@ -141,9 +181,17 @@ To choose which XTM One agent translates your question, click **Choose AI agent*
 
 If the tab says **File indexing is not started.**, indexing must be set up first. Users with the **Access to file indexing** capability see a **Configure file indexing** button that leads to its settings; others are asked to contact their administrator. See [Search inside files](/opencti/configure/file-indexing/).
 
+:::only{opencti=">=7.261127"}
+In a draft, where the settings do not open, the button reads **Exit draft and configure file indexing**: it leaves the draft, then opens the file indexing settings.
+:::
+
 ## Search within a list
 
-Every list has its own search box above the lines. It searches only the objects of that list, combines with the list filters, and applies when you export the list. Graphs have a search box too, to find a node: see [Work with graphs](/opencti/use/analyze/graphs/).
+Most lists have their own search box above the lines. It searches only the objects of that list, combines with the list filters, and applies when you export the list. Graphs have a search box too, to find a node: see [Work with graphs](/opencti/use/analyze/graphs/).
+
+:::only{opencti=">=7.261127"}
+When you type in the value field of a filter, such as **Author** or **Labels**, the suggestions list the best matches first, as the keyword search ranks them, grouped by entity type. Before you type, they stay in alphabetical order.
+:::
 
 To search all entities or all relationships with filters, without starting from one menu, open :menu[Data > Entities] or :menu[Data > Relationships]. These two lists cover every type and accept the same filters as the other lists. The [filter key reference](/reference/opencti/filter-keys/) lists every filter key and operator, including the special keys of the filter menu such as **In regards of**.
 

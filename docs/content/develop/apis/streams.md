@@ -13,7 +13,7 @@ migrated_from:
   - opencti:/reference/streaming/
 ---
 
-OpenCTI sends every change of its knowledge base as a stream of events, over server-sent events (SSE): a long HTTP response that the platform keeps writing to. A consumer, such as the stream connector of a SIEM or another OpenCTI instance, stays connected and applies each creation, update, deletion and merge as it happens, and resumes where it stopped after a cut. This page is the reference of the protocol: the endpoints, the events and their fields, the parameters, the rules a live stream follows to keep a consumer consistent, and the settings a platform engineer tunes. To create a live stream and watch its consumers in the interface, see [Share knowledge with your security tools](/opencti/use/share/feeds/#create-a-live-stream). Every event below was received from OpenCTI 7.261030 on the demo data, and trimmed.
+OpenCTI sends every change of its knowledge base as a stream of events, over server-sent events (SSE): a long HTTP response that the platform keeps writing to. A consumer, such as the stream connector of a SIEM or another OpenCTI instance, stays connected and applies each creation, update, deletion and merge as it happens, and resumes where it stopped after a cut. This page is the reference of the protocol: the endpoints, the events and their fields, the parameters, the rules a live stream follows to keep a consumer consistent, and the settings a platform engineer tunes. To create a live stream and watch its consumers in the interface, see [Share knowledge with your security tools](/opencti/use/share/feeds/#create-a-live-stream). Every event below was received from OpenCTI 7.261127.0 on the demo data, and trimmed.
 
 ::diagram{id=develop-apis-streams}
 
@@ -125,7 +125,7 @@ A `delete` carries the object as it was before the change. When an update makes 
 ```text
 id: 1793573168595-0
 event: delete
-data: {"version":"4","type":"update","scope":"external","message":"Update 2 elements","data":{"id":"indicator--a6b80844-c4b6-5dc7-aee8-3a0af2933801","type":"indicator","name":"guest-wifi-velvet.example","extensions":{"extension-definition--ea279b3e-5c71-4632-ac08-831c66a786ba":{"score":65}}},"context":{},"event_id":"1793573168569-0"}
+data: {"version":"4","type":"update","scope":"external","message":"Update 2 elements","origin":{"socket":"query","user_id":"88ec0c6a-13ce-5e39-b486-354fe4a7084f","group_ids":["337534e7-30f8-4bc8-9c54-782693914905"],"organization_ids":[]},"data":{"id":"indicator--a6b80844-c4b6-5dc7-aee8-3a0af2933801","type":"indicator","name":"guest-wifi-velvet.example","extensions":{"extension-definition--ea279b3e-5c71-4632-ac08-831c66a786ba":{"score":65}}},"context":{},"event_id":"1793573168569-0"}
 ```
 
 When the object itself is deleted, `data.type` is `delete` and the event has no `context`.
@@ -199,7 +199,7 @@ curl -N "https://opencti.example.com/stream/d6ac3e7d-a29c-4c88-92b6-00c43ef2c7bf
 
 On the demo data, the SIEM stream answered with the author `Example CERT` as a dependency, then the four indicators that match its filters, `203.0.113.31`, `reservations-velvet.example`, `guest-wifi-login.example` and `checkin-velvet.example`, then the live events.
 
-- Without `from`, the stream sends an `error` event, `Recovery mode is only possible with a start date.`, and nothing else.
+- Without `from`, the stream sends an `error` event and nothing else. Its `message` is `An unexpected error occurred`, with the `request_id` that leads to the cause in the platform log: `Recovery mode is only possible with a start date.`
 - During a recovery, the `id` of each event is the update date of the object it carries, so IDs follow the update dates rather than the stream. If a recovery is cut, start it again with the same `from` and `recover`, and make the consumer apply events by STIX ID, so that objects received twice change nothing.
 
 ::::only{opencti=">=7.260811"}

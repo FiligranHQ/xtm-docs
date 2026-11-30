@@ -144,6 +144,6 @@ Two sources of equal trust can keep resetting the score of the same indicator. T
 
 ## What's next
 
-- [Keep indicators from decaying](/opencti/configure/decay/exclusions/) for indicators that must never expire.
+- [Keep indicators from decaying](/opencti/configure/decay/exclusions/) for indicators that must not decay.
 - [Indicator lifecycle](/opencti/use/analyze/indicators-lifecycle/), what analysts see.
 - [How OpenCTI works](/opencti/concepts/architecture/) for the managers that run in the background.

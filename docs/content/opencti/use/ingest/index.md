@@ -90,6 +90,10 @@ Open the actions menu (⋮) of a feed to act on it. From version 7.260811, use t
 | **Export** | Downloads the configuration as a JSON file, without credentials. A CSV or JSON feed carries its mapper in the file |
 | **Delete** | Deletes the feed. The data it imported stays |
 
+:::only{opencti=">=7.261127"}
+**Stop** also interrupts a run in progress of a CSV feed, or of a JSON feed with **Sub pagination** on, before its next page. A CSV feed sends no more bundles: those it already sent are still written. A JSON feed sends nothing from that run. In both cases the state stays where it was, so the next run after **Start** fetches the same data again.
+:::
+
 ### Share feed configurations
 
 A feed exported as JSON can be imported on another platform. Credentials are not exported, so you enter them again.
@@ -102,7 +106,7 @@ To import a configuration file, use the import button of the built-in card in th
 To import a configuration file, use the import button next to the create button of the feed tab and choose the file. The creation form opens, filled with the configuration: check it, then create the feed.
 ::::
 
-The XTM Hub shares ready-made configurations for OpenCTI streams, TAXII feeds, RSS feeds and CSV feeds. **Import from Hub** opens the XTM Hub library when your platform can reach it. If your platform is [registered with the XTM Hub](/opencti/configure/xtm-hub/), **Deploy in OpenCTI** on the XTM Hub opens the filled creation form directly on your platform.
+The XTM Hub shares ready-made configurations for OpenCTI streams, TAXII feeds, RSS feeds and CSV feeds. **Import from Hub** opens the XTM Hub library when your platform can reach it. If your platform is [registered with the XTM Hub](/opencti/configure/xtm-hub/), deploying a configuration from the XTM Hub opens the filled creation form directly on your platform.
 
 ## Rights you need
 

@@ -17,15 +17,23 @@ This page explains which events the OpenCTI activity records and when, and the s
 
 ## The events screen
 
-Open :menu[Settings > Activity > Events]. You need an Enterprise Edition license and the **Access security activity** capability. Dashboard widgets with the **Activity & history** perspective open the same list, at `/dashboard/audits`.
+Open :menu[Settings > Activity > Events]. You need an Enterprise Edition license and the **Access security activity** capability.
+
+:::only{opencti=">=7.261127"}
+The former address of this list, `/dashboard/audits`, now opens :menu[Settings > Activity > Events], with the filters, search and sorting written in the address, so that bookmarks keep working.
+:::
+
+:::only{opencti="<7.261127"}
+The same list also answers at `/dashboard/audits`.
+:::
 
 ::screenshot{id=opencti-activity-events alt="The Events screen of Settings, Activity: a list of events with their timestamp, user, event type, event scope and message, under the filter bar and the Include knowledge checkbox."}
 
 - Each line gives the **Timestamp**, the **User**, the **Event type**, the **Event scope** and a **Message** such as ``creates user `jdoe@example.com` ``.
-- Click a line to open **Activity raw detail**: the message of the event, the fields it changed with their old and new values, and the **Raw data**. When the event concerns an element that still has a page, **Instance context** gives a **View the element** link to it.
+- Click a line to open **Activity raw detail**: the message of the event, the fields it changed with their old and new values, and the **Raw data**. On a line of knowledge history or on an extended event, **Instance context** gives a **View the element** link to the element concerned. Audit events have no such link.
 - Search the messages, and add filters, for example on the event type, the event scope or the user.
-- Tick **Include knowledge** to add the [knowledge history](/opencti/configure/activity/#three-kinds-of-records) to the list. The checkbox shows when you also have the **Access knowledge** capability.
-- Export the list as CSV with the export button. The file holds the 5,000 most recent events that match your filters, with one column per field: identifiers, type, scope, status, timestamp, user, element concerned, message and changes.
+- Tick **Include knowledge** to add the [knowledge history](/opencti/configure/activity/#three-kinds-of-records) and the extended events to the list: both are stored as history. The checkbox shows when you also have the **Access knowledge** capability; without it, the screen lists audit events only.
+- Export the list as CSV with the export button. The file holds the first 5,000 events of the list as it stands, with your filters, search and sorting: the 5,000 most recent with the default sorting by timestamp. It has one column per field: identifiers, type, scope, status, timestamp, user, element concerned, message and changes.
 
 ## Event types and scopes
 
@@ -37,18 +45,34 @@ Open :menu[Settings > Activity > Events]. You need an Enterprise Edition license
 | `mutation` | `create`, `update`, `delete` | Audit, or extended for personal objects | A user creates, changes or deletes a platform object: [Audit events](#audit-events) and [Extended events](#extended-events) say which |
 | `mutation` | `unauthorized` | Audit | A user tries a change their capabilities do not allow |
 | `file` | `read`, `download` | Extended | A user opens or downloads a file |
-| `file` | `create`, `delete` | Extended | A user uploads a file, a new version of a file, or an analyst workbench, or deletes one |
+| `file` | `create`, `delete` | Extended | A file to import, an export, an analysis or an analyst workbench is uploaded, or one of them is deleted. A file uploaded to an entity, a new version of it and its deletion give an event that activity triggers catch but that the events screen does not list; the upload shows in the **History** of the entity instead |
 | `file` | `disseminate` | Audit | A user sends files to a dissemination list |
 | `command` | `search` | Extended | A user runs a global search |
 | `command` | `enrich`, `analyze` | Extended | A user asks a connector to enrich or analyze an entity |
-| `command` | `import`, `export` | Extended | A user asks for a file import or an export |
+| `command` | `import`, `export` | Extended | A user asks for a file import or an export of knowledge |
 | `command` | `send` | Audit | An administrator sends an [email template](/opencti/configure/email-templates/) to a user |
+
+:::only{opencti=">=7.261127"}
+These events are audit events too, recorded for everyone:
+
+- `authentication` · `logout` with the message `logout (maximum session lifetime reached)`: a session reached the [maximum session lifetime](/opencti/administer/cookies/#end-sessions-after-a-fixed-time) set by `app:session_max_lifetime`, and the platform ended it. An ended session gives one event, even when several of its requests reach the limit at the same time.
+- `ingestion_health`, with the scopes `critical`, `degraded` and `recovered`: the [health of a connector, a feed or a synchronizer](/opencti/use/ingest/connectors/) changed and stayed so. The message names the source and what fails, and the status is error, except for `recovered`.
+- `command` · `export` and `import` for a configuration preset: a user exports or imports the configuration of the platform, with **Export Bootstrap Platform Bundle** or **Import Bootstrap Platform Bundle**.
+:::
 
 ## Audit events
 
 Audit events are recorded for every user as soon as Enterprise Edition is on, and written to the audit log. They cover the creation, update and deletion of the objects that shape the platform: users, groups, roles and authentication settings; platform parameters; customization such as entity settings, custom fields, rules, retention and decay rules; connectors and ingestion feeds; data sharing feeds and streams; and collaboration objects shared with others. For example, creating a user writes ``creates user `jdoe@example.com` `` in the audit log.
 
 The [audit event reference](/reference/opencti/audit-events/) lists each of these events by area, with its type, scope and message, so that you can pick the right ones for a filter or a trigger.
+
+:::only{opencti=">=7.261127"}
+Each run of a [retention policy](/opencti/configure/retention/) that deletes something, or fails to, writes one audit event of type `mutation` and scope `delete`, by the retention manager, such as ``Retention rule `Old activity` deleted `120` `activity` entries, `2` failed``. Its data gives the counts: per entity type for knowledge, with the identifiers of the deleted entries for history and activity.
+:::
+
+:::only{opencti=">=7.260811 <7.261127"}
+Each run of a [retention policy](/opencti/configure/retention/) that deletes history or activity entries writes one audit event of type `mutation` and scope `delete`, by the retention manager, such as ``Retention rule `Old activity` deleted `120` `activity` entries``, with the identifiers of the deleted entries.
+:::
 
 ## Extended events
 
@@ -79,7 +103,13 @@ Each audit event is also written as one JSON line to the audit log file and to t
 }
 ```
 
-`level` is `error` for failed actions. `auth` carries the user and the origin of the request, including the HTTP headers listed in `app:audit_logs:trace_request_headers`. Values of the fields listed in `app:app_logs:logs_redacted_inputs`, such as passwords, are replaced by `*** Redacted ***`. To choose where the log goes, see [Choose what activity is recorded](/opencti/configure/activity/configuration/#send-activity-to-your-log-pipeline).
+`level` is `error` for failed actions. `auth` carries the user and the origin of the request, including the HTTP headers listed in `app:audit_logs:trace_request_headers`. Values of the fields listed in `app:app_logs:logs_redacted_inputs`, such as passwords, are replaced by `*** Redacted ***`.
+
+:::only{opencti=">=7.261127"}
+A text value longer than 8,192 characters, such as a long description, is stored cut there and ends with `[truncated]`, so that the event can still be stored: the **Raw data** of the events screen shows this value. In the audit log, `resource.data` is cut sooner: a text longer than `app:app_logs:control:max_string_size` characters, 5,000 by default, keeps its first 4,997 characters and ends with `...`. The message itself is not cut.
+:::
+
+To choose where the log goes, see [Choose what activity is recorded](/opencti/configure/activity/configuration/#send-activity-to-your-log-pipeline).
 
 ## Watch the platform from your SIEM
 

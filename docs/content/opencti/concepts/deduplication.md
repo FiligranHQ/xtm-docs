@@ -30,11 +30,15 @@ OpenCTI never stores the same object twice. When you, a connector or a feed crea
 Every object has several identifiers, and a match on any of them is a match:
 
 - **The standard ID**, shown as **Standard STIX ID**. The platform computes it from the ID contributing properties of the type, listed in [Properties that identify entities](#properties-that-identify-entities) and [Properties that identify observables](#properties-that-identify-observables). The same properties always give the same ID, on every OpenCTI instance.
-- **Other STIX IDs**, shown as **Other STIX IDs**: the IDs the object had in the sources it came from, and its former standard IDs.
+- **Other STIX IDs**, shown as **Other STIX IDs**: the IDs the object had in the sources it came from, the standard IDs of the objects merged into it, and, for observables, their former standard IDs.
 - **One ID per alias**, for types with aliases: the ID the object would have if the alias were its name.
 - **One ID per hash**, for files, artifacts and X.509 certificates.
 
-Names are compared without case and without spaces around them: "Velvet Harbor" and "velvet harbor " give the same ID. Aliases, MITRE IDs and label values are compared the same way.
+:::only{opencti=">=7.261127"}
+The built-in Traffic Light Protocol (TLP) markings, TLP:CLEAR, TLP:GREEN, TLP:AMBER, TLP:AMBER+STRICT and TLP:RED, also hold in **Other STIX IDs** the IDs of the OASIS TLP 2.0 marking definitions, which many STIX producers use. A partner's bundle that marks a report with the OASIS ID of TLP:AMBER gets your TLP:AMBER marking. The upgrade adds these IDs to existing platforms, except an ID that another object of your platform already holds.
+:::
+
+Names are compared without case and without spaces around them: "Velvet Harbor" and "velvet harbor " give the same ID. Aliases, MITRE IDs and label values are compared the same way. Observables keep their case: a file name, a mutex name or a URL is only stripped of the spaces around it.
 
 Then the platform acts on what it found:
 
@@ -42,10 +46,10 @@ Then the platform acts on what it found:
 | --- | --- |
 | Nothing | The object is created |
 | One object | That object is updated with the incoming data, within the limits of confidence |
-| Several objects | Observables that share hashes are merged into one, then updated. For other types, the platform updates the object that has the computed standard ID, or the one that already carries the incoming STIX ID. When the incoming STIX ID belongs to a second object, it merges the two first, keeping the one with the higher confidence |
+| Several objects | Observables that share hashes are merged into one, then updated. For other types, the platform updates the object that has the computed standard ID, or the one that already carries the incoming STIX ID. When the incoming STIX ID belongs to a second object, it merges the two first, keeping the one with the higher confidence. When none of them has the computed standard ID and the data comes with the update flag, as from the feeds the platform ingests, synchronizers and connectors that send with update, the platform merges all the objects found into one, then updates it |
 | An object you cannot see | The creation fails with "Restricted entity already exists". When request access is set up, you can ask for access to it. See [Let users request access](/opencti/administer/request-access/) |
 
-An automatic merge needs the same confidence as a manual one: the user or connector must have a max confidence level at least equal to the confidence of every object merged. Otherwise, the platform does not merge and updates one of the objects.
+An automatic merge needs the same confidence as a manual one: the user or connector must have a max confidence level at least equal to the confidence of every object merged. Otherwise, the import of that object fails with "User effective max confidence level is insufficient to update this element", and no object is updated.
 
 ## Why two objects did not become one
 
@@ -99,7 +103,7 @@ The abstract of a Note also contributes to its ID, with its content and creation
 
 ### Names and aliases
 
-For Attack Patterns, Campaigns, Channels, Courses of Action, Events, Incidents, Infrastructures, Intrusion Sets, Languages, Malware, Narratives, Threat Actors, Tools, Vulnerabilities, identities (except Security Platforms) and locations, each alias is an identifier too. As a result:
+For Attack Patterns, Campaigns, Channels, Courses of Action, Events, Incidents, Infrastructures, Intrusion Sets, Languages, Malware, Narratives, Threat Actors, Tools, Vulnerabilities, identities (except Security Platforms) and locations, each alias is an identifier too. An alias is not an identifier of an Attack Pattern or a Course of Action that has a MITRE ID, nor of a Position that has coordinates, because their ID does not come from the name. As a result:
 
 - Creating a Malware named like the alias of an existing Malware updates the existing one.
 - The names and aliases of a type form one set of unique values. Adding an alias that is already the name or an alias of another object of the same type fails with "This update will produce a duplicate". To bring the two together, [merge them](/opencti/use/enrich/merge/).
@@ -159,16 +163,24 @@ When the platform updates an existing object, the [confidence levels](/opencti/c
 | Single values, such as the description | Replaced by the incoming value, if it is not empty | Filled only if empty |
 | Lists, such as aliases | Incoming values added | Filled only if empty |
 | Labels and external references | Added | Added |
-| Markings and other references | Added. An object keeps one marking per type, the highest: TLP:AMBER replaces TLP:GREEN, never the reverse | Filled only if empty |
+| Markings and other references | Added; a reference that holds a single value, such as the parent directory of a file, is replaced. An object keeps one marking per type, the highest: TLP:AMBER replaces TLP:GREEN, never the reverse | Filled only if empty |
 | Author | Replaced only if the incoming confidence is strictly higher | Filled only if empty |
 | Confidence | Set to the incoming confidence | Kept |
 | Score, validity and revocation of an indicator | Updated, see [Indicator lifecycle](/opencti/use/analyze/indicators-lifecycle/) | Kept |
 
 Three more rules complete the picture:
 
-- **Nothing is removed.** An upsert adds and replaces; it never empties a field or removes a value. Only a synchronizer set to **Use perfect synchronization** replaces data exactly, removals included. See [Live streams](/opencti/use/ingest/streams/).
+- **Nothing is removed.** An upsert adds and replaces; it never empties a field or removes a value. Only a synchronizer set to **Use perfect synchronization**, which replaces data exactly, or a playbook whose **Manipulate knowledge** component removes or replaces values, removes data. See [Live streams](/opencti/use/ingest/streams/).
 - **Identifiers and creators always accumulate.** Whatever the confidence, the source's STIX ID goes into **Other STIX IDs**, and the user or connector joins the **Creators**.
 - **Dates only widen.** When the confidence allows the change, the original creation date keeps the oldest value, a relationship keeps the earliest start time and the latest stop time, and a sighting keeps the earliest first seen and the latest last seen. See [Meaning of dates](/opencti/concepts/dates/#how-a-new-import-moves-the-dates), which also explains the dates that do not widen.
+
+:::only{opencti=">=7.261124"}
+An incoming entity without **First seen** or **Last seen** keeps the stored ones, unless they would no longer bound the period it brings. See [Meaning of dates](/opencti/concepts/dates/#how-a-new-import-moves-the-dates).
+:::
+
+:::only{opencti="<7.261124"}
+In this version, an incoming entity without **First seen** or **Last seen**, from a source allowed to change it, empties the stored dates.
+:::
 
 :::only{opencti="<7.261030"}
 In this version, one exception to "nothing is removed": a reference that holds a single value, such as the author, can be emptied by an incoming duplicate that comes without it. For the author, that takes a strictly higher confidence; for other single references, such as the parent directory of a file, an equal one.

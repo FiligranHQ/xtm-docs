@@ -10,7 +10,7 @@ owner: docs-develop
 last_reviewed: 2026-11-27
 ---
 
-The manifest describes a connector to the OpenCTI catalog: its name and description on the catalog card, the Docker image XTM Composer deploys, and the settings the deployment form asks for. A connector ships it as two files in its `__metadata__/` folder; a catalog gathers the manifests of many connectors in one JSON file that OpenCTI loads. This page lists every field as OpenCTI 7.261119 reads it, then builds the catalog of the [hospitality threat feed connector](/develop/build/connector/).
+The manifest describes a connector to the OpenCTI catalog: its name and description on the catalog card, the Docker image XTM Composer deploys, and the settings the deployment form asks for. A connector ships it as two files in its `__metadata__/` folder; a catalog gathers the manifests of many connectors in one JSON file that OpenCTI loads. This page lists every field OpenCTI reads, then builds the catalog of the [hospitality threat feed connector](/develop/build/connector/).
 
 ::screenshot{id=opencti-ingest-connectors-catalog alt="The connector catalog shows one card per manifest, with its logo, title, short description, use cases and a Deploy button for the connectors XTM Composer can run."}
 
@@ -21,7 +21,7 @@ The manifest describes a connector to the OpenCTI catalog: its name and descript
 | `__metadata__/connector_manifest.json` | What the catalog shows and what XTM Composer deploys | The catalog build; pycti, which reports `container_version` and `slug` when the connector registers |
 | `__metadata__/connector_config_schema.json` | The connector's settings, as a JSON Schema | The catalog build, which copies it into the manifest as `config_schema` |
 | `__metadata__/logo.png` | The logo of the card (any `logo.*` file) | The catalog build, which embeds it as a `data:` URL in `logo` |
-| A catalog, such as `manifest.json` | `id`, `name`, `description`, `version`, and the `contracts`: one manifest per connector | OpenCTI, at start and every `catalog_manager:interval` |
+| A catalog, such as `manifest.json` | `id`, `name`, `description`, `version`, and the `contracts`: one manifest per connector | OpenCTI, as [Load your catalog](#load-your-catalog) describes |
 
 The [OpenCTI-Platform/connectors](https://github.com/OpenCTI-Platform/connectors) repository builds its catalog, `manifest.json`, from the `__metadata__/` folders of its connectors, and each OpenCTI release embeds it. Your own catalogs come on top of it: see [Load your catalog](#load-your-catalog).
 
@@ -29,18 +29,18 @@ The [OpenCTI-Platform/connectors](https://github.com/OpenCTI-Platform/connectors
 
 | Field | Type | What OpenCTI does with it |
 | --- | --- | --- |
-| `title` | String | The name on the card. A deployment's display name starts from the default of `CONNECTOR_NAME`, not from the title |
+| `title` | String | The name on the card. A deployment's display name starts from the `default` of `CONNECTOR_NAME` in `config_schema`, not from the title |
 | `slug` | String, lowercase words joined by `-` | The identifier of the connector across versions. A deployed connector follows the latest compatible version of its slug |
 | `description` | String | The description on the connector's page in the catalog |
 | `short_description` | String | The text of the card |
-| `logo` | `data:` URL of an image, or `null` | The logo of the card. Any other value, a plain URL included, makes OpenCTI refuse the whole catalog. The catalog build fills it from `logo.*` |
+| `logo` | `data:` URL of an image, or `null` | The logo of the card. The catalog build fills it from `logo.*`. Any other value, a plain URL too, makes OpenCTI refuse the whole catalog |
 | `use_cases` | Strings | Facets of the catalog, such as `Market Vertical & Mission-Specific Intelligence` or `Vulnerability & Exploit Awareness` |
 | `solution_categories` | Strings | Facets of the catalog, such as `Threat Intelligence Feed` or `Enrichment & Reputation` |
-| `license_type` | `Free`, `Commercial` or `null` | A facet of the catalog, to filter free and commercial connectors |
+| `license_type` | `Free`, `Commercial` or `null` | The license, a facet of the catalog: its **License type** filter shows the free or the commercial connectors |
 | `contact` | String | Who supports the connector |
 | `verified`, `last_verified_date` | Boolean, date or `null` | Whether Filigran verified the connector, and when. Deploying a connector that is not verified asks the administrator to acknowledge that Filigran does not support it |
 | `playbook_supported` | Boolean | Whether the connector can run as a playbook step. Match it with `playbook_compatible=True` in the connector code |
-| `max_confidence_level` | Integer, 0 to 100 | The confidence level the deployment form proposes for the service account it creates. Required in this format: only the `"manifest_schema_version": "1"` format sets 100 when it is absent |
+| `max_confidence_level` | Integer, 0 to 100 | The confidence level the deployment form proposes for the service account it creates. Always set it: in this format, OpenCTI gives it no default; only the `"manifest_schema_version": "1"` format sets 100 when it is absent |
 | `support_version` | Semantic version range, such as `>=7.261030.0` | The platform versions the connector works with. The catalog marks the connector incompatible on other versions |
 | `subscription_link` | URL or `null` | Where to subscribe to the data source |
 | `source_code` | URL | Where the code lives |
@@ -83,16 +83,16 @@ A JSON Schema (draft 2020-12) of type `object`. Each property is a setting, name
 
 | Keyword | Effect in the deployment form and in XTM Composer |
 | --- | --- |
-| `type` | `string`, `integer`, `number`, `boolean` or `array` (of strings): the form shows any other type as unsupported |
+| `type` | `string`, `integer`, `number`, `boolean` or `array` (of strings). Any other value that is not a JSON Schema type, such as `dict`, makes OpenCTI refuse the whole catalog; the form shows an `object` setting as unsupported |
 | `description` | The help text of the field |
 | `default` | The value the form proposes. A field left empty takes it |
 | `enum` | A choice list |
 | `format: password` | A secret: the form hides it, OpenCTI stores it encrypted with the public key of XTM Composer, never returns it, and keeps the stored value when an update leaves the field empty. Mark every key and password this way |
-| `required` | The fields the form asks for first; the others are under **Advanced options** |
+| `required` | The fields at the top of the form; the others are under **Advanced options** |
 | `deprecated: true` | Hidden from the form |
-| `additionalProperties` | No effect on a deployment: OpenCTI keeps only the settings the schema lists |
+| `additionalProperties` | No effect: OpenCTI keeps only the settings the schema lists, whatever its value. List every setting the connector reads |
 
-OpenCTI validates every deployment against the schema and refuses an invalid one with a message that names the field, such as `Missing required field`. A few settings never appear in the form: `OPENCTI_URL`, which XTM Composer sets, `OPENCTI_TOKEN` and `CONNECTOR_TYPE`, which the platform sets, and `CONNECTOR_RUN_AND_TERMINATE`, which nothing sets: the connector runs with its own default. `CONNECTOR_ID` comes from the deployment, and the default of `CONNECTOR_NAME` becomes the default display name. `OPENCTI_TOKEN` is a token of the deployment's service account, which OpenCTI creates and encrypts for XTM Composer.
+OpenCTI checks every deployment against the schema when you create or update it, and refuses an invalid one with a notification that names the field, such as `Missing required field`. A few settings never appear in the form: `OPENCTI_URL`, which XTM Composer sets, `OPENCTI_TOKEN` and `CONNECTOR_TYPE`, which the platform sets, and `CONNECTOR_RUN_AND_TERMINATE`, which nothing sets: the connector runs with its own default. `CONNECTOR_ID` comes from the deployment, and the default of `CONNECTOR_NAME` becomes the default display name. `OPENCTI_TOKEN` is a token of the deployment's service account, which OpenCTI creates and encrypts for XTM Composer.
 
 The schema of the hospitality threat feed connector:
 
@@ -225,11 +225,25 @@ The result, `example-cert-catalog.json`, starts like this:
         ...
 ```
 
+:::only{opencti=">=7.261119"}
 OpenCTI also reads a newer catalog format, marked with `"manifest_schema_version": "1"`, where each contract carries `version`, `image_name`, `image_type`, `min_version` and `max_version`, and puts `playbook_supported` and `max_confidence_level` under `additional_properties`. Write the format above unless you generate catalogs with the tools of the connectors repository.
+:::
 
 ## Load your catalog
 
-List your catalogs in `app:custom_catalogs` (`APP__CUSTOM_CATALOGS`) of the platform, as a JSON array of file paths the platform can read or `http(s)://` URLs. The catalog manager loads them next to the built-in catalog; their connectors appear in :menu[Integrations], **Available** tab, and XTM Composer deploys the ones with `manager_supported: true`. [XTM Composer](/deploy/integrations/composer/#add-your-own-connectors-to-the-opencti-catalog) shows the Docker Compose block. Filigran may remove this setting in a later version.
+:::only{opencti=">=7.261030"}
+List your catalogs in `app:custom_catalogs` (`APP__CUSTOM_CATALOGS`) of the platform, as a JSON array of file paths the platform can read or `http(s)://` URLs. The catalog manager loads them next to the built-in catalog, at start and every `catalog_manager:interval`.
+:::
+
+:::only{opencti=">=7.261127"}
+A catalog URL is a destination the platform's configuration sets, so `outbound_requests:block_internal_destinations` never blocks it: the catalog can sit on a server of your internal network.
+:::
+
+:::only{opencti="<7.261030"}
+List your catalogs in `app:custom_catalogs` (`APP__CUSTOM_CATALOGS`) of the platform, as a JSON array of file paths the platform can read. OpenCTI reads them next to the built-in catalog the first time it needs the catalog, and keeps them until it restarts: restart the platform after you change a catalog.
+:::
+
+The connectors of your catalogs appear in :menu[Integrations], **Available** tab, and XTM Composer deploys the ones with `manager_supported: true`. Deploying needs the Enterprise Edition and an XTM Composer registered on the platform. [XTM Composer](/deploy/integrations/composer/#add-your-own-connectors-to-the-opencti-catalog) shows the Docker Compose block. Filigran may remove this setting in a later version.
 
 Push the image to a registry XTM Composer can pull from: [Pull integrations from a private registry](/deploy/integrations/private-registry/) covers a registry that needs credentials. An XTM Composer that sets `manager.image_tag_suffix`, as its FIPS image does with `-fips`, pulls the suffixed tag, such as `connector-hospitality-feed:1.0.0-fips`: push that tag too, or it deploys nothing and logs the failed pull on the connector. See [Configure XTM Composer](/deploy/integrations/configure-composer/#xtm-composer-itself) for the values it accepts.
 
