@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-29
 edition: ee
 ---
 
@@ -69,13 +69,13 @@ Under the fleet's name, the header shows its orchestrator, its workspace, and a 
 | **Approval** | Which of the fleet's actions wait for a person: see [Choose what waits for a person](#choose-what-waits-for-a-person). |
 | **Schedule** | What the fleet will do, and when. |
 | **Operations** | The fleet's runs, delegations, work items, shared state and worksets. |
-| **ROI** | What the fleet's work is worth against what it costs, for the people who manage it. To someone who is not an administrator, when fewer people than the **Smallest group shown apart** set in Settings used the fleet in the period, the tab shows only their own use of it, or says that the totals are hidden. See [Follow what agents do and what they cost](/xtm-one/administer/observability/). |
+| **ROI** | What the fleet's work is worth against what it costs, for the people who manage it. It counts the runs of the fleet's own members only. An agent outside the fleet whose **Trace supervision allow-list** names one of its members supervises it: the tab says how many do, and what they cost, but their runs count in the organization total only. After a [reset to its factory state](#reset-a-built-in-fleet-to-its-factory-state), the tab says from which date it measures. To someone who is not an administrator, when fewer people than the **Smallest group shown apart** set in Settings used the fleet in the period, the tab shows only their own use of it, or says that the totals are hidden. See [Follow what agents do and what they cost](/xtm-one/administer/observability/). |
 
 ### Read Platform Health's fleet
 
 **Platform Health** is the fleet of the platform's built-in supervisor: its orchestrator, also named Platform Health, and the Memory Steward, Quality Analyst, Flow Lab and Experimenter, working in a company-managed workspace also named Platform Health. Every user sees it, and nobody changes it, administrators included. Its header shows **Read-only**, whose tooltip reads "Platform Health is built in and read-only.", and **Settings** is its only action: no **Modify with AI**, no **Duplicate**, no **Enable fleet** and no **ROI** tab. **Fleet settings** open with every field locked, and **About** lists the fleet's prerequisites without a fix or a **Set up**. The platform writes the fleet's whole definition again at every start, so a change would not last anyway.
 
-Its automations start from Platform Health's own cycles, never from this page: an administrator turns on **Enable Platform Health**, off by default, and sets its schedules and budget in :menu[Administration > Settings > Agents and automations > Platform Health]. See [Set up the platform in Settings](/xtm-one/administer/settings/#agents-and-automations).
+Its automations start from Platform Health's own cycles, never from this page: an administrator turns on **Platform Health for XTM One**, off by default, in the **Status** block at the top of :menu[Administration > Settings > Agents and automations > Platform Health], and sets its schedules and budget below it. See [Set up the platform in Settings](/xtm-one/administer/settings/#agents-and-automations).
 
 ::screenshot{id=xtm-one-build-fleets-platform-health alt="The page of Platform Health's built-in fleet, as an administrator sees it: the Built-in and Read-only badges under its name, Settings as the only action at the top right, no Duplicate, Modify with AI or Enable fleet, and the tabs up to Operations, without ROI."}
 
@@ -85,8 +85,8 @@ A fleet is opt-in: opening it, even a built-in one, switches nothing on. The fle
 
 :::steps
 1. On the fleet's page, click **Set up**, or **Enable fleet**. When some automations are already on, the button reads **Enable N more**.
-2. In **Run as**, keep yourself, or, as an administrator, pick another user, such as a service account. The automations use that user's connected modules, model and memory.
-3. Untick the automations to leave off. An automation marked **Needs OpenCTI**, or another module, needs one the user has not connected: connect it from **Open Integrations**, run as another user, or leave the automation out.
+2. For each module the automations act in, **Act in OpenCTI as**, **Act in OpenAEV as** or **Act in OpenCRQ as** picks the user whose connection, markings and rights XTM One uses there. It starts on you when you have that module connected. An administrator can pick any active user, such as a service account; a user without the module connected is listed but cannot be picked.
+3. Untick the automations to leave off. An automation marked **Needs OpenCTI**, or another module, needs one the chosen user has not connected: connect it from **Open Integrations**, pick another user, or leave the automation out.
 4. Check the estimate, from the fleet's documented triggers, of how many runs a month it takes, and click **Enable N automations**.
 :::
 
@@ -95,10 +95,10 @@ The setup shows these choices one screen at a time, in this order:
 1. What the fleet does, its triggers and its estimate of runs a month.
 2. The integrations of each capability, a step you can leave for later: see [Choose the integrations of each capability](#choose-the-integrations-of-each-capability).
 3. Its [human approval level](#choose-what-waits-for-a-person).
-4. Who it runs as, and which automations to switch on.
+4. Who XTM One acts as in each module, and which automations to switch on.
 5. **Review and enable**: what switches on, and what is still missing.
 
-Opening the setup switches nothing on: only its last confirmation does. The end screen says what runs and what is missing.
+Opening the setup switches nothing on: only its last confirmation does. The end screen says what runs and what is missing. The fleet's automations are not switched on while a module they act in has nobody chosen: **Review and enable** then reads **Nobody chosen for** that module, and **Choose who XTM One acts as** goes back to the field. An automation that acts in no module runs as the person who enables the fleet. When the chosen user is deactivated or loses the module's connection, the automations that act as them stop until you pick another user.
 
 **Pause all** switches off every automation of the fleet that is on; the runs already started finish. **Resume** switches back on exactly those. On the Fleets page, select several fleets you manage to pause or resume them at once.
 
@@ -111,12 +111,12 @@ Opening the setup switches nothing on: only its last confirmation does. The end 
 On the built-in CTEM loop fleet, **Set up** gives an XTM One administrator a guided setup instead, **Set up the CTEM loop**. It has six steps, and each one is saved on its own: **Back**, **Skip** and **Continue** move between them.
 
 :::steps
-1. Organization: check the primary assets, the software entries and the ticketing target the loop works from. **Open Settings > Organization** changes them.
-2. Modules: read which modules are **Connected** or **Not connected**, and who the loop runs as.
-3. Ecosystem: choose the integrations of each capability, on the same card as the fleet's **Members** tab.
-4. Gates: choose which of the loop's actions wait for a person.
-5. Preview: read how many automations switch on.
-6. Enable: click **Review and enable** to read the estimate of runs, leave any automation out and switch the others on. Then click **Finish setup**.
+1. **Organization context**: check the primary assets, the software entries and the ticketing target the loop works from. **Open Settings > Organization** changes them.
+2. **Modules**: read which modules are **Connected** or **Not connected**. Under **Run agentic checks as**, pick the user Platform Health reads the modules as to check them, one with access to every connected module, and click **Save**.
+3. **Security stack**: choose the integrations of each capability, on the same card as the fleet's **Members** tab.
+4. **Gates and autonomy**: choose which of the loop's actions wait for a person.
+5. **What the fleet will do**: read how many automations switch on.
+6. **Turn on the CTEM loop**: click **Review and enable** to read the estimate of runs, leave any automation out and switch the others on. Then click **Finish setup**.
 :::
 
 When the loop is on, **The CTEM loop is set up** offers **Send a test signal**, which opens **Signals** on the trace of that signal, and **Open the command center**. Otherwise, **The setup is saved, the CTEM loop is off**, and **Review and enable** switches it on when you are ready.
@@ -124,6 +124,20 @@ When the loop is on, **The CTEM loop is set up** offers **Send a test signal**, 
 ### Start the setup over
 
 A fleet still being built can read **Paused** or **Partially on** after a few tries. To start over, ask the assistant of **Modify with AI** to set the fleet back to not set up. It says how many automations it would switch off, and acts only once you confirm. Every automation is then off and the fleet reads **Not set up** again, but nothing is deleted: **Enable fleet** switches them back on. The runs already started finish, and an automation an emergency stop holds stays as it is. The same people as for **Pause all** may do it: on a built-in fleet, an administrator only.
+
+### Reset a built-in fleet to its factory state
+
+Setting a fleet back to not set up only switches its automations off. On a built-in fleet, an administrator can also put everything else back as a fresh install ships it: the fleet is off and not set up, and its agents keep only the integrations it ships with.
+
+:::steps
+1. On the fleet's page, open **More actions** at the top right and click **Reset to factory state**.
+2. Read **What is reset**, one line per change with how many: the automations switched off, the users they ran as cleared, the bindings removed from the members, the approval pins and the gates you added removed, and the human approval level, the members' definitions, the fleet's settings and its documentation back to what ships. It always ends with **Value (ROI) restarts from now**.
+3. Type the fleet's name, and click **Reset fleet**.
+:::
+
+**What is kept** reads "Run history, cases and findings, the audit trail and the workspace.", and the members' open work items stay too. The fleet's **ROI** then counts only what happens from the reset on, and the earlier runs keep their traces. A fleet that reads "The fleet is already in its factory state." can still be reset, to make its value start again. The reset is refused during an emergency stop: when the stop holds some of the fleet's automations, the dialog names them, to resume from the emergency stop first.
+
+An administrator can also ask the assistant of **Modify with AI** to reset the fleet. It first says what would be reset, and resets only once you confirm with the fleet's exact name, under the same rules.
 
 ## Choose the integrations of each capability
 
@@ -144,7 +158,7 @@ The members of a fleet need tools, such as an asset inventory or a ticketing sys
 
 When you change the fleet's choice while some members have their own, **Replace the custom choices?** asks what to do: **Replace** gives them the new choice, **Keep their choice** leaves them as they are.
 
-On a built-in fleet, the members, their handovers and the shipped gates stay as the product ships them, but the integrations of its capabilities, its human approval level, which of its actions wait and the gates you add are yours. Every release keeps your choices.
+On a built-in fleet, the members, their handovers and the shipped gates stay as the product ships them, but the integrations of its capabilities, its human approval level, which of its actions wait and the gates you add are yours. Every release keeps your choices, until an administrator [resets the fleet to its factory state](#reset-a-built-in-fleet-to-its-factory-state).
 
 ## Choose what waits for a person
 
@@ -183,15 +197,15 @@ Whoever manages the fleet sees, in the hero of **About**, a chip that counts its
 4. For a suggestion that needs nothing, click **Dismiss**, pick a **Reason (optional)**: **Standing decision**, **False positive**, or **Other reason** with one line of your own. **Dismiss all** dismisses every suggestion with the same reason.
 :::
 
-A dismissal holds while the member concerned is unchanged, for 90 days at most. **Show dismissed (N)** lists who dismissed what, when and why, and **Restore** brings a suggestion back. A suggestion you fix goes away the next time the page opens.
+A dismissal holds for 90 days at most, while the part of the member it is about is unchanged: its handovers, whether it takes chats, its automations, its knowledge bases, its tools or its description. Editing a member's name, description or persona brings back only a suggestion about its description. **Show dismissed (N)** lists who dismissed what, when and why, and **Restore** brings a suggestion back. A suggestion you fix goes away the next time the page opens.
 
 ::screenshot{id=xtm-one-build-fleets-suggestions alt="Suggestions for this fleet on Sophie Laurent's fleet Velvet Harbor response: each suggestion names its kind and member, the finding and the suggested fix, such as Crisis briefer that cannot consult Night shift triage, with Fix with AI or Apply, Open and Dismiss below, and Show dismissed, Fix all with AI and Dismiss all at the top."}
 
 ### Let the orchestrator check the fleet's health every week
 
-Every fleet orchestrator, except Platform Health's, gets an automation named "Weekly fleet health check", unless the fleet does without it, switched off until you enable the fleet: **Enable fleet** lists it with the others. It runs on Mondays at 07:00 UTC, and only when the fleet has a health finding, so a healthy fleet costs no model call. The findings include a member whose latest run failed, a schedule silent for 14 days, an overdue work item, a shared state entry over its size limit, and a member that used more than three times its daily tokens.
+Every fleet orchestrator, except Platform Health's, gets an automation named "Weekly fleet health check", unless the fleet does without it, switched off until you enable the fleet: **Enable fleet** lists it with the others. It runs on Mondays at 07:00 UTC, and only when the fleet has a health finding, so a healthy fleet costs no model call. The findings include a member whose latest run failed, a schedule that let one of its times pass by more than an hour with nothing recorded, an overdue work item, a shared state entry over its size limit, a member that used more than three times its daily tokens, and a member shared with people who run it without its owner's personal integrations, because the owner did not choose [**Use my integrations through this agent**](/xtm-one/build/sharing/). A schedule counts only the times it was on for, so a monthly schedule between two runs, or one switched back on after its time, is not reported.
 
-The orchestrator releases the work items still claimed by runs that ended, on its own. For everything else, it sends the fleet's owner one advisory, through the channel its automation names or else as a work item, and does not repeat a finding already sent. When a finding needs nothing, such as a cost spike you accept, tell the assistant of **Modify with AI**, with your reason: it dismisses the finding, and the weekly check no longer counts it. A finding dismissed alone comes back when its evidence changes.
+The orchestrator releases the work items still claimed by runs that ended, on its own. For everything else, it sends the fleet's owner one advisory, through the channel its automation names or else as a work item, and does not repeat a finding already sent. A decision overdue for a person is named in the advisory with a link to its card: the platform has already reminded that person, and the orchestrator files no second decision about it. When a finding needs nothing, such as a cost spike you accept, tell the assistant of **Modify with AI**, with your reason: it dismisses the finding, and the weekly check no longer counts it. A finding dismissed alone comes back when its evidence changes.
 
 To do without the weekly check, delete its automation, or ask the assistant of **Modify with AI** to switch the fleet's health check off: either way, XTM One does not create it again. The assistant can also make an automation of one of the fleet's members its health check instead, or bring the weekly check back.
 
@@ -210,7 +224,11 @@ An agent of the fleet can work with an agent outside the platform through an age
 
 A partner's tooltip names its integration and the addresses of its agent cards. Click a partner to open its integration, and **Back to the fleet** to come back. These lines are not handovers: you cannot draw, change or remove one on the graph. They come from binding the integration to the agent, on the agent's **Configuration** > **Tooling** or on the integration's page: see [Connect agents to your tools with integrations](/xtm-one/build/integrations/). The graph shows only the integrations you can see, and no partner while AI is off.
 
-An inbound partner works with the agent alone, by default. To let it read the fleet too, open the agent's **Configuration** > **Tooling** and, under the A2A integration it exposes, turn on **Partners read this agent's fleet**. A partner's task then also reads the agent's home fleet, its health, its work items and the build that runs. It never reads another fleet, and never writes. The switch is off by default, and cannot be changed while AI is off.
+An inbound partner works with the agent alone, by default. To let it read the fleet too, open the agent's **Configuration** > **Tooling** and, under the A2A integration it exposes, turn on **Partners read this agent's fleet**. A partner's task then also reads the agent's home fleet, its health, its work items and the build that runs. It never reads another fleet, and never writes.
+
+To let it read further, turn on **Partners read fleets and runs as the owner** under the same integration. A partner's task then reads the fleets and fleet health that the user its work runs as can read, that user's own runs and the company-managed ones, and the build that runs. That user is the agent's owner, or the user an administrator chose for a company-managed agent. It still never writes, and each of these reads writes an entry in the audit logs naming the partner's task. With both switches on, this one wins.
+
+Both switches are off by default, and cannot be changed while AI is off. Switching one off narrows the next read of a task already running.
 
 ## Change, copy or delete a fleet
 

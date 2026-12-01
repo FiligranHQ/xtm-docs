@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-analyst, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-29
 ---
 
 The page of a software tells you where it runs: each of its versions, the assets it is installed on, and the software it depends on. When a vulnerability names a software, open its page to see which versions and assets it reaches.
@@ -39,6 +39,16 @@ The **CPE** fact gives the Common Platform Enumeration (CPE) name of the softwar
 
 **Installed on** shows 25 rows per page. Type the name of an asset to find it.
 
+## How a vulnerability reaches a software
+
+A new vulnerability signal reaches the software of your inventory through the software that OpenCTI relates to its Common Vulnerabilities and Exposures (CVE) identifier, by name or by CPE. XTM One matches on three things:
+
+- **The product.** A name matches as a whole name, not as one of its words. A bare operating system or vendor name, such as `Windows`, `Linux` or `Microsoft`, names only itself: never `Windows Server` nor `Microsoft Excel`. A generic word, such as `Client` or `Agent`, names only a software of that exact name.
+- **The platform.** A software built for one operating system, by its CPE or its name (`Office for Windows`), never reaches an asset that reports another one. When either side is unknown, the match stands.
+- **The version.** An install verifies the version when it reports one: inside the version or range the CVE's software names, or, when that names none, below the CVE's fixed version. The fixed version comes from the signal, else from the software that remediates the vulnerability in OpenCTI, else from a course of action that names a version.
+
+A vulnerability that reaches assets by software name only, with no running version verified, opens no case. Its signal stops as **Unmatched**, with "Version not verified: matched on 1 asset by software name, no running version proven". It becomes a case once an asset reports the affected product with its version. A signal that names its asset, or whose source proves the exposure, keeps its path to a case.
+
 ## Read its dependencies
 
 An SBOM, the software bill of materials imported on an asset, can say what a software depends on:
@@ -58,7 +68,7 @@ To delete a software entered by hand, click **Delete** next to its name, then co
 :::example[Grand Meridian finds its property management system]
 At Grand Meridian Hotels, the Infrastructure team entered its property management system by hand: Example Hospitality Property Suite, version 8.4, on the Property management database. A vendor bulletin mentions Property Suite, so Hélène Marchetti opens it on the **Software** tab.
 
-The page reads "1 asset · 1 version". **Installed on** lists the Property management database at version 8.4. Its **CPE** is **Not resolved**, so XTM One matches it by its product name. Hélène asks the Infrastructure team for the fixed version.
+The page reads "1 asset · 1 version". **Installed on** lists the Property management database at version 8.4. Its **CPE** is **Not resolved**, so XTM One matches a CVE on it by its product name, and checks version 8.4 against the version the CVE names. Hélène asks the Infrastructure team for the fixed version.
 :::
 
 ## What's next

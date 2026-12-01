@@ -30,7 +30,7 @@ Each part lives where its data is:
 ## What you need
 
 - **XTM One** in the Enterprise Edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
-- **OpenCTI** connected to XTM One, with its signal sources on: see [Choose the sources of each trigger path](/xtm-one/use/ctem-signals/#choose-the-sources-of-each-trigger-path).
+- **OpenCTI** connected to XTM One, with its signal sources on: see [Choose the sources of each signal type](/xtm-one/use/ctem-signals/#choose-the-sources-of-each-signal-type).
 
 ## How it unfolds
 

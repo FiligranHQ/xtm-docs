@@ -89,7 +89,7 @@ With no accepted risk, the card says "No accepted risk with an expiry in the pri
 
 A duration under one hour reads "Under 1 hour". Under 48 hours it reads in hours, and beyond in days, both to one decimal. "Median of 4 cases" under the figure says how many cases reached that step. A step no case reached yet says "No case yet", never 0.
 
-**Closed on proof** is the share of resolved cases whose latest validation passes, such as "75%" over "3 of 4 resolved cases". A case resolved on written evidence alone does not count as proven. Before any case is resolved, it says "No resolved case yet".
+**Closed on proof** is the share of resolved cases whose latest validation passes, such as "75%" over "3 of 4 resolved cases". A case resolved on written evidence alone does not count as proven. Nor does a case an agent closed at scoping as not relevant, such as a threat that scores under the **Threat relevance minimum** of the prioritization policy: it counts among the resolved cases, with no validation behind it. Before any case is resolved, it says "No resolved case yet".
 
 Before the first case, the card says "No case yet: the measures start with the first case the loop opens".
 

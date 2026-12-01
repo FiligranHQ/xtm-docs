@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, platform-engineer, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
+last_reviewed: 2026-11-29
 migrated_from:
   - xtm-one:/usage/resources/relays/
 ---
@@ -45,7 +45,7 @@ Two lists decide what a relay reaches, and a request must pass both:
 
 :::steps
 1. Under **Where will it run?**, choose **Linux**, **Windows**, **macOS**, **Docker** or **Kubernetes**.
-2. Optionally enter a **Relay name (optional)**. The machine's hostname is used otherwise.
+2. Optionally enter a **Relay name (optional)**. The machine's hostname is used otherwise. On **Kubernetes**, enter the number of **Replicas** instead, from 1 to 10, 2 by default.
 3. Under **What may it reach?**, list the services the relay may carry requests to.
 4. Click **Generate the install command**, and run the command inside the network: as root on Linux and macOS, in an elevated PowerShell on Windows, on a Docker host, or with `kubectl` against a cluster in the network. On a machine, it downloads the relay from your XTM One, checks its signature and installs it as a system service.
 5. Wait in the dialog: once the relay connects, it says the relay is connected, and you can route resources through the group.
@@ -54,6 +54,8 @@ Two lists decide what a relay reaches, and a request must pass both:
 ::screenshot{id=xtm-one-build-relays-enroll alt="The Enroll a relay in Paris datacenter dialog on Docker: the optional relay name, booking-tools.grand-meridian.example:443 under What may it reach?, taken from the group's allowed destinations, and Generate the install command."}
 
 The enrollment key in the command is shown only once. A key for one machine enrolls one relay and expires soon; a key for several Kubernetes replicas stays valid for 7 days, and each replica enrolls as its own relay. Your XTM One serves the Linux, Windows and macOS installers itself; the Docker and Kubernetes commands pull the `xtmone/relay` image, so on a network without internet access, make it available from a registry the network reaches. A relay installed as a service updates itself; a relay in a container is updated by pulling a newer image.
+
+An XTM One built from source serves no installer. For **Linux**, **macOS** and **Windows**, the enrollment dialog then says so and gives the commands for a relay binary already on the machine, built from source or unpacked from a release. They set the relay's allow-list in `XTM_RELAY_ALLOWED_DESTINATIONS`, enroll it with `xtm-one-relay enroll`, and start it with `xtm-one-relay run`. Unlike the installer, they set up no system service: keep the relay running with the tools of the machine. Copy them before you close the dialog: the key in them is shown only once.
 
 ### Change what a relay reaches
 
@@ -82,7 +84,7 @@ The **Relays** tab of :menu[Tools & Integrations > Connections] lists the relay 
 
 - The group's name, zone and description, with a **Company-managed** or **Shared** badge.
 - Its relays online out of its relays enrolled. The dot is green while one relay is online, amber when the group has relays and none is online, grey when it has none yet.
-- How many integrations and MCP servers are routed through it.
+- How many integrations, MCP servers and flows are routed through it.
 - How many **Allowed destinations** it sets, or **Each relay's list** when it sets none and leaves the decision to the relays.
 
 The search box finds a group by its name, zone, description or tags. Click a card to open the group's page.

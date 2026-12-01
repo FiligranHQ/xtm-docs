@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "1.261126.1",
-  "source": "XTM-One-Platform/xtm-one@a0f8c71: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "version": "1.261129.0",
+  "source": "XTM-One-Platform/xtm-one@9684b08: backend/app/core/config.py, docs/docs/deployment/configuration.md",
   "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations**, and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [
@@ -3667,6 +3667,15 @@
           ]
         },
         {
+          "key": "CTEM_SIGNAL_INTAKE_DB_POOL_SIZE",
+          "cells": [
+            "`CTEM_SIGNAL_INTAKE_DB_POOL_SIZE`",
+            "",
+            "`4`",
+            "The number of PostgreSQL connections the CTEM signal intake keeps for itself (4 by default, at least 1), apart from the platform's own pool. A signal source's webhook delivery is stored at once and answered `202`; the autonomous tick then records the queued signals on these connections, so a large OpenCTI catch-up never takes the connections the interface waits on. Raise it to drain a large backlog faster, and count it in the connections your PostgreSQL allows."
+          ]
+        },
+        {
           "key": "KB_SYNC_TIMEOUT_SECS",
           "cells": [
             "`KB_SYNC_TIMEOUT_SECS`",
@@ -4513,6 +4522,33 @@
           ]
         },
         {
+          "key": "CTEM_SIGNAL_DISCARDED_RETENTION_DAYS",
+          "cells": [
+            "`CTEM_SIGNAL_DISCARDED_RETENTION_DAYS`",
+            "",
+            "`30`",
+            "How long, in days, a CTEM signal the scope gate discarded is kept after it was last seen (30 by default). An hourly sweep deletes the older ones, in batches, and records one entry in the audit logs when it deleted some; a later sighting records the signal again and the gate decides it anew. A signal a person dismissed or linked to a case is never deleted, and the sweep is skipped while a purge of every signal runs. `0` keeps them. Also in Settings > Usage and quotas > Observability, under **Coordination retention**, as **Discarded CTEM signals (days)**: a value saved there, from 0 to 3650, wins over the variable."
+          ]
+        },
+        {
+          "key": "CTEM_SIGNAL_WATCHLIST_RETENTION_DAYS",
+          "cells": [
+            "`CTEM_SIGNAL_WATCHLIST_RETENTION_DAYS`",
+            "",
+            "`90`",
+            "How long, in days, a watchlist CTEM signal is kept after it was last seen (90 by default). The hourly sweep of `CTEM_SIGNAL_DISCARDED_RETENTION_DAYS` deletes the older ones, except a signal linked to a case. `0` keeps them. Also in Settings > Usage and quotas > Observability, under **Coordination retention**, as **Watchlist CTEM signals (days)**: a value saved there, from 0 to 3650, wins over the variable."
+          ]
+        },
+        {
+          "key": "CTEM_SIGNAL_UNMATCHED_RETENTION_DAYS",
+          "cells": [
+            "`CTEM_SIGNAL_UNMATCHED_RETENTION_DAYS`",
+            "",
+            "`30`",
+            "How long, in days, an unmatched CTEM signal, one that matches nothing in your inventory, is kept after it was last seen (30 by default). The hourly sweep of `CTEM_SIGNAL_DISCARDED_RETENTION_DAYS` deletes the older ones, except a signal a person dismissed or linked to a case. The window also bounds the signals decided again when the organization profile changes (its assets, owned domains, software or products): an older one waits for its next sighting. `0` keeps them. Also in Settings > Usage and quotas > Observability, under **Coordination retention**, as **Unmatched CTEM signals (days)**: a value saved there, from 0 to 3650, wins over the variable."
+          ]
+        },
+        {
           "key": "WORKSET_RESOLVED_RETENTION_DAYS",
           "cells": [
             "`WORKSET_RESOLVED_RETENTION_DAYS`",
@@ -5008,6 +5044,15 @@
             "",
             "",
             "How often, in seconds, the worker sweeps the CTEM cases (3600, one hour, by default; a value under 60 is raised to 60, and one that is not a whole number reads as the default). The sweep checks again the signals parked without a case, opens the cases of the confirmed signals still waiting unless case opening is paused, gives an owner to the open cases that have none, closes the cases whose assets were archived or removed, marks the cases past their SLA (`ctem_case.sla_breached`) and raises the stalled ones (`CTEM_CASE_STALL_HOURS`). It is skipped while a purge of every signal runs. Without Redis, the worker sweeps at every tick."
+          ]
+        },
+        {
+          "key": "CTEM_CASE_OPEN_PER_MINUTE",
+          "cells": [
+            "`CTEM_CASE_OPEN_PER_MINUTE`",
+            "",
+            "",
+            "The number of new CTEM cases the platform opens per minute, for each vertical (10 when unset). Every automatic opening (scope gate, sweep, drain) takes from this budget; the confirmed signals past it stay waiting and open on the next minutes, and a signal that joins a case already open takes nothing. `0` or a negative value removes the limit; a value that is not a whole number reads as 10."
           ]
         },
         {

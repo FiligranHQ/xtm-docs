@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti]
 personas: [ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-29
 edition: ee
 migrated_from:
   - xtm-one:/usage/agents/
@@ -68,7 +68,7 @@ The registered OpenCTI integration is managed by the platform: every call carrie
 5. Click **Apply**, then **Save** in the card. The button under the integration now reads the number of tools selected.
 :::
 
-::screenshot{id=xtm-one-build-agents-tool-scope alt="The Tool Scope dialog of OpenCTI - Cyber Threat Intelligence Platform for the Velvet Harbor watcher, opened on All tools: 63 tools (all), each with its checkbox and description, the search, the All tools and None buttons, and Apply."}
+::screenshot{id=xtm-one-build-agents-tool-scope alt="The Tool Scope dialog of OpenCTI - Cyber Threat Intelligence Platform for the Velvet Harbor watcher, opened on All tools: every tool of the integration, each with its checkbox and description, their count, the search, the All tools and None buttons, and Apply."}
 
 To make the integration read-only for this agent instead, ask the General Assistant in the chat, for example "Make the OpenCTI - Cyber Threat Intelligence Platform integration read-only on the Velvet Harbor watcher agent". A read-only integration keeps its tools that only read, those named to list, get, search, fetch, query, download and the like, and loses every other one, including a tool whose name does not say it reads and tools added to it later. XTM One enforces it when the agent runs: a write tool is not offered to the agent, and a call that names one is refused, whatever the prompt says. The same integration can stay writable on another agent. Removing the integration from the agent removes the mark.
 
@@ -80,7 +80,9 @@ By default, an agent that may write to OpenCTI does not change the knowledge dir
 
 Out of edit mode, the card reads **Writes: Live** or **Writes: Draft only** under the integration when the agent does not inherit. A read-only integration never writes, whatever **Writes** says.
 
-Knowledge bases follow the same rule: under **Configuration** > **Knowledge**, each bound knowledge base reads **Read-only (search only)** until you turn on writing for it.
+An agent that works in a draft stays in it when it consults another agent, hands it a background task or passes it the conversation: that agent reads and writes in the same draft. A draft holds knowledge only, not the platform's settings: while the agent works in one, its tools refuse to change the entity type settings, vocabularies, status templates, decay and retention rules or exclusion lists of OpenCTI, and write nothing. Reading them stays open.
+
+Knowledge bases start read-only too: under **Configuration** > **Knowledge**, each bound knowledge base reads **Read-only (search only)** until you turn on writing for it.
 
 ## Choose what it knows about your organization
 
@@ -156,7 +158,7 @@ On the assignment's page, **Overview** holds the trigger, the run-as identity an
 
 An assignment woken by every event or every schedule often has nothing to do. Two gates, on its **Prompt & Bindings** tab, stop such a run before it spends anything. Click **Edit** on the **Action Prompt** card to set them:
 
-- **Tool check** calls one read-only tool of the agent, such as `list_work_items`, with the JSON object of **Tool arguments (JSON)**, and says when the run goes ahead: **Runs when the result is not empty** (the default), **Runs when the result is empty**, or **Runs when a field matches**: a **Field path** such as `$.status` that **is one of**, **is none of** or **contains** the **Values**. The platform calls the tool without any model: a run whose check fails is skipped, with no tokens spent. A check that cannot be evaluated, because the agent has no such tool or the tool fails, never blocks the run.
+- **Tool check** calls one read-only tool of the agent, such as `list_work_items`, with the JSON object of **Tool arguments (JSON)**, and says when the run goes ahead: **Runs when the result is not empty** (the default), **Runs when the result is empty**, or **Runs when a field matches**: a **Field path** such as `$.status` that **is one of**, **is none of** or **contains** the **Values**. The platform calls the tool without any model: a run whose check fails is skipped, with no tokens spent. A check whose tool fails, or returns nothing to test, never blocks the run. A check that names a tool the agent does not have, or an object that no longer exists, skips every run as misconfigured, and the run's summary says so.
 - **Gate prompt** asks the model whether to run, after the tool check, for example "Is this a question I should answer? YES or NO."
 
 The card sets one check. From the chat, the General Assistant can add up to three more to it, in one of two ways: checks that must all pass, or alternatives, where the run goes ahead as soon as one check passes and is skipped only when every one fails. Saving the card keeps them. A skipped run's summary starts with "Skipped: gate check" and names each check that failed.
@@ -175,7 +177,7 @@ To count an agent's work in ROI, declare the unit of work its runs deliver, such
 4. Click **Save outcomes**.
 :::
 
-The card then shows the unit and the counting mode, with **Edit** and **Stop counting**; only the people who can edit the agent see them. An agent in a fleet counts the fleet's unit, marked as inherited from the fleet, until you click **Customize**; **Reset to inherited** returns to the fleet's. A built-in agent ships with its own unit, of **Origin** **Default**: an administrator can **Customize** it, and **Reset to default** brings it back. An assignment counts the agent's unit unless it declares its own, in the same card under **Prompt & Bindings** on the assignment's page.
+The card then shows the unit and the counting mode, with **Edit** and **Stop counting**; only the people who can edit the agent see them. An agent in a fleet counts the fleet's unit, marked as inherited from the fleet, until you click **Customize**; **Reset to inherited** returns to the fleet's. A built-in agent ships with its own unit, of **Origin** **Default**: an administrator can **Customize** it, and **Reset to default** brings it back. An assignment counts the agent's unit unless it declares its own, in the same card under **Prompt & Bindings** on the assignment's page. The agents of a built-in fleet [reset to its factory state](/xtm-one/build/fleets/#reset-a-built-in-fleet-to-its-factory-state) count only from the reset: their earlier runs and their cost leave the figures, and keep their traces.
 
 On the agent's **Value** tab, the **ROI** section comes first, above the run budget. It reads its figures over **Last 7 days**, **Last 30 days** (the default) or **Last 90 days**:
 
@@ -222,7 +224,7 @@ The General Assistant builds agents too. Describe the agent in the chat: it crea
 
 Platform Health is the platform's built-in supervisor. Its own agents read the agents you opt in: they diagnose them from their conversations, ratings and costs, consolidate their memories, and measure a better persona, skill or assignment prompt on copies before proposing it. Nothing changes on your agent until one of its managers approves a proposal.
 
-Platform Health works only once an administrator turns on **Enable Platform Health**, off by default, in :menu[Administration > Settings > Agents and automations > Platform Health], and only on the agents its **Supervision scope** covers. See [Set up the platform in Settings](/xtm-one/administer/settings/#agents-and-automations).
+Platform Health works only once an administrator turns on **Platform Health for XTM One**, off by default, under **Status** in :menu[Administration > Settings > Agents and automations > Platform Health], and only on the agents its **Supervision scope** covers. See [Set up the platform in Settings](/xtm-one/administer/settings/#agents-and-automations).
 
 :::steps
 1. At the bottom of the agent's **Overview**, under its configuration, find the **Improvement by Platform Health** row.
@@ -243,7 +245,7 @@ The built-in tools of **Configuration** > **Tooling** list **Platform Health** t
 The tools of Platform Health's own agents, **Platform Health specialists**, are internal: diagnosis, experiments and evaluations on sandbox copies, the Flow Lab, memory consolidation, module checks and improvement proposals. They are listed only on those agents, and their writes refuse any caller but Platform Health: neither a tool picker, a chat nor :menu[Tools & Integrations > Tools] offers them.
 
 :::example[The CTI team rates the watcher's answers down]
-In May 2026, Camille Roux and the CTI team rate several answers of the Velvet Harbor watcher **Not helpful**: its summaries leave out the indicators. Hélène Marchetti, the CISO, has turned on **Enable Platform Health**. Sophie Laurent opens the watcher's **Overview**, turns on **Opt in to improvement** in **Improvement by Platform Health** and confirms with **Turn on**. She then clicks **Proposals and cycles**, then **Improve with Platform Health**.
+In May 2026, Camille Roux and the CTI team rate several answers of the Velvet Harbor watcher **Not helpful**: its summaries leave out the indicators. Hélène Marchetti, the CISO, has turned on **Platform Health for XTM One**. Sophie Laurent opens the watcher's **Overview**, turns on **Opt in to improvement** in **Improvement by Platform Health** and confirms with **Turn on**. She then clicks **Proposals and cycles**, then **Improve with Platform Health**.
 
 A few days later, the row reads "1 proposal awaits approval". In **Proposals and cycles**, Sophie finds a **Persona** proposal with **Measured gain**, **Awaiting your decision**. She expands it: the diff adds a line that asks for the indicators of each report, in a table, and **Measured** compares the current persona and the variant on the conversations the team rated. She clicks **Approve**. The next summaries list the indicators, and Platform Health keeps watching the ratings in case the change measures worse.
 :::

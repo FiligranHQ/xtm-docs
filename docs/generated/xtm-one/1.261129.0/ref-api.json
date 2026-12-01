@@ -1,8 +1,8 @@
 {
   "name": "api",
-  "version": "1.261126.1",
-  "source": "XTM-One-Platform/xtm-one@a0f8c71: backend/app/main.py, backend/app/api",
-  "intro": "Every route of the XTM One REST API: 1168 in 72 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
+  "version": "1.261129.0",
+  "source": "XTM-One-Platform/xtm-one@9684b08: backend/app/main.py, backend/app/api",
+  "intro": "Every route of the XTM One REST API: 1178 in 72 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
   "filter": "Filter by path or by what a route does",
   "sections": [
     {
@@ -27,6 +27,14 @@
             "`PUT`",
             "`/api/v1/agents/{agent_id}/a2a/partner-fleet-reads`",
             "Switch the #2202 opt-in on the agent's live exposure."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/agents/{agent_id}/a2a/partner-owner-reads",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/agents/{agent_id}/a2a/partner-owner-reads`",
+            "Switch the #2638 opt-in on the agent's live exposure."
           ]
         }
       ]
@@ -1560,7 +1568,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/browser-profiles`",
-            ""
+            "The profiles the caller may use; with url, those whose application or declared applications cover its host."
           ]
         },
         {
@@ -2600,11 +2608,19 @@
           ]
         },
         {
+          "key": "POST /api/v1/ctem-signals/attack-surface/reraise-baseline",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/attack-surface/reraise-baseline`",
+            "Raise as a drift every undeclared, in-scope baseline host the latest pass saw."
+          ]
+        },
+        {
           "key": "POST /api/v1/ctem-signals/evaluate",
           "cells": [
             "`POST`",
             "`/api/v1/ctem-signals/evaluate`",
-            "Run the reconcile and scope gate again on every open signal (after a policy change); counts by state."
+            "Run the reconcile and scope gate again on the open signals (after a policy change), one page per call."
           ]
         },
         {
@@ -2620,7 +2636,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/ctem-signals/purge`",
-            "What a purge would delete now (`{signals, cases}`), the confirmation word, and the running or last job."
+            "What a purge would delete now (`{signals, cases}`), the module artifacts a `remove` purge would consider per module, the confirmation word, the resync routes with their default windows, and the running or last job."
           ]
         },
         {
@@ -2629,6 +2645,14 @@
             "`POST`",
             "`/api/v1/ctem-signals/purge`",
             "Purge every signal and the cases they opened or joined, administrators only."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/purge/resume-resync",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/purge/resume-resync`",
+            "Run again only the resync step of the last failed purge job, on the routes it did not finish."
           ]
         },
         {
@@ -2656,11 +2680,19 @@
           ]
         },
         {
+          "key": "POST /api/v1/ctem-signals/sources/legacy-opencti-objects",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/sources/legacy-opencti-objects`",
+            "Remove legacy OpenCTI objects: the Threat response triggers, playbooks and notifiers left in OpenCTI, per integration a Signals source is on for; `dry_run` (default) lists them."
+          ]
+        },
+        {
           "key": "POST /api/v1/ctem-signals/triage",
           "cells": [
             "`POST`",
             "`/api/v1/ctem-signals/triage`",
-            "Dismiss, restore or re-check the signals the caller may read, at most 2000 per call."
+            "Dismiss, restore or re-check the signals the caller may read, one page per call."
           ]
         },
         {
@@ -2923,6 +2955,30 @@
             "`GET`",
             "`/api/v1/decisions/backfill`",
             "The health probe of the backfill (S2b): the count check per source and the read switch."
+          ]
+        },
+        {
+          "key": "GET /api/v1/decisions/delegations",
+          "cells": [
+            "`GET`",
+            "`/api/v1/decisions/delegations`",
+            "The decision delegations: which agent answers which scope's decisions, for whom."
+          ]
+        },
+        {
+          "key": "POST /api/v1/decisions/delegations",
+          "cells": [
+            "`POST`",
+            "`/api/v1/decisions/delegations`",
+            "Let an agent answer a fleet's or a workspace's decisions on the caller's behalf; audited, revocable."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/decisions/delegations/{delegation_id}",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/decisions/delegations/{delegation_id}`",
+            "End a decision delegation; the row stays for the audit."
           ]
         },
         {
@@ -3890,7 +3946,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/integrations/{integration_id}/github-webhooks`",
-            "Return the list of GitHub repo webhooks managed by this integration."
+            "Return the list of GitHub webhooks managed by this integration."
           ]
         },
         {
@@ -3907,6 +3963,22 @@
             "`DELETE`",
             "`/api/v1/integrations/{integration_id}/github-webhooks/{hook_id}`",
             "Delete a managed GitHub repository webhook."
+          ]
+        },
+        {
+          "key": "POST /api/v1/integrations/{integration_id}/github-webhooks/{hook_id}/ping",
+          "cells": [
+            "`POST`",
+            "`/api/v1/integrations/{integration_id}/github-webhooks/{hook_id}/ping`",
+            "Ask GitHub to send a ping to a managed webhook, so its first delivery shows without waiting for an alert."
+          ]
+        },
+        {
+          "key": "POST /api/v1/integrations/{integration_id}/github-webhooks/secret",
+          "cells": [
+            "`POST`",
+            "`/api/v1/integrations/{integration_id}/github-webhooks/secret`",
+            "Generate the integration's webhook secret and answer it once, for a webhook created by hand on GitHub."
           ]
         },
         {
@@ -9517,6 +9589,14 @@
             "`GET`",
             "`/api/v1/users/directory`",
             "Search active users by name or email, for per-user share pickers."
+          ]
+        },
+        {
+          "key": "GET /api/v1/users/module-run-as",
+          "cells": [
+            "`GET`",
+            "`/api/v1/users/module-run-as`",
+            "Who XTM One may act as in a module: the caller first; an administrator sees every active user, those without a connected integration of the module listed disabled."
           ]
         }
       ]

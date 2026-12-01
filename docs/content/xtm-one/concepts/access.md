@@ -24,11 +24,12 @@ XTM One has two roles, **Administrator** and **User**, and no finer permission s
 
 The role is the only switch. **Promote** and **Demote**, on a user's page, change it, and every change is recorded in **Audit logs**.
 
-Three accounts get the administrator role without an administrator choosing it:
+Four ways give the administrator role without an administrator choosing it:
 
 - **The bootstrap account.** The account of `ADMIN_EMAIL` (`admin@filigran.io` when unset) is created at the first start and reset at every start: its password goes back to `ADMIN_PASSWORD`, its role to administrator, and the account is enabled again. It shows a **Platform Admin** badge, and nobody can demote, disable or delete it. Change its password in the deployment, never on the screen.
 - **The first account.** Whichever way the first account of the platform is created, it is an administrator.
 - **Single sign-on, when you ask for it.** With **Automatically admin users** on, everyone who signs in through that method becomes an administrator at each sign-in. See [Configure single sign-on](/xtm-one/administer/sso/).
+- **The XTM Hub, when it decides.** With `XTM_HUB_ADMIN_GROUP` set, each OIDC sign-in takes its role from the XTM Hub, which demotes too, and **Audit logs** records each change. See [Let the XTM Hub decide](/xtm-one/administer/sso/#let-the-xtm-hub-decide).
 
 :::warning[Keep an administrator who can always sign in]
 The bootstrap account keeps working when the identity provider is down, as long as **Local Authentication** stays on. Store its password where your emergency procedures are.
@@ -36,7 +37,7 @@ The bootstrap account keeps working when the identity provider is down, as long 
 
 ## Users
 
-:menu[Administration > Users and groups] opens on the **Users** tab, a table of every account with its email, its role (**Admin** or **User**, and **Platform Admin** for the bootstrap account) and its creation date. **Columns** brings in the others: **Status** (**Active** or **Disabled**), **Sign-in method**, and how many integrations, MCP servers, agents and knowledge bases the person owns. Search by name or email, filter by **Role**, **Status**, **Created** (the last 24 hours, 7, 30 or 90 days) and **Groups**, and download the list with **Export CSV**. With a filter on, the total shows how many accounts match out of all of them. Clicking a row opens the person's page.
+:menu[Administration > Users and groups] opens on the **Users** tab, a table of every account with its email, its role (**Admin** or **User**, and **Platform Admin** for the bootstrap account) and its creation date, then, on a wide screen, its **Status** (**Active** or **Disabled**) and **Sign-in method**. **Columns** brings in how many integrations, MCP servers, agents and knowledge bases the person owns, and the columns a narrow screen hides. Search by name or email, filter by **Role**, **Status**, **Created** (the last 24 hours, 7, 30 or 90 days) and **Groups**, and download the list with **Export CSV**. With a filter on, the total shows how many accounts match out of all of them. Clicking a row opens the person's page.
 
 The screen lives at `/users-and-groups`, with the **Groups** tab at `/users-and-groups/groups` and a person's page at `/users-and-groups/users/` followed by their id. A link saved under a former address, such as `/users` or `/groups`, opens **Page not found**: open the page again from the menu.
 
@@ -161,6 +162,7 @@ Continuous Threat Exposure Management (CTEM) signals and cases belong to the who
 - **The strongest right wins.** A person in several groups gets the strongest of their rights. Administrators keep full access whatever their groups.
 - **Without a right, no CTEM.** The **CTEM** menu is hidden, the home page is not the CTEM command center, and the API refuses the signals and cases. An agent acts with the right of the person it works for, so it gets no CTEM tool either.
 - **Case decisions go to the deciders.** With **View and decide**, **Notify the members of case decisions** (on by default) sends the members the decisions of the cases. A decision a company-managed fleet asks waits for every such group with an active member; whoever answers first decides for all. Turned off, the members still answer from the case page, without a notification. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+- **A group can own cases.** When the owner of an asset group or of a primary asset is the name of a platform group with an active member, the cases opened on those assets belong to that group. Its first active manager leads them, else its first active member by account creation, and the case's **Why this owner** names the team. Owning a case grants no CTEM right: the members still need one through a group.
 
 A platform in its XTM One mode comes with two groups, which you may rename:
 

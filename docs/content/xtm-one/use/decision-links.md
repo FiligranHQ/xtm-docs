@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-manager, soc-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-29
 no_screenshot: The page opens only from a signed link sent to one person for one open decision, which the capture cannot receive.
 ---
 
@@ -23,7 +23,7 @@ Answer links come in the messages that XTM One sends through an account rather t
 
 The Teams card shows the question, its context, the options with the recommended one highlighted, and the deadline when the decision has one. It has one button per option, "Answer with text", buttons to the objects of the question, such as a pull request or a ticket, and "Open in XTM One".
 
-Each link is signed for one decision, one option, one recipient and the channel it was sent on. It expires at the deadline of the decision, or after 7 days without a deadline. Once the decision is answered, XTM One replaces the Teams card with the answer, who gave it and when, in UTC. A message XTM One cannot change, such as an email, keeps its links: they then open the answer.
+Each link is signed for one decision, one option, one recipient and the channel it was sent on. It expires at the deadline of the decision, or after 7 days without a deadline. When the work item that waits for the decision is due earlier, its due date is the deadline of the decision, on every card. Once the decision is answered, XTM One replaces the Teams card with the answer, who gave it and when, in UTC. A message XTM One cannot change, such as an email, keeps its links: they then open the answer.
 
 ## Before you start
 
@@ -38,7 +38,7 @@ Click the button or the link of the option you choose. The page opens alone, wit
 To answer in your own words:
 
 :::steps
-1. Click "Answer with text". The page shows the card **Waiting for your decision**: the question, its context, the options with the **Recommended** one, and the date to answer by.
+1. Click "Answer with text". The page shows the card **Waiting for your decision**: the question, its context, the options with the **Recommended** one, and the date to answer by. When the context is too long for the card, **Full context** opens the whole of it.
 2. Write under **Or answer in your own words**, then click **Send answer**. You can also click an option on the card.
 3. If the option asks you to confirm, click **Confirm:** and the option, or **Back**.
 :::
@@ -51,7 +51,7 @@ A link answers once. The page says why it records nothing:
 
 | Message | Meaning | What to do |
 | --- | --- | --- |
-| "This decision is already answered." | Someone answered it, with a link, in XTM One or elsewhere. The page shows the answer, who gave it and when: "Opening the link again changes nothing." | Nothing |
+| "This decision is already answered." | Someone answered it, with a link, in XTM One or elsewhere. The page shows the answer, who gave it and when: "Opening the link again changes nothing." An agent an administrator [lets answer in their place](/xtm-one/administer/audit-logs/) answers under that administrator's name | Nothing |
 | "This decision is closed: nobody needs to answer it any more." | The decision was cancelled | Nothing |
 | "This answer link was sent to someone else." | You are signed in with another account than the recipient's. "Your answer was not recorded." | Sign in with the account the link was sent to |
 | "This answer link has expired." | The deadline or the 7 days have passed | Answer from the platform instead, or ask for the decision to be sent again |

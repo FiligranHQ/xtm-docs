@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-11-16
+last_reviewed: 2026-11-29
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -91,6 +91,9 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [CTEM signals deleted after their retention window](#xtm-one-1-261129-0) | | 1.261129.0 |
+| [Platform chat turns without an answer return an error](#xtm-one-1-261129-0) | | 1.261129.0 |
+| [Archive writes that would drop archived items refused](#xtm-one-1-261129-0) | | 1.261129.0 |
 | [A user's email changed by an administrator only](#xtm-one-1-261126-1) | | 1.261126.1 |
 | [OpenSandbox images 0.9](#xtm-one-1-261126-1) | | 1.261126.1 |
 | [Finished runs deleted after 90 days](#xtm-one-1-261126-0) | | 1.261126.0 |
@@ -106,6 +109,36 @@ A change is **deprecated** in the version that announces it, while the old behav
 | [New OpenSandbox images](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
+
+### XTM One 1.261129.0
+
+**CTEM signals deleted after their retention window.** Before, a CTEM signal was deleted only by a purge of the signals, or with its organization. Now an hourly retention pass deletes the signals no source reported again for a while, by their state on the **Signals** page:
+
+| State | Deleted after, without a new sighting | Variable |
+| --- | --- | --- |
+| **Discarded** | 30 days | `CTEM_SIGNAL_DISCARDED_RETENTION_DAYS` |
+| **Watchlist** | 90 days | `CTEM_SIGNAL_WATCHLIST_RETENTION_DAYS` |
+| **Unmatched** | 30 days | `CTEM_SIGNAL_UNMATCHED_RETENTION_DAYS` |
+
+The pass never deletes a signal linked to a case, or one a person dismissed, and waits while a purge of every signal runs. It deletes in batches, and records one entry in the audit log for each pass that deleted signals, with the count per state. A later sighting records a deleted signal again, and the policy decides it anew. When your inventory changes, only the unmatched signals seen within their window are decided again. The older ones wait for their next sighting.
+
+The first passes after the upgrade delete the signals already past their window. To keep signals longer, set the variables on the platform and the worker before you upgrade, `0` keeping them. In xtm-docker, put them in `docker-compose.override.yml`, as `ASSIGNMENT_RUN_RETENTION_DAYS` in [1.261126.0](#xtm-one-1-261126-0). After the upgrade, **Discarded CTEM signals (days)**, **Watchlist CTEM signals (days)** and **Unmatched CTEM signals (days)** set the windows. They sit in the **Coordination retention** card of **Settings** > **Usage and quotas** > **Observability**, and a value saved there wins over the variable. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/).
+
+The same release opens at most 10 new CTEM cases a minute, and the confirmed signals past this budget open in the next minutes. A signal that joins a case already open does not count, and `CTEM_CASE_OPEN_PER_MINUTE=0` removes the limit. The signals the sources push are now recorded in the background, on up to 4 PostgreSQL connections of their own. Count these connections, set by `CTEM_SIGNAL_INTAKE_DB_POOL_SIZE`, in the `max_connections` of PostgreSQL.
+
+**Platform chat turns without an answer return an error.** No migration. This concerns the scripts and platforms that call `POST /api/v1/platform/chat/messages` with `"stream": false`. Before, a turn that ended without an answer returned `200`, with "I encountered an issue. Please try again." as the agent's answer. An input too large for the model returned `200` too, with the apology the chat shows. Now nothing is stored as the agent's message, and the turn returns an error status:
+
+| The turn | Status | `error_type` | `retryable` |
+| --- | --- | --- | --- |
+| The conversation, its content or the agent's tools exceed the model's context window | `413` | `context_overflow` or `tool_overflow` | `false` |
+| The provider refuses the request as too large | `413` | `request_too_large` | `false` |
+| The agent ends the turn without an answer | `500` | `internal_error` | `true` |
+
+The body carries `error_type`, `retryable`, `detail`, `last_status`, `legs` and `conversation_id`, as the other errors of this route. Update a script that reads the answer without checking the status, and send the request again only when `retryable` is `true`. With `"stream": true`, the `status: error` frame of an input too large now carries `retryable: false` too.
+
+**Archive writes that would drop archived items refused.** No migration. From 1.261114.0 to 1.261126.1, a shared state write into an archive entry dropped the archive's oldest items to stay within the limits. Now such a write is refused, and nothing is written, unless the agent's `set_shared_state` call passes `archive_evict: true`. The refusal tells the agent to archive to a new `archive_key`, or to accept the loss. An accepted loss is named in the archive's notes, and counted in `archive_trimmed` and `archive_trimmed_chars`. A retention policy that rolls the oldest items of an entry to its archive still drops the archive's oldest items. Review the instructions of the agents that archive into one key over time.
+
+The same release keeps one company-managed shared state entry per key for each owner agent, outside workspaces. The migration `s2938ssmanaged1` merges the entries that already share a key. The most recently updated one, an active one first, keeps the key and takes the top-level fields the others lack, and their notes. Each other entry stays readable, resolved, under `<key>#dup-` and the first 8 characters of its ID, until the retention of resolved shared state deletes it, after 90 days by default. A rollback with the downgrade does not split the merged entries. No action is needed.
 
 ### XTM One 1.261126.1
 
@@ -148,7 +181,7 @@ After the upgrade, **Runs (days)**, in the **Coordination retention** card of **
 
 ### XTM One 1.261114.0
 
-**Shared state limits lowered.** No migration, but the platform trims the entries already past the new limits. The size of a shared state value counts the characters of its JSON. Agents now get a warning when they read back a value past 32,768 characters (was 65,536). A write that leaves a value past 65,536 characters (was 524,288) is refused, unless it makes the value smaller. A write that makes a top-level list longer than 500 items is refused too, while there was no cap before. A write to an archive entry drops its oldest items instead of being refused, unless the items it archives pass the limit on their own. The scheduler compacts the entries already past either limit: it drops the oldest items of their lists, and adds a note to the entry with the count. The items an archive write moved are deleted after 14 days (was 30). To keep the previous limits, set these variables on the platform and the worker before you upgrade, `0` turning the list cap off:
+**Shared state limits lowered.** No migration, but the platform trims the entries already past the new limits. The size of a shared state value counts the characters of its JSON. Agents now get a warning when they read back a value past 32,768 characters (was 65,536). A write that leaves a value past 65,536 characters (was 524,288) is refused, unless it makes the value smaller. A write that makes a top-level list longer than 500 items is refused too, while there was no cap before. A write to an archive entry drops its oldest items instead of being refused, unless the items it archives pass the limit on their own. From 1.261129.0, it is refused unless the agent accepts the loss: see [XTM One 1.261129.0](#xtm-one-1-261129-0). The scheduler compacts the entries already past either limit: it drops the oldest items of their lists, and adds a note to the entry with the count. The items an archive write moved are deleted after 14 days (was 30). To keep the previous limits, set these variables on the platform and the worker before you upgrade, `0` turning the list cap off:
 
 ```bash
 SHARED_STATE_VALUE_SOFT_LIMIT_CHARS=65536

@@ -38,6 +38,8 @@ Where prompts are processed is the provider's choice:
 
 Choose the providers, and who may use each one, in :menu[Administration > Settings > AI and models > Models]: see [Set up the platform in Settings](/xtm-one/administer/settings/#ai-and-models).
 
+A **Fallback Model** of image, video, speech or music generation, in :menu[Administration > Settings > AI and models > Media], may be on another provider. When the default model cannot serve a generation (the provider does not answer, a quota runs out, the model is no longer served), the fallback's provider receives that request instead. For image, speech and music, a fallback on a provider the person may not use is skipped. Leave it on **None** to keep every generation on the default model's provider.
+
 ## Scope what each agent reaches
 
 An agent only sends what it can reach. Keep each one to what its task needs:
@@ -46,7 +48,7 @@ An agent only sends what it can reach. Keep each one to what its task needs:
 - per assignment, a narrower set of tools and knowledge bases than the agent's;
 - its **Guardrails**, the rules it always follows ("never send external email"), kept apart from its persona so that an edit to its tone cannot erase them.
 
-XTM One adds its own protections to every run: it records attempts to make an agent ignore its rules (prompt injection, jailbreak) as security events without blocking them, wraps what agents fetch from outside (web pages, webhook payloads) so that it reads as data and not as instructions, adds fixed security instructions to every agent, and corrects the links to modules an answer gives. To block such attempts, connect Nova: see [Protect agents from prompt injection with Nova](/xtm-one/administer/prompt-safety/).
+XTM One adds its own protections to every run: it records attempts to make an agent ignore its rules (prompt injection, jailbreak) as security events, and blocks them only when they are of high severity and come from an anonymous person, on the public chat or in a channel; it wraps what agents fetch from outside (web pages, webhook payloads) so that it reads as data and not as instructions, adds fixed security instructions to every agent, and corrects the links to modules an answer gives. To block such attempts, connect Nova: see [Protect agents from prompt injection with Nova](/xtm-one/administer/prompt-safety/).
 
 ## Approve what agents do
 
@@ -86,7 +88,7 @@ Some tools ask on purpose even though they only read: those that download a file
 
 The tools of a Slack, Teams or Discord bot are never trusted automatically, since reading a channel reads people's conversations. A bot cannot show an approval prompt: a gated tool asked for there stops, and the bot says so. Each bot has its own **Ask before running tools** switch in :menu[Administration > Settings > Integrations > Channels & Bots] to let it run its tools. See [Collect tool approvals in your own chat client](/xtm-one/administer/chat-approvals/).
 
-**Approval for connected platforms** decides, per connected OpenCTI, OpenAEV or OpenCRQ, whether its tools that change data ask while the platform cannot show an approval prompt (**Require approval**) or run.
+**Approval for connected platforms** has one switch per connected OpenCTI, OpenAEV or OpenCRQ: on, its tools that change data ask first; off, they run without asking. Without an administrator's choice, a platform that can show approval prompts asks. Once an administrator chooses, the choice holds, and the card offers **Require approval** when the platform later can show prompts.
 
 ### Answer an approval
 
@@ -107,7 +109,7 @@ Everything lives in your own deployment.
 | Data | Kept | How to control it |
 | --- | --- | --- |
 | Conversations and messages | Until deleted | Delete the conversation, or its agent |
-| Assignment runs and results | Until deleted | Delete the run, or the assignment |
+| Assignment runs and results | 90 days by default after the run ended | **Runs (days)**, from 0 (kept forever) to 3650, under **Coordination retention** in :menu[Administration > Settings > Usage and quotas > Observability], or `ASSIGNMENT_RUN_RETENTION_DAYS`. An hourly pass deletes the finished runs past it; a run still working or waiting for a person is kept. Or delete the run, or the assignment |
 | Language model traces | 90 days by default | **Trace retention (days)**, from 1 to 365, in :menu[Administration > Settings > Usage and quotas > Observability]. **Store full payloads** off keeps no prompt, answer or tool content; **Enable local trace storage** off keeps no trace |
 | Daily usage aggregates | Without limit | Counts, tokens, cost and latency per day, agent, model and person, so that **Model usage**, in :menu[Administration > Observability], covers long periods. No prompt nor answer |
 | Audit logs | 90 days by default | **Audit log retention (days)**, from 30 to 3650, in the same **Observability** section. Older entries are deleted every hour; each person's last sign-in is kept past the window. Read by administrators only |

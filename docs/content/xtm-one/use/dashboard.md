@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [executive, soc-manager, cti-lead]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-29
 migrated_from:
   - xtm-one:/usage/home-dashboard/
 ---
@@ -35,7 +35,7 @@ Above it, notices say what waits for a person, and go away once it is done:
 
 The command center reads CTEM data: it shows to administrators and to the members of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 
-The first time an administrator signs in, **Set up the CTEM loop** proposes a guided setup, from the organization profile to the first case, in about fifteen minutes. **Set up now** starts it: you connect your modules and security stack, choose which actions wait for a person, then preview the runs. Each step saves on its own and can be skipped, and nothing runs until the last step. **Later** and **Dismiss** close it. It is proposed once per version; you find it later on the command center and on the page of the CTEM loop fleet.
+An XTM One administrator gets **Set up the CTEM loop** next to **Start chatting** while no CTEM work runs: neither the CTEM loop fleet nor a fleet the page shows has an automation on. It opens the guided setup, from the organization profile to the first case: see [Set up the CTEM loop](/xtm-one/build/fleets/#set-up-the-ctem-loop). Its cross hides it from the command center for good, on every device; the setup stays on the page of the CTEM loop fleet.
 
 An administrator also reads whether the organization context is complete. **Set up your organization context** says the analysis and its qualitative score need it: primary assets, software, sector and risk priorities. **Your organization context is incomplete** names the missing fields. **Set up organization context** or **Complete organization context** opens :menu[Administration > Settings > Organization]. The cross of the notice hides it, on every device, until another field goes missing.
 
@@ -96,11 +96,13 @@ The last column, **Governance & Risk**, sets your exposure posture against its t
 **Exposure briefing** is written for you by the **Exposure Briefing Analyst** agent, scoped to what you can see in OpenCTI and OpenAEV. When AI can run, it is written again when you open the dashboard and yours is more than a day old. Its byline gives its agent and its age. **Out of date** marks it while the new one is written, and it stays on screen meanwhile. It gives:
 
 - a headline, a summary and a **Cross-product insight**;
-- the top three **Key findings**, each with its action;
+- the top three **Key findings**, each with its source and its action: **OpenCTI**, **OpenAEV**, **Correlated** or **CTEM case**;
 - the top three **Next steps**, by priority: **Follow up in chat** hands a step to the analyst agent, in a conversation;
 - the **Recommended focus**.
 
 **Show more** draws every finding and step. The refresh button, **Generate my briefing**, writes yours now; **View full briefing** opens it on its own page, with **Refresh** and **Back to Command Center**. Until your first briefing is written, the widget shows a greyed sample marked **Sample**.
+
+The analyst also reads the open cases you can see, the highest priority first, with the validations of up to five of them. A conclusive validation of a case outweighs the OpenAEV expectation score of the same simulation or asset. When OpenAEV scored a check as a success and a case citing that simulation holds a failed validation, the briefing reports the exposure the case recorded. It adds a **CTEM case** finding that names the conflict and links to the case. When a source cannot be read, the summary ends by naming it, and a finding of an earlier briefing from that source reads "not re-checked".
 
 While the organization profile was never saved, your briefing says **This briefing is generic**: the analyst cannot rank findings by your sector, regions, primary assets or software. An administrator gets **Set up organization context**, then generates the briefing again; anyone else reads that an administrator can set it up. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
 
@@ -124,7 +126,7 @@ While none of these rows is tailored to the organization profile, **These action
 
 ## Follow the funnel and the cases
 
-**Prioritization funnel** narrows the vulnerabilities OpenCTI knows down to the cases open on them, one layer at a time. The layers go from the known vulnerabilities to those relevant to you, exploitable, exposed, with a business impact, and left after your policy. Each layer gives its count: click it to open its list in OpenCTI, or the cases. A layer not configured yet is left out of the widget and counted under it, such as "2 layers not configured". On the **Prioritization** stage, it says **Not configured**, and its link opens :menu[CTEM > Inventory] on the tab and card that set it:
+**Prioritization funnel** narrows the vulnerabilities OpenCTI knows down to the cases open on them, one layer at a time. The layers go from the known vulnerabilities to those relevant to you, exploitable, exposed, with a business impact, and left after your policy. Each layer gives its count: click it to open its list in OpenCTI, or the cases. **Exposed** keeps the vulnerabilities found on an asset not proven unreachable, by an OpenAEV finding or by the software the asset runs, when that software is listed in the **Software** tab of :menu[CTEM > Inventory]. Hover it to read what each source found, such as "Found by: OpenAEV findings: 3, Software inventory: 10". A layer not configured yet is left out of the widget and counted under it, such as "2 layers not configured". On the **Prioritization** stage, it says **Not configured**, and its link opens :menu[CTEM > Inventory] on the tab and card that set it:
 
 | Link | Opens, in :menu[CTEM > Inventory] |
 | --- | --- |
@@ -132,6 +134,8 @@ While none of these rows is tailored to the organization profile, **These action
 | **Add your assets and exposure** (exposed) | The **Assets** tab |
 | **Map primary assets to assets** (business impact) | The **Business** tab, on **Primary assets and business services** |
 | **Set a prioritization policy** (after policy) | The **Exposure policy** tab, on **Prioritization policy** |
+
+On the stage, the "i" next to a layer with no count says why, such as "OpenCTI did not answer this count at the last read. It is read again at the next refresh." The count of vulnerabilities that need action, above the funnel, is never lower than what the open cases carry, even when a layer could not be read.
 
 The widget ends with the open cases, then **In a case**: the vulnerabilities an open case carries, and how many cases were resolved in the last 30 days. Both open the list of cases. **Open Prioritization** opens the stage. Without OpenCTI, the widget shows a sample.
 

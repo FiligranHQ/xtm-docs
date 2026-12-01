@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [executive, soc-manager, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-16
+last_reviewed: 2026-11-29
 edition: ee
 ---
 
@@ -43,7 +43,7 @@ The scope, the period, the tab, the search and the sort stay in the address, suc
 | **AI cost** | The cost of every model call in view: agents' runs, chats and any other AI usage |
 | **Net value** | The value minus the AI cost |
 | **ROI** | The net value divided by the AI cost, as a multiple: "5 x" means the net value is five times what the AI cost |
-| **Payback** | How long the net value takes to pay back the setup cost. With no setup cost, it reads **Under a month**, with "No setup cost" under it |
+| **Payback** | How long the net value takes to pay back the setup cost. With no setup cost recorded, it reads **Under a month** whenever the net value is positive |
 
 Under a figure, a range such as "96 to 170 h" goes from a low to a high estimate: the catalog gives each unit a low, likely and high number of manual minutes. A figure that reads "-" has a **Why there is no figure** tip: "Not enough data in this period to compute it." The ROI has none when no model cost was recorded, and the payback none when the net value is not positive.
 
@@ -75,20 +75,22 @@ The rows add up to the cards. What no row of the tab holds is summed in a last r
 - **Other agents and fleets**, under **By fleet** and **By agent**: the agents and fleets you cannot open, or that too few people used to be shown apart.
 - **Other units of work**, under **By unit of work**: the units of work too few people used to be shown apart.
 
+A built-in fleet reset to its factory state starts its value again: every view counts that fleet's runs, work items, chat deliverables and the AI cost of its agents only from the reset on. The whole organization's cards, the fleet's **By fleet** row and the fleet's own page leave out the same earlier part, so the rows still add up to the cards. Nothing is deleted: the runs and their history stay, outside the figures. While the reset falls in the period, the value of the fleet's page says so, such as "Measured since Apr 13, 2026 (reset)". See [Reset a built-in fleet to its factory state](/xtm-one/build/fleets/#reset-a-built-in-fleet-to-its-factory-state).
+
 ## What other users see of the organization
 
 An administrator reads every row, and so does anyone on **Mine**. Someone who is not an administrator, on the **Whole organization** view, reads the same totals, but not every row:
 
 - the agents and fleets they cannot open are summed in **Other agents and fleets**;
 - a fleet, an agent or a unit of work that fewer people used in the period than **Smallest group shown apart**, five by default, is folded into its **Other** row, and so is a source in **How this is computed**. Another row may be folded with it, so that no figure can be found by subtraction;
-- a week of **Value over time** with too few people is merged with the next one;
+- a week of **Value over time** with too few people is merged with the next one, and the last week with the one before;
 - the **From chat, estimated** card counts the deliverables by kind, without the table: "Each deliverable is listed only to the person who made it and to administrators."
 
 An administrator sets **Organization totals for every user** and **Smallest group shown apart** on the **Value visibility and privacy** card of [Settings](/xtm-one/administer/settings/#organization), under **Rates by role**. See also [How XTM One computes the value of agents' work](/xtm-one/concepts/value-methodology/).
 
 ## Count what agents finished in a chat
 
-The **From chat, estimated** card counts the decks, reports, videos and documents an agent finished in a conversation. Its figures are part of the cards above: they are the **Chat (estimated)** line of **How this is computed**. A deliverable is counted once it is used, or 7 days after its last edit; until then it is **Waiting for use**. Its hours saved are the low estimate of the time by hand, minus the time spent in the conversation plus 25%.
+The **From chat, estimated** card counts the decks, reports, videos and documents an agent finished in a conversation. Its figures are part of the cards above: they are the **Chat (estimated)** line of **How this is computed**. A deliverable is counted once it is used, or 7 days after its last edit; until then it is **Waiting for use**. Its hours saved are the low estimate of the time by hand, minus the time spent in the conversation plus 25%, capped at 24 hours, 8 hours for a document.
 
 - The card says how many deliverables are counted and how many wait. Its table lists each **Deliverable**, its **Agent**, the **Person** who asked for it, its **Status** (**Waiting for use**, **Counted** or **Corrected**), its **Hours saved** and **Value**. Filter it by **Kind** (**Deck**, **Report**, **Video**, **Document**) and **Status**, or search it.
 - A line shows only to the person who asked for the deliverable and to administrators. On **Mine**, the table lists your own deliverables.
@@ -108,7 +110,7 @@ When the deployment hides cost data, every view, for every reader including admi
 
 **Export CSV** and **Export PDF**, next to the period, download the view you read: its scope and its period, with the figures you see, folded rows and hidden costs included. Every user exports **Mine**; the **Whole organization** exports for administrators, and for anyone else while **Organization totals for every user** is on.
 
-- The CSV file holds a total line, then every row of every breakdown, each summing to the total: **By source**, **By agent**, **By fleet**, **By unit of work** and **By week**, then the inputs the figures rest on. It names two residual rows its own way: **No fleet** and **No unit**.
+- The CSV file holds a total line, then every row of every breakdown, each summing to the total: **By source**, **By agent**, **By fleet**, **By unit of work** and **By week**, then the inputs the figures rest on. It names two residual rows its own way: **No fleet** and **No unit**. The folded rows of units of work and of sources read `other_units` and `other_sources`.
 - The PDF value report shows the hours saved, value, AI cost, net value and ROI, the first eight rows of each breakdown but the weeks, how the figures are computed and their assumptions. When the platform cannot render it, export the CSV instead.
 - When an administrator has turned on **By person breakdown for administrators**, an administrator's export adds **By person**, and each such read is written to the audit log.
 

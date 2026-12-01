@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [executive, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-29
 ---
 
 A primary asset is what your business cannot lose, such as a booking platform or the guest data. Its page lists the assets of the inventory linked to it directly, the members of the asset groups linked to it, and the open cases that reach it. An asset that joins a group only by its membership rule is not listed. Read it to see what an exposure puts at risk, or what a fix protects.
@@ -23,7 +23,7 @@ A primary asset is what your business cannot lose, such as a booking platform or
 1. Open :menu[CTEM > Inventory], then the **Business** tab.
 2. In **Primary assets and business services**, click a primary asset. The page of an asset and the page of a case also open it.
 3. Read its facts: its **Criticality**, from **Low** to **Critical**, its **Owner**, its **Business service** and its **Source**.
-4. Read **Supporting assets**: how many links reach it directly, and how many through asset groups. An asset in two linked groups counts in each.
+4. Read **Supporting assets**: how many inventory records are linked to it directly, and how many reach it as members of a linked asset group. The table's search and filters do not change them. An asset in two linked groups counts in each.
 :::
 
 The page opens at `/ctem/inventory/primary-assets/` followed by the name of the primary asset. **Back to Inventory** returns to the **Business** tab. If a link opens **Primary asset not found**, the primary asset was renamed or removed.
@@ -50,6 +50,10 @@ The section says "No asset of the inventory supports this primary asset yet." wh
 ### Where the links come from
 
 A person links the assets and asset groups that the primary asset runs on: their links read **Entered by hand**. The OpenCRQ sync adds its own, as **Rule** or **OpenCRQ**. A person's choice wins: a synced link that a person removes stays removed, and the sync never adds it back.
+
+The sync links each supporting asset of OpenCRQ to the inventory asset that carries its OpenCRQ identifier, whatever source synced that asset. Otherwise, it looks for the name, hostname or FQDN that OpenCRQ gives. A supporting asset that names no asset of the inventory, or several, gets no link. Import the source that holds it, merge the assets, or link it by hand.
+
+A sync that stops at 5,000 links removes none. Otherwise, a link that OpenCRQ no longer lists leaves the page at the next sync.
 
 ## Read the open cases
 

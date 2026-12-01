@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, soc-manager, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-09
+last_reviewed: 2026-11-29
 ---
 
 XTM One records what every AI agent does: each answer in a chat, each assignment run, each piece of work one agent hands to another is a trace, with every model call and tool call inside it. :menu[Administration > Observability] reads that activity in four tabs. **Model usage** says what the AI costs, for which agents, people and models, how fast it answers and how often it fails. **Outcomes** says what the agents' work is worth: the hours it saved and its value once the model cost is paid. **Traces** lists the traces one by one, to find the run that went wrong, and opens each one step by step. **Sessions** groups them by conversation. This page reads the four tabs, then follows a costly agent from the dashboard to the call that explains it. What a trace keeps and for how long is set in [Settings](/xtm-one/administer/settings/#usage-and-quotas).
@@ -26,7 +26,7 @@ XTM One records what every AI agent does: each answer in a chat, each assignment
 Open :menu[Administration > Observability], tab **Model usage**. Everything on the tab answers for the window and the filters at the top.
 
 - **The window**: **24H**, **7D**, **30D** (the default), **90D**, **6M**, **1Y** or **Custom** dates. A window longer than 7 days is read from daily totals that XTM One keeps after the traces are deleted, so **6M** and **1Y** still answer with a 90-day retention.
-- **The filters**: **All groups**, **All agents**, **All models** and **All sources** narrow every card at once. A group means its current members: a person who changes group takes their past usage along. **Clear filters**, with the count of filters in use (a window other than **30D** counts as one), resets them and the window. The window and the filters stay in the address, so you can send a view to a colleague.
+- **The filters**: **All groups**, **All agents**, **All models** and **All sources** narrow every card at once. A group means its current members: a person who changes group takes their past usage along. **Clear filters** shows how many values are picked (each group, agent, model or source counts one, and a window other than **30D** one more), and resets them and the window. The window and the filters stay in the address, so you can send a view to a colleague.
 - **Refresh Analytics**, for administrators, rebuilds the missing daily totals of the last 30 complete days in the background. "Analytics refresh started" confirms it, and you are notified when it ends. Use it when the tab says "Stats may be incomplete", with the age of the last build: the daily totals have not been built for more than 48 hours.
 
 ### The key figures
@@ -59,7 +59,7 @@ Each figure carries a badge with its change against the previous window of the s
   Runs with no account behind them (an anonymous channel sender, a public widget visitor, the global MCP key) show apart as **No user account**. A person in several groups counts in each, so the groups can add up to more than the total. When a view cannot be read, the card says "Could not load this breakdown." with **Retry**.
 - **Top errors**: the failed traces of the window, grouped by their message (its first 200 characters), agent and model, with the **Count** and when each was **Last Seen**. Its **Agent** and **Model** filters narrow the list.
 
-The tables sort on every column and search. They show 10, 25, 50 or 100 rows a page, hide columns with **Columns**, and **Clear all filters** resets their filters. Your browser keeps each table's page size and hidden columns for your next visit. In a narrow window, a few columns step aside (**Avg cost / trace**, **Avg latency** and **Avg feedback** of **By agent**, **Agents** and **Avg cost / trace** of **By user**, **Input Cost**, **Output Cost** and **P50** of **By model**): **Columns** brings them back. Large figures read short, such as $61.2k. **Export CSV** downloads every row that matches the search, with the exact figures.
+The tables sort on every column and search. They show 10, 25, 50 or 100 rows a page, hide columns with **Columns**, and **Clear all filters** resets their filters. Your browser keeps each table's page size and hidden columns for your next visit. In a narrow window, a few columns step aside (**Avg cost / trace**, **Avg latency** and **Avg feedback** of **By agent**, **Agents** and **Avg cost / trace** of **By user**, **Input Cost**, **Output Cost** and **P50** of **By model**): **Columns** brings them back. Large figures read short, such as $61.2K. **Export CSV** downloads every row that matches the search, with the exact figures.
 
 ## Read what the agents' work is worth in Outcomes
 
@@ -79,7 +79,9 @@ Open :menu[Administration > Observability], tab **Outcomes**. It says what the a
 
 When the deployment hides costs, every cost and net value reads **Hidden**.
 
-The table lists the fleets and agents, the largest net value first: **Name**, **Type** (**Fleet** or **Agent**, with a **Type** filter), **Runs**, **Units**, **Hours saved**, **Cost**, **Net value** and **Reviewed**. Click a fleet's row to open the fleet's page, an agent's row to open the agent's **Value** tab, with its return on investment (ROI) and its run budget. Search it with **Search fleets or agents...**, and hide the columns you do not need with **Columns**.
+The table lists the fleets and agents, the largest net value first: **Name**, **Type** (**Fleet** or **Agent**, with a **Type** filter), **Runs**, **Units**, **Hours saved**, **Cost**, **Net value** and **Reviewed**. Click a fleet's row to open the fleet's page, an agent's row to open the agent's **Value** tab, with its return on investment (ROI) and its run budget. Search the fleets and agents in the **Search...** box, and hide the columns you do not need with **Columns**.
+
+A built-in fleet reset to its factory state counts only what happened from its reset on, in its row and in the cards alike. The reset deletes nothing: its earlier runs keep their traces in **Traces**, and only leave the value figures.
 
 The table ends with summed rows, so that it adds up to the cards; hover the icon next to each name for its meaning:
 
@@ -104,7 +106,7 @@ Open :menu[Administration > Observability], tab **Traces**. The newest traces co
 
 ::screenshot{id=xtm-one-observability-traces alt="The Traces list: the search and the Filters pill in the toolbar with the total at its end, and the traces of Night shift triage, Crisis briefer, Velvet Harbor watcher and the CTEM agents, each with its timestamp, name, agent, user, model, duration and tokens."}
 
-- **Filters**: in the table's toolbar, **Search trace name...**, then the **Filters** pill, which opens **Status** (**OK** or **Error**), **Time range** (**From** and **To**), a switch per provider type under **Sources** (`openai`, `anthropic`, `azure_openai`, `ollama`...), **Groups**, **Agents**, **Models** and **Failure cause**. The pill shows how many filters are in use, and **Clear all filters** resets them and keeps the sort. The total at the end of the toolbar then reads "n of N": the traces that match out of every trace you may read.
+- **Filters**: in the table's toolbar, the **Search...** box, which searches the trace name, then the **Filters** pill, which opens **Status** (**OK** or **Error**), **Time range** (**From** and **To**), a switch per provider type under **Sources** (`openai`, `anthropic`, `azure_openai`, `ollama`...), **Groups**, **Agents**, **Models** and **Failure cause**. The pill shows how many filters are in use, and **Clear all filters** resets them and keeps the sort. The total at the end of the toolbar then reads "n of N": the traces that match out of every trace you may read.
 - **Columns**: **Timestamp**, **Name**, **Agent**, **User**, **Model** (**Platform default** when the agent uses the platform's default model), **Duration**, **Tokens (in/out)**, **Cost**, **Status** and **Score**, a check when someone rated the answer. Every column but **Agent**, **User** and **Score** sorts (**Cost** too, unless the deployment hides costs). **User**, **Tokens (in/out)** and **Score** step aside in a narrow window; **Columns** hides or brings back **User**. The list shows 10, 25, 50 or 100 traces a page.
 - **A failed trace** names its cause in a tooltip on its status.
 - **View Traces**, on an assignment or one of its runs, opens this list scoped to it: the scope shows as a chip after **Scoped to:**, which you remove to see every trace again.
@@ -137,7 +139,7 @@ A trace's page, `/observability/traces/` followed by its identifier, shows the t
 
 ## Read a whole conversation in Sessions
 
-Open :menu[Administration > Observability], tab **Sessions**, to start from a conversation rather than a trace. Each row is a conversation, named by its title in the **Conversation** column ("Untitled conversation" without one), with its **User**, **Last Activity**, **Traces**, **Agents**, **Models**, **Tokens**, **Cost** and **Errors**. It filters like **Traces**: **Search conversation, model, agent...**, then the **Filters** pill with **Status**, **Time range**, **Sources**, **Groups**, **Agents** and **Models**, and **Clear all filters**. Click a row to open its first trace with **Session focus** on, and **Back to Sessions** to return.
+Open :menu[Administration > Observability], tab **Sessions**, to start from a conversation rather than a trace. Each row is a conversation, named by its title in the **Conversation** column ("Untitled conversation" without one), with its **User**, **Last Activity**, **Traces**, **Agents**, **Models**, **Tokens**, **Cost** and **Errors**. It filters like **Traces**: the **Search...** box, which searches the conversation, model and agent, then the **Filters** pill with **Status**, **Time range**, **Sources**, **Groups**, **Agents** and **Models**, and **Clear all filters**. Click a row to open its first trace with **Session focus** on, and **Back to Sessions** to return.
 
 ::screenshot{id=xtm-one-observability-sessions alt="The Sessions tab of Observability: one row per conversation, with its user, last activity, traces, agents, models, tokens, cost and errors."}
 
