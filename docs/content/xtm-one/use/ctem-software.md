@@ -1,0 +1,78 @@
+---
+title: Find where a software runs
+description: Open the page of a software in the XTM One inventory to read its type, vendor and CPE, its versions, the assets it is installed on and its dependencies.
+doc_type: how-to
+products: [xtm-one]
+personas: [soc-analyst, admin]
+owner: docs-xtm-one
+last_reviewed: 2026-11-29
+---
+
+The page of a software tells you where it runs: each of its versions, the assets it is installed on, and the software it depends on. When a vulnerability names a software, open its page to see which versions and assets it reaches.
+
+::screenshot{id=xtm-one-ctem-software-detail alt="The page of the software Example Hospitality Property Suite with its description, 1 asset and 1 version, and Delete: its facts (Application, the vendor Example Hospitality, its CPE not resolved, entered by hand), the Versions table with version 8.4 on one asset, and the Installed on table with the Property management database at version 8.4."}
+
+## Before you start
+
+- You read the pages of the software as an administrator or as a member of a group with **View signals and cases** or **View and decide**. Every new account joins the `CTEM Viewers` group, which grants the first. Anyone else who opens one lands on the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- Only administrators delete a software entered by hand.
+
+## Open a software
+
+:::steps
+1. Open :menu[CTEM > Inventory], then the **Software** tab.
+2. Click a row. A row of the **Software** section of an asset page opens it too.
+3. Read the header: the name of the software, its description, and how many assets and versions it has, such as "1 asset · 1 version".
+4. Read its facts: its **Type**, its **Vendor**, its **CPE**, its **Package URL**, its **Origin**, its **Sources** and when it was **Last seen**.
+:::
+
+**Back to Software** returns to the tab. If a link opens **Software not found**, no source reports the software since the last sync, or someone deleted it.
+
+The **CPE** fact gives the Common Platform Enumeration (CPE) name of the software, which XTM One matches against the software that OpenCTI relates to a vulnerability. Without a name, it says how far the name is resolved, such as **Not resolved**. A CPE set by an administrator, **Set by hand**, wins over the CPE that a source reports. The **Origin** is **Synced** or **Entered by hand**.
+
+## Read its versions and installs
+
+| Section | What it lists |
+| --- | --- |
+| **Versions** | Each **Version**, the number of **Assets** that run it, its **CPE**, its **Package URL** and when it was **Last seen**. |
+| **Installed on** | Each **Asset** that runs the software, with its **Version**, the component it is **Bundled in**, its **Sources** and when it was **Last seen**. Click a row to open the asset. |
+
+**Installed on** shows 25 rows per page. Type the name of an asset to find it.
+
+## How a vulnerability reaches a software
+
+A new vulnerability signal reaches the software of your inventory through the software that OpenCTI relates to its Common Vulnerabilities and Exposures (CVE) identifier, by name or by CPE. XTM One matches on three things:
+
+- **The product.** A name matches as a whole name, not as one of its words. A bare operating system or vendor name, such as `Windows`, `Linux` or `Microsoft`, names only itself: never `Windows Server` nor `Microsoft Excel`. A generic word, such as `Client` or `Agent`, names only a software of that exact name.
+- **The platform.** A software built for one operating system, by its CPE or its name (`Office for Windows`), never reaches an asset that reports another one. When either side is unknown, the match stands.
+- **The version.** An install verifies the version when it reports one: inside the version or range the CVE's software names, or, when that names none, below the CVE's fixed version. The fixed version comes from the signal, else from the software that remediates the vulnerability in OpenCTI, else from a course of action that names a version.
+
+A vulnerability that reaches assets by software name only, with no running version verified, opens no case. Its signal stops as **Unmatched**, with "Version not verified: matched on 1 asset by software name, no running version proven". It becomes a case once an asset reports the affected product with its version. A signal that names its asset, or whose source proves the exposure, keeps its path to a case.
+
+## Read its dependencies
+
+An SBOM, the software bill of materials imported on an asset, can say what a software depends on:
+
+- **Depends on** lists the software it needs, with its **Software**, **Version** and **Scope**. **Of this software** gives the version of this software that the dependency was reported for.
+- **Used by** lists the other software that depends on it.
+
+Without an SBOM, these sections say "No dependency reported. An SBOM with a dependencies block fills it." and "No other software is reported to depend on it." See [Import an SBOM](/xtm-one/use/ctem-asset/#import-an-sbom).
+
+## Synced software and software entered by hand
+
+- A synced software is one entry per vendor and product, whatever the number of sources that report it. It leaves the inventory when no asset runs it any more.
+- A software entered by hand stays until an administrator deletes it. It follows the assets it is attached to when they merge.
+
+To delete a software entered by hand, click **Delete** next to its name, then confirm. It leaves the assets it was attached to, and XTM One confirms with "Software deleted". A synced software has no **Delete**: it leaves the inventory when no asset runs it.
+
+:::example[Grand Meridian finds its property management system]
+At Grand Meridian Hotels, the Infrastructure team entered its property management system by hand: Example Hospitality Property Suite, version 8.4, on the Property management database. A vendor bulletin mentions Property Suite, so Hélène Marchetti opens it on the **Software** tab.
+
+The page reads "1 asset · 1 version". **Installed on** lists the Property management database at version 8.4. Its **CPE** is **Not resolved**, so XTM One matches a CVE on it by its product name, and checks version 8.4 against the version the CVE names. Hélène asks the Infrastructure team for the fixed version.
+:::
+
+## What's next
+
+- [Read everything known about an asset](/xtm-one/use/ctem-asset/) that runs it.
+- [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
+- [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/) in the cases.
