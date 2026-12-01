@@ -1,0 +1,75 @@
+---
+title: Find which assets support a primary asset
+description: Open the page of a primary asset in XTM One to read its criticality and owner, the inventory assets that support it, and the open cases that reach it.
+doc_type: how-to
+products: [xtm-one]
+personas: [executive, soc-manager]
+owner: docs-xtm-one
+last_reviewed: 2026-11-29
+---
+
+A primary asset is what your business cannot lose, such as a booking platform or the guest data. Its page lists the assets of the inventory linked to it directly, the members of the asset groups linked to it, and the open cases that reach it. An asset that joins a group only by its membership rule is not listed. Read it to see what an exposure puts at risk, or what a fix protects.
+
+::screenshot{id=xtm-one-ctem-primary-asset-detail alt="The page of the primary asset Guest booking platform: Critical, owned by Hélène Marchetti, business service Online booking, entered by hand, 1 linked directly and 2 through asset groups. Its Supporting assets table lists the Paris data center edge gateway, linked directly and through the asset group Paris data center, and the Property management database, through the group. Below, its open case Upgrade Example Networks Example Edge Gateway to a fixed version."}
+
+## Before you start
+
+- The primary assets come from the [organization profile](/xtm-one/administer/organization-profile/) and from the OpenCRQ sync. The **Business** tab of :menu[CTEM > Inventory] lists them in **Primary assets and business services**.
+- You open the pages of the primary assets as an administrator or as a member of a group with **View signals and cases** or **View and decide**. Every new account joins the `CTEM Viewers` group, which grants the first. Anyone else who opens one lands on the home page. Whoever opens the page reads its **Open cases**. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+
+## Open a primary asset
+
+:::steps
+1. Open :menu[CTEM > Inventory], then the **Business** tab.
+2. In **Primary assets and business services**, click a primary asset. The page of an asset and the page of a case also open it.
+3. Read its facts: its **Criticality**, from **Low** to **Critical**, its **Owner**, its **Business service** and its **Source**.
+4. Read **Supporting assets**: how many inventory records are linked to it directly, and how many reach it as members of a linked asset group. The table's search and filters do not change them. An asset in two linked groups counts in each.
+:::
+
+The page opens at `/ctem/inventory/primary-assets/` followed by the name of the primary asset. **Back to Inventory** returns to the **Business** tab. If a link opens **Primary asset not found**, the primary asset was renamed or removed.
+
+## Read the supporting assets
+
+The **Supporting assets** section gives one row per inventory record and per way it reaches the primary asset, 25 rows per page. An asset merged from several records can have a row for each:
+
+| Column | What it gives |
+| --- | --- |
+| **Asset** | The name of the asset. Click the row to open its page. |
+| **Reaches it** | **Linked directly**, or **Through the asset group** followed by the name of the group. |
+| **Roles** | The roles of the asset for the primary asset. |
+| **Inherited security needs** | How much of each need of the primary asset the asset inherits: **Availability**, **Integrity**, **Confidentiality** and **Traceability**, each **Not inherited**, **Inherited lower** or **Inherited in full**. |
+| **Criticality** | The criticality of the asset. Sort on it to read the most critical first. |
+| **Link source** | Who made the link: **Rule**, **Entered by hand** or **OpenCRQ**. |
+
+When a link gives no roles or needs, the cell reads **None**. An asset in a linked group that is also linked directly has two rows.
+
+Type in **Search assets or asset groups by name** to find a row, and filter the rows by **Reaches it** and **Link source**. The search, the filters, the sort and the page stay in the address. So the back button of your browser returns from an asset to the same rows, and you can share the link.
+
+The section says "No asset of the inventory supports this primary asset yet." when nothing links to it.
+
+### Where the links come from
+
+A person links the assets and asset groups that the primary asset runs on: their links read **Entered by hand**. The OpenCRQ sync adds its own, as **Rule** or **OpenCRQ**. A person's choice wins: a synced link that a person removes stays removed, and the sync never adds it back.
+
+The sync links each supporting asset of OpenCRQ to the inventory asset that carries its OpenCRQ identifier, whatever source synced that asset. Otherwise, it looks for the name, hostname or FQDN that OpenCRQ gives. A supporting asset that names no asset of the inventory, or several, gets no link. Import the source that holds it, merge the assets, or link it by hand.
+
+A sync that stops at 5,000 links removes none. Otherwise, a link that OpenCRQ no longer lists leaves the page at the next sync.
+
+## Read the open cases
+
+The **Open cases** section lists the cases that are not resolved and of which an issue reaches the primary asset. Each row gives the **Case**, its **State**, **Priority** and **Due** date. Click a row to open the case.
+
+With none, the section says "No open case reaches this primary asset." To see how a case ties a signal to the primary assets, see [How cases are built](/xtm-one/use/ctem-cases/#how-cases-are-built).
+
+:::example[Hélène sees what the gateway case puts at risk]
+Grand Meridian Hotels takes its online bookings on the Guest booking platform, a **Critical** primary asset. Hélène Marchetti, its chief information security officer (CISO), owns it. She opens it from the **Business** tab.
+
+**Supporting assets** reads "1 linked directly" and "2 through asset groups". The Paris data center edge gateway supports it directly and through the asset group Paris data center, and the Property management database through the group. **Open cases** holds "Upgrade Example Networks Example Edge Gateway to a fixed version", **Critical**. Until the gateway is upgraded, the bookings of every hotel are exposed.
+:::
+
+## What's next
+
+- [Read everything known about an asset](/xtm-one/use/ctem-asset/) that supports it.
+- [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
+- [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/) in the cases.
+- [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy) that weighs the signals.

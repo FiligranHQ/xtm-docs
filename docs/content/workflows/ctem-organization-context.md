@@ -1,0 +1,89 @@
+---
+title: Give the CTEM loop the context of your organization, in XTM One
+description: Set the organization profile and its risk appetite, feed the inventory from the platforms you can plug in, merge their records into one asset, and read what the CTEM loop weighs.
+doc_type: journey
+journey: ctem-organization-context
+products:
+  - xtm-one
+  - opencrq
+personas: [admin, soc-manager, soc-analyst]
+owner: docs-suite
+last_reviewed: 2026-11-30
+---
+
+At the end of this journey, XTM One knows who you are, what you can lose and what you run. The CTEM loop weighs every signal against this context: a vulnerability on a software nobody runs stays a signal, the same vulnerability on an internet-facing asset that serves a primary asset opens a case. Two places hold the context. The organization profile, in Settings, says who you are and what an hour and a loss cost you. The inventory, under CTEM, says what you run, where it comes from and what it serves. The steps below are the pages to follow, in order; the [CTEM loop journey](/workflows/ctem-loop/) takes the signal from there to the fix.
+
+::diagram{id=journey-ctem-organization-context}
+
+## Who takes part
+
+- **The administrator** of XTM One sets the organization profile, adds the syncs and chooses how records merge (steps 1 and 2).
+- **The SOC manager** reads the assets, the asset groups and the business context the loop applies (steps 3 to 5).
+- **The SOC analyst** finds where a software runs when a vulnerability names it (step 6).
+
+## Why it spans two modules
+
+Each part lives where its data is:
+
+- **XTM One** holds the organization profile and the inventory: the assets, asset groups and software your platforms report, and the exposure policy of the loop.
+- **OpenCRQ** holds the business view: the primary assets and business services with their criticality. The **Business** tab of the inventory reads them from it, so that a case knows what it puts at risk.
+
+The other platforms an organization can plug in, endpoint managers, EDR, a CMDB, code hosts and the Filigran modules, feed the assets and the software through the syncs.
+
+## What you need
+
+- **XTM One** in XTM One mode, with an administrator account to open Settings and the **Sources** page of the inventory. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
+- **The platforms to feed the inventory**, connected as integrations with the account of the administrator who sets up the syncs: a sync reads a platform as that person. See [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
+- **OpenCRQ** connected, for the primary assets and the business services.
+
+## How it unfolds
+
+The story: Grand Meridian Hotels, a hotel group with a public booking site and offices across Europe, runs the CTEM loop of XTM One. Its administrator gives the loop the context it needs before the first signal arrives.
+
+### The organization profile says who you are and what you can lose
+
+Open :menu[Administration > Settings > Organization]. The profile is versioned: each save writes a new version, and the line under the title gives its number and save date. The **Identity** card holds the sector, the regions of operation and the size of the organization.
+
+The **Risk and response** tab holds the money the loop weighs. In **Risk appetite and costs**, the **Currency of the amounts** comes first, then the **Loaded hourly rate**, the **Risk tolerance per scenario** and the **Escalation threshold**, each an amount in that currency. The relevance of a signal is computed against this context, and the hourly rate turns the time saved by resolved work into the [value count](/xtm-one/use/value/) of XTM One ([step 1](/xtm-one/administer/organization-profile/)).
+
+### The sources say where the inventory comes from
+
+Open :menu[CTEM > Inventory] and click **Sources**. The **Sources and syncs** table gives each source with the sections it feeds, its direction, who it runs as, its schedule, its last run and its next run. To follow the journey, read the table; never click **Run all syncs** from this walkthrough, which runs every enabled sync at once.
+
+**Add a sync** opens a wizard. Its first step chooses the direction, an import from a platform, or a push to a platform with XTM One as master where the platform supports it, and the section it feeds. The next step lists the platforms an organization can plug in: endpoint managers, EDR, a CMDB, code hosts and the Filigran modules. Leaving the dialog saves nothing ([step 2](/xtm-one/use/ctem-inventory/)).
+
+### Asset matching merges the records of several sources into one asset
+
+Under the table, the **Asset matching** card gives the **Identifiers, most reliable first**: the ordered list of the identifiers that merge two records into one asset, from the serial number down to the hostname. Two records with different values of an earlier identifier never merge on a later one, and the IP address never merges by itself. **Source of each field** then says which source wins for each field ([step 2](/xtm-one/use/ctem-inventory/#choose-how-records-merge)).
+
+### The inventory says what you run
+
+The tabs of :menu[CTEM > Inventory] each have their own address:
+
+| Tab | What it shows |
+| --- | --- |
+| **Assets** | One asset per real thing, with its category, criticality, exposure to the internet, owner and sources |
+| **Asset groups** | The groups of assets, such as a data center or a business unit, with their members |
+| **Software** | Every software the assets run; search a product to see its versions, the assets that run it and the sources that reported it |
+| **Business** | The primary assets and business services, with their criticality and the number of assets linked to them, read from OpenCRQ; the shipped products; the tracked organizations |
+| **Exposure policy** | The rules the CTEM loop applies: owned domains and the outside lens, the prioritization policy, the intelligence policy, the evidence health |
+
+Click an asset to read everything known about it, its sources and the software it runs ([step 3](/xtm-one/use/ctem-asset/)). The **Business** tab is where a primary asset meets the assets that support it: open one to read its supporting assets ([step 4](/xtm-one/use/ctem-primary-asset/)). The organizations you follow sit beside it ([step 5](/xtm-one/administer/tracked-organizations/)).
+
+### A software page answers where a vulnerability lands
+
+When a vulnerability names a software, type its name in **Search software by name or vendor** on the **Software** tab and open its row. The page lists its **Versions**, the assets it is **Installed on** and the **Sources** that reported it: the loop reads the same page to know which assets a signal reaches ([step 6](/xtm-one/use/ctem-software/)).
+
+Each signal then goes through the scope gate against this context: it stays **Unmatched**, goes to the **Watchlist**, or opens or joins a case.
+
+## The steps
+
+Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
+
+::journey-steps
+
+## Where to go next
+
+- [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what XTM One does with a signal that reaches what you run.
+- [See your attack surface from the outside, with OpenAEV and XTM One](/workflows/ctem-outside-lens/), the outside lens of the same loop.
+- [Feed the CTEM loop with the threats that matter, from OpenCTI](/workflows/ctem-threat-informed-defense/), the world lens of the same loop.
