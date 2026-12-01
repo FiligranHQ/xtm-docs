@@ -351,3 +351,14 @@
     - {url: /xtm-one/use/work-history/, label: Answer the evidence request}
     - {url: /xtm-one/use/ctem-cases/, label: Close a case as not relevant}
     - {url: /xtm-one/build/fleets/, label: Read what waits for a person}
+
+- id: ctem-autonomy-medium
+  title: Let the low-impact steps of the CTEM loop fleet run alone, in XTM One
+  outcome: The fleet's human approval moves from full human gates to Medium; the next low-relevance case closes at scoping without a decision and its history reads validated by policy, while the decisions already raised still wait.
+  products: [xtm-one, opencti]
+  shot: xtm-one-ctem-cases-list
+  steps:
+    - {url: /xtm-one/build/fleets/, label: Lower the approval to Medium}
+    - {url: /xtm-one/use/ctem-cases/, label: See the next case close alone}
+    - {url: /xtm-one/use/ctem-cases/, label: Read who validated the step}
+    - {url: /xtm-one/use/ctem-cases/, label: Read what still waits}

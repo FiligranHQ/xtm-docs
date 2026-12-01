@@ -66,6 +66,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- [Let the low-impact steps of the CTEM loop fleet run alone, in XTM One](/workflows/ctem-autonomy-medium/), the next notch of human approval.
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), every gate of the loop and what each one does.
 - [Follow one exposure as a case, from its signal to its fix, in XTM One](/workflows/ctem-case/), the P1 case before the fleet worked it.
 - [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/), every action on a case.
