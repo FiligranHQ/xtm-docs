@@ -58,6 +58,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- [Build your own CTEM program with an agent, in XTM One](/workflows/ctem-own-program/), a program of your own next to the fleet.
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), which gates run alone at each level.
 - [Choose what waits for a person](/xtm-one/build/fleets/#choose-what-waits-for-a-person), every level of human approval.
 - [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/), every action on a case.

@@ -3584,8 +3584,8 @@
     ]
   },
   "workflows": {
-    "done": 26,
-    "total": 26,
+    "done": 27,
+    "total": 27,
     "groups": [
       {
         "id": "ctem-cycle",
@@ -3819,6 +3819,25 @@
             "more": 0,
             "more_done": 0,
             "group": "ctem-autonomy-medium"
+          }
+        ]
+      },
+      {
+        "id": "ctem-own-program",
+        "label": "CTEM own program",
+        "pages": [
+          {
+            "target": "/workflows/ctem-own-program/",
+            "title": "Build your own CTEM program with an agent, in XTM One",
+            "doc_type": "journey",
+            "products": [
+              "xtm-one",
+              "opencti"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "ctem-own-program"
           }
         ]
       },
