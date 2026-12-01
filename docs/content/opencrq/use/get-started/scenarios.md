@@ -56,8 +56,9 @@ Under **Your scenarios**, each row shows the scenario's **Expected annual loss**
 | Status | What it lacks | Step to complete |
 | --- | --- | --- |
 | **No mapped asset** | Assets to measure: its scope measures **Mapped assets only**, and maps and declares none | **Assets** |
-| **Incomplete** | A threat event frequency: its first simulation sets it, and stops while no threat of the tenant is admitted for its outcome | **Threats** |
 | **Incomplete** | The figures of the financial profile | **Finances** |
+
+A scenario of Get started takes its threat event frequency from OpenCRQ's own estimate, so it never reads **Incomplete** for want of one. Its first simulation still needs an attacker: while no threat of the tenant is admitted for its outcome, the simulation stops without a price, and the scenario reads **Not simulated**, with no link. Import threats in the **Threats** step: OpenCRQ prices a scenario again when its threats change, see [Keep the price current](/opencrq/use/quantify/risk-scenarios/#keep-the-price-current).
 
 The other statuses, **Ready**, **Stale** and **Not simulated**, are the ones of :menu[Risk Scenarios]: see [Build and price a risk scenario](/opencrq/use/quantify/risk-scenarios/). **See all risk scenarios** opens that list.
 

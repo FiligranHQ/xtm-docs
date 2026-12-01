@@ -1,7 +1,7 @@
 {
   "name": "processes",
-  "version": "0.261123.0",
-  "source": "OpenCRQ-Platform/opencrq@d61ebb5 (back/src: index-http.ts, index-worker.ts, index.ts, features/)",
+  "version": "0.261130.0",
+  "source": "OpenCRQ-Platform/opencrq@7a2848a (back/src: index-http.ts, index-worker.ts, index.ts, features/)",
   "intro": "What OpenCRQ runs in the background: the kinds of job its worker runs (listed in **Settings > Jobs > Kinds**, each run in **Runs**), and the engines its processes start. A job runs again when the data its last run read changes, every day at `recompute.daily_at` (03:00 UTC by default), on a connector's schedule, or when someone or something asks for it. In the `split` profile the HTTP process serves the interface and the API and the worker runs the jobs; the `monolith` profile runs both in one process.",
   "filter": "Filter jobs and engines",
   "sections": [
@@ -54,7 +54,7 @@
           "key": "crq-price-recompute",
           "cells": [
             "`crq-price-recompute`",
-            "Keeps the annualized loss of every risk scenario current: whenever something a scenario's price depends on changes (findings, supporting assets, controls, threats, loss estimates), it reprices the scenarios whose inputs actually moved, without recomputing their what-ifs. The daily run catches what changes with time alone, such as threat activity and expiring OpenAEV evidence. See [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/).",
+            "Keeps the annualized loss of every risk scenario current: whenever something a scenario's price depends on changes (findings, supporting assets, controls, threats, loss estimates), it reprices the scenarios whose inputs actually moved, without recomputing their what-ifs, and stores no new run for a scenario whose result matches its latest run. Each run reports its progress, and the annualized loss before and after of each scenario it moved. The daily run catches what changes with time alone, such as threat activity and expiring OpenAEV evidence. See [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/).",
             "When the data it read changes, every day at `recompute.daily_at`; one at a time per tenant, with `crq-simulation`",
             "Worker (or the monolith)"
           ]
@@ -105,6 +105,15 @@
           ]
         },
         {
+          "key": "dependency-rules-apply",
+          "cells": [
+            "`dependency-rules-apply`",
+            "Writes the links of the dependency rules: it links to the primary asset of each enabled rule the supporting assets that match its conditions, rewrites the roles of a link whose winning rule changed (the first by name), and removes the links whose asset no longer matches or whose rule is disabled. It never touches a pair a person linked or unlinked. It reruns when the supporting assets, their links or the rules change, after a sync as after a person's edit, and its run reports the links it added, rewrote and removed. See [Set how OpenCRQ weighs threats, controls and assets](/opencrq/configure/quantification-engine/).",
+            "When the data it read changes; one at a time per tenant",
+            "Worker (or the monolith)"
+          ]
+        },
+        {
           "key": "drata-sync",
           "cells": [
             "`drata-sync`",
@@ -135,7 +144,7 @@
           "key": "jobs-retention",
           "cells": [
             "`jobs-retention`",
-            "Deletes the finished job runs older than jobs.run_retention_days (30 days by default), with their errors and logs. See [configuration](/reference/opencrq/configuration/).",
+            "Deletes the finished job runs older than jobs.run_retention_days (30 days by default), with their errors and logs; thins the risk scenario runs older than 366 days to the last of each day, keeping as well the runs a page still reads, such as the two latest of each scenario and those a budget review reads; and removes from the CVE catalogue the CVEs that none of the tenant's findings or threats carries any longer. See [configuration](/reference/opencrq/configuration/).",
             "Every day at `recompute.daily_at`",
             "Worker (or the monolith)"
           ]
@@ -162,7 +171,7 @@
           "key": "openaev-findings-sync",
           "cells": [
             "`openaev-findings-sync`",
-            "Imports from OpenAEV its asset inventory as supporting assets, with their tags, the prevention and detection results of its finished simulations for each asset and technique, and the CVEs it found as findings; it retires what OpenAEV no longer reports. Where those results fall short of a control's declared strength and coverage, they lower the efficacy the engine prices it at. See [configuration](/reference/opencrq/configuration/).",
+            "Imports from OpenAEV its asset inventory as supporting assets, with their tags, the prevention and detection results of its finished simulations for each asset and technique, and the CVEs it found as findings; it retires what OpenAEV no longer reports. It reads the whole inventory again when the last one is more than a day old, or at the next run after an administrator clicks **Run inventory now**; an asset OpenAEV tags `github-state:archived` or `github-state:deleted` leaves the inventory. Where those results fall short of a control's declared strength and coverage, they lower the efficacy the engine prices it at. See [configuration](/reference/opencrq/configuration/).",
             "On its connector's schedule (default: every hour); one at a time per tenant",
             "Worker (or the monolith)"
           ]
@@ -259,11 +268,27 @@
       ],
       "rows": [
         {
+          "key": "cve-feeds-on-entry",
+          "cells": [
+            "`cve-feeds-on-entry`",
+            "In the processes that run jobs, watches the CVEs that enter a tenant with a finding or a threat, and books the syncs of the CVE feeds about a minute later, so that a new CVE gets its scores without waiting for the feeds' schedule.",
+            "Worker (or the monolith)"
+          ]
+        },
+        {
           "key": "db",
           "cells": [
             "`db`",
             "Connects to PostgreSQL and applies the database migrations when the platform starts.",
             "HTTP and worker (or the monolith)"
+          ]
+        },
+        {
+          "key": "db-table-metrics",
+          "cells": [
+            "`db-table-metrics`",
+            "In the worker, when `TELEMETRY__OBSERVABILITY__TABLE_STATISTICS__ENABLED` is `true`, reads the size of the database and the size, rows, updates and vacuums of each table, every 5 minutes by default, for the Prometheus endpoint and the OTLP metrics. See [configuration](/reference/opencrq/configuration/).",
+            "Worker (or the monolith)"
           ]
         },
         {
@@ -358,7 +383,7 @@
           "key": "xtm-one",
           "cells": [
             "`xtm-one`",
-            "Registers OpenCRQ with XTM One at startup and every five minutes, which brings back the license that decides the Enterprise Edition and the AI agents behind Ask Ariane.",
+            "Registers OpenCRQ with XTM One at startup and every five minutes, which brings back the license that decides the Enterprise Edition and the AI agents behind Ask Ariane, and sends XTM One the health of each job kind in each tenant, with the tenant's name.",
             "HTTP (or the monolith)"
           ]
         }

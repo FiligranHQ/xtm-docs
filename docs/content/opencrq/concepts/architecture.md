@@ -6,7 +6,7 @@ products:
   - opencrq
 personas: [platform-engineer, admin]
 owner: docs-opencrq
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 no_screenshot: "This page explains the processes of a container and the network flows between services, which no screen of OpenCRQ shows: the diagram draws them."
 ---
 
@@ -20,7 +20,7 @@ OpenCRQ runs as one container. Inside it, a process manager starts two Node.js p
 | --- | --- | --- |
 | Process manager | The program the image starts, `node index-pm.mjs`. It starts the processes of a profile, watches them, and serves the health check and the Prometheus endpoint | No |
 | HTTP process, `http` | Serves the web interface, the API and the sign-in through XTM One, registers with XTM One, and stores uploaded files | No |
-| Worker process, `worker` | Runs the jobs: connector syncs, recomputes after a change, the daily recompute. It also holds the live stream of each tenant's OpenCTI | No |
+| Worker process, `worker` | Runs the jobs: connector syncs, recomputes after a change, the dependency rules, the daily recompute. It also holds the live stream of each tenant's OpenCTI, and reads the table statistics of the database when they are turned on | No |
 | PostgreSQL | Every record of every tenant, and the job queue the two processes share, in the database `opencrq` in xtm-docker | Yes |
 | S3 storage (RustFS in xtm-docker) | The files people upload, such as the STIX bundles of the **Threats** page, under a prefix per tenant, in the bucket `opencrq` by default. Optional | Yes |
 | XTM One | Another module of the XTM platform, required: OpenCRQ registers with it, gets its edition from it and signs its users in through it | Its own |
@@ -42,6 +42,8 @@ xtm-docker runs the `split` profile and changes no heap. Keep `monolith` for dev
 The HTTP process serves the interface from the folder in `FRONT_PATH`, which the image sets to `/app/public`, where it holds the built interface. Leave it: unset, the server looks for `../front/dist`, the folder of a development checkout.
 
 The processes depend on each other. When one exits, or fails to start, the process manager stops the other one and exits with an error. It gives each process 30 seconds to stop cleanly, then kills it. The container stops with it: xtm-docker restarts it, with `restart: always` on the `opencrq` service. A `docker compose stop` ends the processes the same way.
+
+Each process stops within those 30 seconds. The worker stops claiming jobs and puts the runs it holds back in the queue, without counting an attempt against them, so that a new deployment never sends a healthy job to the **Dead-letter queue**. A running worker claims them again, or this one once it starts again; a run someone asked to stop is not put back. The worker waits up to 20 seconds for their work to end, then closes its database connections. The HTTP process lets the requests in flight finish for 5 seconds, then closes their connections.
 
 Both processes connect to PostgreSQL when they start, and take turns behind a lock in the database. The first one applies the migrations and loads the reference data. The second one finds that work done for this start, and does not load the data again.
 
@@ -108,19 +110,19 @@ Every port, address and token of the stack is in [Network and ports](/deploy/pla
 
 ## What OpenCRQ calls
 
-Each call leaves from one process. The worker makes every connector call, so a firewall rule for a connector applies to the whole container.
+The worker makes every connector sync. The HTTP process also calls OpenCTI and OpenAEV while people work: to learn what each person may read in OpenCTI, to look up an object in the **Across the XTM Platform** panel, and to read the public URL each module gives itself, which links and the product switcher open. Both processes run in one container, so a firewall rule for a connector applies to the whole container.
 
 | Destination | Host | From | When |
 | --- | --- | --- | --- |
-| XTM One | `XTM_ONE__URL`, such as `http://xtm-one:4000` | HTTP process | Always: it registers at start and every 5 minutes, signs users in, and relays the questions of Ask Ariane |
+| XTM One | `XTM_ONE__URL`, such as `http://xtm-one:4000` | HTTP process | Always: it registers at start and every 5 minutes, signs users in, and relays the questions of Ask Ariane. It also asks XTM One for a token to read OpenCTI and OpenAEV as the person at work |
 | The default threat set of OpenCRQ | `raw.githubusercontent.com`, the file `default-threats-v1.json` of OpenCRQ's dataset repository | Worker | For every tenant, as soon as the worker finds one that has not loaded it, then every day at 06:00 UTC. `CONNECTORS__DEFAULT_THREATS__DATASET_URL` points it to a mirror, or, empty, turns it off |
-| CISA KEV | `www.cisa.gov` | Worker | Once a tenant administrator binds a service account to it in **Integrations**, then every day at 06:00 UTC |
+| CISA KEV | `www.cisa.gov` | Worker | Once a tenant administrator binds a service account to it in **Integrations**, then every day at 06:00 UTC, and about a minute after new CVEs enter the tenant |
 | FIRST EPSS | `api.first.org` | Worker | The same |
 | NIST NVD | `services.nvd.nist.gov`, and `cveawg.mitre.org` for the vendor's remediation of each CVE | Worker | The same, with or without an API key |
 | Microsoft Defender | `login.microsoftonline.com` and `graph.microsoft.com` | Worker | For a tenant whose credentials are set, once a service account is bound; every 6 hours |
 | Drata | `public-api.drata.com` by default, or the URL set for the tenant | Worker | The same; every day at 06:00 UTC |
-| OpenAEV | The URL set for the tenant, such as `http://openaev:8080` | Worker | For a tenant whose URL and token are set, with a service account bound, which OpenCRQ binds itself at start when nobody did; every hour |
-| OpenCTI | The URL set for the tenant, such as `http://opencti:8080` | Worker | The same, but not on a schedule: the worker keeps a Live Stream open and reads it as server-sent events |
+| OpenAEV | The URL set for the tenant, such as `http://openaev:8080` | Worker, and the HTTP process | For a tenant whose URL and token are set, with a service account bound, which OpenCRQ binds itself at start when nobody did; every hour. The HTTP process calls it while people work |
+| OpenCTI | The URL set for the tenant, such as `http://opencti:8080` | Worker, and the HTTP process | The same, but not on a schedule: the worker keeps a Live Stream open and reads it as server-sent events. The HTTP process calls it while people work |
 | Filigran | `telemetry.ocrq.filigran.io` | Both processes | The anonymous usage telemetry, on by default. See [Check or stop the usage telemetry sent to Filigran](/opencrq/administer/telemetry/) |
 
 The CVE sources, the default threat set and Filigran's collector are on the internet; the other destinations are where you run them. At each start, the worker also creates the Live Stream `OpenCRQ threat feed` in the OpenCTI of each connected tenant, or puts its filter back: see [Link OpenCRQ to OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencrq-to-opencti-and-openaev). A tenant administrator can change each schedule: the [connectors reference](/reference/opencrq/connectors/) says what each connector brings. The credentials of each tenant are in [Connectors of each tenant](/deploy/configure/opencrq/#connectors-of-each-tenant).
@@ -132,6 +134,8 @@ OpenCRQ sends nothing to your monitoring by default, and xtm-docker turns nothin
 - **OpenTelemetry (OTLP).** Every process, the process manager included, pushes its own traces, metrics and logs to your collector over gRPC. Each signal carries the name of its process in `process.name`: `pm`, `http` or `worker`.
 - **Prometheus.** The process manager serves `/metrics` on port 14269. On each scrape, it asks every process for its metrics and merges them into one document, with the process manager's own metrics on the processes it watches. A collector is not needed for this path.
 - **Pyroscope.** Every process sends its CPU and memory profiles to your Pyroscope server, tagged with its process name.
+
+The size, rows, updates and vacuums of each table of the database, and the size of the database, come from the worker alone, since they are the same from every process. The worker reads them only when `TELEMETRY__OBSERVABILITY__TABLE_STATISTICS__ENABLED` is `true`, every 5 minutes by default (`TELEMETRY__OBSERVABILITY__TABLE_STATISTICS__INTERVAL_MS`), and each scrape or push sends its last reading. OpenCRQ does not start with them on while neither Prometheus nor the OTLP metrics are.
 
 The settings, the metrics and the alerts worth setting are in [Observability metrics](/deploy/operate/metrics/). The usage telemetry OpenCRQ sends to Filigran is separate, and on by default: see [Check or stop the usage telemetry sent to Filigran](/opencrq/administer/telemetry/).
 
@@ -157,6 +161,7 @@ The CERT's egress firewall lets the `opencrq` container reach `raw.githubusercon
 | The health check answers `503` while the container runs | A process is still starting, or stopped sending heartbeats | Read `childrenHealthStates`: the process that is not `RUNNING`, or whose heartbeat is old |
 | **No worker is answering. Queued runs will not advance.** | The worker is not running, or cannot write to the database | Check the `worker` line of the health check, then the logs |
 | A connector's runs fail at once | Its host is blocked, or its credentials are refused | The run's log in **Integrations**, and the outbound rules of the table above |
+| The error `OpenCTI stream unreachable, reconnecting` in the worker's logs | The worker's reconnections to a tenant's Live Stream have kept failing for 10 minutes, with no event read in between; before that, each failed attempt is a warning | Check that OpenCTI runs and that the container reaches its URL |
 | Nobody can sign in, but the health check says healthy | XTM One does not answer the HTTP process | [When the sign-in does not work](/deploy/configure/opencrq/#sign-in-to-opencrq) |
 
 ## What's next

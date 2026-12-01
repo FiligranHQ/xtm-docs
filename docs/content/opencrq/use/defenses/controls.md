@@ -9,7 +9,7 @@ owner: docs-opencrq
 last_reviewed: 2026-11-04
 ---
 
-Every attack OpenCRQ simulates meets your controls on its way to your primary assets: your email security, your EDR, your identity platform, your backups. How far it gets depends on what you declare for each control: its **strength** and its **coverage**. This page declares them, for the whole tenant or for one risk scope, and reads how they held when OpenAEV tested them. A control nobody declares, and that no published compliance assessment or Drata feeds, counts as not deployed, so the price of a scenario is only as good as these declarations. For the model behind the price, read [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/).
+Every attack OpenCRQ simulates meets your controls on its way to your primary assets: your email security, your EDR, your identity platform, your backups. How far it gets depends on what you declare for each control: its **strength** and its **coverage**. This page declares them, for the whole tenant or for one risk scope, and reads how they held when OpenAEV tested them. A control nobody declares, and that no source feeds (a published compliance assessment, Drata, or OpenAEV's recurring vulnerability scans), counts as not deployed, so the price of a scenario is only as good as these declarations. For the model behind the price, read [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/).
 
 ## Before you start
 
@@ -44,21 +44,28 @@ The tenant's declaration applies to every risk scope; a scope can declare its ow
 2. Select a control. Its **Overview** gives its definition, the asset families it protects, its **Assessment** and the effectiveness over time.
 3. Select **Edit assessment**.
 4. For each axis, select a level. An axis the scope does not declare reads **Inherited from the tenant**, with the tenant's level selected; on an axis the scope declares, **Revert to the tenant value** drops that declaration.
-5. Write a **Comment**: what is deployed, where, since when. It stays in the control's **Events**.
-6. Check the **Effectiveness** line at the bottom, which shows the value before and after your change, then select **Save**.
+5. Check the **Effectiveness** line under the two axes: once you change a level, it shows the old value struck through and the new one.
+6. Write a **Comment**, which appears once you change a level: what is deployed, where, since when. It stays in the control's **Events**. Then select **Save**.
 
    ::screenshot{id=opencrq-controls-assessment alt="The assessment of the identity platform for Grand Meridian France: strength Intermediate, coverage Full, effectiveness Strong at 84%."}
 :::
 
-To declare for the whole tenant, open :menu[Controls] in the sidebar, outside any risk scope, instead. There, each axis also offers **Auto**, which takes the value from the control's sources: the published compliance assessments and Drata. **Auto** is only available when a source feeds the axis, and shows what it reads today. Switching an axis between **Auto** and a value you choose asks for a **Justification**.
+To declare for the whole tenant, open :menu[Controls] in the sidebar, outside any risk scope, instead. There, each axis also offers **Auto**, which takes the value from the control's sources: the published compliance assessments and Drata. **Auto** is only available when a source feeds the axis, and shows what it reads today. Switching an axis between **Auto** and a value you choose renames the **Comment** field **Justification**: say why there, though OpenCRQ saves without it.
+
+**Patch Management** has one more source: the recurring vulnerability scans OpenAEV runs on your assets. OpenCRQ reads, for each asset, its latest scan, and counts the assets scanned in the last 35 days:
+
+- **Coverage** is the share of the assets OpenAEV knows that a scan reached in those 35 days: **Full** from 80%, **Broad** from 50%, **Partial** below.
+- **Strength** is **Intermediate** when at least four in five of those assets came back clean, **Basic** otherwise. Scans alone never read **Master**.
+
+The scan reading weighs on the strength as much as Drata's, and twice as much as your compliance answers. It sets the coverage unless Drata measures it. When no asset was scanned in the last 35 days, the scans feed nothing, and an **Auto** axis that only they fed is left unassessed rather than kept at its last value. To bring the scans in, see [Import OpenAEV results](/opencrq/use/sources/openaev/).
 
 ## Read how a control held
 
 Declarations are what you believe. OpenAEV's simulations show what happened when an attack came.
 
-- **Validation**, on a control that a security platform family can test, appears once OpenAEV is connected. Each line is a technique a simulation played: its **Scenario**, the **Platform family** that answered, the **Function** tested, the **Result** (**Prevented** or **Not prevented**, **Detected** or **Not detected**) and the **Tested assets**. Filter the lines by technique, function, result (**Held on every asset** or **Gave way on an asset**) and platform family. **Success rate** and **Proof coverage** follow over time; **Open in OpenAEV** opens the simulation.
-- **Prevention** and **Detection** list the techniques the control covers, as a matrix or a table. Each technique shows its **OpenAEV result** and its **Engine efficacy**, the figure the attack run reads: on **Prevention**, the chance the control stops the technique when an attacker uses it; on **Detection**, how strongly it signals it. To read its calculation, select the information icon beside the figure in the table, or the technique in the matrix. Filter the techniques by **Confirmed by the tests**, **Lowered by the tests**, **Not tested** and **Tested, not covered**.
-- **Risk Scenarios** lists the scenarios whose techniques the control covers, with the number of **Shared TTP**.
+- **Validation**, on a control that a security platform family can test, appears once OpenAEV is connected. Each line is a technique a simulation played: its **Scenario**, the **Platform family** that answered, the **Function** tested, the **Result** (**Prevented** or **Not prevented**, **Detected** or **Not detected**) and the **Tested assets**. Filter the lines by technique, function, result (**Held on every asset** or **Gave way on an asset**) and platform family. **Open in OpenAEV** opens the simulation.
+- **Prevention** and **Detection** show the **Success rate** and **Proof coverage** of the tests, and how the success rate moved over time. They list the techniques the control covers, as a matrix or a table. Each technique shows its **OpenAEV result** and its **Engine efficacy**, the figure the attack run reads: on **Prevention**, the chance the control stops the technique when an attacker uses it; on **Detection**, how strongly it signals it. To read its calculation, select the information icon beside the figure in the table, or the technique in the matrix. Filter the techniques by **Confirmed by the tests**, **Lowered by the tests**, **Not tested** and **Tested, not covered**.
+- **Risk Scenarios** lists the scenarios whose techniques the control covers, each followed by its risk scope, with the number of **Shared TTP**. The search box finds a scenario by its name or by the name of its risk scope.
 - **Events** records every change of the posture, its author and its comment.
 
 The attack run reads a control technique by technique. On a technique OpenAEV has not tested, the efficacy is the declaration: what your strength and your coverage give on that technique. On a tested technique, the tests audit the declaration, they never raise it:

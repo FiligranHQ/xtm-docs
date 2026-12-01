@@ -6,7 +6,7 @@ doc_type: how-to
 products: [opencrq, opencti]
 personas: [admin, risk-manager, cti-lead]
 owner: docs-opencrq
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 ---
 
 OpenCRQ prices a risk scenario from the threat actors that target your sector and your country and pursue the scenario's outcome. The OpenCTI connector subscribes to an OpenCTI Live Stream and keeps those threats current: a threat created, edited, renamed, merged or deleted in OpenCTI changes the same way in OpenCRQ, and the scenarios it reaches are priced again. Once the deployment gives OpenCRQ the URL of your OpenCTI and a token, OpenCRQ creates its own stream there at start and binds it to your tenant. This page sets that up, shows how to bind a stream of your own instead, and checks what arrives. To see where threats weigh in the price, read [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/).
@@ -30,7 +30,7 @@ The connector asks OpenCTI for the relationships its rules engine inferred too. 
 
 - In OpenCTI, a user for OpenCRQ, with the **Access data sharing** capability and read access to every marking definition applied to the threats, their relationships and the identities that authored them. OpenCTI leaves out of the stream a relationship whose source or target this user cannot read, and OpenCRQ cannot tell that gap from a narrow filter.
 - For OpenCRQ to create its Live Stream itself, the same user also has **Manage data sharing** (`TAXIIAPI_SETCOLLECTIONS`), or **Bypass all capabilities** (`BYPASS`). Without either, you create the stream and bind it yourself.
-- For a person to open their threats, CVEs and assets in OpenCTI from OpenCRQ, they have an OpenCTI account under the same email address as in OpenCRQ: see [Open the same object in OpenCTI](#open-the-same-object-in-opencti).
+- For OpenCRQ to read OpenCTI as each person, to show them the marked threats OpenCTI lets them read and to look their threats, CVEs and assets up there, your OpenCTI is registered with the same XTM One as OpenCRQ, and the person has an OpenCTI account under the same email address as in OpenCRQ: see [Choose whose OpenCTI rights decide which threats members read](#choose-whose-opencti-rights-decide-which-threats-members-read) and [Open the same object in OpenCTI](#open-the-same-object-in-opencti).
 - The deployment of OpenCRQ carries the OpenCTI URL and that user's token for your tenant. Set both together, with a valid URL: with one alone, OpenCRQ does not start. Until the deployment carries them, the connector page shows **Unavailable** and says **Add this connector to your deployment configuration to use it.** See [Give OpenCRQ the URL and the token](#give-opencrq-the-url-and-the-token).
 - To bind a stream yourself, turn the connector on or off, reconnect it or reset it, your role in OpenCRQ has the **Manage Security** capability. To create a stream of your own, you have **Manage data sharing** in OpenCTI.
 
@@ -53,7 +53,7 @@ At every start, for each tenant whose URL and token the deployment carries, Open
 - **When its filter differs from OpenCRQ's**, because someone edited it in OpenCTI or OpenCRQ changed it in a new version, OpenCRQ puts its own filter back. The stream's description in OpenCTI warns that edits to its filter are replaced at OpenCRQ's next start. OpenCRQ recognizes the stream by a marker in that description, not by its name: a renamed stream is still found.
 - **When the tenant has no stream and no service account bound**, OpenCRQ binds that stream under a service account it creates, `OpenCTI (deployment)`, in the **Connectors** group, and turns the connector on. The stream then replays its history: see [What comes in, and when](#what-comes-in-and-when).
 
-A binding made in **Configure integration** is never replaced at start, though OpenCRQ still creates or updates its own stream in OpenCTI. **Configure** binds any other stream at any time: see [Bind the stream to your tenant](#bind-the-stream-to-your-tenant). A tenant that does not exist yet when OpenCRQ starts is skipped until the next start. Every object the stream brings keeps its OpenCTI markings, so a person reads a threat only when OpenCTI lets them: see [Limit what people see with markings](/opencrq/administer/users-and-roles/#limit-what-people-see-with-markings).
+A binding made in **Configure integration** is never replaced at start, though OpenCRQ still creates or updates its own stream in OpenCTI. **Configure** binds any other stream at any time: see [Bind the stream to your tenant](#bind-the-stream-to-your-tenant). A tenant that does not exist yet when OpenCRQ starts is skipped until the next start. Every object the stream brings keeps its OpenCTI markings, so a person reads a threat only when OpenCTI lets them, or lets the connector's user, as the connector's **Threat visibility** decides: see [Choose whose OpenCTI rights decide which threats members read](#choose-whose-opencti-rights-decide-which-threats-members-read) and [Limit what people see with markings](/opencrq/administer/users-and-roles/#limit-what-people-see-with-markings).
 
 When the token's user lacks **Manage data sharing**, OpenCRQ creates and updates nothing in OpenCTI. A managed stream that is already current is still bound, since OpenCRQ does not need to change it. Otherwise, on a tenant with nothing bound, the connector stays idle and its **Stream** tab says **OpenCRQ could not create its Live Stream in OpenCTI: the deployment's token lacks the Manage data sharing capability.** With **Manage Security**, the banner adds what to do: grant the capability to that token's user and restart OpenCRQ, or press **Configure** to choose a stream.
 
@@ -121,12 +121,13 @@ Bind a stream yourself when OpenCRQ could not create its own, when you created a
    - **Use an existing service account**: pick one of the tenant's accounts in **Service account**.
 
    A tenant with no account to reuse offers the new one alone. A connector that already writes as an account opens on that account.
-5. Click **Save**. The connector turns on and reads the stream from its beginning.
+5. Under **Threat visibility**, keep **By each member's rights in OpenCTI**, or choose **As the service account**: see [Choose whose OpenCTI rights decide which threats members read](#choose-whose-opencti-rights-decide-which-threats-members-read).
+6. Click **Save**. The connector turns on and reads the stream from its beginning.
 
-   ::screenshot{id=opencrq-opencti-configure alt="The Configure integration panel of the OpenCTI connector: the Enabled switch, the Live Stream Threats for risk quantification with the notice that its filter admits threat actors, its filter in readable form, one group of conditions per kind of object, and under Service account, Use an existing service account chosen with the account OpenCTI connector."}
+   ::screenshot{id=opencrq-opencti-configure alt="The Configure integration panel of the OpenCTI connector: the Enabled switch, the Live Stream Threats for risk quantification with the notice that its filter admits threat actors, its filter in readable form, one group of conditions per kind of object, under Service account, Use an existing service account chosen with the account OpenCTI connector, and under Threat visibility, As the service account chosen."}
 :::
 
-On a new tenant where OpenCRQ bound no stream at start, the **Threats** step of **Get started** offers the same fields: click **Configure** on the **OpenCTI** tile, choose the **Live Stream** and the **Service account**, and click **Save**. **Follow in Integrations** opens the connector's page. Without **Manage Security**, the panel it opens says **An administrator configures this connector.**
+On a new tenant where OpenCRQ bound no stream at start, the **Threats** step of **Get started** offers the same fields: click **Configure** on the **OpenCTI** tile, choose the **Live Stream**, the **Service account** and the **Threat visibility**, and click **Save**. **Follow in Integrations** opens the connector's page. Without **Manage Security**, the panel it opens says **An administrator configures this connector.**
 
 A judgment other than **Delivers threat actors** is advice, not a block: you can still save.
 
@@ -168,18 +169,59 @@ The stream replays its history: Velvet Harbor arrives with its 10 techniques and
 - **The markings come too.** When the connector starts, OpenCRQ adds to the tenant the markings its OpenCTI user can read, under the same Structured Threat Information Expression (STIX) ids and with OpenCTI's colour and order, then each marking the stream brings. See [Limit what people see with markings](/opencrq/administer/users-and-roles/#limit-what-people-see-with-markings).
 - **A dropped connection** is retried, waiting longer between each attempt, and resumes from the last event the connector stored.
 - **A rejected token** turns the connector off: the state reads **Failing** and the connection **Authentication failed**. Fix the token in the deployment, then turn **Enabled** back on in **Configure integration**.
-- **Saving the configuration again**, even with the same stream, reads the stream from its beginning once more. Nothing already imported is removed.
+- **Saving the configuration again**, even with the same stream, reads the stream from its beginning once more. Nothing already imported is removed. A save that changes only **Threat visibility** leaves the stream where it is.
 
 The threats show in :menu[Threats], where you can filter them by source. Which of them a scenario counts depends on the sectors and countries of its risk scope and on its outcome: see [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/).
 
+## Choose whose OpenCTI rights decide which threats members read
+
+A threat the stream brings keeps its OpenCTI markings, its organization sharing and its authorized members. **Threat visibility**, in **Configure integration**, decides whose rights in OpenCTI apply to them when a person of the tenant reads the threats:
+
+| Choice | What members see |
+| --- | --- |
+| **By each member's rights in OpenCTI**, the default | Each member sees the threats they can read in OpenCTI, under their own account there |
+| **As the service account** | Every member of the tenant sees what the connector reads in OpenCTI, whatever their own rights there |
+
+Either way, a threat shows when all its markings are among those the account holds in OpenCTI, and its organization sharing and authorized members admit that account. The choice applies to every person of the tenant, administrators included, and only to the threats the stream brings: a threat imported from a STIX bundle or from **OpenCRQ Default Threats** follows the person's clearance in OpenCRQ. The prices do not change: OpenCRQ weighs every threat it mirrors.
+
+With **By each member's rights in OpenCTI**, OpenCRQ asks XTM One for a short-lived token for the member, then asks OpenCTI with it which markings, organizations and groups the member holds there. OpenCTI recognizes the member by their email address. This works when your OpenCTI is registered with the same XTM One as OpenCRQ, and the member has an OpenCTI account under the same email address as in OpenCRQ. XTM One gives these tokens through its token exchange, `POST /xtm/auth/exchange`, which XTM One 1.261119.1 does not offer: with it, members read as when OpenCTI does not answer, and **As the service account** shows them the marked threats. With **As the service account**, OpenCRQ asks the same question with the connector's token.
+
+The first page a member opens waits at most 5 seconds for OpenCTI's answer. OpenCRQ asks again in the background once the answer is a minute old, so a right changed in OpenCTI applies within about a minute. When OpenCTI stops answering, OpenCRQ keeps the last answer for up to 6 hours. When it has no answer, the member sees only the threats of the stream that carry no marking and no sharing restriction, and the threat center says why the others are hidden: see [Read why some threats are hidden](/opencrq/use/threats/threat-center/#read-why-some-threats-are-hidden).
+
+When XTM One answers that this OpenCTI is not registered with it, the connector page shows **Marked threats are hidden from members** above its tabs, the **Threat visibility** field of its **Overview** reads **Unavailable**, and **By each member's rights in OpenCTI** is greyed in **Configure integration**, with **This OpenCTI is not linked to OpenCRQ's XTM One.** Register OpenCTI with the same XTM One, or choose **As the service account**.
+
+To change the choice, your role has the **Manage Security** capability:
+
+:::steps
+1. Open :menu[Integrations], stay on the **Deployed** tab, and click the **OpenCTI** card.
+2. Click **Configure**.
+3. Under **Threat visibility**, choose **By each member's rights in OpenCTI** or **As the service account**.
+
+   ::screenshot{id=opencrq-opencti-threat-visibility alt="The Threat visibility choice of the Configure integration panel of the OpenCTI connector: By each member's rights in OpenCTI, and As the service account, chosen, each with what members see."}
+
+4. Click **Save**. The choice applies from each person's next page; the stream stays where it is and nothing is read again.
+:::
+
+:::example[Show every member of Grand Meridian the threats Example CERT marks]
+Example CERT marks Velvet Harbor and Ember Tide **TLP:AMBER** in OpenCTI. Grand Meridian Hotels runs XTM One 1.261119.1, which gives OpenCRQ no token for its members, so with **By each member's rights in OpenCTI** nobody at Grand Meridian sees either threat: the threat center says **Some threats are hidden for now.**
+
+Claire Morel, Cyber risk manager, holds **Manage Security**. She opens the **OpenCTI** card, clicks **Configure**, chooses **As the service account** under **Threat visibility**, and saves. The connector's user, `OpenCRQ reader`, is cleared for every marking Example CERT uses: from their next page, Claire and her colleagues find Velvet Harbor and Ember Tide in :menu[Threats], and the notice is gone. The stream did not replay, and the prices did not change.
+:::
+
 ## Open the same object in OpenCTI
 
-With the URL and the token set, OpenCRQ also asks OpenCTI which of its objects OpenCTI holds, stream or no stream. It finds a threat by its STIX id, a CVE by its identifier, and an asset by its hostname. It asks as you, not with the token: OpenCTI answers as its user with your email address, with that user's rights. A person with no OpenCTI account under that address finds nothing there, except the threats the stream brought.
+With the URL and the token set, OpenCRQ also asks OpenCTI which of its objects OpenCTI holds, stream or no stream. It finds a threat by its STIX id, a CVE by its identifier, and an asset by its hostname. It always asks as you, whatever the **Threat visibility**: with the token XTM One gives OpenCRQ for you, which OpenCTI resolves to its user with your email address, with that user's rights. A threat the stream brought is always found.
 
-- The header of a threat, of a CVE's page and of an asset's page carries the OpenCTI emblem. In colour, OpenCTI holds the object: the emblem opens it there, in a new tab, and hovering it previews the object's type, name and facts. Greyed, its hint says **Not found in OpenCTI** and how the object gets there, such as a machine with the same hostname for an asset. A threat the stream brought always opens in OpenCTI.
-- In :menu[Threats > Threats], the **Relevant Threats** of a scenario and the **Unique findings**, the OpenCTI mark beside a name shows only when OpenCTI holds the object, with the same preview.
+- The header of a threat, of a CVE's page and of an asset's page carries one XTM One emblem, first in its row of actions. In colour, at least one product holds the object; greyed, none does. Its hint reads **Across the XTM Platform**, **Some of the XTM Platform could not be read** or **Not found across the XTM Platform**. With nothing to show, the header has no emblem.
+- Clicking the emblem opens the **Across the XTM Platform** panel, with a section for OpenCTI, one for OpenAEV and, for an asset, one for XTM One. The OpenCTI section reads:
+  - **Found**: the object's type, name and facts there, and **Open in OpenCTI**, which opens it in a new tab.
+  - **Not found**: how the object gets there, such as **It appears here once OpenCTI holds a machine with the same hostname.**
+  - **Unavailable**: **OpenCTI could not be reached. Try again later.**
+  - **No access**: OpenCRQ cannot look the object up as you, because OpenCTI is not linked to the platform's XTM One, or has no account for your email address. The section says which, and whom to ask.
+  - **Not connected**: the deployment carries no URL and token for the tenant. Only a person with **Manage Security** sees this section, with **Connect OpenCTI**, which opens the connector's page.
+- In :menu[Threats > Threats], the **Relevant Threats** of a scenario and the **Unique findings**, the OpenCTI mark beside a name shows only when OpenCTI holds the object: hover it to preview the object, click it to open it there.
 
-Without the variables, the emblem is greyed and its hint says **OpenCTI is not connected**. With **Manage Security**, the emblem opens the connector's page; without it, the hint says **Ask an administrator to connect OpenCTI.** See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/), [Build the attack surface from your assets](/opencrq/use/attack-surface/assets/#see-the-asset-in-opencti-and-openaev) and [Review the findings on your assets](/opencrq/use/attack-surface/findings/#see-the-cve-in-opencti-and-openaev).
+See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/), [Build the attack surface from your assets](/opencrq/use/attack-surface/assets/#see-the-asset-in-xtm-one-opencti-and-openaev) and [Review the findings on your assets](/opencrq/use/attack-surface/findings/#see-the-cve-in-opencti-and-openaev).
 
 ## Check that it works
 

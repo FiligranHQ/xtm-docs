@@ -6,7 +6,7 @@ products:
   - opencrq
 personas: [risk-manager, admin]
 owner: docs-opencrq
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 no_screenshot: "The Sources card of an asset two integrations report needs Microsoft Defender, which the capture stack does not run: the diagram shows how the reports become one asset."
 ---
 
@@ -18,9 +18,21 @@ When Microsoft Defender and OpenAEV both report the booking database server, Ope
 
 Every integration that reports an asset keeps a record of it: the id its tool gives the asset, and what it reports, such as the name, category, exposure, criticality, description, first and last sightings, and the properties of its kind (host name and addresses for a machine, account names for an identity). A sync updates only the records of its own integration. After each sync, OpenCRQ computes the asset's values again from all its records, with the rules of [Which value wins](#which-value-wins). What the screens, the findings and the price read is that result.
 
-On the asset's **Overview**, the **Sources** card lists one row per integration reporting the asset. Its **About this source** hint gives the id the integration knows the asset by, its first and last sightings, and what it reports. A row **Set by hand** stands for the properties a person typed. An asset created by hand that no integration reports reads "This asset was created by hand."
+On the asset's **Overview**, the **Sources** card lists one row per integration reporting the asset. Its **About this source** hint gives the id the integration knows the asset by, its first and last sightings, and what it reports. A row **Set by hand** stands for the properties a person typed. An asset created by hand that no integration reports, and with no typed property, reads "This asset was created by hand."
 
-A record stays when its integration stops reporting the asset: the asset keeps what that source last said, and nothing removes it because one source lost sight of it. Microsoft Defender alone removes some records of its own accounts, as [its page](/opencrq/use/sources/microsoft-defender/#what-the-connector-imports) says.
+A record stays when its integration stops reporting the asset: the asset keeps what that source last said. Two integrations remove records of their own:
+
+- Microsoft Defender removes some records of its accounts, as [its page](/opencrq/use/sources/microsoft-defender/#what-the-connector-imports) says.
+- OpenAEV, after a complete inventory, removes its record of an asset that the inventory no longer lists and that OpenAEV no longer finds by its id.
+- OpenAEV also removes its record of an asset tagged `github-state:archived` or `github-state:deleted`, such as an archived GitHub repository, whatever its inventory lists. See [Import OpenAEV results](/opencrq/use/sources/openaev/).
+
+When an integration removes its record, an asset another integration still reports takes its values again from the records left. An asset that no integration reports any longer is deleted, unless a person put something into it:
+
+- a pinned value, a typed property, an owner, or a tag a person added;
+- a link to a primary asset a person made, a link between two supporting assets, or a mapping into a risk scope;
+- a finding a person attached or changed, or a relation another integration reports.
+
+A link a [dependency rule](#what-a-dependency-rule-reads-on-a-merged-asset) made does not keep the asset. An asset kept this way keeps the last values its integrations reported.
 
 ## Which value wins
 
@@ -65,7 +77,7 @@ The rules apply within one family of categories, read from the category each sou
 | Security platform | **Security platform** | Never joined: a detection tool never becomes a target by sharing a host name |
 | Unclassified | **Generic asset** | Never joined |
 
-For the three families that join, the last resort is the external reference, the identifier your own system gave the asset in OpenAEV. Every rule but the first refuses a join that a stronger identifier contradicts:
+For the three families that join, the last resort is the external reference, the identifier your own system gave the asset in OpenAEV. Every rule but the first refuses a join that an identifier of a stronger rule contradicts, as the list says for each:
 
 - A hardware, directory or cloud identifier never joins two machines whose Microsoft Defender device IDs differ. A MAC address or a host name never joins two machines whose device IDs, or whose identifiers of the same kind, differ.
 - A shared MAC address also needs the host names to agree when both sides have one, compared on their first label: `bkdb01` and `bkdb01.grand-meridian.example` agree. A docking station or a recycled network card does not merge two machines.
@@ -95,6 +107,18 @@ When no source reports a name and nobody typed one, OpenCRQ builds a name from t
 - A **Generic asset** that an integration could not classify is named from the first properties it carries, those of a machine, an identity, then an AI target.
 
 An asset with none of these reads **Unnamed asset**, in grey.
+
+## What a dependency rule reads on a merged asset
+
+A dependency rule of :menu[Settings > Engine > Dependency Rules] links the supporting assets that match its conditions to a primary asset. It reads the merged asset, never the records of one source alone:
+
+- **Category** and **Subcategory** match the values the asset shows, a pinned value included.
+- **Name or hostname** matches the name the asset shows, a [deduced name](#the-name-of-an-asset-nobody-named) included, or any host name a record reports, a typed one included. Case does not count.
+- A wildcard pattern must match the whole name; a regular expression can match any part of it.
+- **Tag** matches a tag the asset carries, whichever source put it there.
+- **Reported by** matches any integration that reports the asset. The **Set by hand** record is not an integration.
+
+When a sync or an edit changes what a rule reads, OpenCRQ links or unlinks the asset in the background. A pinned name or category can move an asset into a rule or out of it, and so can **Resync with connectors**. See [Links a dependency rule makes](/opencrq/concepts/risk-scopes-and-assets/#links-a-dependency-rule-makes).
 
 ## Tags and groups
 

@@ -36,5 +36,5 @@ composer:
 # atlas/src/sources.ts ensureSourceAt); the engine then says it is a development build.
 opencrq:
   latest:
-    version: 0.261123.0
-    tag: 0.261123.0
+    version: 0.261130.0
+    tag: 0.261130.0

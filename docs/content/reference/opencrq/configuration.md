@@ -15,6 +15,8 @@ generator: reference:opencrq:configuration
 
 OpenCRQ checks its whole configuration when it starts, against its configuration schema: a key with a wrong type, or a required key left blank, stops the platform with a message that names it. XTM One is required: `XTM_ONE__URL`, `XTM_ONE__TOKEN` and `XTM_ONE__PLATFORM_URL` must be set, and the platform registers with XTM One, which also grants its edition.
 
+OpenCRQ no longer reads `XTM__OPENCTI_URL` and `XTM__OPENAEV_URL`: a deployment that still sets them boots, and OpenCRQ ignores them. Its product switcher and its links to OpenCTI and OpenAEV open the public URL each of them gives itself, which OpenCRQ reads with the token of its connector to that module, else the URL of that connector. See [Connect the modules to each other](/deploy/configure/connect-modules/).
+
 OpenCRQ reads an environment value made only of digits, or `true` or `false`, as a number or a boolean: a password or a token must hold other characters, or the platform refuses it at boot.
 
-The `telemetry` block is stricter than the others: a `TELEMETRY__*` variable it does not know, such as a name of an earlier build, stops the platform too. The table shows the block as one key, `TELEMETRY`; its description lists the variables of its two groups, usage telemetry and observability.
+The `telemetry` block is stricter than the others: a `TELEMETRY__*` variable it does not know, such as a name of an earlier build, stops the platform too. Its table lists the variables of its two groups: usage telemetry (`TELEMETRY__USAGE__*`) and observability (`TELEMETRY__OBSERVABILITY__*`), the statistics of the database tables included.

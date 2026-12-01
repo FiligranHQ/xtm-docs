@@ -1,8 +1,8 @@
 {
   "name": "connectors",
-  "version": "0.261123.0",
-  "source": "OpenCRQ-Platform/opencrq@d61ebb5 (module/src/modules/connectors/inventory.ts)",
-  "intro": "The connectors of OpenCRQ, as **Integrations** lists them: what each brings, how it reads (a pull on a schedule, or a live stream), the kinds of data it feeds (its **Scope**), the schedule it runs on until someone sets another, the shortest interval it accepts, the settings the platform reads for it, and what a tenant needs before it runs. A connector reads for one tenant at a time: its credentials are set per tenant, in the environment (the [configuration](/reference/opencrq/configuration/#connectors)). Credentials are not enough: every connector but **OpenCRQ Default Threats** runs only once a service account is bound to it in the tenant. Its schedule, and for OpenCTI the Live Stream, are set on its page with **Configure**.",
+  "version": "0.261130.0",
+  "source": "OpenCRQ-Platform/opencrq@7a2848a (module/src/modules/connectors/inventory.ts)",
+  "intro": "The connectors of OpenCRQ, as **Integrations** lists them: what each brings, how it reads (a pull on a schedule, or a live stream), the kinds of data it feeds (its **Scope**), the schedule it runs on until someone sets another, the shortest interval it accepts, the settings the platform reads for it, and what a tenant needs before it runs. A connector reads for one tenant at a time: its credentials are set per tenant, in the environment (the [configuration](/reference/opencrq/configuration/#connectors)). Credentials are not enough: every connector but **OpenCRQ Default Threats** runs only once a service account is bound to it in the tenant. Its schedule, and for OpenCTI the Live Stream and the **Threat visibility**, are set on its page with **Configure**.",
   "sections": [
     {
       "title": "Connectors",
@@ -75,7 +75,7 @@
             "**OpenAEV**",
             "Simulation results: detection and prevention outcomes per MITRE technique and security platform, landed as findings on your assets.",
             "Simulation, scheduled pull",
-            "Findings",
+            "Supporting assets, Findings",
             "Every hour",
             "1 hour",
             "`CONNECTORS__OPENAEV__<tenant-uuid>__URL`, `CONNECTORS__OPENAEV__<tenant-uuid>__TOKEN`",

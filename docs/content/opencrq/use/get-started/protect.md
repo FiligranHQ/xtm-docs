@@ -60,6 +60,8 @@ Once the scope has a primary asset, **2. Link the assets that support it** draws
 
 **Link assets** on an added template card opens the same panel for its asset. Above the graph, a button per primary asset shows or hides it, and the depth sets how many levels of dependencies the graph draws. When you hide every primary asset, the graph reads "Every primary asset is hidden: show one above." For what each role means to a simulated attack, see [Links and their roles](/opencrq/concepts/risk-scopes-and-assets/#links-and-their-roles).
 
+A dependency rule can also link supporting assets to a primary asset by what they are, such as their category, their name or a tag, rather than one by one. The graph draws the links a rule made with the others. See [Links a dependency rule makes](/opencrq/concepts/risk-scopes-and-assets/#links-a-dependency-rule-makes).
+
 :::example[Name what Grand Meridian protects]
 Claire Morel lists what an attack on Grand Meridian Hotels would cost the most. In the **Protect** step, she selects three templates:
 

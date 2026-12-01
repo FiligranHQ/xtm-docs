@@ -62,7 +62,7 @@ Above the steps, the overview counts them: "2 of 8 steps done", followed by "· 
 | **To do** | Nothing is answered yet |
 | **Syncing** | An import runs behind the step: Microsoft Defender for **Assets**, OpenCTI or OpenCRQ Default Threats for **Threats**. The row names the source and what it imported so far, such as "OpenCTI · 42 threats imported", with its progress in percent once the import can tell |
 
-No status is set by hand: each one reads what you can see of the tenant, wherever you set it. Threats and assets follow your markings, and the threats streamed from OpenCTI your access in OpenCTI, so two members can see **Assets** or **Threats** at a different status. A risk tolerance set from the scope's **Details** checks **Tolerance** as well as the step does.
+No status is set by hand: each one reads what you can see of the tenant, wherever you set it. Threats and assets follow your markings, so two members can see **Assets** or **Threats** at a different status. The threats streamed from OpenCTI follow the **Threat visibility** of the [OpenCTI connector](/opencrq/use/sources/opencti/): your own access in OpenCTI with **By each member's rights in OpenCTI**, the default, or the connector's with **As the service account**. A risk tolerance set from the scope's **Details** checks **Tolerance** as well as the step does.
 
 | Step | Started when | Done when |
 | --- | --- | --- |

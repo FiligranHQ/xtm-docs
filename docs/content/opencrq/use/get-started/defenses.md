@@ -28,7 +28,9 @@ Under **Defense sources**, the step reads "Use as many as you need, they add up.
 
 The **Drata** tile shows no count: OpenCRQ does not tell which assessments Drata fed. A control with one axis set by hand counts on the **Assess yourself** tile, whatever set the other.
 
-The step is started once one control is assessed, and done once the 51 are. Any source counts: your own assessment, Drata, a published framework assessment, or a declaration the **Enterprise** risk scope makes on its own. A control assessed **Not deployed** counts too. A started step is enough for Get started to finish.
+The recurring vulnerability scans OpenAEV runs on your assets assess one control too, **PATCH**, **Patch Management**, though the step shows no tile for them. Of the assets OpenAEV knows, the share a scan reached in the last 35 days sets its coverage: **Full** from 80%, **Broad** from 50%, **Partial** below. The scans read **Intermediate** strength when at least 4 in 5 of those assets came back clean, **Basic** otherwise. They weigh like Drata, and a coverage Drata measures comes first. Without a scan in 35 days, they assess nothing. See [Import OpenAEV results](/opencrq/use/sources/openaev/).
+
+The step is started once one control is assessed, and done once the 51 are. Any source counts: your own assessment, Drata, the OpenAEV scans, a published framework assessment, or a declaration the **Enterprise** risk scope makes on its own. A control assessed **Not deployed** counts too. A started step is enough for Get started to finish.
 
 ## Assess your controls yourself
 
@@ -46,7 +48,7 @@ The panel writes the tenant's assessment of each control: it applies to every ri
 
 The first assessment of a control needs both answers. After the first one, the row reads "Answer both questions to assess this control." and nothing is saved until you give the other. Once the control is assessed, each choice saves at once, on its own. No message confirms it: the counts of the domain, of the tile and of the step move on.
 
-**Auto** beside a question marks an axis that Drata or a published framework assessment derives. Choosing a level declares that axis by hand instead, and no later sync changes it.
+**Auto** beside a question marks an axis that Drata, the OpenAEV scans or a published framework assessment derives. Choosing a level declares that axis by hand instead, and no later sync changes it.
 
 :::example[Assess Grand Meridian's endpoint controls]
 Grand Meridian Hotels has not connected Drata yet. Claire Morel, its cyber risk manager, selects **Assess** and starts with **Endpoints and servers**:
@@ -62,7 +64,7 @@ The domain now reads **3 of 6 assessed**, the tile **3 capabilities assessed by 
 
 Select **Configure** on the **Drata** tile. The **Drata** panel opens:
 
-- When Drata is not set up for the tenant, the panel reads "A platform administrator enables Drata for this tenant: set the variables below in the platform's environment, then restart the platform." Below it, the variable to set, `CONNECTORS__DRATA__<tenant-id>__API_KEY=`, already holding the id of the tenant. **Copy** copies it, and **See the documentation** opens the platform's configuration on GitHub. The optional variables are in [Before you start](/opencrq/use/sources/drata/#before-you-start) of the Drata page.
+- When Drata is not set up for the tenant, the panel reads "A platform administrator enables Drata for this tenant: set the variables below in the platform's environment, then restart the platform." Below it, the variable to set, `CONNECTORS__DRATA__<tenant-id>__API_KEY=`, already holding the id of the tenant. **Copy** copies it, and **See the documentation** opens [Before you start](/opencrq/use/sources/drata/#before-you-start) of the Drata page, which also lists the optional variables.
 - When it is set up and you have **Manage Security**, choose the account the connector runs as under **Service account**, and the **Schedule**, then select **Save**. **Create a new service account**, the default, creates the account with the integration, in the Connectors group: its **Service account name** is filled in with "Drata connector", which you can change. **Use an existing service account** runs the connector as an account the tenant already has. A tenant with no account to reuse is offered the new one only. Below the form, **Sync now** starts a run at once, once a service account is bound and no run is going; "Sync job enqueued successfully." confirms it. **Follow in Integrations** opens the connector in :menu[Integrations].
 - Without **Manage Security**, the panel reads "An administrator configures this connector."
 

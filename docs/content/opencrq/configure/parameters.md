@@ -61,6 +61,8 @@ In the **Tenant** card, **Default language** sets the language of the interface 
 
 Open :menu[Settings > File Storage]. The list shows each file stored in the tenant, with its **Name**, **Type**, **Size**, who uploaded it (**Uploaded By**: a person's email address or a service account's name) and when (**Uploaded At**). A download link appears on each row when the file storage is configured.
 
+To find a file, type in **Search files...**: the list keeps the files whose name, type or uploader holds the text, whatever its case and accents, and the count reads "2 of 14 entities" while the search narrows it. **Clear search** empties the box; a search that matches no file shows **No results**, with **Clear filters** to list every file again.
+
 The files are the STIX bundles uploaded with **Analyze new bundle** on the threats page, which OpenCRQ analyzes into threats. See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/). A file cannot be deleted from this page.
 
 ## Configure the file storage

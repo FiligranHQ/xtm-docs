@@ -110,6 +110,8 @@ Browsers, and the links one platform shows to another, use the public URL of eac
 | XTM One | `XTM_ONE_EXTERNAL_SCHEME`, `XTM_ONE_HOST`, `XTM_ONE_PORT` | `http://localhost:8090` | `BASE_URL` and `FRONTEND_URL`, on `xtm-one` and `xtm-one-worker` |
 | OpenCRQ | `OPENCRQ_EXTERNAL_SCHEME`, `OPENCRQ_HOST`, `OPENCRQ_PORT` | `http://localhost:8082` | `XTM_ONE__PLATFORM_URL` on `opencrq`, `XTM__OPENCRQ_URL` and `XTM__OPENGRC_URL` on OpenCTI, `OPENAEV_XTM_OPENCRQ_URL` on OpenAEV |
 
+OpenCRQ links to OpenCTI and OpenAEV with the public URL each of them gives itself: in its product switcher, and from the findings and threats it shows. OpenCRQ reads that URL at the connector's address, with the connector's token: the `platform_url` of OpenCTI's settings, and the `platform_base_url` of OpenAEV's `GET /api/settings`. In xtm-docker, these are the `APP__BASE_URL` of OpenCTI and the `OPENAEV_BASE-URL` of OpenAEV. When OpenCRQ cannot read it, it links to the connector's address, such as `http://opencti:8080`, and asks again a minute later. A browser outside Docker does not reach that address. xtm-docker still sets `XTM__OPENCTI_URL` and `XTM__OPENAEV_URL` on the `opencrq` service: OpenCRQ no longer reads them.
+
 The public URL is also the identity each module signs its requests to the others with. XTM One also accepts tokens addressed to its internal URL: xtm-docker sets `XTM_AUTH_ACCEPTED_AUDIENCES=http://xtm-one:4000`.
 
 To sign a user in to OpenCRQ, the browser goes to the public URL of XTM One, its `BASE_URL`, while OpenCRQ exchanges the code for the user's token and reads the signing keys of XTM One at `XTM_ONE__URL`, `http://xtm-one:4000` in xtm-docker.

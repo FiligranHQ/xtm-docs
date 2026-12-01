@@ -36,7 +36,7 @@ Some rows do not measure their country, sector or size for themselves: their fig
 
    ::screenshot{id=opencrq-threat-event-frequency-scope alt="The Threat Event Frequency of Grand Meridian France: 0.702 attack attempts a year, about once every 1.4 years, read for France, Hospitality and 4,200 employees, the size marked as not measured."}
 
-3. Read **Attack outcomes**: for each outcome, the **Attempts per year** at its most likely value, the **Range**, the **Recurrence** in plain words, and the **Risk Scenarios** of the scope that use it.
+3. Read **Attack outcomes**: for each outcome, the **Attempts per year** at its most likely value, the **Range**, the **Recurrence** in plain words, and the **Risk Scenarios** of the scope that use it. To find one outcome, type part of its name in **Search attack outcomes...**; **Clear search** brings every outcome back.
 
 :::
 
@@ -61,6 +61,8 @@ Its **Simulator** tab gives the frequency of any profile, before you create a sc
 ## Keep the catalogue's frequency
 
 A new scenario is in **Auto** mode. On its **Threat** tab, the **Threat Event Frequency (TEF)** card shows the catalogue's **Min (events/year)**, **Likely (events/year)** and **Max (events/year)** for its attack outcome, read only. Under them come the attack outcome and the country, sector and size the catalogue read, with the same info icon on a part it does not measure. **See it in the threat event frequency** opens the scope's frequency on that outcome.
+
+OpenCRQ stores the catalogue's frequency of a scenario in **Auto** mode the first time it is read, such as when you open the scenario's **Threat** tab, or at the scenario's first run. Before that, the scenario does not count its **Threat Event Frequency** as missing: its readiness in the list of risk scenarios does not read **Incomplete** for it.
 
 When the country, the sector, the employee count or the revenue band of the scope changes, OpenCRQ recomputes the frequency of every scenario of the scope in **Auto** mode, then prices them again.
 

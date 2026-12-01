@@ -42,13 +42,13 @@ The **Build** and **Run** rows of the review price their lines together, and **O
 
 Over a scope with several scenarios, the p10 to p90 band of a figure adds up each scenario's own band, as if the scenarios moved together. The band is wider than the true band of the total, and the prudent return more cautious. They are exact for a scope with one scenario.
 
-Every simulation of one of the scope's scenarios prices the scope's open reviews too, except the background pass that reprices the scenarios whose inputs changed. After that pass, the review names the scenarios that changed since it was priced, and **Re-simulate scenarios** brings it up to date.
+Every simulation of one of the scope's scenarios prices the scope's open reviews too, except the background pass that reprices the scenarios whose inputs changed. After that pass, the review names the scenarios that changed since it was priced, and **Re-simulate scenarios** brings it up to date. A simulation that OpenCRQ starts on its own after a change stores nothing, and prices no review, when the scenario's latest simulation already answers it from the same inputs. The lines of a review are not among those inputs: after editing them, click **Re-simulate scenarios**, which always runs.
 
 ## Create a review
 
 :::steps
 1. Open :menu[Budget Reviews] in the sidebar, or **Budget Reviews** under a risk scope, then click **Create**. The **Create a budget review** drawer opens.
-2. From the list of every scope, choose the **Risk scope**. The scope cannot change afterwards: every figure is priced for it.
+2. From the global list, choose the **Risk scope**; opened under a risk scope, the drawer creates the review for that scope. The scope cannot change afterwards: every figure is priced for it.
 3. Set the **Fiscal year start** (a month) and the **Year**. The period runs twelve months from the first day of that month. The year can be this one or one of the four before, and the months not yet started are not offered.
 4. Keep or change the **Name**. It follows the period, **Fiscal year 2026** or **Fiscal year 2026-2027**, until you type your own.
 5. Choose the **Owner** and write the **Context**: the budget granted, the fiscal year's trade-offs, who the review is presented to.
@@ -86,7 +86,7 @@ Next to the lines, **Spend by NIST CSF function** draws the spend on the six fun
 
 ::screenshot{id=opencrq-budget-review alt="The budget review Security budget 2026 of Grand Meridian France, with its Identity card, the In brief card stating $225K spent, $528K of loss avoided per year, of which $78K by the build work, and 0 of 2 scenarios outside tolerance, and the What was funded section."}
 
-The top of the review answers in one sentence: **From** the period's start **to** its end, the scope spent this much, and the build work removed this much annual loss and brought this many scenarios back within tolerance. Beside it, **In brief** gives the three figures: **Spent**, **Loss avoided per year** (the **Overall** figure, with the part of the build work below it) and the scenarios outside tolerance.
+Beside the **Identity** card, the **In brief** card answers in two sentences: **From** the period's start **to** its end, the scope spent this much; the build work removed this much annual loss and brought this many scenarios back within tolerance. Under them, it gives three figures: **Spent**, **Loss avoided per year** (the **Overall** figure, with the part of the build work below it) and the scenarios outside tolerance.
 
 The **What it returned** section is a table read left to right: **Spent**, then **Loss avoided per year** with its p10 to p90 band (added up over the scenarios, as [How a line is priced](#how-a-line-is-priced) explains), then **Return** with its prudent and amortized readings, for the **Build**, **Run** and **Overall** rows. Each line also shows its own chain of figures in **What was funded**.
 
@@ -100,7 +100,7 @@ The **Are we within our risk tolerance?** section reads, for each scenario, the 
 
 - **Outside tolerance today**: the scenarios whose probability exceeds what their tolerance accepts, at the review's posture. Once the period is over, it reads **Outside tolerance at the fiscal year end**, and on a review closed before its end, **Outside tolerance at closing**.
 - **Outside tolerance without the period's build work**: the same, with the build lines' controls set back to the start of the fiscal year.
-- **Brought back within tolerance by the build work**: the difference, the argument a board remembers.
+- **Brought back within tolerance by the build work**: the scenarios outside tolerance without the build work that are within it with the build work, the argument a board remembers.
 
 The table gives each scenario's **Threshold**, its own or else its scope's, then both probabilities. Expand a row to see its loss exceedance curve. A tolerance applies to each scenario on its own, never to the sum of the scope's scenarios. When the scope has none, **Set a risk tolerance** opens the scope's tolerance.
 
@@ -120,11 +120,13 @@ A closed review shows **Closed** and a **Reopen** button. Reopening drops the fr
 The list of reviews shows each review's **Status**, **Period**, **Owner**, **Spent**, **Loss avoided** and **Return**. Above it, four counters read the latest review:
 
 - **Outside tolerance**: the scope's scenarios outside their tolerance, on each scenario's latest simulation.
-- **Loss avoided per year**: the latest review's **Overall** figure, with its band and, when an earlier review exists, the change since it.
+- **Loss avoided per year**: the latest review's **Overall** figure, with its band and, when the previous review is priced too and avoided some loss, the change since it.
 - **Build return**: the return of the build work alone, with its prudent reading. The run spending is left out: its return is measured against removing every existing control.
 - **Spent**: the latest review's total, with the part of build work.
 
 The list of every scope sums the loss avoided of the latest review of each scope, without a band, since the bands of several scopes do not add up.
+
+To find a review, type part of its name or of its owner's name in **Search budget reviews...**, whatever its case and accents. While the search narrows the list, the count above it reads the matches out of the whole list, such as `2 of 5 entities`; the four counters do not follow the search. A search that matches nothing shows **No results**, with **Clear filters** to list every review again.
 
 :::example[Present Grand Meridian France's security budget for 2026]
 Grand Meridian France declared its controls on 12 January 2026, and its fiscal year starts on 1 February. On 2 March, once MFA covers every front-desk account, the risk manager opens the review for the year.

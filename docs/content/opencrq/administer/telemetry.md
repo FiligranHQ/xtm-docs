@@ -7,7 +7,7 @@ products:
   - opencrq
 personas: [admin, platform-engineer]
 owner: docs-opencrq
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 no_screenshot: "Usage telemetry has no screen in OpenCRQ: the instance sends it in the background and says in its log whether it is on, and the diagram shows how it is sent."
 ---
 
@@ -38,7 +38,7 @@ OpenCRQ runs its work in processes, `http` and `worker` in the default profile: 
 Every sending carries the identity of the instance, as OpenTelemetry resource attributes:
 
 - `service.name`: always `opencrq-telemetry`.
-- `service.version`: the version of OpenCRQ, such as `0.261123.0`.
+- `service.version`: the version of OpenCRQ, such as `0.261130.0`.
 - `service.instance.id`: a random identifier OpenCRQ creates at its first start and keeps in its database, across restarts and upgrades. It is not linked to your organization.
 - `service.instance.creation`: the time of that first start.
 - `filigran.telemetry.tags`: the tags of `TELEMETRY__USAGE__TAGS`, only when you set them (see [Tag your instance](#tag-your-instance)).
@@ -48,7 +48,7 @@ Then the values, each a total over every tenant of the instance:
 - **Edition**: `is_enterprise_edition`, `1` when the instance runs the Enterprise Edition, `0` otherwise.
 - **Platform**: `total_users_count`, `service_accounts_count`, `total_tenants_count`, `organizations_count`, `groups_count`, `roles_count` (tenant roles) and `platform_roles_count`.
 - **Controls and findings**: `control_capabilities_count`, `control_capability_assessments_count` and `findings_count`.
-- **Risk**: `risk_scenarios_count`, `crq_indicator_runs_count`, `loss_drivers_count`, `attack_outcomes_count` and `scenario_loss_estimates_count`.
+- **Risk**: `risk_scenarios_count`, `crq_indicator_runs_count`, `loss_drivers_count`, `attack_outcomes_count` and `scenario_loss_estimates_count`. `crq_indicator_runs_count` counts the price runs OpenCRQ keeps: an automatic price run whose result equals the scenario's latest run is not stored (a run asked with **Run CRQ** always is), and past a year, the runs are thinned to the last of each day, with a few exceptions (see [How long runs and logs are kept](/opencrq/administer/background-jobs/#how-long-runs-and-logs-are-kept)).
 - **Assets**: `primary_assets_count`, `supporting_assets_count`, `attack_surfaces_count`, and the dependencies between assets, `support_to_primary_links_count` and `support_to_support_links_count`.
 - **Integrations**: `integration_settings_count`, the integrations configured, and `integration_<source>_count`, one value per source: `integration_first_count`, `integration_nist_count`, `integration_cisa_count`, `integration_microsoft_graph_count`, `integration_openaev_count` and `integration_drata_count`.
 
@@ -56,8 +56,8 @@ The counts of events since the previous sending. OpenCRQ keeps them in memory: a
 
 - `user_login_count`: the sessions opened through XTM One, the hourly renewals of a session included. No user is named.
 - `risk_scenario_created_count`: the risk scenarios created.
-- `crq_simulation_launched_count`: the simulations launched on a risk scenario from the interface, the automatic first run of a scenario included. The recomputations OpenCRQ books by itself do not count.
-- `connector_sync_launched_count`: the connector runs asked with **Sync now**. The scheduled runs do not count.
+- `crq_simulation_launched_count`: the simulations launched on a risk scenario, from the interface or through the API, the automatic first run of a scenario included. The recomputations OpenCRQ books by itself do not count.
+- `connector_sync_launched_count`: the connector runs asked with **Sync now**. The scheduled runs, and those **Run inventory now** starts, do not count.
 
 A count that fails to read keeps its previous value, and the log shows `Telemetry count refresh failed, keeping previous value`.
 

@@ -6,7 +6,7 @@ doc_type: how-to
 products: [opencrq, opencti]
 personas: [risk-manager, cti-analyst]
 owner: docs-opencrq
-last_reviewed: 2026-11-23
+last_reviewed: 2026-11-30
 ---
 
 OpenCRQ prices a risk scenario against the attackers that pursue it. It does not ask you to name them: it reads the threats your OpenCTI instance streams, keeps the ones its model judges likely to lead to the scenario's outcome, weighs more the ones that target your sector or your country, and weighs each by how recently it was seen acting. The **Threats** screen, the threat center, lists them. This page reads it, explains how a threat gets into a scenario and what it changes there, and shows how a threat's return moves the price. For the model behind the price, read [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/).
@@ -36,11 +36,23 @@ Two members of the same tenant can see different lists. A threat streamed from O
 - when it is restricted to authorized members in OpenCTI, you are one of them;
 - otherwise, when your OpenCTI instance has a platform organization you do not belong to, it is shared with one of your organizations. A user with **Bypass all capabilities** in OpenCTI is never held back by sharing or members.
 
-OpenCRQ asks OpenCTI as you, matched by your email address, and keeps the answer for a minute. When OpenCTI does not answer for you, for example because no OpenCTI user has your email address, you see only the threats with no marking and no restriction. The reports follow the same rule: a report you cannot read in OpenCTI does not tell you which threats it cites.
+Whose rights in OpenCTI count is the choice of the OpenCTI connector's **Threat visibility**. By default, OpenCRQ asks OpenCTI as you, with a token XTM One gives it for you, and OpenCTI recognizes you by your email address. When an administrator chose **As the service account**, every member reads what the connector reads. Either way, a right changed in OpenCTI applies within about a minute. See [Choose whose OpenCTI rights decide which threats members read](/opencrq/use/sources/opencti/#choose-whose-opencti-rights-decide-which-threats-members-read). When OpenCTI does not answer, you see only the threats with no marking and no restriction, and the screens say why: see [Read why some threats are hidden](#read-why-some-threats-are-hidden). The reports follow the same rule: a report you cannot read in OpenCTI does not tell you which threats it cites.
 
 A threat imported from a STIX bundle or from **OpenCRQ Default Threats** follows the clearance of your groups in OpenCRQ instead, on the markings the tenant defines: a marking the tenant does not define holds no one back. See [Give people access with users, groups and roles](/opencrq/administer/users-and-roles/).
 
 The prices are the same for everyone: OpenCRQ weighs every threat it mirrors, including those some members cannot see.
+
+### Read why some threats are hidden
+
+A screen that lists threats warns you when OpenCRQ could not learn what you may read in OpenCTI and the tenant holds threats from the stream that you miss for that reason. The notice heads the threat center, a scenario's **Relevant Threats** and its most active threats, the threats of an attack outcome, the attack section of a finding, a CVE's page and the **Threats** step of **Get started**. A figure that counts threats, on the dashboard and on a CVE's page, carries a warning sign beside it instead: hover it for the same notice. The notice names the cause:
+
+| Notice | Why | What to do |
+| --- | --- | --- |
+| **Some threats are hidden until OpenCTI is linked.** | OpenCTI is not registered with the platform's XTM One, so OpenCRQ cannot tell what you may see there | Ask an administrator to register OpenCTI with XTM One, or to show every member what the connector reads |
+| **Some threats are hidden because you have no OpenCTI account.** | OpenCTI did not recognize you, most likely because no account there has your email address | Ask an OpenCTI administrator for an account with the same email address |
+| **Some threats are hidden for now.** | OpenCTI or XTM One did not answer or, when every member reads what the connector reads, OpenCRQ could not read OpenCTI with the connector's access | Wait: the threats come back once OpenCTI answers. If it lasts, tell an administrator |
+
+A threat you open from a link while you cannot read it shows **This threat is hidden from you**, with the same reason. When OpenCTI answered and does not let you read it, the page says **OpenCTI does not let you read this threat.**, or **You cannot read this threat.** when every member reads what the connector reads. **See all threats** goes back to the list.
 
 ## Read the threat center
 
@@ -59,16 +71,15 @@ Three figures head the list, for the whole catalogue whatever the filters: **Act
 
    Only observed dates count: the start and stop times of the threat's relationships, its last seen date (its first seen date when it has none), and those of the threats attributed to it, such as a campaign attributed to an intrusion set. Such a date climbs through attributions stated at or above the **Confidence gate**, up to three levels, and not from a campaign attributed to more than three threats. The date a report was written does not make a threat active. An observed date a source places after today counts as today.
 4. Select a threat. Its header gives its type, its MITRE ATT&CK group ID when it has one, its last observed activity, the outcome it best matches, how many of your countries and sectors it targets, and its **Resource level**. Its buttons:
+   - The XTM One emblem, first. In colour, OpenCTI or OpenAEV holds the threat: for a threat from the stream, OpenCTI always does. Greyed, neither does. Click it to open **Across the XTM Platform**, with a section for OpenCTI and one for OpenAEV. A section reads **Found**, with the threat's type, name and facts there and **Open in OpenCTI** (or OpenAEV) to open it in a new tab; **Not found**, with how the threat gets there, by its STIX id; **Unavailable**; **No access**; or, for a person with **Manage Security** only, **Not connected**, with a button to connect the module. See [Open the same object in OpenCTI](/opencrq/use/sources/opencti/#open-the-same-object-in-opencti).
    - **Quantify risk**, when OpenCRQ has enough data on the threat to assess its attack outcomes: it opens the [risk scenario wizard](/opencrq/use/quantify/risk-scenarios/) with the outcome it best matches chosen, even one at 50% or below.
-   - The emblems of OpenCTI and OpenAEV, always in that order. An emblem in colour means the module holds the threat: for a threat from the stream, OpenCTI always does. Hover it for the threat's type and name there, the figures that module gives when it gives any, and what you find there: "See the reports, relationships and context of this object in OpenCTI." Click it to open the threat there, in a new tab.
-   - A greyed emblem when the module does not hold the threat: hover it to read "Not found in OpenCTI" (or OpenAEV) and how the threat gets there, by its STIX id. When the module is not connected to the tenant, the hover says "OpenCTI is not connected" (or OpenAEV), with the fields it would show. With **Manage Security**, the emblem opens the connector's page; without it, the hover reads "Ask an administrator to connect OpenCTI."
    - A menu, for a threat imported from a STIX bundle, to delete it.
 
-   The modules answer with your own rights: an emblem stays greyed when the module holds the threat but does not let you read it.
+   The modules answer with your own rights: a module that holds the threat but does not let you read it reads **Not found**.
 
    The threat's **Overview** shows its **Description**, the countries and sectors of yours it targets under **This concerns you**, its **Attack outcomes**, each with its **Probability** and **Weighs on** when it is above 50%, its **Profile**, with its **Declared intent**, and its **Attributions**, as a list or a graph. **Locations & Sectors** maps the **Targeted countries** and lists the locations and sectors, marking those that concern you. **CVE** lists the CVEs it targets, filtered **On your estate** or not, and **TTP** its techniques, with how your controls hold against each in **Prevention** and **Detection**. The "i" beside a control's figure opens its **Engine efficacy**. When OpenAEV tested a control on a technique the control does not declare, the engine leaves those tests out. The dialog then offers "Declare on" and the control's name, which links the technique to the control on that function without leaving the threat. Each line links back to OpenCTI when the threat came from the stream.
 
-   ::screenshot{id=opencrq-threat-center-threat alt="The overview of Ember Tide, an intrusion set, with Quantify risk and the emblems of OpenCTI and OpenAEV in its header: Active, last activity observed on Apr 8, 2026, a best match of 99% on Ransomware, three countries and sectors of yours, and its attack outcomes, Ransomware at 99% and Data Theft Extortion at 76% marked Weighs on."}
+   ::screenshot{id=opencrq-threat-center-threat alt="The overview of Ember Tide, an intrusion set, with the XTM One emblem and Quantify risk in its header: Active, last activity observed on Apr 8, 2026, a best match of 99% on Ransomware, three countries and sectors of yours, and its attack outcomes, Ransomware at 99% and Data Theft Extortion at 76% marked Weighs on."}
 :::
 
 ## How a threat gets into a scenario
@@ -105,14 +116,14 @@ In the threat center, the campaign reads **Active**, and so does Ember Tide: its
 
 On the **Threat** tab of the scenario Ransomware on the Booking Platform (Grand Meridian France), the **Relevant Threats** are the five threats above 50% on **Ransomware**. Ember Tide leads with a **Score** of 74 and a **Strong** relevance, ahead of its campaign Operation Low Season at 13: both were observed 4 days ago. Velvet Harbor, also admitted for Data Breach & Resale, scores 5, and Harbor Syndicate and Velvet Harbour, a second record of Velvet Harbor under another spelling, score 0: their last activity is 3 months old, so they weigh little. On the **CRQ** tab, the **Actors** card splits the attacks between the classes of these threats, with the share each one takes, how often it lands an impact, and the part of the $254K of annual loss it accounts for. The amounts are in US dollars.
 
-Example CERT marks Ember Tide **TLP:AMBER** in OpenCTI. A colleague whose OpenCTI account does not hold that marking does not find Ember Tide in the threat center, nor on the **Threat** tab. The scenario's price is the same for both of you: Ember Tide still weighs on it.
+Example CERT marks Ember Tide **TLP:AMBER** in OpenCTI. When the OpenCTI connector shows each member what their own rights in OpenCTI allow, a colleague whose OpenCTI account does not hold that marking does not find Ember Tide in the threat center, nor on the **Threat** tab. The scenario's price is the same for both of you: Ember Tide still weighs on it.
 :::
 
 ## Check that it works
 
 - The threat center lists the threats of your OpenCTI stream, with **OpenCTI** as their **Source** and a **Last ingested** date in the **Profile** of their overview.
 - Each risk scenario's **Threat** tab lists its **Relevant Threats**, and its **CRQ** tab counts its **Admitted actors**.
-- A member who misses a threat a colleague sees holds fewer markings in OpenCTI, or no OpenCTI account with the same email address. Check it in OpenCTI, where the markings are granted.
+- A member who misses a threat a colleague sees holds fewer markings in OpenCTI, or no OpenCTI account with the same email address. Check it in OpenCTI, where the markings are granted. When the threat center says that some threats are hidden, the notice names the cause: see [Read why some threats are hidden](#read-why-some-threats-are-hidden).
 
 ## What's next
 

@@ -6,16 +6,17 @@ doc_type: how-to
 products: [opencrq, openaev]
 personas: [admin, validation-engineer, risk-manager]
 owner: docs-opencrq
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 ---
 
 A control declared strong is an assumption until an attack tests it. The OpenAEV connector imports the outcome of the simulations OpenAEV ran on your assets: which technique was prevented or detected, by which kind of security platform, and which CVEs OpenAEV found. OpenCRQ lands them as findings on your assets and audits your controls with them, technique by technique: where a control held less often than you declared, the price of a scenario reads it weaker. This page connects an OpenAEV instance to a tenant and says what comes in. For the model behind the price, read [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/).
 
 ## What the connector imports
 
-- **The asset inventory of OpenAEV**: every asset it knows, whatever its category and whether or not a simulation targeted it, except its security platforms, which detect rather than get attacked. Each comes with its name, category, criticality, internet exposure and tags; an endpoint with its hostname, addresses, platform and architecture, and the cloud provider, type and region when it has them; an AI target with its provider, endpoint, model and modality.
+- **The asset inventory of OpenAEV**: every asset it knows, whatever its category and whether or not a simulation targeted it, except its security platforms, which detect rather than get attacked. Each comes with its name, category, criticality, internet exposure and tags; an endpoint with its hostname, addresses, platform and architecture, and the cloud provider, type and region when it has them; an AI target with its provider, endpoint, model and modality. The assets OpenAEV tags `github-state:archived` or `github-state:deleted`, those of a GitHub repository archived or gone from GitHub, are left out, and an asset that gets one of these tags leaves OpenCRQ as a deleted asset does: see [What goes stale, and when](#what-goes-stale-and-when).
 - **The results of finished simulations**, per asset, scenario, technique and expectation (prevention or detection), one per type of security platform that reported on it, such as an EDR or a SIEM. A technique a platform type did not stop counts as exposed. Each result keeps the link to its simulation and its inject. A simulation that is scheduled, running, paused or canceled brings nothing yet.
 - **The CVEs OpenAEV found on each asset**, from its findings.
+- **The verdict of the vulnerability scans OpenAEV ran on each asset**, when OpenAEV serves its snapshot export: whether the latest scan of each scenario came back clean. They make no finding; they measure the **Patch Management** control, as [How the vulnerability scans measure Patch Management](#how-the-vulnerability-scans-measure-patch-management) describes.
 - **The markings of each asset**, when OpenAEV enforces markings, that is when its `MARKING` preview feature is on. OpenCRQ copies the marking definitions the OpenAEV user is cleared for, and a member reads an asset only when cleared for all its markings: see [Limit what people see with markings](/opencrq/administer/users-and-roles/#limit-what-people-see-with-markings). A marking OpenCRQ cannot match hides the asset from everyone but the super administrator. With markings off in OpenAEV, its default, every asset comes unmarked, and every member of the tenant reads it, as every user of OpenAEV does.
 
 Two things are not imported:
@@ -97,8 +98,8 @@ This is OpenAEV with its default settings. xtm-docker turns on OpenAEV's snapsho
 
 ## Check that it works
 
-1. On the connector page, the state reads **Healthy** and the **Overview** tab shows the **Last run**, its **Status**, its **Duration** and the number **Processed**.
-2. The **Works** tab lists each run, and the **Logs** tab what it did.
+1. On the connector page, the state reads **Healthy**, and the **Details** card of the **Overview** tab shows the **Last run**, its **Status**, its **Duration** and the number **Processed**. It also shows the **Last inventory**, when the last read of the whole inventory ended, and the **Next inventory**: a day after it, or **At the next run** when one is due or asked for.
+2. The **Works** tab lists each run, and the **Logs** tab what it did. When the connector reads the snapshot export, each run of the **Works** tab also counts what each step read: under **Inventory, full read**, the **Assets read**, **Assets written**, **Assets removed** and **Assets skipped**; under **Observations, incremental read**, or **Observations, full read**, the same counts of results and CVEs, from **Findings read** to **Findings skipped**. An observation is skipped when it wrote nothing, such as a result on an asset the inventory does not hold. See [Follow the background jobs and run one again](/opencrq/administer/background-jobs/).
 3. :menu[Assets] lists the assets of OpenAEV, and :menu[Findings] the results and the CVEs.
 
 If no result arrives while the inventory does, check that the user's role has **Access assessment**: without it, OpenAEV returns no simulation and no error.
@@ -106,6 +107,18 @@ If no result arrives while the inventory does, check that the user's role has **
 ## Start over
 
 **Reset state**, in the **More actions** menu of the connector page, makes the next run read again everything the connector can see, instead of what changed since the last run: the CVE findings and the simulations of the last 7 days, or the whole snapshot export when OpenAEV serves it. Nothing already imported is removed. It requires the **Manage Security** capability.
+
+## Read the inventory again now
+
+When the connector reads the [snapshot export](#read-the-snapshot-export-of-openaev), it reads the whole inventory of OpenAEV once a day. To bring in the assets OpenAEV added, and let go of the ones it deleted, without waiting for that read:
+
+:::steps
+1. Open :menu[Integrations], stay on the **Deployed** tab, and click the **OpenAEV** card, under **Simulation**.
+2. Open the **More actions** menu and click **Run inventory now**. OpenCRQ says **Inventory requested. The next run reads every asset again.** and books a run at once.
+3. On the **Overview** tab, **Next inventory** reads **At the next run**. Once that run has read the inventory, **Last inventory** gives the time it ended, and **Next inventory** a day later.
+:::
+
+**Run inventory now** requires the **Manage Security** capability, and shows only on a connector switched on. When a run is already booked or under way, that run reads the inventory, or the next one when it has already read its assets. Unlike **Reset state**, it reads nothing else again: the results and the CVEs carry on from where the last run stopped. With the snapshot export off, every run reads the whole inventory already.
 
 ## Read the snapshot export of OpenAEV
 
@@ -122,24 +135,35 @@ The role of the OpenAEV user then needs:
 
 Each run then:
 
-1. rebuilds the inventory once a day, not at every run. With it, the connector imports the asset groups of OpenAEV with their members, and the attack paths of its simulations: see [Find the assets of a group](/opencrq/use/attack-surface/assets/#find-the-assets-of-a-group) and [Read access relations and events](/opencrq/use/attack-surface/assets/#read-access-relations-and-events). A run also rebuilds it when the export names an asset the connector does not have on file; an observation whose asset is still unknown afterwards is skipped,
+1. rebuilds the inventory once a day, not at every run, or when you ask for it with **Run inventory now** (see [Read the inventory again now](#read-the-inventory-again-now)). With it, the connector imports the asset groups of OpenAEV with their members, and the attack paths of its simulations: see [Find the assets of a group](/opencrq/use/attack-surface/assets/#find-the-assets-of-a-group) and [Read access relations and events](/opencrq/use/attack-surface/assets/#read-access-relations-and-events). A run also rebuilds it when the export names an asset the connector does not have on file; an observation whose asset is still unknown afterwards is skipped,
 2. reads the results and the CVEs that changed since the previous run, from where it stopped, with no 7-day window,
 3. reads the whole export again every 7 days. That full read retires the assets, scenarios and techniques OpenAEV deleted only when, at its end, OpenAEV reports its snapshot ready. Otherwise nothing is removed, and the connector reads the whole export again a day later.
 
 The first run, and the first run after **Reset state**, read the whole export: results and CVEs older than 7 days arrive too. On a large estate, this takes several runs.
 
+## How the vulnerability scans measure Patch Management
+
+OpenAEV runs vulnerability scans on your assets as recurring scenarios. When the connector reads the [snapshot export](#read-the-snapshot-export-of-openaev), it keeps, for each asset and each scenario, the verdict of the latest finished scan: clean when OpenAEV marks its vulnerability expectation a success, found something for any other verdict, a partial one included. A scan still waiting for its verdict counts for nothing, and an older scan that arrives late never replaces a newer one. A verdict makes no finding in OpenCRQ. With the snapshot export off, the connector reads no verdict.
+
+From these verdicts, OpenCRQ reads the **Patch Management** control of the tenant, on the axes left on **Auto**: the coverage is the share of the assets OpenAEV knows that a scan reached in the last 35 days, and the strength depends on how many of them came back clean. A tenant that never assessed **Patch Management** gets its axes from the scans, on **Auto**. An axis you set by hand is never changed. [Declare a control for a risk scope](/opencrq/use/defenses/controls/#declare-a-control-for-a-risk-scope) gives the levels the scans read and how they weigh beside Drata and your compliance answers.
+
+OpenCRQ reads the scans again as soon as a run brings a new verdict, and once a day, so a scan older than 35 days stops counting within a day. The scenarios **Patch Management** protects are then priced again.
+
 ## What goes stale, and when
 
-A result or a CVE that OpenAEV no longer reports is not deleted: its finding is dismissed as **No longer reported by OpenAEV**, and comes back by itself if OpenAEV reports it again. What dismisses it depends on what changed in OpenAEV, and on whether the connector reads the [snapshot export](#read-the-snapshot-export-of-openaev):
+A result or a CVE that OpenAEV no longer reports is not deleted, unless its asset leaves OpenCRQ: its finding is dismissed as **No longer reported by OpenAEV**, and comes back by itself if OpenAEV reports it again. What dismisses it depends on what changed in OpenAEV, and on whether the connector reads the [snapshot export](#read-the-snapshot-export-of-openaev):
 
 | What changed in OpenAEV | Snapshot export off | Snapshot export on |
 | --- | --- | --- |
 | A scenario was played again | Once the new simulation has finished, the results it no longer reports on the assets it played are dismissed | The same: only a finished simulation that started later replaces the results of an earlier one, and a replay still running retires nothing |
 | A CVE is no longer found on an asset | A run that brings at least one CVE for an asset dismisses the CVEs of that asset it did not bring. An asset that brings no CVE at all keeps the ones it had | The same between two full reads. A full read that ends with the snapshot ready dismisses every CVE it did not bring |
-| An asset was deleted | Its CVEs are dismissed by the next complete inventory, at every run. Its results stay | Its CVEs are dismissed by the next complete inventory, once a day; its results, by the next full read that ends with the snapshot ready |
+| An asset was deleted | The next complete inventory, at every run, dismisses its CVEs and removes OpenAEV's record of the asset. The asset then leaves OpenCRQ with its findings, unless it is kept. A kept asset keeps its results | The same, at the inventory read once a day or asked with **Run inventory now**. The results of a kept asset are dismissed by the next full read that ends with the snapshot ready |
+| A GitHub repository was archived or deleted | Its assets, which OpenAEV tags `github-state:archived` or `github-state:deleted`, go as a deleted asset does, at the next inventory, complete or not | The same |
 | A scenario was deleted | Its results stay | Its results are dismissed by the next full read that ends with the snapshot ready |
 
-An inventory is complete when it read every page, listed at least one asset, and listed as many assets as OpenAEV counted. The connector then asks OpenAEV by id for each asset it no longer listed, and dismisses only the CVEs of those OpenAEV no longer finds. When the count changed while the inventory was read, the log says `OpenAEV asset inventory changed while it was read: no asset is unregistered in this run`, and no CVE is dismissed for a missing asset in that run.
+An inventory is complete when it read every page, listed at least one asset, and listed as many assets as OpenAEV counted. The connector then asks OpenAEV by id for each asset it no longer listed, and takes for deleted only those OpenAEV no longer finds. When the count changed while the inventory was read, the log says `OpenAEV asset inventory changed while it was read: no unlisted asset is unregistered in this run`, and no asset missing from the listing goes in that run.
+
+A deleted asset is kept when another integration still reports it, such as Microsoft Defender: it then takes its values from that one. It is also kept when a person put something into it, such as an owner, a value or a tag set by hand, a link made by hand, a mapping into a risk scope, or a finding attached or changed by hand: it then keeps the last values OpenAEV reported. See [One asset, one record per source](/opencrq/concepts/asset-consolidation/#one-asset-one-record-per-source).
 
 ## Limits on a large estate
 

@@ -138,7 +138,7 @@ OpenCRQ serves its metrics to Prometheus, pushes them to an OTLP collector, or b
    :::
 :::
 
-The port is not published on the host, and the endpoint asks for no credentials: keep it on the Docker network of the stack. Anyone who reaches it reads the version of OpenCRQ, the address, port and name of its database, the processes and how many of each run, the SQLSTATE codes and the kinds of SQL operation of its queries, the name of every API procedure (`trpc_procedure`) and the kinds of background job (`job_kind`). No table name and no SQL text.
+The port is not published on the host, and the endpoint asks for no credentials: keep it on the Docker network of the stack. Anyone who reaches it reads the version of OpenCRQ, the address, port and name of its database, the processes and how many of each run, the SQLSTATE codes and the kinds of SQL operation of its queries, the name of every API procedure (`trpc_procedure`) and the kinds of background job (`job_kind`). No SQL text, and no table name unless you turn the [table statistics](#table-and-database-sizes) on: they add the name, size and row count of every table, which tell how large the estate of the instance is.
 
 Scrape `opencrq:14269` every 15 seconds or more. Within 5 seconds of a collection (`TELEMETRY__OBSERVABILITY__PROMETHEUS__MIN_INTERVAL_MS`), the endpoint serves the same document again.
 
@@ -342,6 +342,9 @@ To read a container as a whole, add up a counter or a count across its processes
 | `db_client_connection_count`, `db_client_connection_limit`, `db_client_connection_pending_requests` | Gauge | `http`, `worker` | The connections of each database pool, `used` or `idle` (attribute `db_client_connection_state`), the limit of the pool and the callers waiting for one |
 | `db_client_connection_wait_time`, `db_client_connection_use_time`, `db_client_connection_timeouts_total` | Histogram, counter | `http`, `worker` | The time to get a connection and the time it was held, in seconds, and the requests that timed out |
 | `opencrq_db_client_connection_reconnection_attempts_total` | Counter | `http`, `worker` | Attempts to connect to the database again after an error of the pool |
+| `opencrq_db_table_size`, `opencrq_db_table_rows` | Gauge | `worker` | For each table of OpenCRQ's schema (`db_table`), its disk space in bytes by `part` (`heap`, the table itself; `indexes`; `toast`, its TOAST table), and PostgreSQL's estimate of its rows by `state` (`live` or `dead`). Only with the table statistics on: see [Table and database sizes](#table-and-database-sizes) |
+| `opencrq_db_table_updates_total`, `opencrq_db_table_vacuums_total` | Counter | `worker` | For each table (`db_table`), the rows updated, by `in_place` (`true` for a HOT update, which stays in place), and the vacuums, by `kind` (`auto` for autovacuum, `manual` for a `VACUUM`), since PostgreSQL last reset its statistics. Only with the table statistics on |
+| `opencrq_db_size` | Gauge | `worker` | Disk space of the database, in bytes. Only with the table statistics on |
 | `db_client_operation_duration` | Histogram | `http`, `worker` | Duration of the database queries, in seconds, by `db_operation_name`: `SELECT`, `INSERT`, `UPDATE`, `DELETE` or `_OTHER`. Also by `server_address`, `server_port`, `db_namespace` (the database), `db_system_name` and, when the PostgreSQL instrumentation reports it, `error_type`: a SQLSTATE of the classes `08`, `22`, `23`, `25`, `28`, `3D`, `40`, `42`, `53`, `55`, `57`, `58` or `XX`, any other as `_OTHER` |
 | `opencrq_trpc_server_duration` | Histogram | `http` | Duration of the API calls, in seconds, by `trpc_type` (`query` or `mutation`) and `error_type` (a tRPC error code, such as `NOT_FOUND`, or `_OTHER`). No procedure, on purpose: it is on the counter below. Subscriptions are not measured |
 | `opencrq_trpc_server_calls_total` | Counter | `http` | The API calls, by procedure (`trpc_procedure`), `trpc_type` and `error_type` |
@@ -359,6 +362,27 @@ To read a container as a whole, add up a counter or a count across its processes
 The series of a pool carry its name, `db_client_connection_pool_name`: `host:port/database`, such as `pgsql:5432/opencrq` in xtm-docker. Each of `http` and `worker` has two pools: the main one, of `POSTGRES__POOL_MAX` connections, and the one of the background jobs' leases, `pgsql:5432/opencrq#control`, of 5 connections.
 
 A family appears only once it has something to report: a family that counts failures after the first one, such as `db_client_connection_timeouts_total`, and the wait and use times of a pool after its first connection. Write the panels and alerts so that a missing series counts as zero. `or vector(0)` gives a series without labels: it fills a total, not a series by process or by instance.
+
+### Table and database sizes
+
+OpenCRQ can report the size of its database and, for each of its tables, the disk space, the rows, the updates and the vacuums PostgreSQL counts: the `opencrq_db_table_*` families and `opencrq_db_size`. They show which table grows, and whether autovacuum keeps up with its dead rows. They are off by default, because their table names and row counts tell anyone who reaches the endpoint how large the estate of the instance is.
+
+| Environment variable | Default | What it sets |
+| --- | --- | --- |
+| `TELEMETRY__OBSERVABILITY__TABLE_STATISTICS__ENABLED` | `false` | Turns the table statistics on. It needs `TELEMETRY__OBSERVABILITY__PROMETHEUS__ENABLED` or `TELEMETRY__OBSERVABILITY__OTLP__METRICS__ENABLED`: on without either, OpenCRQ stops at start with `table_statistics needs prometheus or otlp.metrics enabled` |
+| `TELEMETRY__OBSERVABILITY__TABLE_STATISTICS__INTERVAL_MS` | `300000`, at least `10000` | How often the worker reads the statistics, in milliseconds |
+
+The worker reads them once its engines have started, then at every interval, in a read-only transaction on a connection of its main pool: each reading runs PostgreSQL's size functions on every table. A scrape or a push sends the last reading, so the series appear after the first one. A reading that fails, or that waits more than 2 seconds for a lock, such as during a migration or a `VACUUM FULL`, logs `Reading the database table statistics failed`, and the series keep the reading before. The counters are PostgreSQL's own cumulative counts: a reset of its statistics reads as a counter reset.
+
+```yaml
+services:
+  opencrq:
+    environment:
+      - TELEMETRY__OBSERVABILITY__PROMETHEUS__ENABLED=true
+      - TELEMETRY__OBSERVABILITY__TABLE_STATISTICS__ENABLED=true
+```
+
+With these, `topk(5, sum by (db_table) (opencrq_db_table_size))` gives the five largest tables, and `opencrq_db_table_rows{state="dead"}` the dead rows autovacuum has not cleared yet.
 
 ### Histogram buckets
 

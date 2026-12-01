@@ -40,7 +40,7 @@ The declaration belongs to the risk scope the steps fill, **Enterprise**: it is 
 1. On the **Declared estate** tile, select **Declare**, or **Edit** once you declared a kind. The **Declared estate** panel opens on the 12 kinds of asset, such as **Host › Workstations and laptops**, **Identity › User accounts**, **Web application** or **AI target**. Each kind reads how many assets are measured, or **None measured**.
 2. For each kind you know, choose a band: **None**, **1 to 10**, **11 to 50**, **51 to 250**, **251 to 1,000**, **1,001 to 5,000** or **More than 5,000**. **More than 5,000** reads as 5,001 to 25,000. Selecting the chosen band again clears it.
 3. To give a figure rather than a band, select **Specify**, then **Exact number**, or **Range** between a minimum and a maximum. Specify a figure beyond 25,000 the same way.
-4. For servers, containers, cloud resources, web applications, AI targets and network devices, answer **At least one reachable from the Internet?** with **Yes** or **No**.
+4. For servers, containers, cloud resources, web applications, AI targets and network devices, once you chose a count above **None**, answer **At least one reachable from the Internet?** with **Yes** or **No**.
 
    ::screenshot{id=opencrq-get-started-declared-estate alt="The Declared estate panel: Host › Workstations and laptops on 1,001 to 5,000 and Host › Servers and virtual machines on 251 to 1,000, each with what is measured, and the other kinds still unanswered."}
 
@@ -53,7 +53,7 @@ A figure that is not valid says why, such as **Enter a number.** or **The minimu
 
 Select **Configure** on the Microsoft Defender tile. The Microsoft Defender panel opens:
 
-- When Microsoft Defender is not set up for the tenant, the panel lists the three variables a platform administrator sets in the platform's environment before restarting it. **Copy** copies them, and **See the documentation** opens the platform's configuration on GitHub. The steps are in [Give OpenCRQ the credentials](/opencrq/use/sources/microsoft-defender/#give-opencrq-the-credentials).
+- When Microsoft Defender is not set up for the tenant, the panel lists the three variables a platform administrator sets in the platform's environment before restarting it. **Copy** copies them, and **See the documentation** opens [Give OpenCRQ the credentials](/opencrq/use/sources/microsoft-defender/#give-opencrq-the-credentials), the section of this documentation with the steps.
 - When it is set up and you have **Manage Security**, choose the account the connector runs as under **Service account**, and the **Schedule**, then select **Save**:
   - **Create a new service account**, the default, creates the account with the integration, in the Connectors group. Its **Service account name** is filled in with "Microsoft Defender connector", which you can change.
   - **Use an existing service account** runs the connector as an account the tenant already has, chosen in the **Service account** list.

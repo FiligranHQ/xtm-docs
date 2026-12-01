@@ -2248,8 +2248,8 @@
     ]
   },
   "opencrq": {
-    "done": 42,
-    "total": 42,
+    "done": 43,
+    "total": 43,
     "groups": [
       {
         "id": "concepts",
@@ -2358,65 +2358,15 @@
             "group": "use"
           },
           {
-            "target": "/opencrq/use/sources/opencti/",
-            "title": "Connect OpenCTI with a Live Stream",
-            "doc_type": "how-to",
-            "products": [
-              "opencrq",
-              "opencti"
-            ],
-            "status": "migrated",
-            "more": 0,
-            "more_done": 0,
-            "group": "use"
-          },
-          {
-            "target": "/opencrq/use/sources/openaev/",
-            "title": "Import OpenAEV results",
-            "doc_type": "how-to",
-            "products": [
-              "opencrq",
-              "openaev"
-            ],
-            "status": "migrated",
-            "more": 0,
-            "more_done": 0,
-            "group": "use"
-          },
-          {
-            "target": "/opencrq/use/sources/microsoft-defender/",
-            "title": "Import assets from Microsoft Defender",
+            "target": "/opencrq/use/sources/",
+            "title": "Connect the sources that feed OpenCRQ",
             "doc_type": "how-to",
             "products": [
               "opencrq"
             ],
             "status": "migrated",
-            "more": 0,
-            "more_done": 0,
-            "group": "use"
-          },
-          {
-            "target": "/opencrq/use/sources/drata/",
-            "title": "Import compliance readiness from Drata",
-            "doc_type": "how-to",
-            "products": [
-              "opencrq"
-            ],
-            "status": "migrated",
-            "more": 0,
-            "more_done": 0,
-            "group": "use"
-          },
-          {
-            "target": "/opencrq/use/sources/vulnerability-sources/",
-            "title": "How CVE sources weigh your vulnerabilities",
-            "doc_type": "explanation",
-            "products": [
-              "opencrq"
-            ],
-            "status": "migrated",
-            "more": 0,
-            "more_done": 0,
+            "more": 5,
+            "more_done": 5,
             "group": "use"
           },
           {

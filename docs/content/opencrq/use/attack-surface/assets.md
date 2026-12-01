@@ -93,13 +93,29 @@ A primary asset is lost through the supporting assets that carry it. The links s
 
 Each role passes some security criteria of the primary asset to the supporting asset; [Links and their roles](/opencrq/concepts/risk-scopes-and-assets/#links-and-their-roles) gives the table. A scenario reads the links two ways. At initial access, the run tells apart the assets linked to the scenario's primary assets from the rest of the estate. And the **Targets** tab of the scenario ranks the supporting assets by the share of its loss each one carries, a share halved at each dependency step.
 
-## See the asset in OpenCTI and OpenAEV
+A dependency rule can also link the asset to a primary asset, from what the asset is, such as its category, its name or a tag: see [Links a dependency rule makes](/opencrq/concepts/risk-scopes-and-assets/#links-a-dependency-rule-makes). The **List view** of the tab tells the links apart, in the **Linked by** column of the **Support-to-Primary Dependencies** card: **Manual**, or a chip with the rule's name. A change by hand always wins over the rule:
 
-An asset with a **Hostname** is the same machine in OpenCTI, as a System, and in OpenAEV, as an asset. The asset's header always shows two emblems beside **Edit**, OpenCTI then OpenAEV. An asset imported from one of them is found there from its import. Otherwise, OpenCRQ looks for its hostname with your own rights: the module answers as your account there, the one with your email address, so a machine you cannot see in it is not found. Hover an emblem, or move to it with the keyboard, to read what it stands for:
+- Changing the roles of a rule's link, with **Edit** in the row's menu or in **Manage**, makes the link yours: no rule rewrites or removes it.
+- Deleting a rule's link, with **Delete** in the row's menu or by removing its last role in **Manage**, stops every rule from linking these two assets again. The **Delete dependency** dialog names the rule and warns about it.
 
-- In colour, the module holds the machine: the emblem opens it there, in a new tab. Its hint gives the module, the type and name of the machine there, the key facts the module returns about it, and what you find there: "See the reports, relationships and context of this object in OpenCTI." or "See the simulations and findings of this object in OpenAEV."
-- Greyed, the module does not hold it: the hint reads **Not found in OpenCTI** or **Not found in OpenAEV**, then "It appears here once OpenCTI holds a machine with the same hostname." An asset with no hostname is found only in the module it came from. While OpenCRQ looks, the hint reads **Looking in OpenAEV…**; when the module does not answer, **OpenAEV could not be reached** and "Try again later."
-- Greyed, the tenant is not connected to the module: the hint reads **OpenCTI is not connected** or **OpenAEV is not connected**, with the fields the module would show, as examples. With **Manage Security**, the emblem opens the connector's page in :menu[Integrations]; without it, the hint says "Ask an administrator to connect OpenCTI." See [Connect OpenCTI with a Live Stream](/opencrq/use/sources/opencti/) and [Import OpenAEV results](/opencrq/use/sources/openaev/).
+## See the asset in XTM One, OpenCTI and OpenAEV
+
+OpenCRQ shows where the same asset lives in the rest of the XTM platform: in the CTEM inventory of XTM One, in OpenCTI as a System or a Hostname, and in OpenAEV as an asset.
+
+- The asset's header starts its row of actions with one XTM One emblem, before **Edit**. Its mark is purple when at least one module holds the asset, grey otherwise. Hover over it to read **Across the XTM Platform**, **Not found across the XTM Platform** or **Some of the XTM Platform could not be read**.
+- Select the emblem to open the **Across the XTM Platform** panel: a section for XTM One, then OpenCTI, then OpenAEV, each with a chip that gives its state.
+
+An asset imported from OpenCTI or OpenAEV is found there from its import. Otherwise, OpenCRQ looks for it by every key the module may hold: the reference of its import from OpenAEV or OpenCTI, its **Hostname**, its name and the host of its **URL** when they read as a host name, its **Seen IP**, its **IP addresses** and its **MAC addresses**. A web application without a hostname is found by its name or its URL. OpenCRQ looks with your own account in each module, the one with your email address, so an asset you cannot see there is not found.
+
+Each section of the panel reads one of these chips:
+
+- **Found**: the module holds the asset. The section gives the object's type and name, the facts the module returns, such as the **Criticality** and **Category** XTM One gives the asset, and the button **Open in XTM One**, **Open in OpenCTI** or **Open in OpenAEV**, which opens it there in a new tab.
+- **Not found**: the module does not hold the asset yet. For XTM One, the section reads "It appears here once a source of the XTM One inventory reports the same OpenAEV asset, name, hostname, URL or address."; for OpenCTI, "It appears here once OpenCTI holds a machine with the same hostname." (or OpenAEV).
+- **No access**: OpenCRQ cannot look the asset up in OpenCTI or OpenAEV as you. Either the module is not linked to the platform's XTM One, and an administrator links it, or it has no account for your email, and an administrator of that module creates one.
+- **Unavailable**: the module could not be reached; try again later.
+- **Not connected**: the tenant's connector for OpenCTI or OpenAEV is not set. Only a member with **Manage Security** sees this section, with the button **Connect OpenCTI** or **Connect OpenAEV**, which opens the connector's page in :menu[Integrations]. The other members do not see the module in the panel. XTM One, which every OpenCRQ instance is connected to, always has its section.
+
+An administrator sets the connectors: see [Connect OpenCTI with a Live Stream](/opencrq/use/sources/opencti/) and [Import OpenAEV results](/opencrq/use/sources/openaev/). OpenCRQ reads the modules as you through XTM One, which must support it: see the [Compatibility matrix](/deploy/upgrade/compatibility/).
 
 ## Read access relations and events
 
@@ -114,10 +130,6 @@ Two other tabs say how the asset's findings moved and which controls cover it:
 
 - **Events** is the history of the asset's **OpenCRQ Posture**, the score out of 100 its findings give it: 75 and above is **Strong**, then **Moderate**, **Weak** and **Critical** below 25. Each line says what moved it, such as a new worst finding or a finding resolved. An asset without findings has no posture, and the tab reads **No history yet.** See [Review the findings on your assets](/opencrq/use/attack-surface/findings/).
 - **Protected by** lists the controls that cover the asset's category, with the posture each one has in your risk scopes. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/).
-
-:::xtm-one[XTM One follows the attack paths from an asset]
-XTM One reads through OpenCRQ how far an attack can go from an asset, the blast radius of a CTEM case: the assets the OpenAEV attack paths reach from it, step after step up to five steps, each step proven or inferred with the simulation that showed it, and the primary assets that depend on the assets reached. A weakness on an asset nothing depends on then still counts for the primary assets it opens the way to. A step OpenAEV has not reported for 30 days no longer counts. XTM One reads as the person it works for: an asset that person cannot read in OpenCRQ stops the path there and is never named.
-:::
 
 :::example[The booking web application of Grand Meridian France]
 Grand Meridian Hotels declares the estate behind its booking platform by hand, from :menu[Assets] with **Create**:

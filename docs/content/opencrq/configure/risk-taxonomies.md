@@ -34,6 +34,8 @@ Open :menu[Settings > Taxonomies], then a catalogue in the menu on the right. **
 
 The generated references list the full catalogues of this version, with what each entry covers. The screens add what only your tenant knows.
 
+**Business Resources**, **Supporting Asset Categories**, **Sectors** and **Countries** each have a search box (**Search categories...**, **Search sectors...**, **Search countries...**) that matches an entry's name and description, or a country's name and ISO codes. While a search narrows the table, the count above it reads the matches out of the whole catalogue, such as `1 of 22 entities`. A search that matches nothing shows **No results**, with **Clear filters** to lift it.
+
 ## Read an attack outcome against your scenarios
 
 An attack outcome's page shows what it costs you, which threats pursue it and which controls reduce it.
@@ -45,8 +47,8 @@ An attack outcome's page shows what it costs you, which threats pursue it and wh
 
 2. Read **Overview**:
    - **Reference dwell** and **Criteria reached**: how long an attacker usually stays before the outcome, and which of confidentiality, integrity, availability and traceability it breaches.
-   - **Exposure**: the annual loss of every risk scenario that names the outcome, summed. Each scenario is priced on its own, so the total is not the cost of all of them landing together. **Loss drivers** below it adds up what one occurrence costs, from the ranges recorded on those scenarios: a different measure, never compared with the exposure.
-   - **Threat in the wild** and **Top matching threats**: the threats that lead to this outcome, ranked by their **Probability**. OpenCRQ's internal model gives each threat a probability of leading to each outcome, and a threat appears once it is above 50 %. Click a threat to open its page. See [Set how OpenCRQ weighs threats, controls and assets](/opencrq/configure/quantification-engine/).
+   - **Exposure**: the annual loss of the risk scenarios that name the outcome and have been priced, summed; **N of M priced** says how many of them count, and a scenario not priced yet reads **Not simulated** in the table. Each scenario is priced on its own, so the total is not the cost of all of them landing together. **Loss drivers** below it adds up what one occurrence costs, from the ranges recorded on those scenarios: a different measure, never compared with the exposure.
+   - **Threat in the wild** and **Top matching threats**: the threats that lead to this outcome, ranked by their **Probability**. OpenCRQ's internal model gives each threat a probability of leading to each outcome, and a threat appears once its probability is above 50 % and its intelligence says enough about what it is after to judge it. The table shows the first five; **View all** opens the rest in the threat center. Click a threat to open its page. See [Set how OpenCRQ weighs threats, controls and assets](/opencrq/configure/quantification-engine/). When OpenCTI keeps some threats from you, a warning at the top of **Threat in the wild** says why, such as **Some threats are hidden because you have no OpenCTI account.**: see [which threats you see](/opencrq/use/threats/threat-center/#which-threats-you-see).
    - **Controls that reduce this outcome**: the controls whose simulated upgrade removes the most annual loss across the outcome's scenarios, first. The order ranks; it does not price a set of controls together.
 3. Open **TTP** for the techniques that mark the outcome, the reference every threat is matched against, in a matrix or a list.
 :::
@@ -69,7 +71,7 @@ The board hears one sentence per line: the ransomware risk costs $254K a year in
 A tag labels assets, such as all the assets of the booking platform. Tags come from three sources: a person who tags an asset (**Manual**), a push from XTM One (**XTM One**), and a connector that reports the tags of its own tool, such as OpenAEV. OpenCRQ counts as an XTM One push every tag written through its API with a service account's token. A person's tags and a push's tags never replace each other: each only replaces its own. The same idea often arrives under several names; merge them into one. What happens to a connector's tags when it renames one, or when two sources share it, is in [How OpenCRQ merges an asset several sources report](/opencrq/concepts/asset-consolidation/#tags-and-groups).
 
 :::steps
-1. Open :menu[Settings > Taxonomies > Tags]. Each tag shows its **Source** (**Manual**, **XTM One** or the connector), the names connectors report it under, the **Merged tags** it holds and its number of **Assets**. Search with **Search tags...** and filter with **Filter by source**.
+1. Open :menu[Settings > Taxonomies > Tags]. Each tag shows its **Source** (**Manual**, **XTM One** or the connector), the names connectors report it under, the **Merged tags** it holds and its number of **Assets**. Search with **Search tags...**, and narrow to one source with the **Source** filter (**All sources** lists them all). While a search or a source is set, the toolbar shows the number of active filters and **Clear all**, which lifts both.
 
    ::screenshot{id=opencrq-taxonomies-tags alt="The four Tags of the Grand Meridian Hotels tenant, all Manual: booking-platform on 2 assets, front-desk on 3, pci-dss and remote-access on 1 each."}
 
@@ -80,7 +82,7 @@ A tag labels assets, such as all the assets of the booking platform. Tags come f
    - **Delete**: confirm to remove the tag from every asset. Tags merged into it are deleted too, and a connector that still reports the tag creates it again at its next sync.
 :::
 
-A merge keeps the merged tag's name: renaming or deleting the tag you kept never loses where its assets came from, and **Undo a merge…** brings it back as it was.
+A merge only links the merged tag to the one you kept: the merged tag keeps its name, its assets and where they came from, so renaming the tag you kept loses nothing and **Undo a merge…** brings the merged tag back as it was. Deleting the tag you kept deletes the tags merged into it as well.
 
 ## What's next
 

@@ -6,7 +6,7 @@ products:
   - opencrq
 personas: [risk-manager]
 owner: docs-opencrq
-last_reviewed: 2026-11-04
+last_reviewed: 2026-11-30
 ---
 
 Before OpenCRQ can price a risk, it needs to know what you price it for and what an attacker can hit. A **risk scope** is the part of the organization you assess, such as a subsidiary or a country entity. Its **primary assets** are what the business would lose: a service, a data set, a process. **Supporting assets** are the estate that carries them: applications, servers, workstations, accounts. Links between the two say how each supporting asset serves a primary asset. Together they decide how often a scope is attacked, what an attack can reach, and what it costs.
@@ -22,7 +22,7 @@ The terms follow ISO/IEC 27005: primary assets are business assets, supporting a
 | Risk scope | :menu[All risk scopes], then the scope's **Details** | Identity, the estate it is measured over, its declared estate, the financial profile, the risk tolerance | How often attacks happen, which assets the attack run walks, how large the estate is beyond the assets listed, what each loss costs |
 | Primary asset | The scope's **Primary Assets** | **Name**, **Owner**, **Description** and its **Business resources**; for the record, its security needs and recovery objectives | Which loss drivers OpenCRQ recommends for a scenario aimed at it, and which supporting assets the attacks aim for |
 | Supporting asset | :menu[Assets], for the whole tenant | Its category, exposure and criticality, declared or imported | Which attack techniques apply, and where the attacks get in |
-| Link | A primary asset's **Business dependencies** tab | The roles of each supporting asset toward the primary asset | Which supporting assets the attack run aims at: every supporting asset linked to one of the scenario's primary assets. The roles set the **Impact if compromised** of the **Targets** tab, which shows which supporting assets matter most to the scenario |
+| Link | A primary asset's **Business dependencies** tab, or a dependency rule of :menu[Settings > Engine > Dependency Rules] | The roles of each supporting asset toward the primary asset | Which supporting assets the attack run aims at: every supporting asset linked to one of the scenario's primary assets. The roles set the **Impact if compromised** of the **Targets** tab, which shows which supporting assets matter most to the scenario |
 
 ## A risk scope
 
@@ -94,6 +94,26 @@ It holds two primary assets: the **Online booking platform** (**Operations and s
 
 In the scenario Ransomware on the Booking Platform, the **Targets** tab reads 80% for the web application and 40% for the database server. Ransomware reaches availability and confidentiality in full and integrity in part; **Performs / executes** passes on all of availability and integrity but only part of confidentiality, which gives 80%. **Supports availability** passes on availability alone, which gives 40%.
 :::
+
+## Links a dependency rule makes
+
+A dependency rule links supporting assets to a primary asset by what they are, rather than one by one. You write it in :menu[Settings > Engine > Dependency Rules], with **Manage Security**:
+
+- the **Primary asset** it links to, and the roles of the links it makes;
+- its **Conditions**: **Category**, **Subcategory**, **Name or hostname**, **Tag** and **Reported by**. A supporting asset matches when it meets every condition set, and a rule needs at least one.
+
+The **Preview** counts the supporting assets a rule would link before you save it. See [Set how OpenCRQ weighs threats, controls and assets](/opencrq/configure/quantification-engine/), and [What a dependency rule reads on a merged asset](/opencrq/concepts/asset-consolidation/#what-a-dependency-rule-reads-on-a-merged-asset).
+
+An enabled rule links the matching assets at once, then whenever a sync or an edit changes what it reads. OpenCRQ writes these links in the background. It removes a link once its asset stops matching or the rule is disabled. When several rules match the same pair, the first rule by name sets the roles. A link a rule made counts like any other: the attack run aims at its supporting asset, and its roles set the **Impact if compromised**.
+
+A link made or removed by hand always wins over a rule:
+
+- A pair you linked by hand stays yours: no rule changes its roles.
+- Linking by hand a pair a rule holds makes it yours, with the rule's roles.
+- Changing the roles of a rule's link with **Edit** makes it yours too.
+- Deleting a rule's link stops the rules from ever linking these two assets again.
+
+The **List view** of **Business dependencies** shows who made each link, in the **Linked by** column of the **Support-to-Primary Dependencies** card: **Manual**, or a chip with the rule's name. Deleting a rule deletes its links; the links a person took over stay. A rule's link does not keep an asset that its integrations stopped reporting: see [One asset, one record per source](/opencrq/concepts/asset-consolidation/#one-asset-one-record-per-source).
 
 ## What's next
 

@@ -43,10 +43,12 @@ You can also start from a threat you follow. In :menu[Threats > Threats], the he
 
 A scenario's tabs hold its inputs. Two of them decide most of the price:
 
-- **Threat** holds the **Threat Event Frequency (TEF)**, how many attack attempts a year the scenario faces. A new scenario takes it from the catalogue, in **Auto** mode. See [Set the threat event frequency](/opencrq/use/threats/threat-event-frequency/). The same tab lists the **Relevant Threats** that weigh on the scenario, whatever their source: click one to see why it weighs, and whether its probability on the outcome comes from OpenCRQ's model or from the judgment of **OpenCRQ Default Threats**. See [How a threat gets into a scenario](/opencrq/use/threats/threat-center/#how-a-threat-gets-into-a-scenario). When OpenCTI or OpenAEV is connected to the tenant and holds the same threat, its mark beside the threat's name opens it there, in a new tab. Hover the mark to preview what that module holds on the threat first.
+- **Threat** holds the **Threat Event Frequency (TEF)**, how many attack attempts a year the scenario faces. A new scenario takes it from the catalogue, in **Auto** mode. See [Set the threat event frequency](/opencrq/use/threats/threat-event-frequency/). The same tab lists the **Relevant Threats** that weigh on the scenario, whatever their source: click one to see why it weighs, and whether its probability on the outcome comes from OpenCRQ's model or from the judgment of **OpenCRQ Default Threats**. See [How a threat gets into a scenario](/opencrq/use/threats/threat-center/#how-a-threat-gets-into-a-scenario). When OpenCTI or OpenAEV is connected to the tenant and holds the same threat, its mark beside the threat's name opens it there, in a new tab. Hover the mark to preview what that module holds on the threat first. **Search threats...** above the list finds a threat by its name. When your OpenCTI rights hide some threats from you, a warning above **Relevant Threats**, and above **Most Active Threats** on the **Overview**, says why and who can change it: see [Which threats you see](/opencrq/use/threats/threat-center/#which-threats-you-see).
 - **Financial Impact** holds the loss estimates, derived from the scope's financial profile. See [Set what an attack costs with the financial profile](/opencrq/use/quantify/loss-drivers/).
 
 **Targets** shows the supporting assets behind the primary assets, **Findings** the vulnerabilities on them, **TTP** the techniques the scenario's threats use, and **Controls** how your controls stand against those techniques. When an input is missing, the scenario says which one, with a link to the tab that fills it.
+
+On **Findings**, a CVE with no usable CVSS vector yet reads **Pending vector** instead of a score. It reads **No vector** when NVD has no record of the CVE, or rejected it: NVD will not score it, so check that the CVE id is correct. See [Review the findings on your assets](/opencrq/use/attack-surface/findings/).
 
 To test the scenario's attackers against your defenses, click **Simulate in OpenAEV** in the scenario's header. It opens, in a new tab, the OpenAEV scenario built from one of the **Relevant Threats**: the one with the highest **Score** among those OpenAEV holds. The button shows only when OpenAEV is connected to the tenant and holds such a scenario. What the simulation proves about your controls comes back through the OpenAEV connector: see [Import OpenAEV results](/opencrq/use/sources/openaev/).
 
@@ -65,7 +67,7 @@ The **Overview** tab gives the headline: the **Annual Loss Exposure**, the mean 
 | **Actors** | Each class of attacker the run weighed, its **Share**, how often it **Lands an impact**, and its ALE. When no asset of the scope can be attacked without initial access, the card names the attack path the run did not play |
 | **Attacks the run could not score** | The technique and asset family pairs no control of yours contests (your gap), and those no control of the catalogue reaches (a modelling gap, absent from every figure) |
 | **Technique values** | For each technique, what the ALE would drop by if a control stopped it every time (**By preventing it**), if its detection were fully covered (**By detecting it**), and the two added (**Value of interdicting**). Each is a ceiling for that technique alone: the amounts overlap and do not add up across techniques |
-| **Simulation History** | Every run, with its ALE mean, LEF mean and technique coverage |
+| **Simulation History** | Every run OpenCRQ stored, with its ALE mean, LEF mean and technique coverage. See [Keep the price current](#keep-the-price-current) for the runs it does not store or keep |
 
 Every **What it means and how it is computed** button explains its figure, with its caveat. OpenCRQ works in US dollars: every amount you enter and every price it gives is in dollars.
 
@@ -88,7 +90,7 @@ A change of **Model**, such as a new calibration or control catalogue, moves the
 
 - **Ready**: every input is filled in and reflected by the latest simulation;
 - **Stale**: inputs changed after the latest simulation;
-- **Incomplete**: the **Threat Event Frequency** or the **Financial Impact** was never filled in;
+- **Incomplete**: the **Financial Impact** was never filled in or comes to no loss at all, or the **Threat Event Frequency** in **Manual** mode was never filled in. A frequency in **Auto** mode always counts as filled in, even before OpenCRQ first computes it;
 - **Not simulated**: no simulation has run yet;
 - **No mapped asset**: the scope is measured over its mapped assets and holds none.
 
@@ -97,6 +99,8 @@ A change of **Model**, such as a new calibration or control catalogue, moves the
 ## Keep the price current
 
 OpenCRQ prices a scenario again on its own when something its price depends on changes: findings, supporting assets, controls, threats or loss estimates, and once a day for what changes with time alone, such as threat activity. These automatic runs update the price only. A full run also recomputes the what-ifs: the technique values, the CVE values, the control levers and the treatment plans. **Run CRQ**, a control's posture declared on the risk scope, and a financial profile change that moves the scenario's loss estimates each ask for one. A control's strength or coverage changed for the whole tenant recomputes that control's levers only. A card whose figures are older than the price says **Computed on** a date **before the current ALE**, and offers to recompute them. To price a scenario right away, click **Run CRQ** in its header: the run appears in the **Simulation History**. **Run CRQ** waits while OpenCRQ weighs the scenario's threats, after it is created or when its threats change: its tabs then say **Weighing the threats for this scenario. This page updates on its own once it is done.** The [background processes reference](/reference/opencrq/processes/) lists what runs when.
+
+OpenCRQ stores a run only when it tells something new. A run you ask for with **Run CRQ** is always stored. An automatic price run stores nothing when the scenario's latest run was computed from the same inputs, or when its result equals the latest run's: the **Simulation History** then gets no new line, and the latest run stands for it. Runs older than 366 days are thinned by the daily retention: of each day, a scenario keeps its last run, besides its two latest runs, the runs its current figures are read from, and those a budget review reads.
 
 To change the name, description, owner or primary assets, open **More actions** in the header and choose **Edit**. To delete a scenario, open **More actions** on its card and choose **Delete**.
 

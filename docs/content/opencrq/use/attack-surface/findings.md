@@ -32,7 +32,7 @@ A finding is one flaw on one asset. When two integrations report the same CVE on
 ## Read the findings
 
 :::steps
-1. Go to :menu[Findings]. The cards count the **Findings**, the **Impacted assets**, those **New, last 7 days**, and the findings in each band: **Critical**, **High**, **Medium**, **Low**. **Pending vector** counts the vulnerabilities whose CVE has no CVSS vector yet: they have no score and sit in no band.
+1. Go to :menu[Findings]. The cards count the **Findings**, the **Impacted assets**, those **New, last 7 days**, and the findings in each band: **Critical**, **High**, **Medium**, **Low**. **Pending vector** counts the vulnerabilities whose CVE has no usable CVSS vector: they have no score and sit in no band. The CVE either waits for NVD to score it or has no usable NVD record, and the list's **Score** column says which; see [Spot a CVE that NVD has no record of](#spot-a-cve-that-nvd-has-no-record-of).
 
    ::screenshot{id=opencrq-findings-list alt="The All findings tab of Grand Meridian Hotels: one applicable finding, CVE-2024-3400 on the head-office VPN gateway, counted under Pending vector rather than in a band, its score pending."}
 
@@ -43,18 +43,21 @@ A finding is one flaw on one asset. When two integrations report the same CVE on
 
 ## See the CVE in OpenCTI and OpenAEV
 
-OpenCRQ shows where the same CVE lives in OpenCTI and OpenAEV, matched by its identifier:
+OpenCRQ shows where the same CVE lives in OpenCTI and OpenAEV, matched by its identifier and looked up with your own account in each module:
 
-- On the CVE's page, the header always holds two emblems, OpenCTI then OpenAEV. When the module holds the CVE, its emblem is in colour, and selecting it opens the vulnerability there in a new tab. Hover over it to preview what you will find: the module, the object's type and name, and the facts the module returns, such as its **Findings**, **Affected assets**, **Simulations**, **Last simulation**, **Reports** or **Relationships**.
-- In **Unique findings**, a module mark beside a CVE's identifier shows only when that module holds the CVE. It opens the vulnerability there, with the same preview on hover.
+- On the CVE's page, the header's row of actions starts with one XTM One emblem. Its mark is purple when at least one module holds the CVE, grey otherwise. Hover over it to read **Across the XTM Platform**, **Not found across the XTM Platform** or **Some of the XTM Platform could not be read**.
+- Select the emblem to open the **Across the XTM Platform** panel: a section for OpenCTI, then one for OpenAEV, each with a chip that gives its state.
+- In **Unique findings**, a module mark beside a CVE's identifier shows only when that module holds the CVE. It opens the vulnerability there, and hovering over it previews the object's type, name and facts.
 
-  ::screenshot{id=opencrq-findings-cve-counterparts alt="The page of CVE-2024-3400 across the estate of Grand Meridian Hotels, with the OpenCTI and OpenAEV emblems in its header, the OpenCTI one in colour because OpenCTI holds the Vulnerability CVE-2024-3400."}
+  ::screenshot{id=opencrq-findings-cve-counterparts alt="The page of CVE-2024-3400 across the estate of Grand Meridian Hotels, with the XTM One emblem first in the row of actions of its header."}
 
-A greyed emblem opens nothing; hover over it to read why:
+Each section of the panel reads one of these chips:
 
-- **Not found in OpenCTI** or **Not found in OpenAEV**: the module is connected but does not hold this CVE yet. The emblem turns active once it does.
-- **OpenCTI is not connected** or **OpenAEV is not connected**: the tenant's connector is not set. With **Manage Security**, the emblem opens the connector's page, and its preview ends with **Connect OpenCTI** or **Connect OpenAEV**. Without it, the preview reads **Ask an administrator to connect OpenCTI.** (or OpenAEV).
-- **OpenCTI could not be reached** or **OpenAEV could not be reached**: try again later.
+- **Found**: the module holds the CVE. The section gives the object's type and name, the facts the module returns, such as its **Findings**, **Affected assets**, **Simulations**, **Last simulation**, **Reports** or **Relationships**, and the button **Open in OpenCTI** or **Open in OpenAEV**, which opens the vulnerability there in a new tab.
+- **Not found**: the module is connected but does not hold this CVE yet. The section reads "It appears here once OpenCTI holds the same CVE." (or OpenAEV).
+- **No access**: OpenCRQ cannot look the CVE up as you. Either the module is not linked to the platform's XTM One, and an administrator links it, or it has no account for your email, and an administrator of that module creates one.
+- **Unavailable**: the module could not be reached; try again later.
+- **Not connected**: the tenant's connector for the module is not set. Only a member with **Manage Security** sees this section, with the button **Connect OpenCTI** or **Connect OpenAEV**, which opens the connector's page. For the other members, the panel leaves the module out, and when neither module is connected, they see no emblem at all.
 
 An administrator sets the connectors: see [Connect OpenCTI with a Live Stream](/opencrq/use/sources/opencti/) and [Import OpenAEV results](/opencrq/use/sources/openaev/).
 
@@ -74,12 +77,21 @@ The finding score helps you choose what to fix first; it is not the price. The a
 
 The other tabs explain the score's inputs:
 
-- **Attack** lists the **Threats citing this CVE**, each linking to its page in OpenCRQ's threat center, and the ATT&CK techniques that exploit it. When OpenCTI is connected, the card's link **Open CVE-2024-3400 in OpenCTI**, for example, opens the vulnerability there. Each threat's badge says how long ago it was last observed: red under 14 days, yellow under 90 days, blue beyond, and **Not dated** when no source dated it. Only a threat observed in the last 90 days counts as active.
+- **Attack** lists the **Threats citing this CVE**, each linking to its page in OpenCRQ's threat center, and the ATT&CK techniques that exploit it. When OpenCTI is connected, the card's link **Open CVE-2024-3400 in OpenCTI**, for example, opens the vulnerability there. Each threat's badge says how long ago it was last observed: red under 14 days, yellow under 90 days, blue beyond, and **Not dated** when no source dated it. Only a threat observed in the last 90 days counts as active. When some threats of OpenCTI are hidden from you, an alert at the top of the tab says why, such as **Some threats are hidden because you have no OpenCTI account.**: the list then holds only the threats you may read. See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/).
 - **Controls** lists the **Controls standing on this finding**.
 - **Remediation** shows what the vendor published. When the CVE is in the CISA KEV catalog, a banner gives the action CISA requires and its deadline, as CISA published them.
 - **Activity** shows the finding's state over time and its sources; **Events** the history of its score.
 
 OpenCRQ keeps a year of score history: each `finding-score-recompute` run deletes the changes of score older than 365 days, except the one still in force a year ago, so a score that has not moved for a year keeps its line. A platform engineer changes the period with `RECOMPUTE__SCORE_HISTORY_RETENTION_DAYS`.
+
+## Spot a CVE that NVD has no record of
+
+A vulnerability finding has no score until its CVE has a usable CVSS vector, which the NVD source of the [CVE sources](/opencrq/use/sources/vulnerability-sources/) brings. OpenCRQ tells two cases apart, in the **Score** column of **All findings** and **Unique findings**, in the header of the finding and of the CVE's page, and on the **Score** tab:
+
+- **Pending vector**: NVD has not given the CVE a usable vector yet. The first recompute after a vector arrives scores the finding.
+- **No usable NVD record**, shortened to **No vector** in the lists: the NVD source read the CVE and found no record of it, or a rejected one. No vector will come from NVD, so the finding stays unscored. On the **Overview** tab, the CVE's identifier carries the same mark.
+
+Both count under **Pending vector** in the cards of :menu[Findings]. Before you wait for a score that will not come, check the identifier, as the mark's tooltip asks: NVD does not know a CVE attached by hand with a mistyped number. Delete that finding and attach the right CVE, as [Attach a CVE by hand](#attach-a-cve-by-hand) shows.
 
 ## Attach a CVE by hand
 
@@ -88,11 +100,11 @@ When you know of a vulnerability no integration reports:
 :::steps
 1. Open the asset from :menu[Assets], then its **Findings** tab.
 2. Select **Create**. The **Attach a CVE** panel opens.
-3. In **CVE ID**, which starts with `CVE-`, type the rest of the identifier from its start, such as `2024-3400`, and pick the CVE from the list. The list shows the first 20 matches, only CVEs the tenant already knows, from its CVE sources or from its threats, and not those already on the asset.
+3. In **CVE ID**, type the identifier in full, in the form `CVE-YYYY-NNNN`, such as `CVE-2024-3400`. Any published CVE identifier works, not only those the tenant already knows. Another form reads **Enter a CVE ID in the CVE-YYYY-NNNN format**, and a CVE the asset already carries reads **This CVE is already attached to this asset**.
 4. Select **Create**.
 :::
 
-The finding is marked **Set by user** as its source. Only a finding attached by hand can be deleted: on its page, open **More actions**, the ⋮ menu beside **Set aside** or **Mark applicable**, and select **Delete**. One an integration reports comes back at its next synchronization.
+The finding is marked **Set by user** as its source. A CVE the tenant did not hold enters its scope with the finding, still without scores: the CVE sources fill it in on their next runs, and the finding shows **Pending vector** until then. When NVD has no record of the CVE, see [Spot a CVE that NVD has no record of](#spot-a-cve-that-nvd-has-no-record-of). Only a finding attached by hand can be deleted: on its page, open **More actions**, the ⋮ menu beside **Set aside** or **Mark applicable**, and select **Delete**. One an integration reports comes back at its next synchronization.
 
 ## Set a finding aside
 

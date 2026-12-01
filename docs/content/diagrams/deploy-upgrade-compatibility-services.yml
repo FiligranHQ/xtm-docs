@@ -12,7 +12,7 @@ lanes:
       - {id: mq, label: RabbitMQ, icon: ArrowLeftRight, note: "Image 4.3-management"}
       - {id: redis, label: Redis, icon: Activity, note: "Image 8.8.3"}
       - {id: s3, label: S3 storage, icon: Boxes, note: "RustFS or MinIO; image rustfs/rustfs"}
-      - {id: pg, label: PostgreSQL, icon: Server, note: "pgvector pg17, shared with XTM One"}
+      - {id: pg, label: PostgreSQL, icon: Server, note: "pgvector pg17, shared with OpenCRQ and XTM One"}
 edges:
   - {from: opencti, to: es, label: "8.0 or later"}
   - {from: openaev, to: es, label: "8.19 or later"}

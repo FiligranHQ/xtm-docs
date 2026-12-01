@@ -7,7 +7,7 @@ products:
   - opencrq
 personas: [admin]
 owner: docs-opencrq
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 ---
 
 In OpenCRQ, a person works in a tenant: the risk scopes, scenarios, assets, plans and reviews of one organization. You add people to a tenant from XTM One's directory, and give the few of them who run it the right to manage its security through a group and a role. Groups also hold the markings their members may read, such as the Traffic Light Protocol (TLP) level TLP:AMBER. Platform administrators get their own groups and roles, which create tenants and name the other administrators. This page does both, and shows how to check what each person can do.
@@ -44,9 +44,11 @@ Each tenant starts with two groups. **Admin** holds the **Admin** role, which ha
 
 :::
 
-XTM One sends each person an email that leads to the tenant. A person who has no XTM One account gets an invitation from XTM One instead: they create their account with the same email address, and then land in the tenant. In OpenCRQ, each person also gets a notification that you added them. The **Users** list shows their **Status**: **Never signed in** until their first sign-in, then **Active**.
+XTM One sends each person an email that leads to the tenant. A person who has no XTM One account gets an invitation from XTM One instead: they create their XTM One account with the same email address, then sign in to OpenCRQ with **Sign in with XTM One**. At that first sign-in, OpenCRQ ties them to the account that waits for their email address, whatever its case, and they land in the tenant. The same holds for anyone whose OpenCRQ account still waits for them, even when they already had an XTM One account: signing in with that email address ties it. In OpenCRQ, each person also gets a notification that you added them. The **Users** list shows their **Status**: **Never signed in** until their first sign-in, then **Active**.
 
-When XTM One could not send an email, the panel gives you the link to send yourself: the **Access link**, for the people who already have an XTM One account (**Copy the access link**), or the **Invitation link** of each person XTM One invited (**Copy the invitation link**). A person who could not be added stays picked, and the panel says that their email address was not added, with the reason:
+An invitation link from an earlier version of OpenCRQ, whose address ends in `/join/` and a code, still works: it opens the XTM One sign-in, and the person is recognized by their email address, not by the code.
+
+When XTM One could not send an email, the panel gives you the link to send yourself: the **Access link**, for the people who already have an XTM One account (**Copy the access link**), or the **Invitation link** XTM One gives for each person it invited (**Copy the invitation link**). When XTM One gives no invitation link, the panel says "Add them again later to have XTM One send a new invitation." A person who could not be added stays picked, and the panel says that their email address was not added, with the reason:
 
 | Reason shown | What to do |
 | --- | --- |
@@ -68,6 +70,8 @@ A role lists capabilities; a group gives its roles to its members and service ac
 
 :::
 
+The **Roles** and **Groups** lists, of the tenant and of the platform, find an entry by its name in their search box (**Search roles...**, **Search groups...**). The **Users** list finds a person by name or email address with **Search users...**.
+
 A change applies at once: a person who loses **Manage Security** while a tenant's security page is open is taken out of it.
 
 :::warning
@@ -82,7 +86,7 @@ A marking restricts who reads an object, as in OpenCTI and OpenAEV: a TLP level 
 - **A person reads a marked object only when cleared for all its markings.** An unmarked object shows to every member. OpenCRQ answers for a hidden object as if it did not exist, and nobody changes an object they cannot read. The super administrator reads every asset and every imported threat.
 - **A clearance adds up across groups, and covers the lower levels.** A person holds the markings of all their groups. A marking also clears the markings of its type ranked below it: TLP:AMBER clears TLP:CLEAR, TLP:GREEN and TLP:AMBER, but not TLP:AMBER+STRICT or TLP:RED. A member of no cleared group reads only unmarked objects.
 - **A marking the tenant does not define** clears nobody on an asset: the asset shows to the super administrator alone. On a threat imported from a STIX file or from **OpenCRQ Default Threats**, it restricts nothing until you create the marking.
-- **Threats from OpenCTI follow OpenCTI.** A threat the OpenCTI Live Stream brings shows to a person when OpenCTI lets them read it: their markings, their organization and the threat's authorized members decide there, not their OpenCRQ groups. See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/).
+- **Threats from OpenCTI follow OpenCTI.** A threat the OpenCTI Live Stream brings shows to a person when OpenCTI lets them read it: their markings, their organization and the threat's authorized members decide there, not their OpenCRQ groups. That is the default **Threat visibility** of the OpenCTI connector, **By each member's rights in OpenCTI**; with **As the service account**, every member reads what the connector reads. When OpenCRQ cannot ask OpenCTI as the person, because OpenCTI is not linked to XTM One, has no account with their email address, or does not answer, they read only the threats that carry no marking and no sharing restriction, and the threat screens say that some threats are hidden. See [Connect OpenCTI with a Live Stream](/opencrq/use/sources/opencti/) and [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/).
 - **Jobs and service accounts read everything.** Markings narrow what a person reads, in the interface, through the API or through an XTM One agent. Background jobs and service accounts read every object of the tenant, so the prices and threat scores they compute count objects a person cannot see. Give a service account's token only to an integration that may read the whole tenant.
 
 Each tenant starts with the five TLP 2.0 markings: TLP:CLEAR, TLP:GREEN, TLP:AMBER, TLP:AMBER+STRICT and TLP:RED. Its **Admin** group is cleared for all five, in the tenants created before the upgrade too. **Connectors** and the groups you create are cleared for none. When the OpenCTI connector starts, OpenCRQ adds the markings its OpenCTI user can read, then each marking its stream brings. When OpenAEV enforces markings, the OpenAEV connector adds the markings its OpenAEV user is cleared for, each time it reads the inventory. A marking deleted in OpenCTI stays in OpenCRQ.

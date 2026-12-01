@@ -7,7 +7,7 @@ products:
   - opencrq
 personas: [admin, developer]
 owner: docs-opencrq
-last_reviewed: 2026-11-20
+last_reviewed: 2026-11-30
 ---
 
 A service account is the identity an integration uses in a tenant of OpenCRQ: the threats the OpenCTI connector streams in, the results it imports from OpenAEV, the requests a script sends to the API. It belongs to no person, so the work it does survives the departure of whoever set it up, and you can see, limit and cut off what each integration does. This page creates one for a connector, gives one a token for a script, and shows how to rotate, revoke and disable them.
@@ -30,10 +30,10 @@ A service account is the identity an integration uses in a tenant of OpenCRQ: th
 
 1. Open :menu[Settings > Security > Service accounts] and click **Create**.
 2. In the **Create a new service account** panel, enter a **Name** that says which integration uses it, and a **Description**.
-3. Under **Groups**, keep **Connectors**, which is chosen for you. Add a group whose role grants **Manage Security** only if the integration must manage groups, roles or integrations, or read or change the settings of :menu[Settings > Engine]: OpenCRQ refuses these calls to an account without it. Adding members to the tenant, and a few writes such as assessing a control, need a signed-in person, whatever the account's groups.
+3. Under **Groups**, keep **Connectors**, which is chosen for you. Add a group whose role grants **Manage Security** only if the integration must manage groups, roles, service accounts, markings or integrations, read the runs and logs of :menu[Settings > Jobs], or read or change the settings of :menu[Settings > Engine]: OpenCRQ refuses these calls to an account without it. Adding members to the tenant, and a few writes such as assessing a control, need a signed-in person, whatever the account's groups.
 4. Click **Save**. The account appears in the list as **Active**.
 
-   ::screenshot{id=opencrq-service-accounts-list alt="The Service accounts list of the Grand Meridian Hotels tenant: the OpenCTI connector account, Active, in the Connectors group."}
+   ::screenshot{id=opencrq-service-accounts-list alt="The Service accounts list of the Grand Meridian Hotels tenant, under its Search service accounts box and its Status filter: the OpenCTI connector account, Active, in the Connectors group."}
 
 5. To let a connector write as it, open **Integrations**, open the connector, and click **Configure**. In the **Configure integration** panel, choose **Use an existing service account**, pick the account under **Service account**, and click **Save**. For a connector bound to no account, the panel starts on **Create a new service account**, which creates one for you in the **Connectors** group. See [Connect OpenCTI with a Live Stream](/opencrq/use/sources/opencti/) for the OpenCTI connector.
 
@@ -53,7 +53,7 @@ In **Integrations**, the OpenCTI connector is configured with its **Live Stream*
 
 :::steps
 
-1. Open the service account from the list, and click **Generate token** under **API Tokens**.
+1. Open the service account from the list, and click **Generate token** under **API Tokens**. In a long list, type part of its name in **Search service accounts...** to find it.
 2. In the **Generate API token** panel, enter a **Token name** that says where the token is used, and choose its **Expiry**: **1 day**, **7 days**, **30 days**, **90 days** (the default), **1 year** or **No expiry**.
 
    ::screenshot{id=opencrq-service-accounts-token alt="The Generate API token panel: a Token name field and an Expiry selector set to 90 days by default."}
@@ -84,7 +84,7 @@ The answer lists the scenarios of Grand Meridian France and Spain with their lat
 
 - **Rotate** a token from its actions menu: OpenCRQ revokes it and shows a new token with the same name, once. In this version, the new token expires 24 hours after the rotation when the old one had an expiry date, whatever its length. To keep a longer expiry, generate a new token with the expiry you want, update the integration, then revoke the old one.
 - **Revoke** a token from its actions menu and confirm: every integration that uses it loses access at once. A revoked token cannot be restored.
-- **Disable** an account from its actions menu in the list, or with the **Active** switch of its **Manage** panel: its tokens stop working, and **Enable** brings them back. To stop a connector that writes as the account, also turn the connector off or change its configuration on its own page. A service account cannot be deleted.
+- **Disable** an account from its actions menu in the list, or with the **Active** switch of its **Manage** panel: its tokens stop working, and **Enable** brings them back. Disabling the account also stops what the connectors write as it: the OpenCTI stream does not run while its account is inactive. To have a connector write as another account, change its configuration on its own page. A service account cannot be deleted. To list the disabled accounts, set the **Status** filter of the list to **Inactive**: **Clear all** lifts the filter and the search at once.
 
 Keep each integration on its own account and its own token, give each token the shortest expiry the integration tolerates, and revoke the tokens whose **Last used** date shows they are no longer used.
 

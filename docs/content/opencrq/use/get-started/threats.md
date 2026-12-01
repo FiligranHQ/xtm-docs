@@ -14,7 +14,7 @@ last_reviewed: 2026-11-20
 ## Before you start
 
 - You are a member of the tenant.
-- To switch the default threats on or off, or to bind OpenCTI to the tenant, you have **Manage Security**.
+- To switch the default threats on or off, to bind OpenCTI to the tenant, or to choose which OpenCTI threats members see, you have **Manage Security**.
 - To connect OpenCTI, a platform administrator has set its URL and its token for the tenant. See [Give OpenCRQ the URL and the token](/opencrq/use/sources/opencti/#give-opencrq-the-url-and-the-token).
 - To analyze a bundle, the platform has file storage. See [Set the platform's parameters and file storage](/opencrq/configure/parameters/).
 
@@ -31,6 +31,18 @@ Under **Threat sources**, the step reads "Use as many as you need, they add up."
 | **STIX bundle** | The threats of the bundle files you analyze | The number of threats imported from bundles, and **Active** once there is one. **Analyze new bundle** picks a file |
 
 The step is done as soon as you can see one threat of the tenant, whatever its source. While OpenCTI replays its stream or the default threats load, the **Threats** step turns in the stepper.
+
+## When some threats are hidden from you
+
+The threats OpenCTI streams to OpenCRQ follow the **Threat visibility** of the OpenCTI connector, set in [Connect OpenCTI](#connect-opencti). When OpenCRQ cannot tell what you may read in OpenCTI, it shows you only the OpenCTI threats that carry no marking and no sharing restriction. A warning above **Threat sources** then says why:
+
+| Warning | Why |
+| --- | --- |
+| "Some threats are hidden until OpenCTI is linked." | OpenCTI is not linked to the XTM One of OpenCRQ, so OpenCRQ cannot ask it what you may see |
+| "Some threats are hidden because you have no OpenCTI account." | OpenCTI did not recognize you, most likely because it has no account with your email address |
+| "Some threats are hidden for now." | OpenCTI or XTM One did not answer, or OpenCRQ could not read OpenCTI with the connector's access. The threats come back once they answer |
+
+With **As the service account**, only the last case can occur. The warning shows only when the tenant holds a threat you cannot read, and the count beside **Threat sources** counts the threats you can see. See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/).
 
 ## Load the default threats
 
@@ -49,15 +61,21 @@ Select **Configure** on the **OpenCTI** tile. The **OpenCTI** panel opens:
 - Without **Manage Security**, the panel reads "An administrator configures this connector."
 - When OpenCTI does not answer, the panel reads "Unable to load Live Streams from OpenCTI right now. It may be temporarily unavailable, so try again shortly."
 
-Once the variables are set, OpenCRQ binds a stream itself at its next start. It creates the Live Stream `OpenCRQ threat feed` in OpenCTI, and binds it to the tenant with the service account "OpenCTI (deployment)". The tile then reads **Syncing** with nothing to configure. This needs the **Manage data sharing** capability, or **Bypass all capabilities**, for the user of the token in OpenCTI. Without it, OpenCRQ binds nothing, and the connector's page in :menu[Integrations] says which capability the token lacks. A stream you bound yourself is never replaced.
+Once the variables are set, OpenCRQ binds a stream itself at its next start. It creates the Live Stream `OpenCRQ threat feed` in OpenCTI, and binds it to the tenant with the service account "OpenCTI (deployment)". The tile then reads **Syncing** with no stream to bind; **Threat visibility** keeps its default until you change it in the panel. This needs the **Manage data sharing** capability, or **Bypass all capabilities**, for the user of the token in OpenCTI. Without it, OpenCRQ binds nothing, and the connector's page in :menu[Integrations] says which capability the token lacks. A stream you bound yourself is never replaced.
 
 To bind another stream, or when OpenCRQ could not create its own, bind the stream yourself with **Manage Security**:
 
 :::steps
 1. On the **OpenCTI** tile, select **Configure**.
 2. Choose the stream in **Live Stream**. OpenCRQ judges its filter before you save, as in [Bind the stream to your tenant](/opencrq/use/sources/opencti/#bind-the-stream-to-your-tenant).
-3. Under **Service account**, choose the account the connector writes as. **Create a new service account**, the default, creates it with the integration, in the Connectors group: its **Service account name** is filled in with "OpenCTI connector", which you can change. **Use an existing service account** lets you pick one the tenant already has, such as "OpenCTI (deployment)". A tenant with no account to reuse is offered the new one only.
-4. Select **Save**. The panel closes, and the connector reads the stream from its beginning.
+3. Under **Service account**, choose the account the connector writes as. **Create a new service account**, the default for a connector not bound yet, creates it with the integration, in the Connectors group: its **Service account name** is filled in with "OpenCTI connector", which you can change. **Use an existing service account** lets you pick one the tenant already has. A connector already bound opens on its account, such as "OpenCTI (deployment)" once OpenCRQ bound its own stream. A tenant with no account to reuse is offered the new one only.
+4. Under **Threat visibility**, choose whose rights in OpenCTI decide which of its threats each member sees:
+   - **By each member's rights in OpenCTI**, the default: "Each member sees the threats they can read in OpenCTI." OpenCRQ asks OpenCTI as the member, which needs OpenCTI linked to the same XTM One as OpenCRQ. While it is not, the choice is not available and reads "This OpenCTI is not linked to OpenCRQ's XTM One."
+   - **As the service account**: "Every member of the tenant sees what the connector reads in OpenCTI, whatever their own rights there."
+
+   ::screenshot{id=opencrq-get-started-threats-opencti alt="The OpenCTI panel of the Threats step: the Live Stream the tenant reads, the service account the connector writes as, and Threat visibility with By each member's rights in OpenCTI selected above As the service account."}
+
+5. Select **Save**. The panel closes. When you changed the stream or the service account, or changed nothing, the connector reads the stream from its beginning. A save that changes only **Threat visibility** leaves the stream where it is.
 :::
 
 The tile reads **Syncing**, with the percent of the stream's history replayed, then **Healthy** once the stream reaches its live tail. Once the connector is configured, the panel also shows its **Enabled** switch. **Follow in Integrations**, at the bottom of the panel, opens the connector's page.
@@ -78,6 +96,7 @@ In the **Threats** step, Claire Morel selects **Configure** on the **OpenCTI** t
 
 - **Live Stream**: `Threats for risk quantification`, judged **Delivers threat actors**.
 - **Service account**: **Create a new service account**, with **Service account name** left on `OpenCTI connector`.
+- **Threat visibility**: **As the service account**. The risk team has no accounts in Grand Meridian's OpenCTI, and every member should price the same threats.
 
 She selects **Save**. The tile reads **Syncing** while the stream replays its history, then **Healthy**: Velvet Harbor and Ember Tide have arrived, with their campaigns and the techniques they use. She leaves **OpenCRQ Default Threats** switched off, since the stream covers the actors that target hotel chains in France and Spain. The stepper shows its check on **Threats**.
 :::
@@ -85,6 +104,7 @@ She selects **Save**. The tile reads **Syncing** while the stream replays its hi
 ## Check that it works
 
 - The tile of each source you used counts its threats, and the total counts the tenant's threats you can see.
+- No warning says that some threats are hidden, or it names what to fix: see [When some threats are hidden from you](#when-some-threats-are-hidden-from-you).
 - **See all threats** lists them in the Threat Center, where you can filter them by source.
 - The stepper shows a check on **Threats**.
 

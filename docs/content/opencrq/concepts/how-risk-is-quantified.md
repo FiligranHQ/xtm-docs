@@ -7,7 +7,7 @@ products:
   - opencrq
 personas: [risk-manager]
 owner: docs-opencrq
-last_reviewed: 2026-10-31
+last_reviewed: 2026-11-30
 ---
 
 OpenCRQ expresses each cyber risk as an **Annualized Loss Expectancy** (ALE): the loss, in US dollars, that a risk scenario can be expected to cause over a year, with the probability of exceeding each amount. It answers three questions: how often attacks happen, how often one lands, and what it costs when it does.
@@ -44,7 +44,7 @@ OpenCRQ runs with XTM One in both editions: people sign in through it, and XTM O
 ## Where the rest of the XTM platform comes in
 
 - **OpenCTI** keeps the threats current: an OpenCTI Live Stream brings the threat actors, the sectors and countries they target, their techniques and the CVEs they exploit.
-- **OpenAEV** shows how your controls held: its detection and prevention results, per ATT&CK technique and security platform, become findings on your assets, and audit each control's declaration technique by technique. A test can lower what you declared, never raise it.
+- **OpenAEV** shows how your controls held: its detection and prevention results, per ATT&CK technique and security platform, become findings on your assets, and audit each control's declaration technique by technique. A test can lower what you declared, never raise it. Its vulnerability scans also measure **Patch Management** on the axes you did not declare by hand. The coverage follows the share of OpenAEV's assets scanned in the last 35 days, and the strength the share of those assets that came back clean.
 - **CVE sources** (NIST, FIRST EPSS, CISA KEV) say which vulnerabilities are likely or known to be exploited.
 
 ## From risk to decisions
