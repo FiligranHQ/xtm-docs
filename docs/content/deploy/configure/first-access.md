@@ -144,6 +144,8 @@ If local authentication was disabled and SSO no longer works:
 
 OpenCTI also turns local authentication back on by itself at start when no other way to sign in is usable, for example after the Enterprise Edition license that SSO needs has expired.
 
+For the other ways back in (a platform administrator locked by `app:admin:externally_managed`, providers that fail since the upgrade to 7.260224, the IP allow list), see [If you are locked out](/opencti/administer/authentications/#if-you-are-locked-out).
+
 :::warning
 `APP__ADMIN__EXTERNALLY_MANAGED=true` locks the bootstrap admin at every start. Set it only if another administrator can always sign in: it removes the break-glass account.
 :::

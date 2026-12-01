@@ -362,6 +362,8 @@ A login from the guest Wi-Fi of a hotel is then refused, unless the user belongs
 
 Add the setting to the configuration file or as an environment variable, and restart. Log in, fix the cause, then remove the setting and restart again.
 
+The platform administrator defined by `app:admin:email` and `app:admin:password` is the exception to the **Local** switch: OpenCTI accepts its email and password even while **Local** is disabled, but the sign-in page shows the form only while **Local** or an LDAP provider is enabled. On a stack deployed with xtm-docker, [Keep a break-glass account](/deploy/configure/first-access/#keep-a-break-glass-account) gives the steps with `docker-compose.override.yml`, and the line OpenCTI logs when it turns local authentication back on, at the `warn` level that xtm-docker's `error` level hides.
+
 | Situation | Setting | Effect |
 | --- | --- | --- |
 | Local login is off, and you know the password of a local account that has **Manage authentication** | `app:authentication:force_local=true` | The local form shows again, whatever the screen says. Turn **Local** back on, then remove the setting |
