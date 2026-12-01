@@ -56,7 +56,7 @@ When OpenAEV serves its snapshot export, the connector reads it instead, at the 
   | `CONNECTORS__OPENAEV__<tenant-uuid>__URL` | The base URL of the OpenAEV instance |
   | `CONNECTORS__OPENAEV__<tenant-uuid>__TOKEN` | The API token of the OpenAEV user. Pass it through a secret store |
 
-  The tenant's id is the first segment of the address of OpenCRQ once you are signed in to that tenant. Set both together, with a valid URL: with one alone, OpenCRQ does not start. Until the deployment carries them, the connector page shows **Unavailable** and says **Add this connector to your deployment configuration to use it.** See the [configuration reference](/reference/opencrq/configuration/#connectors).
+  The tenant's id is the first segment of the address of OpenCRQ once you are signed in to that tenant. Set both together, with a valid URL: with one alone, OpenCRQ does not start. Until the deployment carries them, the connector page shows **Unavailable** and says **Add this connector to your deployment configuration to use it.** **Configure**, on the **OpenAEV** tile of the **Assets** or **Defenses** step of **Get started**, shows both variables with the tenant's id filled in, and **Copy** copies them. See the [configuration reference](/reference/opencrq/configuration/#connectors).
 
 ## Connect OpenAEV to your tenant
 
@@ -75,6 +75,8 @@ To change the account or the schedule:
 5. Click **Save**. The state reads **Never synced**.
 6. Click **Sync now** to run it without waiting for the schedule. The state reads **Syncing**, then **Healthy**.
 :::
+
+On a new tenant, the **Assets** and **Defenses** steps of **Get started** offer the same fields: click **Configure** on the **OpenAEV** tile, choose the **Service account** and the **Schedule**, and click **Save**. The tile of the **Assets** step counts the assets OpenAEV brought in. The one of the **Defenses** step carries no count: OpenAEV's results assess the controls its simulations test. **Follow in Integrations** opens the connector's page. Without **Manage Security**, the panel says **An administrator configures this connector.**
 
 :::example[Price the front desks on the latest phishing simulation]
 Grand Meridian's validation team simulates Velvet Harbor's phishing and credential theft on the front-desk workstations of its French hotels, in an OpenAEV instance at `https://openaev.example.com`. The risk manager wants the data breach on guest records priced on what those results show, not on declared strengths alone.
