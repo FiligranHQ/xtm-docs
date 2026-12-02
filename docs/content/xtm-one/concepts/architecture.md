@@ -55,7 +55,7 @@ OpenCTI, OpenAEV and OpenCRQ **register** with XTM One. Each presents the regist
 
 - Its assistant and its AI features send their requests to XTM One agents, which work with that platform as the person who asked. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/), [XTM One in OpenAEV](/xtm-one/use/in-openaev/) and [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
 - Agents reach it through its integration tools, and AI clients through its MCP server, such as `/mcp/opencti`: see [Use XTM One's own MCP servers from other clients](/xtm-one/build/platform-mcp-servers/).
-- A platform in Enterprise Edition gives XTM One its Enterprise Edition too: see [What each edition of XTM One brings](/xtm-one/administer/editions/).
+- An OpenCTI or OpenAEV with an Enterprise Edition license of its own gives XTM One its Enterprise Edition too. OpenCRQ holds no license: it takes its edition from XTM One. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 
 How to register the platforms is in [Connect the modules to each other](/deploy/configure/connect-modules/).
 

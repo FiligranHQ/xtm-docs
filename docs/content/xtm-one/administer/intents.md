@@ -86,7 +86,7 @@ XTM One binds its built-in agents to the intents the modules declare. These bind
 | `aev.phishing_email_html_generator`, `aev.detection_rules_generator`... | Write a phishing lure or detection rules for an exercise | The AEV generators | `aev` |
 | `global.assistant` | **Ask Ariane**, the assistant of OpenCRQ | **OpenCRQ Assistant** | `crq` |
 
-OpenCRQ registers with the vertical `crq`. It declares the text tasks, `crq.control_gap_analysis` and `crq.risk_scenario_generator`, but its screens ask only for `global.assistant`, for **Ask Ariane**. In this version, XTM One binds the built-in **OpenCRQ Assistant** to `global.assistant` only, for the vertical `crq`: the text tasks have no built-in binding for `crq`, and the two `crq.` intents none at all.
+OpenCRQ registers with the vertical `crq`, and declares one intent, `global.assistant`, which **Ask Ariane** asks for. In this version, XTM One binds the built-in **OpenCRQ Assistant** to it for the vertical `crq`, at priority 5: **Ask Ariane** lists it first.
 
 The **Intents** page of your platform is the reference: it shows what the connected modules declared and what is bound today, and **Export CSV** downloads it as filtered and sorted, with the description of each intent. On `global.assistant`, the assistant of each module, priority 5 in its vertical, comes before the **CTEM Assistant**, priority 4 on every vertical, which can hand the conversation to the assistant of a module.
 

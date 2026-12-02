@@ -39,7 +39,7 @@ This version of OpenCTI signs no short-lived token for XTM One. At each registra
 
 ## Register the platforms with XTM One
 
-Each platform registers itself with XTM One, then registers again every 5 minutes: the registration is also its heartbeat. Once a platform is registered, its users get the XTM One assistant in its interface, and XTM One can work with its data.
+Each platform registers itself with XTM One, then registers again every 5 minutes: the registration is also its heartbeat. Once a platform is registered, XTM One can work with its data, and its users get the XTM One assistant in its interface, which OpenCRQ offers in its Enterprise Edition only.
 
 :::steps
 1. Generate the registration token and put it in `.env`. OpenCTI, OpenAEV, OpenCRQ, `xtm-one` and `xtm-one-worker` all read this one variable, so the value is the same everywhere.
