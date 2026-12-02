@@ -63,6 +63,10 @@ When OpenAEV serves its snapshot export, the connector reads it instead, at the 
 
 Once the variables are set, OpenCRQ binds the connector at its next start, under a service account it creates, `OpenAEV (deployment)`, in the **Connectors** group. The **OpenAEV** card, under **Simulation** on the **Deployed** tab of :menu[Integrations], then reads **Never synced**, and the connector runs **Every hour**. An account you bound yourself is never replaced at start.
 
+OpenCRQ does this at every start, not only the first, as long as the variables are set. A start gives `OpenAEV (deployment)` back its name, its description and the **Connectors** group, and keeps its **Active** state, its tokens and the groups you added. A start also binds the OpenAEV connector again whenever it has no account: after you clear its **Service account** in **Configure**, the next start binds `OpenAEV (deployment)` again. The connector then runs on its **Frequency** again: a start never changes the **Frequency**.
+
+To stop the OpenAEV connector for good, set its **Frequency** to **Manual only**, which a restart keeps, or remove its variables from the deployment. Clearing its account stops its runs only until the next start.
+
 To change the account or the schedule:
 
 :::steps
