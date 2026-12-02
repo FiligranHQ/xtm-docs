@@ -5,6 +5,7 @@ doc_type: explanation
 products:
   - opencti
   - openaev
+  - opencrq
   - xtm-one
 personas: [evaluator, admin, executive]
 owner: docs-platform
@@ -15,7 +16,7 @@ migrated_from:
   - openaev:/administration/enterprise/
 ---
 
-OpenCTI and OpenAEV each come in two editions. The Community Edition is free and open source. The Enterprise Edition adds features for organizations with demanding needs: automation, data segregation, single sign-on, audit, AI. Both editions are the same software and the same container images: a license key from Filigran turns the Enterprise Edition on, and nothing needs to be reinstalled. When the license ends, the platform falls back to the Community Edition and keeps all its data. This page explains what each edition contains, how a license is applied, and what happens when it expires.
+OpenCTI, OpenAEV and OpenCRQ each come in two editions. The Community Edition is free and open source. The Enterprise Edition adds features for organizations with demanding needs: automation, data segregation, single sign-on, audit, AI. Both editions are the same software and the same container images: a Filigran license turns the Enterprise Edition on, and nothing needs to be reinstalled. OpenCTI and OpenAEV take a license key from Filigran; OpenCRQ takes its license from XTM One only. When the license ends, the platform falls back to the Community Edition and keeps all its data. This page explains what each edition contains, how a license is applied, and what happens when it expires.
 
 ::diagram{id=start-editions-license}
 
@@ -91,6 +92,17 @@ A Filigran license, entered in OpenAEV or received from XTM One, keeps the Enter
 
 ::screenshot{id=openaev-experience-enterprise-edition-card alt="The Enterprise Edition card of the OpenAEV Filigran Experience page, with its Activated chip and the License source, Organisation, Scope, dates and License type of the license in force."}
 
+## What the Enterprise Edition adds to OpenCRQ
+
+The Enterprise Edition of OpenCRQ adds two things, and nothing else needs it:
+
+- **Ask Ariane**, the assistant of the top bar, answered by an AI agent of XTM One: see [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/);
+- more than one tenant on one platform: see [Run several tenants in one platform](/opencrq/administer/tenants/).
+
+OpenCRQ takes its Enterprise Edition from XTM One only. No license can be entered in OpenCRQ, neither in its interface nor in its configuration. Each time OpenCRQ registers with XTM One, every 5 minutes, XTM One returns the Filigran license installed there. OpenCRQ verifies it against the Filigran certificate authority built into its image. The license must sub-license OpenCRQ globally, or name this instance. A Filigran license installed on the platform before 17 November 2026 keeps working until it expires.
+
+The **Filigran license** card of :menu[Settings > Parameters] shows the edition, the **License type**, **License valid until** and the **Source**: **Distributed by XTM One**, or **Installed on this instance**. How OpenCRQ checks the license, and how long a grant lasts, is in [Configure OpenCRQ](/deploy/configure/opencrq/#the-edition).
+
 ## Apply a license to OpenCTI
 
 A license is a certificate in PEM format, which you enter in the interface or set in the configuration.
@@ -141,6 +153,8 @@ When the Enterprise Edition stops, the platform runs as a Community Edition:
 - On an LTS version, the whole platform is blocked again behind the LTS license dialog.
 
 To turn the Enterprise Edition off on purpose, click **Disable Enterprise Edition** in the **Enterprise Edition** card of :menu[Settings > Filigran Experience], then **Validate**. The same rules apply: features stop, data stays.
+
+OpenCRQ keeps the Enterprise Edition for 90 days after the end date of a standard, LTS or not-for-resale (NFR) license, and a trial license gets no grace. Each verified answer of XTM One grants the edition for 7 days. After a restart, OpenCRQ runs the Community Edition until its next registration succeeds. When the Enterprise Edition stops, OpenCRQ deletes no data: **Ask Ariane** becomes unavailable, and each person reaches only one of their tenants. See [Run several tenants in one platform](/opencrq/administer/tenants/#before-you-start).
 
 ## What's next
 
