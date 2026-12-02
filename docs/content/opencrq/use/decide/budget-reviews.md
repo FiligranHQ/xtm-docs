@@ -15,7 +15,7 @@ A budget review sets twelve months of security spend for one risk scope against 
 ## Before you start
 
 - Any member of the tenant can create, edit, close and delete budget reviews: no capability is needed.
-- The risk scope has scenarios that OpenCRQ has priced: a review is read against them. See [Build and price a risk scenario](/opencrq/use/quantify/risk-scenarios/).
+- The risk scope needs complete risk scenarios: a review is read against them. **Re-simulate scenarios** prices the ones never simulated. See [Build and price a risk scenario](/opencrq/use/quantify/risk-scenarios/).
 - The scope's controls are declared, and their changes during the period are declared on the day they happened. OpenCRQ reads the posture of each control at the start and at the end of the period from that record. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/).
 - To read the third section, the scope or its scenarios have a risk tolerance: an annual loss and the highest probability you accept of exceeding it.
 - OpenCRQ works in US dollars: enter every spend in dollars, and read every figure in dollars.
@@ -43,6 +43,8 @@ The **Build** and **Run** rows of the review price their lines together, and **O
 Over a scope with several scenarios, the p10 to p90 band of a figure adds up each scenario's own band, as if the scenarios moved together. The band is wider than the true band of the total, and the prudent return more cautious. They are exact for a scope with one scenario.
 
 Every simulation of one of the scope's scenarios prices the scope's open reviews too, except the background pass that reprices the scenarios whose inputs changed. After that pass, the review names the scenarios that changed since it was priced, and **Re-simulate scenarios** brings it up to date. A simulation that OpenCRQ starts on its own after a change stores nothing, and prices no review, when the scenario's latest simulation already answers it from the same inputs. The lines of a review are not among those inputs: after editing them, click **Re-simulate scenarios**, which always runs.
+
+An **Incomplete** scenario, or one with **No mapped asset**, is left out of the review's figures until you complete it: the figures do not flag it.
 
 ## Create a review
 
