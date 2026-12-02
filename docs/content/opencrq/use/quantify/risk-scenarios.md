@@ -92,7 +92,7 @@ A change of **Model**, such as a new calibration or control catalogue, moves the
 - **Stale**: inputs changed after the latest simulation;
 - **Incomplete**: the **Financial Impact** was never filled in or comes to no loss at all, or the **Threat Event Frequency** in **Manual** mode was never filled in. A frequency in **Auto** mode always counts as filled in, even before OpenCRQ first computes it;
 - **Not simulated**: no simulation has run yet;
-- **No mapped asset**: the scope is measured over its mapped assets and holds none.
+- **No mapped asset**: the scope is measured over its mapped assets, maps none and declares no estate. Map assets into it, or declare its estate.
 
 ::screenshot{id=opencrq-risk-scenarios-list alt="The Risk Scenarios of Grand Meridian France as cards: Ransomware on the Booking Platform at $254K a year, down $9K, and Data Breach on Guest Records, down since January, each with its ALE, its p10 to p90 band and a line of past prices."}
 
