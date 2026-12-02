@@ -91,7 +91,7 @@ OpenCRQ starts with the rest of the stack. These steps give it its public URL an
 
 ## Sign in to OpenCRQ
 
-OpenCRQ has no first-administrator form. XTM One's administrator is OpenCRQ's super administrator: every right on the platform and in every tenant, given again at each sign-in, without being a member of any group. They sign in to the first tenant and give it the name of the organization OpenCRQ prices risk for.
+OpenCRQ has no first-administrator form. The account of XTM One's `ADMIN_EMAIL` (`XTM_ONE_ADMIN_EMAIL` in xtm-docker) is OpenCRQ's super administrator: every right on the platform and in every tenant, given again at each sign-in, without being a member of any group. Another XTM One administrator gets no right in OpenCRQ from that role. The super administrator signs in to the first tenant and gives it the name of the organization OpenCRQ prices risk for.
 
 :::steps
 1. Open `https://opencrq.example.com` in a browser and click **Sign in with XTM One**.
