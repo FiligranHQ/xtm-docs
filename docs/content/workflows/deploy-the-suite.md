@@ -81,7 +81,7 @@ The engineer monitors `/api/health/ready` as well as `/api/health`: the healthch
 
 ### Upgrade
 
-Each upgrade starts with a snapshot of Elasticsearch and a copy of the other volumes, then `git pull`, the new pinned versions, `docker compose pull` and `docker compose up -d` ([step 9](/deploy/upgrade/)). OpenCTI and OpenAEV migrate their data as they start. The [breaking changes](/deploy/upgrade/breaking-changes/) say what to do before and after, and the [compatibility matrix](/deploy/upgrade/compatibility/) which versions work together.
+Each upgrade starts with a snapshot of Elasticsearch and a copy of the other volumes, then `git pull`, the new pinned versions, `docker compose pull` and `docker compose up -d` ([step 9](/deploy/upgrade/)). OpenCTI, OpenAEV, XTM One and OpenCRQ migrate their data as they start. The [breaking changes](/deploy/upgrade/breaking-changes/) say what to do before and after, and the [compatibility matrix](/deploy/upgrade/compatibility/) which versions work together.
 
 ## The steps
 

@@ -22,7 +22,7 @@ Pick where you are: each tab gives your goal and the pages to read first, in ord
 :::tab[Try it]
 You want the platform running on one machine today, to see what it does.
 
-1. [Run the XTM platform locally](/deploy/quick-start/): XTM One, OpenCTI, OpenAEV and XTM Composer on one machine with Docker Compose.
+1. [Run the XTM platform locally](/deploy/quick-start/): XTM One, OpenCTI, OpenAEV, OpenCRQ and XTM Composer on one machine with Docker Compose.
 2. [Deploy with an AI agent](/deploy/quick-start/with-an-ai-agent/): let a coding agent do it, from a prompt and steps it can check.
 3. [What each XTM module brings](/deploy/plan/modules/): the services each module runs and the settings it needs.
 :::
