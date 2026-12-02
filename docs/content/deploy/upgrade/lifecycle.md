@@ -17,7 +17,7 @@ XTM releases are numbered by date and published when they are ready. OpenCTI als
 
 ## Version numbers
 
-OpenCTI, OpenAEV, XTM One and XTM Composer use the same date-based format, `x.dddddd.z`: OpenCTI 7.261030.1, OpenAEV 3.261029.0, XTM One 1.261030.0, XTM Composer 3.261021.1.
+OpenCTI, OpenAEV, XTM One, OpenCRQ and XTM Composer use the same date-based format, `x.dddddd.z`: OpenCTI 7.261030.1, OpenAEV 3.261029.0, XTM One 1.261030.0, OpenCRQ 0.261130.0, XTM Composer 3.261021.1. OpenCRQ releases are numbered `0.dddddd.z`, and OpenCRQ has no LTS line.
 
 | Format | Release | Parts |
 | --- | --- | --- |

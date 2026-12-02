@@ -14,7 +14,7 @@ migrated_from:
   - openaev:/deployment/upgrade/
 ---
 
-This page upgrades an XTM stack deployed with the official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker): back up, get the new deployment files, download the new images and start them. OpenCTI and OpenAEV migrate their databases when they start, so you can upgrade from any version to the latest one, even across several major releases.
+This page upgrades an XTM stack deployed with the official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker): back up, get the new deployment files, download the new images and start them. OpenCTI and OpenAEV migrate their databases when they start, so you can upgrade from any version to the latest one, even across several major releases. OpenCRQ migrates its database when it starts too, from any published release to the latest one.
 
 ::diagram{id=deploy-upgrade}
 
@@ -33,9 +33,10 @@ This page upgrades an XTM stack deployed with the official Docker deployment, [F
 | OpenCTI database schema and data | When the new OpenCTI starts |
 | OpenAEV database schema and data | When the new OpenAEV starts |
 | XTM One database schema and data | When the new XTM One starts, as [Upgrade XTM One](/deploy/upgrade/xtm-one/) describes |
+| OpenCRQ database schema | When the new OpenCRQ starts, under a PostgreSQL lock, before it reports healthy: its health check answers `503` until then. A migration that fails stops OpenCRQ, which logs `Migration failed` |
 | Changes that need you | Listed per version in [Breaking changes](/deploy/upgrade/breaking-changes/), with a guide for each |
 
-To go back to the version you had, restore the backup you take in step 1: the older images alone are not enough. XTM One refuses to start on a database that a newer version migrated: its log says `The database is ahead of this image`, and names the revision it does not know. Do not re-stamp the database to get past it: restore the backup, or deploy an XTM One image that contains that revision.
+To go back to the version you had, restore the backup you take in step 1: the older images alone are not enough. An older OpenCRQ image does not undo the migrations a newer one applied. XTM One refuses to start on a database that a newer version migrated: its log says `The database is ahead of this image`, and names the revision it does not know. Do not re-stamp the database to get past it: restore the backup, or deploy an XTM One image that contains that revision.
 
 ## Upgrade the stack
 

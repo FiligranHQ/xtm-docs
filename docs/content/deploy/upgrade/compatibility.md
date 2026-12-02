@@ -1,6 +1,6 @@
 ---
 title: Compatibility matrix
-description: The OpenCTI, OpenAEV, XTM One and XTM Composer versions documented together, the version constraints between them, and the minimum versions of the shared services.
+description: The OpenCTI, OpenAEV, XTM One, OpenCRQ and XTM Composer versions documented together, the version constraints between them, and the minimum versions of the shared services.
 doc_type: reference
 products:
   - suite
