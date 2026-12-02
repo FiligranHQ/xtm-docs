@@ -76,7 +76,7 @@ The risk manager prices one treatment plan per option, with the controls it move
 | Network intrusion prevention at the head office | $195K | $52K | −73.3% |
 | MFA for the front-desk accounts | $115K | $0, already done | −100% |
 
-The remote access plan is the one to fund. MFA for the front desks already brought Data Breach on Guest Records down from $97K to $33K a year by 2 March, which is why its own reduction now reads $0. Once a plan is delivered, its controls are declared at their new level: the scenarios are priced again, and the next cycle starts from there. At the end of the fiscal year, [Review a year's security budget against the loss it avoided](/opencrq/use/decide/budget-reviews/) sets the spend against the loss it avoided.
+The remote access plan is the one to fund. MFA for the front desks already brought Data Breach on Guest Records down from $97K to $33K a year by 2 March, which is why its own reduction now reads $0. Once the plan is delivered, the team declares its controls at their new level in OpenCRQ: the scenarios are priced again, and the next cycle starts from there. At the end of the fiscal year, [Review a year's security budget against the loss it avoided](/opencrq/use/decide/budget-reviews/) sets the spend against the loss it avoided.
 
 On the home dashboard of XTM One, the **CTEM Command Center** scores **Scoping**, **Discovery**, **Prioritization**, **Validation** and **Remediation** from what OpenCTI and OpenAEV report, and weighs them into one exposure posture, and its **Exposure briefing** tells each person what to fix first ([step 11](/xtm-one/use/dashboard/)).
 
