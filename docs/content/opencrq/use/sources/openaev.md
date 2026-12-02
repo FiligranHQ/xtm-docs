@@ -46,9 +46,10 @@ When OpenAEV serves its snapshot export, the connector reads it instead, at the 
 - In OpenAEV, a user for OpenCRQ whose role has these capabilities:
   - **Access assets**, to read the inventory. Without it, the run fails.
   - **Access findings**, to read the CVEs. Without it, the run brings no CVE, and the next run reads the same window again.
-  - **Access assessment**, so that it sees every scenario and simulation of the OpenAEV tenant. Without it, the user sees only the simulations it was granted, and no result arrives for the others, with no error to say why.
+  - **Access assessment**, so that it sees every scenario and simulation of each OpenAEV tenant the user is a member of. Without it, the user sees only the simulations it was granted, and no result arrives for the others, with no error to say why.
 
   When OpenAEV serves its snapshot export, the role needs another capability: see [Read the snapshot export of OpenAEV](#read-the-snapshot-export-of-openaev).
+- In OpenAEV, that user is a member only of the OpenAEV tenants that should feed this OpenCRQ tenant. At each run, the connector lists every OpenAEV tenant its user is a member of. It imports the assets, results and CVEs of each of them into this one OpenCRQ tenant, and prices its scenarios on them all. A user of several OpenAEV tenants therefore mixes their assets in one OpenCRQ tenant, and two OpenCRQ tenants given the same token each import all of them. To attach a user to a tenant or detach it, see [Give people access](/openaev/administer/multi-tenancy/#give-people-access). xtm-docker gives the tenant of `OPENCRQ_TENANT_ID` the token of OpenAEV's admin user: every OpenAEV tenant that admin is a member of feeds it, the default one and those it created or was added to.
 - The deployment of OpenCRQ carries the OpenAEV URL and that user's token for your tenant:
 
   | Variable | What it holds |
