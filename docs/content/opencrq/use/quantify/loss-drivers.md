@@ -10,7 +10,7 @@ owner: docs-opencrq
 last_reviewed: 2026-11-20
 ---
 
-What an attack costs is the other half of a risk's price, beside how often it happens. OpenCRQ breaks the cost into **loss drivers**: one line each for the forensics firm, the downtime, the notification of the people affected, the regulator's fine. Each driver is a range, minimum, most likely and maximum, in US dollars: enter the financial profile in dollars too. You do not type them one by one: you answer the **financial profile** of the risk scope, a questionnaire of 21 answers about revenue, downtime, data held and contracts, and OpenCRQ derives from it the ranges of every scenario of the scope, for every driver but one. You then correct any driver you know better. [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/) explains how the amounts enter the price.
+What an attack costs is the other half of a risk's price, beside how often it happens. OpenCRQ breaks the cost into **loss drivers**: one line each for the forensics firm, the downtime, the notification of the people affected, the regulator's fine. Each driver is a range, minimum, most likely and maximum, in US dollars: enter the financial profile in dollars too. You do not type them one by one: you answer the **financial profile** of the risk scope, a questionnaire of 21 answers about revenue, downtime, data held and contracts, and OpenCRQ derives from it the ranges of every scenario of the scope, for every driver but one. Three drivers, **Forensics & incident management**, **Internal response surge labor** and **System & data restoration**, also need the scope's **Employee Count**, on the **Identity** tab of its edit panel. You then correct any driver you know better. [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/) explains how the amounts enter the price.
 
 ## Before you start
 
@@ -56,7 +56,7 @@ A few answers need care:
 - **Ransom payment posture** at **No** records the extortion payment as zero in every scenario, a **declared zero**, rather than leaving it unestimated.
 - An outbound payment flow without an approval ceiling leaves the stolen funds unbounded.
 
-The panel warns when an answer contradicts another, such as a recovery time objective more than four times the maximum tolerable downtime.
+The panel warns when the recovery time objective is more than four times the maximum tolerable downtime. It checks no other pair of answers.
 
 ## Read a scenario's loss estimates
 
@@ -92,7 +92,7 @@ The scope's :menu[Details] has a **Loss Driver** tab: the catalogue of loss driv
 ## Check that it works
 
 - The scope's **Financial profile** tab counts your answers, such as **21 of 21 answered**.
-- A scenario's **Financial Impact** tab shows **Auto** amounts, and none reads **Not estimated** for lack of an answer. **Hardware & equipment replacement** is the exception: OpenCRQ never derives it, so enter its range in **Manual** when a scenario calls for it. While a recompute runs, a notice says the amounts shown are the previous ones.
+- A scenario's **Financial Impact** tab shows **Auto** amounts, and none reads **Not estimated** for lack of an answer. **Hardware & equipment replacement** is the exception: OpenCRQ never derives it, so enter its range in **Manual** when a scenario calls for it. If **Forensics & incident management**, **Internal response surge labor** or **System & data restoration** reads **Not estimated**, enter the scope's **Employee Count**. While a recompute runs, a notice says the amounts shown are the previous ones.
 - The scenario's **Overview** shows the new **Loss magnitude (LM)**, the PERT expected total, and its **CRQ** tab a new run.
 
 :::example[The financial profile of Grand Meridian France]

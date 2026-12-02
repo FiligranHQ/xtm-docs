@@ -1,19 +1,19 @@
-{"hash": "4f3dc472f7cf916c",
+{"hash": "52865c65465e86d5",
 "full": {
-  "width": 991, "height": 241,
+  "width": 979, "height": 241,
   "lanes": [
     {"x":16,"y":16,"w":239,"h":106,"header":{"x":28,"y":27,"w":95.5,"h":14}},
     {"x":288,"y":119,"w":271,"h":106,"header":{"x":300,"y":130,"w":133.1,"h":14}},
-    {"x":672,"y":26,"w":303,"h":106,"header":{"x":684,"y":37,"w":97.7,"h":14}}
+    {"x":672,"y":16,"w":291,"h":136,"header":{"x":684,"y":27,"w":97.7,"h":14}}
   ],
   "nodes": {
     "outcome": {"x":28,"y":52,"w":215,"h":58,"note":["Ransomware, data breach..."]},
     "resource": {"x":300,"y":155,"w":247,"h":58,"note":["Personal data, operations, funds..."]},
-    "drivers": {"x":684,"y":62,"w":279,"h":58,"note":["Ranges derived from the financial profile"]}
+    "drivers": {"x":684,"y":52,"w":267,"h":88,"note":["Ranges derived from the financial","profile, except Hardware & equipment","replacement"]}
   },
   "edges": [
     {"points":[[243,81],[684,81]],"label":{"x":406.5,"y":70,"w":39,"h":20}},
-    {"points":[[547,184],[651,184],[651,101],[684,101]],"label":{"x":592,"y":173,"w":47,"h":20}}
+    {"points":[[547,184],[576,184],[576,111],[684,111]],"label":{"x":592,"y":100,"w":47,"h":20}}
   ]
 },
 "mini": {
