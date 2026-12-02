@@ -192,7 +192,7 @@ Keep these rules:
 - **Public and internal URLs.** OpenCRQ reads XTM One's public identity from `/xtm/auth/metadata` on `XTM_ONE__URL`, once an hour, and uses it for the tokens and for the links users follow to XTM One. When `XTM_ONE__PLATFORM_URL` does not resolve inside Docker, set `OPENCRQ_API_URL` on the XTM One services to the internal address of OpenCRQ, as xtm-docker does ([What xtm-docker runs for OpenCRQ](#what-xtm-docker-runs-for-opencrq)).
 - **Reading OpenCTI and OpenAEV as each member.** The **Across the XTM Platform** panel, and the threats when the OpenCTI connector's **Threat visibility** is **By each member's rights in OpenCTI**, read OpenCTI and OpenAEV with the member's own rights. OpenCRQ gets the member's token from XTM One, at `POST /xtm/auth/exchange`, addressed to OpenCTI's `platform_url` or to the URL of the OpenAEV connection: XTM One gives it only for a product registered with it under that URL. XTM One 1.261119.1, the version this documentation describes, does not serve that route: those reads are **Unavailable**, and with the default **Threat visibility**, members may read that some threats are hidden for now. **As the service account** shows every member what the connector reads: see [Connect OpenCTI with a Live Stream](/opencrq/use/sources/opencti/).
 - **The edition.** The Enterprise Edition of OpenCRQ comes from the XTM license that XTM One returns at registration, which OpenCRQ verifies, or, until it expires, from a Filigran license installed on the platform before 17 November 2026. It brings more than one tenant and the Ask Ariane assistant: see [The edition](#the-edition).
-- **When XTM One is down.** OpenCRQ keeps serving and its health check stays healthy, but Ask Ariane is unavailable and every user sees why: see [When XTM One is down](#when-xtm-one-is-down).
+- **When XTM One is down.** OpenCRQ and its health check keep running, but nobody can sign in to the interface, and the people already signed in keep it at most one hour after they last signed in. Service account tokens and `APP__ADMIN__TOKEN` keep working on the API, and Ask Ariane is unavailable: see [When XTM One is down](#when-xtm-one-is-down).
 
 ### The edition
 
@@ -212,7 +212,9 @@ At start, the features that depend on the edition wait up to 5 seconds for the f
 
 ### When XTM One is down
 
-OpenCRQ keeps serving, and its health check stays healthy. Every user sees a message that names the cause, followed by what it takes away: Ask Ariane, and for a platform XTM One entitled, the end date of its Enterprise Edition.
+When XTM One is down, OpenCRQ and its health check keep running, and so do its connectors and background jobs. Nobody can sign in to the interface, though: the sign-in page shows **XTM One is unavailable**, with **Try again**, and OpenCRQ has no other way in. A session opened through XTM One lasts one hour from that sign-in, and only a new sign-in through XTM One renews it. The people already signed in keep the interface at most one hour after they last signed in. Service account tokens and the token of `APP__ADMIN__TOKEN` keep working on the API: see [Sign in the first time and keep an emergency account](/deploy/configure/first-access/#opencrq).
+
+Every signed-in user sees a message that names the cause, followed by what it takes away: Ask Ariane, and for a platform XTM One entitled, the end date of its Enterprise Edition.
 
 | Message | The registration got | Usual cause |
 | --- | --- | --- |
