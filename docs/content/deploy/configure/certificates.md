@@ -102,7 +102,7 @@ services:
 
 After `docker compose up -d`, the warning is gone from the logs of `opencti` (at the `warn` level), and a connection to a server whose certificate your CA did not sign fails with a certificate error instead of going through.
 
-Check your mail server before you turn it on. When OpenCTI logs in to it (a username, or OAuth2) without `SMTP__USE_SSL=true`, `TLS__REJECT_UNAUTHORIZED=true` also makes it require STARTTLS: a server that does not offer STARTTLS fails, OpenCTI logs `SMTP seems down, email notification may not work` at start, and no email goes out. Set `SMTP__USE_SSL=true` for a server that serves TLS on its port, or `SMTP__REQUIRE_TLS=false` for one that cannot. While STARTTLS is not required, OpenCTI logs at each start that `SMTP credentials may be sent over an unencrypted connection`. A mail server set in :menu[Settings > Security > SMTP configuration], with **Use configuration in interface** on, has its own **Require STARTTLS** switch instead: see the [SMTP configuration](/opencti/administer/smtp/).
+Check your mail server before you turn it on. When OpenCTI logs in to it (a username, or OAuth2) without `SMTP__USE_SSL=true`, `TLS__REJECT_UNAUTHORIZED=true` also makes it require STARTTLS: a server that does not offer STARTTLS fails, OpenCTI logs `SMTP seems down, email notification may not work` at start, and no email goes out. Set `SMTP__USE_SSL=true` for a server that serves TLS on its port, or `SMTP__REQUIRE_TLS=false` for one that cannot. While STARTTLS is not required, OpenCTI logs at each start that `SMTP credentials may be sent over an unencrypted connection`. Both messages are at the `warn` level, which the `APP__APP_LOGS__LOGS_LEVEL=error` of xtm-docker hides: set `APP__APP_LOGS__LOGS_LEVEL=warn` to see them. A mail server set in :menu[Settings > Security > SMTP configuration], with **Use configuration in interface** on, has its own **Require STARTTLS** switch instead: see the [SMTP configuration](/opencti/administer/smtp/).
 :::
 
 The OpenCTI workers are Python processes with settings of their own. In xtm-docker they call the platform in plain HTTP on the network of the stack, at `http://opencti:8080`; these settings matter when `OPENCTI_URL` is an `https://` address, for workers that run elsewhere. Set them on the `worker` service:
@@ -180,6 +180,8 @@ A reverse proxy in front of the stack is the simpler way to serve HTTPS: see [Pu
 | Secure cookies | `APP__HTTPS_CERT__COOKIE_SECURE=true` | `OPENAEV_COOKIE-SECURE=true` |
 
 Behind a reverse proxy that serves HTTPS, set the secure cookies too: the browser then sends the session cookie over HTTPS only.
+
+OpenCRQ serves HTTPS on its own port too, with `HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_SERVER__HTTPS_CERT__CRT`: the paths or PEM contents of an unencrypted key and of its certificate. Its session cookie is always secure. In xtm-docker, `OPENCRQ_API_URL` on XTM One then has to start with `https://`, and OpenCRQ answers a plain HTTP request on that port with a redirection to HTTPS. See [HTTP and processes](/deploy/configure/opencrq/#http-and-processes).
 
 OpenCTI needs to serve HTTPS itself for the **Client Certificate** login, which reads the user from the certificate the browser presents (see [Authentications](/opencti/administer/authentications/)). When that login is on at start, OpenCTI asks every client for a certificate:
 

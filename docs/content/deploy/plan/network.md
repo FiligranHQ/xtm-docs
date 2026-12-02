@@ -23,14 +23,14 @@ xtm-docker starts the whole stack: every service below runs. Its only profile, `
 | `OPENCTI_PORT`, `8080` by default | `opencti` | 8080 | OpenCTI web interface and GraphQL API | `.env` |
 | 8081 | `openaev` | 8080 | OpenAEV web interface and API | `modules/openaev.yml`, with `OPENAEV_PORT` in `.env` |
 | `XTM_ONE_PORT`, `8090` by default | `xtm-one` | 4000 | XTM One web interface and API | `.env` |
-| 8082 | `opencrq` | 3002 | OpenCRQ web interface and API | `modules/opencrq.yml`, with `OPENCRQ_PORT` in `.env` for the public URL |
+| 8082 | `opencrq` | 3002 | OpenCRQ web interface and API, over plain HTTP, or over HTTPS once `HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_SERVER__HTTPS_CERT__CRT` are set | `modules/opencrq.yml`, with `OPENCRQ_PORT` in `.env` for the public URL |
 | 9200 | `elasticsearch` | 9200 | Elasticsearch HTTP API | `infra/elasticsearch.yml` |
 | 5672 | `rabbitmq` | 5672 | RabbitMQ, Advanced Message Queuing Protocol (AMQP) | `infra/rabbitmq.yml` |
 | 15672 | `rabbitmq` | 15672 | RabbitMQ management interface and API | `infra/rabbitmq.yml` |
 | 6379 | `redis` | 6379 | Redis | `infra/redis.yml` |
 | 9000 | `minio` | 9000 | S3 API of RustFS | `infra/rustfs.yml` |
 | Not published | `pgsql` | 5432 | PostgreSQL | |
-| Not published | `opencrq` | 8444 | OpenCRQ health check, which the healthcheck of the container calls | `HEALTHCHECK_HTTP_SERVER__PORT` in `modules/opencrq.yml` |
+| Not published | `opencrq` | 8444 | OpenCRQ health check, always over plain HTTP, which the healthcheck of the container calls | `HEALTHCHECK_HTTP_SERVER__PORT` in `modules/opencrq.yml` |
 | Not published | `opencrq` | 14269 | OpenCRQ Prometheus endpoint, off by default | The Prometheus variables of the `opencrq` service: see [Observability metrics](/deploy/operate/metrics/) |
 
 The host port of OpenAEV is written in `modules/openaev.yml` (`"8081:8080"`). To move it, replace the mapping in `docker-compose.override.yml`, as [Change the stack without editing docker-compose.yml](/deploy/install/docker-compose/#change-the-stack-without-editing-docker-compose-yml) describes, and set `OPENAEV_PORT` to the same value: `OPENAEV_PORT` builds the public URL of OpenAEV, not the port mapping. To publish OpenAEV on port 8083, and set `OPENAEV_PORT=8083` in `.env`:
@@ -64,7 +64,7 @@ Every service is on one Docker network, `<COMPOSE_PROJECT_NAME>_default`: `xtm_d
 | `http://opencti:8080` | The OpenCTI worker and connectors, XTM Composer, XTM One, OpenAEV (on `/graphql`), and OpenCRQ once a tenant is connected to it |
 | `http://openaev:8080` | The OpenAEV collectors and injectors, XTM Composer, XTM One, OpenCTI, and OpenCRQ once a tenant is connected to it |
 | `http://xtm-one:4000` | OpenCTI, OpenAEV, OpenCRQ |
-| `http://opencrq:3002` | XTM One |
+| `http://opencrq:3002` | XTM One, and OpenAEV (on `/trpc`) |
 | `elasticsearch:9200` | OpenCTI, OpenAEV |
 | `rabbitmq:5672` | OpenCTI, OpenAEV, and the integrations and workers they give the address to |
 | `rabbitmq:15672` | OpenCTI and OpenAEV, on the RabbitMQ management API |
@@ -86,6 +86,7 @@ The containers XTM Composer starts join the same network: xtm-docker sets `OPENC
 | XTM One | OpenCRQ | `OPENCRQ_API_URL=http://opencrq:3002` | |
 | OpenCTI | OpenAEV | `XTM__OPENAEV_API_URL=http://openaev:8080` | `OPENAEV_ADMIN_TOKEN` |
 | OpenAEV | OpenCTI | `openaev.xtm.opencti.api-url`, `http://opencti:8080/graphql` | `OPENCTI_ADMIN_TOKEN` |
+| OpenAEV | OpenCRQ | `openaev.xtm.opencrq.api-url`, `http://opencrq:3002/trpc` | `OPENCRQ_ADMIN_TOKEN` |
 | OpenCRQ | OpenCTI, for one tenant | `CONNECTORS__OPENCTI__<tenant>__URL`, such as `http://opencti:8080` | `CONNECTORS__OPENCTI__<tenant>__TOKEN` |
 | OpenCRQ | OpenAEV, for one tenant | `CONNECTORS__OPENAEV__<tenant>__URL`, such as `http://openaev:8080` | `CONNECTORS__OPENAEV__<tenant>__TOKEN` |
 | XTM Composer | OpenCTI and OpenAEV | `http://opencti:8080`, `http://openaev:8080` | `OPENCTI_ADMIN_TOKEN`, `OPENAEV_ADMIN_TOKEN` |
@@ -95,7 +96,7 @@ The containers XTM Composer starts join the same network: xtm-docker sets `OPENC
 
 OpenCTI connectors and OpenAEV injectors also connect to RabbitMQ, with the host name, port and credentials their platform gives them when they register: `rabbitmq` and `5672` in xtm-docker. If an integration runs where that name does not resolve, it cannot reach the queue.
 
-OpenCRQ reaches OpenCTI and OpenAEV with the address and token set for each of its tenants on the `opencrq` service. xtm-docker sets them for its first tenant, `Default`; [Configure OpenCRQ](/deploy/configure/opencrq/#connectors-of-each-tenant) lists the variables. It does not only read through that link: at each start, it creates in OpenCTI the Live Stream `OpenCRQ threat feed`, or brings it up to date. See [Link OpenCRQ to OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencrq-to-opencti-and-openaev) for what its token needs.
+OpenCRQ reaches OpenCTI and OpenAEV with the address and token set for each of its tenants on the `opencrq` service. xtm-docker sets them for its first tenant, `Default`; [Configure OpenCRQ](/deploy/configure/opencrq/#connectors-of-each-tenant) lists the variables. It does not only read through that link: at each start, it creates in OpenCTI the Live Stream `OpenCRQ threat feed`, or brings it up to date. While the tenant is not connected to OpenCTI, because OpenCTI was not up yet or its token lacked a right, OpenCRQ tries again every 5 minutes, without a restart. See [Link OpenCRQ to OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencrq-to-opencti-and-openaev) for what its token needs.
 
 XTM Composer controls Docker on the host through its socket. Treat access to the `xtm-composer` container like access to the host.
 
@@ -118,6 +119,8 @@ To sign a user in to OpenCRQ, the browser goes to the public URL of XTM One, its
 
 To publish the platforms over TLS behind a reverse proxy, set the scheme to `https` together with the host and the port, for example `OPENCTI_EXTERNAL_SCHEME=https`, `OPENCTI_HOST=opencti.example.com` and `OPENCTI_PORT=443`. See [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
 
+OpenCRQ must be opened over HTTPS, at any host but `localhost` or a loopback address. Opened over plain HTTP elsewhere, its page stays blank, and OpenCRQ logs `OpenCRQ was opened at http://…: it must be served over HTTPS`, at most once per address every 5 minutes. A reverse proxy that terminates TLS in front of OpenCRQ must send `X-Forwarded-Proto: https`. OpenCRQ can also serve HTTPS on port 3002 itself, with `HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_SERVER__HTTPS_CERT__CRT`: a plain HTTP request on that port then gets a `308` redirect to the same address over `https`. Every internal address of OpenCRQ must then start with `https://` too, such as `OPENCRQ_API_URL` on XTM One. See [HTTP and processes](/deploy/configure/opencrq/#http-and-processes) in Configure OpenCRQ.
+
 ## Outbound connections
 
 | From | To | Set by |
@@ -131,7 +134,7 @@ To publish the platforms over TLS behind a reverse proxy, set the scheme to `htt
 | XTM Composer, from its own container | The registry of each integration on a moving tag (`latest`, `rolling` or no tag), over HTTPS: `registry-1.docker.io` and `auth.docker.io` for Docker Hub. For each running integration, as soon as it sees it and then every 600 seconds, it reads which image the tag points to, and redeploys the integration when that image changed. A registry served over plain HTTP cannot be read this way | `MANAGER__IMAGE_UPDATE_INTERVAL`, `600` by default, which xtm-docker does not set. `0` turns these requests off. Behind a proxy, `HTTPS_PROXY` and `NO_PROXY` of the `xtm-composer` container apply: see [Reach the registry](/deploy/integrations/proxy/#reach-the-registry) |
 | OpenCRQ | The public CVE sources: `services.nvd.nist.gov` (NIST NVD), `cveawg.mitre.org` (the CVE records of MITRE, which the NIST NVD sync reads for the vendor's remediation), `api.first.org` (FIRST EPSS) and `www.cisa.gov` (CISA KEV). A blocked `cveawg.mitre.org` fails no run: the CVEs only get no vendor remediation | A tenant administrator, who turns each source on in **Integrations**: see [How CVE sources weigh your vulnerabilities](/opencrq/use/sources/vulnerability-sources/#turn-them-on) |
 | OpenCRQ | `raw.githubusercontent.com`, for the default threats it loads | `CONNECTORS__DEFAULT_THREATS__DATASET_URL` points it to a mirror, or, empty, turns the default threats off. See the [OpenCRQ configuration](/reference/opencrq/configuration/#connectors) |
-| OpenCRQ | `telemetry.ocrq.filigran.io`, for the anonymous usage telemetry | On by default. `TELEMETRY__USAGE__ENABLED=false` on the `opencrq` service turns it off |
+| OpenCRQ | `telemetry.ocrq.filigran.io`, over HTTPS, for the anonymous usage telemetry. Only the process that runs the jobs sends it, the `worker`, or the single process: one export every 6 hours per installation, whatever the number of processes | On by default. `TELEMETRY__USAGE__ENABLED=false` on the `opencrq` service turns it off, for every process: it cannot be set for one process. See [Check or stop the usage telemetry sent to Filigran](/opencrq/administer/telemetry/) |
 | OpenCRQ | `login.microsoftonline.com` and `graph.microsoft.com` for Microsoft Defender, `public-api.drata.com` by default for Drata, or the regional API of the Drata account, such as `public-api.eu.drata.com`, for a tenant connected to them | The variables of each tenant: see [Configure OpenCRQ](/deploy/configure/opencrq/#connectors-of-each-tenant) |
 | OpenCRQ | An OpenCTI or an OpenAEV outside the stack, for a tenant connected to it | `CONNECTORS__OPENCTI__<tenant>__URL`, `CONNECTORS__OPENAEV__<tenant>__URL` |
 | OpenCRQ | Your OpenTelemetry collector, over gRPC (port 4317 in the usual examples), and your Pyroscope server, over HTTP (port 4040), when you turn them on | The observability variables of the `opencrq` service: see [Observability metrics](/deploy/operate/metrics/) |

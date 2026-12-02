@@ -185,13 +185,13 @@ The connector above handles documents only. The other AI features of OpenCTI, su
 | --- | --- | --- |
 | `ai:enabled` | not set | Set to `true` to connect the model. Unset or `false`, the AI features have no model |
 | `ai:type` | `mistralai` | The API of the model: `mistralai`, `openai` or `azureopenai`. With `ai:enabled` and `ai:token` set, any other value stops the platform at start |
-| `ai:endpoint` | empty | URL of the model API. Empty: the public cloud of the provider. For the Mistral AI cloud, set `https://api.mistral.ai`: with `mistralai` and any other URL, OpenCTI calls an OpenAI-compatible API at the URL followed by `/v1`, as a model served by vLLM exposes |
+| `ai:endpoint` | empty | URL of the model API. Empty: the public cloud of the provider, except the search in natural language with `mistralai`, which then fails. For the Mistral AI cloud, set `https://api.mistral.ai`: with `mistralai` and any other URL, OpenCTI calls an OpenAI-compatible API at the URL followed by `/v1`, as a model served by vLLM exposes |
 | `ai:token` | empty | The API key. Without it, the AI features have no model |
 | `ai:model` | empty | The model name, as the API knows it |
 | `ai:max_tokens` | `30000` | Length of the prompt sent to the model. Despite its name, OpenCTI cuts the prompt to this number of characters, not tokens |
 | `app:ai:timeout` | `60000` | Time, in milliseconds, a search in natural language waits for the model before it fails. Raise it for a slow model |
 
-For Azure OpenAI, set `ai:type` to `azureopenai`, with `ai:version`, the API version of your deployment, `ai:ai_azure_instance`, the instance name, such as `example-cert` for `https://example-cert.openai.azure.com`, and `ai:ai_azure_deployment`, the deployment name.
+For Azure OpenAI, set `ai:type` to `azureopenai` and `ai:version`, the API version of your deployment. The summaries and the text generation call `ai:endpoint` with the model `ai:model`. The search in natural language calls `ai:ai_azure_instance`, the instance name, such as `example-cert` for `https://example-cert.openai.azure.com`, and `ai:ai_azure_deployment`, the deployment name: set all of them.
 
 Two keys of `config/default.json` have no effect: `ai:timeout`, since the timeout is read from `app:ai:timeout` (`APP__AI__TIMEOUT`), and `ai:model_images`, which no code reads. The platform also needs the **Generative AI (AI Insight, NLQ)** switch on, in :menu[Settings > Filigran Experience]. Every other AI key is in the [AI Service section](/reference/opencti/configuration/#ai-service) of the configuration reference.
 

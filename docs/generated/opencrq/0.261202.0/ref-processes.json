@@ -1,7 +1,7 @@
 {
   "name": "processes",
-  "version": "0.261130.0",
-  "source": "OpenCRQ-Platform/opencrq@7a2848a (back/src: index-http.ts, index-worker.ts, index.ts, features/)",
+  "version": "0.261202.0",
+  "source": "OpenCRQ-Platform/opencrq@7a1d5fd (back/src: index-http.ts, index-worker.ts, index.ts, features/)",
   "intro": "What OpenCRQ runs in the background: the kinds of job its worker runs (listed in **Settings > Jobs > Kinds**, each run in **Runs**), and the engines its processes start. A job runs again when the data its last run read changes, every day at `recompute.daily_at` (03:00 UTC by default), on a connector's schedule, or when someone or something asks for it. In the `split` profile the HTTP process serves the interface and the API and the worker runs the jobs; the `monolith` profile runs both in one process.",
   "filter": "Filter jobs and engines",
   "sections": [
@@ -177,6 +177,15 @@
           ]
         },
         {
+          "key": "opencti-deployment-stream",
+          "cells": [
+            "`opencti-deployment-stream`",
+            "For a tenant given an OpenCTI connection in the environment (`CONNECTORS__OPENCTI__<tenant-uuid>__*`), creates the Live Stream `OpenCRQ threat feed` in OpenCTI or puts its filter back, then binds the OpenCTI connector to it with the service account `OpenCTI (deployment)` when nobody configured it, or repairs the binding OpenCRQ made itself. Booked at startup, then every 5 minutes while the connector has no binding or its binding needs repair, so an OpenCTI that starts after OpenCRQ is connected without a restart; up to 3 attempts when OpenCTI does not answer. A binding an administrator made is kept. See [connectors](/reference/opencrq/connectors/).",
+            "When asked; one at a time per tenant",
+            "Worker (or the monolith)"
+          ]
+        },
+        {
           "key": "opencti-mirror-rebuild",
           "cells": [
             "`opencti-mirror-rebuild`",
@@ -279,7 +288,7 @@
           "key": "db",
           "cells": [
             "`db`",
-            "Connects to PostgreSQL and applies the database migrations when the platform starts.",
+            "Connects to PostgreSQL and applies the database migrations when the platform starts. A newer release ends the database connections of older releases before it migrates, then records itself in the database: a process of an older release then refuses to connect and stops. Releases are ordered by the date of their commit; a process that lacks `APP_VERSION` or a readable `APP_COMMIT_TIME` (the date of the commit its image was built from) neither fences nor is fenced.",
             "HTTP and worker (or the monolith)"
           ]
         },
@@ -295,7 +304,7 @@
           "key": "deployment-integrations",
           "cells": [
             "`deployment-integrations`",
-            "At startup, for each tenant given an OpenCTI or an OpenAEV connection in the environment (`CONNECTORS__OPENCTI__<tenant-uuid>__*`, `CONNECTORS__OPENAEV__<tenant-uuid>__*`) and not configured yet, creates the service account the connector runs as and binds it; for OpenCTI it also creates or updates the Live Stream OpenCRQ reads, and binds it. A binding an administrator made is kept. See [connectors](/reference/opencrq/connectors/).",
+            "At startup, for each tenant given an OpenAEV connection in the environment (`CONNECTORS__OPENAEV__<tenant-uuid>__*`) and not configured yet, creates the service account `OpenAEV (deployment)` and binds the connector to it; for each tenant given an OpenCTI connection (`CONNECTORS__OPENCTI__<tenant-uuid>__*`), books the job `opencti-deployment-stream`, which needs OpenCTI to answer. A binding an administrator made is kept. See [connectors](/reference/opencrq/connectors/).",
             "Worker (or the monolith)"
           ]
         },
@@ -304,14 +313,6 @@
           "cells": [
             "`edition`",
             "Applies the Enterprise Edition entitlement that XTM One's license grants in every process, serving Community Edition until that answer arrives (at most five seconds at startup) or after the license lapses.",
-            "HTTP and worker (or the monolith)"
-          ]
-        },
-        {
-          "key": "filigran-telemetry",
-          "cells": [
-            "`filigran-telemetry`",
-            "Sends Filigran anonymous, aggregate usage counts, with no names, content or per-tenant detail.",
             "HTTP and worker (or the monolith)"
           ]
         },
@@ -343,7 +344,7 @@
           "key": "job-scheduler",
           "cells": [
             "`job-scheduler`",
-            "Checks every minute, for each tenant, which connector syncs are due on their schedule (their default one until an administrator saves another) and which daily jobs are due at recompute.daily_at, spread over the following hour across tenants, and books them, retrying a failed day with growing delays. See [configuration](/reference/opencrq/configuration/).",
+            "Checks every minute, for each tenant, which connector syncs are due on their schedule (their default one until an administrator saves another) and which daily jobs are due at recompute.daily_at, spread over the following hour across tenants, and books them, retrying a failed day with growing delays. For a tenant whose OpenCTI connection comes from the environment and is not bound yet, or whose binding made by OpenCRQ needs a repair, it books the job `opencti-deployment-stream` again, at most every 5 minutes. See [configuration](/reference/opencrq/configuration/).",
             "Worker (or the monolith)"
           ]
         },
@@ -368,6 +369,14 @@
           "cells": [
             "`recompute-dispatcher`",
             "Watches every change made to the data and books the observed jobs whose last run read what changed, after a short pause that groups a burst of changes (recompute.debounce_* settings). This is what keeps scores, threats and prices current without a manual recompute. See [configuration](/reference/opencrq/configuration/).",
+            "Worker (or the monolith)"
+          ]
+        },
+        {
+          "key": "usage-telemetry-sender",
+          "cells": [
+            "`usage-telemetry-sender`",
+            "In the processes that run jobs, sends Filigran the anonymous, aggregate usage counts, with no names, content or per-tenant detail: it checks every 5 minutes, and a lease in the database lets one export through every 6 hours for the whole platform, whatever the number of processes. The HTTP process only counts. Off, and counting nothing, with `TELEMETRY__USAGE__ENABLED=false`. See [configuration](/reference/opencrq/configuration/).",
             "Worker (or the monolith)"
           ]
         },

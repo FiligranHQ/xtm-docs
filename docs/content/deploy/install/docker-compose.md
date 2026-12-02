@@ -26,7 +26,7 @@ This page installs the XTM stack for production on one host with the official Do
 
 - A Linux host with Docker Engine 20.10 or later and Docker Compose 2.24.4 or later: `docker compose version` prints it. An earlier v2 stops on the `include` list of `docker-compose.yml` (2.20) or on the `!override` tags of this page (2.24.4). To install them, follow the [Docker Engine installation guide](https://docs.docker.com/engine/install/).
 - 16 GB of RAM at least, 32 GB recommended for production, and 50 GB of free disk. [Sizing](/deploy/plan/sizing/) says how much each module needs.
-- An Intel or AMD (amd64) processor: XTM One is published for amd64 only.
+- An Intel or AMD (amd64) processor, or an ARM one with amd64 emulation on: XTM One is published for amd64 only, and the stack pins its platform, so on ARM it runs through emulation. On Docker Desktop, such as on a Mac with an Apple chip, turn on **Use Rosetta for x86_64/amd64 emulation**.
 - Python 3, to pin the image versions.
 - For each platform users reach, the host name they will type, such as `opencti.example.com`, and a reverse proxy that serves it over HTTPS: see [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
 
@@ -166,7 +166,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
    An integration that runs on another host, outside XTM Composer, needs to reach some of these services. See [Run an integration without XTM Composer](/deploy/integrations/manual/) before you close them.
    :::
 
-7. Pin the versions. `docker-compose.yml` uses the `latest` tag, so every `docker compose pull` could upgrade a platform. Write the releases you install in `docker-compose.override.yml` with the commands of [Pin the image versions](#pin-the-image-versions), here the current ones: `OPENCTI_VERSION=7.261127.0`, `OPENAEV_VERSION=3.261201.0`, `XTM_ONE_VERSION=1.261130.0` and `OPENCRQ_VERSION=0.261130.0`.
+7. Pin the versions. `docker-compose.yml` uses the `latest` tag, so every `docker compose pull` could upgrade a platform. Write the releases you install in `docker-compose.override.yml` with the commands of [Pin the image versions](#pin-the-image-versions), here the current ones: `OPENCTI_VERSION=7.261127.0`, `OPENAEV_VERSION=3.261201.0`, `XTM_ONE_VERSION=1.261130.0` and `OPENCRQ_VERSION=0.261202.0`.
 
    The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. xtm-docker pins RustFS, the S3 storage, to `1.0.4`. XTM Composer, the `alpine/openssl` key generator and the AWS command line interface of `opencrq-bucket-init` keep `latest`. Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
 
@@ -219,7 +219,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
    ```
    :::
 
-3. Put the reverse proxy in front of the platforms, as [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/) describes, then sign in at each public URL with the admin email and password of `.env`. OpenCRQ has no password of its own: XTM One's administrator signs in to it through XTM One and lands in its first tenant, `Default`, which OpenCRQ creates at its first start. Then [finish the setup of each module](#finish-the-setup-of-each-module).
+3. Put the reverse proxy in front of the platforms, as [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/) describes, then sign in at each public URL with the admin email and password of `.env`. OpenCRQ has no password of its own: XTM One's administrator signs in to it through XTM One and lands in its first tenant, `Default`, which OpenCRQ creates at its first start. Until that administrator adds people with **Add members** in :menu[Settings > Security > Users], anyone else who signs in to OpenCRQ reads **Nobody has access to OpenCRQ yet**. Open OpenCRQ at its HTTPS address: opened over plain HTTP at a host other than `localhost` or a loopback address, its page stays blank, and OpenCRQ logs `OpenCRQ was opened at http://…: it must be served over HTTPS`. Then [finish the setup of each module](#finish-the-setup-of-each-module).
 :::
 
 ## Finish the setup of each module
@@ -285,7 +285,7 @@ These commands pin the OpenCTI, OpenAEV, XTM One and OpenCRQ images of the stack
 OPENCTI_VERSION=7.261127.0
 OPENAEV_VERSION=3.261201.0
 XTM_ONE_VERSION=1.261130.0
-OPENCRQ_VERSION=0.261130.0
+OPENCRQ_VERSION=0.261202.0
 touch docker-compose.override.yml
 sed -i.bak '/^# Pinned versions/,$d' docker-compose.override.yml
 PINNED=$(docker compose config --format json | python3 -c '
@@ -301,6 +301,8 @@ printf '%s\n' '# Pinned versions: keep this part last, the pinning commands rewr
 ```
 
 The `---` line starts a second part of the file, which Docker Compose merges like the first. Keep your other changes above the `# Pinned versions` line: the commands delete everything from that line to the end of the file.
+
+Pin OpenCRQ only forward. Once an OpenCRQ release has migrated the `opencrq` database, it records itself there, and an OpenCRQ image of an older release, from 0.261202.0 on, refuses that database. Its container restarts without becoming healthy, and its logs show `The database belongs to release …, newer than this process's …`. To go back to an older OpenCRQ, restore the backup of the database taken before the upgrade: see [Back up and restore](/deploy/operate/backup/).
 
 :::verify
 ```bash

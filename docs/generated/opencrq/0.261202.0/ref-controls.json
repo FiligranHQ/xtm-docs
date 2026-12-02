@@ -1,7 +1,7 @@
 {
   "name": "controls",
-  "version": "0.261130.0",
-  "source": "OpenCRQ-Platform/opencrq@7a2848a (module/src/modules/controls/capability/data/capabilities.generated.ts)",
+  "version": "0.261202.0",
+  "source": "OpenCRQ-Platform/opencrq@7a1d5fd (module/src/modules/controls/capability/data/capabilities.generated.ts)",
   "intro": "The 51 controls of the defense catalogue 9.2.4, mapped to ATT&CK 20.0: what each one does, how many techniques it prevents and detects, and what it maps to in NIST SP 800-53, NIST CSF 2.0, MITRE ATT&CK Mitigations and MITRE D3FEND; then, by domain, what each strength level of a control means. A control you declare takes a strength (Not deployed, Basic, Intermediate, Master) and a coverage; OpenCRQ prices how it stops or reveals an attack from them.",
   "filter": "Filter controls, techniques counts, mappings",
   "sections": [

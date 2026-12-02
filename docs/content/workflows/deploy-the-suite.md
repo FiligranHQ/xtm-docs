@@ -57,7 +57,7 @@ The engineer checks the versions of Docker and Docker Compose, the processor and
 
 ### Install the stack on one host
 
-In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and token, and a copy goes to the team's secret store ([step 3](/deploy/install/docker-compose/)). `OPENCTI_ADMIN_EMAIL`, `OPENAEV_ADMIN_EMAIL` and `XTM_ONE_ADMIN_EMAIL` all read `admin@example.com`. Each platform's public URL is built from its `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT`, here `https`, its host name and `443`. `docker-compose.override.yml` publishes OpenCTI on `127.0.0.1:8080`, OpenAEV on `127.0.0.1:8081`, XTM One on `127.0.0.1:8090` and OpenCRQ on `127.0.0.1:8082` for the proxy, keeps Elasticsearch and Redis on the host itself, and pins the versions: OpenCTI `7.261127.0`, OpenAEV `3.261126.1`, XTM One `1.261130.0`, OpenCRQ `0.261130.0`.
+In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and token, and a copy goes to the team's secret store ([step 3](/deploy/install/docker-compose/)). `OPENCTI_ADMIN_EMAIL`, `OPENAEV_ADMIN_EMAIL` and `XTM_ONE_ADMIN_EMAIL` all read `admin@example.com`. Each platform's public URL is built from its `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT`, here `https`, its host name and `443`. `docker-compose.override.yml` publishes OpenCTI on `127.0.0.1:8080`, OpenAEV on `127.0.0.1:8081`, XTM One on `127.0.0.1:8090` and OpenCRQ on `127.0.0.1:8082` for the proxy, keeps Elasticsearch and Redis on the host itself, and pins the versions: OpenCTI `7.261127.0`, OpenAEV `3.261201.0`, XTM One `1.261130.0`, OpenCRQ `0.261202.0`.
 
 ### Make XTM One usable
 
@@ -65,7 +65,7 @@ Behind the proxy, XTM One must know which address the proxy reaches it from: `FO
 
 ### Add OpenCRQ
 
-OpenCRQ starts with the stack, after two one-shot services ([its setup](/deploy/configure/opencrq/#finish-the-setup-after-the-install)): `opencrq-db-init`, which creates the role of OpenCRQ, `OPENCRQ_POSTGRES_USER`, and the `opencrq` database it owns in the shared PostgreSQL, and `opencrq-bucket-init`, which creates its bucket in the S3 storage. `XTM_ONE__TOKEN` takes `PLATFORM_REGISTRATION_TOKEN`, and `OPENCRQ_API_URL=http://opencrq:3002` on `xtm-one` lets XTM One call it inside the stack. The log reads `Registered with XTM One`. At its first start, OpenCRQ creates its first tenant, `Default`, which the OpenCTI and OpenAEV connectors of xtm-docker feed. OpenCRQ has no account to create: once the proxy publishes it, the administrator clicks **Sign in with XTM One** as `admin@example.com`, XTM One's administrator, and becomes its super administrator.
+OpenCRQ starts with the stack, after two one-shot services ([its setup](/deploy/configure/opencrq/#finish-the-setup-after-the-install)): `opencrq-db-init`, which creates the role of OpenCRQ, `OPENCRQ_POSTGRES_USER`, and the `opencrq` database it owns in the shared PostgreSQL, and `opencrq-bucket-init`, which creates its bucket in the S3 storage. `XTM_ONE__TOKEN` takes `PLATFORM_REGISTRATION_TOKEN`, and `OPENCRQ_API_URL=http://opencrq:3002` on `xtm-one` lets XTM One call it inside the stack. The log reads `Registered with XTM One`. At its first start, OpenCRQ creates its first tenant, `Default`, which the OpenCTI and OpenAEV connectors of xtm-docker feed. OpenCRQ has no account to create: once the proxy publishes it, the administrator clicks **Sign in with XTM One** as `admin@example.com`, XTM One's administrator, and becomes its super administrator. Until the administrator adds the team from :menu[Settings > Security > Users] with **Add members**, anyone else who signs in reads **Nobody has access to OpenCRQ yet**, which names the account to sign in with ([Sign in to OpenCRQ](/deploy/configure/opencrq/#sign-in-to-opencrq)). The proxy sends `X-Forwarded-Proto: https`, which tells OpenCRQ that the browser used HTTPS. A page OpenCRQ serves over plain HTTP, at another address than `localhost`, stays blank, and the log of `opencrq` reads `OpenCRQ was opened at http://`.
 
 ### Connect the platforms around XTM One
 
@@ -81,7 +81,7 @@ The engineer monitors `/api/health/ready` as well as `/api/health`: the healthch
 
 ### Upgrade
 
-Each upgrade starts with a snapshot of Elasticsearch and a copy of the other volumes, then `git pull`, the new pinned versions, `docker compose pull` and `docker compose up -d` ([step 9](/deploy/upgrade/)). OpenCTI, OpenAEV, XTM One and OpenCRQ migrate their data as they start. The [breaking changes](/deploy/upgrade/breaking-changes/) say what to do before and after, and the [compatibility matrix](/deploy/upgrade/compatibility/) which versions work together.
+Each upgrade starts with a snapshot of Elasticsearch and a copy of the other volumes, then `git pull`, the new pinned versions, `docker compose pull` and `docker compose up -d` ([step 9](/deploy/upgrade/)). OpenCTI, OpenAEV, XTM One and OpenCRQ migrate their data as they start. Going back to an older OpenCRQ means restoring that copy: an OpenCRQ image of 0.261202.0 or later does not run on a database that a newer release has migrated. The [breaking changes](/deploy/upgrade/breaking-changes/) say what to do before and after, and the [compatibility matrix](/deploy/upgrade/compatibility/) which versions work together.
 
 ## The steps
 

@@ -1,8 +1,8 @@
 {
   "name": "api",
-  "version": "0.261130.0",
-  "source": "OpenCRQ-Platform/opencrq@7a2848a (back/trpc-procedures.json)",
-  "intro": "Every procedure of the OpenCRQ API: 453 (310 queries, 142 mutations, 1 subscription) in 54 namespaces and at the root. The API is [tRPC](https://trpc.io) over HTTP under `/trpc/<procedure>`: a query is a `GET` with its input as JSON in the `input` parameter, a mutation a `POST` with its input as the JSON body, a subscription a `GET` that answers with a stream of server-sent events. Authenticate with the session cookie of a signed-in user, or a service account's token in `Authorization: Bearer <token>`. A signed-in user names the tenant in the `x-tenant-id` header for a procedure that reads or writes a tenant's data; a token carries its service account's tenant. An input field marked `?` is optional, but a procedure that takes fields still needs its input object: send `{}` (`input={}` for a query) when you set none of them.",
+  "version": "0.261202.0",
+  "source": "OpenCRQ-Platform/opencrq@7a1d5fd (back/trpc-procedures.json)",
+  "intro": "Every procedure of the OpenCRQ API: 458 (314 queries, 143 mutations, 1 subscription) in 55 namespaces and at the root. The API is [tRPC](https://trpc.io) over HTTP under `/trpc/<procedure>`: a query is a `GET` with its input as JSON in the `input` parameter, a mutation a `POST` with its input as the JSON body, a subscription a `GET` that answers with a stream of server-sent events. Authenticate with the session cookie of a signed-in user, or a service account's token in `Authorization: Bearer <token>`. A signed-in user names the tenant in the `x-tenant-id` header for a procedure that reads or writes a tenant's data; a token carries its service account's tenant. An input field marked `?` is optional, but a procedure that takes fields still needs its input object: send `{}` (`input={}` for a query) when you set none of them.",
   "filter": "Filter procedures and input fields",
   "sections": [
     {
@@ -2678,7 +2678,7 @@
     },
     {
       "title": "platformCapabilities",
-      "text": "4 queries.",
+      "text": "5 queries.",
       "columns": [
         "Procedure",
         "Kind",
@@ -2715,6 +2715,14 @@
             "`platformCapabilities.hasPlatformCapability`",
             "query",
             "`capabilityId: uuid`"
+          ]
+        },
+        {
+          "key": "platformCapabilities.nobodyHasAccessYet",
+          "cells": [
+            "`platformCapabilities.nobodyHasAccessYet`",
+            "query",
+            ""
           ]
         }
       ]
@@ -4106,14 +4114,57 @@
       ]
     },
     {
-      "title": "users",
-      "text": "6 queries, 1 mutation.",
+      "title": "usageTelemetry",
+      "text": "1 query, 1 mutation.",
       "columns": [
         "Procedure",
         "Kind",
         "Input"
       ],
       "rows": [
+        {
+          "key": "usageTelemetry.getStatus",
+          "cells": [
+            "`usageTelemetry.getStatus`",
+            "query",
+            ""
+          ]
+        },
+        {
+          "key": "usageTelemetry.recordPageOpens",
+          "cells": [
+            "`usageTelemetry.recordPageOpens`",
+            "mutation",
+            "`pages: {page: string, count: integer}[]`"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "users",
+      "text": "8 queries, 1 mutation.",
+      "columns": [
+        "Procedure",
+        "Kind",
+        "Input"
+      ],
+      "rows": [
+        {
+          "key": "users.getPlatformUser",
+          "cells": [
+            "`users.getPlatformUser`",
+            "query",
+            "`id: uuid`"
+          ]
+        },
+        {
+          "key": "users.getPlatformUsers",
+          "cells": [
+            "`users.getPlatformUsers`",
+            "query",
+            ""
+          ]
+        },
         {
           "key": "users.getUser",
           "cells": [

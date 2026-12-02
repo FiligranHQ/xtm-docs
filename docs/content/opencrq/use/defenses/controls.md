@@ -14,7 +14,7 @@ Every attack OpenCRQ simulates meets your controls on its way to your primary as
 ## Before you start
 
 - You are a member of the tenant: every member declares control postures.
-- The controls are those of OpenCRQ's catalogue, 51 of them, each covering the ATT&CK techniques it prevents or detects. See the [control catalogue](/reference/opencrq/controls/).
+- The controls are those of OpenCRQ's catalogue, 51 of them, each covering the ATT&CK techniques it prevents or detects. See the [control catalogue](/reference/opencrq/controls/). A link to a control the catalogue does not hold opens **Control unavailable**, with **See all controls** back to the list.
 - To read how the controls held, an administrator with **Manage Security** connects OpenAEV. See [Import OpenAEV results](/opencrq/use/sources/openaev/).
 
 ## What you declare

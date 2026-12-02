@@ -28,7 +28,7 @@ A plan moves controls of its scope from their current posture to a target, on on
 | **Strength** | **Not deployed**, **Basic**, **Intermediate**, **Master** |
 | **Coverage** | **None**, **Partial**, **Broad**, **Full** |
 
-When you save the plan's moves, OpenCRQ simulates the scope's scenarios twice on the same draws of the uncertain inputs: at the posture the scope holds today, and with the plan's targets in place. A **Stale** or **Not simulated** scenario is priced in the same run. An **Incomplete** scenario, or one with **No mapped asset**, is left out until you complete it. The difference is the scenario's **ALE reduction**, the Annualized Loss Expectancy (ALE) the plan removes. The plan's **Annual ALE reduction** is the sum over the scope's scenarios.
+When you save the plan's moves, OpenCRQ simulates the scope's scenarios twice on the same draws of the uncertain inputs: at the posture the scope holds today, and with the plan's targets in place. A **Stale** or **Not simulated** scenario is priced in the same run. An **Incomplete** scenario, or one with **No mapped asset**, is left out until you complete it. The difference is the scenario's **ALE reduction**, the Annualized Loss Expectancy (ALE) the plan removes. The plan's **Annual ALE reduction** is the sum over the scope's scenarios that carry a figure for the plan, an **Expired** one included. A scenario never priced for the plan, or one whose inputs changed since its last simulation, counts for nothing until it is simulated again.
 
 What the plan costs comes from two fields you enter: a **One-off cost** and an **Annual recurring cost**. Their sum is the **First-year cost**. The **One-year return** compares the two:
 
@@ -72,7 +72,7 @@ From the list:
 
 A few things to know when you choose targets:
 
-- The rating is what one move is worth on its own, read on each scenario's latest simulation. It ranks the moves; it does not add up, because two controls covering the same technique remove less together.
+- The rating is what one move is worth on its own, read on each scenario's latest simulation that priced that move alone, which can be older than the scenario's current ALE. It ranks the moves; it does not add up, because two controls covering the same technique remove less together.
 - A control that is **Not deployed** is priced on its first step, which raises its strength and its coverage at once: both of its rows show the same rating.
 - A warning sign next to a target means the move buys nothing yet: a control needs both a strength and a coverage to protect anything. Its tooltip says which one is missing.
 
@@ -116,7 +116,7 @@ No counter adds up the ALE reductions, for the reason given in [How a plan is pr
 
 A plan is created as **Draft**. The list also knows the **Active**, **Completed** and **Abandoned** statuses, which the counters read; the plan's page and its edit drawer have no control yet to move a plan out of **Draft**.
 
-To delete a plan, open the menu of its card or row and click **Delete**. The plan and the control targets it holds are deleted for good; the scenarios and the controls are not touched.
+To delete a plan, open the menu of its card or row and click **Delete**. The plan and the control targets it holds are deleted for good; the scenarios and the controls are not touched. A link to a deleted plan, or to one you can no longer read, opens **Treatment plan unavailable**, with **See all treatment plans** back to the list.
 
 :::example[Price MFA for the front-desk accounts at Grand Meridian France]
 On 9 January 2026, a front-desk account without a second factor exported guest records from Grand Meridian's booking platform. On 26 January, the risk manager prices the fix for the risk scope Grand Meridian France.

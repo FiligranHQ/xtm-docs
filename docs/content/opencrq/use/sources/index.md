@@ -26,7 +26,7 @@ OpenCRQ prices a risk scenario from what its sources bring: the CVEs on your ass
 
 The three CVE feeds are public: every tenant has them, with no credentials to set. They enrich the CVEs a tenant already holds and never bring one into its scope: CVEs come from the connectors that report findings, or from a CVE added by hand. [How CVE sources weigh your vulnerabilities](/opencrq/use/sources/vulnerability-sources/) explains what each one changes in the score.
 
-Microsoft Defender, OpenAEV, Drata and OpenCTI connect to a service of your own: the deployment sets their credentials, per tenant, in `CONNECTORS__<SOURCE>__<tenant-uuid>__...` variables, as each connector's page explains. OpenCRQ Default Threats reads a dataset the deployment points to, and is off when that address is empty: [Retire the Default Threats](/opencrq/use/sources/opencti/#retire-the-default-threats) when OpenCTI brings your threats.
+Microsoft Defender, OpenAEV, Drata and OpenCTI connect to a service of your own: the deployment sets their credentials, per tenant, in `CONNECTORS__<SOURCE>__<tenant-uuid>__...` variables, as each connector's page explains. OpenCRQ Default Threats reads OpenCRQ's public threat dataset, or the mirror the deployment points to in `CONNECTORS__DEFAULT_THREATS__DATASET_URL`, and is off when that variable is set empty: [Retire the Default Threats](/opencrq/use/sources/opencti/#retire-the-default-threats) when OpenCTI brings your threats.
 
 ## Before you start
 
@@ -39,9 +39,9 @@ Open :menu[Integrations]. It opens on the **Deployed** tab: the connectors the d
 
 ::screenshot{id=opencrq-integrations alt="The Deployed tab of Integrations: the figures of the connectors above their cards, grouped by domain, each card with its mechanism, its state, the objects it counted, its last run and its next run."}
 
-Above the cards, **Configured connectors** counts the connectors that are set up and switched on, apart from OpenCRQ Default Threats, and **Queued runs**, **Running now**, **Ingestion rate**, **Stream catch-up** and **Records ingested** follow what they import. The banner "No worker is answering. Queued runs will not advance." means the process that runs the jobs is down: no run starts until it is back.
+Above the cards, **Configured connectors** counts the connectors that are set up and switched on, apart from OpenCRQ Default Threats, and **Queued runs**, **Running now**, **Ingestion rate**, **Stream catch-up** and **Records ingested** follow what they import. **Records ingested** leaves out the assets and findings you may not read. The banner "No worker is answering. Queued runs will not advance." means the process that runs the jobs is down: no run starts until it is back.
 
-To narrow the list, open **Filters** and choose a **Domain**, a **Scope** or, on the **Deployed** tab, a **Status**, or search by name and description. **Needs attention first** sorts the failing connectors to the top, then the ones that never synced. **Cards view** and **Lines view** switch the layout.
+To narrow the list, choose in the panel on the left a **Domain**, a **Scope** or, on the **Deployed** tab, a **Status**, or search by name and description. **Needs attention first** sorts the failing connectors to the top, then the ones that never synced. **Cards view** and **Lines view** switch the layout.
 
 Each card gives the connector's mechanism, **Scheduled pull** or **Live stream**, its state, and three figures:
 
@@ -62,7 +62,7 @@ The state on the card and on the connector's page tells what to do next. Hover i
 | **Never synced** | Nothing has been imported yet, or the connector is switched off | Click **Sync now**, or turn it on with **Configure** |
 | **Syncing** | A run is under way | Wait for it to end |
 | **Healthy** | The last run went through, even when it ended **Partial** or was cancelled | Nothing |
-| **Failing** | The last run failed every attempt | Read the **Logs**, fix the cause, then click **Retry** |
+| **Failing** | The last run landed in the dead-letter queue: it failed its last attempt, or met an error another attempt cannot fix | Read the **Logs**, fix the cause, then click **Retry** |
 
 The OpenCTI stream reads **Failing** when OpenCTI refuses its token, **Syncing** while it catches up with the stream, and **Healthy** once it reads the live events.
 
@@ -78,7 +78,7 @@ The OpenCTI stream reads **Failing** when OpenCTI refuses its token, **Syncing**
 
 ::screenshot{id=opencrq-sources-nist-configure alt="The Configure integration drawer of NIST NVD CVE: a new service account named NIST NVD CVE connector, and a schedule of every day at 06:00 UTC with the date of its next run."}
 
-When the deployment gives a tenant an OpenCTI or an OpenAEV connection, OpenCRQ binds the service account `OpenCTI (deployment)` or `OpenAEV (deployment)` at each start to the connector nobody configured: these connectors may already read **Never synced** or **Healthy**. A service account an administrator binds is never replaced. To unbind one, choose **Use an existing service account** and empty **Service account**.
+When the deployment gives a tenant an OpenCTI or an OpenAEV connection, OpenCRQ binds the connector nobody configured by itself: these connectors may already read **Never synced** or **Healthy**. OpenCRQ binds `OpenAEV (deployment)` at each start. For OpenCTI, the background job `opencti-deployment-stream` binds `OpenCTI (deployment)` when a worker starts, then again every 5 minutes while the tenant is not connected: an OpenCTI that starts after OpenCRQ, or a token granted its rights later, connects without a restart. A service account an administrator binds is never replaced. To unbind one, choose **Use an existing service account** and empty **Service account**.
 
 ## Set when it runs
 
@@ -98,7 +98,7 @@ The connector's page holds the actions on its runs:
 
 - **Sync now** runs it at once. It is unavailable while a run is in flight, or while the connector is switched off or cannot run.
 - **Cancel** stops the run in flight. You can cancel your own run; any run takes **Manage Security** or **Platform Administration Access**. Once other requests wait on the run, it reads "Other requests are waiting on this run, so you can no longer cancel it."
-- **Retry** queues again a run that failed every attempt: "Run queued for another attempt."
+- **Retry** queues again a run that landed in the dead-letter queue: "Run queued for another attempt."
 - **Reconnect** opens the OpenCTI stream again: see [Reconnect or start over](/opencrq/use/sources/opencti/#reconnect-or-start-over).
 - In the menu (⋮), **Reset state** makes the next run read everything the connector can see, not only what changed since the last run. Nothing already imported is removed. For the OpenCTI stream, it reads the stream again from its beginning.
 - In the same menu, **Run inventory now**, for OpenAEV, makes the next run read every asset again: see [Import OpenAEV results](/opencrq/use/sources/openaev/).

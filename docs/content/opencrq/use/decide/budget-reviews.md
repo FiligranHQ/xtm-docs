@@ -115,7 +115,9 @@ When the fiscal year is presented, close the review to keep its figures as they 
 2. Confirm. The figures are frozen at that day: later simulations no longer change them, and the lines can no longer be edited.
 :::
 
-A closed review shows **Closed** and a **Reopen** button. Reopening drops the frozen figures: the review shows its last figures as **Expired** until you click **Re-simulate scenarios**, which prices it on today's model. The new figures may differ from the ones presented. To delete a review, its lines and its figures, use **Delete** in the menu of its page or of its row in the list.
+A closed review keeps each scenario of its tolerance section as the closing read it, under its name of that day, even when the scenario is deleted afterwards. Each scenario's row shows only to the members whose groups are cleared for its markings: the scenario's own while it exists, and, once it is deleted, those it carried at closing that the tenant still defines.
+
+A closed review shows **Closed** and a **Reopen** button. Reopening drops the frozen figures: the review shows its last figures as **Expired** until you click **Re-simulate scenarios**, which prices it on today's model. The new figures may differ from the ones presented. To delete a review, its lines and its figures, use **Delete** in the menu of its page or of its row in the list. A link to a deleted review opens **Budget review unavailable**, with **See all budget reviews** back to the list.
 
 ## Compare the years
 

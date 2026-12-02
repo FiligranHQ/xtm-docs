@@ -23,7 +23,7 @@ Supporting assets belong to the tenant, not to a risk scope. A scope measured ov
 
 | Field | Values | What it changes |
 | --- | --- | --- |
-| **Category** and **Subcategory** | **Host**, **Web application**, **Network device**, **Identity**, **IoT / OT device**, **Cloud resource**, **SaaS application**, **Mobile device**, **Container / Workload**, **AI target**, **Security platform**, **Source code**, **Generic asset**; then a subcategory such as **Server**, **Workstation**, **Website**, **VPN gateway**, **User account**, **Point of sale**, **EDR**, **SIEM** or **Code repository** | The attack techniques that apply to the asset. Its **TTP** tab lists them as **Category TTPs**. A **Security platform**, a detection or prevention tool such as an EDR or a SIEM, stays in the inventory but has no technique and carries no loss: the price never counts it as a target |
+| **Category** and **Subcategory** | **Host**, **Web application**, **Network device**, **Identity**, **IoT / OT device**, **Cloud resource**, **SaaS application**, **Mobile device**, **Container / Workload**, **AI target**, **Security platform**, **Source code**, **Generic asset**; then a subcategory such as **Server**, **Workstation**, **Website**, **VPN gateway**, **User account**, **Point of sale**, **EDR**, **SIEM** or **Code repository** | The attack techniques that apply to the asset, which the list counts as **Category TTPs** and the asset's **TTP** tab reads one by one: see [Read how each technique holds on the asset](#read-how-each-technique-holds-on-the-asset). A **Security platform**, a detection or prevention tool such as an EDR or a SIEM, stays in the inventory but has no technique and carries no loss: the price never counts it as a target |
 | **Exposure** | **Internet Facing**, **Internal**, **Unknown** (the default) | Where an attack gets in. Exploiting a public service or an external remote service, such as a VPN, needs an internet-facing asset. So does a denial of service, which a **Service Disruption** scenario launches without getting in first. Phishing, drive-by compromise and stolen credentials do not look at exposure. Past the door, each step weighs an asset by its exposure, 1 internet-facing and 0.4 internal, mixed with its criticality. It also sets how reachable the findings on the asset are |
 | **Criticality** | **Very High**, **High**, **Medium**, **Low**, **Unknown** (the default) | How much an asset weighs once the attacker is inside and moves toward the target: 1 for **Very High**, 0.9, 0.7 and 0.4 below, mixed with its exposure, and counting more the deeper the step. It measures the blast radius of the asset, not its business value, which the primary assets carry. It also raises the score of the findings on the asset |
 
@@ -117,6 +117,37 @@ Each section of the panel reads one of these chips:
 
 An administrator sets the connectors: see [Connect OpenCTI with a Live Stream](/opencrq/use/sources/opencti/) and [Import OpenAEV results](/opencrq/use/sources/openaev/). OpenCRQ reads the modules as you through XTM One, which must support it: see the [Compatibility matrix](/deploy/upgrade/compatibility/).
 
+## Read how each technique holds on the asset
+
+The **TTP** tab of an asset gives each attack technique a verdict: whether a flaw on the asset opens it, and whether the tests of [OpenAEV](/opencrq/use/sources/openaev/) on the asset prevented or detected it. It lists the techniques the asset's category carries, and the techniques of an OpenAEV result on the asset that the category does not carry. The first rule that matches gives the verdict:
+
+| Verdict | When |
+| --- | --- |
+| **Out of category** | The asset's category does not carry the technique. Its OpenAEV results do not count in the asset's reading |
+| **Held** | OpenAEV tested the technique on the asset, and every prevention test, or every detection test, held |
+| **Exposed** | A vulnerability opens the technique, and OpenAEV tested it: neither its prevention tests nor its detection tests all held |
+| **Open, untested** | A vulnerability opens the technique, and OpenAEV never tested it on the asset |
+| **Not held** | OpenAEV tested the technique, neither its prevention tests nor its detection tests all held, and no vulnerability opens it |
+| **Not assessed** | The category carries the technique, with no vulnerability and no test on the asset |
+
+A vulnerability opens a technique when an open vulnerability finding on the asset scores it: the finding's vector access, times its threat, times the impact its CVSS vector gives. The technique takes its worst finding. A user account has no such finding: when it is enabled, its phishing technique, T1566, takes the susceptibility of its people instead. That is the share of people your last phishing simulation caught, declared under :menu[Settings > Engine > CRQ Indicators], or 7 % without a declaration or once it has expired; see [Tune the simulation and the scores](/opencrq/configure/quantification-engine/#tune-the-simulation-and-the-scores). A user account counts as enabled unless every integration that reports it says it is disabled. Both readings come before any control: the effect of your controls shows on the **Controls** tab of a risk scenario.
+
+:::steps
+1. Open the asset and its **TTP** tab. Five tiles count its techniques by verdict: **Exposed**, **Open, untested**, **Not held**, **Held** and **Not assessed**. A technique **Out of category** stays visible but never counts in them. The **What it means and how it is computed** button, titled **Technique verdict**, gives the rules.
+2. Read the techniques in the matrix, where the tab opens, or in the **List view**. In the matrix, each technique takes the color of its verdict, with an icon for its **Vulnerability**, its **Prevention** and its **Detection**: a faint icon means no data, never a safe technique. A technique out of category has a dashed outline. The list sorts the techniques by verdict, the worst first, with their **Pertinence**, their **Vulnerability**, a CVE or **Susceptibility** with its score, or **No finding**, and their **Prevention** and **Detection**, such as **Prevented 2/3**, or **Never tested here**.
+3. Select a tile to keep the techniques of that verdict only, and select it again to show them all. The filter stays in the page's address.
+
+   ::screenshot{id=opencrq-assets-ttp-verdicts alt="The TTP tab of the night.audit account in the list view: the five verdict tiles, then Phishing on top as Open, untested with its susceptibility score of 7, and the techniques of the Identity category below it as Not assessed, never tested here."}
+
+4. Select a technique to open its reading: its verdict, its tactics, then four cards, **Pertinence**, **Vulnerability**, **Prevention** and **Detection**. The **Vulnerability** section links the CVE that holds the score and gives its vector access, threat and impact, with signals such as its EPSS and its listing in CISA KEV. For a user account's phishing, the **Susceptibility** section gives the rate and where it comes from. The **Prevention** and **Detection** sections give the tests on the asset beside those of the whole tenant, then one line per **Security platform**, with its **Status**, its count **Here** and its **Last test**. A link such as **View the 2 results** opens the asset's **Findings** tab on those results.
+:::
+
+:::example[Read the night audit account before the next phishing drill]
+Grand Meridian's risk manager opens night.audit, the shared front-desk account of the French hotels, and its **TTP** tab. One technique reads **Open, untested**: Phishing, T1566, whose **Vulnerability** reads **Susceptibility**, with a score of 7. No phishing simulation is declared, so the account reads the default 7 %, and OpenAEV has never tested it. The other techniques of the **Identity** category read **Not assessed**, and the **Exposed**, **Not held** and **Held** tiles count none.
+
+Once the front desks' next phishing simulation is measured, she declares its rate under **Phishing simulations**, and the score of T1566 reads that rate.
+:::
+
 ## Read access relations and events
 
 **Access relations** shows the relations that integrations observe between the asset and other assets of the inventory: people do not set them. The tab opens on a graph. Its list view, like the **Relations** card of the **Overview**, groups them by kind, each with the integration that reported it and the date it was last seen.
@@ -129,7 +160,7 @@ Without such an integration, the tab says that no access relation is known, and 
 Two other tabs say how the asset's findings moved and which controls cover it:
 
 - **Events** is the history of the asset's **OpenCRQ Posture**, the score out of 100 its findings give it: 75 and above is **Strong**, then **Moderate**, **Weak** and **Critical** below 25. Each line says what moved it, such as a new worst finding or a finding resolved. An asset without findings has no posture, and the tab reads **No history yet.** See [Review the findings on your assets](/opencrq/use/attack-surface/findings/).
-- **Protected by** lists the controls that cover the asset's category, with the posture each one has in your risk scopes. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/).
+- **Protected by** lists the controls that cover the asset's category, with the posture each one has in your risk scopes. Select a control to read its declared posture and how OpenAEV's tests held on this asset and in the fleet; **Open the control** leads to its page. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/).
 
 :::example[The booking web application of Grand Meridian France]
 Grand Meridian Hotels declares the estate behind its booking platform by hand, from :menu[Assets] with **Create**:

@@ -32,7 +32,7 @@ A finding is one flaw on one asset. When two integrations report the same CVE on
 ## Read the findings
 
 :::steps
-1. Go to :menu[Findings]. The cards count the **Findings**, the **Impacted assets**, those **New, last 7 days**, and the findings in each band: **Critical**, **High**, **Medium**, **Low**. **Pending vector** counts the vulnerabilities whose CVE has no usable CVSS vector: they have no score and sit in no band. The CVE either waits for NVD to score it or has no usable NVD record, and the list's **Score** column says which; see [Spot a CVE that NVD has no record of](#spot-a-cve-that-nvd-has-no-record-of).
+1. Go to :menu[Findings]. The cards count the **Findings**, the **Impacted assets**, those **New, last 7 days**, and the findings in each band: **Critical**, **High**, **Medium**, **Low**. The first three count the applicable findings the list shows, technique findings included; hover over **Findings** to read how many of them are technique findings, which have no score and sit in no band. **Pending vector** counts the vulnerabilities whose CVE has no usable CVSS vector: they have no score and sit in no band. The CVE either waits for NVD to score it or has no usable NVD record, and the list's **Score** column says which; see [Spot a CVE that NVD has no record of](#spot-a-cve-that-nvd-has-no-record-of).
 
    ::screenshot{id=opencrq-findings-list alt="The All findings tab of Grand Meridian Hotels: one applicable finding, CVE-2024-3400 on the head-office VPN gateway, counted under Pending vector rather than in a band, its score pending."}
 
@@ -104,7 +104,7 @@ When you know of a vulnerability no integration reports:
 4. Select **Create**.
 :::
 
-The finding is marked **Set by user** as its source. A CVE the tenant did not hold enters its scope with the finding, still without scores: the CVE sources fill it in on their next runs, and the finding shows **Pending vector** until then. When NVD has no record of the CVE, see [Spot a CVE that NVD has no record of](#spot-a-cve-that-nvd-has-no-record-of). Only a finding attached by hand can be deleted: on its page, open **More actions**, the ⋮ menu beside **Set aside** or **Mark applicable**, and select **Delete**. One an integration reports comes back at its next synchronization.
+The finding is marked **Set by user** as its source. A CVE the tenant did not hold enters its scope with the finding, still without scores: the CVE sources fill it in on their next runs, and the finding shows **Pending vector** until then. When NVD has no record of the CVE, see [Spot a CVE that NVD has no record of](#spot-a-cve-that-nvd-has-no-record-of). Only a finding attached by hand can be deleted: on its page, open **More actions**, the ⋮ menu beside **Set aside** or **Mark applicable**, and select **Delete**. One an integration reports comes back at its next synchronization. A link to a finding that was deleted or that you can no longer read opens **Finding unavailable**, with **See all findings** back to the list. A link to the page of a CVE or a technique across the estate that OpenCRQ cannot find for you opens the same page, with **See all unique findings** back to **Unique findings**.
 
 ## Set a finding aside
 

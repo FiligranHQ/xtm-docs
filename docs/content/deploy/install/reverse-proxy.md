@@ -235,7 +235,7 @@ Give each platform its own host name in the XTM stack. OpenCTI, OpenAEV and XTM 
 
 ## Serve HTTPS from OpenCTI itself
 
-Without a proxy, OpenCTI can serve HTTPS on its own port: set `APP__HTTPS_CERT__KEY` and `APP__HTTPS_CERT__CRT` (`app:https_cert:key` and `app:https_cert:crt`) to the paths of the key and the certificate inside the container, or to their PEM contents, and `APP__HTTPS_CERT__PASSPHRASE` if the key is encrypted. A reverse proxy remains the simpler choice for the whole stack, since OpenAEV and XTM One need TLS too. To trust the certificates of the services the platforms call, see [Trust your certificate authority and proxy](/deploy/configure/certificates/).
+Without a proxy, OpenCTI can serve HTTPS on its own port: set `APP__HTTPS_CERT__KEY` and `APP__HTTPS_CERT__CRT` (`app:https_cert:key` and `app:https_cert:crt`) to the paths of the key and the certificate inside the container, or to their PEM contents, and `APP__HTTPS_CERT__PASSPHRASE` if the key is encrypted. OpenCRQ can do the same with `HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_SERVER__HTTPS_CERT__CRT`: see [HTTP and processes](/deploy/configure/opencrq/#http-and-processes). A reverse proxy remains the simpler choice for the whole stack, since OpenAEV and XTM One need TLS too. To trust the certificates of the services the platforms call, see [Trust your certificate authority and proxy](/deploy/configure/certificates/).
 
 ## What's next
 

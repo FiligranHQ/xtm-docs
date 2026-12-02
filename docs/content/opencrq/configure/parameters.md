@@ -1,16 +1,16 @@
 ---
 title: Set the platform's parameters and file storage
-description: Read a tenant's name, identifier and OpenCRQ version, choose the home dashboard and default language of its members, and set up the object store that keeps the files they upload.
+description: Read a tenant's identifier, OpenCRQ's version, edition and link to XTM One, choose the home dashboard and default language of members, and set up the object store for their files.
 sidebar_position: 1
 doc_type: how-to
 products:
   - opencrq
 personas: [admin, platform-engineer]
 owner: docs-opencrq
-last_reviewed: 2026-11-04
+last_reviewed: 2026-12-02
 ---
 
-:menu[Settings > Parameters] shows what identifies a tenant and the OpenCRQ it runs on, and sets the dashboard its members see first and the language they see it in. :menu[Settings > File Storage] lists the files stored in the tenant, which the object store of the deployment keeps. This page sets the home dashboard, reads the identifier that the deployment settings need, and configures the file storage.
+:menu[Settings > Parameters] shows what identifies a tenant and the OpenCRQ it runs on, its edition, its link to XTM One and the state of its usage telemetry, and sets the dashboard its members see first and the language they see it in. :menu[Settings > File Storage] lists the files stored in the tenant, which the object store of the deployment keeps. This page sets the home dashboard, reads the identifier that the deployment settings need, checks the platform's status, and configures the file storage.
 
 ## Before you start
 
@@ -19,10 +19,12 @@ last_reviewed: 2026-11-04
 
 ## Read the tenant and platform parameters
 
-Open :menu[Settings > Parameters]. It has two cards:
+Open :menu[Settings > Parameters]. Its first two cards describe the tenant and the platform:
 
 - **Tenant**: its **Name**, its **Identifier**, its **Home dashboard** and its **Default language**.
 - **OpenCRQ platform**: the **Version** of OpenCRQ that serves the page. Give it with any support request. A platform administrator with **Manage Users** also sees the **Instance identifier**, the identifier this OpenCRQ registers with XTM One under.
+
+The **Usage telemetry**, **Filigran license** and **XTM One** cards under them say how the platform runs: see [Check the edition, XTM One and the usage telemetry](#check-the-edition-xtm-one-and-the-usage-telemetry).
 
 The copy button next to the **Identifier**, the **Version** and the **Instance identifier** puts the value in your clipboard.
 
@@ -36,7 +38,7 @@ Everything in OpenCRQ happens in a tenant. Whenever OpenCRQ starts and holds no 
 
 A person who signs in through XTM One lands in the first of the tenants they belong to. A platform administrator who belongs to none lands on the platform's **Tenants** page, at `/platform/security/tenants`, where one with **Create Tenants** creates more. The platform's pages also hold its **Roles**, **Groups** and **Users**.
 
-Once they belong to a tenant, a platform administrator reaches the same pages inside it: an address under `/platform/security` opens the page under the tenant's :menu[Settings > Security], with `?scope=platform`. A person who belongs to no tenant and has no **Platform Administration Access** reads **You don't have access to OpenCRQ yet** and "Ask your administrator for access.", with a **Sign out** button. Without that access, an address under `/platform` leads back to the home page. See [Give people access with users, groups and roles](/opencrq/administer/users-and-roles/#manage-the-platform-administrators) and [Run several tenants in one platform](/opencrq/administer/tenants/).
+Once they belong to a tenant, a platform administrator reaches the same pages inside it: an address under `/platform/security` opens the page under the tenant's :menu[Settings > Security], with `?scope=platform`. A person who belongs to no tenant and has no **Platform Administration Access** reads **You don't have access to OpenCRQ yet** and "Ask your administrator for access.", with the XTM One account they signed in with and a **Sign out** button. While nobody is a member of a tenant or of a platform group, as on a new platform, they read **Nobody has access to OpenCRQ yet** instead: sign in with XTM One's platform administrator account, open :menu[Settings > Security > Users], click **Add members**, and add the team to the **Admin** group or to a group with fewer rights. See [Sign in to OpenCRQ](/deploy/configure/opencrq/#sign-in-to-opencrq). Without that access, an address under `/platform` leads back to the home page. See [Give people access with users, groups and roles](/opencrq/administer/users-and-roles/#manage-the-platform-administrators) and [Run several tenants in one platform](/opencrq/administer/tenants/).
 
 ## Choose the home dashboard of the tenant
 
@@ -57,9 +59,46 @@ After the MFA rollout of March 2026, the steering committee of Grand Meridian Ho
 
 In the **Tenant** card, **Default language** sets the language of the interface for every member whose own **Language**, in their profile, is **Automatic**: **Automatic** (the default) leaves it to each member's browser, **English** or **French** sets it. The change is saved at once, and the page reloads when the language shown to you changes. How OpenCRQ chooses a member's language is in [Run several tenants in one platform](/opencrq/administer/tenants/#set-the-default-language-of-a-tenant).
 
+## Check the edition, XTM One and the usage telemetry
+
+Three cards of :menu[Settings > Parameters] tell every member of the tenant how the platform runs. They describe the whole platform, the same in every tenant: what they show is set in XTM One and in the deployment of OpenCRQ.
+
+::screenshot{id=opencrq-parameters-status alt="The Usage telemetry, Filigran license and XTM One cards of the Parameters page: the state of the usage telemetry with its last successful export, the edition with the license type, its validity and its source, and the state of the link to XTM One with its last answer."}
+
+**Usage telemetry** shows the state of the anonymous counts OpenCRQ sends to Filigran, and the date of the **Last successful export**:
+
+| State | What it means |
+| --- | --- |
+| **Disabled** | `TELEMETRY__USAGE__ENABLED` is `false`: nothing is counted or sent |
+| **Not sent yet** | No export has been attempted yet, as on a platform that started a few minutes ago |
+| **Enabled** | The last export reached Filigran's collector |
+| **Collector unreachable** | The last export could not reach the collector, as on a platform without internet access. OpenCRQ tries again 6 hours later |
+| **Export failed** | The last export failed inside OpenCRQ. The log of the process that runs the background jobs holds the error |
+| **Late** | No export was attempted for more than 6 hours and 15 minutes: no process that runs the background jobs seems to send |
+
+What is sent, and how to stop it, is in [Check or stop the usage telemetry sent to Filigran](/opencrq/administer/telemetry/).
+
+**Filigran license** shows the edition, **Enterprise Edition** or **Community Edition**. With an Enterprise Edition license, it gives the **License type**, the date in **License valid until**, with the days left, and its **Source**: **Distributed by XTM One**, or **Installed on this instance** for a license installed before OpenCRQ took its license from XTM One only. A platform administrator with **Manage Users** removes an installed license with **Remove**. On a Community Edition platform that XTM One answers, the card says to install the Filigran license in XTM One, with an **Install the license in XTM One** button, or says why XTM One does not pass the license on, such as a registration token still set to the one shipped with the installation. How OpenCRQ takes and checks its license is in [Editions and licensing](/start/editions/) and [The edition](/deploy/configure/opencrq/#the-edition).
+
+**XTM One** shows the state of OpenCRQ's registration with XTM One, **Connected**, **Unreachable**, **Registration refused**, **Unreadable answer** or **Checking**, and the time of XTM One's last answer. When the registration fails, a warning says since when, if OpenCRQ knows it, and the address OpenCRQ calls. For a refused registration or an unreadable answer, it also says what to check, such as `XTM_ONE__TOKEN` against `PLATFORM_REGISTRATION_TOKEN` on XTM One. **Open XTM One** opens XTM One unless the registration fails. A platform administrator with **Manage Users** clicks **Check now** to register again at once, instead of waiting for the next registration, every 5 minutes. What a failing registration takes away is in [When XTM One is down](/deploy/configure/opencrq/#when-xtm-one-is-down).
+
+:::example[Check Grand Meridian's platform after an upgrade]
+Example CERT upgrades its OpenCRQ to 0.261202.0, and its administrator opens :menu[Settings > Parameters] in the Grand Meridian Hotels tenant to check that nothing was lost:
+
+- **Filigran license** reads **Enterprise Edition**, with the **Source** **Distributed by XTM One**: the license installed in XTM One still covers OpenCRQ, so the other tenants of the CERT's members stay open.
+- **XTM One** reads **Connected**, with a last answer a few minutes old.
+- **Usage telemetry** reads **Disabled**, as the CERT decided for its stack, whose `opencrq` service sets:
+
+  ```yaml
+  TELEMETRY__USAGE__ENABLED: "false"
+  ```
+
+Had **XTM One** read **Registration refused**, the administrator would compare `XTM_ONE__TOKEN` with `PLATFORM_REGISTRATION_TOKEN` on XTM One, then click **Check now**.
+:::
+
 ## Find the files of the tenant
 
-Open :menu[Settings > File Storage]. The list shows each file stored in the tenant, with its **Name**, **Type**, **Size**, who uploaded it (**Uploaded By**: a person's email address or a service account's name) and when (**Uploaded At**). A download link appears on each row when the file storage is configured.
+Open :menu[Settings > File Storage]. The list shows each file stored in the tenant that you are cleared to read, with its **Name**, **Type**, **Size**, who uploaded it (**Uploaded By**: a person's email address or a service account's name) and when (**Uploaded At**). A download link appears on each row when the file storage is configured. A bundle whose threats carry a marking you are not cleared for is not listed: see [Limit what people see with markings](/opencrq/administer/users-and-roles/#limit-what-people-see-with-markings).
 
 To find a file, type in **Search files...**: the list keeps the files whose name, type or uploader holds the text, whatever its case and accents, and the count reads "2 of 14 entities" while the search narrows it. **Clear search** empties the box; a search that matches no file shows **No results**, with **Clear filters** to list every file again.
 
