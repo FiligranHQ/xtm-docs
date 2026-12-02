@@ -125,6 +125,7 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Evaluations run only the agents their owner sees](#xtm-one-1-261130-0) | | 1.261130.0 |
 | [CTEM signals deleted after their retention window](#xtm-one-1-261129-0) | | 1.261129.0 |
 | [Platform chat turns without an answer return an error](#xtm-one-1-261129-0) | | 1.261129.0 |
 | [Archive writes that would drop archived items refused](#xtm-one-1-261129-0) | | 1.261129.0 |
@@ -143,6 +144,19 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [New OpenSandbox images](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
+
+### XTM One 1.261130.0
+
+**Evaluations run only the agents their owner sees.** No migration. Before, an administrator could add any agent of the platform to an evaluation, whoever owned it. Now an evaluation runs only the agents and flows its owner sees: their own, those shared with them or with one of their groups, and the company-managed ones. Administrators get no exception. After the upgrade, an evaluation that links another agent or flow stops:
+
+- A launch, a replay or a resume answers `409`, with a message that names the agents and flows its owner cannot see.
+- A run already queued fails with the same message when it starts.
+- A scheduled launch creates no run, logs a warning, and starts at the first check after the cause is fixed.
+- Creating or copying an evaluation, or adding agents to it, answers `422` for such an agent. The agent pickers of an evaluation list only those its owner sees.
+
+Before you upgrade, review the evaluations that run agents other people own. Ask those owners to share the agents with the evaluation's owner, or remove the agents from the evaluation. The evaluations of Platform Health, which have no owner, keep running, but can no longer be copied.
+
+The same release measures the **Execution Timeout** of an evaluation on idle time: how long a launch may go without finishing an entry. Every finished entry restarts the count, so a long launch that keeps progressing no longer fails at its timeout. The value saved stays the same, and no action is needed. A launch that does go past it fails its runs, which can be resumed where they stopped.
 
 ### XTM One 1.261129.0
 

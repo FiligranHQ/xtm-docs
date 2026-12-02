@@ -31,10 +31,13 @@ A confirmed signal opens the case of its fix, or joins the open case of that fix
 
 - A course of action that remediates or mitigates a vulnerability gives a case named after it.
 - Otherwise, the affected product gives an upgrade case, such as "Upgrade Example Networks Example Edge Gateway to a fixed version". When the fixed version is known, the name gives it.
+- A dependency alert that names a package and its fixed version gives one upgrade case per package, and per repository when the alert names one, such as "Upgrade lodash to 4.17.21 in booking-web". An alert on the same package that names another fixed version joins this case, and the case moves to the higher version.
 - An OpenAEV finding joins the OpenCTI case of the same CVE.
 - An issue with no known fix opens no case.
 
 Signals of other kinds also open cases, such as **New exposure**, **Credential or secret leak** or **Blind spot or coverage gap**. You see a case when you can see at least one of its issues in OpenCTI or OpenAEV, or one of its signals. Its other issues count as restricted, without their details.
+
+A **Control or evidence decay** signal on an asset that OpenCRQ has never measured asks for a first measurement. XTM One rolls these signals up into one case per group: the OpenCRQ risk scenario the signal names, else the first risk scenario or primary asset of its scope, else `unscoped`. The title counts the assets still waiting, such as "Measure 4 assets of Ransomware on the Booking Platform for the first time (no test evidence yet)". Each asset leaves the case once OpenCRQ records its first measurement, and the case resolves with the last one. The sweep of the cases folds the open first-measurement cases opened one per asset into the case of their group.
 
 The priority is the more urgent of the severity of the signal and of the issues you can see:
 
@@ -169,7 +172,9 @@ Split a case when some of its issues need another fix:
 
 The new case opens. It starts in **New** and keeps these issues through every read. A closed issue stays with its case.
 
-To merge cases that share one fix, select two cases or more in the list, then click **Merge**. Choose the **Case to keep**: it keeps its status, owner, SLA and history, and takes the issues and history of the others. The other cases disappear, and later reads never reopen them. The **Audit logs** record each case merged away, by a person or an agent. On the case page, **Merge into another case**, in **More actions**, asks for the **Case to merge into**.
+A split case carries on the CTEM loop work of the case it comes from: the threat package with its analyst review, the validation scenario, the treatment plan, the expected loss, the tickets and the validation results. When the issues you split come from several cases, a part is copied only when those cases hold the same one. A note of the **History** names the source cases and the parts copied or left out. The source cases do not change.
+
+To merge cases that share one fix, select two cases or more in the list, then click **Merge**. Choose the **Case to keep**: it keeps its status, owner, SLA and history, and takes the issues, history and tickets of the others. The other cases disappear, and later reads never reopen them. The **Audit logs** record each case merged away, by a person or an agent. On the case page, **Merge into another case**, in **More actions**, asks for the **Case to merge into**.
 
 ## Pause case opening or delete cases
 
@@ -209,7 +214,7 @@ When nothing works the case yet, a card offers three ways:
 - **Use your own fleet or agent**: **Add a case automation** hands the case to them.
 - **Work it yourself**: **Start** makes you the owner and moves the case to **Remediating**.
 
-Once the loop works the case, the **Waits for a decision** row of this card shows the step that waits on a person. A decision of another kind reads "Waiting for:" and its name. **Answer on this page** leads to the section that holds the decision, and **Open the decision** opens it over the case. Once you answer, the row reads "Decision recorded. The loop is applying it." While no run has taken the case, a line counts the asks, such as "Asked 2 times, no run yet".
+Once the loop works the case, the **Waits for a decision** row of this card shows the step that waits on a person. A decision of another kind reads "Waiting for:" and its name. **Answer on this page** leads to the section that holds the decision, and **Open the decision** opens it over the case. Once you answer, the row reads "Decision recorded. The loop is applying it." When the automations of the CTEM loop fleet are off, for example after a factory reset, XTM One records the answer with **Answer recorded, not applied yet**, and applies it once the fleet is enabled. While no run has taken the case, a line counts the asks, such as "Asked 2 times, no run yet".
 
 The sections of the CTEM loop follow, in its order: **Scoping**, **How it would be exploited**, **Attack path and blast radius**, **Analyst review**, **Validation**, **Remediation decision**, **Treatment plan**, **Expected loss**, **Mobilization**, and **Re-test and closure**. A section fills in as the loop works the case, and stays hidden while empty. A section that needs OpenCTI, OpenAEV or OpenCRQ says so when that product is not connected.
 
@@ -224,9 +229,26 @@ The **History** groups every change by CTEM phase, with its actor: **System**, a
 
 If a link opens **Case not found**, the case does not exist, or none of its issues or signals is visible to you.
 
+## Replace a ticket that no longer exists
+
+The ticket of a case shows next to its owner, on the case page: the ticketing system and the key, which opens the ticket, its status, such as **Ticket done**, and the state of the sync, **Linked**, **In sync**, **Out of date** or **Sync error**. Hover the state to read since when, and what to fix. The [CTEM case sync](/xtm-one/administer/organization-profile/#set-the-risk-appetite-and-the-case-sync) sets where tickets go.
+
+When someone deletes the ticket in Jira or ServiceNow, the sync can no longer update it. The case page then shows **The case's ticket no longer exists**: "The ticket no longer exists in the ticketing system: relink the case to an existing ticket or create a new one." In Jira, XTM One reads the ticketing project again first: when the project itself does not exist or cannot be read, the state asks you to fix the ticketing project in the settings instead.
+
+Replacing the ticket needs **View and decide** or the admin role:
+
+:::steps
+1. To follow a ticket that already exists, type its key in **Existing ticket key**, then click **Relink**. XTM One reads the ticket first, then syncs the case with it.
+2. To have XTM One open a new ticket instead, click **Create a new ticket**. Only an open case gets a new ticket: on a closed one, link an existing ticket.
+:::
+
+XTM One keeps the reference of the old ticket on the case, but no longer syncs it. When nothing changed, the field says why, such as "This key could not be read in the ticketing system. Check the key and try again." or "The case is already linked to this ticket.". A new ticket that the ticketing system refuses to create is retried by the sync, and the state says when it tries next.
+
 ## Let agents update cases
 
 This requires the Enterprise Edition with AI switched on. The built-in agents **Loop Orchestrator**, **Vuln Orchestrator**, **Remediation Coordinator** and **CTEM Mobilization Analyst** work on cases from the [chat](/xtm-one/use/chat/) or in their runs. They list and read cases, split, merge and update several at once. They change the owner, the due date, a note or the status, record tickets and validations, and decide the remediation.
+
+A ticket an agent records on a case, in the ticketing integration of the CTEM case sync, joins the sync: XTM One then follows its status as it follows the tickets it opens. A ticket of another integration stays a reference that the sync does not manage. An agent can also replace a ticket that no longer exists, by relinking an existing ticket or opening a new one.
 
 An agent acts as the person of the conversation or the run, and sees only the cases that person sees. It never accepts a risk, resolves a case only with evidence or once a person chose to reject and close it, and deletes one only for an admin. The **History** records each of its changes as **Agent**.
 

@@ -31,7 +31,7 @@ Its configuration is kept up to date by the registration and cannot be edited, w
 - On OpenAEV, the **Webhook secret**, which OpenAEV's events need, and, on a multi-tenant OpenAEV, the **Tenant ID**, which makes every OpenAEV tool work in that tenant.
 - On OpenCTI, the **Webhook secret**, and the Live writes field, which decides where the knowledge changes of agents go. Off, the default, agents stage their changes in a draft that a person reviews in OpenCTI. On, their changes go to the live graph with no review.
 
-With Live writes on, agents also get the tools that validate a draft and that create, update or delete labels, and they can delete any draft, not only those of their run. The setting is the default of the bound agents: each agent can override it on its **Tooling** tab, as [Create an agent](/xtm-one/build/agents/) shows.
+With Live writes on, agents also get the tools that validate a draft and that create, update or delete labels, and they can delete any draft, open or validated, not only those of their run. The setting is the default of the bound agents: each agent can override it on its **Tooling** tab, as [Create an agent](/xtm-one/build/agents/) shows.
 
 In a run no person is watching, such as an assignment or the background build of a CTEM cycle, XTM One does not send OpenCTI a request the person's role cannot pass. The tool answers that the request was not sent, and the run goes on, so the OpenCTI audit log records no refused access in that person's name. In a chat, the request goes to OpenCTI, since the person asked for it.
 
@@ -240,6 +240,24 @@ Grand Meridian Hotels gave XTM One a mail server. Hélène Marchetti wants **Cri
 
 She clicks **Create integration**, then **Test connection**, and binds `Grand Meridian mail` to **Crisis briefer**. Its next report goes to `soc-oncall@grand-meridian.example`. An email that also names an address at `harbor-cti.example`, or at a subdomain such as `paris.grand-meridian.example`, is refused whole.
 :::
+
+## Follow and cap the spend of an Abliteration account
+
+Abliteration serves OpenAI- and Anthropic-compatible models under policies its customer controls. An **Abliteration** integration, connected with an Admin API key of the Abliteration organization, gives agents seven read-only tools: the account and its balance, the costs and the usage per day or per model, the projects, a project's API keys without their secrets, and the policies. It also adds four tabs to the integration's page, **Usage**, **Projects**, **Policies** and **Models**, which only the people who manage the integration see, and only while AI is switched on.
+
+:::steps
+1. In the Abliteration Console, create an Admin API key for the organization with the permissions you will use: at least `billing:read`, for the balance, the costs and the usage.
+2. Open :menu[Tools & Integrations > Integrations], click **New Integration**, pick **Abliteration**, and paste the key as the API key.
+3. Optionally, paste a Project API key of the organization, the one that starts with `ak_`, in its own field: only it lists the models of its project and the organization's credits.
+4. Click **Create integration**, then **Test connection**. It checks the Admin API key, and the Project API key when you gave one; without `organization:read`, the key still passes, with a note that it lacks that permission.
+:::
+
+- **Usage** shows the organization's **Available balance**, what was **Spent this month**, what is **Owed** beyond the prepaid balance and the **Credits left**, then the **Monthly spend limit**, the **Cost per day**, in total, **Per project** or **Per line item**, and the **Usage per model**, over the last 7, 30 or 90 days.
+- **Projects** lists the projects with their cost over the last 30 days and their monthly limit. Click a project to list its API keys: **Create key** makes one, shown once, and the bin icon revokes one, which stops everything that calls Abliteration with it.
+- **Policies** lists what Abliteration monitors or blocks, with each policy's state and published version. You write, test and publish them in the Abliteration Console.
+- **Models** lists the models the Project API key's project may use, with their prices per million tokens.
+
+A part the Admin API key has no permission for says which permission is missing, in place of its figures. Creating and revoking keys and setting a limit belong to the holder of the account: an administrator for a company-managed integration, its owner otherwise. **Set a limit** asks for the **Monthly limit (USD)**, counted from the first of each month, UTC, and an optional **Alert threshold (%)**, at which Abliteration warns the organization's admins. Abliteration stops serving requests once the month's spend reaches the limit, and the change applies at once.
 
 ## Keep agents under the row level security of a Supabase project
 

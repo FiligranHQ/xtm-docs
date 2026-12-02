@@ -14,7 +14,7 @@ lanes:
   - label: At the center
     tone: core
     nodes:
-      - {id: xtmone, label: XTM One, icon: LogoXTMOne, note: "1.261126.1"}
+      - {id: xtmone, label: XTM One, icon: LogoXTMOne, note: "1.261130.0"}
 edges:
   - {from: opencrq, to: xtmone, label: "needs 1.261110.0+"}
   - {from: composer, to: opencti, label: "2+ from 7.260224.0"}

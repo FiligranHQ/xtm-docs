@@ -158,9 +158,9 @@ If local authentication was turned off, set `OPENAEV_AUTH-LOCAL-ENABLE=true` aga
 :::tab[XTM One]
 Local authentication is the **Local Authentication** switch in **Settings** > **Access and security** > **Authentication** of XTM One, on by default. While it is off, nobody can sign in with a password: leave it on to keep the bootstrap admin as a break-glass account.
 
-At every start, XTM One also gives the `XTM_ONE_ADMIN_EMAIL` account back the administrator role and re-enables it, so an account disabled or demoted in the interface works again after a restart. When XTM Hub decides who is an administrator of XTM One, it never demotes this account.
+XTM One refuses to demote, disable or delete the account of `XTM_ONE_ADMIN_EMAIL`, and at every start gives it back the administrator role and re-enables it. When XTM Hub decides who is an administrator of XTM One, it never demotes this account.
 
-No account of XTM One changes its own email in **My Profile**, and XTM One refuses an administrator's change of the email of this account: whoever holds that address is the platform administrator. To use another address, change `XTM_ONE_ADMIN_EMAIL` in `.env` and run `docker compose up -d`: XTM One then creates a new admin account with that address, and leaves the account of the previous address as it was.
+No account of XTM One changes its own email in **My Profile**, and XTM One refuses any change of the email of this account, on its page of **Users and groups** or through System for Cross-domain Identity Management (SCIM): whoever holds that address is the platform administrator. To use another address, change `XTM_ONE_ADMIN_EMAIL` in `.env` and run `docker compose up -d`: XTM One then creates a new admin account with that address, and leaves the account of the previous address as it was.
 :::
 :::tab[OpenCRQ]
 OpenCRQ has no local account to keep: **Sign in with XTM One** is its only way in, and the account of `XTM_ONE_ADMIN_EMAIL` is its super administrator. The break-glass account of XTM One is therefore the one of OpenCRQ too: once it has signed in to XTM One with its password, it opens OpenCRQ.

@@ -28,12 +28,12 @@ Each link is signed for one decision, one option, one recipient and the channel 
 ## Before you start
 
 - Open the link with the XTM One account it was sent to. Without a session, XTM One asks you to sign in first, then comes back to the link.
-- AI must be switched on to answer. While it is off, the page shows the decision read-only, with the reason.
+- Answering needs the Enterprise Edition with AI switched on. While AI is off for the platform or for your group, the page shows the decision read-only, with the reason.
 - The rules of the decision still apply: only the people it waits for can answer it.
 
 ## Answer with a link
 
-Click the button or the link of the option you choose. The page opens alone, without the menus of XTM One, and records your answer at once, with no second confirmation. It shows "Recording your answer:" with the option, then "Your answer is recorded." with the **Answer given**, who answered (**Answered by**) and when (**Answered at**). The agent goes on with your answer.
+Click the button or the link of the option you choose. The page opens alone, without the menus of XTM One, and records your answer at once, with no second confirmation. It shows "Recording your answer:" with the option, then "Your answer is recorded." with the **Answer given**, who answered (**Answered by**) and when (**Answered at**). The agent goes on with your answer, unless its automations are off: see [When your answer waits for its agent](#when-your-answer-waits-for-its-agent).
 
 To answer in your own words:
 
@@ -44,6 +44,12 @@ To answer in your own words:
 :::
 
 Under the card, **Open the source** opens what the decision is about in XTM One, such as the [work item](/xtm-one/use/work-history/#read-a-work-item) or the run.
+
+## When your answer waits for its agent
+
+An answer given with a link to the decision of a work item is recorded even when the agent that owns the work item cannot take it yet: none of that agent's automations that take the answer is on, such as when its fleet is paused or not set up. The page of the link still says "Your answer is recorded.", but the agent does not go on yet. The **Details** of the work item then carry a dated note, under the note of your answer: "ANSWER NOT APPLIED YET: no enabled automation of the owner agent takes this item; it is applied once its fleet or its listener is enabled."
+
+Do not answer again. Once the fleet is enabled or resumed, or such an automation is switched back on, XTM One applies your recorded answer, once. See [Run agents as a team with fleets](/xtm-one/build/fleets/#switch-its-automations-on).
 
 ## When a link answers nothing
 

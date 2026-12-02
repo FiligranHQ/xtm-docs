@@ -37,7 +37,7 @@ The agent stores the action in one of two forms. It picks the one that fits your
 
 | Form | What runs at that time | Fits |
 | --- | --- | --- |
-| **Exact** | One of the agent's tools, exactly as prepared when you asked: the message, its mentions and its target are sent as stored, with no model involved | Content that is final, such as a message you approved |
+| **Exact** | One of the agent's integration, channel or custom tools, exactly as prepared when you asked: the message, its mentions and its target are sent as stored, with no model involved. A tool of an MCP server cannot run this way: the agent schedules an instruction instead | Content that is final, such as a message you approved |
 | **Instruction** | The agent runs the instruction in the background, with its tools, as if you asked it then | Work that depends on what is true at that time, such as "check the open incidents and post a summary" |
 
 A time always carries its time zone. A time without one is refused rather than read as UTC. When the time an agent wrote is not your time zone on that date, for example across a daylight saving change, the agent is told, so it can correct it.
@@ -52,13 +52,27 @@ XTM One checks every minute for actions that are due, and runs each one once:
 
 The outcome is posted back in the conversation the action came from, and you receive a notification. The run shows in :menu[Work > Operations], labelled **Scheduled**.
 
-An action is never sent twice. A failure is retried, at most a few times, only when the action provably did not reach its target (the model provider could not be reached, the target answered "too many requests"). If XTM One restarts while sending an action, the item is blocked as interrupted: check the target, and reschedule it if needed.
+An action is never sent again blindly. A failure is retried, at most a few times, only when the action provably did not reach its target (the model provider could not be reached, the target answered "too many requests"). If XTM One restarts while running an action, the action goes on by itself: an instruction resumes where it stopped, and an exact call that may have reached its target goes to the agent, which checks the target first and makes the call only if it was not done. Such an action cannot be rescheduled: schedule a new one if needed. An action stopped by the emergency stop, or whose run was cancelled, is **Blocked** as interrupted.
 
 An action runs up to 15 minutes late, when the platform is busy. Past that, it is **Missed**: it is not run at a time nobody chose, and you are notified. Reschedule it to run it, or cancel it.
 
+## Schedule work on the files of a chat
+
+An **Instruction** scheduled from a chat runs in that chat's sandbox workspace, where the agent's code interpreter keeps its files: at the time, the agent reads the files it prepared with you, and writes there. A one-off that this run schedules in turn keeps the same chat, its workspace and the posting of its outcome. The chat must still exist; the files are those its workspace holds at that time, and a chat's workspace is deleted after 7 days without use by default (see [Let an agent run code in a sandbox](/xtm-one/use/sandbox-workspace/#limits-and-clean-up)).
+
+An instruction scheduled outside a chat, by an assignment run for example, starts with an empty workspace of its own. When its text names a `workspace/` file, the agent is warned that the run will not find it, and told to hand the file over another way: as a file of the conversation, as an attachment of the work item, or by scheduling from the chat that holds it.
+
+:::example[Check the night's hosts again before the day shift]
+On 12 April 2026 at 23:40, Paul Garnier has had **Night shift triage**, with its code interpreter, list the hosts that ran the Velvet Harbor loader in `workspace/velvet_harbor_hosts.csv`. He writes in the same conversation:
+
+> Tomorrow at 06:30, check the hosts in workspace/velvet_harbor_hosts.csv for new EDR alerts, and give me the list of those still active.
+
+The card shows an **Instruction** for Monday 13 April 2026, 06:30 (Europe/Paris). At 06:30, the agent opens the same `velvet_harbor_hosts.csv`, checks each host, and posts the list in Paul's conversation.
+:::
+
 ## Follow, cancel or reschedule
 
-A scheduled action is private to the person who asked for it, whatever the agent. You find it in four places:
+A scheduled action shows only to the person who asked for it, whatever the agent. One exception: in a chat with an agent you own, the agent can list and cancel the actions it, or another agent of yours it hands work to, scheduled for other people. You find your actions in four places:
 
 | Where | What you see and do |
 | --- | --- |
@@ -67,7 +81,7 @@ A scheduled action is private to the person who asked for it, whatever the agent
 | :menu[Work > Tasks], **Work Items** tab | Each action as a work item marked **Scheduled**: its time, its tool and target, a preview, then its outcome and **View the run**. The **Scheduled** filter shows them alone |
 | The agent's **Overview** | The **Coming up** card: your actions on that agent and its next assignment runs |
 
-**Cancel** and **Reschedule** work everywhere the action shows, and from the chat ("move it to 08:00"). Cancelling before the time runs nothing. A running action can no longer be moved, and one that ran cannot be moved: schedule a new one.
+**Cancel** and **Reschedule** work everywhere the action shows, and from the chat ("move it to 08:00"). Cancelling before the time runs nothing. A running action can no longer be moved, nor one that is **Done** or cancelled: schedule a new one. A **Blocked** or **Missed** action can be rescheduled, unless platform restarts cut its run.
 
 Every scheduled action, each cancel and reschedule, and the run that executed it are recorded in the audit log.
 

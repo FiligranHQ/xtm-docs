@@ -129,6 +129,8 @@ When the agent's owner loses access to a bound integration, for example because 
 
 Every saved change of the persona is a version in **Versioning**, to compare and roll back. The general settings also hold the **Platform routing model** choice: a lightweight model your administrator sets, suited to an agent that takes a narrow, repeated decision such as classifying or routing.
 
+The **Model** field of **Configuration** > **General** warns when a provider is retiring a model. The model's row shows a warning icon and reads "Retires on" with the date, followed by "replaced by" and the replacement model when the provider names one; without a date, it reads "Being retired", or "Being retired by its provider" when the provider names no replacement either. Once picked, the field adds "retires on" and the date, or "being retired", after the model's name. Dates are in Coordinated Universal Time (UTC). Only the Filigran AI Gateway reports retirements, so a model of another provider never shows the warning, and the wizard's **Model** option does not show it either. Move the agent to the replacement, or to **Platform default**, before that date.
+
 ## Give it recurring work with an assignment
 
 An assignment is a task the agent runs on its own: a prompt, and a trigger that says when. An agent can carry several, each with its own history of runs.

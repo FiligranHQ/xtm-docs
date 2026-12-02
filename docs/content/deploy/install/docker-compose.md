@@ -82,7 +82,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
    Start from the values `init` draws, never from `.env.sample` as it is. At each start, OpenCTI looks for credentials left at a known default value, such as `changeme` for its admin password, RabbitMQ or MinIO, and logs a warning that names each setting. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides warnings. With `APP__CREDENTIALS__SECURE_BY_DEFAULT=true` in the `environment` of `opencti`, OpenCTI refuses to start instead, and logs the error.
    :::
 
-2. Set the admin accounts. Give `OPENCTI_ADMIN_EMAIL`, `OPENAEV_ADMIN_EMAIL` and `XTM_ONE_ADMIN_EMAIL` the address of your administrator. `XTM_ONE_ADMIN_EMAIL` must be the admin email of the platforms XTM One connects to: OpenCTI and OpenAEV find the user of XTM One's requests by the email in its token.
+2. Set the admin accounts. Give `OPENCTI_ADMIN_EMAIL`, `OPENAEV_ADMIN_EMAIL` and `XTM_ONE_ADMIN_EMAIL` the address of your administrator. `XTM_ONE_ADMIN_EMAIL` must be the admin email of the platforms XTM One connects to: OpenCTI and OpenAEV find the user of XTM One's requests, its administrator included, by the email in its token, and a platform with no user of this address refuses them.
 
    ```bash
    ADMIN=admin@example.com
@@ -92,7 +92,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
 3. Set the mail server. Replace the `SMTP_*` values of `.env` with those of your relay: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_AUTH`, `SMTP_SSL_ENABLE`, `SMTP_STARTTLS_ENABLE` set to `true` or `false`. OpenAEV reads no mailbox by default (`OPENAEV_MAIL_IMAP_ENABLED=false`). To have it read one, set `OPENAEV_MAIL_IMAP_ENABLED=true` and the `IMAP_*` values: `init` leaves `IMAP_HOST`, `IMAP_USERNAME` and `IMAP_PASSWORD` empty.
 
    :::note
-   OpenAEV uses every `SMTP_*` value. OpenCTI uses only `SMTP_HOST`, on port 25 without authentication, as `docker-compose.yml` sets it. To send OpenCTI mail through an authenticated relay, see [Configure the shared services](/deploy/configure/shared-services/).
+   OpenAEV uses every `SMTP_*` value. OpenCTI uses only `SMTP_HOST`, on port 25 without authentication, as `modules/opencti.yml` sets it. To send OpenCTI mail through an authenticated relay, see [Configure the shared services](/deploy/configure/shared-services/).
    :::
 
 4. Fit Elasticsearch to the host. `ELASTIC_MEMORY_SIZE` is the Java heap of Elasticsearch, `4G` in `.env.sample`.
@@ -166,7 +166,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
    An integration that runs on another host, outside XTM Composer, needs to reach some of these services. See [Run an integration without XTM Composer](/deploy/integrations/manual/) before you close them.
    :::
 
-7. Pin the versions. `docker-compose.yml` uses the `latest` tag, so every `docker compose pull` could upgrade a platform. Write the releases you install in `docker-compose.override.yml` with the commands of [Pin the image versions](#pin-the-image-versions), here the current ones: `OPENCTI_VERSION=7.261127.0`, `OPENAEV_VERSION=3.261201.0`, `XTM_ONE_VERSION=1.261129.0` and `OPENCRQ_VERSION=0.261130.0`.
+7. Pin the versions. `docker-compose.yml` uses the `latest` tag, so every `docker compose pull` could upgrade a platform. Write the releases you install in `docker-compose.override.yml` with the commands of [Pin the image versions](#pin-the-image-versions), here the current ones: `OPENCTI_VERSION=7.261127.0`, `OPENAEV_VERSION=3.261201.0`, `XTM_ONE_VERSION=1.261130.0` and `OPENCRQ_VERSION=0.261130.0`.
 
    The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. xtm-docker pins RustFS, the S3 storage, to `1.0.4`. XTM Composer, the `alpine/openssl` key generator and the AWS command line interface of `opencrq-bucket-init` keep `latest`. Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
 
@@ -284,7 +284,7 @@ These commands pin the OpenCTI, OpenAEV, XTM One and OpenCRQ images of the stack
 ```bash
 OPENCTI_VERSION=7.261127.0
 OPENAEV_VERSION=3.261201.0
-XTM_ONE_VERSION=1.261129.0
+XTM_ONE_VERSION=1.261130.0
 OPENCRQ_VERSION=0.261130.0
 touch docker-compose.override.yml
 sed -i.bak '/^# Pinned versions/,$d' docker-compose.override.yml

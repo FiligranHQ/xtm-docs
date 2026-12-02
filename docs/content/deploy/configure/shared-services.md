@@ -174,8 +174,8 @@ OpenCTI keeps its event stream in Redis, among other things; XTM One uses it too
 :::tab[XTM One]
 | Variable | Default | Set it to |
 | --- | --- | --- |
-| `REDIS_URL` | `redis://redis:6379` | The URL of your Redis. Set it on `xtm-one` and `xtm-one-worker` |
-| `REDIS_PASSWORD` | | The password of your Redis |
+| `REDIS_URL` | `redis://localhost:6379` | The URL of your Redis, with its password in standalone mode: `redis://:<password>@redis.example.com:6379`. Set it on `xtm-one` and `xtm-one-worker`. xtm-docker sets `redis://redis:6379` |
+| `REDIS_USERNAME`, `REDIS_PASSWORD` | | The credentials of your Redis, in sentinel mode only |
 | `REDIS_MODE` | `standalone` | `sentinel`, with `REDIS_SENTINEL_HOSTS` and `REDIS_SENTINEL_SERVICE` |
 :::
 ::::
@@ -371,8 +371,9 @@ OpenAEV, OpenCRQ and XTM One share the `pgsql` instance, each with its own datab
 - OpenAEV connects with the superuser of the instance, `POSTGRES_USER` and `POSTGRES_PASSWORD` of `.env`.
 - XTM One connects with its own role, `XTM_ONE_POSTGRES_USER` and `XTM_ONE_POSTGRES_PASSWORD`, which must differ from the superuser. At every start, the `xtm-one-db-init` service creates that role, the `xtm_one` database and the `vector` extension (pgvector) that XTM One needs. Only a superuser can create that extension.
 - OpenCRQ connects with its own role too, `OPENCRQ_POSTGRES_USER` (`opencrq`) and `OPENCRQ_POSTGRES_PASSWORD`, which must differ from the superuser and from the XTM One role. At every start, the `opencrq-db-init` service creates that role, sets its password from `.env`, and creates the `opencrq` database it owns. The only extension OpenCRQ creates, `unaccent`, is a trusted one: the role, as owner of the database, needs no superuser right. A managed PostgreSQL may allow extensions one by one, such as the `azure.extensions` parameter of Azure Database for PostgreSQL. Add `unaccent` to that list before OpenCRQ's first start: otherwise its first migration fails, and OpenCRQ stops. Set `OPENCRQ_POSTGRES_USER` once: changed after the first start, the `opencrq` database and its tables stay owned by the old role.
-- `infra/postgresql.yml` starts PostgreSQL with `max_connections=200`: OpenAEV opens up to 20 connections, XTM One up to 40 per process (25 in its main pool, 10 for its traces, 4 for the signals it receives from OpenCTI, 1 for its readiness probe), over its web processes and its worker, and OpenCRQ about 50 at peak. Keep at least this value on your own server.
-- It also gives the container 1 GB of shared memory (`shm_size`): parallel queries pass their rows through it, and the aggregates of OpenCRQ fail past the 64 MB a container gets by default.
+- `infra/postgresql.yml` starts PostgreSQL with `max_connections=200`: OpenAEV opens up to 20 connections, XTM One up to 40 per process, over its web processes and its worker, and OpenCRQ about 50 at peak. Keep at least this value on your own server.
+- Those 40 connections of XTM One are its request pool, 25 (`DB_POOL_SIZE` and `DB_MAX_OVERFLOW`, 15 and 10), its trace pool, 10 (`TRACING_DB_POOL_SIZE` and `TRACING_DB_MAX_OVERFLOW`), the 4 of `CTEM_SIGNAL_INTAKE_DB_POOL_SIZE` that record the signals of its CTEM sources, and the one of its readiness check. A resync of the CTEM signals, which reads the sources again after a purge or on the routes an administrator chooses, opens none of its own: it holds up to `CTEM_SIGNAL_RESYNC_CONCURRENCY` connections of the request pool at once, `12` by default and `20` at most, so the screens keep the others.
+- `infra/postgresql.yml` also gives the container 1 GB of shared memory (`shm_size`): parallel queries pass their rows through it, and the aggregates of OpenCRQ fail past the 64 MB a container gets by default.
 
 To use your own PostgreSQL server:
 
@@ -564,7 +565,7 @@ Only a default password counts: the user name is reported with it when it is a d
 - `false`, the default: OpenCTI starts, and logs the warning `Default credentials are configured, change them` with the names of the settings, never their values. A later version refuses to start with them. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides this warning.
 - `true`: OpenCTI logs `Default credentials check failed` and stops.
 
-In xtm-docker, OpenCTI takes the RabbitMQ and S3 credentials from `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` of `.env`. The `init` command of [Install with Docker Compose](/deploy/install/docker-compose/) draws random values for them; `.env.sample` holds `changeme` for both passwords and for the RabbitMQ user. Once `.env` holds your own values, turn the check on, so that a default value can no longer reach production:
+In xtm-docker, OpenCTI takes the RabbitMQ and S3 credentials from `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` of `.env`. The `init` command of [Install with Docker Compose](/deploy/install/docker-compose/) draws random values for both passwords, names the RabbitMQ user `xtm` and keeps `opencti` as the S3 user; `.env.sample` holds `changeme` for both passwords and for the RabbitMQ user. Once `.env` holds your own values, turn the check on, so that a default value can no longer reach production:
 
 ```yaml
 services:

@@ -27,7 +27,9 @@ There are up to three layers, and the nearest wins, dimension by dimension:
 
 1. The **Run budget** of the agent's **Value** tab. It applies wherever the agent runs, chat included.
 2. For an agent that is a member of a fleet, the **Run defaults** of that fleet's **Fleet settings**. They fill only the limits the agent leaves empty and, like the agent's run budget, only an administrator sets them above the platform budget.
-3. The platform budget, the default every run inherits and the ceiling nobody but an administrator can exceed.
+3. The platform budget, the ceiling nobody but an administrator can exceed. Every assignment run inherits it. A chat answer or a flow step inherits it only when the agent, its fleet or the flow sets at least one field of the budget: otherwise, it runs with no budget.
+
+In a flow, a **Budget** node wired to the agent adds a layer that can only tighten the limits of the agent and its fleet: where both set a limit, the lower one applies.
 
 A run budget that pins only the cost does not lift the token limit: the fleet's or the platform's still applies. The fleet layer counts only for the fleet the agent is a member of: an agent that another fleet calls on runs on its own fleet's defaults. A ready-made fleet applies its run defaults only once one of its automations is switched on, and the built-in agents it gathered from earlier versions keep their own budgets. See [Run agents as a team with fleets](/xtm-one/build/fleets/).
 
@@ -40,7 +42,7 @@ A run budget that pins only the cost does not lift the token limit: the fleet's 
 ## Set the agent's budget
 
 :::steps
-1. Open :menu[Orchestration > Agents], the agent, then its **Value** tab. The **Run budget** card follows the agent's return on investment (ROI); each of its fields shows what it inherits when it is empty.
+1. Open :menu[Orchestration > Agents], the agent, then its **Value** tab. The **Run budget** card follows the agent's return on investment (ROI); each of its fields shows the platform's value when it is empty. For a fleet member, the fleet's **Run defaults** fill an empty field instead, though the card does not show them.
 2. Fill only the limits you want to pin for this agent:
 
    | Field | Bounds | Note |
@@ -71,17 +73,18 @@ A run that spends its whole budget on work would have nothing left for the call 
 A cost ceiling usually means "do not spend more than this at this quality", not "abandon the task". With **Finish on a cheaper model** on (**Enable the failsafe**), a run that reaches its cost ceiling switches to a cheaper model, once, and carries on. The rest of the run, its answer included, is charged at that model's prices, so the ceiling still holds. The agent is told of the switch, and the run's trace records it.
 
 - **Fallback model** chooses the model. **Platform fallback model** uses the **Fallback Model** an administrator sets in :menu[Administration > Settings > AI and models > Models]: see [Set up the platform in Settings](/xtm-one/administer/settings/#ai-and-models).
+- With no **Fallback Model** set, **Platform fallback model** uses the fallback model that the Filigran AI Gateway marks, on a gateway the run's user may use. The **Fallback Model** card shows that model with the badge **Automatic**, and the option reads it in parentheses, such as **Platform fallback model ({value})**. With no gateway marking one, the run stops at its ceiling.
 - It acts on cost only: a cheaper model buys no extra tokens, tool calls or time.
-- The switch is refused, and the run stops at its ceiling, when the fallback has no known price, when its context window cannot hold the agent's instructions, or when it would drop a structured output the run depends on.
+- The switch is refused, and the run stops at its ceiling, when the fallback has no known price, is the model the run already uses, cannot hold the agent's instructions in its context window, accepts fewer tools than the run offers, or is on another provider while the run depends on a structured output.
 
-The reserve, the failsafe and the fallback model need no administrator: none of them can raise what a run spends. The failsafe is off on the platform by default; the **Run budget** card says what the agent inherits.
+The reserve, the failsafe and the fallback model need no administrator: none of them can raise what a run spends. The failsafe is off on the platform by default; the **Finish on a cheaper model** card says what the agent inherits.
 
 ## What happens when a budget runs out
 
 The run stops calling the model and writes its answer from the work it completed, using the reserve. The answer says which limit was reached, so you get a shorter result rather than a failure.
 
 :::warning
-A limit lower than the cost or tokens of a single model call makes every run stop at once and return a summary of tool output, and the platform logs a warning at the start of each run. Raise the budget.
+A limit lower than the cost or tokens of a single model call makes every run stop at once and return a summary of tool output, unless the failsafe can start it on the cheaper model. The platform logs a warning at the start of each run. Raise the budget.
 :::
 
 :::example[Keep the night triage agent cheap, and let the weekly brief run long]

@@ -57,7 +57,7 @@ The engineer checks the versions of Docker and Docker Compose, the processor and
 
 ### Install the stack on one host
 
-In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and token, and a copy goes to the team's secret store ([step 3](/deploy/install/docker-compose/)). `OPENCTI_ADMIN_EMAIL`, `OPENAEV_ADMIN_EMAIL` and `XTM_ONE_ADMIN_EMAIL` all read `admin@example.com`. Each platform's public URL is built from its `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT`, here `https`, its host name and `443`. `docker-compose.override.yml` publishes OpenCTI on `127.0.0.1:8080`, OpenAEV on `127.0.0.1:8081`, XTM One on `127.0.0.1:8090` and OpenCRQ on `127.0.0.1:8082` for the proxy, keeps Elasticsearch and Redis on the host itself, and pins the versions: OpenCTI `7.261127.0`, OpenAEV `3.261126.1`, XTM One `1.261126.1`, OpenCRQ `0.261123.0`.
+In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and token, and a copy goes to the team's secret store ([step 3](/deploy/install/docker-compose/)). `OPENCTI_ADMIN_EMAIL`, `OPENAEV_ADMIN_EMAIL` and `XTM_ONE_ADMIN_EMAIL` all read `admin@example.com`. Each platform's public URL is built from its `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT`, here `https`, its host name and `443`. `docker-compose.override.yml` publishes OpenCTI on `127.0.0.1:8080`, OpenAEV on `127.0.0.1:8081`, XTM One on `127.0.0.1:8090` and OpenCRQ on `127.0.0.1:8082` for the proxy, keeps Elasticsearch and Redis on the host itself, and pins the versions: OpenCTI `7.261127.0`, OpenAEV `3.261126.1`, XTM One `1.261130.0`, OpenCRQ `0.261130.0`.
 
 ### Make XTM One usable
 
@@ -73,7 +73,7 @@ OpenCRQ starts with the stack, after two one-shot services ([its setup](/deploy/
 
 ### Finish the configuration of XTM One
 
-Neither xtm-docker nor the module's Compose file passes XTM One a mail server: until `SMTP_HOSTNAME` is set on both containers, XTM One sends no invitation and writes the link of a password reset in its log ([step 7](/deploy/configure/xtm-one/)). The same page sets the security headers of its pages and the size of its processes. `XTM_ONE_SECRET_KEY` never changes once XTM One has started: it encrypts the credentials XTM One stores.
+Neither xtm-docker nor the module's Compose file passes XTM One a mail server: until `SMTP_HOSTNAME` is set on both containers, XTM One sends no email ([step 7](/deploy/configure/xtm-one/)). It refuses an invitation or a password reset sent by email, and drops a user's own reset request with a warning in its log. An administrator still gets the link of an invitation or a reset from the API, with `send_email=false`. The same page sets the security headers of its pages and the size of its processes. `XTM_ONE_SECRET_KEY` never changes once XTM One has started: it encrypts the credentials XTM One stores.
 
 ### Watch it
 

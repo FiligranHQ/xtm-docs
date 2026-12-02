@@ -73,7 +73,7 @@ XTM Composer always manages both OpenCTI and OpenAEV.
    docker compose up -d
    ```
 
-   Docker Compose creates the services that did not run, recreates those whose configuration changed, such as `xtm-composer`, and leaves the others alone. The first start of OpenCTI or OpenAEV creates its indices and databases: allow a few minutes.
+   Docker Compose creates the services that did not run and recreates those whose configuration or image changed. Unless you pinned the versions, `docker compose pull` downloads the `latest` image of each service. This step then also upgrades the modules that already ran: read [Upgrade](/deploy/upgrade/) before you run it. The first start of OpenCTI or OpenAEV creates its indices and databases: allow a few minutes.
 
    :::verify
    ```bash

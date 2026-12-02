@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "1.261129.0",
-  "source": "XTM-One-Platform/xtm-one@9684b08: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "version": "1.261130.0",
+  "source": "XTM-One-Platform/xtm-one@50e6b8e: backend/app/core/config.py, docs/docs/deployment/configuration.md",
   "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations**, and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [
@@ -1271,7 +1271,7 @@
             "`AGENT_LOOP_BUDGET_FALLBACK_ENABLED`",
             "",
             "`false`",
-            "When the **cost** budget can no longer pay for the next model call, continue the run on the platform's fallback model (Settings → AI Models → Fallback Model / `DEFAULT_FALLBACK_MODEL`) instead of stopping. One downgrade per run. Only cost qualifies — a cheaper model buys no extra tokens, tool calls, or time. An individual agent or flow may turn this on for itself even when it is off here: it cannot raise the cost ceiling, so it is not a privileged change."
+            "When the **cost** budget can no longer pay for the next model call, continue the run on the platform's fallback model (Settings → AI Models → Fallback Model / `DEFAULT_FALLBACK_MODEL`, else the one the Filigran AI Gateway marks) instead of stopping. One downgrade per run. Only cost qualifies — a cheaper model buys no extra tokens, tool calls, or time. An individual agent or flow may turn this on for itself even when it is off here: it cannot raise the cost ceiling, so it is not a privileged change."
           ]
         }
       ]
@@ -3673,6 +3673,15 @@
             "",
             "`4`",
             "The number of PostgreSQL connections the CTEM signal intake keeps for itself (4 by default, at least 1), apart from the platform's own pool. A signal source's webhook delivery is stored at once and answered `202`; the autonomous tick then records the queued signals on these connections, so a large OpenCTI catch-up never takes the connections the interface waits on. Raise it to drain a large backlog faster, and count it in the connections your PostgreSQL allows."
+          ]
+        },
+        {
+          "key": "CTEM_SIGNAL_RESYNC_CONCURRENCY",
+          "cells": [
+            "`CTEM_SIGNAL_RESYNC_CONCURRENCY`",
+            "",
+            "`12`",
+            "How many entities a resync of the CTEM signals records at once, across every route it reads at the same time (12 by default; a value under 1 reads as 1, one over 20 as 20). The resync reads the signal sources again after a purge, or on the routes an administrator chooses. Each entity in progress holds one connection of the platform's request pool (`DB_POOL_SIZE` plus `DB_MAX_OVERFLOW`, 25 by default), so the ceiling of 20 leaves the screens some. Raise it to resync a large inventory faster; lower it if the screens wait on the database while a resync runs."
           ]
         },
         {

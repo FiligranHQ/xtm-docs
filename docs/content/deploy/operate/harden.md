@@ -66,7 +66,7 @@ The health endpoints of OpenCTI and OpenAEV answer only with their key; those of
 
 ## Limit who gets an OpenCRQ account
 
-OpenCRQ signs its users in through XTM One, and gives an account to an XTM One user at their first sign-in, unless another account already holds their email, even one who is a member of no tenant: they then read **You don't have access to OpenCRQ yet** until an administrator adds them. Who can sign in to OpenCRQ is therefore who can get an XTM One account.
+OpenCRQ signs its users in through XTM One. At their first sign-in, an XTM One user takes the account an administrator already added with their email, or gets a new one. Only an account tied to another XTM One user with the same email refuses them. A user who is a member of no tenant gets an account too, and reads **You don't have access to OpenCRQ yet** until an administrator adds them. Who can sign in to OpenCRQ is therefore who can get an XTM One account.
 
 In XTM One, keep **Local Registration** off, or limit new accounts to your domains with **Allowed email domains**, and do the same for the **On-the-fly user creation** of each single sign-on method. See [Decide who gets an account](/xtm-one/administer/sso/#decide-who-gets-an-account) in XTM One.
 
@@ -296,7 +296,15 @@ Unset, it follows `app:graphql:secure_by_default`: the playground is off when th
 
 Set it to `false` if your users do not need it. Without the playground, the [GraphQL schema reference](/reference/opencti/graphql-schema/) still documents every query and mutation.
 
-`app:graphql:playground:force_disabled_introspection` is `true` by default, but xtm-docker sets it to `false`, for OpenAEV's Coverage connector: signed-in users can then introspect the API, which returns the whole schema. Set it to `true` to refuse introspection even with the playground on, once your OpenAEV no longer needs it. Without the playground, or with the interface turned off, introspection stays refused.
+`app:graphql:playground:force_disabled_introspection` is `true` by default, but xtm-docker sets it to `false`: signed-in users can then introspect the API, which returns the whole schema.
+
+:::only{opencti=">=7.261127"}
+OpenAEV's Coverage connector needs this key at `false` only with the [secure GraphQL defaults](#secure-graphql-defaults), together with `app:graphql:playground:enabled` at `true`. Otherwise, set it to `true` to refuse introspection even with the playground on. Without the playground, or with the interface turned off, OpenCTI refuses the whole schema, `__schema`, but still answers the `__type` queries of signed-in users unless `app:graphql:secure_by_default` is `true`. A `__type` query reads one type.
+:::
+
+:::only{opencti="<7.261127"}
+Set it to `true` to refuse introspection even with the playground on. This key, the playground and the interface only decide on the whole schema, `__schema`: OpenCTI still answers `__type` queries, which read one type, such as the one OpenAEV sends before it registers its Coverage connector.
+:::
 
 ### Artifact archives
 

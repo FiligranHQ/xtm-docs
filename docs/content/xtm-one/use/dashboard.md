@@ -10,7 +10,7 @@ migrated_from:
   - xtm-one:/usage/home-dashboard/
 ---
 
-The home dashboard of XTM One, the **CTEM Command Center**, opens from :menu[Home] at the top of the left navigation. It says at a glance how exposed the organization is across the XTM platform. It also says what to act on first, and what the AI agents already did about it. It scores each stage of continuous threat exposure management (CTEM), from the attack surface in scope to the fixes, from what OpenCTI and OpenAEV hold. It averages them into one exposure posture out of 100, read twice: as measured from the data, and in your organization context. This page reads each part, top to bottom, and arranges the dashboard your way. How OpenCRQ opens the same command center is in [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
+The home dashboard of XTM One, the **CTEM Command Center**, opens from :menu[Home] at the top of the left navigation, unless you chose a custom dashboard as your home with **Use as my dashboard**. It says at a glance how exposed the organization is across the XTM platform. It also says what to act on first, and what the AI agents already did about it. It scores each stage of continuous threat exposure management (CTEM), from the attack surface in scope to the fixes, from what OpenCTI and OpenAEV hold. It averages them into one exposure posture out of 100, read twice: as measured from the data, and in your organization context. This page reads each part, top to bottom, and arranges the dashboard your way. How OpenCRQ opens the same command center is in [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
 
 ::diagram{id=xtm-one-dashboard-posture}
 
@@ -30,6 +30,7 @@ Above it, notices say what waits for a person, and go away once it is done:
 - the work items waiting for you, naming the one waiting longest: **Review** opens it, or the **Waiting for me** view of :menu[Work > Tasks] when several wait;
 - a missing default model or AI provider, with **Configure** or **Configure AI Models** for an administrator;
 - knowledge base documents that failed to index, or that are being indexed again, with **View Docs**;
+- for an administrator, the critical findings open in Platform Health, naming the most recent: **Review** opens Platform Health;
 - an integration of yours that shares your personal OAuth credentials: **Stop sharing** opens it, and its cross, **Keep sharing**, closes the notice on every device;
 - in the Community Edition, **AI is not activated - this deployment runs Community Edition**, with **Start free trial**, **Contact sales** and, for an administrator, **Activate**.
 
@@ -41,9 +42,9 @@ An administrator also reads whether the organization context is complete. **Set 
 
 ### When AI cannot run
 
-In the Community Edition, or while no default model is configured, the command center keeps its exposure figures and leaves out what needs AI:
+In the Community Edition, while no default model is configured, or with AI switched off for your group, the command center keeps its exposure figures and leaves out what needs AI. With AI off for your group, :menu[Home] shows a page that says so; the command center, opened from **Open the dashboard** in the command palette, says "AI is disabled for your group. Ask an administrator if you need it."
 
-- Where **Start chatting** would be, a sentence says why. An administrator also gets the way forward: **Start free trial** and **Activate License** in the Community Edition, **Configure a model** while no default model is set. Anyone else reads whom to ask, such as "Ask your administrator to activate a license."
+- Where **Start chatting** would be, the way forward shows. In the Community Edition, an administrator reads why, with **Start free trial** and **Activate License**. While no default model is set, an administrator gets only **Configure a model**. Anyone else reads whom to ask, such as "Ask your administrator to activate a license."
 - The posture line leaves out the agents watching. **Exposure briefing** keeps its greyed sample, and the **AI assessment** of each stage page shows the same sentence.
 - **Act now** leaves out the rows that lead to the chat. The row of a gap in detection coverage opens the **Discovery** stage.
 - **Add a widget** offers two exposure figures of the vertical in place of **Agents** and **Agentic executions**: **Critical CVEs** and **ATT&CK exercised** for **Cyber**, **Channels monitored** and **Open incidents** for **FIMI**, **Leaked credentials** and **Containment** for **Fraud**.
@@ -83,11 +84,12 @@ When some widgets keep a period of their own, a chip says how many: hover it to 
 - two rings, the outer one for the **Measured** score and the inner one for the score **In your context**, each with its figure;
 - the band, and the change over 30 days, such as "+4 / 30 d";
 - the stage's key figure as a bar, with its change: breadth of the scope, detection coverage, critical exposures, attacks prevented, or fixes closed;
-- a trend line over 30 days, and a dot when a recommended action for the stage waits.
+- a trend line over 30 days, and a dot when a recommended action for the stage waits;
+- the open cases of the stage, and how many wait for a person, such as "3 open cases, 1 waiting": click the line to open them.
 
 Hover a column to read every figure. A stage with no connected module gives a link such as **Connect OpenCTI**, or says **No data**. A stage with too little data says **Not enough data to score**. A stage measured without an organization context offers **Add organization context**. A spinner shows while the posture or the stage's assessment is computed again. **Export CSV** downloads the posture, the stages and their figures as a CSV file, once the posture is computed from a connected instance. When the known-exploited count of your software is computed, the file also gives **Known-exploited in your software** and the products affected.
 
-Click a column to open the stage's page. Its header gives the **Stage score** and the score in your **Organization** context, with **Back to Command Center**. **History** draws the scores over **30 days** or **90 days**. The **AI assessment** is the stage analyst agent's reading of the stage. When AI can run, it is written again on your visit once it is more than 7 days old, marked **Out of date** meanwhile. Opening the dashboard does the same for every covered stage. **Refresh** writes it now, and **Follow up in chat** continues it in a conversation.
+Click a column to open the stage's page. Its header gives the **Stage score** and the score in your **Organization** context, with **Back to Command Center**. **History** draws the scores over **30 days** or **90 days**. The **AI assessment** is the stage analyst agent's reading of the stage. When AI can run, it is written again on your visit once it is more than 7 days old, marked **Out of date** meanwhile. Opening the dashboard does the same for every covered stage. **Refresh** writes it now, and **Follow up in chat** continues it in a conversation. The stage analysts are members of the CTEM loop fleet: while that fleet is paused, or the stage's analyst agent is turned off, the assessment is not written again, and the one on screen stays.
 
 The last column, **Governance & Risk**, sets your exposure posture against its target. It gives the two scores of the posture, measured and in your organization context, their change, and the posture target of the organization profile, or "No posture target yet". Once an OpenCRQ instance is registered, **Open in OpenCRQ** opens it, for the risk priced in money. Click the column to open the **Governance & Risk** page: see [Follow your exposure posture against its target](/xtm-one/use/governance/).
 
@@ -102,6 +104,8 @@ The last column, **Governance & Risk**, sets your exposure posture against its t
 
 **Show more** draws every finding and step. The refresh button, **Generate my briefing**, writes yours now; **View full briefing** opens it on its own page, with **Refresh** and **Back to Command Center**. Until your first briefing is written, the widget shows a greyed sample marked **Sample**.
 
+The **Exposure Briefing Analyst** is a member of the CTEM loop fleet. While an administrator has paused that fleet, or turned the agent off, no new briefing is written, neither on your visit nor with **Generate my briefing**: the briefing on screen stays as it is, and no error shows. **Resume**, on the fleet's page, lets it write again: see [Run agents as a team with fleets](/xtm-one/build/fleets/#switch-its-automations-on).
+
 The analyst also reads the open cases you can see, the highest priority first, with the validations of up to five of them. A conclusive validation of a case outweighs the OpenAEV expectation score of the same simulation or asset. When OpenAEV scored a check as a success and a case citing that simulation holds a failed validation, the briefing reports the exposure the case recorded. It adds a **CTEM case** finding that names the conflict and links to the case. When a source cannot be read, the summary ends by naming it, and a finding of an earlier briefing from that source reads "not re-checked".
 
 While the organization profile was never saved, your briefing says **This briefing is generic**: the analyst cannot rank findings by your sector, regions, primary assets or software. An administrator gets **Set up organization context**, then generates the briefing again; anyone else reads that an administrator can set it up. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
@@ -111,10 +115,11 @@ While the organization profile was never saved, your briefing says **This briefi
 **Act now** ranks what to do, the most urgent first, and marks the first row **Do first**. Under its title, each row says why it is there, and gives its priority. The queue holds:
 
 - the work items waiting for you, and the runs waiting for your approval;
+- the open cases of the CTEM loop, P1 first, up to five, and each case a fleet is working on, naming the fleet;
 - what the connected modules found, one row per stage: known-exploited exposures to triage, failed OpenAEV expectations, a stage with a connected module but no data, a gap in detection coverage;
-- the modules to connect and, for administrators, **Wire in your security stack**.
+- the modules to connect and, for administrators while fewer than four integrations are connected, **Wire in your security stack**.
 
-A bar above the rows splits the queue by source, each with its count: **Posture**, Blind spots (the stages to connect), **Setup**, and Waiting for you. A dot of its source's color leads each row. **Refreshing...** shows in the header while the posture or the stage assessments are computed again. When failed expectations of several types share the same count, their row names the types in one phrase.
+A bar above the rows splits the queue by source, each with its count: **Posture** (the cases count here too), Blind spots (the stages to connect), **Setup**, Waiting for you, and **Fleet working** while a fleet works on a case. A dot of its source's color leads each row. **Refreshing...** shows in the header while the posture or the stage assessments are computed again. When failed expectations of several types share the same count, their row names the types in one phrase.
 
 The button of a row opens what to act on: the waiting work items, the executions, the page of its stage, or the connection steps. **Triage**, on the known-exploited row, opens the **Prioritization** stage, beside the top exposures. **Review**, on a failed expectation, opens the **Validation** stage, with the failed expectations per type and their simulations. Three rows show; **Show all** opens the others. The queue leaves the briefing's next steps to the briefing. With nothing to act on, it says "No recommended action yet".
 

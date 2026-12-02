@@ -43,11 +43,20 @@ The **CPE** fact gives the Common Platform Enumeration (CPE) name of the softwar
 
 A new vulnerability signal reaches the software of your inventory through the software that OpenCTI relates to its Common Vulnerabilities and Exposures (CVE) identifier, by name or by CPE. XTM One matches on three things:
 
-- **The product.** A name matches as a whole name, not as one of its words. A bare operating system or vendor name, such as `Windows`, `Linux` or `Microsoft`, names only itself: never `Windows Server` nor `Microsoft Excel`. A generic word, such as `Client` or `Agent`, names only a software of that exact name.
+- **The product.** A name matches as a whole name, not as one of its words. The version that closes a name is not part of it, nor its repeat in brackets: `Google Chrome 105.0.5176.1 (105.0.5176.1)` names `Google Chrome`. A bare operating system or vendor name, such as `Windows`, `Linux` or `Microsoft`, names only itself: never `Windows Server` nor `Microsoft Excel`. A generic word, such as `Client` or `Agent`, names only a software of that exact name.
 - **The platform.** A software built for one operating system, by its CPE or its name (`Office for Windows`), never reaches an asset that reports another one. When either side is unknown, the match stands.
-- **The version.** An install verifies the version when it reports one: inside the version or range the CVE's software names, or, when that names none, below the CVE's fixed version. The fixed version comes from the signal, else from the software that remediates the vulnerability in OpenCTI, else from a course of action that names a version.
+- **The version.** An install verifies the version when it reports one: inside the version or range the CVE's software names, or below the CVE's fixed version when the CVE's software names no version, or only exact versions the install does not run. The fixed version comes from the signal, else from the software that remediates the vulnerability in OpenCTI, else from a course of action that names a version.
 
 A vulnerability that reaches assets by software name only, with no running version verified, opens no case. Its signal stops as **Unmatched**, with "Version not verified: matched on 1 asset by software name, no running version proven". It becomes a case once an asset reports the affected product with its version. A signal that names its asset, or whose source proves the exposure, keeps its path to a case.
+
+## How a threat reaches a software
+
+A **Relevant new threat or actor** signal reaches the software of your inventory through the software names the threat lists, with the product and platform rules of a vulnerability, and two more:
+
+- **One word is not a name.** A one-word software of your inventory, such as `react` or `open`, never reaches a longer name the threat lists by one of its words, such as `React Server Components` or `NGINX Open Source`. A product word followed only by edition words still names the product: `nginx` reaches `NGINX Open Source`.
+- **No version, no case.** A threat that meets your software with no running version verified opens no case when its signal names no asset, group or repository, and no signal of another lens confirms it. Its signal stops as **Unmatched**, with "Version not verified: matched on 1 asset by software name, no running version proven".
+
+An asset the threat meets by a software name alone stays in the signal's record as a possible exposure, never one of the assets of its case.
 
 ## Read its dependencies
 

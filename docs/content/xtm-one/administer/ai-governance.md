@@ -38,6 +38,8 @@ Where prompts are processed is the provider's choice:
 
 Choose the providers, and who may use each one, in :menu[Administration > Settings > AI and models > Models]: see [Set up the platform in Settings](/xtm-one/administer/settings/#ai-and-models).
 
+A failed call can reach another provider. When a chat or run model still fails after its retries (a rate limit, an overload, a provider error), XTM One tries the **Fallback Model** of the same **Models** section first, then the default models of the other configured providers. It only fails over to providers the person may use, never to another team's. With no **Fallback Model** set, the fallback model your AI Gateway marks takes its place: the card shows it with the badge **Automatic**. To keep prompts on one provider, make it the only chat provider people may use.
+
 A **Fallback Model** of image, video, speech or music generation, in :menu[Administration > Settings > AI and models > Media], may be on another provider. When the default model cannot serve a generation (the provider does not answer, a quota runs out, the model is no longer served), the fallback's provider receives that request instead. For image, speech and music, a fallback on a provider the person may not use is skipped. Leave it on **None** to keep every generation on the default model's provider.
 
 ## Scope what each agent reaches
@@ -48,7 +50,7 @@ An agent only sends what it can reach. Keep each one to what its task needs:
 - per assignment, a narrower set of tools and knowledge bases than the agent's;
 - its **Guardrails**, the rules it always follows ("never send external email"), kept apart from its persona so that an edit to its tone cannot erase them.
 
-XTM One adds its own protections to every run: it records attempts to make an agent ignore its rules (prompt injection, jailbreak) as security events, and blocks them only when they are of high severity and come from an anonymous person, on the public chat or in a channel; it wraps what agents fetch from outside (web pages, webhook payloads) so that it reads as data and not as instructions, adds fixed security instructions to every agent, and corrects the links to modules an answer gives. To block such attempts, connect Nova: see [Protect agents from prompt injection with Nova](/xtm-one/administer/prompt-safety/).
+XTM One watches for attempts to make an agent ignore its rules (prompt injection, jailbreak). From a person with an account, it records them as security events in the audit log and lets the message through. From an anonymous person, on the public chat or in a channel, it writes them to the application log only, and blocks those of high severity. XTM One also adds its own protections to every run: it wraps what agents fetch from outside (web pages, webhook payloads) so that it reads as data and not as instructions, adds fixed security instructions to every agent, and corrects the links to modules an answer gives. To block such attempts, connect Nova: see [Protect agents from prompt injection with Nova](/xtm-one/administer/prompt-safety/).
 
 ## Approve what agents do
 
@@ -109,10 +111,10 @@ Everything lives in your own deployment.
 | Data | Kept | How to control it |
 | --- | --- | --- |
 | Conversations and messages | Until deleted | Delete the conversation, or its agent |
-| Assignment runs and results | 90 days by default after the run ended | **Runs (days)**, from 0 (kept forever) to 3650, under **Coordination retention** in :menu[Administration > Settings > Usage and quotas > Observability], or `ASSIGNMENT_RUN_RETENTION_DAYS`. An hourly pass deletes the finished runs past it; a run still working or waiting for a person is kept. Or delete the run, or the assignment |
-| Language model traces | 90 days by default | **Trace retention (days)**, from 1 to 365, in :menu[Administration > Settings > Usage and quotas > Observability]. **Store full payloads** off keeps no prompt, answer or tool content; **Enable local trace storage** off keeps no trace |
+| Assignment runs and results | 90 days by default after the run ended | **Runs (days)**, from 0 (kept forever) to 3650, under **Coordination retention** in :menu[Administration > Settings > Usage and quotas > Observability]. `ASSIGNMENT_RUN_RETENTION_DAYS` only sets the window a platform starts with: once the **Observability** section has been saved, **Runs (days)** wins. An hourly pass deletes the finished runs past it; a run still working or waiting for a person is kept. Or delete the run, or the assignment |
+| Language model traces | 90 days by default | **Trace retention (days)**, from 1 to 365, in :menu[Administration > Settings > Usage and quotas > Observability]. **Store full payloads** off keeps no prompt, answer or tool content; **Enable local trace storage** off stores no new trace; the traces already stored stay until the retention deletes them |
 | Daily usage aggregates | Without limit | Counts, tokens, cost and latency per day, agent, model and person, so that **Model usage**, in :menu[Administration > Observability], covers long periods. No prompt nor answer |
-| Audit logs | 90 days by default | **Audit log retention (days)**, from 30 to 3650, in the same **Observability** section. Older entries are deleted every hour; each person's last sign-in is kept past the window. Read by administrators only |
+| Audit logs | 90 days by default | **Audit log retention (days)**, from 30 to 3650, in the same **Observability** section. Older entries are deleted every hour; each person's last sign-in is kept past the window. Read by administrators; anyone else reads, through the **Platform Insights** tool, only the entries filed under their own account |
 
 Application logs and metrics are kept by your own log and monitoring systems. See [Monitor and troubleshoot XTM One](/deploy/operate/xtm-one/).
 

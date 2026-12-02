@@ -32,7 +32,7 @@ The [default integrations of xtm-docker](/deploy/integrations/how-they-run/#the-
 ::::::tabs
 :::::tab[OpenCTI]
 :::warning
-OpenCTI creates a new connector instance. The state of the old one, such as its last run and its work in progress, is not carried over: the new instance starts from the beginning.
+**Deploy** creates a new connector instance. The state of the old one, such as its last run and its work in progress, is not carried over: the new instance starts from the beginning. To keep that state, convert the existing connector in place with the GraphQL mutation `connectorMigrateToManaged` instead, which requires **Manage connector state**: the connector keeps its identifier and its state, unless you set `resetConnectorState`, and stays stopped until you start it.
 :::
 
 ::::steps
@@ -42,7 +42,7 @@ OpenCTI creates a new connector instance. The state of the old one, such as its 
 4. Click **Start** and wait for the status to change.
 
    :::verify
-   The new instance appears in :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Connectors] before 7.260811) and its **Logs** tab fills.
+   The new instance appears in :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Monitoring] before 7.260811) and its **Logs** tab fills.
    :::
 
 5. Stop and remove the old connector, as described in [Remove the old container](#remove-the-old-container), so it does not run twice.

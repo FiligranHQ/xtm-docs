@@ -64,7 +64,7 @@ Once the stack runs, with XTM One published on `127.0.0.1:8090` and a reverse pr
 
    - HTTP/2 between the browsers and the proxy (`http2 on;` in the `server` block). Every open tab of XTM One holds its streams, and over HTTP/1.1 a few tabs use up the connections a browser opens to one host: XTM One then stops loading.
    - Response buffering off for `/api/`, or each answer shows only once it is complete. Nginx follows the `X-Accel-Buffering: no` header XTM One sends with its streams.
-   - A read timeout above 15 seconds: a stream with nothing to send writes a keep-alive every 15 seconds. The 300 seconds above cover it.
+   - A read timeout well above 60 seconds: the chat streams write a keep-alive every 15 seconds, but the activity stream every open tab holds writes one only after about a minute without an event. The 300 seconds above cover them.
 
    The server block of [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/) already serves HTTP/2 and turns buffering off. It also forwards WebSockets, which the XTM One Desktop app, the runners and the relays use; the chat does not.
 

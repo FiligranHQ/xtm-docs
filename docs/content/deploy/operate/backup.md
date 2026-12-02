@@ -28,7 +28,7 @@ The data of the stack lives in six Docker volumes and one file. Their names star
 | Secrets | File `.env` | Passwords, tokens and the encryption keys of the platforms | A copy of the file |
 
 :::warning[Back up the secrets with the data]
-The platforms encrypt part of their data with keys from `.env`, such as `OPENCTI_ENCRYPTION_KEY`, `OPENAEV_ADMIN_ENCRYPTION_KEY` and `XTM_ONE_SECRET_KEY`, and the secrets of the integrations for the key in `rsakeys`: with another key, XTM Composer cannot read them and deploys none. Data restored without the same keys cannot be read. Keep the backup as safe as the secrets it holds.
+The platforms encrypt part of their data with keys from `.env`, such as `OPENCTI_ENCRYPTION_KEY`, `OPENAEV_ADMIN_ENCRYPTION_KEY` and `XTM_ONE_SECRET_KEY`, and the secrets of the integrations for the key in `rsakeys`: with another key, XTM Composer cannot read them and does not deploy the integrations that hold one. Data restored without the same keys cannot be read. Keep the backup as safe as the secrets it holds.
 :::
 
 ### Why everything is backed up together
@@ -86,7 +86,7 @@ Elasticsearch writes snapshots to a folder declared in its `path.repo` setting. 
 Run every command from the `xtm-docker` folder.
 
 :::steps
-1. Create the backup folder and record the versions you run: restore on the same ones.
+1. Create the backup folder and record the versions you run. In `docker compose images`, the images of the platforms and of XTM Composer show `latest` unless you pinned them. Pin the platforms first, as [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) describes: the restore then runs the same versions from your `docker-compose.override.yml`.
 
    ```bash
    mkdir -p backup
@@ -98,8 +98,10 @@ Run every command from the `xtm-docker` folder.
 
    ```bash
    docker compose stop $(docker compose config --services | grep -vxE 'elasticsearch|pgsql|redis|minio|rabbitmq|rsa-key-generator')
-   docker ps -q --filter label=xtm-manager | xargs -r docker stop
+   { docker ps -q --filter label=xtm-manager; docker ps -q --filter label=opencti-manager; } | sort -u | xargs -r docker stop
    ```
+
+   The second command reads both labels: integrations deployed before XTM Composer 3.261120.0 carry only the `opencti-manager` label.
 
    :::verify
    ```bash
@@ -266,7 +268,7 @@ Restore before the platforms ever start on the new deployment. A platform that s
    :::
 :::
 
-Restore on the image versions of `backup/images.txt`. If you start newer images, the platforms migrate the restored data as they would during an upgrade: see [Upgrade](/deploy/upgrade/).
+The restore runs the versions pinned in the `docker-compose.override.yml` of the backup; an image left on `latest` gets the newest version on a new machine. If you start newer images, the platforms migrate the restored data as they would during an upgrade: see [Upgrade](/deploy/upgrade/).
 
 ## What's next
 

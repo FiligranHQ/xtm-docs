@@ -90,7 +90,7 @@ The deployed instances are listed in **Integrations**, **Active** tab.
 
 ## Add your own connectors to the OpenCTI catalog
 
-The OpenCTI catalog lists the connectors of Filigran. To offer connectors you build yourself, list more catalogs in `app:custom_catalogs` (`APP__CUSTOM_CATALOGS`), as a JSON array of file paths the platform can read, inside its container in Docker. Each file is a JSON catalog in the format of the built-in one, with a `contracts` list. XTM Composer can deploy a contract that has `manager_supported` set to `true` and a `config_schema`.
+The OpenCTI catalog lists the connectors of Filigran. To offer connectors you build yourself, list more catalogs in `app:custom_catalogs` (`APP__CUSTOM_CATALOGS`), as a JSON array of file paths the platform can read, inside its container in Docker. Each file is a JSON catalog in the format of the built-in one, with a `contracts` list. XTM Composer can deploy a contract that has `manager_supported` set to `true`, a `config_schema`, a `container_image` and a `container_type`: a contract without the last two makes OpenCTI reject the whole catalog.
 
 :::only{opencti=">=7.261030"}
 An entry can also be an `http://` or `https://` URL, which OpenCTI downloads. The catalog manager loads the catalogs: its keys are in the [Engines, Schedules and Managers](/reference/opencti/configuration/#engines-schedules-and-managers) section of the configuration reference.

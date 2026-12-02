@@ -154,7 +154,7 @@ docker compose logs opencrq | grep -E "Registered with XTM One|Sign-in with XTM 
 
 The migrations create the `unaccent` extension. The owner of the database can create it, but a managed service that allows extensions one by one refuses any it does not list, and OpenCRQ then stops at its first start: on Azure Database for PostgreSQL, add `unaccent` to the `azure.extensions` server parameter first.
 
-Count the connections against PostgreSQL's `max_connections`, shared with the other modules of the instance. With the default `split` profile, OpenCRQ runs two processes, each with its own pool of `POSTGRES__POOL_MAX` connections; the worker also keeps 5 connections for the job runtime and one per channel of database notifications it listens to. Plan about 50 connections with the defaults.
+Count the connections against PostgreSQL's `max_connections`, shared with the other modules of the instance. With the default `split` profile, OpenCRQ runs two processes, each with its own pool of `POSTGRES__POOL_MAX` connections. Each process also keeps one connection per listener of database notifications: two in the HTTP server, four in the worker. The worker keeps 5 more connections for the job runtime. Plan about 50 connections with the defaults.
 
 Give PostgreSQL at least 1 GB of shared memory (`shm_size: 1gb` in Docker Compose, a memory `emptyDir` on Kubernetes). With the 64 MB a container gets by default, a large query fails with `could not resize shared memory segment`, and the background job that ran it fails with it.
 
@@ -165,8 +165,8 @@ OpenCRQ keeps the files people upload, such as the STIX bundles of the **Threats
 | What you set | What OpenCRQ does |
 | --- | --- |
 | No `FILE_STORAGE__*` variable | Starts without file storage: on the **Threats** page, **Analyze new bundle** is greyed out, with **File storage is not configured** |
-| The block, with a wrong endpoint, wrong keys or a bucket that does not exist | Stops at start with a message: `File storage is misconfigured — fix FILE_STORAGE__* before restarting` |
-| The block, right, with the storage briefly unreachable | Starts, logs the error, and connects at the first upload |
+| The block, with wrong keys, a bucket that does not exist, or an endpoint whose host does not resolve | Stops at start with a message: `File storage is misconfigured — fix FILE_STORAGE__* before restarting` |
+| The block, with storage that refuses the connection or does not answer, such as a wrong port or a stopped MinIO | Starts, logs `File storage is temporarily unreachable at startup`, and tries again at the first upload or download |
 
 | Variable | Default | What it sets |
 | --- | --- | --- |

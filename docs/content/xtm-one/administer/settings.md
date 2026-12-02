@@ -172,6 +172,14 @@ Three choices on a provider card matter for governance:
 - **Never use for people and groups**, in **Access**, keeps some people off a provider whatever else grants it, for example where a regulation forbids a vendor for one jurisdiction. The card shows **Exclusions**. Embeddings and image generation are platform-wide: an excluded person's knowledge base searches and image requests are refused rather than sent to that provider.
 - **Delete** first shows what moves to another provider: the default models, the agents and users that picked a model on it. The embedding model moves only to a remaining provider that serves the same model; otherwise it is cleared, never switched to another model, because content indexed with one model cannot be found with another.
 
+**Fallback Model**, in **Models** below **Agent LLM Models**, is the chat model tried first when a call still fails after its retries: a rate limit, an overload, an error on the provider's side. It is tried only among the providers the run's user may use. A run budget set to finish on a cheaper model also moves a run to it when the run can no longer pay for its own model: see [Set what one agent run may spend](/xtm-one/use/run-budgets/). **Configure** picks it; **Provider defaults** leaves it empty.
+
+- **Without a Fallback Model**, a Filigran AI Gateway provider may mark one in its model list. XTM One then fails over to that model, on that gateway, and the card shows it with the badge **Automatic**.
+- **Without a model of either kind**, the card reads **Provider defaults**: failover tries the default models of the other configured providers.
+- **A model you pick** wins over the gateway's, and so does one set by `DEFAULT_FALLBACK_MODEL`, which shows the **Env** badge.
+
+A model its provider is retiring carries a warning in the model pickers of Settings and of an agent's configuration. Its row reads "Retires on {date}, replaced by {replacement}", or "Retires on {date}", "Being retired, replaced by {replacement}" or "Being retired by its provider" when the provider gives less. Once picked, the field reads the model followed by ", retires on" and the date, or ", being retired". Only the Filigran AI Gateway reports retirements, dated in UTC; a gateway that does not answer within 3 seconds leaves the picker without its warnings. Move the default models, the fallbacks and the agents off a retiring model before its date.
+
 When every chat provider is configured but offers no model, the section says so: "The configured LLM providers offer no model". Agents and the features that call a model wait until one does. For a provider set by environment variables, it names the `LLM_PROVIDER_<NAME>_MODELS` variable to set before a restart, or `LLM_PROVIDER_MODELS_EDITABLE=true` to choose its models here; otherwise, select models on a provider of the section. See [AI providers](/reference/xtm-one/configuration/#ai-providers).
 
 Changing the embedding model or its dimensions indexes every knowledge base again, and their documents cannot be searched until they are. Moving the same model, with the same dimensions, to another provider keeps what is indexed: use it when a provider fails, for example from OpenAI to Azure OpenAI with the same `text-embedding-3-small`. The documents that failed to index on the former provider are then tried again at once. Without an embedding model chosen, each provider uses its own default, so changing the provider indexes everything again.
@@ -192,7 +200,7 @@ Each of the four sections also takes a **Fallback Model**, which **Configure** o
 **General Assistant** is the assistant every user can talk to without picking an agent: its prompt, its model, the tools and resources it may use (**Built-in Tools**), the agents it may hand work to (**Agent Handover**), its **Skills** and its behavior on the channels (**Channels & Routing**).
 
 - **Reply suggestions**, on by default: once an agent has answered, the routing model proposes the user's next message in the chat's message box, taken with the Tab key. Without a routing model, none is written. Each user can turn it off in their profile.
-- **Max Iterations** is the number of tool-calling rounds an agent takes before it is asked to wrap up: 300 by default, up to 1000. An agent's own value wins.
+- **Max Iterations** is the number of tool-calling rounds after which an agent is asked to wrap up: 300 by default, up to 1000. A run still making progress then gets another block of the same size, up to 1000 rounds in all, unless `AGENT_LOOP_AUTO_EXTEND_ITERATIONS` is `false`. An agent's own value wins.
 - **Link to Agent** makes an enabled company-managed agent answer in the assistant's place, with its own model, tools and persona. Only an agent every user can chat with can be linked. On XTM One, the assistant is linked to the **CTEM Assistant**.
 
 **Workspace knowledge** sets how much of a workspace's sources agents receive whole (15 % of the context window by default), and after how many quiet minutes a conversation becomes searchable (30 by default). It shows with the Enterprise Edition only.
@@ -222,7 +230,7 @@ Nine sections, each with its own address under `/settings/security/`:
 - **A person in several groups** gets the most permissive group limit.
 - **Requests with no account** (a public chat widget, an anonymous channel user, the platform MCP key) count against the platform-wide cap only.
 
-**Agent Failure Pool** credits back, per person and per agent, the first failed runs of each quota period, and every run that never reached a model. The pool does not apply to an **Unlimited** person, nor to a run with no account behind it. **Enter a support code** takes a code from Filigran support that recharges the pool or resets the platform-wide counters. **Reset usage**, on a user's **Quotas** tab, resets that user's own counters.
+**Agent Failure Pool** credits back, per person and per agent, the first failed runs of each pool year, which starts on the anniversary of the license (of the platform's creation without one), and every run that never reached a model. The pool does not apply to an **Unlimited** person, nor to a run with no account behind it. **Enter a support code** takes a code from Filigran support that recharges the pool or resets the platform-wide counters. **Reset usage**, on a user's **Quotas** tab, resets that user's own counters.
 
 **Observability** decides what is kept of the agents' activity:
 

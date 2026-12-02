@@ -50,7 +50,7 @@ The `APP__MAP_*_BUNDLED_FILE_PATH` settings only move the bundled files, for a c
 pmtiles extract https://build.protomaps.com/20260722.pmtiles world.pmtiles --maxzoom=6
 ```
 
-Replace the date with that of a recent build. For a regional map, the [Protomaps command line](https://docs.protomaps.com/guide/getting-started) extracts an area with `--bbox`; [planetiler](https://github.com/onthegomap/planetiler) builds tiles from OpenStreetMap data.
+Replace the date with that of a recent build. The file must follow the layers of the Protomaps basemap (`earth`, `water`, `roads`, `boundaries`, `places`), which the map style of OpenCTI draws: a file with other layers shows little more than the background. For a regional map, the [Protomaps command line](https://docs.protomaps.com/guide/getting-started) extracts an area with `--bbox`; [planetiler](https://github.com/onthegomap/planetiler) builds tiles from OpenStreetMap data with the [Protomaps basemap](https://github.com/protomaps/basemaps) profile.
 
 ## Upload your map
 

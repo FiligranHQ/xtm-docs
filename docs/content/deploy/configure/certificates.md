@@ -23,7 +23,7 @@ This page sets how the platforms of the XTM stack handle TLS certificates and pr
 
 ## Trust your internal certificate authority
 
-Prefer trusting your CA to turning certificate checks off: wherever a check is on, the platform keeps rejecting every certificate your CA did not sign. Some checks of OpenCTI are off by default: turn them on once your CA is trusted, as the OpenCTI tab says.
+Prefer trusting your CA to turning certificate checks off: wherever a check is on, the platform keeps rejecting every certificate that neither your CA nor a CA it already trusts signed. Some checks of OpenCTI are off by default: turn them on once your CA is trusted, as the OpenCTI tab says.
 
 ::::tabs
 :::tab[OpenCTI]
@@ -88,7 +88,7 @@ It lists `internal-ca.pem`.
 - the remote credentials provider of a service;
 - the other HTTPS calls that set no SSL verification of their own, such as a synchronization with a remote OpenCTI, or a CSV, RSS or TAXII feed. A JSON feed with no setting of its own checks the certificate whatever this value.
 
-A variable of the list above, when you set it, wins over `TLS__REJECT_UNAUTHORIZED`. Elasticsearch and OpenSearch keep `ELASTICSEARCH__SSL__REJECT_UNAUTHORIZED`, `true` by default. Redis and the OpenID Connect providers always check certificates, whatever its value, and so does a JSON feed unless its own SSL verification is off.
+A variable of the list above, when you set it, wins over `TLS__REJECT_UNAUTHORIZED`. Elasticsearch and OpenSearch keep `ELASTICSEARCH__SSL__REJECT_UNAUTHORIZED`, `true` by default. Redis, the OpenID Connect providers, the webhook notifiers and the calls to the AI provider always check certificates, whatever its value. So does a JSON feed, unless its own SSL verification is off.
 
 `TLS__REJECT_UNAUTHORIZED` is `false` by default, and OpenCTI logs a warning at each start while it is: `TLS certificate verification is disabled for the outgoing connections that do not set their own option`. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides it: set `APP__APP_LOGS__LOGS_LEVEL=warn` to see it. A later version turns it on by default. Turn it on once your CA is trusted, so that the change of default does not cut a connection:
 
@@ -131,7 +131,7 @@ XTM Composer and the integrations it runs have their own settings: see [Run inte
 
 ## Send OpenCTI traffic through a proxy
 
-OpenCTI sends its outgoing HTTP and HTTPS requests through the proxy you set, except to the hosts you exclude. An OpenID Connect provider goes through it only when its **Use proxy** option is on, and Elasticsearch has its own `ELASTICSEARCH__PROXY`. Add the variables to the `opencti` service in `docker-compose.override.yml`:
+OpenCTI sends its outgoing HTTP and HTTPS requests through the proxy you set, except to the hosts you exclude. The webhook notifiers and the calls to the AI provider never go through it. An OpenID Connect provider goes through it only when its **Use proxy** option is on, and Elasticsearch has its own `ELASTICSEARCH__PROXY`. Add the variables to the `opencti` service in `docker-compose.override.yml`:
 
 | Variable | Default | Set it to |
 | --- | --- | --- |

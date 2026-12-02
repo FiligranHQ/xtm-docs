@@ -19,7 +19,7 @@ The code interpreter runs Python for an AI agent: parse a log export, compute st
 
 - On XTM One, the code interpreter is off by default. An administrator turns it on in :menu[Administration > Settings > Access and security], under **Security options**, by switching off **Disable the code interpreter**. The variable `DISABLE_CODE_INTERPRETER`, when set, wins and locks the switch: see the **Security switches** section of the [configuration reference](/reference/xtm-one/configuration/).
 - The agent carries the **Code Interpreter** built-in tool, chosen in the **Built-in Tools** card of its configuration. With the General Assistant, switch it on for the conversation in **Session tools**.
-- Code runs count toward your agentic quota.
+- When the sandbox runs on OpenSandbox, each code run counts toward your agentic quota, unless an administrator set `DISABLE_SANDBOX_QUOTA_USAGE=true`.
 - To run a repository's checks and start its services, see [Run the repository's checks](#run-the-repository-s-checks): the sandbox must run on OpenSandbox, with `CUSTOM_TOOL_SANDBOX=opensandbox` ([Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox)).
 
 ## What persists, and what does not
@@ -35,9 +35,9 @@ The code interpreter runs Python for an AI agent: parse a log export, compute st
 
 ::screenshot{id=xtm-one-sandbox-workspace-code-run alt="Night shift triage answering Paul Garnier after running code in its sandbox: 2 of the 4 events match the Sigma rule, on FD-PAR-01 and FD-PAR-03, and the rule velvet_harbor_loader.yml handed back from the workspace as a file card."}
 
-Every call stays isolated: the sandbox has no network access and holds no credential, and the workspace only ever holds the files of its own conversation or run. Each result starts with a line saying how the call ran, whether the workspace was mounted, and which files were added, changed or removed; the agent also sees what the workspace holds before each call.
+Every call stays isolated: by default, the sandbox has no network access and holds no credential, and the workspace only ever holds the files of its own conversation or run. An administrator can open the network to the code: some domains with `OPENSANDBOX_NETWORK_ALLOW` or the internet with `CODE_INTERPRETER_OPEN_EGRESS` on OpenSandbox, or network modules with `CODE_INTERPRETER_EXTRA_ALLOWED_MODULES`. Each result starts with a line saying how the call ran, whether the workspace was mounted, and which files were added, changed or removed; the agent also sees what the workspace holds before each call.
 
-A background task the agent starts, or an agent it consults, begins with its own empty workspace: a `workspace/` path of the conversation means nothing there. To hand it a file, the agent turns it into a file of the conversation with `sandbox_get_file` and passes that file, attaches it to the work item, or puts the text in the task. A tool that reads a path only another of your workspaces holds refuses, and says which one holds it.
+A background task the agent starts, or an agent it consults, begins with its own empty workspace: a `workspace/` path of the conversation means nothing there. A one-off instruction the agent schedules from a chat is the exception: when it runs, it reads and writes that chat's workspace, as long as the chat still exists, and so does a one-off that run schedules in turn. A one-off scheduled with no chat behind it, by an assignment run for example, starts with an empty workspace of its own; see [Schedule work on the files of a chat](/xtm-one/use/work-items/#schedule-work-on-the-files-of-a-chat). To hand a file to a task that has its own workspace, the agent turns it into a file of the conversation with `sandbox_get_file` and passes that file, attaches it to the work item, or puts the text in the task. A tool that reads a path only another of your workspaces holds refuses, and says which one holds it.
 
 ## Bring content in, and out
 
@@ -45,16 +45,16 @@ Reading a whole repository through the conversation costs every file twice: once
 
 | Tool | What it does |
 | --- | --- |
-| `to_workspace_path` | An option of the tools that fetch a file or text (reading a file, web fetch, the GitHub file tools, the download tools of integrations, the read operations of an integration connected from an OpenAPI document): the content is written to the workspace on the server, and the agent gets back its path, size and SHA-256 instead of the content |
+| `to_workspace_path` | An option of the tools that fetch a file or text (reading a file, web fetch, the GitHub file tools, the download tools of integrations, the read operations of an integration connected from an OpenAPI document): the content is written to the workspace on the server, and the agent gets back its path, size and SHA-256 instead of the content. No copy is left among the conversation's files, except a file the conversation already held |
 | `sandbox_put_file` | Copies a file of the conversation (an upload, a download, a generated file) into the workspace |
 | `materialize_repository` | Checks a repository out into the workspace through a connected integration (GitHub), with that integration's credential and repository scope: a branch, a tag or a commit, and optionally some paths (`sub_paths`). The files are written without a `.git` directory or any credential; see [Work on a checkout](#work-on-a-checkout) |
 | `sandbox_get_file` | Turns a workspace file into a file of the conversation, which the agent hands to you or to another tool |
-| `workspace_path` | An option of the GitHub commit tools: the file is sent straight from the workspace, without going through the conversation |
+| `workspace_path` | An option of the tools that send a file elsewhere, in place of a file of the conversation: the GitHub commit tools, `upload_google_drive_file`, `upload_microsoft_drive_file` (OneDrive or SharePoint), `send_microsoft_chat_file` and `send_microsoft_channel_file` (Microsoft Teams). The file is read from the workspace on the server and sent, without creating a file of the conversation |
 | `sandbox_list_files`, `sandbox_move_files`, `sandbox_remove_files` | List, move and rename, and clean the workspace |
 
 A PDF or an Office document (PDF, DOCX, PPTX, XLSX, XLS) fetched with `to_workspace_path` also lands as its text, in a `.txt` file next to it; with a path that ends in `.txt`, only the text is written. A scan without a text layer lands as the file alone, and the answer says so.
 
-When tool approvals are on for the agent, `materialize_repository`, `sandbox_checkout_diff` and `sandbox_checkout_rebase` ask for approval like the download tools they use; the other `sandbox_*` tools follow the code interpreter's approval.
+When tool approvals are on for the agent, `materialize_repository`, `sandbox_checkout_diff` and `sandbox_checkout_rebase` ask for approval like the download tools they use. `sandbox_list_files`, `sandbox_put_file`, `sandbox_get_file` and `sandbox_remove_files` run without approval by default, like the code interpreter. Every other `sandbox_*` tool asks for approval of its own: the reading and editing tools, `sandbox_run_command` and the service tools.
 
 ## Read and change files without copying them into the conversation
 
@@ -75,7 +75,7 @@ The code interpreter can do anything with a file, but a script that prints a fil
 
 ## Work on a checkout
 
-`materialize_repository` writes a record, `.xtm-checkout.json`, in the checkout's directory: the repository, the ref, the commit and the hash of every file. From it, the agent works on the checkout as on a clone, with no `.git` directory:
+`materialize_repository` writes a record, `.xtm-checkout`, in the checkout's directory: the repository, the ref, the commit and the hash of every file. From it, the agent works on the checkout as on a clone, with no `.git` directory:
 
 - `sandbox_checkout_status` lists the files changed, added or removed since the checkout, like `git status`. The agent reads it before a commit, and first after a resumed run.
 - `sandbox_checkout_diff` shows those changes as a unified diff, like `git diff`.
@@ -85,9 +85,9 @@ The code interpreter can do anything with a file, but a script that prints a fil
 
 ## Run the repository's checks
 
-When XTM One runs its sandbox on OpenSandbox, `sandbox_run_command` runs a checkout's checks: its tests, linters and builds. It reads them from the repository's CI workflows (`.github/workflows`), its manifests and its `Makefile`; called without a check, it lists them. Each check runs in a container of its image, with no network and no credential. With `affected=true`, it runs only the tests the changes touch. A check takes up to 600 seconds by default, and at most an hour. A command still running when the call ends answers `running` with a `run_id`, which the agent checks again later, or stops.
+When XTM One runs its sandbox on OpenSandbox, `sandbox_run_command` runs a checkout's checks: its tests, linters and builds. It reads them from the repository's CI workflows (`.github/workflows`), its manifests and its `Makefile`; called without a check, it lists them. Each check runs in a container of its image, with no credential and no network beyond the domains of `OPENSANDBOX_NETWORK_ALLOW` and the package mirror of `SANDBOX_REGISTRY_MIRROR_URL`, when an administrator set them. With `affected=true`, it runs only the tests the changes touch. A declared check takes up to 600 seconds unless it sets its own `timeout`, a check read from the repository 600 to 1800 seconds by its kind. No check runs past `CODE_INTERPRETER_COMMAND_MAX_SECONDS`, 30 minutes by default, nor past an hour. A command still running when the call ends answers `running` with a `run_id`, which the agent checks again later, or stops.
 
-A repository can declare its checks in `.xtm-one/checks.toml`, which then replaces what is read from its files. For example:
+A repository can declare its checks in `.xtm-one/checks.toml`, which then replaces what is read from its files, except the workflow lint (`actions-lint`): it is still added when the repository holds a workflow and declares no check of that name. For example:
 
 ```toml
 [check.backend-unit]
@@ -99,13 +99,13 @@ report = "junit"
 report_path = ".xtm/pytest.xml"
 ```
 
-`image` names a key of `OPENSANDBOX_IMAGES`, such as `python` or `nodejs`; `report` is `junit`, `sarif` or `lines`, read from `report_path`, relative to `cwd`. An agent runs only the checks listed this way, declared or read from the repository: a command of its own is refused unless an administrator allowed it with `CODE_INTERPRETER_COMMAND_ALLOW_ARGV`.
+`image` names a key of `OPENSANDBOX_IMAGES`, such as `python` or `nodejs`; `report` is `junit`, `sarif` or `lines`, read from `report_path`, relative to `cwd`. An agent runs only the checks listed this way, declared or read from the repository, and the built-in `script` check, which runs one workspace file (`.py`, `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`) with the interpreter its extension names. A command of its own is refused unless an administrator allowed it with `CODE_INTERPRETER_COMMAND_ALLOW_ARGV`.
 
-The same file declares the services the repository can start, under `[service.<name>]`, such as a development server. `sandbox_start_service` starts one, waits until it is ready, and answers a `preview_url` the agent opens with the browser tool or `web_fetch`; `sandbox_service_status`, `sandbox_service_logs` and `sandbox_stop_service` follow it. A service stops after an hour by default, and at most 4 hours.
+The same file declares the services the repository can start, under `[service.<name>]`, such as a development server. `sandbox_start_service` starts one, waits until it is ready, and answers a `preview_url` the agent opens with the browser tool or `web_fetch`; `sandbox_service_status`, `sandbox_service_logs` and `sandbox_stop_service` follow it. A service stops an hour after the agent last followed it, by default: each `sandbox_service_status` or `sandbox_service_logs` call renews that lifetime, and a service can ask for at most 4 hours.
 
 ## Keep variables between calls
 
-With `session=true`, the code runs in the conversation's kernel, a long-lived Python process where variables and imports persist from one such call to the next; `reset=true` starts a new kernel. The kernel ends, and its variables with it, after 15 minutes without use by default, when a cell runs past the call's timeout, or when the call reaches another server process. Files under `workspace/` stay in every case: keep in a file what a later step must not lose.
+With `session=true`, the code runs in the conversation's kernel, a long-lived Python process where variables and imports persist from one such call to the next; `reset=true` starts a new kernel. The kernel ends, and its variables with it, after 15 minutes without use by default, when a cell runs past the call's timeout, or when the call reaches another server process. Without OpenSandbox, a server process also keeps at most 8 kernels by default, and stops the least recently used to start another. Files under `workspace/` stay in every case: keep in a file what a later step must not lose.
 
 ## Packages
 
@@ -114,9 +114,9 @@ When an administrator has set a package allow-list (`CODE_INTERPRETER_PACKAGE_AL
 ## Limits and clean-up
 
 - A workspace holds at most 2 GB and 20,000 files by default. A call that would go past either keeps nothing it wrote under `workspace/` that time, and says so: remove files and run it again.
-- When a checkout would go past these limits, the clean checkouts of a deleted branch are removed first; with `prune_clean_checkouts`, every other clean checkout too. A checkout with a change is never removed.
+- When a checkout would go past these limits, the clean checkouts of a deleted branch, of an earlier run that ended, or untouched for 24 hours are removed first; with `prune_clean_checkouts`, every other clean checkout too. A checkout with a change is never removed.
 - A conversation's workspace is deleted when the conversation is archived or deleted, and after 7 days without use.
-- An assignment run's workspace is deleted as soon as the run ends (completed, failed, skipped or cancelled) or is deleted, unless the run worked on a work item still open: the next run of that work item, by the same agent for the same person, then takes over the workspace and goes on from its files. It is deleted once the work item is done, cancelled or deleted.
+- An assignment run's workspace is deleted as soon as the run ends (completed, failed, skipped or cancelled) or is deleted, unless the run worked on a work item still open: the next run of that work item, by the same agent for the same person, then takes over the workspace and goes on from its files. It is deleted once the work item is done, cancelled or deleted, or after 24 hours without use.
 - A run that is not over loses its workspace after 24 hours without use, or after 7 days while it waits for a person.
 
 An administrator changes these limits, the idle times, the kernel timeout and the allow-list in the **Code interpreter sandbox workspace** section of the [configuration reference](/reference/xtm-one/configuration/).

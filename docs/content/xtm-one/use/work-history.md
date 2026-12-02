@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, soc-manager, auditor]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 migrated_from:
   - xtm-one:/usage/work-history/
 ---
@@ -163,6 +163,8 @@ Click a row, or **View details** in its menu, for the whole item: its **Details*
 
 An item that waits for a person's decision is **Blocked** from the moment an agent asks, so its owner agent does not take it before someone answers; under what it waits for, its row reads **a person's decision**. When an agent waits for your decision, the item opens on **Waiting for your decision**: the question, one button per option with what it does, the option the agent suggests marked **Recommended**, and the deadline, if any. When the item is due earlier, its due date is the deadline. A context too long for the card, over 800 characters, is cut: **Full context** unfolds the whole of it. For a CTEM case, **Open the case** sits under the question, before the options. Click an option, or unfold **Answer differently**, write under **Or answer in your own words** and click **Send answer**. An option that ends the work asks you to confirm: the agent acts on it as soon as it is sent, and it cannot be changed. Once sent, **Answer sent** confirms it: the item goes back to the queue, and its owner agent takes it with your answer. Only an administrator answers a company-managed item.
 
+An answer waits when no enabled automation of the owner agent takes the item: when the agent's fleet is not enabled, after a factory reset for instance, or its listener is switched off. The toast then reads **Answer recorded, not applied yet**: "The automations of this work item's agent are off. Your answer is applied once its fleet is enabled." The item stays open with your answer, and a note in its **Details** says it is not applied yet. Once someone clicks **Enable fleet**, or resumes an assignment of that agent that takes its work items or listens to their changes, XTM One applies the answer, once. An answer still waiting after 15 minutes becomes one of the fleet's health findings: see [Act on the fleet's suggestions](/xtm-one/build/fleets/#act-on-the-fleet-s-suggestions).
+
 Only an answer releases the item: no agent puts it back to work before someone answers, though an agent can still cancel it, complete it or keep it blocked. This does not limit what a person does with the item.
 
 An administrator can let an agent answer decisions on their behalf, for one fleet or one workspace. For a fleet, the delegation covers the work items, paused runs and tool approvals of the fleet's own members, and the items of the fleet's workspace. For a workspace, it covers those of the workspace. The agent answers with one of the options, as that administrator, under the same rules as a person. The answer reads "answered by agent", with the agent's name, "on behalf of" the administrator. An administrator grants a delegation through the API, while agentic AI is on: `POST /api/v1/decisions/delegations` with `scope_type` (`fleet` or `workspace`), `scope_id`, `delegate_agent_id` and an optional `note`. `GET` on the same path lists the delegations, and `DELETE` on the path followed by `/` and a delegation's ID revokes it. A revoked delegation stays listed for the audit. The agent can no longer answer once the delegation is revoked, or its administrator is no longer an active administrator. A delegation never changes a fleet's autonomy level. Grants, revocations and delegated answers are recorded in the [audit logs](/xtm-one/administer/audit-logs/).
@@ -211,7 +213,7 @@ XTM One also deletes old records by itself, every hour. Administrators set how l
 | **Resolved shared state (days)** | Resolved shared state entries | 90 |
 | **Archived shared state items (days)** | The items archived out of shared state entries | 14 |
 | **Resolved worksets (days)** | Resolved worksets | 7 |
-| **Runs (days)** | Finished runs, after they ended. A run still working or waiting for a person is kept | 90 |
+| **Runs (days)** | Finished runs, after they ended. A run still working or waiting for a person is kept, and so is a run that holds an unfinished work item or a shared state entry, still has delegated work running, or is the parent of a kept run | 90 |
 | **Discarded CTEM signals (days)** | CTEM signals the scope gate discarded, after they were last seen | 30 |
 | **Watchlist CTEM signals (days)** | Watchlist CTEM signals, after they were last seen | 90 |
 | **Unmatched CTEM signals (days)** | CTEM signals that match nothing in your inventory, after they were last seen | 30 |

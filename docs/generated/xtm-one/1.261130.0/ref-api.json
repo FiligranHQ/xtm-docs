@@ -1,8 +1,8 @@
 {
   "name": "api",
-  "version": "1.261129.0",
-  "source": "XTM-One-Platform/xtm-one@9684b08: backend/app/main.py, backend/app/api",
-  "intro": "Every route of the XTM One REST API: 1178 in 72 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
+  "version": "1.261130.0",
+  "source": "XTM-One-Platform/xtm-one@50e6b8e: backend/app/main.py, backend/app/api",
+  "intro": "Every route of the XTM One REST API: 1195 in 72 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
   "filter": "Filter by path or by what a route does",
   "sections": [
     {
@@ -2324,6 +2324,14 @@
           ]
         },
         {
+          "key": "POST /api/v1/ctem-cases/{case_id}/ticket/relink",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/{case_id}/ticket/relink`",
+            "Replace the case's managed ticket: link an existing ticket by key, or open a new one."
+          ]
+        },
+        {
           "key": "POST /api/v1/ctem-cases/{case_id}/validations",
           "cells": [
             "`POST`",
@@ -2345,6 +2353,14 @@
             "`POST`",
             "`/api/v1/ctem-cases/bulk-delete`",
             "Delete 1 to 200 cases, administrators only; `dry_run` (default) writes nothing."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-cases/first-measurements/repair",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/first-measurements/repair`",
+            "Fold the open first-measurement cases into one case per group now."
           ]
         },
         {
@@ -2648,11 +2664,27 @@
           ]
         },
         {
+          "key": "POST /api/v1/ctem-signals/purge/clear-lock",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/purge/clear-lock`",
+            "Remove the job lock and intake pause of a dead purge job, administrators only."
+          ]
+        },
+        {
           "key": "POST /api/v1/ctem-signals/purge/resume-resync",
           "cells": [
             "`POST`",
             "`/api/v1/ctem-signals/purge/resume-resync`",
             "Run again only the resync step of the last failed purge job, on the routes it did not finish."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/resync",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/resync`",
+            "Replay chosen routes now, deleting nothing, administrators only."
           ]
         },
         {
@@ -3891,6 +3923,110 @@
             "`POST`",
             "`/api/v1/integrations/{integration_id}/a2a-credential`",
             "Generate, or rotate, the partner credential of an `oauth_a2a` integration."
+          ]
+        },
+        {
+          "key": "GET /api/v1/integrations/{integration_id}/abliteration/costs",
+          "cells": [
+            "`GET`",
+            "`/api/v1/integrations/{integration_id}/abliteration/costs`",
+            "Cost per day over the last `days`, in total or per project or line item (billing:read)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/integrations/{integration_id}/abliteration/models",
+          "cells": [
+            "`GET`",
+            "`/api/v1/integrations/{integration_id}/abliteration/models`",
+            "The models the Project API key's project may use, with their prices and context windows."
+          ]
+        },
+        {
+          "key": "GET /api/v1/integrations/{integration_id}/abliteration/overview",
+          "cells": [
+            "`GET`",
+            "`/api/v1/integrations/{integration_id}/abliteration/overview`",
+            "The organization, its balance, spend limit and month-to-date cost, and the Project API key's credits."
+          ]
+        },
+        {
+          "key": "GET /api/v1/integrations/{integration_id}/abliteration/policies",
+          "cells": [
+            "`GET`",
+            "`/api/v1/integrations/{integration_id}/abliteration/policies`",
+            "The organization's policies and their state (policies:read)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/integrations/{integration_id}/abliteration/projects",
+          "cells": [
+            "`GET`",
+            "`/api/v1/integrations/{integration_id}/abliteration/projects`",
+            "The projects (projects:read), each with its spend limit and its cost over the last `days` when the key may read them."
+          ]
+        },
+        {
+          "key": "GET /api/v1/integrations/{integration_id}/abliteration/projects/{project_id}/keys",
+          "cells": [
+            "`GET`",
+            "`/api/v1/integrations/{integration_id}/abliteration/projects/{project_id}/keys`",
+            ""
+          ]
+        },
+        {
+          "key": "POST /api/v1/integrations/{integration_id}/abliteration/projects/{project_id}/keys",
+          "cells": [
+            "`POST`",
+            "`/api/v1/integrations/{integration_id}/abliteration/projects/{project_id}/keys`",
+            "Create a Project API key."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/integrations/{integration_id}/abliteration/projects/{project_id}/keys/{key_id}",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/integrations/{integration_id}/abliteration/projects/{project_id}/keys/{key_id}`",
+            "Revoke a Project API key: every client using it stops at once."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/integrations/{integration_id}/abliteration/projects/{project_id}/spend-limit",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/integrations/{integration_id}/abliteration/projects/{project_id}/spend-limit`",
+            ""
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/integrations/{integration_id}/abliteration/projects/{project_id}/spend-limit",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/integrations/{integration_id}/abliteration/projects/{project_id}/spend-limit`",
+            ""
+          ]
+        },
+        {
+          "key": "PUT /api/v1/integrations/{integration_id}/abliteration/spend-limit",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/integrations/{integration_id}/abliteration/spend-limit`",
+            "Set the organization's monthly spend limit (spend_limits:write, the account holder)."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/integrations/{integration_id}/abliteration/spend-limit",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/integrations/{integration_id}/abliteration/spend-limit`",
+            ""
+          ]
+        },
+        {
+          "key": "GET /api/v1/integrations/{integration_id}/abliteration/usage",
+          "cells": [
+            "`GET`",
+            "`/api/v1/integrations/{integration_id}/abliteration/usage`",
+            "Completion usage per model and per day over the last `days` (billing:read)."
           ]
         },
         {
@@ -8226,7 +8362,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/settings/media-models-in-use`",
-            "The image and speech models generation runs on for the caller, saved or resolved."
+            "The image, speech and fallback models in use for the caller, saved or resolved."
           ]
         },
         {

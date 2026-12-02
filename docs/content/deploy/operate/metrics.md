@@ -13,7 +13,7 @@ migrated_from:
   - opencti:/deployment/telemetry/
 ---
 
-OpenCTI, OpenAEV and OpenCRQ expose observability metrics for your own monitoring system, such as Prometheus or an OpenTelemetry (OTLP) collector. This page says how to turn them on in the XTM stack, where to scrape them and what the metrics measure. They are all off by default.
+OpenCTI, OpenAEV and OpenCRQ expose observability metrics for your own monitoring system, such as Prometheus or an OpenTelemetry (OTLP) collector. This page says how to turn them on in the XTM stack, where to scrape them and what the metrics measure. They are all off by default. XTM One has its own Prometheus endpoint, off by default too: see [Operate XTM One](/deploy/operate/xtm-one/#metrics).
 
 ::diagram{id=deploy-operate-metrics}
 
