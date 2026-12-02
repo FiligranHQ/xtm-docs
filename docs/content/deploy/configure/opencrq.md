@@ -140,7 +140,7 @@ docker compose logs opencrq | grep -E "Registered with XTM One|Sign-in with XTM 
 ## How OpenCRQ reads its settings
 
 - **A variable per key.** The key in upper case, with `__` between its levels: `POSTGRES__POOL_MAX` is `postgres.pool_max`. Lists take commas.
-- **Checked at start.** OpenCRQ checks the whole configuration against its schema when it starts. A value of the wrong type, a required key left blank, or a block set halfway stops the platform with a message that names the key. Nothing is reloaded while it runs: after a change, recreate the container with `docker compose up -d`.
+- **Checked at start.** OpenCRQ checks the whole configuration against its schema when it starts. A value of the wrong type, a blank `XTM_ONE__*` key, or a block set halfway stops the platform with a message that names the key. A blank `POSTGRES__*` value passes this check, `POSTGRES__PORT` as `0`, and OpenCRQ connects with it as it is. A blank `FILE_STORAGE__*` value passes it too, and the bucket check at start then decides; a blank `FILE_STORAGE__ENDPOINT` makes OpenCRQ call Amazon S3 in `FILE_STORAGE__REGION`. Nothing is reloaded while it runs: after a change, recreate the container with `docker compose up -d`.
 - **Defaults in the image.** The image ships the defaults of the background jobs, the recomputations and the processes. A variable overrides its key.
 
 ## Database
