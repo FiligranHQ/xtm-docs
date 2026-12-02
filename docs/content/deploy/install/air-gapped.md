@@ -73,7 +73,7 @@ To upgrade, repeat these steps with the new versions pinned in `docker-compose.o
 
 ## What still needs an outside source
 
-Once the images are on the host, the stack starts from them. Some features read from or deploy outside sources, and need a mirror, an on-premise service or a proxy instead:
+Once the images are on the host, the stack starts from them. Some features read from or deploy outside sources, and need a mirror, an on-premise service or a proxy instead, or stay off:
 
 | Feature | What it needs | Where to set it up |
 | --- | --- | --- |
@@ -82,6 +82,10 @@ Once the images are on the host, the stack starts from them. Some features read 
 | The agents and AI features of XTM One | A language model, which the providers host on the internet | A model served on your network: [Connect a language model](/deploy/configure/xtm-one/#connect-a-language-model) |
 | AI document extraction in OpenCTI | The Import Document AI connector calls a service hosted by Filigran by default | [Extract intelligence from documents on premises](/deploy/configure/ai-extraction/) |
 | Certificates of internal services | Your internal certificate authority | [Trust your certificate authority and proxy](/deploy/configure/certificates/) |
+| OpenCRQ Default Threats, on by default for every tenant | Their dataset, which OpenCRQ reads from `raw.githubusercontent.com` | Set `CONNECTORS__DEFAULT_THREATS__DATASET_URL` on the `opencrq` service to a mirror of the dataset folder, the folder that holds `default-threats-v1.json`. Set it to an empty value to turn the default threats off for every tenant. See the [OpenCRQ configuration](/reference/opencrq/configuration/#connectors) |
+| OpenCRQ CVE sources: NIST NVD, FIRST EPSS and CISA KEV | `services.nvd.nist.gov`, and `cveawg.mitre.org` for the vendor's remediation; `api.first.org`; `www.cisa.gov`. OpenCRQ reaches them directly: they have no mirror setting, and the `opencrq` service has no proxy setting | None: leave them **Not configured** in :menu[Integrations]. A source turned on that cannot reach its host fails after its retries, and its card reads **Failing**. Without NVD, a CVE finding gets no CVSS vector: it stays unscored, marked **Pending vector**. Without EPSS or KEV, the threat of each finding, which its score and the price read, leaves out those signals. See [How CVE sources weigh your vulnerabilities](/opencrq/use/sources/vulnerability-sources/) |
+| OpenCRQ Microsoft Defender and Drata connectors | Cloud services: Microsoft Graph (`login.microsoftonline.com`, `graph.microsoft.com`) and the Drata API (`public-api.drata.com` by default) | None: they are not available offline. Leave their `CONNECTORS__MICROSOFT_GRAPH__<tenant>__*` and `CONNECTORS__DRATA__<tenant>__*` variables unset. See [Configure OpenCRQ](/deploy/configure/opencrq/#connectors-of-each-tenant) |
+| OpenCRQ usage telemetry, on by default | `telemetry.ocrq.filigran.io` | Set `TELEMETRY__USAGE__ENABLED=false` on the `opencrq` service. See [Check or stop the usage telemetry sent to Filigran](/opencrq/administer/telemetry/) |
 
 :::only{opencti=">=7.260811"}
 The OpenCTI map works offline: the platform ships its map tiles in the image. See [Map tiles](/deploy/configure/maps/).
