@@ -86,7 +86,7 @@ Every process reads the settings of the whole container, then the ones set for i
 | `PROCESS_MANAGER__<profile>__<process>__JOBS__LOG_RETENTION_LINES` | How many lines of the OpenCTI stream it keeps |
 | `PROCESS_MANAGER__<profile>__<process>__JOBS__RUN_RETENTION_DAYS` | How many days a finished run is kept |
 
-The `JOBS__` keys of a process replace the whole `jobs` block for it: a key it leaves out takes its default, not the value of the variable without the prefix. Set them all under the prefix, as the worker's `PROCESS_MANAGER__SPLIT__WORKER__JOBS__ENABLED=true` with `PROCESS_MANAGER__SPLIT__WORKER__JOBS__MAX_CONCURRENT=8`.
+The `JOBS__` keys of a process replace the whole `jobs` block for it: a key it leaves out takes its default, not the value of the variable without the prefix. Its `POSTGRES__` and `HTTP_SERVER__` keys do the same for the keys of their block that have a default: the worker's own PostgreSQL account, `PROCESS_MANAGER__SPLIT__WORKER__POSTGRES__USER` alone, gives it a pool of 20 connections whatever `POSTGRES__POOL_MAX` says. Set every key you changed for the container under the prefix too, as the worker's `PROCESS_MANAGER__SPLIT__WORKER__JOBS__ENABLED=true` with `PROCESS_MANAGER__SPLIT__WORKER__JOBS__MAX_CONCURRENT=8`.
 
 ## The health check
 
