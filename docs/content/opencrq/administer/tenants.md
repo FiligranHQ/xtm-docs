@@ -22,6 +22,14 @@ A tenant holds everything OpenCRQ knows about one organization: its risk scopes,
 
 A Community Edition platform serves one tenant. OpenCRQ creates it at its first boot, when the platform holds no tenant: its name is `Default` and its identifier `01a043da-ff47-72c2-aaa4-7da56d85c83e`, unless the deployment sets `INITIAL_TENANT__NAME` and `INITIAL_TENANT__ID` before that boot (the `initial_tenant` keys of the [configuration](/reference/opencrq/configuration/#initial-tenant)). Setting the identifier first lets the platform engineer write the tenant's connection keys in the same deployment. See [Connect the first tenant](/deploy/configure/opencrq/#connect-the-first-tenant). Creating a second tenant is refused with "Multiple tenants require an Enterprise Edition license". A platform that returns to the Community Edition keeps every tenant and its data, but each person then reaches only one: of the tenants they reach, the one whose **Identifier** comes first in alphabetical order. For the tenants OpenCRQ created, that is the oldest; an identifier set with `INITIAL_TENANT__ID` takes its place by its own value.
 
+The return to the Community Edition narrows people only, in the interface or through an XTM One agent. A link to another of their tenants shows "This tenant isn't available.", and the API refuses it with "Reaching more than one tenant requires an Enterprise Edition license". Everything else keeps running in every tenant:
+
+- Each service account's token still reads and writes its own tenant through the [OpenCRQ API](/reference/opencrq/api/). `APP__ADMIN__TOKEN` acts in the initial tenant, as before.
+- The connectors keep syncing on their schedule, and the OpenCTI Live Stream keeps reading.
+- The scheduled jobs and the recomputes keep running. See [Follow the background jobs and run one again](/opencrq/administer/background-jobs/).
+
+To stop the integrations of a tenant, set the **Frequency** of each of its connectors to **Manual only**, and **Disable** its service accounts: the OpenCTI Live Stream stops with its account. The recomputes run whatever you do. Do it before the license lapses: in the Community Edition, nobody reaches the integrations and service accounts of the other tenants, not even the super administrator. See [Let integrations sign in with service accounts](/opencrq/administer/service-accounts/#rotate-revoke-or-disable).
+
 ## Create a tenant
 
 :::steps
