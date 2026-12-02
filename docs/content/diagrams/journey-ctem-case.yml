@@ -1,0 +1,20 @@
+title: One case follows one exposure from the signals that opened it to the fix that closes it, and someone chooses who works it
+lanes:
+  - label: Sources
+    tone: product
+    nodes:
+      - {id: opencti, label: OpenCTI, icon: LogoOpenCTI, note: "The vulnerability, KEV, CVSS", href: /opencti/use/explore/arsenal/#assess-a-vulnerability}
+      - {id: openaev, label: OpenAEV, icon: LogoOpenAEV, note: "A finding on one device"}
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: case, label: Case, icon: LogoXTMOne, note: "One fix, priority and SLA", href: /xtm-one/use/ctem-cases/#read-a-case}
+      - {id: loop, label: An automation, icon: Workflow, note: "CTEM loop, your fleet or agent", href: /xtm-one/use/ctem-cases/#read-a-case}
+      - {id: person, label: Work it yourself, icon: Users, note: "Start, resolve with evidence"}
+      - {id: value, label: Units of work, icon: Gauge, note: "What the work is worth", href: /xtm-one/administer/settings/#organization}
+edges:
+  - {from: opencti, to: case, label: signal}
+  - {from: openaev, to: case, label: finding}
+  - {from: case, to: loop, label: automation}
+  - {from: case, to: person, label: by hand}
+  - {from: loop, to: value, label: counted}

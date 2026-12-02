@@ -1,0 +1,14 @@
+title: At Medium, the CTEM loop fleet closes a low-relevance case at scoping alone and records it as validated by policy
+lanes:
+  - label: A person decides
+    tone: product
+    nodes:
+      - {id: level, label: Approval to Medium, icon: Users, note: "2 actions run without approval", href: /xtm-one/build/fleets/#choose-what-waits-for-a-person}
+  - label: The fleet
+    tone: core
+    nodes:
+      - {id: scoping, label: Scoping gate, icon: Workflow, note: "Relevance 42 of 100, not affected", href: /xtm-one/use/ctem-cases/#follow-the-ctem-loop}
+      - {id: history, label: Validated by policy, icon: LogoXTMOne, note: "Case resolved, no decision asked", href: /xtm-one/use/ctem-cases/#read-a-case}
+edges:
+  - {from: level, to: scoping, label: next case}
+  - {from: scoping, to: history, label: passes alone}
