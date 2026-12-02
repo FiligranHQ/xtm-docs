@@ -75,7 +75,7 @@ The **Roles** and **Groups** lists, of the tenant and of the platform, find an e
 A change applies at once: a person who loses **Manage Security** while a tenant's security page is open is taken out of it.
 
 :::warning
-OpenCRQ does not stop you from removing the last person who has **Manage Security** in a tenant, yourself included. Only the super administrator could then add members, configure integrations or follow its jobs. Before you leave the **Admin** group, or change its role, check that another member keeps the capability.
+OpenCRQ does not stop you from removing the last person who has **Manage Security** in a tenant, yourself included. Only the super administrator could then add members or configure integrations. The tenant's jobs stay open to the super administrator and to the members whose platform role has **Platform Administration Access**. Before you leave the **Admin** group, or change its role, check that another member keeps the capability.
 :::
 
 ## Limit what people see with markings
