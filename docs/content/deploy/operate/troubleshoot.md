@@ -25,11 +25,11 @@ docker compose logs --tail 200 opencti
 docker compose logs -f openaev xtm-one
 ```
 
-`docker compose ps` shows the services that run and their health; `docker compose logs` takes the name of a service, such as `opencti`, `worker`, `openaev`, `xtm-one`, `xtm-one-worker`, `xtm-composer` or `connector-mitre`. The platforms, workers and connectors write JSON lines.
+`docker compose ps` shows the services that run and their health; `docker compose logs` takes the name of a service, such as `opencti`, `worker`, `openaev`, `xtm-one`, `xtm-one-worker`, `opencrq`, `xtm-composer` or `connector-mitre`. `opencrq-db-init` and `opencrq-bucket-init` prepare the database and the bucket of OpenCRQ before it starts: their logs say why they failed. The platforms, workers and connectors write JSON lines.
 
 ## Raise the log level
 
-In production, keep the platforms at `error` or `warn` level. To investigate, raise the level of one service, then lower it again: debug logs are large. Set the variable in `docker-compose.override.yml`, as [Change the stack without editing docker-compose.yml](/deploy/install/docker-compose/#change-the-stack-without-editing-docker-compose-yml) describes, or in `.env` where the table says so, then run `docker compose up -d <service>`.
+In production, keep the platforms at `error` or `warn` level; OpenCRQ has no level setting and always logs at `trace`. To investigate, raise the level of one service, then lower it again: debug logs are large. Set the variable in `docker-compose.override.yml`, as [Change the stack without editing docker-compose.yml](/deploy/install/docker-compose/#change-the-stack-without-editing-docker-compose-yml) describes, or in `.env` where the table says so, then run `docker compose up -d <service>`.
 
 ::::tabs
 :::tab[OpenCTI]
@@ -60,6 +60,9 @@ services:
 :::
 :::tab[XTM One]
 `XTM_ONE_LOG_LEVEL` in `.env` sets the level of `xtm-one` and `xtm-one-worker` (default `info`), and `XTM_ONE_LOG_FORMAT` their format (default `json`).
+:::
+:::tab[OpenCRQ]
+OpenCRQ has no log level setting. It always logs at its most detailed level, `trace`; its levels are `error`, `warn` and `trace`. Its image runs with `NODE_ENV=production`, where it writes JSON lines, each with its `level`.
 :::
 ::::
 
@@ -151,6 +154,9 @@ The JSON line holds the message of the error, its `cause`, and the `operation` a
 | A platform stays `starting` or `unhealthy` | One of its dependencies is not healthy: check `docker compose ps`, then the logs of the platform and of the dependency. Check that every variable of `.env` has a value |
 | OpenAEV stops at start with `FATAL: password authentication failed for user` | The PostgreSQL credentials do not match. PostgreSQL takes `POSTGRES_USER` and `POSTGRES_PASSWORD` only when it creates its data volume, `pgsqlshareddata`: changing them in `.env` afterwards does not change the existing user. Set them back to the values the volume was created with, or change the password inside PostgreSQL with `ALTER USER`. On a manual installation, `spring.datasource.username` and `spring.datasource.password` must be those of the PostgreSQL user |
 | `xtm-one-db-init` fails | Its logs say why: `XTM_ONE_POSTGRES_USER` and `XTM_ONE_POSTGRES_PASSWORD` must be set, and `XTM_ONE_POSTGRES_USER` must differ from `POSTGRES_USER` |
+| OpenCRQ stops at start with `XTM One is required: set XTM_ONE__URL, XTM_ONE__TOKEN and XTM_ONE__PLATFORM_URL`, or `XTM One is required: set` followed by one of these variables | OpenCRQ does not start without its connection to XTM One: the three variables are missing, or the one the message names is missing or empty. xtm-docker sets the three on the `opencrq` service, and fills `XTM_ONE__TOKEN` from `PLATFORM_REGISTRATION_TOKEN`: give it a value in `.env`, as [Register the platforms with XTM One](/deploy/configure/connect-modules/#register-the-platforms-with-xtm-one) describes. See [Configure OpenCRQ](/deploy/configure/opencrq/) for the other settings |
+| OpenCRQ stops at start with `XTM_ONE__TOKEN was read as a number: all-digit and true/false values are converted, use a value with other characters`, or `was read as a boolean` | The registration token holds only digits, or is `true` or `false`: OpenCRQ reads such a value as a number or a boolean, and refuses it. Set `PLATFORM_REGISTRATION_TOKEN` to a value with other characters, such as the output of `openssl rand -hex 32`, the same on XTM One and every module |
+| OpenCRQ stops at start with `Invalid UUID` on the path `app.admin.token` | `APP__ADMIN__TOKEN` is set but is not a UUID version 4. xtm-docker sets it from `OPENCRQ_ADMIN_TOKEN` of `.env`, and the `00000000-0000-0000-0000-000000000000` of `.env.sample` is not a UUID version 4: replace it with one, such as the output of `uuidgen`. See [Sign in the first time and keep an emergency account](/deploy/configure/first-access/#opencrq) |
 | The platforms run but do not see each other | Check the tokens. `PLATFORM_REGISTRATION_TOKEN` must be the same for XTM One, OpenCTI, OpenAEV and OpenCRQ, also when they run in separate deployments |
 
 ## OpenCTI ingestion errors
