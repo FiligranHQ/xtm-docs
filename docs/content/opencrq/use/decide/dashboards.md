@@ -73,7 +73,7 @@ The choice is saved at once, and **Home** opens that dashboard from then on. On 
 To set the tenant's home dashboard, open :menu[Settings > Parameters] and choose a dashboard in **Home dashboard**: it is shown on Home to every user who has not chosen their own. Without the **Manage Security** capability, the field shows the current choice and cannot be changed.
 
 :::example[Show the board how the risk of Grand Meridian Hotels moved since January]
-On 12 April 2026, the risk manager of Grand Meridian Hotels opens Home, the **CISO** dashboard, on **All risk scopes**, and presents the **Aggregate risk** group:
+On 12 April 2026, the risk manager of Grand Meridian Hotels opens the **CISO** dashboard from **Dashboards**, on **All risk scopes**, and presents the **Aggregate risk** group:
 
 - **Annual loss exposure**: $512K, up $182K since January 2026.
 - **Likelihood**: 4%, up 3 points.

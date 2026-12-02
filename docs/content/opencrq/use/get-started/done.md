@@ -40,9 +40,9 @@ The rows of **What you can do now** open the pages of the **Enterprise** scope:
 The screen opens only once Get started is finished: opened earlier, its address sends you to the overview of the steps. Once it is finished, the tenant's home no longer opens Get started on your first visit. The steps stay open: you can come back to any of them to complete what you started, and the platform's pages edit the same scope.
 
 :::example[Grand Meridian's first results]
-Claire Morel has described Grand Meridian Hotels, declared part of its estate, assessed its endpoint controls and answered five financial questions. The **Defenses** and **Finances** steps are only started, but none is left to do. On the **Scenarios** step, the five scenarios she created for the **Enterprise** scope have been priced, and she selects **Next**.
+Claire Morel has described Grand Meridian Hotels, declared part of its estate, assessed its endpoint controls and answered five financial questions. The **Defenses** and **Finances** steps are only started, but none is left to do. On the **Scenarios** step, the five scenarios she created for Grand Meridian France, the scope she renamed on the **Company** step, have been priced, and she selects **Next**.
 
-The last screen reads **Your platform is set up** and **5 risk scenarios computed**. She selects **See your risk scenarios** to read their estimated annual losses, then comes back to **Treatment plans** to compare multi-factor authentication for the front desks with the loss it avoids.
+The last screen reads **Your platform is set up** and **5 risk scenarios computed**. She selects **See your risk scenarios** to read their estimated annual losses, then comes back to **Treatment plans**, which opens the plans of Grand Meridian France, to compare multi-factor authentication for the front desks with the loss it avoids.
 :::
 
 ## Check that it works

@@ -66,9 +66,9 @@ While a run goes, the tile shows its progress, and the **Assets** step turns in 
 :::example[Size Grand Meridian's estate]
 Grand Meridian Hotels has no Microsoft Defender yet. Claire Morel selects **Declare** on the **Declared estate** tile:
 
-- **Host › Workstations and laptops** on **1,001 to 5,000**: 3,800 workstations in France and 1,100 in Spain, 4,900 in all.
-- **Host › Servers and virtual machines** on **251 to 1,000** for 480 servers, with **Yes**: one of them is reachable from the Internet.
-- **Identity › User accounts**: **Specify**, **Exact number**, 5800, one account per employee.
+- **Host › Workstations and laptops** on **1,001 to 5,000**: 3,800 workstations in the French hotels and the head office.
+- **Host › Servers and virtual machines** on **251 to 1,000** for 420 servers, with **Yes**: one of them is reachable from the Internet.
+- **Identity › User accounts**: **Specify**, **Exact number**, 4200, one account per employee.
 - **Web application** on **1 to 10**, with **Yes**: the booking site faces the Internet.
 - **AI target** on **None**.
 

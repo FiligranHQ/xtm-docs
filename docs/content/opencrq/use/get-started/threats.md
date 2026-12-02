@@ -67,7 +67,7 @@ To bind another stream, or when OpenCRQ could not create its own, bind the strea
 
 :::steps
 1. On the **OpenCTI** tile, select **Configure**.
-2. Choose the stream in **Live Stream**. OpenCRQ judges its filter before you save, as in [Bind the stream to your tenant](/opencrq/use/sources/opencti/#bind-the-stream-to-your-tenant).
+2. Choose the stream in **Live Stream**. OpenCRQ judges its filter before you save, as in [Bind the stream to your tenant](/opencrq/use/sources/opencti/#bind-the-stream-to-your-tenant). A stream with origin filters replays no history, and the panel warns under it: "This stream does not replay what came before." Only what OpenCTI publishes once the connector connects arrives, not the threat actors already in it. See [Create your own Live Stream in OpenCTI](/opencrq/use/sources/opencti/#create-your-own-live-stream-in-opencti).
 3. Under **Service account**, choose the account the connector writes as. **Create a new service account**, the default for a connector not bound yet, creates it with the integration, in the Connectors group: its **Service account name** is filled in with "OpenCTI connector", which you can change. **Use an existing service account** lets you pick one the tenant already has. A connector already bound opens on its account, such as "OpenCTI (deployment)" once OpenCRQ bound its own stream. A tenant with no account to reuse is offered the new one only.
 4. Under **Threat visibility**, choose whose rights in OpenCTI decide which of its threats each member sees:
    - **By each member's rights in OpenCTI**, the default: "Each member sees the threats they can read in OpenCTI." OpenCRQ asks OpenCTI as the member, which needs OpenCTI linked to the same XTM One as OpenCRQ. While it is not, the choice is not available and reads "This OpenCTI is not linked to OpenCRQ's XTM One."
@@ -78,7 +78,7 @@ To bind another stream, or when OpenCRQ could not create its own, bind the strea
 5. Select **Save**. The panel closes. When you changed the stream or the service account, or changed nothing, the connector reads the stream from its beginning. A save that changes only **Threat visibility** leaves the stream where it is.
 :::
 
-The tile reads **Syncing**, with the percent of the stream's history replayed, then **Healthy** once the stream reaches its live tail. Once the connector is configured, the panel also shows its **Enabled** switch. **Follow in Integrations**, at the bottom of the panel, opens the connector's page.
+The tile reads **Syncing**, with the percent of the stream's history replayed, then **Healthy** once the stream reaches its live tail. From a stream with origin filters, OpenCTI replays nothing: its threats arrive only as OpenCTI publishes them. Once the connector is configured, the panel also shows its **Enabled** switch. **Follow in Integrations**, at the bottom of the panel, opens the connector's page.
 
 ## Analyze a STIX bundle
 

@@ -52,10 +52,10 @@ When the sector, the country, the employee count or the revenue band changes, Op
 :::example[Describe Grand Meridian Hotels]
 Claire Morel, the risk manager of Grand Meridian Hotels, opens :menu[Get started] on the tenant's first day and selects **Start**:
 
-- She keeps **Name** on **Enterprise**: the scope covers the whole chain, and she creates the France and Spain scopes later.
-- **Sector** **Hospitality** and **Country** **France**, where the head office runs the booking platform.
-- **Employee Count** 5800: 4,200 people in France and 1,600 in Spain. The chain falls in the class of 5,000 employees or more.
-- She leaves **Revenue band** to the **Finances** step. There, the annual revenue of $830 million sets it to **$100M-$1B**.
+- She changes **Name** to Grand Meridian France, where the head office runs the booking platform for the whole chain, and creates the Spain scope later.
+- **Sector** **Hospitality** and **Country** **France**.
+- **Employee Count** 4200: the people of the French hotels and of the head office. The scope falls in the class of 1,000 to 4,999 employees.
+- She leaves **Revenue band** to the **Finances** step. There, the annual revenue of $620 million in France sets it to **$100M-$1B**.
 
 The **Company** step now shows its check in the stepper, and she selects **Next**.
 :::

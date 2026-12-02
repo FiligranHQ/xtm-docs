@@ -52,7 +52,7 @@ Grand Meridian Hotels' board accepts that a single cyber risk may cost the chain
 - **Annual loss (USD)**: 2000000
 - **Maximum probability of exceeding it (%)**: 10
 
-She leaves the second field, and the stepper checks **Tolerance**. Once the **Scenarios** step prices the chain's scenarios, one with a 4% chance of costing more than $2 million in a year reads **Within tolerance**. One with a 15% chance reads **Outside tolerance**: it is the first one to treat.
+She leaves the second field, and the stepper checks **Tolerance**. Once the **Scenarios** step prices the scenarios of Grand Meridian France, one with a 4% chance of costing more than $2 million in a year reads **Within tolerance**. One with a 15% chance reads **Outside tolerance**: it is the first one to treat.
 :::
 
 ## Check that it works

@@ -31,7 +31,7 @@ The step is started once one question is answered, and done once the 21 are. A s
 1. Open :menu[Get started] and select **Finances** in the stepper, or select **Next** on the **Defenses** step.
 2. Answer the sections, in any order. A number you type is saved when you leave its field; a choice is saved as soon as you click it.
 
-   ::screenshot{id=opencrq-get-started-finances alt="The Finances step of Get started for Grand Meridian Hotels: the Why this step? card, the questionnaire counting its first answer, and section A open on an empty loaded daily labour cost and an annual revenue of 830,000,000 USD."}
+   ::screenshot{id=opencrq-get-started-finances alt="The Finances step of Get started for Grand Meridian Hotels: the Why this step? card, the questionnaire counting its first answer, and section A open on an empty loaded daily labour cost and an annual revenue of 620,000,000 USD."}
 
 3. Leave blank what you do not know yet: you can come back to the step at any time.
 4. Select **Next** to go on to the **Tolerance** step.
@@ -42,10 +42,10 @@ The step has no save button, and no message confirms a save. Answers save togeth
 Each save is the same as in the scope's **Financial profile** tab: OpenCRQ recomputes the loss estimates of every scenario of the scope, then prices again those whose amounts moved. A new or changed **Annual revenue** also sets the scope's revenue band, the one the **Company** step shows. When the band moves, OpenCRQ computes again the threat event frequency of the scenarios set to **Auto**; the band changes it only when the scope has no **Employee Count**.
 
 :::example[Give Grand Meridian's figures]
-The **Enterprise** scope of Grand Meridian Hotels covers the whole chain, France and Spain. Claire Morel opens the **Finances** step with the figures of the finance team:
+Claire Morel named the scope Grand Meridian France on the **Company** step: the hotels in France and the head office. She opens the **Finances** step with the figures of the finance team:
 
-- **Annual revenue**: `830,000,000` USD, $620 million in France and $210 million in Spain. The scope's revenue band follows, **$100M-$1B**. The **Employee Count** of the **Company** step already sizes the chain, so the band leaves the threat event frequency as it is.
-- **Gross margin**: `31` %.
+- **Annual revenue**: `620,000,000` USD, the revenue of the French hotels. The scope's revenue band follows, **$100M-$1B**. The **Employee Count** of the **Company** step already sizes the scope, so the band leaves the threat event frequency as it is.
+- **Gross margin**: `32` %.
 - **Operating days per year**: **365 (continuous)**, for hotels open every day.
 - **Regulatory regime**: **NIS2 important**.
 - **Ransom payment posture**: **No**, which records the extortion payment as zero rather than leaving it unestimated.

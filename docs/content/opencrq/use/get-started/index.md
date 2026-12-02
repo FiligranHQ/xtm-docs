@@ -60,7 +60,7 @@ Above the steps, the overview counts them: "2 of 8 steps done", followed by "· 
 | **Already configured** | The step is done. A check replaces its number, in the overview and in the stepper |
 | **Started** | Part of the step is answered. A ring around its number fills as you go, and a line says how far: the kinds of asset declared for **Assets**, such as "5 of 12 kinds declared", the capabilities assessed for **Defenses**, and the questions answered for **Finances** |
 | **To do** | Nothing is answered yet |
-| **Syncing** | An import runs behind the step: Microsoft Defender for **Assets**, OpenCTI or OpenCRQ Default Threats for **Threats**. The row names the source and what it imported so far, such as "OpenCTI · 42 threats imported", with its progress in percent once the import can tell |
+| **Syncing** | An import runs behind the step: Microsoft Defender for **Assets**, OpenCTI or OpenCRQ Default Threats for **Threats**. The row names the source and what it imported so far, such as "OpenCTI · 42 threats imported", with its progress in percent once the import can tell. The chip replaces the step's own status while the import runs, so the step may still be to do |
 
 No status is set by hand: each one reads what you can see of the tenant, wherever you set it. Threats and assets follow your markings, so two members can see **Assets** or **Threats** at a different status. The threats streamed from OpenCTI follow the **Threat visibility** of the [OpenCTI connector](/opencrq/use/sources/opencti/): your own access in OpenCTI with **By each member's rights in OpenCTI**, the default, or the connector's with **As the service account**. A risk tolerance set from the scope's **Details** checks **Tolerance** as well as the step does.
 
@@ -77,7 +77,9 @@ No status is set by hand: each one reads what you can see of the tenant, whereve
 
 ## When Get started is finished
 
-Get started is finished once no step reads **To do**: a started step does not hold it back. Then:
+Get started is finished once no step is to do: a started step does not hold it back. A **Syncing** row hides the step's status: a **Threats** step whose stream has not brought a threat you can see yet is still to do, and keeps Get started unfinished.
+
+Once Get started is finished:
 
 - The button under the steps reads **What you can do now** instead of **Start**. It opens **Your platform is set up**, with **See your risk scenarios** and five next tasks: **Risk scenarios**, **Assets**, **Treatment plans**, **Budget reviews** and **Compliance**.
 - :menu[Get started] moves to the end of the menu, and the tenant's home opens **Home**.
@@ -92,7 +94,7 @@ Claire Morel, the risk manager of Grand Meridian Hotels, spent her first hour on
 - **Assets** reads **Started**, "5 of 12 kinds declared": the seven other kinds can wait.
 - **Defenses**, **Finances**, **Tolerance**, **Protect** and **Scenarios** read **To do**.
 
-She selects the **Defenses** row and goes on from there. Once **Scenarios** prices a first scenario and no step reads **To do**, Get started is finished, even with **Assets** still started.
+She selects the **Defenses** row and goes on from there. Once **Scenarios** prices a first scenario and no step is to do, Get started is finished, even with **Assets** still started.
 :::
 
 ## Check that it works

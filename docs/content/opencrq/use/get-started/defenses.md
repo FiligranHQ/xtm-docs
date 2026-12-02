@@ -57,7 +57,7 @@ Grand Meridian Hotels has not connected Drata yet. Claire Morel, its cyber risk 
 - **PATCH**, **Patch Management**: **Basic** and **Broad**.
 - **MSEG**, **Microsegmentation**: **Not deployed** and **None**. The networks of the hotels are flat, and the control counts as assessed all the same.
 
-The domain now reads **3 of 6 assessed**, the tile **3 capabilities assessed by hand** and **Active**, and the stepper shows **Defenses** started. Grand Meridian France and Grand Meridian Spain keep the postures they declared on their own.
+The domain now reads **3 of 6 assessed**, the tile **3 capabilities assessed by hand** and **Active**, and the stepper shows **Defenses** started.
 :::
 
 ## Bring your controls from Drata
