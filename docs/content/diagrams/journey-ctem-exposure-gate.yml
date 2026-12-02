@@ -1,0 +1,20 @@
+title: Every signal meets the exposure policy and the context of the organization at a gate of rules, and leaves it with a state and its reason
+lanes:
+  - label: Sources
+    tone: product
+    nodes:
+      - {id: opencti, label: OpenCTI, icon: LogoOpenCTI, note: "Threats, vulnerabilities"}
+      - {id: outside, label: Outside lens, icon: Activity, note: "Attack-surface drift", href: /xtm-one/use/ctem-inventory/#business-and-exposure-policy}
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: policy, label: Exposure policy, icon: ListChecks, note: "Scores, KEV, criticality", href: /xtm-one/use/ctem-inventory/#business-and-exposure-policy}
+      - {id: gate, label: Scope gate, icon: ShieldCheck, note: "Rules in order, no model", href: /xtm-one/use/ctem-signals/#follow-a-signal-through-the-loop}
+      - {id: held, label: Watchlist or unmatched, icon: Clock, note: "Decided again on a change", href: /xtm-one/use/ctem-signals/#read-the-signals}
+      - {id: case, label: Case opened, icon: LogoXTMOne, note: "With its priority", href: /xtm-one/use/ctem-cases/}
+edges:
+  - {from: opencti, to: gate, label: signal}
+  - {from: outside, to: gate, label: signal}
+  - {from: policy, to: gate, label: rules}
+  - {from: gate, to: case, label: every rule passed}
+  - {from: gate, to: held, label: a rule failed}
