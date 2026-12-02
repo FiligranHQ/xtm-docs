@@ -18,7 +18,7 @@ Some results reach OpenAEV through nobody: a crisis team escalated on time, a se
 ## Before you start
 
 - Your role has **Manage assessment**: a grant on the simulation or the atomic test alone is not enough to save a result.
-- The inject has run. A manual expectation fails when its expiration time passes, 24 hours by default. A prevention or detection fails when no expected security platform answered. Add your result before, or correct it after.
+- The inject has run. A manual expectation fails when its expiration time passes, 24 hours by default. A prevention or detection fails when no expected security platform answered before its expiration time, 1 hour by default: see [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires). It fails at once when the inject runs if no collector of the expected kinds is connected, and its card reads **No automated security platform detected**: see [When no security platform can answer](/openaev/use/expectations/#when-no-security-platform-can-answer). Add your result before, or correct it after.
 - To add the result of a security platform, the platform was created by hand in :menu[Security platforms], and your role has **Access security platforms**. Platforms that a collector registered cannot be chosen: their collector answers for them.
 
 ## Validate the manual expectations of a simulation
@@ -32,7 +32,7 @@ An exercise planner follows the human side of a simulation from one screen, the 
 3. Click the expectation under the team. Its chip says **Pending validation**, or the result already recorded with its score. A drawer opens, with the validation mode of the expectation.
 4. Under **Team**, set the **Score**, or choose **Success** or **Failed** in **Status**. The expected score shows under the field. The score of the team is copied to every person of the team.
 5. To score a person differently, set their own **Score** under **Persons**. The team's result is then computed from its persons, with the validation mode.
-6. Click **Validate**.
+6. Click **Validate** under the score you set: the team and each person have their own button, and each saves only its own score.
 
 :::
 

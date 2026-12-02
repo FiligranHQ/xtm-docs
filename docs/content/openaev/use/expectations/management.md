@@ -18,7 +18,7 @@ The expectations of an inject decide what its result measures: whether Meridian 
 ## Before you start
 
 - Your role has **Manage assessment**, or the right to manage the scenario, simulation or atomic test.
-- To be answered automatically, prevention and detection need a [collector](/openaev/use/collectors/) for each kind of security platform you expect.
+- To be answered automatically, prevention and detection need a [collector](/openaev/use/collectors/), not stopped, that answers them for at least one kind of security platform you expect; a kind without such a collector is not waited for.
 
 ## Add an expectation
 
@@ -32,7 +32,7 @@ The expectations of an inject decide what its result measures: whether Meridian 
 6. Set the **Expiration time** in **Days**, **Hours** and **Minutes**: how long OpenAEV waits for answers before it fails the expectation. A vulnerability expectation has no expiration time to set.
 7. Set the **Success score**, a whole number from 1 to 100. An answer at or above it is a success. It starts at 100, or at 50 for a manual expectation.
 8. For prevention, detection and vulnerability, choose the **Expected security platforms**: EDR, XDR, SIEM, SOAR, NDR, EMAIL SECURITY and others. Leave it empty for **Any security platform**.
-9. Choose the **Validation mode**: **All assets (per group) must validate the expectation** or **At least one asset (per group) must validate the expectation**; for persons, **All persons (per team)** or **At least one person (per team)**. A vulnerability expectation has no validation mode.
+9. Choose the **Validation mode**: **All assets (per group) must validate the expectation** or **At least one asset (per group) must validate the expectation**; for persons, **All persons (per team) must validate the expectation** or **At least one person (per team) must validate the expectation**. A vulnerability expectation has no validation mode.
 10. Click **Create**, then **Update** in the inject's form to save the inject.
 
 :::
@@ -47,12 +47,12 @@ To change an expectation, open the menu at the end of its line and click **Updat
 
 | Choice | Effect | When it is wrong |
 | --- | --- | --- |
-| **Expected security platforms** | Only collectors of these kinds answer, and a manual result can be added for these platforms only | With no collector of these kinds, the expectation fails as soon as the inject runs, with **No automated security platform detected** |
+| **Expected security platforms** | Only collectors of these kinds answer, and a manual result can be added for these platforms only | With no collector of these kinds, not stopped, that answers this type of expectation, the expectation fails as soon as the inject runs, with **No automated security platform detected** |
 | **Expiration time** | How long the expectation waits. OpenAEV extends a prevention or a detection to twice the polling period of its collectors | Too short, and the expectation fails before the SOC or the collector answers; too long, and the simulation stays open |
 | **Success score** | The score an answer must reach to count as a success | Above what your collectors report, and every answer counts as a failure |
 | **Validation mode** | How the agents of an asset, the assets of a group and the persons of a team add up | "All" fails a group for one missing alert; "at least one" hides a workstation that saw nothing |
 
-The defaults of the platform, when an action sets none, come from its configuration: 6 hours for technical expectations, 24 hours for human ones, a success score of 50 for manual ones. An administrator changes them with the keys of the [`openaev.expectation` block](/reference/openaev/configuration/#openaev-expectation).
+The defaults of the platform, when an action sets none, come from its configuration: 1 hour for technical expectations (6 hours when the key is unset), 24 hours for human ones, a success score of 50 for manual ones. An administrator changes them with the keys of the [`openaev.expectation` block](/reference/openaev/configuration/#openaev-expectation).
 
 ## Realign expectations with their action
 
@@ -62,7 +62,7 @@ An inject copies the expectations of its action when you create it, and keeps th
 
 1. Click **Review expectations**. Under **Validation requirements**, the popover says how many injects drifted, such as **3 of 12 injects use expectations that no longer match the validation requirements defined by their actions**.
 2. Decide whether the difference is on purpose:
-   - If you tuned these expectations deliberately, click **Dismiss**. The warning shrinks to an icon, for every user, until the expectations match again.
+   - If you tuned these expectations deliberately, click **Dismiss**. The warning shrinks to an icon, for every user, until someone clicks **Restore warning** or realigns the expectations.
    - Otherwise, click **Realign expectations**. OpenAEV replaces the expectations of every drifted inject with the current ones of its action. Your changes to those injects are lost.
 
 :::

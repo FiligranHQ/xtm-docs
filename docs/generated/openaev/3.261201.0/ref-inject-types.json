@@ -1,8 +1,8 @@
 {
   "name": "inject-types",
-  "version": "3.261126.1",
-  "source": "OpenAEV-Platform/openaev@24bd3e5 (openaev-api/src/main/java/io/openaev/injectors, openaev-framework/src/main/java/io/openaev/injector_contract/fields, openaev-api/src/main/java/io/openaev/expectation/ExpectationBuilderService.java)",
-  "intro": "The 8 injectors OpenAEV 3.261126.1 ships with, the 8 inject types (contracts) their code declares, and the contracts the platform writes for each payload and each phishing landing page. For each contract: the fields of its form, their key in the API, whether they are required, and the expectations it predefines. In the API, the teams of an inject go in `inject_teams` (or `inject_all_teams`), its endpoints in `inject_assets`, its asset groups in `inject_asset_groups` and its documents in `inject_documents`; every other field goes in `inject_content`, under its key.",
+  "version": "3.261201.0",
+  "source": "OpenAEV-Platform/openaev@9ba9e21 (openaev-api/src/main/java/io/openaev/injectors, openaev-framework/src/main/java/io/openaev/injector_contract/fields, openaev-api/src/main/java/io/openaev/expectation/ExpectationBuilderService.java)",
+  "intro": "The 8 injectors OpenAEV 3.261201.0 ships with, the 8 inject types (contracts) their code declares, and the contracts the platform writes for each payload and each phishing landing page. For each contract: the fields of its form, their key in the API, whether they are required, and the expectations it predefines. In the API, the teams of an inject go in `inject_teams` (or `inject_all_teams`), its endpoints in `inject_assets`, its asset groups in `inject_asset_groups` and its documents in `inject_documents`; every other field goes in `inject_content`, under its key.",
   "filter": "Filter injectors, contracts, fields, keys",
   "sections": [
     {
@@ -731,7 +731,7 @@
     },
     {
       "title": "Expectations",
-      "text": "The expectations the contracts offer, each with a score of 100 to start with. An expectation that nothing validates before it expires fails, except a vulnerability expectation, which succeeds: no finding means the target is not vulnerable. **Expires after** is the default; the keys are read in order, and the first one set wins.",
+      "text": "The expectations the contracts offer, each with a score of 100 to start with. An expectation that nothing validates before it expires fails, except a vulnerability expectation. When a test completed on its target (a successful execution trace for it, or a result from a source other than the Expectations Expiration Manager), no finding means the target is not vulnerable, and it succeeds; without that proof (the inject never ran there, ended in an execution error or timed out), it is closed as untested, with no score, and scored again if the proof comes later. **Expires after** is the default; the keys are read in order, and the first one set wins.",
       "columns": [
         "Expectation",
         "Type",

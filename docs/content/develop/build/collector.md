@@ -17,7 +17,7 @@ This page builds a collector for a security tool OpenAEV has no collector for: t
 
 ## Before you start
 
-- An OpenAEV 3.261126.1 platform, here at `https://openaev.example.com`, and the identifier of the tenant the collector serves: the address of the interface shows it after the host, and a platform with one tenant has the default tenant, `2cffad3a-0001-4078-b0e2-ef74274022c3`.
+- An OpenAEV 3.261201.0 platform, here at `https://openaev.example.com`, and the identifier of the tenant the collector serves: the address of the interface shows it after the host, and a platform with one tenant has the default tenant, `2cffad3a-0001-4078-b0e2-ef74274022c3`.
 - A user for the collector, with a role that grants **Manage tenant settings**, **Manage security platforms** and **Manage assessment**, and its API token from its profile.
 - Injects that run through an implant, with the OpenAEV agent or an executor of your EDR, and that carry **Detection** or **Prevention** expectations: the collector matches the name of the implant's process.
 - The API of your tool. Here, `https://alerts.example.com/api/alerts?parent_process=<name>` returns the alerts whose process tree holds that name, each with `id`, `title`, `action` (`blocked` or `detected`), `created_at` and `url`.
@@ -64,7 +64,7 @@ ALERTS_API_TOKEN = os.environ["ALERTS_API_TOKEN"]
 API = f"{OPENAEV_URL}/api/tenants/{OPENAEV_TENANT_ID}"
 HEADERS = {"Authorization": f"Bearer {OPENAEV_TOKEN}"}
 PERIOD_SECONDS = 60
-LOOKBACK_MINUTES = 360  # the default expiration of detection and prevention: 6 hours
+LOOKBACK_MINUTES = 360  # 6 hours: the default expiration is 1 hour, older injects may hold 6
 
 
 def upsert_security_platform() -> str:
@@ -233,7 +233,7 @@ The PowerShell loader of the simulation (T1059.001) runs on `fd-paris-01` and `f
 
 - On the inject's result, the **Detection** and **Prevention** results of each endpoint name **Meridian SOC**, and the alerts open in the alert store from their link.
 - A run that prints `0 verdict(s)` while injects ran: check that the injects ran through an implant, and that the alert store finds alerts by the process name the expectation carries.
-- An HTTP 404 on a call that exists means the user's role lacks the capability it needs: OpenAEV answers a missing right with 404, not 403, so as not to reveal what exists. A 403 `TENANT_ACCESS_DENIED` means the user is not a member of the tenant in the path.
+- An HTTP 403 means the user's role lacks the capability the call needs. With `TENANT_ACCESS_DENIED` in the body, it means the user is not a member of the tenant in the path.
 
 ## Package it
 

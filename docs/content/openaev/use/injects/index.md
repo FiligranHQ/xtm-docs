@@ -28,7 +28,7 @@ A scenario is the plan, and each simulation launched from it takes a copy of its
 :::steps
 
 1. Open the scenario or the simulation, then its **Injects** tab, and click **Create**. The **Create a new inject** picker opens on the actions of the Threat Arsenal. It lists only the actions whose injector is registered in your tenant: an action without one would fail at launch, so it does not show.
-2. Find the action: type in the search bar part of its name, of its payload's description, or a technique, by its ID (`T1555.003`) or its name (`Credentials from Web Browsers`), or a CVE ID. Or filter by **Domains**, **Platform**, **Status** or **Author**. Switch between **Grid view** and **List view** to compare **Attack patterns** and **Kill chain phase**.
+2. Find the action: type in the search bar part of its name, of its payload's description, or a technique, by its ID (`T1555.003`) or its name (`Credentials from Web Browsers`), or a CVE ID. A parent technique also finds the actions of its sub-techniques: `Boot or Logon Autostart Execution`, like `T1547`, finds an action linked only to `T1547.001`. Or filter by **Domains**, **Platform**, **Status** or **Author**. Switch between **Grid view** and **List view** to compare **Attack patterns** and **Kill chain phase**.
 3. Click the action's card. Its configuration form opens.
 4. Under **General**, give the inject a **Title**, and optionally a **Description** and **Tags**.
 5. Under **Scheduling**, set the **Days**, **Hours** and **Minutes** after the start of the simulation when the inject runs.

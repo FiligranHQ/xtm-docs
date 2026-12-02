@@ -6,7 +6,7 @@ products:
   - openaev
 personas: [validation-engineer, exercise-planner, soc-manager]
 owner: docs-openaev
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-01
 migrated_from:
   - openaev:/usage/simulation/
 ---
@@ -39,17 +39,17 @@ Before you start it, you can still change it without touching the scenario: its 
 | **Draft**, **Scheduled** | Nothing runs yet | **Start now**, **Scheduling** |
 | **On-going** | The injects run at their time; collectors and players answer the expectations | **Pause**, **Stop** |
 | **Paused** | The injects wait | **Resume**, **Stop** |
-| **Finished** | Every inject ran and every expectation is answered or expired | **Reset** |
+| **Finished** | Every enabled inject ran or failed, and every expectation of those that ran is answered or expired | **Reset** |
 | **Canceled** | Stopped by hand; the results collected so far are kept | **Reset** |
 
 ::screenshot{id=openaev-simulations-execution alt="The simulation Velvet Harbor crisis night On-going, with the user who launched it, Pause and Stop in its header, its three injects, one team, three persons, a media pressure and a challenge, and under Results the human response still at 0 % with one validation needed."}
 
-Every action asks for a confirmation. A simulation does not finish when its last inject is sent: it stays **On-going** until each expectation is answered, or expires. By default, a detection, prevention or vulnerability expectation expires after 6 hours, and an expectation of people after 24 hours, set by `openaev.expectation.technical.expiration-time` and `openaev.expectation.human.expiration-time`. See the [configuration reference](/reference/openaev/configuration/#openaev-expectation).
+Every action asks for a confirmation. A simulation does not finish when its last inject is sent: it stays **On-going** until each expectation is answered, or expires. By default, a detection, prevention or vulnerability expectation expires 1 hour after its inject runs, and an expectation of people after 24 hours, set by `openaev.expectation.technical.expiration-time` and `openaev.expectation.human.expiration-time`. A prevention or a detection never expires before two polls of the collectors it expects: with the default hour, a collector that polls less often than every 30 minutes pushes its expiry back. See [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires) and the [configuration reference](/reference/openaev/configuration/#openaev-expectation).
 
 The **Execution** tab follows the run, with a menu on the right:
 
 - **Overview**: the timeline of the injects, with a cursor on the current time, and the injects to come, running and done.
-- **Mails**: the emails and SMS sent, by inject, person and team.
+- **Mails**: the emails of the injects, sent and replied, as OpenAEV reads them from its mailbox over IMAP, by inject, player and team. IMAP is off by default; it is set in the [`openaev.mail` block](/reference/openaev/configuration/#openaev-mail).
 - **Validations**: the expectations of people waiting for an evaluator. See [Validate expectations](/openaev/use/expectations/validation/).
 - **Simulation logs**: notes the animation team writes during the run.
 
@@ -61,12 +61,12 @@ The **Execution** tab follows the run, with a menu on the right:
 
 ## Read the results
 
-The **Overview** tab has four parts:
+The **Overview** tab has up to four parts:
 
 - **Information**: the fields of the simulation and its scenario.
-- **Results**: a gauge per axis, **Prevention**, **Detection**, **Vulnerability** and **Human response**. Each gauge reads its **Resilience**: the share of all its expectations that succeeded, pending ones included, so the figure rises while successes come in. Under the ring, the gauge counts its **Success**, **Partial**, **Failed** and **Pending** expectations. Its color goes from red below 25 to green from 75, and stays grey while every expectation is pending.
-- **Kill chain results**: the techniques of the injects on the matrix, colored by their results.
-- **Injects results**: each inject with its targets and its results; click one to open its details, its execution traces and what each security platform saw. See [Inject results](/openaev/use/injects/results/).
+- **Results**: a gauge for each axis the injects expect, among **Prevention**, **Detection**, **Vulnerability** and **Human response**; greyed sample gauges until the simulation has an expectation. Each gauge reads its **Resilience**: the share of all its expectations that succeeded, pending ones included, so the figure rises while successes come in. Under the ring, the gauge counts its **Success**, **Partial**, **Failed** and **Pending** expectations. Its color goes from red below 25 to green from 75, and stays grey while every expectation is pending.
+- **Kill chain results**, when the injects carry attack patterns: the techniques of the injects on the matrix, colored by their results.
+- **Injects results**, once the simulation has started: each inject with its targets and its results; click one to open its details, its execution traces and what each security platform saw. See [Inject results](/openaev/use/injects/results/).
 
 Each expectation counts as **Success** when its score reaches the expected score, and **Pending** until it is answered. Below the expected score, an expectation of a team counts as **Failed**. Another one counts as **Failed** at 0 and **Partial** in between. Per axis, the results read:
 
@@ -77,11 +77,13 @@ Each expectation counts as **Success** when its score reaches the expected score
 | **Vulnerability** | Not vulnerable | Partially Vulnerable | Vulnerable |
 | **Human response** | Successful | Partial | Failed |
 
-An expectation that expires unanswered fails: a technique that no collector reported counts as not detected. Before you conclude that an attack went unseen, check on the inject that the collector of that security platform ran.
+A prevention or a detection that expires unanswered fails: a technique that no collector reported counts as not detected. Before you conclude that an attack went unseen, check on the inject that the collector of that security platform ran.
+
+A vulnerability expectation that expires reads **Not vulnerable** only when the test is proven to have run on its target. Otherwise it is closed as untested, with no result and no score, and the **Vulnerability** gauge keeps counting it as **Pending**; a successful run that reports later scores it. See [When a vulnerability test never completed](/openaev/use/expectations/#when-a-vulnerability-test-never-completed).
 
 The other tabs complete the picture:
 
-- **Injects**, in its **Distribution view**: charts of the injects and their expectations by type and by team. **Distribution of expected total score by inject type** draws the score each inject type gathers over time, technical injects included, each result counted once.
+- **Injects**, in its **Distribution view**: charts of the injects and their expectations by type and by team. **Distribution of expected total score by inject type** draws one line per inject type, such as **Send individual mails**, with the score its results add up over time, technical injects included, each result counted once.
 - **Findings**: what the injects found, such as open ports, credentials or vulnerabilities. See [Findings](/openaev/use/findings/).
 - **Lessons learned**: the players' answers, when enabled. See [Lessons learned](/openaev/use/components/lessons/).
 - **Statistics**: the simulation's own dashboard, else the tenant's **Default simulation dashboard**. **Change dashboard** chooses another one; it shows when you can change the simulation and your role has **Access dashboards**. See [Choose where a dashboard opens](/openaev/use/dashboards/#choose-where-a-dashboard-opens).
@@ -89,7 +91,7 @@ The other tabs complete the picture:
 **View in scenario** opens the scenario, whose overview compares the runs.
 
 :::example[Read the weekly Velvet Harbor run on the front desks]
-On Wednesday 11 February 2026 at 06:00, the scenario `Velvet Harbor replay` creates its weekly simulation: the email **Fake summit booking request** to the two front-desk teams, then three actions on the five front-desk workstations of Grand Meridian Hotels. It stays **On-going** until 12:05, when the last detection expectation of the Meridian EDR collector is answered, then reads **Finished**.
+On Wednesday 11 February 2026 at 06:00, the scenario `Velvet Harbor replay` creates its weekly simulation: the email **Fake summit booking request** to the two front-desk teams, then three actions on the five front-desk workstations of Grand Meridian Hotels. It stays **On-going** until 06:50, when the last detection expectation of the Meridian EDR collector is answered, then reads **Finished**.
 
 | Inject | Prevention | Detection |
 | --- | --- | --- |

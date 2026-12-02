@@ -6,7 +6,7 @@ products:
   - openaev
 personas: [validation-engineer, exercise-planner]
 owner: docs-openaev
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-01
 migrated_from:
   - openaev:/usage/scenario/
 ---
@@ -66,12 +66,14 @@ The scenario assistant creates one or more injects per MITRE ATT&CK technique yo
 1. In the header of the scenario, click **Scenario assistant**.
 2. Under **Target**, click **Modify assets** or **Modify asset groups** and choose the endpoints to attack.
 3. Under **Configuration**, set the **Number of injects by TTP**, from 1 to 5. With more than one, the assistant picks different actions for the same technique.
-4. On the matrix, select the techniques. **With actions** shows only the techniques that have an action; **Search a technique** finds one by ID or name.
+4. On the matrix, select the techniques. The matrix shows parent techniques only, such as T1566, and each one also matches the actions of its sub-techniques. **With actions** shows only the techniques that have an action; **Search a technique** finds a technique by its ID or name, not a sub-technique.
 5. Click **Create injects**, then **Access these injects**.
 
 :::
 
 For each technique, the assistant first looks for an action that runs on every platform, and gives it all your targets. Otherwise, it groups the targets by platform and architecture, and looks for an action that covers them all, then group by group. A technique also matches the actions of its sub-techniques. An endpoint whose platform and architecture has no action gets a placeholder; for an asset group, only its most common platform and architecture is tried. The placeholder is disabled, named `[T1078] Placeholder - Windows x86_64`: its description says which payload is missing. Create the payload in the [Threat Arsenal](/openaev/use/threat-arsenal/), then delete the placeholder and generate again.
+
+Each inject the assistant creates keeps the expectations of its action, with the platform's default expiration time for their type rather than the action's own: see [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires).
 
 :::xtm-one[Find the techniques of a threat report]
 With XTM One connected and the Enterprise Edition, **Suggest TTPs with XTM One** in the scenario assistant reads a text you paste, or up to five `.txt` or `.pdf` files, and adds the techniques it finds to your selection. Check them on the matrix before you click **Create injects**. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
@@ -84,7 +86,7 @@ For injects that reach people, click **Configuration** in the header. The **Scen
 ## Launch or schedule it
 
 - To run it now, click **Launch**, then **Confirm**. OpenAEV creates a simulation from the scenario, starts it and opens it.
-- To run it on a schedule, click **Scheduling**. Choose **Once**, **Hourly**, **Daily**, **Weekly** or **Monthly**, the **Time**, the **Day of week** or **Week of month** when they apply, a **Start date** and an **End date (optional)**, then **Save**. The dialog sums up the schedule in a sentence. **Only weekday** skips weekends for hourly and daily runs.
+- To run it on a schedule, click **Scheduling**. Choose **Once**, **Hourly**, **Daily**, **Weekly** or **Monthly**, then the **Time**, or for **Hourly** the **Interval (hours)** and **At minute**, the **Day of week** or **Week of month** when they apply, a **Start date** and an **End date (optional)**, then **Save**. The dialog sums up the schedule in a sentence. **Only weekday** skips weekends for hourly and daily runs.
 
 A scheduled scenario reads **Scheduled** in its header and in the list. Its header also names the last user who set its schedule, **Scheduled by** and their name: the simulations of the schedule are launched in their name. OpenAEV creates each simulation a minute before its time, never before the **Start date**. **Stop** removes the schedule; **Launch now** runs it once more without changing it.
 
@@ -141,7 +143,7 @@ The validation engineer of Grand Meridian Hotels wants to know each week whether
 | **Tags** | `velvet-harbor` |
 | **Scenario assistant**, **Asset groups** | `Front desk workstations`: the five Windows x86_64 workstations of the French and Spanish hotels |
 | **Number of injects by TTP** | 1 |
-| Techniques | Spearphishing Attachment (T1566.001), PowerShell (T1059.001), Valid Accounts (T1078), Data from Local System (T1005), Web Protocols (T1071.001) |
+| Techniques | Phishing (T1566), Command and Scripting Interpreter (T1059), Valid Accounts (T1078), Data from Local System (T1005), Application Layer Protocol (T1071): their sub-technique actions, such as a spearphishing attachment or a PowerShell loader, match them |
 | **Scheduling** | **Weekly**, **Day of week** Wednesday, **Time** 06:00, from 14 January 2026 |
 
 The assistant creates four injects and one placeholder, `[T1078] Placeholder - Windows x86_64`: no action of the arsenal signs in with a valid account on Windows. Every Wednesday morning, a simulation runs the four techniques on the workstations, and the **Posture trend** shows whether Meridian EDR prevented and detected them.

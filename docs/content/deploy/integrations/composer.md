@@ -26,13 +26,13 @@ In the interface of both platforms, XTM Composer appears as the **Integration Ma
 | Platform | What XTM Composer deploys | Where you deploy from |
 | --- | --- | --- |
 | OpenCTI | Connectors | :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connector catalog] before 7.260811) |
-| OpenAEV | External collectors, injectors and executors | **Integrations**, **Available** tab |
+| OpenAEV | External collectors and injectors | **Integrations**, **Available** tab |
 
-One XTM Composer can serve OpenCTI, OpenAEV or both: each platform has its own block in its configuration (`opencti` and `openaev`), switched on or off with `enable`. The integrations built into a platform, such as the email injector of OpenAEV, do not need it. See [How integrations run](/deploy/integrations/how-they-run/).
+One XTM Composer can serve OpenCTI, OpenAEV or both: each platform has its own block in its configuration (`opencti` and `openaev`), switched on or off with `enable`. The integrations built into a platform, such as the email injector of OpenAEV, do not need it. The executors of the OpenAEV catalog, such as Tanium or CrowdStrike, are built in too: you deploy them from the same **Available** tab, and OpenAEV runs them itself. See [How integrations run](/deploy/integrations/how-they-run/).
 
-XTM Composer runs the image the catalog names for each integration. To run the FIPS 140-3 or Red Hat Universal Base Image 9 builds of the integrations instead, `manager.image_tag_suffix` adds `-fips` or `-ubi9` to the tag of every image it deploys. The FIPS image of XTM Composer sets `-fips`. See [Configure XTM Composer](/deploy/integrations/configure-composer/).
+XTM Composer runs the image the catalog names for each integration. To run the FIPS 140-3 or Red Hat Universal Base Image 9 builds of the integrations instead, set `manager.image_tag_suffix` to `-fips` or `-ubi9`. XTM Composer adds it to the tag of each image it deploys, unless the tag already ends with it. An image without tag becomes `latest-fips` or `latest-ubi9`; an image pinned by a `@sha256:` digest runs unchanged. The FIPS image of XTM Composer sets `-fips`. See [Configure XTM Composer](/deploy/integrations/configure-composer/).
 
-An image on a moving tag (`latest`, `rolling` or no tag) changes when its publisher pushes a new build. XTM Composer checks the registry every 10 minutes by default and redeploys the integration when its tag points to a new image. The OpenAEV catalog names every image on `rolling`, so OpenAEV integrations stay current. The OpenCTI catalog names a version, so OpenCTI connectors stay on it. See [when the tag points to a new image](/deploy/integrations/architecture/#when-the-tag-points-to-a-new-image).
+An image on a moving tag (`latest`, `rolling` or no tag) changes when its publisher pushes a new build. XTM Composer checks the registry every 10 minutes by default and redeploys the integration when its tag points to a new image. The OpenAEV catalog names every image on `rolling`, so OpenAEV integrations stay current. The OpenCTI catalog names a version, which XTM Composer does not look up: OpenCTI itself moves each connector XTM Composer runs to the latest version of its catalog compatible with the platform, for example after an upgrade. See [when the tag points to a new image](/deploy/integrations/architecture/#when-the-tag-points-to-a-new-image).
 
 ## What it needs
 
@@ -68,21 +68,21 @@ OpenCTI refuses an instance name or a service account name that is already used 
 ::::
 ::::tab[OpenAEV]
 :::steps
-1. Open **Integrations**, **Available** tab, and find the collector, injector or executor.
+1. Open **Integrations**, **Available** tab, and find the collector or injector.
 2. Click **Deploy** and fill the form: a **Display name**, pre-filled with the title of the integration, the log level and the settings of the integration. **Advanced options** shows the optional ones.
 3. Click **Create**. OpenAEV opens the new instance. It is not started yet.
 4. Click **Start**. The **Logs** tab shows what the integration writes.
 :::
 
-The deployed instances are listed in **Integrations**, **Deployed** tab.
+The deployed instances are listed in **Integrations**, **Active** tab.
 ::::
 :::::
 
 ## What you manage from the interface
 
-- Only the instances XTM Composer manages can be started and stopped from the interface, and only they show their logs there.
+- In OpenCTI, only the instances XTM Composer manages can be started and stopped from the interface, and only they show their logs there. In OpenAEV, an executor deployed from the catalog also has **Start**, **Stop** and a **Logs** tab: OpenAEV starts and stops it itself, with or without XTM Composer.
 - You can update the configuration of a managed instance with **Update**. XTM Composer applies it within a few seconds by recreating the container, or by updating the Deployment on Kubernetes.
-- When the image of an integration cannot be pulled, XTM Composer deploys nothing, or keeps the container that runs with its previous configuration, and says so in the **Logs** tab: `[XTM Composer] Connector not deployed` or `[XTM Composer] Connector not updated, the previous deployment is kept`, with the image and the error. It tries again at each pass. See [Troubleshoot XTM Composer](/deploy/integrations/troubleshoot/).
+- When the image of an integration cannot be pulled, XTM Composer deploys nothing, or keeps the container that runs with its previous configuration, and says so in the **Logs** tab: `[XTM Composer] Connector not deployed` or `[XTM Composer] Connector not updated, the previous deployment is kept`, with the image and the error. It tries again at each pass. On Kubernetes, the cluster pulls, not XTM Composer: the Deployment is created, and until its pod gets the image the logs say `[XTM Composer] Connector waiting for its image`. See [Troubleshoot XTM Composer](/deploy/integrations/troubleshoot/).
 - When the container of an instance crashed or restarted, the **Logs** tab ends with how it ended, such as `[XTM Composer] The previous container ended: reason OOMKilled, exit code 137, at 2026-11-26T10:00:00Z`. On Kubernetes, the tab also keeps the last lines of the previous container or pod. See [what the logs show](/deploy/integrations/architecture/#what-the-logs-show).
 - On Kubernetes and Docker Swarm, the Deployment or the service of an instance takes a name of 63 characters at most. An instance name that is longer, frequent in OpenAEV, or holds accented letters is converted and ends with 8 characters of a hash. See [how XTM Composer names containers](/deploy/integrations/architecture/#how-it-marks-its-containers).
 - Secrets such as API keys are encrypted when you save them and never shown again.

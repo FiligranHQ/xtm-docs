@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "3.261126.1",
-  "source": "OpenAEV-Platform/openaev@24bd3e5 (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
+  "version": "3.261201.0",
+  "source": "OpenAEV-Platform/openaev@9ba9e21 (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
   "intro": "Every key OpenAEV reads at startup, from `application.properties` and from its code, grouped by block, with its environment variable: the key in upper case with each dot replaced by an underscore (`openaev.base-url` is `OPENAEV_BASE-URL`). **Shipped** says whether `application.properties` sets the key, shows it commented out, or leaves it to the code. A key also read under the former name `openbas.*` keeps that name working.",
   "filter": "Filter keys, variables, descriptions",
   "sections": [
@@ -103,7 +103,7 @@
             "`COLLECTOR_EXPECTATIONS-EXPIRATION-MANAGER_ENABLE`",
             "`true`",
             "Code only",
-            "Turns on the Expectations Expiration Manager, the built-in job that concludes the pending expectations whose expiration time has passed (as failed, or as not vulnerable for a vulnerability expectation). When `false`, the job is never scheduled and expired expectations stay pending. Default `true`."
+            "Turns on the Expectations Expiration Manager, the built-in integration that concludes the pending expectations whose expiration time has passed. When `false`, its connector instance stays Stopped in Integrations, nothing is scheduled and expired expectations stay pending. Default `true`."
           ]
         },
         {
@@ -139,7 +139,7 @@
             "`COLLECTOR_EXPECTATIONS-EXPIRATION-MANAGER_INTERVAL`",
             "`60`",
             "Code only",
-            "Time in seconds between two runs of the Expectations Expiration Manager; the first run starts 30 seconds after startup. Default `60`."
+            "Time in seconds between two runs of the Expectations Expiration Manager in each tenant; the first run starts when its built-in integration starts. Default `60`."
           ]
         }
       ]
@@ -1408,6 +1408,24 @@
           ]
         },
         {
+          "key": "logging.level.io.openaev.config.ScopeStatementInspector",
+          "cells": [
+            "`LOGGING_LEVEL_IO_OPENAEV_CONFIG_SCOPESTATEMENTINSPECTOR`",
+            "`WARN`",
+            "Set",
+            "Log level of the statement inspector, which limits every SQL statement on a tenant table to the tenants of the request and refuses a statement it cannot limit, failing the request with an HTTP 500 error. The platform ships `WARN`, so each refusal logs the step that refused the statement, its root cause and the statement itself, its literal values blanked, while the parent `io.openaev` stays at `ERROR`."
+          ]
+        },
+        {
+          "key": "logging.level.io.openaev.config.TenantFilteringConfig",
+          "cells": [
+            "`LOGGING_LEVEL_IO_OPENAEV_CONFIG_TENANTFILTERINGCONFIG`",
+            "`WARN`",
+            "Set",
+            "Log level of the startup check of tenant isolation. The platform ships `WARN`, so a value still set for the retired key `openaev.tenant.active-tables`, in the file or as `OPENAEV_TENANT_ACTIVE-TABLES`, logs a warning at startup: OpenAEV ignores the key and isolates every tenant table, except those that isolate themselves. Remove the key from your configuration."
+          ]
+        },
+        {
           "key": "logging.level.io.openaev.debug",
           "cells": [
             "`LOGGING_LEVEL_IO_OPENAEV_DEBUG`",
@@ -2630,7 +2648,7 @@
             "`OPENAEV_EXPECTATION_DETECTION_EXPIRATION-TIME`",
             "",
             "Commented out",
-            "Default time, in seconds, a detection expectation waits for a result before it expires, used when the inject sets none. Empty falls back to `openaev.expectation.technical.expiration-time`, then to `21600` (6 hours)."
+            "Default time, in seconds, a detection expectation waits for a result before it expires, used when the inject sets none. Empty falls back to `openaev.expectation.technical.expiration-time` (`3600` as shipped), then to `21600` (6 hours)."
           ]
         },
         {
@@ -2647,8 +2665,8 @@
           "cells": [
             "`OPENAEV_EXPECTATION_LOGGING_EXPIRATION-TIME`",
             "",
-            "Code only",
-            "Reserved to development: leave it unset. It sets the expiration time, in seconds, of an expectation type that a default platform does not offer; empty falls back to `openaev.expectation.technical.expiration-time`, then to `21600` (6 hours)."
+            "Commented out",
+            "Reserved to development: leave it unset. It sets the expiration time, in seconds, of an expectation type that a default platform does not offer; empty falls back to `openaev.expectation.technical.expiration-time` (`3600` as shipped), then to `21600` (6 hours)."
           ]
         },
         {
@@ -2674,17 +2692,17 @@
           "cells": [
             "`OPENAEV_EXPECTATION_PREVENTION_EXPIRATION-TIME`",
             "",
-            "Code only",
-            "Default time, in seconds, a prevention expectation waits for a result before it expires, used when the inject sets none. Empty falls back to `openaev.expectation.technical.expiration-time`, then to `21600` (6 hours)."
+            "Commented out",
+            "Default time, in seconds, a prevention expectation waits for a result before it expires, used when the inject sets none. Empty falls back to `openaev.expectation.technical.expiration-time` (`3600` as shipped), then to `21600` (6 hours)."
           ]
         },
         {
           "key": "openaev.expectation.technical.expiration-time",
           "cells": [
             "`OPENAEV_EXPECTATION_TECHNICAL_EXPIRATION-TIME`",
-            "`21600`",
+            "`3600`",
             "Set",
-            "Default expiration time, in seconds, of the technical expectations (detection, prevention, vulnerability) whose own key is empty. Empty means `21600` (6 hours)."
+            "Default expiration time, in seconds, of the technical expectations (detection, prevention, vulnerability) whose own key is empty. The platform ships `3600` (1 hour); empty means `21600` (6 hours). The injects OpenAEV generates for a scenario, with the scenario assistant or from a security coverage of OpenCTI, take these defaults in place of the expiration times their action predefines."
           ]
         },
         {
@@ -2692,8 +2710,8 @@
           "cells": [
             "`OPENAEV_EXPECTATION_VULNERABILITY_EXPIRATION-TIME`",
             "",
-            "Code only",
-            "Default time, in seconds, a vulnerability expectation waits for a result before it expires, used when the inject sets none. Empty falls back to `openaev.expectation.technical.expiration-time`, then to `21600` (6 hours)."
+            "Commented out",
+            "Default time, in seconds, a vulnerability expectation waits for a result before it expires, used when the inject sets none. Empty falls back to `openaev.expectation.technical.expiration-time` (`3600` as shipped), then to `21600` (6 hours)."
           ]
         }
       ]
@@ -3554,26 +3572,6 @@
             "`true`",
             "Set",
             "StarterPack feature, providing default endpoint, asset group, scenarios and dashboards"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "openaev.tenant",
-      "columns": [
-        "Environment variable",
-        "Default",
-        "Shipped",
-        "Description"
-      ],
-      "rows": [
-        {
-          "key": "openaev.tenant.active-tables",
-          "cells": [
-            "`OPENAEV_TENANT_ACTIVE-TABLES`",
-            "`*`",
-            "Set",
-            "Database tables whose tenant isolation the database itself enforces, on every statement. The platform ships `*`: every tenant table, except those that isolate themselves, so a table added by an upgrade is isolated from the start. Leave it as shipped and do not override it: `*` cannot be combined with table names, a table left out of a list can lose its tenant isolation, and naming a table that isolates itself stops the platform at startup."
           ]
         }
       ]

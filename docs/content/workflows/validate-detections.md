@@ -52,7 +52,7 @@ After the night of 9 January 2026, Grand Meridian Hotels wants to know each week
 
 **Schedule the scenario.** The time-based scenario `Velvet Harbor replay` plays the techniques one after the other on the same group, every Wednesday at 06:00 from 14 January 2026. Each run is a new simulation, with its own results ([Schedule the scenario](/openaev/use/scenarios/build/)).
 
-**Collect the alerts.** The CrowdStrike collector reads Falcon's detections. An alert whose parent process is the implant of an inject marks that inject **Detected**, or **Prevented** when Falcon killed it. What no alert answers within 6 hours expires as **Not Detected** or **Not Prevented** ([Collect the alerts](/openaev/use/collectors/)).
+**Collect the alerts.** The CrowdStrike collector reads Falcon's detections. An alert whose parent process is the implant of an inject marks that inject **Detected**, or **Prevented** when Falcon killed it. What no alert answers within 1 hour, the default, expires as **Not Detected** or **Not Prevented** ([Collect the alerts](/openaev/use/collectors/)).
 
 **Follow the trend and get warned.** The dashboard `Velvet Harbor replay`, with its parameter `Weekly run`, becomes the tenant's **Default simulation dashboard**: each new simulation opens on it. On 21 January, it shows that Data from Local System (T1005) is still not detected ([Follow the trend](/openaev/use/dashboards/)). The live trigger `Velvet Harbor replay score drop` watches for **Score degradation**. One hour after a run ends, OpenAEV compares it with the previous one and, when prevention or detection fell, sends an email through **Default mailer** ([Get warned of a drop](/openaev/configure/notifications/)).
 

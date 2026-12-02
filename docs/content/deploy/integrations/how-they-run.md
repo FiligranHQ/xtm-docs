@@ -28,10 +28,11 @@ The catalog of available integrations is the [XTM Hub integrations library](http
 
 ### Built-in and external
 
-Some integrations live inside the platform and need no deployment:
+Some integrations live inside the platform and need no container of their own:
 
-- OpenAEV embeds some injectors, such as email, SMS and media pressure. You configure them in the platform configuration.
-- OpenAEV runs its own agent natively, and you configure the executors of endpoint security products, such as Tanium or CrowdStrike Falcon, in **Integrations** > **Executors** of OpenAEV.
+- OpenAEV embeds some injectors, such as email and media pressure. The email injector sends through the mail server you set in the platform configuration. Others ship with the platform, such as OVHCloud SMS Platform, but you deploy them from **Integrations**, **Available** tab, with their settings.
+- OpenAEV runs its own agent natively. The executors of endpoint security products, such as Tanium or CrowdStrike Falcon, are built in too: you deploy them from **Integrations**, **Available** tab, with their settings, and OpenAEV runs them itself.
+- OpenAEV runs two collectors of its own, **Expectations Expiration Manager** and **Expectations Vulnerability Manager**: see [Collectors](/openaev/use/collectors/).
 
 Everything else is external: a program, usually in Python, published as a Docker image (`opencti/connector-*`, `openaev/collector-*`, `openaev/injector-*`), that you run yourself or let XTM Composer run for you.
 
@@ -94,7 +95,7 @@ An image on a moving tag (`latest`, `rolling`, or no tag) changes when its publi
 | `connector-opencti` | Loads the OpenCTI datasets: marking definitions, identities, locations |
 | `connector-mitre` | Loads MITRE ATT&CK |
 
-The import, analysis and dataset connectors (`connector-import-*`, `connector-analysis`, `connector-opencti`, `connector-mitre`) set `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, with a confidence level of 100. At start, each one creates a service account named `[C] <connector name>` in the `Connectors` group, then runs with its token instead of the admin token.
+The import, analysis and dataset connectors (`connector-import-*`, `connector-analysis`, `connector-opencti`, `connector-mitre`) set `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, with a confidence level of 100, 75 for `connector-mitre`. At start, each one creates a service account named `[C] <connector name>` in the `Connectors` group, then runs with its token instead of the admin token.
 
 The three export connectors keep a token of their own: an export connector acts as the user who asked for the export, and only an account with **Bypass all capabilities** can do so. Give each one the token of a service account in a group that has it, such as Administrators, in `CONNECTOR_EXPORT_FILE_STIX_TOKEN`, `CONNECTOR_EXPORT_FILE_CSV_TOKEN` and `CONNECTOR_EXPORT_FILE_TXT_TOKEN` of `.env`. Left empty, as in `.env.sample`, they use the admin token.
 :::
@@ -115,7 +116,7 @@ The three export connectors keep a token of their own: an export connector acts 
 Each platform lists the integrations that registered with it, managed by XTM Composer or not:
 
 - OpenCTI: :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Connectors] before 7.260811) shows each connector, its status and the messages waiting in its RabbitMQ queue.
-- OpenAEV: **Integrations** > **Collectors** and **Integrations** > **Injectors** show each collector and injector and its status.
+- OpenAEV: **Integrations**, **Active** tab shows each collector, injector and executor and its status. A built-in integration that runs as an instance shows the status of that instance: the **Expectations Expiration Manager** reads **Stopped** when the platform configuration sets `collector.expectations-expiration-manager.enable` to `false`, and **Running** otherwise.
 
 From the host, the containers of the default integrations are Compose services:
 

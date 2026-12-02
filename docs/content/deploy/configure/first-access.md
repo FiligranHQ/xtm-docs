@@ -31,7 +31,7 @@ Each platform of the XTM stack creates its first administrator from `.env`: the 
 | OpenAEV | `OPENAEV_ADMIN_EMAIL`, `OPENAEV_ADMIN_PASSWORD`, `OPENAEV_ADMIN_TOKEN` | The same names | A valid email address and a UUID token |
 | XTM One | `XTM_ONE_ADMIN_EMAIL`, `XTM_ONE_ADMIN_PASSWORD` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The admin email of OpenCTI and OpenAEV: XTM One matches users by email. A password of 72 bytes at most |
 
-Every platform applies these values again **at every start**: it creates the admin the first time, then resets its email and password, and for OpenCTI and OpenAEV its token, to the values of `.env`. Three consequences:
+Every platform applies these values again **at every start**: it creates the admin the first time, then resets it to the values of `.env`. OpenCTI and OpenAEV reset the email, the password and the token of their admin; OpenAEV skips a variable left empty. XTM One finds its admin by `XTM_ONE_ADMIN_EMAIL` and resets its password: a new address creates another admin, see the XTM One tab of [Keep a break-glass account](#keep-a-break-glass-account). Three consequences:
 
 - A password changed in the interface lasts until the next restart. Change it in `.env`.
 - Anyone who can read `.env` and restart the stack can take over the admin accounts. Keep `.env` readable by its owner only (`chmod 600 .env`) and out of version control.
@@ -160,7 +160,7 @@ Local authentication is the **Local Authentication** switch in **Settings** > **
 
 At every start, XTM One also gives the `XTM_ONE_ADMIN_EMAIL` account back the administrator role and re-enables it, so an account disabled or demoted in the interface works again after a restart. When XTM Hub decides who is an administrator of XTM One, it never demotes this account.
 
-Its email cannot be changed in **My Profile**: whoever holds that address is the platform administrator, so XTM One refuses the change. To use another address, change `XTM_ONE_ADMIN_EMAIL` in `.env` and run `docker compose up -d`: XTM One then creates a new admin account with that address, and leaves the account of the previous address as it was.
+No account of XTM One changes its own email in **My Profile**, and XTM One refuses an administrator's change of the email of this account: whoever holds that address is the platform administrator. To use another address, change `XTM_ONE_ADMIN_EMAIL` in `.env` and run `docker compose up -d`: XTM One then creates a new admin account with that address, and leaves the account of the previous address as it was.
 :::
 :::tab[OpenCRQ]
 OpenCRQ has no local account to keep: **Sign in with XTM One** is its only way in, and the account of `XTM_ONE_ADMIN_EMAIL` is its super administrator. The break-glass account of XTM One is therefore the one of OpenCRQ too: once it has signed in to XTM One with its password, it opens OpenCRQ.

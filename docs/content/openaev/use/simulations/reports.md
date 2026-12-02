@@ -6,7 +6,7 @@ products:
   - openaev
 personas: [soc-manager, validation-engineer, exercise-planner]
 owner: docs-openaev
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-01
 migrated_from:
   - openaev:/usage/simulation-reports/
 ---
@@ -35,6 +35,8 @@ A report turns the results of OpenAEV into a document for people who never open 
    | **Atomic testing** | One atomic test |
    | **Endpoint**, **Asset group** | What ran on these assets |
    | **Person**, **Team** | The results of these people |
+
+   The field under **Subject type** searches by name. For an endpoint, an asset group, a person or a team, it lists every one you can read, whether an inject targeted it or not. A team created only for one scenario or simulation is not listed.
 
 3. Choose the **Time range**, from **Last 7 days** to **All time**, **Last 30 days** by default, and the **Default format**, **PDF** or **HTML**. Click **Next**.
 4. On **Modules**, select the sections and drag them in order. Each takes a **Custom title (optional)**. Every module but **Attack paths** and **Custom content** is selected by default:
@@ -88,7 +90,7 @@ On the **Schedules** tab, click **Add schedule**:
 
 ::screenshot{id=openaev-reports-schedules alt="The Schedules tab of the report: the schedule Monthly, Every month at 1 07:00, in PDF to 1 email, enabled, with the Add schedule button."}
 
-Each run is a generation of its own, listed on **Generations**, and the recipients receive the file attached to an email titled `Scheduled report:` followed by the report's name. Recipients outside the platform read everything the report shows: check the subject and the modules before you add them.
+Each run is a generation of its own, listed on **Generations**, and the recipients receive the file attached to an email titled with the platform's name in brackets, `[OpenAEV]` unless your platform has another name, then `Scheduled report:` and the report's name. Recipients outside the platform read everything the report shows: check the subject and the modules before you add them.
 
 :::example[Send the CISO the Velvet Harbor posture every month]
 Hélène Marchetti, CISO of Grand Meridian Hotels, wants each month the posture of the chain against Velvet Harbor, without opening OpenAEV. The validation engineer creates:

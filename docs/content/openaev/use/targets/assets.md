@@ -66,11 +66,11 @@ Describe the assets no agent registers: a web application to scan, a cloud resou
 
 3. Enter the **Name**, and optionally a **Description** and a **Subcategory** (required for a cloud resource), such as **Server** or **Workstation** for a host, or **Code repository**, **CI/CD pipeline**, **Package registry** or **Software package** for source code.
 4. Fill in the fields of the category. On a host, **Platform** starts at Linux and **Architecture** at x86_64: set them to the real ones, because injects that run commands pick their command by platform and architecture. Turn on **End of Life** for a host its vendor no longer supports: it changes nothing in how injects run, but a dashboard list widget can show it as a column, to find the hosts to replace among those a simulation got through. The endpoint pickers of injects can filter on it; the list of assets cannot.
-5. Set the **Criticality**: **Very high**, **High**, **Medium**, **Low** or **Unknown**, the default. It ranks the assets in lists and filters, and asset groups can select by it.
+5. Set the **Criticality**: **Very High**, **High**, **Medium**, **Low** or **Unknown**, the default. It ranks the assets in lists and filters, and asset groups can select by it.
 6. Add **Tags**, then click **Create**.
 :::
 
-The asset appears in the list with its **Category**, its **Criticality** and, once injects have run on it, its **Posture score**: the share of its expectations that succeeded. A host created by hand shows as **Agentless** until an agent registers on it.
+The asset appears in the list with its **Category**, its **Criticality** and, once injects have run on it, its **Posture score**: among its expectations that succeeded or failed, the share that succeeded (pending and partial ones do not count). A host created by hand shows as **Agentless** until an agent reports one of its **MAC Addresses**: an agent whose MAC address OpenAEV does not know creates a new asset instead, so enter the MAC addresses of a host before installing the agent on it.
 
 To change or delete an asset, open the menu at the end of its line and choose **Update** or **Delete**. Select several lines to delete them together.
 
@@ -89,13 +89,15 @@ Fix the category, subcategory, URL, criticality or tags of many assets in one go
 
 Set at least one field. **Tags to add** adds tags to each asset and removes none. An asset moved to **Web application** without a **URL** asks for one the next time you update it.
 
+The dialog has no **Internet-facing** field. To mark many assets as internet-facing at once, use the bulk update of the API (`PUT /api/assets/bulk`, with `asset_internet_facing`), or import them from a CSV file with that column: see [Import hosts from a CSV file](#import-hosts-from-a-csv-file).
+
 ::screenshot{id=openaev-assets-edit-classification alt="The Edit classification dialog for two selected front-desk workstations: it counts the selected assets, then shows the Category, URL, Criticality and Tags to add fields, empty so that each asset keeps its values."}
 
 ## Import hosts from a CSV file
 
 To create many hosts at once, click **Import** above the list and choose a CSV file. Each line becomes an asset, with the columns `asset_name`, `asset_description`, `asset_hostname`, `asset_ips`, `endpoint_platform`, `endpoint_arch`, `asset_mac_addresses`, `asset_tags` and `endpoint_is_eol`. IP and MAC addresses are JSON lists, and tags a JSON list of names and colors.
 
-Three optional columns follow: `asset_category`, `asset_subcategory` and `asset_url`. They take the values of the API, such as `WEB_APPLICATION` and `WEBSITE`. A line without a category becomes a **Host**. The simplest way to get the format right is to export a few hosts first with **Export this list**, and edit that file.
+Four optional columns follow: `asset_category`, `asset_subcategory`, `asset_url` and `asset_internet_facing`. The first two take the values of the API, such as `WEB_APPLICATION` and `WEBSITE`; `asset_internet_facing` takes `true` or `false`. A line without a category becomes a **Host**. The simplest way to get the format right is to export a few hosts first with **Export this list**, and edit that file.
 
 ## Gather assets in an asset group
 
@@ -138,7 +140,7 @@ At Grand Meridian Hotels, the OpenAEV agent runs on the front-desk workstations 
 | **URL** | `https://booking.grand-meridian.example` | |
 | **Identity provider** | | `Active Directory` |
 | **Principal / email** | | `night.audit@grand-meridian.example` |
-| **Criticality** | **Very high** | **High** |
+| **Criticality** | **Very High** | **High** |
 | **Internet-facing** | On | |
 | **Tags** | `velvet-harbor` | `velvet-harbor` |
 

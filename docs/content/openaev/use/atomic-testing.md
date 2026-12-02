@@ -50,23 +50,23 @@ While the test is **Queued**, **Pending** or **On-going**, you can stop it, for 
 
 :::
 
-The agents no longer receive the jobs still waiting for them, and the test ends with the status **Error**. A command an agent already started is not interrupted: it runs to its end. The **Execution details** tab keeps an **Interrupted** trace that names who stopped it: `Atomic testing stopped by <name>.`, with the user's email when they have no name. A test that ended meanwhile can no longer be stopped: OpenAEV tells you so with an error.
+The agents no longer receive the jobs still waiting for them, and the test ends with the status **Error**. A command an agent already started is not interrupted: it runs to its end. The **Execution details** tab keeps an **Interrupted** trace that names who stopped it: `Atomic testing stopped by <name>.`, with the user's email when their first or last name is empty. A test that ended meanwhile can no longer be stopped: OpenAEV tells you so with an error.
 
 ## Read the result
 
-The **Overview** tab scores the test like a simulation: a gauge per axis, and each target with its results. The test is done when every expectation is answered or has expired: 6 hours by default for detection and prevention. See [Read the results](/openaev/use/simulations/#read-the-results).
+The **Overview** tab scores the test like a simulation: a gauge per axis, and each target with its results. The test is done when every expectation is answered or has expired: 1 hour by default for detection and prevention, as [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires) explains. See [Read the results](/openaev/use/simulations/#read-the-results).
 
 The header of the test names who ran it, **Launched by**, next to the start date, the end date and the duration of the run.
 
 ::screenshot{id=openaev-atomic-testing-booking-db alt="The atomic test Booking database export on booking-db-01: Prevented and Detected by Meridian EDR, its status Error because the EDR killed the payload as it ran, with who launched it, its start and end dates and its duration."}
 
-The **Targets** pane lists what the action aimed at, one tab per kind: **Asset groups**, **Teams**, **Assets**, **Persons**, **Agents**, and **Manual targets**. Click a target to read its expectations in **Results by target**. An action that aims at no target, such as an HTTP request, has nothing to list per target: the **Targets** pane reads **This inject has no target. Its results are in the Execution details tab.** Read its expectations and traces there.
+The **Targets** pane lists what the action aimed at, one tab per kind: **Asset groups**, **Teams**, **Assets**, **Persons**, **Agents**, and **Manual targets**. Click a target to read its expectations in **Results by target**. An action that aims at no target, such as an HTTP request, has nothing to list per target: the **Targets** pane reads **This inject has no target. Its results are in the Execution details tab.** Read its traces there.
 
 A network scan such as Nmap or Nuclei can aim at addresses typed by hand instead of assets: **Type of targets** set to **Manual**, and the IP addresses, subnets or hostnames in **Manual targets (comma-separated)**. The **Manual targets** tab lists each of them once, in the order typed. A manual target carries no expectation and no execution trace of its own, since the scan reports for all of them at once: read what it found in the **Findings** tab.
 
-- **Execution details**: the expectations of each target, and the traces of the execution on each endpoint, such as the command run and its output.
+- **Execution details**: the start date, end date and duration of the run, and the traces of the whole inject. The expectations of each target are in **Results by target**, with the command run on an endpoint and its output under **Execution** and **Terminal view**.
 - **Action details**: the payload that ran, for a payload action.
-- **Findings**: what the action found, such as open ports or credentials.
+- **Findings**: what the action found, such as open ports or credentials, one line per value and asset: its **Asset**, and when it was **First seen** and **Last seen** there, by this test or another inject. The most recently seen come first by default. A port open on two endpoints makes two lines.
 - **Remediations**: the detection rules that would catch the action, for a payload action. It requires the Enterprise Edition.
 
 :menu[Atomic testings] lists every test with its **Execution status**, its **Target** and its **Global score**, to see at a glance which techniques your tools handle.

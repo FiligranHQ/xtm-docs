@@ -25,10 +25,10 @@ Taxonomies are the reference data a tenant classifies its work with: tags on sce
 
 | Taxonomy | What it classifies | Where it comes from |
 | --- | --- | --- |
-| **Tags** | Scenarios, simulations, injects, assets, asset groups, teams, persons, organizations, documents, challenges and findings, to filter them and drive the [default asset rules](/openaev/configure/asset-rules/) | You |
+| **Tags** | Scenarios, simulations, injects, assets, asset groups, teams, persons, organizations, documents, challenges and findings, to filter them and drive the [default asset rules](/openaev/configure/asset-rules/) | You, and OpenAEV itself: it creates tags such as `opencti`, `vulnerability` or `security coverage: windows` for its starter content and the scenarios it builds from OpenCTI, and the tags of the assets that injects find |
 | **Attack patterns** | Threat arsenal actions, and through them the injects and the coverage of a scenario, by technique of the MITRE ATT&CK matrices: Enterprise, PRE, Mobile and ICS | The MITRE ATT&CK collector, and your own entries |
 | **Kill chain phases** | The attack patterns, by stage of the attack, such as Initial Access or Execution | The MITRE ATT&CK collector, and your own entries |
-| **Vulnerabilities** | Threat arsenal actions, by Common Vulnerabilities and Exposures (CVE) identifier, with their score and their entry in the CISA catalog | The NVD CVE collector, and your own entries |
+| **Vulnerabilities** | Threat arsenal actions, by Common Vulnerabilities and Exposures (CVE) identifier, with their score, their entry in the CISA catalog and the products they affect | The NVD CVE collector, and your own entries |
 
 Collectors fill the tenant they work for. In xtm-docker, the MITRE ATT&CK and NVD CVE collectors fill the default tenant: a new tenant starts with seven sample vulnerabilities and no attack pattern until a collector runs for it. See [Connect the integrations of a tenant](/openaev/administer/multi-tenancy/#connect-the-integrations-of-a-tenant).
 
@@ -40,7 +40,7 @@ Collectors fill the tenant they work for. In xtm-docker, the MITRE ATT&CK and NV
 3. Click **Create**.
 :::
 
-Use tags for what the other taxonomies do not hold: an organization, a site, a campaign, a regulation. Keep one spelling per idea: two tags that differ only by their case or an accent split your filters in two.
+Use tags for what the other taxonomies do not hold: an organization, a site, a campaign, a regulation. Keep one spelling per idea. OpenAEV stores a tag in lowercase and refuses a second tag of the same name, but two tags that differ by an accent or a hyphen split your filters in two.
 
 ## Add or fix an attack pattern
 
@@ -69,6 +69,8 @@ The MITRE ATT&CK collector creates or updates the attack patterns of its tenant 
 ::screenshot{id=openaev-taxonomies-vulnerability-create alt="The Add a new vulnerability panel on its General tab, with the required VULNERABILITY ID and CVSS Version 3.1 fields, then the Description, Quick Info and CISA's Known Exploited Vulnerabilities Catalog sections, and the Remediation tab next to General."}
 
 Click a vulnerability in the list to read its details.
+
+The NVD CVE collector also stores, with each CVE, the products it affects and their vulnerable version ranges, from the NVD configurations: vendor, product, Common Platform Enumeration (CPE) name and the bounds of each range. The screen neither shows nor edits them, and updating a vulnerability from the screen keeps them. A vulnerability you create by hand has none. OpenAEV reads them when it builds a scenario from an [OpenCTI security coverage](/opencti/use/analyze/security-coverage/). A CVE that no threat arsenal action covers, but that has affected products, gets a read-only check on each platform of the targeted endpoints among Windows, Linux and macOS (all three when no endpoint is targeted yet) where one of its products can be looked for. The check runs the built-in payload `Installed version check - Windows` (or `- Linux`, `- MacOS`), and needs an injector that runs payloads in the tenant, such as the OpenAEV Implant injector. The check changes nothing on the endpoint: it reads the installed version of each product and compares it with the ranges, then prints `VULNERABLE`, `NOT_VULNERABLE` or `INCONCLUSIVE` for each product in its output. Without affected products, when none of them can be looked for, or when no injector of the tenant runs payloads, the CVE gets a disabled placeholder instead.
 
 :::example[Classify the Velvet Harbor replay]
 The security engineer of Grand Meridian Hotels builds the scenario that replays Velvet Harbor against the front-desk workstations, and the administrator of the tenant prepares its taxonomies first:

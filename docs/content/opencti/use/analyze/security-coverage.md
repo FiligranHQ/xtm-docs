@@ -13,13 +13,15 @@ migrated_from:
   - opencti:/usage/security-coverage/
 ---
 
-A security coverage tells the SOC, for one threat, how much of its attack patterns and vulnerabilities the defenses prevent and detect: which ATT&CK techniques of Velvet Harbor your EDR blocks, which ones your SIEM sees, and which ones nothing catches. OpenAEV can test them on your assets on a schedule and send the scores back to OpenCTI, so the coverage stays current as your defenses change; or you enter the results of tests run elsewhere, such as a red team exercise. This page shows how the two modules stay in sync, how to create a coverage by hand or automatically, and how to read the scores.
+A security coverage tells the SOC, for one threat, how much of its attack patterns and vulnerabilities the defenses prevent and detect: which ATT&CK techniques of Velvet Harbor your EDR blocks, which ones your SIEM sees, and which ones nothing catches. OpenAEV can test them on your assets on a schedule and send the scores back to OpenCTI, so the coverage stays current as your defenses change; or you enter the results of tests run elsewhere, such as a red team exercise. OpenAEV sends a score for each technique it tests but none for each vulnerability: score vulnerabilities with the results of your own tests. This page shows how the two modules stay in sync, how to create a coverage by hand or automatically, and how to read the scores.
 
 ## How automated coverage works
 
 ::diagram{id=opencti-security-coverage-loop}
 
 OpenCTI sends the coverage and the threat to OpenAEV as a STIX bundle, through the OpenAEV connector. OpenAEV builds a scenario with one inject per technique it can test on your assets, runs it at the recurrence you set, and sends the results of the last simulation back.
+
+OpenAEV sends the results of a simulation once every expectation of its injects has an answer or has expired. By default, an expectation of these injects waits one hour for your security platforms to answer: see [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires).
 
 :::only{opencti=">=7.261030"}
 OpenCTI keeps one set of results per OpenAEV instance, so two OpenAEV tenants testing the same threat do not overwrite each other.
@@ -72,7 +74,7 @@ The report "Velvet Harbor targets hotel booking systems" lists the techniques Ve
 - **Type affinity**: **Endpoint**
 - **Platform(s) affinity**: `windows` only, since the front desks run nothing else
 
-He clicks **Create**. OpenAEV builds a scenario tagged `security coverage: windows`, with one inject per technique on the asset groups its asset rule for that tag names, and the first scores appear on the **Overview** tab after the first run. Every week after that, the scores show whether the SOC still detects each technique.
+He clicks **Create**. OpenAEV builds a scenario tagged `security coverage: windows`, with one inject per technique on the asset groups its asset rule for that tag names, and the first scores appear on the **Overview** tab after the first run. Every week for the 30 days of the **Duration**, the scores show whether the SOC still detects each technique. Then the scenario stops running, until a refresh of the coverage schedules it again.
 :::
 
 ::::only{opencti=">=7.261030"}
@@ -103,7 +105,7 @@ Each round of tests is a result of its own, so the coverage keeps its history.
 :::steps
 
 1. Open the coverage, then its **Result** tab, and click **Add manual Coverage Result**: the **Create Security Coverage Result** panel opens. To correct an existing result instead, open the menu next to the button and choose **Update existing Security Coverage Result**: the **Update a security coverage result** panel starts with **Select result**.
-2. In **Result details**, give the result a **Name**, its **Valid from** and **Valid to** dates and at least one score, each between 0 and 100. A name or a source link already used by another result of the coverage is refused. **Create** records the result without tested entities; click **Next** to link them.
+2. In **Result details**, give the result a **Name**, its **Valid from** and **Valid to** dates and at least one score, each between 0 and 100. A **Source external link** already used by another result of the coverage is refused; a result without a link is refused when another result without a link has its name. **Create** records the result without tested entities; click **Next** to link them.
 
    ::screenshot{id=opencti-security-coverage-result-form alt="The Create Security Coverage Result panel on its Result details step, with the Name field, a coverage score, the Source external link and the validity dates."}
 
@@ -147,6 +149,10 @@ The **Overview** tab summarizes the coverage:
 - The covered entity, the number of tested entities and the score of each vulnerability.
 - **Attack patterns coverage** colors each technique of the threat by its score, on the MITRE ATT&CK matrix (**Matrix view**) or as a kill chain list (**Lines view**). **Display only used techniques** hides the techniques the threat does not use; **Display the whole matrix** shows them again.
 
+:::only{opencti=">=7.261030"}
+When the coverage has several results, such as two red team rounds, **Last result** gives the most recent date and each gauge of **Coverage information** averages the scores of the results that measured its metric. **Valid from** and **Valid until** then show a dash: compare the rounds on the **Result** tab.
+:::
+
 ::screenshot{id=opencti-security-coverage-overview alt="The overview of a security coverage with the prevention and detection scores, the count of tested entities, and the attack patterns colored by coverage on the matrix."}
 
 :::only{opencti=">=7.260811"}
@@ -183,6 +189,22 @@ A dash instead of a score means OpenAEV created a placeholder inject rather than
 2. Search the payloads by the MITRE ATT&CK ID of the technique. If none fits your platforms, enable more payload [collectors](/openaev/use/collectors/), such as the curated payloads of Filigran or Atomic Red Team, or create a payload in the [threat arsenal](/openaev/use/threat-arsenal/).
 
 Then, back in OpenCTI, open the coverage, click **Enrichment** in its header and click **Refresh the knowledge using this connector** on the OpenAEV connector. OpenAEV rebuilds the scenario from the current threat, new techniques included. The same panel lists every past request with its status, which helps when a run failed. See [Generate a scenario from OpenCTI security coverage](/openaev/use/scenarios/from-opencti/) for the details.
+
+## When OpenAEV has no test for a vulnerability
+
+OpenAEV tests a vulnerability of the threat with the actions of its [threat arsenal](/openaev/use/threat-arsenal/) that cover the CVE. When no action covers it, OpenAEV can still check whether your endpoints run a vulnerable version, provided it knows the products and versions the CVE affects. The NVD CVE collector stores them with each CVE it brings into OpenAEV; a vulnerability created by hand in OpenAEV has none. See [Add a vulnerability](/openaev/administer/taxonomies/#add-a-vulnerability).
+
+The scenario then gets an installed-version check for each platform of the targeted endpoints, among Windows, Linux and macOS, or for all three when the asset rules target no endpoint yet. A product whose versions the check compares gets no check on a platform it does not exist on: a vulnerability of Notepad++ gets only a Windows check. Any other product is searched by name on every platform. The check changes nothing on the endpoints: it reads the installed version of each affected product and compares it with the vulnerable ranges of the CVE. It gives no score in OpenCTI. To read its verdict, open the check in a simulation of the scenario in OpenAEV, click one of its endpoints under **Targets** and read the **Terminal view**, as [Inject results](/openaev/use/injects/results/#read-the-results-of-each-target) explains. One line per product, such as `OAEV_VERSION_CHECK: VULNERABLE google:chrome installed 127.0.6533.120 is in the affected range`, comes before the verdict of the endpoint, such as `OAEV_VERSION_CHECK_RESULT: VULNERABLE CVE-2024-7971`:
+
+| Verdict | On the endpoint |
+| --- | --- |
+| `VULNERABLE` | At least one affected product is installed in a vulnerable version |
+| `NOT_VULNERABLE` | Every affected product is installed, in a version outside the vulnerable ranges |
+| `INCONCLUSIVE` | Any other case: a product not found, found in several versions, or with a version the check cannot compare |
+
+The check compares the versions of widely deployed software, such as Google Chrome, Microsoft Edge, Mozilla Firefox, Microsoft Office, Oracle Java from version 9, Adobe Acrobat, 7-Zip, VLC, Zoom, Notepad++ and WinRAR. It searches any other product by name and lists what it finds, but its verdict stays `INCONCLUSIVE`.
+
+Without an action or a check, the vulnerability gets a disabled placeholder. Its description says what is missing: the vulnerability is not known in OpenAEV, no affected product or version range is stored for it, or no installed-version check applies to its products. Let the NVD CVE collector bring the CVE into OpenAEV, or add an action that covers it to the threat arsenal. Then, in OpenCTI, click **Enrichment** in the header of the coverage and **Refresh the knowledge using this connector** on the OpenAEV connector. OpenAEV rebuilds the checks and the placeholders at each refresh, so a change made by hand to one of them does not last.
 
 ## What's next
 

@@ -63,7 +63,7 @@ A template holds categories and questions you reuse in every exercise. It is opt
 1. Open the **Lessons learned** tab of the scenario or simulation.
 2. Under **Parameters**, next to **Template**, click **Apply**, choose a template, and click **Apply**. Its categories and questions are added to those already there. To write your own instead, click **Create** next to **Categories and questions**.
 3. In each category, under **Targeted teams**, add the teams that must answer it. A category without a team reaches nobody.
-4. To show the answers without the players' names, turn on **Anonymize answers**, under **Questionnaire mode**, and confirm. You cannot turn it off afterwards.
+4. To show the answers without the players' names, turn on **Anonymize answers**, under **Questionnaire mode**, and confirm. On a simulation you cannot turn it off afterwards; on a scenario you can turn it off again.
 5. Under **Check**, click **Preview** to read the questionnaire as a player will.
 
 :::
@@ -86,7 +86,7 @@ When the simulation is over:
 
 Each player of the targeted teams receives one email, with a link that opens their questionnaire without signing in. A player sees only the categories that target one of their teams.
 
-Signed in, the questionnaire opens only for the players of the simulation, the members of a group with a grant on it, from **Access** up, and a user with the [administrator flag](/openaev/concepts/access/). A user with such a grant, or with the flag, sees every category: that is what you read when you click **Switch to person mode** on the preview.
+Signed in, the questionnaire opens only for the players of the simulation, the members of a group with a grant on it, from **Access** up, and the bootstrap admin, set by `OPENAEV_ADMIN_EMAIL`, the only account with the [administrator flag](/openaev/concepts/access/). A user with such a grant, or the bootstrap admin, sees every category: that is what you read when you click **Switch to person mode** on the preview.
 
 **Reset**, next to **Answers**, deletes every answer received, for example after a dry run with your control team.
 

@@ -77,6 +77,10 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Administrators moved to admin groups, signed out once](#openaev-3-261201-0) | | 3.261201.0 |
+| [Technical expectations expire after 1 hour](#openaev-3-261201-0) | | 3.261201.0 |
+| [`openaev.tenant.active-tables` removed](#openaev-3-261201-0) | | 3.261201.0 |
+| [One tenant for the agent installer and the user reads of the API](#openaev-3-261201-0) | | 3.261201.0 |
 | [CSRF token enforcement](/deploy/upgrade/breaking-changes/openaev/2-3-4-csrf-token-enforcement/) | | 2.3.4 |
 | [Scenario generation from OpenCTI security coverage](/deploy/upgrade/breaking-changes/openaev/2-2-0-security-coverage/) | | 2.2.0, fixed in 2.2.1 |
 | [Password encryption](/deploy/upgrade/breaking-changes/openaev/2-1-0-password-encryption/) | | 2.1.0 |
@@ -86,6 +90,36 @@ A change is **deprecated** in the version that announces it, while the old behav
 - **2.2.0**: OpenAEV 2.2.0 works only with OpenCTI 7, and OpenCTI 7 only with OpenAEV 2.2.0 or later. OpenAEV 2.2.1 works with older OpenCTI versions again.
 - **2.1.0**: two settings become mandatory, `openaev.admin.encryption_key` and `openaev.admin.encryption_salt`, to encrypt the secrets of the integrations stored in the database.
 - **2.0.0**: OpenBAS becomes OpenAEV. Images, configuration variables, the default bucket, queues and indices are renamed.
+
+### OpenAEV 3.261201.0
+
+**Administrators moved to admin groups, signed out once.** Before, any user could hold the administrator flag, which bypasses every access check. Now only the bootstrap admin, the account of `OPENAEV_ADMIN_EMAIL`, keeps it. At the upgrade, a migration moves every other holder to two kinds of group:
+
+- The platform **Administrators** group, whose **Admin** role holds **Bypass (user has all rights)** for the platform.
+- The **Admin** group of each tenant they belong to, when one of its roles holds **Bypass (user has all rights)**.
+
+The migration creates the platform group, and the **Admin** group of the default tenant, when they are missing. It then clears the flag and deletes the sessions of these users: they sign in again once, with the rights of their groups. A tenant whose **Admin** group is missing, or no longer grants **Bypass (user has all rights)**, is skipped, and OpenAEV logs `No Admin group granting BYPASS in tenant` with the tenant and the user. After the upgrade, check the members of the platform **Administrators** group, and add the skipped users to an admin group of their tenant. See [How access works in OpenAEV](/openaev/concepts/access/).
+
+**Technical expectations expire after 1 hour.** The `application.properties` that OpenAEV ships sets `openaev.expectation.technical.expiration-time` to `3600` instead of `21600`. Detection, prevention and vulnerability expectations therefore wait 1 hour for a result by default, instead of 6, before they expire. An inject saved with its own time keeps it, and an inject saved without one takes the new default. A prevention or detection expectation still waits for two polls of its collectors. A collector that polls less often than every 30 minutes stretches the wait to twice its period. A security platform that reports after that wait misses its expectations. To keep 6 hours, set the key back, or set one type alone with `openaev.expectation.detection.expiration-time`, `openaev.expectation.prevention.expiration-time` or `openaev.expectation.vulnerability.expiration-time`:
+
+```yaml
+services:
+  openaev:
+    environment:
+      - OPENAEV_EXPECTATION_TECHNICAL_EXPIRATION-TIME=21600
+```
+
+See [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires) and the [openaev.expectation block](/reference/openaev/configuration/#openaev-expectation) of the configuration reference.
+
+**`openaev.tenant.active-tables` removed.** No migration. Before, this key could limit tenant isolation to the tables it named. Now OpenAEV isolates every tenant table, whatever the key says. A value left in your configuration does nothing, and OpenAEV logs a warning at each start: `openaev.tenant.active-tables is ignored`. Remove `OPENAEV_TENANT_ACTIVE-TABLES` from the environment of the `openaev` service. A request whose database statement the isolation refuses answers `500`, and OpenAEV logs `Refused a statement on a scoped table` with the statement, its literal values blanked.
+
+**One tenant for the agent installer and the user reads of the API.** No migration. This concerns the scripts that call the API without `/api/tenants/{tenantId}` in the route:
+
+- `GET /api/agent/installer/openaev/token` and `GET /api/agent/installer/openaev/{platform}/{installationMode}` answer for one tenant. That tenant is the one the `X-Tenant-Ids` header names, else the caller's only tenant, else the default tenant when the caller belongs to it. Before, they always answered for the default tenant. A caller of several tenants, none of them the default one, gets `400` with `TENANT_SELECTOR_REQUIRED`. A header that names several of the caller's tenants gets `400` with `TENANT_SINGLE_SCOPE_REQUIRED`.
+- A script that accepts only `text/plain`, such as an agent install script, gets these codes, and `TENANT_ACCESS_DENIED` with a `403`, as plain text instead of JSON.
+- The user reads under `/api/users` answer `400` with `TENANT_MEMBERSHIP_REQUIRED` to a caller who belongs to no tenant. Before, they read the default tenant.
+
+Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X-Tenant-Ids` with one tenant.
 
 ## XTM One
 
@@ -124,7 +158,7 @@ The pass never deletes a signal linked to a case, or one a person dismissed, and
 
 The first passes after the upgrade delete the signals already past their window. To keep signals longer, set the variables on the platform and the worker before you upgrade, `0` keeping them. In xtm-docker, put them in `docker-compose.override.yml`, as `ASSIGNMENT_RUN_RETENTION_DAYS` in [1.261126.0](#xtm-one-1-261126-0). After the upgrade, **Discarded CTEM signals (days)**, **Watchlist CTEM signals (days)** and **Unmatched CTEM signals (days)** set the windows. They sit in the **Coordination retention** card of **Settings** > **Usage and quotas** > **Observability**, and a value saved there wins over the variable. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/).
 
-The same release opens at most 10 new CTEM cases a minute, and the confirmed signals past this budget open in the next minutes. A signal that joins a case already open does not count, and `CTEM_CASE_OPEN_PER_MINUTE=0` removes the limit. The signals the sources push are now recorded in the background, on up to 4 PostgreSQL connections of their own. Count these connections, set by `CTEM_SIGNAL_INTAKE_DB_POOL_SIZE`, in the `max_connections` of PostgreSQL.
+The same release opens at most 10 new CTEM cases a minute in each vertical, **Cyber**, **FIMI** and **Fraud**, and the confirmed signals past this budget open in the next minutes. A signal that joins a case already open does not count, and `CTEM_CASE_OPEN_PER_MINUTE=0` removes the limit. The signals the sources push are now recorded in the background, on up to 4 PostgreSQL connections of their own. Count these connections, set by `CTEM_SIGNAL_INTAKE_DB_POOL_SIZE`, in the `max_connections` of PostgreSQL.
 
 **Platform chat turns without an answer return an error.** No migration. This concerns the scripts and platforms that call `POST /api/v1/platform/chat/messages` with `"stream": false`. Before, a turn that ended without an answer returned `200`, with "I encountered an issue. Please try again." as the agent's answer. An input too large for the model returned `200` too, with the apology the chat shows. Now nothing is stored as the agent's message, and the turn returns an error status:
 

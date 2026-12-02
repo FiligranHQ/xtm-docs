@@ -19,6 +19,7 @@ The official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/Filig
 - For OpenCRQ, the admin of XTM One, who signs in to it with XTM One and lands in its first tenant, `Default`, which OpenCRQ creates at its first start: see [Sign in to OpenCRQ](/deploy/configure/opencrq/#sign-in-to-opencrq).
 - A host sized for the whole stack: 16 GB of RAM at least, 32 GB recommended for production, and 50 GB of free disk. [Sizing](/deploy/plan/sizing/) says how much each module needs.
 - A backup of the volumes and of `.env`: see [Back up and restore](/deploy/operate/backup/).
+- For a stack that keeps PostgreSQL in a `pgsqldata` volume or runs MinIO or Silo, the steps of [What happens to the data](#what-happens-to-the-data), before `git pull`.
 
 ## What the stack runs
 
@@ -57,7 +58,7 @@ XTM Composer always manages both OpenCTI and OpenAEV.
    comm -23 <(grep -oE '^[A-Z0-9_]+=' .env.sample | sort) <(grep -oE '^[A-Z0-9_]+=' .env | sort)
    ```
 
-   The second command prints the variables of `.env.sample` that `.env` lacks: copy them from `.env.sample` and give them a value.
+   The second command prints the variables of `.env.sample` that `.env` lacks: copy them from `.env.sample`. Give a value to those whose value or comment in `.env.sample` says `ChangeMe` or `[MANDATORY]`. Leave empty the others it leaves empty, such as `OPENCRQ_TENANT_ID`, `XTM_ONE_ENTERPRISE_LICENSE` and the export connector tokens: an empty `OPENCRQ_TENANT_ID` connects OpenCTI and OpenAEV to the first tenant OpenCRQ creates, while a fresh UUID there names a tenant OpenCRQ does not hold.
 
    A value such as `changeme`, `ChangeMe_UUIDv4`, `00000000-0000-0000-0000-000000000000` or an empty one needs a fresh one: a UUID for the admin tokens and health check keys, a 32-byte base64 key for `OPENCTI_ENCRYPTION_KEY` (`openssl rand -base64 32`), and a long random string for the others (`openssl rand -hex 24`). Set the admin email and the public URL of each new platform too, as [Configure the stack](/deploy/install/docker-compose/#configure-the-stack) describes.
 
@@ -79,7 +80,7 @@ XTM Composer always manages both OpenCTI and OpenAEV.
    docker compose config --services | wc -l
    docker compose ps --format '{{.Service}} {{.Health}}' | grep -E '^(opencti|openaev|xtm-one|opencrq) '
    ```
-   The first command prints `32`. Each platform then says `healthy`.
+   The first command prints `32`, or `33` if you kept `COMPOSE_PROFILES=opensandbox`. Each platform then says `healthy`.
    :::
 :::
 
@@ -87,7 +88,12 @@ Then register the new platforms with XTM One and check the links between the mod
 
 ## What happens to the data
 
-The data of the modules that already ran stays in their volumes, and a platform that starts for the first time creates its own beside it. The volumes are shared between modules:
+The data of the modules that already ran stays in their volumes, and a platform that starts for the first time creates its own beside it. Two older stacks are exceptions, and need their own steps before `git pull`:
+
+- PostgreSQL now runs on the `pgsqlshareddata` volume. A stack whose `docker volume ls` lists a volume ending in `pgsqldata` or `pgsqlxtmonedata` kept OpenAEV and XTM One there: without [Move to the shared PostgreSQL instance](/deploy/upgrade/#move-to-the-shared-postgresql-instance), they start on empty databases.
+- The `minio` service now runs RustFS, which does not start on an `s3data` volume written by MinIO or Silo. If `docker compose images minio` shows MinIO or Silo, move the storage first, as [Before you start](/deploy/upgrade/#before-you-start) of the upgrade page describes.
+
+The volumes are shared between modules:
 
 | Volume | Shared by |
 | --- | --- |

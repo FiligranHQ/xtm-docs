@@ -44,9 +44,11 @@ The injects come from the entities the threat holds:
 | An attack pattern OpenAEV does not know | A placeholder, disabled: `[T1566.001] Placeholder` |
 | A domain name indicator | `Resolve DNS` followed by the domain, run on the endpoints |
 | A file (artifact) | An inject that drops the file on the endpoints; a placeholder when OpenAEV cannot download it from OpenCTI |
-| A vulnerability | An inject from the actions OpenAEV has for that CVE; a placeholder otherwise |
+| A vulnerability | An inject from the actions OpenAEV has for that CVE. Without one, a read-only installed-version check per platform, such as `Installed version check - Windows`, when OpenAEV knows the products the CVE affects; a placeholder otherwise |
 
 OpenAEV matches an attack pattern by its MITRE ATT&CK ID or its name. A parent technique, such as T1059, also matches the payloads of its sub-techniques.
+
+An installed-version check reads the installed versions of the products the CVE affects, changes nothing on the endpoints, and prints a verdict per endpoint in its output instead of a score. See [When OpenAEV has no test for a vulnerability](/opencti/use/analyze/security-coverage/#when-openaev-has-no-test-for-a-vulnerability).
 
 ### Which endpoints are tested
 
@@ -71,7 +73,7 @@ Set the targets before the coverage is created: an inject keeps the asset groups
 3. In OpenCTI, create the automated security coverage on the threat. Within a few seconds, the scenario appears in :menu[Scenarios] in OpenAEV, and **Go to OpenAEV** in OpenCTI opens it.
 4. Open the scenario, then its **Injects** tab, and check the targets of each inject. To change them for this scenario only, edit the inject.
 5. For each placeholder, read its title. With a platform and architecture, such as `[T1566.001] Placeholder - Windows x86_64`, no payload runs the technique there: search the :menu[Threat Arsenal] by the MITRE ATT&CK ID, and add the payload that is missing, from a payload collector such as Atomic Red Team or by hand. See [Threat arsenal](/openaev/use/threat-arsenal/). With the ID alone, OpenAEV does not know the attack pattern: add it in :menu[Settings > Taxonomies > Attack patterns], or let a collector import MITRE ATT&CK.
-6. In OpenCTI, open the coverage, open the menu of actions of its header and choose **Enrichment**, then click **Refresh the knowledge using this connector** on the OpenAEV connector. OpenAEV removes the placeholders, builds the injects that are now possible, and keeps the injects it had already built, with their targets.
+6. In OpenCTI, open the coverage, open the menu of actions of its header and choose **Enrichment**, then click **Refresh the knowledge using this connector** on the OpenAEV connector. OpenAEV removes the placeholders and the installed-version checks, builds the injects and checks that are now possible, and keeps the other injects it had already built, with their targets.
 
 :::
 

@@ -23,7 +23,7 @@ An injector is the integration that delivers an inject: it sends the email to th
 | From the catalog, in the platform | Inside the platform, once deployed | OpenCTI, OVHCloud SMS Platform | Deploy it from :menu[Integrations], with its settings. It requires an Enterprise Edition license |
 | External | As its own container or Python program | Nmap, Nuclei, HTTP query, Shodan, NetExec | Run it with XTM Composer from :menu[Integrations], which requires an Enterprise Edition license, or run it yourself |
 
-The catalog, in :menu[Integrations], **Available** tab, lists the external injectors the platform knows: reconnaissance (Censys, DNS Enumeration, Nmap, Shodan), vulnerability scanning (Nuclei), attack simulation (HTTP query, Amazon Web Service, NetExec, Stratus Red Team), communication (Microsoft Teams, Slack, email through Microsoft 365, Google Workspace or SMTP) and AI security (AI Red Team).
+The catalog, in :menu[Integrations], **Available** tab, lists the external injectors the platform knows: reconnaissance (Censys, DNS Enumeration, Nmap, Shodan), vulnerability scanning (Nuclei), attack simulation (HTTP query, Amazon Web Service, NetExec, Stratus Red Team), cloud security assessment (Prowler), communication (Microsoft Teams, Slack, email through Microsoft 365, Google Workspace or SMTP) and AI security (AI Red Team).
 
 ## How an injector gets its injects
 
@@ -42,9 +42,9 @@ Some contracts run on endpoints: the attack actions of the Threat Arsenal, run b
 
 Open :menu[Integrations], **Active** tab. Each injector card shows its status and, under **Last Seen**, when the platform last heard from it:
 
-- **Running**: the injector runs inside the platform, or it is external and the platform heard from it in the last two minutes. An injector that runs inside the platform shows **Always on** under **Last Seen**.
+- **Running**: the injector runs inside the platform and is started, or it is external and the platform heard from it in the last two minutes. An injector that runs inside the platform shows **Always on** under **Last Seen**.
 - **Not responding**: XTM Composer started the external injector, but the platform has not heard from it for more than two minutes. Check its container and its **Logs** tab.
-- **Stopped**: the injector was stopped from its page, whether XTM Composer or the platform runs it, or the external injector you run yourself has not called the platform for more than two minutes.
+- **Stopped**: the injector was stopped from its page, whether XTM Composer or the platform runs it, or the external injector you run yourself has not called the platform for more than two minutes. An injector that runs inside the platform and was stopped shows **Stopped**, with no date under **Last Seen**.
 
 Open an injector to see its contracts, with their **Kill chains**, **Domains** and **Attack patterns**. On the page of a built-in injector, the health dot reads **Runs inside the platform** when you hover it. An injector from the catalog also shows, in its **Overview**, the **Commit hash** of the build it reported when it registered and, when XTM Composer runs it, the **Image digest** of its container: the digest tells which build runs behind a moving tag such as `latest`. An injector deployed by XTM Composer also has a **Logs** tab, with the last lines of its container and the lines XTM Composer adds, which start with `[XTM Composer]`: how the previous container ended after a crash or a restart, the last lines of the previous container after a redeployment, and `[XTM Composer] Image updated:` with the old and the new image digests when XTM Composer redeploys the injector on a new image of its `rolling` tag.
 

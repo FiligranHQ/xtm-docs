@@ -7,7 +7,7 @@ products:
   - openaev
 personas: [developer]
 owner: docs-platform
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-01
 sidebar_position: 3
 no_screenshot: "This page describes a JSON format of the APIs: the filter menu of the interface builds the same structure, and the diagram shows it."
 migrated_from:
@@ -276,6 +276,7 @@ The OpenAEV format differs from the OpenCTI one:
 - **No nested groups.** A filter group has `mode` and `filters` only.
 - **`key` is a string.**
 - **The operators** are `eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `gt`, `gte`, `lt`, `lte`, `empty` and `not_empty`. `empty` and `not_empty` take the place of `nil` and `not_nil`.
+- **`empty` and `not_empty`** ignore `values`. On a text, `empty` also keeps an empty string, and on a list, an empty list. On any other attribute, such as a Boolean, a number, a date or a value from a fixed set, they only check whether the attribute is set: `asset_internet_facing` `empty`, on `POST /api/assets/search`, keeps the assets whose internet exposure is not set, and leaves out those set to `true` or `false`.
 - **`ends_with` and `not_ends_with`** work in the API only: the filter menu of the interface does not offer them. Like `starts_with`, they ignore case, and `not_ends_with` with several values keeps the objects that end with none of them. `asset_name` `ends_with` `.example.com` keeps the assets whose name ends with that domain.
 - **`size`** is 1,000 at most.
 

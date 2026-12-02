@@ -43,7 +43,7 @@ The same steps serve two kinds of work, often in the same scenario:
 
 | Widget | What it tells you |
 | --- | --- |
-| **Exposure command center** | The adversarial exposure score, from 0 to 100: the share of validations your controls did not stop, so a higher score is worse. Around it, the attacks stopped and breached, and your security platforms |
+| **Exposure command center** | The adversarial exposure score, from 0 to 100: the share of validations your controls did not stop, so a higher score is worse. Around it, the attacks stopped and breached, and your security platforms when your role grants **Access security platforms**; without it, or with no security platform registered, generic EDR, SIEM, NDR, SOAR, XDR and ISPM nodes stand in |
 | **Prevention**, **Detection**, **Vulnerability** | The share of successful expectations of each type. **Human Response** appears beside them when expectations of people exist in the period |
 | **Performance by security domain** | The same rates by kind of control: endpoint, network, email, cloud and the others. See [How security domains group your results](/openaev/concepts/security-domains/) |
 | **Detection coverage** | The MITRE ATT&CK matrix, each technique colored by the detection expectations it passed and failed |
@@ -76,7 +76,7 @@ Most lists of OpenAEV, such as the scenarios, the simulations or the assets, hav
 Your browser remembers the filters, the search and the sort of most lists, so you find them again when you come back, on the first page. They also go into the address of the page, in its `query` parameter: copy the address to share the filtered list with a colleague who has access to the same tenant.
 
 :::xtm-one[AI at each step]
-When OpenAEV is registered with XTM One and runs the Enterprise Edition, AI agents help at several steps. The **Scenario assistant** builds a time-based scenario from a threat report, **Generate with AI** designs a chained scenario from an objective, and **Ask Ariane** in the top bar answers questions on your results and turns them into a report or a deck. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
+When OpenAEV is registered with XTM One and runs the Enterprise Edition, AI agents help at several steps. In the **Scenario assistant** of a time-based scenario, **Suggest TTPs with XTM One** reads a threat report, pasted or as .txt or .pdf files, and selects its techniques on the matrix; the assistant then generates the injects from them. **Generate with AI** designs a chained scenario from an objective, and **Ask Ariane** in the top bar answers questions on your results and turns them into a report or a deck. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 
 ## What's next

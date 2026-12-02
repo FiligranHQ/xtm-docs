@@ -1,4 +1,4 @@
-title: An output parser turns what an inject prints into findings, one per value, and the Findings menu groups the same value found by every inject
+title: An output parser turns what an inject prints into findings, one per value and place, and each new detection adds an occurrence
 lanes:
   - label: Inject
     tone: external
@@ -11,16 +11,16 @@ lanes:
   - label: Findings
     tone: product
     nodes:
-      - {id: finding, label: Finding, icon: Search, note: "Type, value, assets"}
+      - {id: finding, label: Finding, icon: Search, note: "Type, value, place"}
       - {id: masked, label: Masked secret, icon: KeyRound, note: Credentials shown in part}
   - label: Where you read them
     tone: core
     nodes:
-      - {id: list, label: Findings menu, icon: ListChecks, note: Grouped by value}
+      - {id: list, label: Findings menu, icon: ListChecks, note: One line per place}
       - {id: detail, label: Finding page, icon: History, note: Occurrences over time}
 edges:
   - {from: output, to: parser, label: read by}
-  - {from: parser, to: finding, label: one per value}
+  - {from: parser, to: finding, label: one per place}
   - {from: finding, to: masked, label: if secret, style: dashed}
   - {from: finding, to: list, label: listed}
   - {from: list, to: detail, label: open}

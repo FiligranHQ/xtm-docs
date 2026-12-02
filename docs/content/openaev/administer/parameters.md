@@ -45,7 +45,7 @@ migrated_from:
 3. Click **Update**.
 :::
 
-::screenshot{id=openaev-parameters-overview alt="The Configuration card of the default tenant, with its platform name, Dark theme, Automatic language and the Technical scenario and Technical simulation dashboards, above the Starter pack dashboards card. Beside them, the OpenAEV platform card shows the tenant identifier, the version 3.261126.1 and the Enterprise Edition."}
+::screenshot{id=openaev-parameters-overview alt="The Configuration card of the default tenant, with its platform name, Dark theme, Automatic language and the Technical scenario and Technical simulation dashboards, above the Starter pack dashboards card. Beside them, the OpenAEV platform card shows the tenant identifier, the version 3.261201.0 and the Enterprise Edition."}
 
 The dashboards must exist in the tenant: build them first in **Dashboards**. The starter pack, which OpenAEV loads into each new tenant unless `openaev.starterpack.enabled` is `false` (see the [openaev.starterpack block](/reference/openaev/configuration/#openaev-starterpack)), brings the **Technical scenario** and **Technical simulation** dashboards and sets them as the defaults.
 
@@ -130,7 +130,7 @@ The **OpenAEV platform** card describes the deployment:
 | **AI Powered** | The AI provider of the platform, or **Disabled**. The row is hidden when OpenAEV is registered with XTM One |
 | **Remove Filigran logos** | Hides the Filigran logos of the interface, for the whole platform |
 
-The **Tools** card lists the **JAVA Virtual Machine**, **PostgreSQL**, **RabbitMQ** and search engine versions, and whether the **Telemetry manager**, **SMTP** and **IMAP** are on. Only administrators see the versions: the bootstrap admin and the users single sign-on maps to administrators. **SMTP** reads **Disabled** when the platform cannot connect to its outgoing mail server (the [spring.mail block](/reference/openaev/configuration/#spring-mail)), and **IMAP** when incoming mail is off or unreachable (the [openaev.mail block](/reference/openaev/configuration/#openaev-mail)).
+The **Tools** card lists the **JAVA Virtual Machine**, **PostgreSQL**, **RabbitMQ** and search engine versions, and whether the **Telemetry manager**, **SMTP** and **IMAP** are on. Only the bootstrap admin, set by `OPENAEV_ADMIN_EMAIL`, sees the versions: it alone carries the [administrator flag](/openaev/concepts/access/). Every other user, a member of an **Admin** group or an administrator mapped by single sign-on included, reads **Not applicable** for **JAVA Virtual Machine**, **PostgreSQL** and **RabbitMQ**, and sees no search engine row. **SMTP** reads **Disabled** when the platform cannot connect to its outgoing mail server (the [spring.mail block](/reference/openaev/configuration/#spring-mail)), and **IMAP** when incoming mail is off or unreachable (the [openaev.mail block](/reference/openaev/configuration/#openaev-mail)).
 
 :::example[Brand the tenant of Grand Meridian Hotels]
 Grand Meridian Hotels wants its people to recognize their own workspace on Example CERT's platform. In the **Grand Meridian Hotels** tenant, its administrator sets:
