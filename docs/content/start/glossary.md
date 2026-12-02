@@ -107,6 +107,7 @@ This glossary gives the words you meet across the XTM platform and its modules, 
 | Service account | A user for a machine, such as a connector or a script, that authenticates with an API token only. See [Create accounts for integrations](/opencti/administer/service-accounts/) |
 | Single sign-on | Signing in through your identity provider, with OpenID Connect, SAML or LDAP. See [Configure single sign-on](/opencti/administer/sso/) |
 | Tenant (OpenAEV) | A separate space of an OpenAEV instance in multi-tenancy, an Enterprise Edition feature; an integration that serves one tenant names it in `OPENAEV_TENANT_ID`. Not an OpenCTI organization. See [Multi-tenancy](/openaev/administer/multi-tenancy/) |
+| Tenant (OpenCRQ) | Everything OpenCRQ knows about one organization: its risk scopes, scenarios, assets, members and integrations, none of which crosses to another tenant. More than one tenant requires the Enterprise Edition. See [Run several tenants in one platform](/opencrq/administer/tenants/) |
 
 ## OpenAEV and OpenCRQ
 
@@ -114,9 +115,19 @@ This glossary gives the words you meet across the XTM platform and its modules, 
 | --- | --- |
 | Annualized loss expectancy | In OpenCRQ, the loss in US dollars that a risk scenario can be expected to cause over a year. See [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/) |
 | Atomic testing | In OpenAEV, one inject run on its own, outside a scenario. See [Atomic testing](/openaev/use/atomic-testing/) |
+| Attack outcome | In OpenCRQ, what the attacker is after, such as ransomware or a data breach, not how they get in. A risk scenario names one. See [OpenCRQ attack outcomes](/reference/opencrq/attack-outcomes/) |
+| Budget review | In OpenCRQ, twelve months of security spend for one risk scope, set line by line against the annual loss it avoided. See [Review a year's security budget against the loss it avoided](/opencrq/use/decide/budget-reviews/) |
 | Expectation | In OpenAEV, what should happen after an inject, such as the attack being detected or prevented, which collectors or people fill in. See [Injects and expectations](/openaev/concepts/injects-expectations/) |
 | Inject | In OpenAEV, one action of a simulation, delivered at its time to people or systems: an email, a media article, an attack technique on endpoints. See [Injects and expectations](/openaev/concepts/injects-expectations/) |
-| Scenario, simulation | In OpenAEV, a scenario is a reusable sequence of injects, and a simulation is one run of it against your environment. See [Scenarios and simulations](/openaev/concepts/scenarios-simulations/) |
+| Loss driver | In OpenCRQ, one line of what an attack costs, such as the forensics firm, the downtime or the regulator's fine, as a range in US dollars. See [Set what an attack costs with the financial profile](/opencrq/use/quantify/loss-drivers/) |
+| Primary asset | In OpenCRQ, what the business of a risk scope would lose, such as a service, a data set or a process. See [Risk scopes, primary assets and supporting assets](/opencrq/concepts/risk-scopes-and-assets/) |
+| Risk scope | In OpenCRQ, the part of the organization you assess, such as a subsidiary or a country entity, whose financial profile scales the losses of its scenarios. See [Risk scopes, primary assets and supporting assets](/opencrq/concepts/risk-scopes-and-assets/) |
+| Risk tolerance | In OpenCRQ, the annual loss a risk scope accepts and the highest probability of exceeding it, applied to each scenario on its own. See [Set the yearly loss your company accepts](/opencrq/use/get-started/tolerance/) |
+| Scenario, simulation (OpenAEV) | In OpenAEV, a scenario is a reusable sequence of injects, and a simulation is one run of it against your environment. See [Scenarios and simulations](/openaev/concepts/scenarios-simulations/) |
+| Scenario, simulation (OpenCRQ) | In OpenCRQ, a risk scenario is an attack outcome on the primary assets of a risk scope, and a simulation prices it as an annualized loss. Nothing runs against your environment. See [Build and price a risk scenario](/opencrq/use/quantify/risk-scenarios/) |
+| Supporting asset | In OpenCRQ, part of the estate that carries a primary asset, such as an application, a server, a workstation or an account, declared or imported. See [Risk scopes, primary assets and supporting assets](/opencrq/concepts/risk-scopes-and-assets/) |
+| Threat event frequency (TEF) | In OpenCRQ, how many attack attempts a risk scenario faces in a year, as a range, from OpenCRQ's catalogue unless you set your own. See [Set the threat event frequency](/opencrq/use/threats/threat-event-frequency/) |
+| Treatment plan | In OpenCRQ, the set of controls you would fund for one risk scope, priced by the annual loss it removes against what it costs. See [Choose the treatment plan that removes the most loss](/opencrq/use/decide/treatment-plans/) |
 
 ## Operations
 
