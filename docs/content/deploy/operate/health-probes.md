@@ -82,6 +82,20 @@ The default key of OpenAEV is `ChangeMe`, and OpenAEV accepts it. In xtm-docker,
 :::tab[XTM One]
 XTM One answers on `/api/health` without a key. The healthcheck of xtm-docker marks it unhealthy when the endpoint does not answer or answers with an HTTP error.
 :::
+:::tab[OpenCRQ]
+OpenCRQ answers any method and any path on its health check port, `HEALTHCHECK_HTTP_SERVER__PORT`, without a key. OpenCRQ has no default for this port: a deployment must set it. xtm-docker sets `8444` and probes `http://localhost:8444/health`.
+
+| Answer | Meaning |
+| --- | --- |
+| `200` `{"healthy":true,"childrenHealthStates":[…]}` | Every process is `RUNNING` and reported within `PROCESS_MANAGER__HEARTBEAT_TIMEOUT` |
+| `503`, the same body with `"healthy":false` | A process is starting, stopped or silent |
+
+`childrenHealthStates` lists each process with its `processName`, `status` and `lastHeartbeat`. The processes are `http` and `worker`, or `main` when `PROCESS_MANAGER__PROFILE` is `monolith`. Each process reports every 5 seconds, and `PROCESS_MANAGER__HEARTBEAT_TIMEOUT` defaults to `60000` milliseconds.
+
+An OpenCRQ process reports `RUNNING` only once it reached PostgreSQL, applied the database migrations and started its engines. The check answers `503` during the migrations of an upgrade.
+
+Once running, the OpenCRQ check does not test its dependencies: it stays `200` while PostgreSQL, XTM One or OpenCTI do not answer. Unlike the checks of OpenCTI and OpenAEV, it says the processes run, not that the platform can serve.
+:::
 ::::
 
 :::only{opencti=">=7.260811"}
@@ -117,6 +131,8 @@ readinessProbe:
 :::
 
 For OpenAEV, use `/api/health?health_access_key=<your key>` on port 8080, and for XTM One, `/api/health` on port 4000.
+
+For OpenCRQ, use one endpoint for both probes: `/health` on its health check port (`8444` in xtm-docker). Give the liveness probe a startup probe, or enough initial delay, to cover the wait for PostgreSQL and the database migrations of an upgrade. Otherwise the liveness probe restarts the pod in the middle of them.
 
 ::::only{opencti=">=7.261030"}
 :::note[Keep-alive behind a load balancer]
