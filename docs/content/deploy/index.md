@@ -33,7 +33,7 @@ You prepare a deployment your teams will rely on.
 2. [Sizing](/deploy/plan/sizing/): how much CPU, memory and disk the stack needs.
 3. [Topologies: one host, a cluster, Kubernetes](/deploy/plan/topologies/): where the modules and the shared services can run.
 4. [Install with Docker Compose](/deploy/install/docker-compose/): secrets, public URLs, persistent data and pinned versions.
-5. [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/): the three platforms behind your reverse proxy.
+5. [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/): the four platforms behind your reverse proxy.
 6. [Sign in the first time and keep an emergency account](/deploy/configure/first-access/): the first administrator, and an account that works when single sign-on fails.
 :::
 :::tab[Add integrations]
