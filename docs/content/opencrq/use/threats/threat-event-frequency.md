@@ -15,7 +15,7 @@ The **Threat Event Frequency** (TEF) of a risk scenario is how many attack attem
 ## Before you start
 
 - You are a member of the tenant and the risk scenario exists: see [Build and price a risk scenario](/opencrq/use/quantify/risk-scenarios/).
-- The risk scope has a **Country**, a **Sector** and an **Employee Count** (its **Identity**). The employee count weighs the most. Without it, the scope's revenue band, set by the **Annual revenue** of its financial profile, gives its size. A part left empty reads every value of it: every country, every sector, or every size.
+- The risk scope has a **Country**, a **Sector** and an **Employee Count** (its **Identity**). The employee count weighs the most. Without it, the scope's revenue band gives its size. The **Annual revenue** of its financial profile sets the band, or you choose it in **Revenue band**, in the **Company** step of [Get started](/opencrq/use/get-started/company/). A part left empty reads every value of it: every country, every sector, or every size.
 
 ## How the catalogue reads a scope
 
