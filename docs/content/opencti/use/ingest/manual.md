@@ -81,6 +81,65 @@ A relationship goes from one entity to another, and the type of relationship dep
 
 **Create Relationship**, at the top of an entity, does the same from any screen of the entity, with every compatible type of target.
 
+## Create many relationships at once
+
+**Create relations in bulk** links one entity to a list of targets in one go: you paste their names or values, one per line, and OpenCTI creates one relationship to each. Use it for the IP addresses, domains or victims of a partner's alert.
+
+:::steps
+
+1. Open the entity that is the source of the relationships, and open its relationship creation panel: **Create Relationship** at the top of the entity, or the create button of its **Knowledge** tab.
+2. Click **Create relations in bulk** in the header of the panel. The entities you already selected in the panel fill the list.
+3. Type or paste the targets, one per line: a name, an alias, or an observable value such as an IP address, a domain or a hash. OpenCTI looks up each line among the existing entities.
+
+   ::screenshot{id=opencti-ingest-manual-bulk-relations alt="The Create relations in bulk dialog of Velvet Harbor, with two IP addresses and a domain name pasted one per line, each marked Found (compatible)."}
+
+4. Choose the **Relationship type**. It applies to every relationship of the list, and every relationship starts from the current entity.
+
+   ::::only{opencti="<7.261119"}
+   In this version, the relationship type is the list between the current entity and the arrow, at the left of the dialog.
+   ::::
+
+5. Check the status of each line, and change its **Entity type** where OpenCTI guessed wrong:
+   - **Found (compatible)**: an entity of this type exists, and the relationship type applies to it.
+   - **Not in platform (compatible)**: no entity of this type matches the line yet.
+   - **Incompatible**: the relationship type does not apply to this entity type. Change the entity type or the relationship type, or delete the line.
+
+   ::::only{opencti=">=7.261119"}
+   The status shows under **Relationship match status**.
+   ::::
+
+   ::::only{opencti="<7.261119"}
+   The status shows in the **Match** column.
+   ::::
+
+6. When lines are not in the platform, click **Create missing entities**. A creation form opens with their values filled in, for one entity type at a time: create them, then click again for the next type. The lines turn to **Found (compatible)**.
+
+   ::::only{opencti=">=7.261119"}
+   Until then, the dialog shows **Create entities before submitting.**
+   ::::
+
+   ::::only{opencti="<7.261119"}
+   In this version, **Create missing entities** shows at the top of the dialog, only when lines are missing.
+   ::::
+
+7. Click **Create**. The button is available once every line shows **Found (compatible)**.
+
+:::
+
+The dialog sets only the relationship type. To add dates, a confidence level or markings, open a relationship afterwards and edit it.
+
+:::example[Link the infrastructure of Velvet Harbor from a partner's alert]
+A partner CERT tells your team that Velvet Harbor used three IP addresses against a hotel chain: `203.0.113.10` and `198.51.100.7`, already in your platform, and `198.51.100.23`, new.
+
+1. Open the intrusion set Velvet Harbor, click **Create Relationship**, then **Create relations in bulk**.
+2. Paste the three addresses, one per line, and choose **related to** in **Relationship type**.
+3. `203.0.113.10` and `198.51.100.7` show **Found (compatible)**. For `198.51.100.23`, set **Entity type** to **IPv4 address**: it shows **Not in platform (compatible)**.
+4. Click **Create missing entities** and create the observable `198.51.100.23` in the form that opens. Its line turns to **Found (compatible)**.
+5. Click **Create**.
+
+Velvet Harbor is now related to the three addresses, and `198.51.100.23` exists as an observable.
+:::
+
 ## Add objects to a container
 
 :::steps

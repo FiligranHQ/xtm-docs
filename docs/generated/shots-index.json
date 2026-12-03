@@ -1711,6 +1711,16 @@
       }
     }
   },
+  "opencti-ingest-manual-bulk-relations": {
+    "product": "opencti",
+    "versions": {
+      "7.261127.0": {
+        "light": "/shots/c43ed21598d56748c1b60457bcbb86db27c9c96b806ac0b0eb67c09dc85d13e8.webp",
+        "dark": "/shots/4dabc314a1dc6a5404d0dd946f42dd6834c5e4a12ea60c96a44a8711fc6485b1.webp",
+        "captured_at": "2026-12-03"
+      }
+    }
+  },
   "opencti-ingest-forms-fill": {
     "product": "opencti",
     "versions": {
