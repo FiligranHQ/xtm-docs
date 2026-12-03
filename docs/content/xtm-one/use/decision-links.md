@@ -23,7 +23,7 @@ Answer links come in the messages that XTM One sends through an account rather t
 
 The Teams card shows the question, its context, the options with the recommended one highlighted, and the deadline when the decision has one. It has one button per option, "Answer with text", buttons to the objects of the question, such as a pull request or a ticket, and "Open in XTM One".
 
-Each link is signed for one decision, one option, one recipient and the channel it was sent on. It expires at the deadline of the decision, or after 7 days without a deadline. When the work item that waits for the decision is due earlier, its due date is the deadline of the decision, on every card. Once the decision is answered, XTM One replaces the Teams card with the answer, who gave it and when, in UTC. A message XTM One cannot change, such as an email, keeps its links: they then open the answer.
+Each link is signed for one decision, one option, one recipient and the channel it was sent on. It expires at the deadline of the decision, or after 7 days without a deadline. When the decision has a deadline and the work item that waits for it is due earlier, the due date becomes the deadline of the decision, on every card. A decision without a deadline keeps its links for 7 days, whatever the due date of its work item. Once the decision is answered, XTM One replaces the Teams card with the answer, who gave it and when, in UTC. A message XTM One cannot change, such as an email, keeps its links: they then open the answer.
 
 ## Before you start
 
@@ -50,6 +50,12 @@ Under the card, **Open the source** opens what the decision is about in XTM One,
 An answer given with a link to the decision of a work item is recorded even when the agent that owns the work item cannot take it yet: none of that agent's automations that take the answer is on, such as when its fleet is paused or not set up. The page of the link still says "Your answer is recorded.", but the agent does not go on yet. The **Details** of the work item then carry a dated note, under the note of your answer: "ANSWER NOT APPLIED YET: no enabled automation of the owner agent takes this item; it is applied once its fleet or its listener is enabled."
 
 Do not answer again. Once the fleet is enabled or resumed, or such an automation is switched back on, XTM One applies your recorded answer, once. See [Run agents as a team with fleets](/xtm-one/build/fleets/#switch-its-automations-on).
+
+## When the CTEM case moved to another version
+
+A decision of a CTEM upgrade case is filed for the fixed version the case holds then. When the case later moves to a higher fixed version, XTM One marks each of its open decisions filed for the old version: that version no longer closes the case. An answer to it, given with a link or in XTM One, is recorded but never applied while the case holds the other version. The decision stays open: the page of the link never reaches "Your answer is recorded."
+
+The **Details** of the work item carry your answer with the reason, such as "ANSWERED by Julien Bernard: [ticket] Ticket the upgrade now (not applied: the case was retargeted from 4.17.20 to 4.17.21 after this decision was filed for 4.17.20; cancel it and file it again for 4.17.21)". Do not answer it again: answer the decision filed for the new version instead. See [Check the version match before you decide](/xtm-one/use/ctem-cases/#check-the-version-match-before-you-decide).
 
 ## When a link answers nothing
 

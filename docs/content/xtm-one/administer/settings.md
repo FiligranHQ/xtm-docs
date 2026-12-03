@@ -161,10 +161,18 @@ The other sections of the tab:
   - **The platform MCP endpoint**: its URL, the global MCP key (a call made with it has no account and counts against the platform-wide cap), and the agents exposed there.
   - **Platform MCP Servers**: the OpenCTI, OpenAEV and OpenCRQ MCP servers, on by default, active once a platform is registered. See [Use XTM One's own MCP servers from other clients](/xtm-one/build/platform-mcp-servers/).
   - **Platform Tools MCP Server**: XTM One's own tools at `/mcp/xtm` (traces, agents, assignments, knowledge bases...), **off by default** because it exposes the platform's configuration. Each caller only reaches what they can see and manage.
+  - **Install in your client** downloads a package that installs one live server in **Claude Code**, **Claude Desktop** or any client of the **Agent Plugins** format; **Other** gives the configuration for Codex, ChatGPT desktop, Cursor or VS Code. With **Include the API key** on **Yes**, the default, a new API key is created and written in the package. The block sits on the **Platform Tools MCP Server** card while that server is on. While it is off, it sits on the **Platform MCP Servers** card, as soon as that card is on and an OpenCTI, OpenAEV or OpenCRQ server is connected. Its buttons are disabled on Community Edition and while AI is switched off.
 
 ### AI and models
 
-**Models** holds the model providers and the models each capability runs on: chat and reasoning, embeddings, and the decision model agents use to act on the page of an embedded chat. A provider's **Models** list holds the models that chat; the other capabilities are chosen in their own section, with **Configure**.
+**Models** holds the model providers and the models each capability runs on: chat and reasoning, embeddings, and the **Decision Model**. A provider's **Models** list holds the models that chat; the other capabilities are chosen in their own section, with **Configure**.
+
+The **Decision Model** answers closed questions instead of writing a reply: it chooses each click when an agent acts on the page of an embedded chat, and agents cannot act on pages while it is not set. The `decide` tool of the built-in tool suite **Decision Model** and the API `POST /api/v1/decision-model/decide` also ask it when they name no model of their own; without one, they refuse with "No decision model is set". An agent whose model is **Decision model** asks it one choice question per turn: see [Make it answer with one decision](/xtm-one/build/agents/#make-it-answer-with-one-decision).
+
+OpenRouter, Abliteration and MeraGPT providers can be fed by an integration of the same name. When a company-managed integration of that provider already holds the account's key, **Add Provider** says so, and **Create from** followed by the integration's name opens its **Models** tab: the provider is created there, from the models you pick in its catalog, and its key follows the integration's. You can still add the provider here with a key:
+
+- **Abliteration** takes a Project API key (`ak_...`): the Admin API key of the organization does not run models.
+- **MeraGPT** takes an API key (`mg-live-...`). Its small task models chat without tools, and are listed as its chat models. Its decision models are offered in **Decision Model**, and serve the Classify nodes of flows.
 
 Three choices on a provider card matter for governance:
 
@@ -265,6 +273,14 @@ A change to the two switches applies within seconds, to the traces written from 
 Shortening a retention, or giving days to a category kept **Never**, deletes files at the next sweep. **Save** then waits for **Preview**, which counts what the next sweep would delete, per category and in all, and the files kept because they are in use.
 
 ::screenshot{id=xtm-one-administer-settings-storage alt="The Storage & retention section of Settings > Usage and quotas: six categories of stored files, from Agent working files to Check pictures. Agent working files and Agent deliverables are kept 60 days after the last use, Check pictures 7 days after creation, the other three Never; each row gives its files and their size."}
+
+:::xtm-one[Ask what fills the storage, and purge it, from the chat]
+The built-in tool suite **Platform Insights** lets an administrator's agent read what fills the object store, beyond the categories of this table. Ask "what fills the storage of the platform?": the agent starts a storage report, which a worker runs in the background, then reads its figures. They give the bytes and objects per category, such as the files of chat uploads, per working folder, and what no file accounts for, with its largest folders and objects. A report is kept one day.
+
+The same suite applies the retention now, without waiting for the sweeps: ask "purge the working storage older than 7 days". It deletes the check pictures, the media of recordings and AI shots no video uses, the figure stills of the video editor, the render and narration caches of Video Studio and the keyframes of its recordings, older than the days you give, and never anything younger than an hour. A file that a video, a presentation, a report or an open work item still uses is never deleted. The agent counts first, by default. A purge runs in the background while the agent reads its progress, unless it covers one category and at most 1,000 items.
+
+Asked by name, it also removes the objects that no file of the platform names any more, or whose file was deleted, such as failed uploads or what deleted conversations left behind. That purge always runs in the background. Both tools refuse anyone but an administrator, and each purge that deletes writes an audit log entry under the administrator's name.
+:::
 
 ### Platform
 

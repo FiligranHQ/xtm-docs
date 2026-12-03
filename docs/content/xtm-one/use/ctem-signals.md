@@ -5,12 +5,12 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-manager, soc-analyst, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-03
 ---
 
 A signal is a change in your exposure: a new vulnerability on a software you run, a leaked credential, a host newly seen from the internet. The **Signals** page lists every signal your sources recorded, where it came from, and what the CTEM loop decided for it. You see which signals opened a case, which wait and why, and you triage the ones the loop set aside. Administrators choose the sources that record each kind of signal.
 
-XTM One sees your exposure through three lenses: **Inside**, what your own tools see in your environment; **Outside**, what an attacker sees of you from the internet; and **World**, what happens in the threat landscape that may concern you. Each signal has one of twelve signal types, or trigger paths, spread across the three lenses. A source delivers its signals live, as a **Live listener**, a **PIR playbook** or a **Signed webhook**, or on a schedule, as a **Scheduled pass**. Some live sources are objects XTM One installs inside a module, such as the OpenCTI live trigger and the OpenCTI PIR playbooks.
+XTM One sees your exposure through three lenses: **Inside**, what your own tools see in your environment; **Outside**, what an attacker sees of you from the internet; and **World**, what happens in the threat landscape that may concern you. Each signal has one of twelve signal types, or trigger paths, spread across the three lenses. A source delivers its signals live, as a **Live listener**, a **PIR playbook** or a **Signed webhook**, or on a schedule, as a **Scheduled pass** or a **Cases recompute**. Some live sources are objects XTM One installs inside a module, such as the OpenCTI live trigger and the OpenCTI PIR playbooks.
 
 :::warning
 Two controls of these pages change data, not only the view: the **Case opening** switch of **Signal sources** decides whether confirmed signals open cases, and the trash icon **Purge all signals** of **Signals** deletes every signal and the cases they opened. To show the pages to someone, read them; turn the switch or open the purge only when you mean it.
@@ -69,6 +69,10 @@ On a case page, a signal under **Opened by** opens the same panel, with **Open i
 
 A source records a signal once. When it sees the same thing again, the signal moves its last sighting and counts one more under **Seen**. An **Unmatched** or **Watchlist** signal is then decided again; any other keeps its state, its decision and its case. OpenCTI relates a CVE to one software per affected version: XTM One records one signal per CVE and product, and merges the versions into its evidence. Signals come from the live listeners of your integrations, from scheduled passes, from signed webhooks, from agents with the [CTEM tools](/xtm-one/build/tools/), and from the API, `POST /api/v1/ctem-signals`. Recording a signal calls no model, and neither does the first decision on it: the reconcile and the scope gate apply the rules of your policy, and the state they give carries its reason under **State and why**.
 
+A GitHub Dependabot alert names its signal by its advisory, its package and its repository, such as `CVE-2024-4068: braces in booking-engine`. The advisory is the CVE identifier when the alert has one, else its GitHub advisory identifier (GHSA), and the repository goes without its owner. Two alerts on one package, in two repositories or for two advisories, never read the same. A Dependabot signal named by its package alone, by an earlier version, takes this name at its next sighting. Administrators rename them all at once with `POST /api/v1/ctem-signals/dependabot/rename`: it answers how many it would rename, with up to 20 examples, and renames them only with `dry_run` set to `false`. Only the name changes: the state, the case and the dates stay.
+
+An OpenAEV signal about a new asset, on **Attack-surface drift**, is matched to your inventory by the asset's name, its hostname, its MAC addresses and its external reference in OpenAEV. Its IP addresses are never used: an address is shared and reused. An asset matched by its MAC address or its external reference is in your inventory, whatever its name. When an inventory sync brings in the assets of a source, the signals of that source left **Unmatched** with "Not in your inventory" are decided again.
+
 The discarded, watchlist and unmatched signals that no source reports again are deleted after a while, 30, 90 and 30 days by default. A signal in a case, or one a person dismissed, stays. Administrators set these windows under **Coordination retention**, in the [settings](/xtm-one/administer/settings/).
 
 ## Triage the signals
@@ -82,7 +86,7 @@ Select signals, then click an action above the table. **Dismiss signals**, **Res
 | **Check again** | Runs the signals through the loop again. A dismissed signal stays dismissed |
 | **Add to inventory** | For administrators, on **Unmatched** signals: adds a host as an asset, a software as a software product, and an identity's email domain as an owned domain. The loop then decides the signals again |
 
-A signal in **Case opened** cannot be selected: "This signal opened a case: the case owns it now." When you filter one state, at most one signal type, no source and no search, the "select all" link with the count takes every signal of the filter, not only the page. An action takes 2,000 signals at most. A signal confirmed when it is recorded opens or joins its case at once. One that your action confirms does so at the next case sweep, hourly by default. Neither does while case opening is off.
+A signal in **Case opened** cannot be selected: "This signal opened a case: the case owns it now." When you filter one state, at most one signal type, no source and no search, the "select all" link with the count takes every signal of the filter, not only the page. An action takes 2,000 signals at most. A signal confirmed when it is recorded opens or joins its case at once. One that your action confirms does so within about a minute. Neither does while case opening is off. XTM One opens at most 10 new cases a minute by default: the signals past this number open their cases in the next minutes. See [Pause case opening or delete cases](/xtm-one/use/ctem-cases/#pause-case-opening-or-delete-cases).
 
 When a member with only **View signals and cases** tries, XTM One answers "The signals could not be updated".
 
@@ -183,7 +187,7 @@ Any tool that posts JSON can record signals on a path through a signed webhook:
 
 ### Pause case opening
 
-The **Case opening** switch, at the top right of **Signal sources**, is on by default: "Open a case for each confirmed signal". While it is off, the confirmed signals wait, and the switch counts them, such as "Off: 3 confirmed signals are waiting". When you turn it on with signals waiting, confirm with **Turn on** in **Turn case opening on?**: the signals open or join their cases at once. The same switch sits on the [Cases](/xtm-one/use/ctem-cases/#pause-case-opening-or-delete-cases) page.
+The **Case opening** switch, at the top right of **Signal sources**, is on by default: "Open a case for each confirmed signal". While it is off, the confirmed signals wait, and the switch counts them, such as "Off: 3 confirmed signals are waiting". When you turn it on with signals waiting, confirm with **Turn on** in **Turn case opening on?**: the signals open or join their cases at once, up to 10 new cases a minute by default: the others open theirs in the next minutes. The same switch sits on the [Cases](/xtm-one/use/ctem-cases/#pause-case-opening-or-delete-cases) page.
 
 ## Purge all signals
 
@@ -194,6 +198,8 @@ By default, the purge keeps the cases made by hand: the cases [split](/xtm-one/u
 What the purge leaves outside XTM One stays where it is: the Jira tickets, the detection rules pushed to Microsoft Defender XDR, the OpenAEV payloads, injects and simulations, the OpenCTI reports, the OpenCRQ data and the GitHub pull requests the loop opened. The changes the loop applied are recorded on the cases, so their records go with the cases: the rollback of a detection rule is then done in its tool.
 
 The OpenCTI threat packages and the OpenAEV validation scenarios the cases created stay too, by default. A purge started through the API or the `purge_ctem_signals` agent tool with `module_artifacts` set to `remove` also deletes, with the administrator's own access, the objects each deleted case recorded: its OpenCTI draft, grouping and security coverage, and its OpenAEV validation scenario. An object the case did not create, or that a person changed since, is kept and named in the result of the purge.
+
+A demo copy of a case, which administrators make through the API, is never purged. The OpenCTI and OpenAEV objects it records stay too, named in the result as "kept: a demo case still records it".
 
 :::steps
 1. Click the trash icon **Purge all signals**, at the top right of **Signals**.

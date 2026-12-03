@@ -26,7 +26,7 @@ This page installs the XTM stack for production on one host with the official Do
 
 - A Linux host with Docker Engine 20.10 or later and Docker Compose 2.24.4 or later: `docker compose version` prints it. An earlier v2 stops on the `include` list of `docker-compose.yml` (2.20) or on the `!override` tags of this page (2.24.4). To install them, follow the [Docker Engine installation guide](https://docs.docker.com/engine/install/).
 - 16 GB of RAM at least, 32 GB recommended for production, and 50 GB of free disk. [Sizing](/deploy/plan/sizing/) says how much each module needs.
-- An Intel or AMD (amd64) processor: XTM One is published for amd64 only.
+- An Intel or AMD (amd64) processor, recommended: XTM One is published for amd64 only. On an ARM host, `modules/xtm-one.yml` runs it through amd64 emulation, more slowly: see [Requirements](/deploy/plan/requirements/).
 - Python 3, to pin the image versions.
 - For each platform users reach, the host name they will type, such as `opencti.example.com`, and a reverse proxy that serves it over HTTPS: see [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
 
@@ -166,7 +166,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
    An integration that runs on another host, outside XTM Composer, needs to reach some of these services. See [Run an integration without XTM Composer](/deploy/integrations/manual/) before you close them.
    :::
 
-7. Pin the versions. `docker-compose.yml` uses the `latest` tag, so every `docker compose pull` could upgrade a platform. Write the releases you install in `docker-compose.override.yml` with the commands of [Pin the image versions](#pin-the-image-versions), here the current ones: `OPENCTI_VERSION=7.261127.0`, `OPENAEV_VERSION=3.261201.0`, `XTM_ONE_VERSION=1.261130.0` and `OPENCRQ_VERSION=0.261130.0`.
+7. Pin the versions. `docker-compose.yml` uses the `latest` tag, so every `docker compose pull` could upgrade a platform. Write the releases you install in `docker-compose.override.yml` with the commands of [Pin the image versions](#pin-the-image-versions), here the current ones: `OPENCTI_VERSION=7.261127.0`, `OPENAEV_VERSION=3.261201.0`, `XTM_ONE_VERSION=1.261203.0` and `OPENCRQ_VERSION=0.261130.0`.
 
    The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. xtm-docker pins RustFS, the S3 storage, to `1.0.4`. XTM Composer, the `alpine/openssl` key generator and the AWS command line interface of `opencrq-bucket-init` keep `latest`. Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
 
@@ -284,7 +284,7 @@ These commands pin the OpenCTI, OpenAEV, XTM One and OpenCRQ images of the stack
 ```bash
 OPENCTI_VERSION=7.261127.0
 OPENAEV_VERSION=3.261201.0
-XTM_ONE_VERSION=1.261130.0
+XTM_ONE_VERSION=1.261203.0
 OPENCRQ_VERSION=0.261130.0
 touch docker-compose.override.yml
 sed -i.bak '/^# Pinned versions/,$d' docker-compose.override.yml

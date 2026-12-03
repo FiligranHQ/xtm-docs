@@ -26,7 +26,7 @@ A workspace is a named place for one line of work: an investigation, an audit, a
 1. Open :menu[Work > Tasks], then the **Workspaces** tab. Each workspace is a card: its name, what it holds and how many work items are still open, its owner and when it changed. Hover its name for the rest, such as its description.
 2. Click **New workspace**, at the top right of the page.
 3. Enter a **Name** and, if you like, a **Description** of what it is for.
-4. Click **Create**. The workspace is yours: nobody else sees it until you share it.
+4. Click **Create**. The workspace is yours: apart from administrators, nobody else sees it until you share it.
 
 ::screenshot{id=xtm-one-workspaces-list alt="The Workspaces tab of Tasks, one card per workspace: Camille Roux's default workspace General, with nothing filed yet, and Velvet Harbor investigation, Shared, holding 2 conversations and 1 knowledge base; the search and the Owner and Status filters above the cards, New workspace at the top right."}
 :::
@@ -79,7 +79,7 @@ The other tabs of the workspace's page show what it holds:
 | **Conversations** | **Your conversations**: your own conversations filed in the workspace; click one to open it in the chat. The conversations other people filed are not listed, but the agents can search them |
 | **Team** | Only when the workspace hosts a [fleet](/xtm-one/build/fleets/): the fleet's members, and **Open the fleet graph** |
 
-A fleet, a team of AI agents, works in one workspace, which keeps everything its agents produce. Whoever creates the fleet picks a workspace they manage, or leaves the default: a new workspace named after the fleet. Under the workspace's name, **Hosts fleet** and the fleet's name link to the fleet. Its **Operations** tab also lists what the fleet's agents create, even when they file it nowhere. When an administrator switches on **Hide activity from non-admins** in the fleet's settings, the work items and shared state filed in its workspace are shown only to administrators and to the fleet's owner; what you created yourself stays visible to you. See [Run agents as a team with fleets](/xtm-one/build/fleets/).
+A fleet, a team of AI agents, works in one workspace, which keeps everything its agents produce. Whoever creates the fleet picks a workspace they manage, or leaves the default: a new workspace named after the fleet. A fleet imported from a file (**Import** on the Fleets page) goes into your own workspace of the name the file gives, when you have one that is not archived, else into a new workspace named after the fleet. **Transfer ownership**, in a fleet's page menu, gives the fleet to another person and leaves its workspace with its owner: when the new owner cannot open the workspace, the message after the transfer says so, and you share the workspace with them. Under the workspace's name, **Hosts fleet** and the fleet's name link to the fleet. Its **Operations** tab also lists what the fleet's agents create, even when they file it nowhere. When an administrator switches on **Hide activity from non-admins** in the fleet's settings, the work items and shared state filed in its workspace are shown only to administrators and to the fleet's owner; what you created yourself stays visible to you. See [Run agents as a team with fleets](/xtm-one/build/fleets/).
 
 ## Share it with your team
 

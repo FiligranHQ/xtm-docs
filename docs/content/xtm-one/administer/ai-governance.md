@@ -50,11 +50,13 @@ An agent only sends what it can reach. Keep each one to what its task needs:
 - per assignment, a narrower set of tools and knowledge bases than the agent's;
 - its **Guardrails**, the rules it always follows ("never send external email"), kept apart from its persona so that an edit to its tone cannot erase them.
 
+On a public chat widget, anyone who opens a page carrying it talks to the agent without an account, and the calls the agent makes for them leave from your platform's network. There, the agent calls only the MCP servers its owner turned on under **MCP servers on the widget**, in the **Web Exposure** card of its **Configuration** > **Channels & Bots**, with the tools selected for each server on the agent. Only a remote server at a public address, with no authentication, no stored header, no relay group and no credential in its URL, can be turned on; one that gains any of them later is left out. No one can approve there: on an agent that asks before running tools, a gated tool stops and the widget tells the visitor so. The **Security audit**, in :menu[Administration > Settings > Access and security], lists the widgets that call MCP servers.
+
 XTM One watches for attempts to make an agent ignore its rules (prompt injection, jailbreak). From a person with an account, it records them as security events in the audit log and lets the message through. From an anonymous person, on the public chat or in a channel, it writes them to the application log only, and blocks those of high severity. XTM One also adds its own protections to every run: it wraps what agents fetch from outside (web pages, webhook payloads) so that it reads as data and not as instructions, adds fixed security instructions to every agent, and corrects the links to modules an answer gives. To block such attempts, connect Nova: see [Protect agents from prompt injection with Nova](/xtm-one/administer/prompt-safety/).
 
 ## Approve what agents do
 
-On an agent that asks before running tools, every tool call stops until a person approves it, unless a rule lets that tool run without asking. The platform checks each call before it runs: the model cannot talk its way past it. Tool approvals are opt-in: until you turn them on, no agent asks.
+On an agent that asks before running tools, a tool call stops until a person approves it. It runs without asking when a tool rule lets that tool run, when its integration, connected platform or bot is set not to ask, or when the person allowed it for themselves: see [Which tools ask first](#which-tools-ask-first) and [Answer an approval](#answer-an-approval). The platform checks each call before it runs: the model cannot talk its way past it. Tool approvals are opt-in: until you turn them on, no agent asks.
 
 ### Before you start
 
@@ -74,7 +76,14 @@ On an agent that asks before running tools, every tool call stops until a person
 
 :::
 
-Every tool call is recorded with why it ran: allowed by a rule, covered by a saved approval, approved by a person, or run while approvals were off. Changes to the default, the suspension and the tool rules are recorded in :menu[Administration > Audit logs]; the **Approval for connected platforms** choices are not.
+Every tool call is recorded with why it ran:
+
+- a tool rule let it run, or its integration, connected platform or bot is set not to ask;
+- a saved approval or the person's **Allow every tool for me** covered it;
+- a person approved it;
+- it ran while the agent did not ask, or while approvals were suspended.
+
+Changes to the default, the suspension and the tool rules are recorded in :menu[Administration > Audit logs]; the **Approval for connected platforms** choices are not.
 
 ### Which tools ask first
 
@@ -90,7 +99,7 @@ Some tools ask on purpose even though they only read: those that download a file
 
 The tools of a Slack, Teams or Discord bot are never trusted automatically, since reading a channel reads people's conversations. A bot cannot show an approval prompt: a gated tool asked for there stops, and the bot says so. Each bot has its own **Ask before running tools** switch in :menu[Administration > Settings > Integrations > Channels & Bots] to let it run its tools. See [Collect tool approvals in your own chat client](/xtm-one/administer/chat-approvals/).
 
-**Approval for connected platforms** has one switch per connected OpenCTI, OpenAEV or OpenCRQ: on, its tools that change data ask first; off, they run without asking. Without an administrator's choice, a platform that can show approval prompts asks. Once an administrator chooses, the choice holds, and the card offers **Require approval** when the platform later can show prompts.
+**Approval for connected platforms** has one switch per connected OpenCTI, OpenAEV or OpenCRQ: on, its tools that change data ask first; off, they run without asking. Without an administrator's choice, a platform that can show approval prompts asks. Once an administrator chooses, the choice holds, and the card offers **Require approval** when the platform later can show prompts. Any other integration has its own **Ask for approval before running its tools** switch, on its **Configuration** tab: off, every tool of that connection runs without asking.
 
 ### Answer an approval
 

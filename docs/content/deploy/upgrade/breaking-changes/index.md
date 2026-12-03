@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-03
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -125,6 +125,8 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [A shared agent lends its owner's integrations in chats too](#xtm-one-1-261203-0) | | 1.261203.0 |
+| [OpenSandbox images under their published names](#xtm-one-1-261203-0) | | 1.261203.0 |
 | [Evaluations run only the agents their owner sees](#xtm-one-1-261130-0) | | 1.261130.0 |
 | [CTEM signals deleted after their retention window](#xtm-one-1-261129-0) | | 1.261129.0 |
 | [Platform chat turns without an answer return an error](#xtm-one-1-261129-0) | | 1.261129.0 |
@@ -144,6 +146,16 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [New OpenSandbox images](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
+
+### XTM One 1.261203.0
+
+**A shared agent lends its owner's integrations in chats too.** No backfill. Before, the people a personal agent is shared with used its owner's personal integrations in the agent's runs, but in their chats only once the owner lent them. Now a shared agent lends every personal integration of its owner that it binds, on every path, chats included, unless it is withheld: the people it is shared with act with the owner's account. A company-managed agent lends nothing, and a per-user integration keeps each person on their own account.
+
+At the upgrade, each owner of a shared agent that now lends what it did not gets one notification, from **Sharing**. It names the agents and the integrations now lent, and opens the settings of the first agent. To keep an integration out, turn its switch off in the **Lent to the people this agent is shared with** card of the agent's **Configuration** > **General**. Anyone who can edit the agent can withhold an integration; only its owner can lend it again. Before you upgrade, tell the owners of shared agents to check this card after the upgrade. See [Share agents and resources](/xtm-one/build/sharing/).
+
+**OpenSandbox images under their published names.** No migration. By default, XTM One now asks the OpenSandbox server for `docker.io/xtmone/sandbox-python:0.9` and `docker.io/xtmone/sandbox-nodejs:0.9`, instead of `sandbox-python:0.9` and `sandbox-nodejs:0.9`. The images are the same. The server pulls an image only when its container engine does not have it, so an amd64 host no longer needs to build or retag them. A deployment that sets `OPENSANDBOX_IMAGES` to these published images can remove it, and then follows each release.
+
+The published images run on `linux/amd64` only. On an arm64 host, build them under the new names, such as `backend/sandbox/build-image.sh docker.io/xtmone/sandbox-python:0.9`, or set `OPENSANDBOX_IMAGES` to the names you build on the platform and the worker. Otherwise, the server pulls the amd64 image, and sandbox creation fails. On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`: nothing changes there. XTM Docker is not concerned: it sets its own images, `docker.io/xtmone/sandbox-python:0.4` and `docker.io/xtmone/sandbox-nodejs:0.4`, which `XTM_ONE_OPENSANDBOX_IMAGES` in `.env` changes.
 
 ### XTM One 1.261130.0
 
@@ -292,7 +304,7 @@ A switch your `.env` sets applies at the next `docker compose up -d`. A switch t
 grep -E '^[A-Z_]+=(true|false)' .env
 ```
 
-**The custom tool sandbox of `.env.sample` takes effect.** The same file now also passes `CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_DOMAIN`, `OPENSANDBOX_PROTOCOL`, `OPENSANDBOX_API_KEY`, `OPENSANDBOX_USE_SERVER_PROXY` and `OPENSANDBOX_NETWORK_ALLOW`, but not `OPENSANDBOX_IMAGES`. `.env.sample` sets `CUSTOM_TOOL_SANDBOX=opensandbox`, which had no effect in 1.261030.0. Once you turn them on, the code interpreter and custom tools fail unless the `opensandbox` service runs: `Custom tool sandbox is set to 'opensandbox' but the OpenSandbox server is not reachable`. Run that service with its profile, or set `CUSTOM_TOOL_SANDBOX=auto`: see the [OpenSandbox](/reference/xtm-one/configuration/#opensandbox) settings. A `docker-compose.override.yml` that passed these variables to `platform`, `worker` and `worker-preview` can drop them, but keeps `OPENSANDBOX_IMAGES` if it sets it.
+**The custom tool sandbox of `.env.sample` takes effect.** The same file now also passes `CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_DOMAIN`, `OPENSANDBOX_PROTOCOL`, `OPENSANDBOX_API_KEY`, `OPENSANDBOX_USE_SERVER_PROXY` and `OPENSANDBOX_NETWORK_ALLOW`, but not `OPENSANDBOX_IMAGES`. `.env.sample` sets `CUSTOM_TOOL_SANDBOX=opensandbox`, which had no effect in 1.261030.0. Once you turn them on, custom tools fail unless the `opensandbox` service runs, with `Custom tool sandbox is set to 'opensandbox' but the OpenSandbox server is not reachable`, and the code interpreter with a message that starts with `Code interpreter sandbox is set to 'opensandbox'`. Run that service with its profile, or set `CUSTOM_TOOL_SANDBOX=auto`: see the [OpenSandbox](/reference/xtm-one/configuration/#opensandbox) settings. A `docker-compose.override.yml` that passed these variables to `platform`, `worker` and `worker-preview` can drop them, but keeps `OPENSANDBOX_IMAGES` if it sets it.
 
 **New OpenSandbox images.** By default, XTM One now asks the OpenSandbox server for `sandbox-python:0.5` and `sandbox-nodejs:0.4`, instead of `0.3` for both. The server must pull or find them. They are published as `xtmone/sandbox-python` and `xtmone/sandbox-nodejs`, or built with `backend/sandbox/build-image.sh`. Otherwise, sandbox creation fails. To keep the previous images, set `OPENSANDBOX_IMAGES=python:sandbox-python:0.3,nodejs:sandbox-nodejs:0.3` on the platform and the worker: `0.3` stays published. On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`.
 

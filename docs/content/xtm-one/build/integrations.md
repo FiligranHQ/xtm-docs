@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-03
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/integrations/
@@ -35,11 +35,13 @@ With Live writes on, agents also get the tools that validate a draft and that cr
 
 In a run no person is watching, such as an assignment or the background build of a CTEM cycle, XTM One does not send OpenCTI a request the person's role cannot pass. The tool answers that the request was not sent, and the run goes on, so the OpenCTI audit log records no refused access in that person's name. In a chat, the request goes to OpenCTI, since the person asked for it.
 
+Agents name an OpenCTI marking by its identifier or by its name, such as `TLP:CLEAR`. When no marking definition matches a name, the agent's write stops, and nothing is created. When an agent turns collected indicators into detection rules in bulk, each rule is linked to its source indicators with a derived-from relationship, and to the threats the agent names with an indicates relationship. A new rule given no confidence takes the lowest confidence of its sources. In OpenCRQ, agents explain what moved a risk scenario's figures between two simulation runs, page through its whole run history, and read every scenario a price recompute job moved.
+
 What XTM One does in each module is in [XTM One in OpenCTI](/xtm-one/use/in-opencti/), [XTM One in OpenAEV](/xtm-one/use/in-openaev/) and [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
 
 ## The built-in web search
 
-When the deployment sets a Brave Search or a Google Search API key, XTM One creates one company-managed integration that searches the web, named Brave Search or Google Search. It is read-only, and the built-in assistants, such as the OpenCTI, OpenAEV and OpenCRQ assistants, are bound to it. With both keys set, Brave Search wins. Google stops its Custom Search on 1 January 2027: see [Built-in web search on Brave Search](/deploy/upgrade/breaking-changes/#xtm-one-1-261116-0), and the keys in the [configuration reference](/reference/xtm-one/configuration/).
+When the deployment sets a Brave Search or a Google Search API key, XTM One creates one company-managed integration that searches the web, named Brave Search or Google Search. It is read-only, and the built-in assistants, such as the OpenCTI, OpenAEV and OpenCRQ assistants, are bound to it. With both keys set, Brave Search wins. When Brave answers that the key's plan does not include an endpoint, such as news, images or answers, agents stop being offered that tool for 24 hours; the web search itself is never withheld. Google stops its Custom Search on 1 January 2027: see [Built-in web search on Brave Search](/deploy/upgrade/breaking-changes/#xtm-one-1-261116-0), and the keys in the [configuration reference](/reference/xtm-one/configuration/).
 
 ## Connect a service
 
@@ -65,7 +67,7 @@ The status badge of each card on the list page tells you at a glance whether a c
 
 Open the integration's **Configuration** tab. The **Available Tools** card splits its tools into **Read Tools**, which retrieve information, and **Write Tools**, which change something in the service. That split is how you judge the risk of binding it. Hover a tool and click **Test** to try it with the real credentials before any agent does.
 
-Some write tools reach far. The Microsoft Intune integration creates and updates configuration policies and remediation scripts, runs a remediation on a device, and assigns a policy, script or app to groups, to every device or to every user. The Microsoft integration posts in Teams chats as the signed-in account, and adds or removes an emoji reaction on any message of a chat that account belongs to. It also renames and moves OneDrive and SharePoint files and folders, sends them to the recycle bin, and converts a Word, PowerPoint or Excel file to PDF, kept in the conversation or also saved beside the original. It writes the metadata columns of a file in a SharePoint document library. It adds people to a team, or to a private or shared channel, as members or owners, and removes them. The permissions these tools need, TeamMember.ReadWrite.All and ChannelMember.ReadWrite.All, take an administrator's consent in most tenants. The OpenAEV integration reads and changes OpenAEV's runtime settings, such as the inject execution threshold, except a setting its environment variable pins. The Microsoft Defender XDR integration offboards a device from Defender for Endpoint, with a reason: its sensor stops, and only the device's local onboarding package brings it back. That tool needs the Machine.Offboard permission, which takes an administrator's consent. The OVHcloud integration reboots, starts and stops bare metal servers, Public Cloud instances, VPS and Hosted Private Cloud virtual machines. The Grafana integration creates, updates and deletes Grafana-managed alert rules. Keep such tools for the agents whose task needs them.
+Some write tools reach far. The Microsoft Intune integration creates and updates configuration policies and remediation scripts, runs a remediation on a device, and assigns a policy, script or app to groups, to every device or to every user. The Microsoft integration posts in Teams chats as the signed-in account, renames a group or meeting chat, which takes the Chat.ReadWrite permission, and adds or removes an emoji reaction on any message of a chat that account belongs to. It also renames and moves OneDrive and SharePoint files and folders, sends them to the recycle bin, and converts a Word, PowerPoint or Excel file to PDF, kept in the conversation or also saved beside the original. It writes the metadata columns of a file in a SharePoint document library. It adds people to a team, or to a private or shared channel, as members or owners, and removes them. The permissions these tools need, TeamMember.ReadWrite.All and ChannelMember.ReadWrite.All, take an administrator's consent in most tenants. The OpenAEV integration reads and changes OpenAEV's runtime settings, such as the inject execution threshold, except a setting its environment variable pins. The Microsoft Defender XDR integration offboards a device from Defender for Endpoint, with a reason: its sensor stops, and only the device's local onboarding package brings it back. That tool needs the Machine.Offboard permission, which takes an administrator's consent. The OVHcloud integration reboots, starts and stops bare metal servers, Public Cloud instances, VPS and Hosted Private Cloud virtual machines. The Grafana integration creates, updates and deletes Grafana-managed alert rules; it queries data sources by their UID, which Grafana 13 requires. The GitHub integration submits a pull request review with its line comments in one step, and reads one code scanning alert by its number. When the Drata integration updates a personnel record, its answer names each field Drata applied, and any field Drata accepted but did not apply. Marking a record as a service account or out of scope takes a reason. Keep such tools for the agents whose task needs them.
 
 The XTM Hub integration gives one tool per operation of the XTM Hub API, each acting with the personal API token the integration holds. The tools of its queries read and those of its mutations write, so a read-only binding keeps the reads.
 
@@ -156,6 +158,8 @@ The **Who can use it** card of the integration's **Overview** lists every way it
 - **Direct shares**: the integration shared with the company, a group or people, and who can use it that way.
 - **Agents bound to it**: each agent once, with its owner, who it reaches, and what runs with the integration (chats, assignments, its public link, messaging channels). Click a row to open the agent.
 - **Through other entities**: the assignments, knowledge base sources, skills and other resources that carry it.
+
+A personal integration of yours bound to an agent you share is lent with the agent: the people it is shared with run it with your account, in chats, assignments, flows and channels. Anyone who may edit the agent can withhold it, and only you can lend it again, as [A shared agent and its integrations](/xtm-one/build/sharing/#a-shared-agent-and-its-integrations) shows. On the **Who can use it** card, the agent's row of a withheld integration reads **chats: each person uses their own**, and only the callers no account names, such as its public link, anonymous channels and A2A partners, still act with your account.
 
 ::screenshot{id=xtm-one-build-integrations-who-can-use-it alt="The Who can use it card of the OpenCTI integration: the Direct shares section, then the Agents bound to it section with Crisis briefer, Night shift triage and Velvet Harbor watcher, each with its owner."}
 
@@ -248,16 +252,48 @@ Abliteration serves OpenAI- and Anthropic-compatible models under policies its c
 :::steps
 1. In the Abliteration Console, create an Admin API key for the organization with the permissions you will use: at least `billing:read`, for the balance, the costs and the usage.
 2. Open :menu[Tools & Integrations > Integrations], click **New Integration**, pick **Abliteration**, and paste the key as the API key.
-3. Optionally, paste a Project API key of the organization, the one that starts with `ak_`, in its own field: only it lists the models of its project and the organization's credits.
+3. Optionally, paste a Project API key of the organization, the one that starts with `ak_`, in its own field: only it lists the models of its project and the organization's credits, and the platform's Abliteration LLM provider runs on it.
 4. Click **Create integration**, then **Test connection**. It checks the Admin API key, and the Project API key when you gave one; without `organization:read`, the key still passes, with a note that it lacks that permission.
 :::
 
 - **Usage** shows the organization's **Available balance**, what was **Spent this month**, what is **Owed** beyond the prepaid balance and the **Credits left**, then the **Monthly spend limit**, the **Cost per day**, in total, **Per project** or **Per line item**, and the **Usage per model**, over the last 7, 30 or 90 days.
 - **Projects** lists the projects with their cost over the last 30 days and their monthly limit. Click a project to list its API keys: **Create key** makes one, shown once, and the bin icon revokes one, which stops everything that calls Abliteration with it.
 - **Policies** lists what Abliteration monitors or blocks, with each policy's state and published version. You write, test and publish them in the Abliteration Console.
-- **Models** lists the models the Project API key's project may use, with their prices per million tokens.
+- **Models** lists the models the Project API key's project may use, with their prices per million tokens. Its **Platform LLM provider** card and **Offered** column feed the platform's Abliteration provider, as [Feed a platform LLM provider from an integration](#feed-a-platform-llm-provider-from-an-integration) shows.
 
 A part the Admin API key has no permission for says which permission is missing, in place of its figures. Creating and revoking keys and setting a limit belong to the holder of the account: an administrator for a company-managed integration, its owner otherwise. **Set a limit** asks for the **Monthly limit (USD)**, counted from the first of each month, UTC, and an optional **Alert threshold (%)**, at which Abliteration warns the organization's admins. Abliteration stops serving requests once the month's spend reaches the limit, and the change applies at once.
+
+## Read the MeraGPT catalog and the cost of a request
+
+MeraGPT sells small models that each do one job: typed decisions, field extraction, restyling, search fan-out. A **MeraGPT** integration, connected with an API key of the MeraGPT account, gives agents two read-only tools. `meragpt_list_models` lists the catalog, with each model's prices, context window and availability. `meragpt_get_usage_record` reads one request by its id, never its text. The integration also adds two tabs to its page, **Models** and **Requests**, which only the people who manage the integration see, and only while AI is switched on.
+
+:::steps
+1. In the MeraGPT dashboard, open the API keys and create a key. Leave its allowed models empty to allow them all; a lifetime spend cap is optional.
+2. Copy the key, which starts with `mg-live-` and is shown once.
+3. Open :menu[Tools & Integrations > Integrations], click **New Integration**, pick **MeraGPT**, and paste the key as the API key.
+4. Click **Create integration**, then **Test connection**. It checks that MeraGPT knows the key, and spends no credit.
+:::
+
+- **Models** lists the catalog with each model's **Kind**, status, context window, maximum output, release date and prices per million input and output tokens. A **Chat model** answers on the chat completions route and calls no tools. A **Decision model** picks one of the labels a flow's Classify node declares, and does not chat. The **Platform LLM provider** card and the **Offered** column feed the platform's MeraGPT provider, as [Feed a platform LLM provider from an integration](#feed-a-platform-llm-provider-from-an-integration) shows.
+- **Requests** reads one request. Paste its id in **Request ID**, from the `id` field of MeraGPT's answer or its `X-Request-Id` header, and click **Look up**. It shows the model, the status, the **Cost**, the **Tokens in / out** and the **Latency**. A Restyler request adds the **Blocks rewritten** and each paragraph's status. Failed requests are not charged.
+
+MeraGPT is prepaid and publishes no balance or usage listing: top up, and follow the spend per day, model and key, in the MeraGPT dashboard. When MeraGPT refuses the integration's API key, both tabs say so: replace the key on the integration's **Configuration** tab.
+
+## Feed a platform LLM provider from an integration
+
+An OpenRouter, Abliteration or MeraGPT integration can feed the platform's LLM provider of the same name. The chat and the agents then run on the account the integration holds, with the models you pick in its catalog. Every user shares that provider, so only an administrator feeds it, and only from a company-managed integration. Anyone else reads "Only an administrator can feed the platform LLM provider from" followed by the integration's name.
+
+:::steps
+1. Open the integration's **Models** tab. On Abliteration, paste a Project API key on the integration first: Abliteration refuses the Admin API key for running models.
+2. In the **Offered** column, switch on the models the platform offers. The star beside a model makes it the provider's default.
+3. On the **Platform LLM provider** card, click the button that counts them, such as **Create the provider with 3 models**.
+:::
+
+To feed a provider an administrator already added in :menu[Administration > Settings > AI and models > Models], pick it on the same card and click **Link**. It keeps its models and takes the integration's key. A provider whose key comes from an environment variable cannot be linked, and an integration feeds one provider at most.
+
+From then on, the provider's key follows the integration's: replacing the key on the integration replaces it on the provider. To change the models, switch them in **Offered**, then click **Save models**, or **Discard**. On MeraGPT, a decision model reads **Classify only**: it is never offered for chat, yet the provider serves it to the Classify nodes of flows.
+
+**Unlink** stops the feed: the provider keeps running on the key and the models it has. The feed also stops when the integration is deleted or is no longer company-managed. **Open in Settings** leads to the provider among the platform's models, described in [AI and models](/xtm-one/administer/settings/#ai-and-models). The integration's **Overview** tab repeats the card, and its **Pick the models** opens the **Models** tab.
 
 ## Keep agents under the row level security of a Supabase project
 

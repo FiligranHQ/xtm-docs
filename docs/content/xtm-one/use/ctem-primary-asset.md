@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [executive, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-03
 ---
 
 A primary asset is what your business cannot lose, such as a booking platform or the guest data. Its page lists the assets of the inventory linked to it directly, the members of the asset groups linked to it, and the open cases that reach it. An asset that joins a group only by its membership rule is not listed. Read it to see what an exposure puts at risk, or what a fix protects.
@@ -15,7 +15,7 @@ A primary asset is what your business cannot lose, such as a booking platform or
 ## Before you start
 
 - The primary assets come from the [organization profile](/xtm-one/administer/organization-profile/) and from the OpenCRQ sync. The **Business** tab of :menu[CTEM > Inventory] lists them in **Primary assets and business services**.
-- You open the pages of the primary assets as an administrator or as a member of a group with **View signals and cases** or **View and decide**. Every new account joins the `CTEM Viewers` group, which grants the first. Anyone else who opens one lands on the home page. Whoever opens the page reads its **Open cases**. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- You open the pages of the primary assets as an administrator or as a member of a group with **View signals and cases** or **View and decide**. Every new account joins the `CTEM Viewers` group, which grants the first. Anyone else who opens one lands on the home page. **Open cases** lists only the cases of which you see, in OpenCTI or OpenAEV, an issue that reaches the primary asset. Two people can read different cases on the same primary asset. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 
 ## Open a primary asset
 
@@ -57,7 +57,7 @@ A sync that stops at 5,000 links removes none. Otherwise, a link that OpenCRQ no
 
 ## Read the open cases
 
-The **Open cases** section lists the cases that are not resolved and of which an issue reaches the primary asset. Each row gives the **Case**, its **State**, **Priority** and **Due** date. Click a row to open the case.
+The **Open cases** section lists the cases that are not resolved and of which an issue reaches the primary asset. Each row gives the **Case**, its **State**, **Priority** and **Due** date. Click a row to open the case. A [copy made for a demo](/xtm-one/use/ctem-cases/#copy-a-case-for-a-demo) is never listed, even for an administrator.
 
 With none, the section says "No open case reaches this primary asset." To see how a case ties a signal to the primary assets, see [How cases are built](/xtm-one/use/ctem-cases/#how-cases-are-built).
 

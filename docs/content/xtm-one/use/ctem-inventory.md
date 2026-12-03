@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-03
 ---
 
 The inventory lists what your organization runs: one asset per real thing, even when several of your platforms know it. XTM One merges the records of several sources into one asset when they share an identifier, such as a serial number or a hostname, and you merge the others by hand. The CTEM loop reads the inventory: the [scope gate](/xtm-one/use/ctem-cases/#how-cases-are-built) weighs each signal by the criticality of the assets it touches, and the cases name the assets that run the affected software. Agents query the inventory to tie what they find to your assets.
@@ -49,7 +49,7 @@ Click a row to open the page of the group. Its name is the title, and the "i" be
 
 The **Assets** section lists the members, 25 per page, with their **Asset**, **Category**, **Criticality**, **Internet facing** and **Sources**. Type in **Search assets by name** to find one. A note counts the members that its source names but the inventory does not hold yet.
 
-An asset is a member of a group when it names the group, or when the source of a synced group names it as a member. The membership rule of a group also counts a matching asset in the group at the scope gate, but the page of the group does not list it. At the scope gate, a member with no criticality of its own takes the highest criticality of its groups.
+An asset is a member of a group when it names the group, or when the source of a synced group names it as a member. The membership rule of a group also counts a matching asset in the group at the scope gate, but the page of the group does not list it. At the scope gate, an asset with no criticality of its own takes the highest criticality of the groups it names or whose membership rule it matches. A member that only the source of a synced group names does not take it.
 
 ::screenshot{id=xtm-one-ctem-inventory-asset-group alt="The page of the asset group Paris data center: Back to Inventory, its name with Update and Delete, its facts (entered by hand, Production, its exposure and the owner Infrastructure team), then its Assets section with two assets, Paris data center edge gateway and Property management database."}
 
@@ -90,7 +90,7 @@ To add an asset by hand:
 7. Pick the **Asset group**, then click **Add**.
 :::
 
-To add a group, click **Add an asset group** on the **Asset groups** tab. Its **Name** must be unique. Give its **Description**, then its **Criticality**, the one a member takes when it has none of its own, and its **Exposure**, **Environment** and **Owner**. In **Membership rule**, an asset that carries one of the **Tags**, is of one of the **Categories** or holds the **Name contains** text, case ignored, counts in the group at the scope gate; the page of the group does not list it. Without a rule, the group holds the assets that name it and, for a synced group, the members its source names.
+To add a group, click **Add an asset group** on the **Asset groups** tab. Its **Name** must be unique. Give its **Description** and its **Criticality**: at the scope gate, an asset with no criticality of its own takes it when it names the group or matches its rule. Then give its **Exposure**, **Environment** and **Owner**. In **Membership rule**, an asset that carries one of the **Tags**, is of one of the **Categories** or holds the **Name contains** text, case ignored, counts in the group at the scope gate; the page of the group does not list it. Without a rule, the group holds the assets that name it and, for a synced group, the members its source names.
 
 The menu of a row offers **Update** and **Delete**. To change several assets at once, select them and click **Update**: in "Update the selected assets", the fields left on **Keep as is** do not change. On the page of a group, **Update** changes it and **Delete** removes a group entered by hand: its assets stay in the inventory.
 
@@ -108,7 +108,11 @@ Administrators click **Sources**, at the top right of :menu[CTEM > Inventory], t
 
 For a sync of OpenCTI, OpenAEV or OpenCRQ, **Runs as** names the user it reads the platform as, or shows **Not set**. If that user is deactivated or loses the connection, the sync stops until you choose another one.
 
-After each run, the scope gate decides again the signals it held on the watchlist. If this step fails, the rows still land, and the sync shows **Warning**: point at its last run to read why. When a scheduled run fails on a timeout, a busy platform or a dropped connection, the sync tries again after 5, 15, then 30 minutes. It never waits past its next scheduled run.
+Some runs change what the scope gate reads: the links of the primary assets from OpenCRQ, or the software that Intune, Defender, Tanium, GitHub or GitLab reports. After such a run, the scope gate decides again the signals it held on the watchlist for their scope. If this step fails, the rows still land, and the sync shows **Warning**: point at its last run to read why.
+
+A run of an **Assets** sync that writes rows also decides again the [signals](/xtm-one/use/ctem-signals/#how-signals-are-recorded) of the same source left **Unmatched** with "Not in your inventory". An OpenAEV signal about an asset that OpenAEV has just created thus meets that asset once the next OpenAEV sync brings it in. The signals of other sources are not read. If this step fails, the rows still land, and the next run of the sync takes those signals again.
+
+When a scheduled run fails on a timeout, a busy platform or a dropped connection, the sync tries again after 5, 15, then 30 minutes. It never waits past its next scheduled run.
 
 The menu of a sync offers **Run now**, **Edit**, **Disable** or **Enable**, **View history** and **Delete**. In **Edit**, the field such as **Act in OpenCTI as** changes the user a sync runs as, from its next run. Deleting a sync keeps its rows, makes them editable or removes them. The rows that another source also feeds stay. A source without a sync offers **Set up a sync** and **Remove or hand over the rows**.
 
@@ -120,7 +124,7 @@ To import one section from a platform:
 3. Choose the **Source**: OpenCTI, OpenAEV, OpenCRQ, Intune, Defender, Tanium, CrowdStrike, ServiceNow, GitHub or GitLab. A platform you cannot read is disabled, with the reason.
 4. Narrow the rows with the **Filters** of the platform. For the assets of OpenCTI, **Type when OpenCTI gives none** sets the category of the rows without one.
 5. Check the **Mapping**: each field of the inventory, the field of the platform that fills it, and an example.
-6. Read the **Preview**: the new, updated, unchanged and skipped rows. A row is skipped when a row typed by hand has the same name: the inventory keeps it as typed. The rows no longer in the platform stay, unless you remove them.
+6. Read the **Preview**: the new, updated, unchanged and skipped rows. A row of **Asset groups**, **Software** or **Primary assets** is skipped when another entry has its name, typed by hand or from any source: that entry stays as it is. An **Assets** row is skipped only when another row of the same source has its name. A synced asset named like one typed by hand is added beside it, and the two merge into one asset when they share an identifier. The rows no longer in the platform stay, unless you remove them.
 7. To sync the section on a schedule, turn on **Keep in sync** and set the schedule. A sync of OpenCTI, OpenAEV or OpenCRQ also asks who it acts as, such as **Act in OpenCTI as**: you by default. XTM One then uses the connection, markings and rights of that user in the platform. Only a user with the platform connected can be picked.
 8. Click the button that imports the rows, such as "Import 12 rows and keep in sync".
 :::

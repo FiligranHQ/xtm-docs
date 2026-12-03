@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [soc-manager, soc-analyst, executive]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-03
 ---
 
 In continuous threat exposure management (CTEM), a case is one fix and the open issues it closes. XTM One opens a case when a signal about your organization passes the scope gate, then keeps it up to date on its own. You follow each fix from **New** through the CTEM loop to **Resolved** or **Accepted risk**. Cases are shared across your organization, and each one keeps the history of who changed what.
@@ -83,7 +83,7 @@ For a **New** case that the CTEM loop has not asked to work yet, **Waits on** gi
 
 **Closed** holds the resolved cases and the accepted risks. The cases in **Mitigated, watching** show in **All** only.
 
-The filters narrow the rows further: **Status**, **CTEM phase**, **Priority**, **Opened by**, **Signal type**, **Owner**, **Due**, **Waits on**, **Primary assets**, **KEV** and **Created**. In **Due**, **Overdue** keeps the open cases past their due date. **Accepted risk expiring** keeps the accepted risks that expire within 14 days. **Opened by** tells **A signal** from **A split**, and from the **Legacy** cases opened before signals. **Signal type** keeps the cases with a signal of that type, such as **New exposure**. Its **No signal** keeps the split and legacy cases.
+The filters narrow the rows further: **Status**, **CTEM phase**, **Priority**, **Opened by**, **Signal type**, **Owner**, **Due**, **Waits on**, **Primary assets**, **KEV** and **Created**. In **Due**, **Overdue** keeps the open cases past their due date. **Accepted risk expiring** keeps the accepted risks that expire within 14 days. **Opened by** tells **A signal** from **A split**, and from the **Legacy** cases opened before signals. **Signal type** keeps the cases with a signal of that type, such as **New exposure**. Its **No signal** keeps the split and legacy cases. **Clear all filters** removes the search, the column filters and the **Mine**, **Unassigned**, **Overdue** and **Critical and high** toggles at once: the scope and the sort stay.
 
 When no issue of your software is open, the list says **No open exposure on your software**. When an admin turned case opening off, it says **Case opening is off**. If OpenCTI or OpenAEV could not be read, the list says so, because open exposures there may be missing.
 
@@ -134,6 +134,8 @@ An open case moves through the statuses of the CTEM loop. The CTEM loop agents m
 - **Validating**: the ticket is done and a re-test is pending. A failed re-test returns the case to **Remediating**.
 
 A passing re-test resolves the case. When it proves only a mitigation, the case moves to **Mitigated, watching**. A case with a validation plan closes only on a passing validation, unless a person decides. An agent closes a **Control or evidence decay** case only on a passing validation, or when a person answers to close it without a re-test.
+
+A closed case waits on nobody. When a case moves to **Resolved**, **Mitigated, watching** or **Accepted risk**, its open decisions and work items are cancelled and its timers stop. This holds whether a person, an agent or XTM One closes it: XTM One resolves a case on a passing validation, or at opening when the inventory already shows every asset on the fixed version. When an agent or XTM One closes the case, an item that a run is working on stays with that run.
 
 ## Resolve or reopen a case
 
@@ -194,6 +196,20 @@ To delete cases:
 
 A deleted case whose signals still match opens again, fresh, at the next read. To remove a duplicate, merge it into the case you keep instead.
 
+## Copy a case for a demo
+
+Admins copy a case to walk an audience through it without touching the live case. A demo copy holds the issues, status, owner, SLA, evidence and history of its source case, and reads exactly like it: nothing on screen marks it as a copy. The source case does not change.
+
+To make a copy, an admin asks an agent that updates cases in the [chat](/xtm-one/use/chat/), which calls its `clone_ctem_case` tool, or calls `POST /api/v1/ctem-cases/{case_id}/clone`. A `title` names the copy. A `reset_to_gate` of `scoping`, `mobilize` or `validation` starts the copy on that decision, pending, with its own decision card, which waits for the admin who made the copy. No copy is made while a signal purge runs.
+
+A demo copy stays outside the CTEM loop: no read, sweep, SLA, ticket sync, owner routing or notification moves it, and no count includes it. The Cases list and the Kanban view hide it. An admin lists the copies with the live cases by adding `?c_demo=1` to the address of :menu[CTEM > Cases]; a saved view never keeps this parameter. Anyone else gets **Case not found** on the link of a copy.
+
+The answer to the decision of a copy reset to a decision is worked as in production: from then on, the copy follows the loop as a live case would, while staying out of the counts, the signal matching and the external tickets. On a copy that was not reset, an answer is only recorded in its **History**. Delete a copy as any other case: its source keeps its signals.
+
+:::example[Rehearse a mobilization decision for the board]
+Before the board meeting of Grand Meridian, the XTM One admin asks the Loop Orchestrator in the chat to copy the case "Upgrade Example Networks Example Edge Gateway to a fixed version", reset to `mobilize`. The copy waits on its mobilization decision. During the meeting, the admin opens :menu[CTEM > Cases] with `?c_demo=1`, opens the copy and answers the decision while Hélène Marchetti explains it. The live case keeps its own state.
+:::
+
 ## Read a case
 
 The case page shows the fix as its title, with its status, its priority, **To validate** when it applies, and its owner. **Why this case needs attention now** opens the page.
@@ -204,7 +220,12 @@ The cards count the **Open issues** and the **KEV** ones, the **Max CVSS** and t
 - **Max CVSS** is the score of the case, or else the highest of the open issues you can see. Without a score, it reads "-" with **Not scored**, or "Unknown: CVE facts not readable for you".
 - **Assets** counts the proven and the inferred primary assets, such as "1 proven primary asset, 2 inferred". When no asset matched, it gives what the case opened on, such as "No asset matched; opened on: Asset group".
 
-An upgrade case lists its **Running versions** and its **Affected assets**, side by side on a wide screen. **Named in evidence, not in inventory** lists the assets that host a source named in the evidence of a signal, but that the asset inventory does not hold. Type in **Search asset** to find one. These assets do not count in **Assets**, and the card is hidden when there are none.
+An upgrade case lists its **Running versions** and its **Affected assets**, side by side on a wide screen. **Running versions** gives each version of the product with its asset count and its **Sources**, and compares it with the fixed version when one is known:
+
+- A dependency upgrade case, opened by a dependency alert on a repository, reads the package the alert names as its product. Its running versions include the language packages of the inventory, such as an npm or PyPI package of a repository. A server or operating system case leaves those packages out.
+- A version that a conclusive validation read on the hosts has the source **Validation**. When no inventory source reports the product, the card reads, for example, "A conclusive validation read Example Edge Gateway on 2 assets in 1 version.", and these versions are not compared with the fixed version.
+
+**Named in evidence, not in inventory** lists the assets that host a source named in the evidence of a signal, but that the asset inventory does not hold. Type in **Search asset** to find one. These assets do not count in **Assets**, and the card is hidden when there are none. A signal that names a machine by its MAC address or by an external reference, as an OpenAEV asset does, ties it to the inventory asset with that MAC address or external ID, whatever its name: that signal lists no asset here.
 
 **Opened by** then groups the signals of the case by signal type, each with its source.
 
@@ -222,6 +243,19 @@ The sections of the CTEM loop follow, in its order: **Scoping**, **How it would 
 - **Validation** says where each run validated the case, such as "Validated on 4 assets (case assets)". A case with 50 assets or fewer is validated on its own assets. For a broader case, see [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated). An older run reads "Scope not recorded", with its groups.
 - **Expected loss** gives what OpenCRQ prices for the risk scenarios of the case: **Before the fix**, **After the plan (simulated)**, and the **Loss avoided** between the two. Once the re-test passes and the scenarios are priced again, **After the re-test** replaces the simulation, with "Re-priced on" and the date. **Open the scenario in OpenCRQ** opens it. The CTEM loop agents record these figures. Without access to OpenCRQ, the section reads "Expected loss figures exist in OpenCRQ: restricted to OpenCRQ readers".
 - **Re-test and closure** holds the decisions to close a case without a re-test, or to accept a residual risk beyond the cap of the policy.
+
+### Check the version match before you decide
+
+On an upgrade case, the remediation decision and the mobilization decision start with a version match line, such as "Version match: running 10.2.1 on 3 asset(s); affected unknown: OpenCTI holds no affected versions; fixed 10.2.9." The line gives the versions your assets run, the affected range OpenCTI holds, and the fixed version. When no inventory source reports the product, XTM One reads the version that the signals of the case report, else the versions that a conclusive validation read on the hosts.
+
+When OpenCTI holds no affected range, the fixed version decides:
+
+- "Vulnerable by version:" counts the assets below the fixed version, per the asset inventory.
+- "Not below the fixed version:" says that every asset compared runs the fixed version or later.
+
+"Exposure proven:" names the conclusive exposure validations of the case, by product and day, such as "by OpenAEV on 30 Nov 2026". When nothing decides, the card says "Proposed without version matching:" with what is unknown, and asks you to verify the running version before acting, unless an exposure validation proves the exposure.
+
+When an upgrade case moves to a higher fixed version, for example on an alert of the same package that names one, the **History** records "Changed the target version". Each open decision of the case filed for the old version gets a note, such as "Case retargeted from 4.17.20 to 4.17.21: this decision was filed for 4.17.20, which no longer closes the case." The note asks to cancel the decision and file it again for the new version. An answer to such a decision is recorded but never applied while the case holds the other version: the decision keeps waiting.
 
 The **Issues** table gives each issue with its **Source**, **CVSS**, **EPSS**, **KEV**, **Assets**, **Re-test**, **Fixed version** and **State**. Type in **Search CVE** to find one, and filter the **Source**. Its CSV export gives the **Signal type** of each signal.
 
@@ -249,6 +283,8 @@ XTM One keeps the reference of the old ticket on the case, but no longer syncs i
 This requires the Enterprise Edition with AI switched on. The built-in agents **Loop Orchestrator**, **Vuln Orchestrator**, **Remediation Coordinator** and **CTEM Mobilization Analyst** work on cases from the [chat](/xtm-one/use/chat/) or in their runs. They list and read cases, split, merge and update several at once. They change the owner, the due date, a note or the status, record tickets and validations, and decide the remediation.
 
 A ticket an agent records on a case, in the ticketing integration of the CTEM case sync, joins the sync: XTM One then follows its status as it follows the tickets it opens. A ticket of another integration stays a reference that the sync does not manage. An agent can also replace a ticket that no longer exists, by relinking an existing ticket or opening a new one.
+
+An agent that finds a detection gap in a simulation records it on the case that the simulation validates, and files a decision for you, such as "Deploy the drafted detection rule?", with the options "Done" and "Declined". The simulation must be one the case records, as a validation or on its attack path: a copy of the validation scenario run outside the case is recorded on the case as a validation first. The decision card describes the case and its remediation in plain sentences. The identifiers of simulations, injects or rules stay in the description of the decision item.
 
 An agent acts as the person of the conversation or the run, and sees only the cases that person sees. It never accepts a risk, resolves a case only with evidence or once a person chose to reject and close it, and deletes one only for an admin. The **History** records each of its changes as **Agent**.
 

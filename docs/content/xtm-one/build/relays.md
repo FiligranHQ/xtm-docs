@@ -18,7 +18,7 @@ A relay lets XTM One reach the services of a network it cannot reach directly, s
 
 Relays belong to a relay group, and a group stands for one network: a datacenter, a cloud account, a site. A resource is routed through a group, never through one relay: every relay of the group can carry its requests, and XTM One balances them across the relays that are online. Two relays or more in a group keep the traffic flowing when one stops.
 
-Once a resource is routed, all its requests go through the group: its tools, its connection test, its OAuth sign-in and token refresh, its event polling. When no relay of the group is online, those requests fail with a message saying so. A routed resource never falls back to a direct call.
+Once a resource is routed, all its requests go through the group: its tools, its connection test, its OAuth sign-in and token refresh, its event polling. When no relay of the group is online, those requests fail with a message saying so. A routed resource never falls back to a direct call, and no outbound proxy of the platform applies to it: neither `HTTPS_PROXY` nor `OUTBOUND_HOST_PROXIES`, which sends chosen hosts through a proxy of their own (see the [Outbound proxy and certificate authorities section of the configuration reference](/reference/xtm-one/configuration/#outbound-proxy-and-certificate-authorities)).
 
 Two lists decide what a relay reaches, and a request must pass both:
 
@@ -59,7 +59,7 @@ An XTM One built from source serves no installer. For **Linux**, **macOS** and *
 
 ### Change what a relay reaches
 
-A relay reads its settings from `relay.toml`, and reloads the file when it changes: `/etc/xtm-one-relay/relay.toml` on Linux, `/Library/Application Support/XTM One Relay/relay.toml` on macOS, `%ProgramData%\XTM One Relay\relay.toml` on Windows. In a container, each setting is an environment variable instead, such as `XTM_RELAY_ALLOWED_DESTINATIONS`.
+A relay reads its settings from `relay.toml`: `/etc/xtm-one-relay/relay.toml` on Linux, `/Library/Application Support/XTM One Relay/relay.toml` on macOS, `%ProgramData%\XTM One Relay\relay.toml` on Windows. The relay applies a change to `allowed_destinations` within five seconds of saving the file, or at once on `SIGHUP` on Linux and macOS; the other settings apply when the relay restarts. In a container, each setting is an environment variable instead, such as `XTM_RELAY_ALLOWED_DESTINATIONS`.
 
 | Setting | What it does |
 | --- | --- |
@@ -84,7 +84,7 @@ The **Relays** tab of :menu[Tools & Integrations > Connections] lists the relay 
 
 - The group's name, zone and description, with a **Company-managed** or **Shared** badge.
 - Its relays online out of its relays enrolled. The dot is green while one relay is online, amber when the group has relays and none is online, grey when it has none yet.
-- How many integrations, MCP servers and flows are routed through it.
+- How many integrations and MCP servers are routed through it. The flows whose HTTP steps use the group are not counted: its **Routed resources** tab lists them.
 - How many **Allowed destinations** it sets, or **Each relay's list** when it sets none and leaves the decision to the relays.
 
 The search box finds a group by its name, zone, description or tags. Click a card to open the group's page.
@@ -94,7 +94,7 @@ The search box finds a group by its name, zone, description or tags. Click a car
 The group's page has six tabs:
 
 - **Overview**: relays online, requests and failures over the last 24 hours, latency, traffic and the destination policy.
-- **Relays**: each relay with its status, version, connection (**WebSocket** or **Long-poll**), what its own list allows and when it was last seen. **Revoke** cuts a relay off at once; **Enrollment keys** lists the keys.
+- **Relays**: each relay with its status, version, connection (**WebSocket** or **Long-poll**), what its own list allows and when it was last seen. **Revoke** cuts a relay off at once. For those who can enroll relays in the group, **Enrollment keys** lists the keys not yet used up nor revoked, with their uses and expiry, to revoke one before a machine uses it.
 - **Routed resources**: what is routed through the group.
 - **Activity**: the requests the relays carried, kept 30 days by default, newest first, with its method and address, its outcome, its source (an integration, an MCP server, a flow or a test), the relay, the duration and the size. Never a header, a body or a credential. Search by host, narrow the list with the **Outcome** (**Succeeded** or **Failed**) and **Relay** filters, where you can pick several relays at once, and **Clear all filters** to start over. Click **When** to put the oldest first, and **Export CSV** to download the rows of the page. The page size and the columns you hide under **Columns** are kept in your browser for your next visit. Hover a failed outcome to read why it failed and what to check.
 - **Diagnostics**: **Test a destination** sends one request from the group's network, and the commands to run on the relay's machine when something does not connect.
@@ -102,7 +102,7 @@ The group's page has six tabs:
 
 <!-- shot: xtm-one-build-relays-group -->
 
-The security audit, in :menu[Administration > Settings > Access and security > Security audit], reports relays that allow every destination, relays older than `RELAY_MIN_SUPPORTED_VERSION` (or that no minimum version is set), and, among the groups resources are routed through, those with no relay online and those that rely on a single relay.
+The security audit, in :menu[Administration > Settings > Access and security > Security audit], reports relays that allow every destination, relays older than `RELAY_MIN_SUPPORTED_VERSION` (or that no minimum version is set), and, among the groups integrations or MCP servers are routed through, those with no relay online and those that rely on a single relay.
 
 :::example[Reach the booking platform in the Paris datacenter]
 The internal MCP server of the hotel booking platform listens on `booking-tools.grand-meridian.example:443`, inside the Paris datacenter, which accepts no inbound connection from the internet. Hélène Marchetti creates the group in :menu[Tools & Integrations > Connections], tab **Relays**, **New relay group**:

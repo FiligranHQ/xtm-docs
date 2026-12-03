@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, cti-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-03
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/knowledge-bases/
@@ -34,7 +34,7 @@ A knowledge base is a collection of your documents that XTM One splits into pass
 
 ::screenshot{id=xtm-one-build-knowledge-bases-documents alt="The knowledge base Grand Meridian security policies open on its Documents tab, with Upload Files and Paste Text, and Export, Test Search and Re-embed at the top."}
 
-To follow the documents of every knowledge base you can see at once, click **View Documents** on the list of knowledge bases. Each row gives the document, its knowledge base, its status and when it was added, and opens the documents of its knowledge base. Search by file or knowledge base name, filter with **Status**, and sort by any of these columns: the total then says how many of all your documents match. Hover an **Error** badge to read why the document failed, and click **Retry embedding** to send it again. **View Docs** on a warning under the list of knowledge bases opens this view on the knowledge bases concerned.
+To follow the documents of every knowledge base you can see at once, click **View Documents** on the list of knowledge bases. Each row gives the document, its knowledge base, its status and when it was added, and opens the documents of its knowledge base. The time is shown in the time zone of your profile, else your browser's; hover it to read the UTC time. Search by file or knowledge base name, filter with **Status**, and sort by any of these columns: the total then says how many of all your documents match. Hover an **Error** badge to read why the document failed, and click **Retry embedding** to send it again. **View Docs** on a warning under the list of knowledge bases opens this view on the knowledge bases concerned.
 
 XTM One keeps each document whole, not only its passages: downloading it returns the file you added, and an agent that needs the full text reads the original. Keep very large documents out of a knowledge base agents should read whole. Above about 200,000 characters, a document is never loaded whole into an agent's context: the agent is steered to search it for passages instead. Splitting it into meaningful documents works better.
 
