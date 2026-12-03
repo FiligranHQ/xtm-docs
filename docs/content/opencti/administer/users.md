@@ -172,7 +172,7 @@ OpenCTI also removes the user from the administrators of every organization they
 
 When one person ends up with two accounts, for example a local account and the one their first single sign-on login created, merge the old account, the **source**, into the one they keep, the **target**. OpenCTI moves to the target what the source created, owns and takes part in: authorship of knowledge, history, assignments and participations, authorized-member entries, triggers, feeds, streams, TAXII collections, playbooks, investigations and dashboards. It ends the source's sessions, sets it to **Expired** and marks it as merged into the target. The names, email addresses and passwords of both accounts stay as they are.
 
-The merge has no screen: it is a GraphQL API call, which needs **Bypass all capabilities**. Run it from the [playground](/develop/apis/graphql/#use-the-playground), or with a token of an administrator.
+The merge has no screen: it is a GraphQL API call, which needs **Bypass all capabilities**. Run it from the [playground](/develop/apis/graphql/#use-the-playground), or with a token of an administrator. On a production platform, prepare it first, as [Before you merge on a production platform](#before-you-merge-on-a-production-platform) describes.
 
 :::steps
 
@@ -214,6 +214,57 @@ mutation {
 
 The answer reads `SUCCESS`. Leo's reports now name his single sign-on account as their creator, his triggers notify that account, and his local account shows **Expired**.
 :::
+
+### Before you merge on a production platform
+
+A user merge has no rollback. A write between its dry pass and its real pass also makes the real run refuse with `Platform state changed between the dry pass and the real pass`. On a production platform, run it on a platform at rest, after a backup:
+
+- Run it as an administrator with **Bypass all capabilities** who is not the source account: the merge ends the sessions of the source and expires it.
+- Merge one pair at a time.
+
+:::steps
+
+1. Check that the merge handles every user reference of your version: `userMergeCoverage { gating_uncovered_count }` must return `0`. `userMergeSourceDeletionReadiness` checks it again before a deletion.
+2. Stop the ingestion: the connectors and the feeds. Let the workers empty the queues, then stop the workers. `rabbitMQMetrics { queues { name messages } }` then shows `0` messages on every queue.
+3. Turn off the managers that write on their own, on every node of the platform, and restart it:
+
+   ```yaml
+   services:
+     opencti:
+       environment:
+         RULE_ENGINE__ENABLED: "false"
+         TASK_SCHEDULER__ENABLED: "false"
+         SYNC_MANAGER__ENABLED: "false"
+         INGESTION_MANAGER__ENABLED: "false"
+         PLAYBOOK_MANAGER__ENABLED: "false"
+         RETENTION_MANAGER__ENABLED: "false"
+         GARBAGE_COLLECTION_MANAGER__ENABLED: "false"
+         EXPIRATION_SCHEDULER__ENABLED: "false"
+         INDICATOR_DECAY_MANAGER__ENABLED: "false"
+   ```
+
+4. Take a snapshot of every index of Elasticsearch or OpenSearch and a backup of Redis, which holds the merge journal, and check that both completed. See [Back up the stack](/deploy/operate/backup/#back-up-the-stack).
+5. Check the timeouts. The real run answers only once every step is done, which takes longer the more the source account did. Two timeouts can pass first: the read timeout of your reverse proxy, often 60 seconds, and `app:request_timeout` (`APP__REQUEST_TIMEOUT`, 20 minutes by default). You then get a `504` or a closed connection while the merge goes on. Raise them for the time of the merge, or follow the run as [Recover an interrupted merge](#recover-an-interrupted-merge) describes.
+6. Run the dry run and the merge, as in [Merge two accounts of the same person](#merge-two-accounts-of-the-same-person).
+7. Log in as the target user and check what they own. Then restart in the reverse order: remove the manager variables and restart the platform, start the workers, then the connectors and the feeds. The merge revokes the API tokens of the source: check that no connector or feed authenticates with one.
+
+:::
+
+### Recover an interrupted merge
+
+A user merge whose connection was cut, by a `504` or a disconnection, goes on in the platform. Do not run it again while it runs: find its `merge_id` and follow it in the journal until it ends.
+
+```graphql
+query {
+  userMergeJournal(first: 50) {
+    merge_id source_id target_id handler dry_run status started_at message updated_count
+  }
+}
+```
+
+The journal lists the latest steps first. The real run is over when its `residual-references` step, with `dry_run: false`, reads `SUCCESS`. A step that reads `FAILED` gives its cause in `message`; with `dry_run: false`, the steps before it have written their changes.
+
+A platform that crashed or restarted during a merge leaves its last step `RUNNING`. In that case, or after a `FAILED` step, run the same merge again, dry run first. Each step plans only what is left to do, and skips what the first run already wrote.
 ::::
 
 ## Read the user page
