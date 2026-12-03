@@ -123,6 +123,24 @@ While this rule is on, you have a few attempts in a short time, the successful o
 
 Accounts that log in through single sign-on have no password section: change your password with your identity provider.
 
+### If you forgot your password
+
+A forgotten password is reset from the login page of OpenCTI, with a code sent to the email address of your account. Only local accounts get the code: an account of a single sign-on provider gets no email, and changes its password with the identity provider.
+
+:::steps
+1. On the login page, click **I forgot my password**, under the login form.
+2. Enter the **Email address** of your account, then click **Send reset code**. OpenCTI answers **If your email address is found, an email will be sent to you.**, whether the address has an account or not.
+3. Open the email *Your OpenCTI account - Password recovery code*, type its 8-digit code in **Enter code**, then click **Continue**.
+4. If your account has two-factor authentication, type the code your authenticator application shows. The page goes on as soon as the code is complete.
+5. Enter the new **Password**, type it again in **Password validation**, then click **Change your password**. The new password follows the same rules as in [Change your password](#change-your-password).
+:::
+
+The login form comes back with **Your password has been updated.** OpenCTI ends every open session of your account and sends you the email *Your OpenCTI account - Password updated*. Log in with the new password.
+
+The code is valid for 600 seconds by default, set by `app:forgot_password:otp_ttl_second` (`APP__FORGOT_PASSWORD__OTP_TTL_SECOND`, see [Network and security](/reference/opencti/configuration/#network-and-security)). A wrong or expired code shows **The reset code you entered is invalid or has expired. You can request a new code.** with a **Resend code** button. A new code replaces the previous one, but OpenCTI sends no new code within 30 seconds of the previous one: wait before you click **Resend code**.
+
+The codes travel by email: without a working [mail server for OpenCTI](/opencti/administer/smtp/), no code arrives. If nothing comes after a few minutes, check your spam folder, then ask an administrator. With an Enterprise Edition license, each request and each code check is recorded in the activity log as an `authentication` event of scope `forgot`: see [Activity events](/opencti/configure/activity/events/).
+
 ## Turn on two-factor authentication
 
 Two-factor authentication asks for a code from an application on your phone after your password, so a stolen password is not enough to log in as you.

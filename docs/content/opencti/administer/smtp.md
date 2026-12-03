@@ -14,6 +14,8 @@ migrated_from:
 
 OpenCTI sends notifications, digests, password resets and disseminated files by email. This page shows how to set the mail server from the interface, so a change applies at once, without editing the configuration file or restarting the platform.
 
+The reset codes of [forgotten passwords](/opencti/use/profile/#if-you-forgot-your-password) need this mail server: without it, a user who clicks **I forgot my password** on the login page gets no code.
+
 :::only{opencti="<7.260811"}
 In this version, the mail server is set only in the configuration of the platform: see the `smtp` keys in the [SMTP Service](/reference/opencti/configuration/#smtp-service) section of the configuration reference.
 :::
