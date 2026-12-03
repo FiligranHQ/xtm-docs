@@ -50,6 +50,24 @@ A list shows the objects of one type that you can access. From a list you can:
 - **Act on several objects.** Select lines with their checkboxes to update, merge, enrich, share or delete them in one go. See [Change many objects at once](/opencti/use/automate/background-tasks/).
 - **Create** an object with the button at the top right, when your role has **Create / Update knowledge**. See [Create knowledge manually](/opencti/use/ingest/manual/).
 
+:::only{opencti=">=7.261119"}
+**Table settings**, the icon to the right of the pagination, sets how a list shows:
+:::
+
+:::only{opencti="<7.261119"}
+The settings icon to the right of the pagination sets how a list shows:
+:::
+
+- **Rows per page** shows 10, 25, 50 or 100 lines per page, 25 by default.
+- **Reset table** brings back the default columns and 25 rows per page.
+- **Redirection mode**, on the lists of reports and security coverages, chooses the tab a click on a line opens: **Redirecting to the Overview section**, the default, **Redirecting to the Knowledge section** or **Redirecting to the Content section**.
+
+:::only{opencti=">=7.260811"}
+**Columns**, in the same menu, shows or hides each column: hide the ones you do not need before you export the list with **Current view**.
+:::
+
+To resize a column, drag the right edge of its header. Your browser keeps these settings for each list.
+
 ## Read an entity page
 
 Click an object in a list to open its page. It opens on **Overview**, and each tab answers one question you ask of any piece of knowledge:
