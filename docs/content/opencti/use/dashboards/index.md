@@ -171,6 +171,20 @@ The dashboard header, its actions menu (⋮), and the menu at the end of its lin
 
 The menu of each widget offers **Update**, **Duplicate**, **Export** and **Delete** for that widget.
 
+A chart widget also has a download icon in its header, for every reader of the dashboard, **can view** included. **Download as PNG** and **Download as SVG** save that chart alone as an image, for a briefing or a slide. **Download as CSV** saves the values it draws, to work on them in a spreadsheet.
+
+:::only{opencti="<7.260811"}
+Every widget drawn as a chart has the download icon: **Line**, **Area**, **Vertical Bar**, **Horizontal Bar**, **Heatmap**, **Donut**, **Radar**, **Polar Area** and **Tree**. A **Number**, a **List** or a **Map** has none.
+:::
+
+:::only{opencti=">=7.260811"}
+In the **Knowledge graph** and **Activity & history** perspectives, every chart has the download icon: **Line**, **Area**, **Vertical Bar**, **Horizontal Bar**, **Heatmap**, **Donut**, **Radar**, **Polar Area** and **Tree**. In the **Entities** perspective, only a **Tree**, a **Polar Area** or a **Heatmap** has it. A **Number**, a **List** or a **Map** has none.
+:::
+
+:::only{opencti=">=7.261117"}
+A **Line**, **Area**, **Vertical Bar** or **Heatmap** broken down by a field has the download icon in every perspective, as in [Follow each value of a field over time](/opencti/use/dashboards/widgets/#follow-each-value-of-a-field-over-time).
+:::
+
 :::only{opencti=">=7.261119"}
 An exported widget does not carry the variables it uses. Imported into a dashboard that lacks them, it shows no data until you fix its filters, and a message says how many variables are missing.
 :::
