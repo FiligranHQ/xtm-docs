@@ -213,6 +213,34 @@ yarn test:dev:resume tests/03-integration/01-database/sorting-test.ts
 
 Each `test:ci-*` command also takes one file, for example `yarn test:ci-unit tests/01-unit/utils/sorting-test.ts`.
 
+:::only{opencti=">=7.261127"}
+
+### Extend the OpenCTI graph
+
+A feature of the OpenCTI front end adds states and actions to every graph without changing the graph component: container knowledge graphs, investigations, the **Analyses** tab of entities and the correlation view. Three registries in `opencti-platform/opencti-front/src/components/graph/badges/` hold these extensions. Each `register…` function returns the function that removes what it added, registering the same `id` again replaces it, and the graph redraws when a registry changes.
+
+| File and function | What it adds | Where the analyst sees it |
+| --- | --- | --- |
+| `graphBadgeRegistry.ts`, `registerGraphBadgeProvider` | A badge provider | A badge above the node, in its hover card and in the **Badges** section of the legend |
+| `graphNodeActionRegistry.ts`, `registerGraphNodeAction` | A node action | An item of the context menu of the nodes it applies to, after the built-in actions |
+| `graphSelectionActionRegistry.ts`, `registerGraphSelectionAction` | A selection action | An item of the **Selection** section of the context menu, after the built-in actions |
+
+A badge provider has an `id`, an optional `order` (the built-in providers use 0 to 99, the default is 100) and a `badgesFor(node, { t_i18n })` function. The contract of `badgesFor`:
+
+- It reads only the data the graph already received: the fields of the node, and your own fields in `node.raw`, the object of the query. It never fetches.
+- It returns `[]` when its data is absent, and never throws. A provider that throws gets no badge on that node, and the graph still draws.
+- It returns one badge per node. When it returns several, the graph keeps only the most severe.
+
+A badge has a `key`, a `tone` (`error`, `warning`, `accent`, `info`, `success` or `neutral`, from most to least severe), a translated `label`, and optionally an `icon` (without one, the badge is a dot), a `color` carried by the data itself, a `tooltip`, a `legendLabel` and a short `value` drawn next to the icon. The graph draws at most three badges on a node, the most severe first, and counts the others in a `+N` marker. A `warning` or `error` badge also counts the node among the entities that need attention, in the counters of the toolbar.
+
+The built-in marking, confidence and inferred badges, in `builtinGraphBadges.ts`, use the same contract and are the reference implementation. A new provider goes in a file of its own, and its registration is called from `index.ts` in the same folder, which registers every provider once, when a graph first loads.
+
+A node action and a selection action both have an `id`, an optional `order`, an `icon`, a translated `label` and an `isAvailable` check. `isAvailable` receives the node or the selection, and the `context` given to `GraphProvider`: `investigation`, `analyses`, `correlation`, or `undefined` for container knowledge graphs. A check that throws hides the action. On click, an action runs `onSelect`, or offers a choice first with `options`: a submenu of items, whose `onSelect` receives the key of the one picked. A node action can instead give an in-app path in `href`, which opens in a new tab. A selection action can give a `disabledReason`: the menu then shows it disabled, with that reason.
+
+The **Enrichment** action of investigations, `InvestigationEnrichmentMenuAction.tsx` in `src/private/components/workspaces/investigations/investigations_enrichment/`, is a selection action with options. A component registers it in a `useEffect` and returns the removal function, so the action leaves the menu with the component. The labels of badges and actions go through `t_i18n`: add them to the translation files, see [Translations](/develop/contribute/translations/). What analysts see of badges and context menus is in [Work with graphs](/opencti/use/analyze/graphs/).
+
+:::
+
 ## Build and run OpenAEV
 
 OpenAEV is a multi-module Maven project (`openaev-api`, `openaev-model`, `openaev-framework` and others) with a React front end in `openaev-front`.
