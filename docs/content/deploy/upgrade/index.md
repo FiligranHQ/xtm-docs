@@ -14,7 +14,7 @@ migrated_from:
   - openaev:/deployment/upgrade/
 ---
 
-This page upgrades an XTM stack deployed with the official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker): back up, get the new deployment files, download the new images and start them. OpenCTI and OpenAEV migrate their databases when they start, so you can upgrade from any version to the latest one, even across several major releases. OpenCRQ migrates its database when it starts too, from any published release to the latest one.
+This page upgrades an XTM stack deployed with the official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker): back up, get the new deployment files, download the new images and start them. OpenCTI and OpenAEV migrate their databases when they start, so you can upgrade from any version to the latest one, even across several major releases. OpenCRQ migrates its database when it starts too, from any published release to the latest one. An OpenCTI installed without containers, from the release archive, upgrades as [Without containers](#without-containers) describes.
 
 ::diagram{id=deploy-upgrade}
 
@@ -232,6 +232,52 @@ Set the new image tags in your stack file, then force each service to restart on
 ```bash
 docker service update --force <service_name>
 ```
+
+## Without containers
+
+An OpenCTI installed from the release archive of GitHub, without containers, upgrades by replacing its files with the archive of the new release. The platform migrates its data when it starts, as in Docker. Read the [breaking changes](/deploy/upgrade/breaking-changes/) between your version and the new one first, and back up the shared services, as [Back up and restore](/deploy/operate/backup/) describes: the files of the previous version cannot undo a migration.
+
+:::steps
+1. Stop the platform and the workers.
+
+2. Download the archive of the new release from the [OpenCTI releases](https://github.com/OpenCTI-Platform/opencti/releases): `opencti-release-<version>.tar.gz` on a host with glibc (Debian, Ubuntu), `opencti-release-<version>_musl.tar.gz` on a host with musl (Alpine). Extract it over a copy of the installation, then put the copy in its place. With OpenCTI installed in `/opt/opencti`:
+
+   ```bash
+   cd /opt
+   cp -a opencti opencti-new
+   tar -xzf opencti-release-7.261127.0.tar.gz -C opencti-new --strip-components=1
+   mv opencti opencti-previous
+   mv opencti-new opencti
+   ```
+
+   The archive holds no `config/production.json` nor worker `config.yml`: the copy keeps yours. Environment variables you set for the platform and the workers stay as they are. Change the keys the breaking changes of the new version name, if any.
+
+3. Install the Python modules of the new release, for the platform and for the workers: each pins the `pycti` of its release. The `worker` folder of the archive has no `requirements.txt`; take the one of the release tag on GitHub.
+
+   ```bash
+   cd /opt/opencti/opencti-platform/opencti-graphql
+   pip3 install -r src/python/requirements.txt
+   pip3 install -r https://raw.githubusercontent.com/OpenCTI-Platform/opencti/7.261127.0/opencti-worker/requirements.txt
+   ```
+
+4. Check that `node --version` meets the `engines` field of `package.json` in the same folder (`>= 22.18.0` for 7.261127.0), then start the platform from that folder. It runs the migrations as it starts: allow several minutes.
+
+   ```bash
+   yarn serv
+   ```
+
+   :::verify
+   The log shows the `[MIGRATION]` lines, then the platform answers its health check on its port (`app:port`, `4000` by default). Give it the `app:health_access_key` of your configuration, here set as `APP__HEALTH_ACCESS_KEY`:
+
+   ```bash
+   curl -fsS "http://localhost:4000/health?health_access_key=$APP__HEALTH_ACCESS_KEY" >/dev/null && echo "OpenCTI OK"
+   ```
+   :::
+
+5. Start the workers again, from `/opt/opencti/worker`, with `python3 worker.py` for each one.
+:::
+
+Once the new version works, remove `/opt/opencti-previous`.
 
 ## What's next
 
