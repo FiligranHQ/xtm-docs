@@ -37,6 +37,8 @@ An atomic test runs one action, such as a PowerShell payload or a phishing email
 
 When the action is not ready, for example when a required field is empty, **Configure** shows instead of **Launch now**: it opens the panel to complete it. In the panel, a required field that takes several values, such as a list to pick from, reads **Required** while nothing is picked. OpenAEV refuses as well to launch or relaunch a test whose required field is empty, such as one created through the API: the error names the empty fields.
 
+An expectation you removed under **Inject expectations** comes back with **Add expectations**. When the action declares several expectations of one type, such as the three steps of a phishing action, all **Manual**, the list offers each one by its type and name, such as **Manual - Link not clicked**, and the step takes back its place in the order of the results.
+
 ::screenshot{id=openaev-atomic-testing-create alt="The Create a new atomic test page: the actions of the Threat Arsenal to pick from, with the filters by domain and platform."}
 
 ## Stop a running atomic test

@@ -17,7 +17,7 @@ A scenario is the attack you want to replay, written once: its injects, the tech
 
 ## Before you start
 
-- Your role has **Manage assessment** to create and change a scenario, and **Launch assessment** to launch it. Scheduling it takes both. **Delete assessment** deletes it.
+- Your role has **Manage assessment** to create and change a scenario, and **Launch assessment** to launch it. Scheduling it takes both. **Delete assessment** deletes it, with the articles of its **Media pressure**.
 - The assets to attack have an OpenAEV agent or another executor, and belong to asset groups: see [Assets](/openaev/use/targets/assets/). For tabletop and crisis exercises, the teams and persons exist: see [People](/openaev/use/targets/people/).
 
 ## Create the scenario
@@ -39,7 +39,7 @@ A scenario is the attack you want to replay, written once: its injects, the tech
    | **Description**, **Tags** | Empty | Tags also apply the [default asset rules](/openaev/configure/asset-rules/) of their tag to the injects |
 
 4. Under **Modules**, turn on **Enable lessons learned** to collect the players' feedback after each run. See [Lessons learned](/openaev/use/components/lessons/).
-5. For a time-based scenario, check **Emails & SMS**: **Sender email from**, **Reply to**, the **Messages header** that opens every email and SMS, and the **Messages footer** that closes every SMS, `SIMULATION HEADER` and `SIMULATION FOOTER` by default.
+5. For a time-based scenario, check **Emails & SMS**: **Sender email from**, **Reply to**, the **Messages header** that opens every email and SMS, and the **Messages footer** that follows the body of every email and SMS, `SIMULATION HEADER` and `SIMULATION FOOTER` by default. Empty a field to leave it out of the messages.
 6. To build the injects from techniques right away, select the **Scenario assistant** card at the end of the form.
 7. Click **Create**.
 
@@ -88,7 +88,7 @@ For injects that reach people, click **Configuration** in the header. The **Scen
 - To run it now, click **Launch**, then **Confirm**. OpenAEV creates a simulation from the scenario, starts it and opens it.
 - To run it on a schedule, click **Scheduling**. Choose **Once**, **Hourly**, **Daily**, **Weekly** or **Monthly**, then the **Time**, or for **Hourly** the **Interval (hours)** and **At minute**, the **Day of week** or **Week of month** when they apply, a **Start date** and an **End date (optional)**, then **Save**. The dialog sums up the schedule in a sentence. **Only weekday** skips weekends for hourly and daily runs.
 
-A scheduled scenario reads **Scheduled** in its header and in the list. Its header also names the last user who set its schedule, **Scheduled by** and their name: the simulations of the schedule are launched in their name. OpenAEV creates each simulation a minute before its time, never before the **Start date**. **Stop** removes the schedule; **Launch now** runs it once more without changing it.
+A scheduled scenario reads **Scheduled** in its header and in the list. Its header also names the last user who set its schedule, **Scheduled by** and their name: the simulations of the schedule are launched in their name. A scenario that OpenCTI schedules from a security coverage names the account that sent the coverage, until someone sets its schedule by hand. OpenAEV creates each simulation a minute before its time, never before the **Start date**. **Stop** removes the schedule; **Launch now** runs it once more without changing it.
 
 Each simulation is a copy: changing its injects does not change the scenario, and changing the scenario changes only the simulations to come. The teams of the platform and the documents are shared; a team created only for this scenario is copied into each simulation. See [Run a simulation and read its results](/openaev/use/simulations/).
 
@@ -112,7 +112,7 @@ The **Statistics** tab shows a custom dashboard of the scenario: **Select a dash
 
 - **Status** reads **Scheduled** for a scenario with a schedule, **Not planned** otherwise. **Last run** is the start of its latest simulation.
 - **Domains** are the [security domains](/openaev/concepts/security-domains/) of the actions of its injects.
-- **Author** is the person who created, imported or duplicated the scenario. A scenario from an earlier version has **No author**.
+- **Author** is the person who created, imported or duplicated the scenario. For a scenario OpenCTI creates from a security coverage, it is the account that sent the coverage, the service account of OpenCTI's connector. A scenario from an earlier version may have **No author**.
 
 To find a scenario:
 
@@ -129,7 +129,7 @@ To find a scenario:
 The menu of the header offers **Update**, **Duplicate**, **Export** and **Delete**.
 
 - **Export** downloads a `.zip`: the scenario and its injects with their files, and, if you tick them, the **Teams**, the **Persons** and the **Variable values**. Variable values can hold the addresses and other values your injects use: tick them only for a file you trust.
-- To import it, click **Import a scenario**, the upload icon beside **Export this list** above the scenarios, and choose the `.zip`. It can be an export you unzipped, edited and zipped again with any archive tool: OpenAEV recognizes the scenario, its payloads and its files by their names and content. A `.zip` that holds no scenario, simulation or payload is refused.
+- To import it, click **Import a scenario**, the upload icon beside **Export this list** above the scenarios, and choose the `.zip`. It can be an export you unzipped, edited and zipped again with any archive tool: OpenAEV recognizes the scenario, its payloads and its files by their names and content. A `.zip` that holds no scenario, simulation or payload is refused. The import finds the persons of the file by their email address: an address no account has creates a person in your tenant. A person of another tenant of the platform joins yours only when you have **Manage teams & persons** in it; otherwise the import leaves that person out.
 - **Import from Hub**, beside **Create** at the top of :menu[Scenarios], opens the scenario library of XTM Hub when the platform is registered with it: deploy a scenario from XTM Hub and it appears in your list. See [Connect to XTM Hub](/openaev/administer/xtm-hub/).
 
 :::example[Replay Velvet Harbor on the front desks every week]

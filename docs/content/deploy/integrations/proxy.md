@@ -88,7 +88,7 @@ These settings are only for the proxy. The certificate of the platform itself is
 
 ## Reach the registry
 
-From XTM Composer 3.261127.0, XTM Composer itself asks the image registry which image a moving tag (`latest`, `rolling` or no tag) points to, and redeploys the integrations on that tag when it changes. The OpenAEV catalog deploys its integrations on `rolling`. See [Follow new images in your registry](/deploy/integrations/private-registry/#follow-new-images-in-your-registry).
+From XTM Composer 3.261127.0, XTM Composer itself asks the image registry which image a moving tag (`latest`, `rolling` or no tag) points to, every 600 seconds by default for each running integration, and redeploys the integration when the tag points to a new image. The OpenAEV catalog deploys its integrations on `rolling`. See [Follow new images in your registry](/deploy/integrations/private-registry/#follow-new-images-in-your-registry).
 
 These requests do not use the settings of the platform blocks: `with_proxy`, `http_proxy`, `https_proxy`, `no_proxy`, `https_proxy_ca` and `unsecured_certificate` apply only to the requests to the platform and to the integrations. The requests to the registry go through the proxy of the `HTTPS_PROXY` variable of the environment of XTM Composer, except to the hosts of its `NO_PROXY` variable. They trust the certificate authorities of the system XTM Composer runs on.
 
@@ -100,7 +100,7 @@ These requests do not use the settings of the platform blocks: `with_proxy`, `ht
    NO_PROXY=localhost,127.0.0.1,opencti,openaev,rabbitmq
    ```
 
-   For images from Docker Hub, the proxy must let through `registry-1.docker.io` and `auth.docker.io`. For your own registry, its host: see [Pull integrations from a private registry](/deploy/integrations/private-registry/).
+   For images from Docker Hub, the proxy must let through `registry-1.docker.io` and `auth.docker.io`. For your own registry, its host, and the host of the token service it names when that is another one: see [Pull integrations from a private registry](/deploy/integrations/private-registry/).
 
 2. Restart XTM Composer.
 :::
@@ -118,7 +118,7 @@ docker compose logs xtm-composer 2>&1 | grep -E 'Using HTTPS? proxy'
 Elsewhere, use the name of the XTM Composer container.
 
 :::verify
-A line `Using HTTP proxy` or `Using HTTPS proxy` per platform, with its `no_proxy` list and its `source`: `explicit` for the URL of the platform block, `environment` for a URL read from the environment. When the block sets no proxy URL and no `no_proxy`, XTM Composer uses the proxy variables of its environment and logs no such line.
+For each platform with the proxy on, a line `Using HTTP proxy` and a line `Using HTTPS proxy`, one for each proxy URL it has, with its `no_proxy` list and its `source`: `explicit` for the URL of the platform block, `environment` for a URL read from the environment. When the block sets no proxy URL and no `no_proxy`, XTM Composer uses the proxy variables of its environment and logs no such line.
 :::
 
 Then read the environment of an integration container XTM Composer created after the change:

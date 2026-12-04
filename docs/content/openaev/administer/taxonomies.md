@@ -40,7 +40,7 @@ Collectors fill the tenant they work for. In xtm-docker, the MITRE ATT&CK and NV
 3. Click **Create**.
 :::
 
-Use tags for what the other taxonomies do not hold: an organization, a site, a campaign, a regulation. Keep one spelling per idea. OpenAEV stores a tag in lowercase and refuses a second tag of the same name, but two tags that differ by an accent or a hyphen split your filters in two.
+Use tags for what the other taxonomies do not hold: an organization, a site, a campaign, a regulation. Keep one spelling per idea. OpenAEV stores a tag in lowercase and refuses a second tag of the same name, but two tags that differ by an accent or a hyphen split your filters in two. When OpenAEV refuses a tag you create or update, a second tag of the same name for instance, an error message shows and the form stays open with what you typed: change the **Value** and save again.
 
 ## Add or fix an attack pattern
 
@@ -56,6 +56,8 @@ Use tags for what the other taxonomies do not hold: an organization, a site, a c
 A kill chain phase, under :menu[Settings > Taxonomies > Kill chain phases], has a **Phase name**, a **Phase short name**, the **Kill chain name** it belongs to, such as `mitre-attack`, an **External Id** and an **Order**, its position in the chain. The **Order** is required, and is a whole number, 0 or more: the form refuses another value with **Must be a whole number** or **Must be greater than or equal to 0**.
 
 The MITRE ATT&CK collector creates or updates the attack patterns of its tenant by their **External ID** at each run: a change you make to one of its techniques lasts until the next run. Give the techniques you add yourself identifiers MITRE ATT&CK does not use.
+
+An **External ID** is unique in a tenant. When OpenAEV refuses an attack pattern you create or update, one whose **External ID** already exists for instance, an error message shows and the form stays open with what you entered: correct it and save again.
 
 ## Add a vulnerability
 

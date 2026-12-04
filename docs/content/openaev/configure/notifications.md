@@ -23,7 +23,7 @@ OpenAEV tells you when something you follow happens, so you do not have to check
 
 ::diagram{id=openaev-notifications-flow}
 
-A **live trigger** watches one **Resource type**, such as **Scenario** or **Finding**, for the events you choose: **Create**, **Update**, **Delete**, for a scenario **Score degradation**, and for a simulation **Critical asset reached**. Each matching event sends a notification through the trigger's notifiers at once. A trigger with **Filters** is not told of deletions, except on scenarios and simulations.
+A **live trigger** watches one **Resource type**, such as **Scenario** or **Finding**, for the events you choose: **Create**, **Update**, **Delete**, for a scenario **Score degradation**, and for a simulation **Critical asset reached**. Each matching event sends a notification through the trigger's notifiers at once. A trigger with **Filters** is not told of deletions, except on scenarios, simulations and atomic tests (an **Inject** trigger).
 
 A **regular digest** watches nothing itself: it gathers what some of your live triggers caught, and sends it as one notification every hour, day, week or month. A period without any event sends nothing.
 
@@ -49,6 +49,8 @@ When a simulation of a time-based scenario ends on its own, OpenAEV compares its
 
 A trigger notifies you only of what you can read. For each event, OpenAEV checks that your role, or a grant of your group, lets you read the object, as the rest of the interface does: an event on a scenario you cannot open never reaches you, in the interface, by email or by webhook. A digest checks each event again when it is sent.
 
+A deleted simulation, from its page or from the list of simulations, sends a **Deletion** to the triggers that watch **Delete** on it, if their owner could read it before. Its message names the simulation by its identifier, not by its name: `[simulation] 9b7d2c4e-5a1f-4e3b-8c6d-2f0a1b3c4d5e deleted`.
+
 When you lose access to a scenario or a simulation, because an administrator removed a grant of your group, removed you from the group, or deleted the group, a trigger that watches **Delete** on it sends you a **Deletion**: `Restricted is no longer visible`, without the object's name.
 
 ## Subscribe to a scenario in one click
@@ -71,7 +73,7 @@ The bell then shows a badge. Click it again, **Manage notifications on this enti
 3. Fill in the **Name**: it shows on every notification the trigger sends.
 4. Choose the **Resource type**: **Scenario**, **Simulation**, **Inject**, **Finding**, **Asset**, **Asset group**, **Team**, **Player**, **Payload**, **Vulnerability**, **Security platform**, **Document** or **Challenge**.
 5. Check the events to watch: **Create**, **Update**, **Delete**, **Score degradation** for a scenario, and **Critical asset reached** for a simulation. Choose at least one.
-6. Optionally, add **Filters** to watch only some of these resources, for example the simulations with a given tag. Without filters, the trigger watches them all. With filters, it misses **Delete**, except on scenarios and simulations.
+6. Optionally, add **Filters** to watch only some of these resources, for example the simulations with a given tag. Without filters, the trigger watches them all. With filters, it misses **Delete**, except on scenarios, simulations and atomic tests.
 7. Choose one or more **Notifiers**.
 8. Click **Create**.
 
@@ -92,7 +94,7 @@ On a **Finding**, a filter on the value of a sensitive finding, such as a creden
 
 :::
 
-A live trigger in a digest still notifies on its own. To receive its events only in the digest, give the live trigger the **User interface** notifier alone. A disabled live trigger records nothing, so the digest gets nothing from it either.
+A live trigger in a digest still notifies on its own. A live trigger needs at least one notifier: to get its events by email only in the digest, give it the **User interface** notifier alone; they still show in your **Alerts**. A disabled live trigger records nothing, so the digest gets nothing from it either.
 
 ## Manage your triggers
 

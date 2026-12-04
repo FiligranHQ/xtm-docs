@@ -75,6 +75,8 @@ Each call checks the four dependencies, with a timeout of 15 seconds each.
 
 OpenAEV checks its dependencies in the background, every `openaev.healthcheck.connectivity-probe-interval` (default `PT10S`, ten seconds), and the endpoint returns the last result. Elasticsearch is checked too, but its failure does not turn the answer into `503`: OpenAEV can still serve requests without it. Add `&details=true` to also get the storage used in PostgreSQL, Elasticsearch and S3.
 
+When its start fails, OpenAEV exits with status `1` instead of staying up without its web server. Its container stops, and the `restart: always` policy of xtm-docker, or the restart policy of your pod, starts it again. Its logs give the cause: see [The stack does not start](/deploy/operate/troubleshoot/#the-stack-does-not-start).
+
 :::warning[Change the default key]
 The default key of OpenAEV is `ChangeMe`, and OpenAEV accepts it. In xtm-docker, the platform falls back to it when `OPENAEV_HEALTHCHECK_KEY` is not set in `.env`. Set your own value.
 :::

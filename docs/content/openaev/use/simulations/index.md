@@ -49,7 +49,7 @@ Every action asks for a confirmation. A simulation does not finish when its last
 The **Execution** tab follows the run, with a menu on the right:
 
 - **Overview**: the timeline of the injects, with a cursor on the current time, and the injects to come, running and done.
-- **Mails**: the emails of the injects, sent and replied, as OpenAEV reads them from its mailbox over IMAP, by inject, player and team. IMAP is off by default; it is set in the [`openaev.mail` block](/reference/openaev/configuration/#openaev-mail).
+- **Mails**: the emails of the injects, sent and replied, as OpenAEV reads them from its mailbox over IMAP, by inject, player and team. IMAP is off by default; it is set in the [`openaev.mail` block](/reference/openaev/configuration/#openaev-mail). Its **Distribution view** charts these mails over time and by team, player and inject; see [Count the mails of a simulation](#count-the-mails-of-a-simulation).
 - **Validations**: the expectations of people waiting for an evaluator. See [Validate expectations](/openaev/use/expectations/validation/).
 - **Simulation logs**: notes the animation team writes during the run.
 
@@ -58,6 +58,12 @@ The **Execution** tab follows the run, with a menu on the right:
 :::warning
 **Reset** deletes the results of the simulation: inject statuses, expectations, lessons learned answers, and its files. Its findings stay in :menu[Findings] with their dates, but leave its **Findings** tab until a new run finds them again. **Stop** keeps everything. To keep a run's results and run it again, launch a new simulation from the scenario instead.
 :::
+
+### Count the mails of a simulation
+
+The **Distribution view** of the **Mails** menu counts the mails OpenAEV read for the simulation, sent and replied. **Distribution of mails by inject** gives each inject its own mails. **Distribution of mails by team** and **Sent mails over time by team** give each team the mails of the injects that target it; an inject sent to all teams counts for every team of the simulation. The bar charts show the ten teams, players or injects with the most mails. A chart with no mail to count shows greyed sample data.
+
+::screenshot{id=openaev-simulations-mails-distribution alt="The Distribution view of the Mails menu of Velvet Harbor crisis night: the mails over time, and the five mails of the inject Call the crisis cell to the bridge, counted for the team Crisis cell and for the inject."}
 
 ## Read the results
 
@@ -83,7 +89,7 @@ A vulnerability expectation that expires reads **Not vulnerable** only when the 
 
 The other tabs complete the picture:
 
-- **Injects**, in its **Distribution view**: charts of the injects and their expectations by type and by team. **Distribution of expected total score by inject type** draws one line per inject type, such as **Send individual mails**, with the score its results add up over time, technical injects included, each result counted once.
+- **Injects**, in its **Distribution view**: charts of the injects and their expectations by type and by team. **Distribution of expected total score by inject type** draws one line per inject type, such as **Send individual mails**, with the score its results add up over time, technical injects included, each result counted once. Two charts score each team as a percentage: the bars of **Distribution of expectations by inject type (%)** give its **Percent of reached score**, and **Distribution of expected total score by team** draws that percentage over time. Both add up the scores of the team's expectations, into which the answers of its players roll up, and divide them by the expected score of all of them, answered or not.
 - **Findings**: what the injects found, such as open ports, credentials or vulnerabilities. See [Findings](/openaev/use/findings/).
 - **Lessons learned**: the players' answers, when enabled. See [Lessons learned](/openaev/use/components/lessons/).
 - **Statistics**: the simulation's own dashboard, else the tenant's **Default simulation dashboard**. **Change dashboard** chooses another one; it shows when you can change the simulation and your role has **Access dashboards**. See [Choose where a dashboard opens](/openaev/use/dashboards/#choose-where-a-dashboard-opens).

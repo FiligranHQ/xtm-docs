@@ -35,7 +35,7 @@ Every platform applies these values again **at every start**: it creates the adm
 
 - A password changed in the interface lasts until the next restart. Change it in `.env`.
 - Anyone who can read `.env` and restart the stack can take over the admin accounts. Keep `.env` readable by its owner only (`chmod 600 .env`) and out of version control.
-- In xtm-docker, the admin tokens are also the credentials of the services that call the platforms: the OpenCTI worker and connectors, the OpenAEV collectors and injectors, XTM Composer, and the link between OpenCTI and OpenAEV. They read the admin token variables of `.env`, so they follow a change of token. The three export connectors use `CONNECTOR_EXPORT_FILE_STIX_TOKEN`, `CONNECTOR_EXPORT_FILE_CSV_TOKEN` and `CONNECTOR_EXPORT_FILE_TXT_TOKEN` instead when you set them; empty, as in `.env.sample`, they use `OPENCTI_ADMIN_TOKEN`.
+- In xtm-docker, the admin tokens are also the credentials of the services that call the platforms: the OpenCTI worker and connectors, the OpenAEV collectors and injectors, XTM Composer, the link between OpenCTI and OpenAEV, the OpenCTI and OpenAEV connectors of OpenCRQ, and the link from OpenAEV to OpenCRQ, which uses `OPENCRQ_ADMIN_TOKEN`. They read the admin token variables of `.env`, so they follow a change of token. The three export connectors use `CONNECTOR_EXPORT_FILE_STIX_TOKEN`, `CONNECTOR_EXPORT_FILE_CSV_TOKEN` and `CONNECTOR_EXPORT_FILE_TXT_TOKEN` instead when you set them; empty, as in `.env.sample`, they use `OPENCTI_ADMIN_TOKEN`.
 
 :::only{opencti=">=7.261127"}
 ### Checks of the OpenCTI admin password

@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/administration/profile/
 ---
 
-Your profile holds what you decide for yourself in OpenAEV: your name, the theme and language of the interface, the dashboard **Home** opens on, the phone numbers and PGP key injects use when you are a target, your password and email address, and the token your scripts call the API with. Nothing you set here changes what other users see, except your name. Your notifications have their own page: see [Get notified of score drops and changes](/openaev/configure/notifications/).
+Your profile holds what you decide for yourself in OpenAEV: your name, the theme and language of the interface, the dashboard **Home** opens on, the phone numbers and PGP key injects use when you are a target, your password and email address, and the token your scripts call the API with. Your theme, language and home dashboard are yours alone. Your name, organization, country and mobile phone number also show to the users who read teams and persons. Your notifications have their own page: see [Get notified of score drops and changes](/openaev/configure/notifications/).
 
 ## Before you start
 
@@ -23,8 +23,8 @@ In the top bar, open the account menu and click **Profile**. The page holds thes
 
 | Section | What it holds |
 | --- | --- |
-| **Profile** | **Firstname**, **Lastname**, **Organization**, **Country**, **Theme**, **Language** and **Home dashboard** |
-| **Information** | **Phone number (mobile)**, **Phone number (landline)** and **PGP public key** |
+| **Profile** | **Firstname**, **Lastname**, **Organization**, **Country**, **Phone number (mobile)**, **Phone number (landline)** and **PGP public key** |
+| **User Experience** | **Theme**, **Language** and **Home dashboard** |
 | **Password** | The change of your password |
 | **Email** | The change of your email address |
 | **API access** | Your API token, under **Token key** |
@@ -33,28 +33,30 @@ In the top bar, open the account menu and click **Profile**. The page holds thes
 ## Set your preferences
 
 :::steps
-1. In **Profile**, check your **Firstname** and **Lastname**: they name you wherever OpenAEV shows a person, such as the members of a team.
-2. Choose the **Theme**: **Default** follows the one your administrators set, or force **Dark** or **Light**.
+1. In **Profile**, check your **Firstname** and **Lastname**: they name you wherever OpenAEV shows a person, such as the members of a team. Click **Update** in that section.
+2. In **User Experience**, choose the **Theme**: **Default** follows the one your administrators set, or force **Dark** or **Light**.
 3. Choose the **Language**: **Automatic** follows the one your administrators set, or your browser's when they set none.
 4. Choose the **Home dashboard**: the custom dashboard :menu[Home] opens on for you. **Platform default** keeps the one your administrators chose for everyone. See [Build dashboards of your validation results](/openaev/use/dashboards/).
-5. Click **Update**.
+5. Click **Update** in **User Experience**.
 :::
 
-:::warning
-In this version, the **Home dashboard** field shows **Platform default** each time the page opens, even when you chose another dashboard, and **Update** in the **Profile** section saves what the field shows. When you change your name, theme or language, choose your home dashboard again before you click **Update**.
-:::
+Each section has its own **Update**, which saves only the fields of that section. When you save **Profile** or **User Experience**, what you typed in the other one and did not save yet stays in its fields.
 
-::screenshot{id=openaev-profile alt="The profile page of the signed-in user: the Profile section with the names, organization, country, theme, language and home dashboard, above the Information section."}
+::screenshot{id=openaev-profile alt="The profile page of the signed-in user: the Profile section with the names, organization, country, phone numbers and PGP key, above the User Experience section with the theme, language and home dashboard."}
 
 ## Set how injects reach you
 
-When a scenario targets a team you belong to, injects use the details of the **Information** section:
+When a scenario targets a team you belong to, injects use the contact details of the **Profile** section:
 
-- **Phone number (mobile)** receives SMS injects. Start it with a plus sign and the country code.
+- **Phone number (mobile)** receives SMS injects.
 - **Phone number (landline)** is kept with your details.
-- **PGP public key** encrypts the email injects sent to you.
+- **PGP public key** encrypts the email injects whose **Encrypted** box is ticked. Without a key, such an inject cannot reach you.
 
-Click **Update** in that section to save them.
+Each phone number has a **Dial code** list next to it. Type a country's name or its code in the list to find it: it shows each country with its code, such as `France (+33)`. Then type the number without the dial code, in digits. OpenAEV saves the two together, such as `+33612345678`. An empty number takes the dial code of your **Country**. When you change the **Country**, a number that has the previous country's code takes the new one. A number typed without a dial code is refused with **Pick a dial code and use digits only**. A number saved before, in another format, stays valid as long as you do not change it.
+
+Click **Update** in **Profile** to save them.
+
+::screenshot{id=openaev-profile-phone alt="The Profile section with France as country: the Dial code of the mobile phone number shows +33, followed by the number typed in digits."}
 
 ## Change your password
 
@@ -73,10 +75,10 @@ Your other sessions of OpenAEV, in other browsers or on other devices, are signe
 :::steps
 1. In **Email**, enter your **Current password** and the new **Email**.
 2. Click **Update**. Your other sessions are signed out.
-3. Open the email OpenAEV sends to your current address, and follow its link within 10 minutes.
+3. Open the email OpenAEV sends to your new address, and follow its link within 10 minutes. Your current address gets a notice of the request, without the link.
 :::
 
-Until you follow the link, your address does not change. Once you follow it, the new address applies, your other sessions are signed out again, and OpenAEV sends a confirmation to the new address. An address that already belongs to another account is refused. If the link expired, start again from step 1.
+Until you follow the link, your address does not change. Once you follow it, the new address applies, your other sessions are signed out again, and OpenAEV sends a confirmation to the new address and a notice to the previous one. An address that already belongs to another account is refused. If the link expired, start again from step 1.
 
 ## Use your API token
 
@@ -85,7 +87,7 @@ Until you follow the link, your address does not change. Once you follow it, the
 Click **RENEW** when the token may have leaked, or when someone who knew it leaves: OpenAEV deletes the token and creates a new one at once. Every script that used the old token stops working until you give it the new one.
 
 :::example[Point a reporting script at OpenAEV]
-The validation engineer of Grand Meridian Hotels sets **Language** to French, **Theme** to **Dark**, and **Home dashboard** to `Velvet Harbor replay`, then clicks **Update**. For the weekly report to Hélène Marchetti, the CISO, a script reads the simulations through the API, with the token stored in the variable `OPENAEV_TOKEN` of the script's vault:
+The validation engineer of Grand Meridian Hotels sets **Country** to `France`: the **Dial code** of **Phone number (mobile)** shows `+33`. They type `612345678` and click **Update** in **Profile**: the SMS injects of the simulations that target their team reach `+33612345678`. In **User Experience**, they set **Language** to French, **Theme** to **Dark**, and **Home dashboard** to `Velvet Harbor replay`, then click **Update**. For the weekly report to Hélène Marchetti, the CISO, a script reads the simulations through the API, with the token stored in the variable `OPENAEV_TOKEN` of the script's vault:
 
 ```bash
 curl -s https://openaev.example.com/api/exercises \

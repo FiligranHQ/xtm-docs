@@ -47,16 +47,43 @@ Every external integration needs two settings to reach its platform, plus an ide
 | Unique ID, a UUIDv4 | `CONNECTOR_ID` | `COLLECTOR_ID` or `INJECTOR_ID` |
 | Display name | `CONNECTOR_NAME` | `COLLECTOR_NAME` or `INJECTOR_NAME` |
 
-At start, the integration registers with the platform through its API, with its token. The platform then gives it the address and credentials of RabbitMQ:
+At start, the integration registers with the platform through its API, with its token. An OpenAEV collector then only calls that API. An OpenCTI connector and an OpenAEV injector also get the address and credentials of RabbitMQ from the platform:
 
 - An OpenCTI connector pushes the STIX 2.1 bundles it produces to its RabbitMQ queue, and the OpenCTI workers write them into the platform. Enrichment and export connectors also receive their jobs from RabbitMQ.
 - An OpenAEV injector receives its work through RabbitMQ in the same way.
 
 ::diagram{id=deploy-integrations-how-they-run}
 
-So an integration must reach two things on the network: the platform URL you give it, and RabbitMQ at the host name and port the platform hands out. In the XTM stack, both are on the Docker network of the deployment (`xtm_default` with the default `COMPOSE_PROJECT_NAME=xtm`), as `http://opencti:8080`, `http://openaev:8080` and `rabbitmq:5672`. A connector that cannot reach RabbitMQ can talk to OpenCTI over HTTP only: see [Run an integration without XTM Composer](/deploy/integrations/manual/).
+So a connector or an injector must reach two things on the network: the platform URL you give it, and RabbitMQ at the host name and port the platform hands out. A collector needs the platform URL only. In the XTM stack, both are on the Docker network of the deployment (`xtm_default` with the default `COMPOSE_PROJECT_NAME=xtm`), as `http://opencti:8080`, `http://openaev:8080` and `rabbitmq:5672`. A connector that cannot reach RabbitMQ can talk to OpenCTI over HTTP only: see [Run an integration without XTM Composer](/deploy/integrations/manual/).
 
 The token decides what the integration can do. OpenCTI recommends one user per connector, in the `Connectors` group. OpenAEV integrations can share an administrator token. The details are in [Run an integration without XTM Composer](/deploy/integrations/manual/#create-a-token).
+
+## How EDR executors send the payload
+
+The executors of CrowdStrike Falcon, Microsoft Defender for Endpoint, Palo Alto Cortex, SentinelOne and Tanium run inside OpenAEV, with no container of their own. For each inject, OpenAEV calls the API of the endpoint detection and response (EDR) product to run a script on each targeted Windows, Linux or macOS endpoint, and that script starts the OpenAEV implant. So these executors need OpenAEV to reach the EDR API, not the endpoints. How to set each one up is in [Choose between the OpenAEV agent and your EDR](/openaev/use/executors/).
+
+OpenAEV sends the actions of an inject in batches, one batch every 5 seconds, or every minute for Microsoft Defender for Endpoint, whose API allows fewer calls. Inside a batch, the rules are:
+
+- **One action at a time per endpoint.** An endpoint gets its next action once the previous one is sent. SentinelOne and Microsoft Defender for Endpoint run one script or one Live Response session per device, so with them the next action waits until the EDR reports that the previous one ended. OpenAEV asks every 30 seconds.
+- **A busy endpoint is tried again.** When the EDR API answers that it is rate limited (HTTP 429), or Microsoft Defender for Endpoint already has a Live Response session open on the device, OpenAEV tries again every 30 seconds.
+- **The inject execution threshold bounds the tries.** OpenAEV stops trying, and stops waiting for an action to end, one minute before the **Inject execution threshold** of :menu[Settings > Parameters] runs out, or at half of it when it is under two minutes. With the default of 10 minutes, it tries for 9 minutes. See [Tune inject execution and agents](/openaev/administer/parameters/#tune-inject-execution-and-agents).
+- **On Linux and macOS, the script ends with the implant.** The EDR action ends as soon as the payload has run, so the next action for the same endpoint does not wait for the time limit.
+
+When OpenAEV is sure that a payload did not leave, it ends the agent on the inject with an **ERROR** execution trace, so the inject's result says why instead of waiting for the timeout. The agent counts as failed (see [Trace statuses](/openaev/use/injects/status/#trace-statuses)):
+
+| Message of the trace | What happened |
+| --- | --- |
+| `The payload could not be sent before the inject execution threshold` | The endpoint stayed busy until the time limit |
+| `The payload could not be sent: the EDR API cannot be reached (connection refused)` | OpenAEV could not reach the EDR API. The reason can also be `connection timed out`, `no route to host`, `unknown host` or `TLS handshake failed`. The endpoints left in the batch get the same trace at once |
+| `The payload could not be sent: CrowdStrike refused the call (HTTP 403)` | The EDR refused the call, with an HTTP 4xx status or an error in its answer, or refused the credentials of the executor: `authentication failed (HTTP 401)`. The text after `could not be sent:` starts with the name of the executor, then what OpenAEV saw: the HTTP status or the EDR's error code, never the text of the EDR's answer |
+| `SentinelOne ended the action without running the payload (expired)` | The EDR ended the action without running the script: SentinelOne with `failed`, `canceled` or `expired`, Microsoft Defender for Endpoint with `Failed`, `TimeOut` or `Cancelled` |
+| `The executor stopped before the payload was sent` | The executor was stopped while actions were still waiting to be sent |
+
+An EDR that answers a send with a server error (HTTP 5xx) leaves no trace: the payload may still run, so the report of the implant, or the inject's timeout, decides. A server error at login, or when CrowdStrike opens its session on the device, comes before anything is sent: the agent ends in error, with `authentication failed (HTTP 503)` or `cannot open a session on the device`. OpenAEV calls an EDR API with 10 seconds to connect, 60 seconds for the answer to a send, and 5 minutes for the lists of devices.
+
+:::example[Find why the booking servers did not run an inject]
+The Velvet Harbor simulation targets Grand Meridian's booking database servers through the SentinelOne executor. One inject ends in **Error** on every server. Its execution traces read `The payload could not be sent: the EDR API cannot be reached (unknown host)`. The OpenAEV container cannot resolve the SentinelOne console `euce1-meridian.sentinelone.net`. The platform engineer adds the console's host to the DNS servers of the deployment, and the next inject reaches the servers.
+:::
 
 ## Three ways to run integrations
 

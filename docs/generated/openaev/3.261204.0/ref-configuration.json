@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "3.261201.0",
-  "source": "OpenAEV-Platform/openaev@9ba9e21 (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
+  "version": "3.261204.0",
+  "source": "OpenAEV-Platform/openaev@70e694f (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
   "intro": "Every key OpenAEV reads at startup, from `application.properties` and from its code, grouped by block, with its environment variable: the key in upper case with each dot replaced by an underscore (`openaev.base-url` is `OPENAEV_BASE-URL`). **Shipped** says whether `application.properties` sets the key, shows it commented out, or leaves it to the code. A key also read under the former name `openbas.*` keeps that name working.",
   "filter": "Filter keys, variables, descriptions",
   "sections": [
@@ -103,7 +103,7 @@
             "`COLLECTOR_EXPECTATIONS-EXPIRATION-MANAGER_ENABLE`",
             "`true`",
             "Code only",
-            "Turns on the Expectations Expiration Manager, the built-in integration that concludes the pending expectations whose expiration time has passed. When `false`, its connector instance stays Stopped in Integrations, nothing is scheduled and expired expectations stay pending. Default `true`."
+            "Turns on the Expectations Expiration Manager, the built-in integration that concludes the pending expectations whose expiration time has passed. When `false`, its connector instance stays Stopped in Integrations, the expiration job skips its tenant and expired expectations stay pending. Default `true`."
           ]
         },
         {
@@ -139,7 +139,7 @@
             "`COLLECTOR_EXPECTATIONS-EXPIRATION-MANAGER_INTERVAL`",
             "`60`",
             "Code only",
-            "Time in seconds between two runs of the Expectations Expiration Manager in each tenant; the first run starts when its built-in integration starts. Default `60`."
+            "Time in seconds between two runs of the platform job that expires the pending expectations of every tenant whose Expectations Expiration Manager runs, one tenant after the other. Default `60`."
           ]
         }
       ]
@@ -1441,6 +1441,15 @@
             "`INFO`",
             "Set",
             "Log level of the migrations of large tables run during an upgrade; the platform ships `INFO`, so their progress and their waits on the database write-ahead log show in the logs while the parent `io.openaev` stays at `ERROR`."
+          ]
+        },
+        {
+          "key": "logging.level.io.openaev.security.SsoReturnUrlPolicy",
+          "cells": [
+            "`LOGGING_LEVEL_IO_OPENAEV_SECURITY_SSORETURNURLPOLICY`",
+            "`WARN`",
+            "Set",
+            "Log level of the check of the return address when an OpenID Connect or SAML2 sign-in ends. After a successful one, OpenAEV reopens the page saved before the sign-in only when it is a relative path or on the origin of the request, of `openaev.base-url` or of `openaev.frontend-url`; otherwise it opens its default page. The platform ships `WARN`, so each refused address logs `SSO return address ignored` with its origin and the accepted ones, while the parent `io.openaev` stays at `ERROR`: when users land on the home page after signing in, check `openaev.base-url` and `openaev.frontend-url` against that line."
           ]
         },
         {
@@ -4247,6 +4256,15 @@
           ]
         },
         {
+          "key": "spring.datasource.hikari.data-source-properties.options",
+          "cells": [
+            "`SPRING_DATASOURCE_HIKARI_DATA-SOURCE-PROPERTIES_OPTIONS`",
+            "`-c idle_in_transaction_session_timeout=20min`",
+            "Set",
+            "PostgreSQL settings the driver sends when a connection of the pool opens. The platform ships `-c idle_in_transaction_session_timeout=20min`: PostgreSQL closes a connection whose transaction stays open without a statement for more than 20 minutes, which releases its locks, so a forgotten transaction no longer blocks vacuum or the migrations of an upgrade; the code that held it gets an error on its next statement. A parameter set in the URL of `SPRING_DATASOURCE_URL` wins over it. Migrations connect with `spring.flyway.url` and do not get it."
+          ]
+        },
+        {
           "key": "spring.datasource.hikari.data-source-properties.prepStmtCacheSize",
           "cells": [
             "`SPRING_DATASOURCE_HIKARI_DATA-SOURCE-PROPERTIES_PREPSTMTCACHESIZE`",
@@ -4262,6 +4280,24 @@
             "`2048`",
             "Set",
             "Connection property HikariCP passes to the JDBC driver; the platform ships `2048`, but it is a MySQL driver setting that the PostgreSQL driver does not read."
+          ]
+        },
+        {
+          "key": "spring.datasource.hikari.data-source-properties.socketTimeout",
+          "cells": [
+            "`SPRING_DATASOURCE_HIKARI_DATA-SOURCE-PROPERTIES_SOCKETTIMEOUT`",
+            "`1200`",
+            "Set",
+            "Seconds a database statement of the pool waits for the answer of PostgreSQL before it fails, so a connection the network lost is no longer held until the platform restarts. The platform ships `1200` (20 minutes). To change it, add `socketTimeout` to the URL of `SPRING_DATASOURCE_URL` (for example `jdbc:postgresql://pgsql:5432/openaev?socketTimeout=3600`): a parameter of the URL wins. Migrations connect with `spring.flyway.url`, which takes the same URL by default: a parameter added to the URL applies to them too, this property does not."
+          ]
+        },
+        {
+          "key": "spring.datasource.hikari.data-source-properties.tcpKeepAlive",
+          "cells": [
+            "`SPRING_DATASOURCE_HIKARI_DATA-SOURCE-PROPERTIES_TCPKEEPALIVE`",
+            "`true`",
+            "Set",
+            "Whether the driver sends TCP keepalive probes on the database connections of the pool, so that a connection the network dropped is detected. The platform ships `true`. A `tcpKeepAlive` parameter in the URL of `SPRING_DATASOURCE_URL` wins over it."
           ]
         },
         {
@@ -4605,26 +4641,6 @@
             "`UTF-8`",
             "Set",
             "Character set of Spring message bundles; the platform ships `UTF-8`."
-          ]
-        }
-      ]
-    },
-    {
-      "title": "spring.mvc",
-      "columns": [
-        "Environment variable",
-        "Default",
-        "Shipped",
-        "Description"
-      ],
-      "rows": [
-        {
-          "key": "spring.mvc.pathmatch.matching-strategy",
-          "cells": [
-            "`SPRING_MVC_PATHMATCH_MATCHING-STRATEGY`",
-            "`ant_path_matcher`",
-            "Set",
-            "Strategy Spring MVC uses to match request paths to the API routes; the platform ships `ant_path_matcher`."
           ]
         }
       ]

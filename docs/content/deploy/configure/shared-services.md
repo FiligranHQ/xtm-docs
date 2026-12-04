@@ -112,7 +112,7 @@ The bundled `elasticsearch` service is one node, with security turned off (`xpac
    | --- | --- | --- |
    | `ENGINE_URL` | `http://localhost:9200` | The URL of your cluster. xtm-docker sets `http://elasticsearch:9200`, and the same value in `SPRING_ELASTICSEARCH_URIS` |
    | `ENGINE_USERNAME`, `ENGINE_PASSWORD` | | The user of OpenAEV on the cluster |
-   | `ENGINE_CLIENT` | `auto` | `elasticsearch8`, `elasticsearch9` or `opensearch` to force the client. `auto` detects the engine from `ENGINE_URL` |
+   | `ENGINE_CLIENT` | `auto` | `elasticsearch8`, `elasticsearch9` or `opensearch` to force the client; with `ENGINE_ENGINE_AWS_MODE`, `opensearch` only, or OpenAEV does not start. `auto` asks the engine at `ENGINE_URL`, or takes the OpenSearch client without asking when `ENGINE_ENGINE_AWS_MODE` is set |
    | `ENGINE_ENGINE_AWS_MODE` | `no` | `es` for Amazon OpenSearch Service or `aoss` for Amazon OpenSearch Serverless, with `ENGINE_ENGINE_AWS_HOST` (the host, without `https://`) and `ENGINE_ENGINE_AWS_REGION` |
 
    OpenAEV indices start with `openaev`, so OpenCTI and OpenAEV can share one cluster.
@@ -357,7 +357,7 @@ Set them on `xtm-one` and `xtm-one-worker`.
 | --- | --- | --- |
 | `FILE_STORAGE__ENDPOINT` | | The URL of your S3 service. xtm-docker sets `http://minio:9000` |
 | `FILE_STORAGE__ACCESS_KEY`, `FILE_STORAGE__SECRET_KEY` | `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` | The credentials of OpenCRQ |
-| `FILE_STORAGE__BUCKET` | `OPENCRQ_S3_BUCKET`, `opencrq` by default | The bucket of OpenCRQ. OpenCRQ never creates it: in xtm-docker, the `opencrq-bucket-init` job does, at every start |
+| `FILE_STORAGE__BUCKET` | `OPENCRQ_S3_BUCKET`, `opencrq` by default | The bucket of OpenCRQ. In production OpenCRQ does not create it, and does not start while it is missing: in xtm-docker, the `opencrq-bucket-init` job creates it at every start |
 | `FILE_STORAGE__REGION` | | The region of the bucket, `eu-west-3` by default |
 
 On your own S3 service, create the bucket first, and keep `opencrq-bucket-init` from starting, as the last step of [PostgreSQL](#postgresql) does for `opencrq-db-init`.
@@ -374,6 +374,7 @@ OpenAEV, OpenCRQ and XTM One share the `pgsql` instance, each with its own datab
 - `infra/postgresql.yml` starts PostgreSQL with `max_connections=200`: OpenAEV opens up to 20 connections, XTM One up to 40 per process, over its web processes and its worker, and OpenCRQ about 50 at peak. Keep at least this value on your own server.
 - Those 40 connections of XTM One are its request pool, 25 (`DB_POOL_SIZE` and `DB_MAX_OVERFLOW`, 15 and 10), its trace pool, 10 (`TRACING_DB_POOL_SIZE` and `TRACING_DB_MAX_OVERFLOW`), the 4 of `CTEM_SIGNAL_INTAKE_DB_POOL_SIZE` that record the signals of its CTEM sources, and the one of its readiness check. A resync of the CTEM signals, which reads the sources again after a purge or on the routes an administrator chooses, opens none of its own: it holds up to `CTEM_SIGNAL_RESYNC_CONCURRENCY` connections of the request pool at once, `12` by default and `20` at most, so the screens keep the others.
 - `infra/postgresql.yml` also gives the container 1 GB of shared memory (`shm_size`): parallel queries pass their rows through it, and the aggregates of OpenCRQ fail past the 64 MB a container gets by default.
+- OpenAEV keeps a stuck connection from holding locks forever, with three settings of its `application.properties` that xtm-docker leaves as they are. When it opens a connection, it asks PostgreSQL to end any transaction left open for more than 20 minutes without a statement (`idle_in_transaction_session_timeout=20min`): its locks are released, so it no longer blocks vacuum or the migrations of an upgrade. A statement whose answer has not come back after 1200 seconds (20 minutes) fails (`socketTimeout`), and TCP keepalive probes detect a connection the network dropped (`tcpKeepAlive`). A parameter written in `SPRING_DATASOURCE_URL`, such as `?socketTimeout=3600`, wins over these settings. The migrations OpenAEV runs at start connect with `SPRING_FLYWAY_URL`, which defaults to that same URL: they get none of the three settings, but they do get the parameters of the URL. See [spring.datasource](/reference/openaev/configuration/#spring-datasource).
 
 To use your own PostgreSQL server:
 
