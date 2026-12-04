@@ -53,8 +53,12 @@ Select the objects in a list, for example in :menu[Observations > Observables], 
 | Mode | How | Good for | Watch out for |
 | --- | --- | --- | --- |
 | On demand | The **Enrichment** button or the list toolbar | Paid or rate-limited sources, objects under investigation | Nothing runs unless someone asks |
-| Automatic | The connector runs with `auto` set to `true` and enriches every new or updated object in its scope. Administrators can narrow it with **Trigger filters** on the connector page | Free, fast sources you want applied everywhere | Quotas run out quickly, and the extra data takes disk space on large platforms |
+| Automatic | The connector enriches every new object in its scope when it runs with `auto` set to `true`, and every updated one when `auto_update` is `true` too. Administrators can set **Trigger filters** on the connector page: they then decide which new objects it enriches, even with `auto` off | Free, fast sources you want applied everywhere | Quotas run out quickly, and the extra data takes disk space on large platforms |
 | From a playbook | The **Enrich through connector** step of a [playbook](/opencti/use/automate/playbooks/) | Enrichment only when conditions hold, for example IP addresses from a given report | The playbook must filter early, as connectors fail on objects outside their scope |
+
+:::only{opencti=">=7.261204"}
+**Trigger filters** of an enrichment connector also take filter groups, to combine conditions with **AND** and **OR**: choose **Add Filter Group** at the top of the list of filter keys. A group offers the same keys as that list, the ones the connector can test on the objects of its scope.
+:::
 
 :::note
 A connector writes with the confidence level of its user. When its maximum confidence is lower than the confidence of the data in place, its updates are refused. See [Reliability and confidence](/opencti/concepts/reliability-confidence/).

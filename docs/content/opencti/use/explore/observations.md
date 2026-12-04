@@ -143,6 +143,18 @@ The number beside **Observables** counts the observables of that list, each one 
 
 When you create an observable, types that one value identifies, such as a domain name, an IP address, a URL or a file hash, accept a list: open **Create multiple observables** in the creation form and paste one value per line. For files, choose whether your list holds names or MD5, SHA1, SHA256 or SHA512 hashes. Types identified by several fields, such as Software (name, vendor, version, CPE), do not accept a list, and the form says so. To create many observables of other types, import a CSV file with a [CSV mapper](/opencti/configure/mappers/csv/). See [Create knowledge manually](/opencti/use/ingest/manual/) for the creation form.
 
+An observable whose indicator cannot be built is still created, without an indicator.
+
+:::only{opencti=">=7.261204"}
+When a list is created, its result counts the **observables created** and, when **Create an indicator from this observable** is on, the **indicators created** with them. Each value under **observables not created** shows the reason it failed, such as a malformed IP address. Created from the add panel of a report or a case, the observables and their indicators are also added to that container: see [Create knowledge manually](/opencti/use/ingest/manual/).
+:::
+
+:::example[Create the IP addresses of a hotel firewall alert]
+The firewall of a member hotel blocked three addresses that tried the booking portal: `203.0.113.10`, `203.0.113.24` and `203.0.113.57`. In :menu[Observations > Observables], click **Create Observable**, pick **IPv4 address**, open **Create multiple observables**, paste the three addresses, one per line, and confirm. Back in the form, set **Score** to `80`, turn on **Create an indicator from this observable** and click **Create**.
+
+`203.0.113.10` already exists, with its indicator: the platform updates it rather than creating a copy. All three addresses now have an indicator your detection tools can receive.
+:::
+
 ## What's next
 
 - [Search for knowledge](/opencti/use/explore/search/) to check a value or a whole list in seconds.

@@ -1,8 +1,8 @@
 {
   "name": "errors",
-  "version": "7.261127.0",
-  "source": "OpenCTI-Platform/opencti@1341db4 (opencti-platform/opencti-graphql/src/config/errors.ts and every call of its constructors)",
-  "intro": "The 995 error messages OpenCTI 7.261127.0 can answer to a user or an API client, by the area of the code that raises them. The GraphQL answer carries the message, the error type in `extensions.code` and the data attached in `extensions.data`; `{name}` marks a part computed at run time. Listed: the 22 error types `ACCESS_REQUIRED`, `ALREADY_DELETED_ERROR`, `AUTH_FAILURE`, `AUTH_REQUIRED`, `BAD_USER_INPUT_ERROR`, `DATABASE_ERROR`, `DRAFT_LOCKED`, `FORBIDDEN_ACCESS`, `FUNCTIONAL_ERROR`, `LOCK_ERROR`, `LTS_REQUIRED_ACTIVATION`, `MISSING_REFERENCE_ERROR`, `OTP_REQUIRED`, `OTP_REQUIRED_ACTIVATION`, `PASSWORD_CHANGE_REQUIRED`, `PASSWORD_CHANGE_THROTTLED`, `PASSWORD_RESET_EXPIRED`, `PASSWORD_REUSED`, `RESOURCE_NOT_FOUND`, `UNSUPPORTED_ERROR`, `VALIDATION_ERROR`, `WORK_NOT_ALIVE`. Left out: the server failures the code classes as technical with a status 500 (`ComplexSearchError`, `ConfigurationError`, `DatabaseError`, `FilesystemError`, `UnknownError`), the code of startup, migrations, background managers and inference rules (a few of their messages also answer the API, such as applying a rule or running a playbook on an entity), messages held entirely in a variable and developer guards (*unexpected*, *not implemented*, schema registration). Read the platform logs as [Troubleshooting](/deploy/operate/troubleshoot/) explains.",
+  "version": "7.261204.0",
+  "source": "OpenCTI-Platform/opencti@160c555 (opencti-platform/opencti-graphql/src/config/errors.ts and every call of its constructors)",
+  "intro": "The 1005 error messages OpenCTI 7.261204.0 can answer to a user or an API client, by the area of the code that raises them. The GraphQL answer carries the message, the error type in `extensions.code` and the data attached in `extensions.data`; `{name}` marks a part computed at run time. Listed: the 23 error types `ACCESS_REQUIRED`, `ALREADY_DELETED_ERROR`, `AUTH_FAILURE`, `AUTH_REQUIRED`, `BAD_USER_INPUT_ERROR`, `CLIENT_ABORT_ERROR`, `DATABASE_ERROR`, `DRAFT_LOCKED`, `FORBIDDEN_ACCESS`, `FUNCTIONAL_ERROR`, `LOCK_ERROR`, `LTS_REQUIRED_ACTIVATION`, `MISSING_REFERENCE_ERROR`, `OTP_REQUIRED`, `OTP_REQUIRED_ACTIVATION`, `PASSWORD_CHANGE_REQUIRED`, `PASSWORD_CHANGE_THROTTLED`, `PASSWORD_RESET_EXPIRED`, `PASSWORD_REUSED`, `RESOURCE_NOT_FOUND`, `UNSUPPORTED_ERROR`, `VALIDATION_ERROR`, `WORK_NOT_ALIVE`. Left out: the server failures the code classes as technical with a status 500 (`ComplexSearchError`, `ConfigurationError`, `DatabaseError`, `FilesystemError`, `UnknownError`), the code of startup, migrations, background managers and inference rules (a few of their messages also answer the API, such as applying a rule or running a playbook on an entity), messages held entirely in a variable and developer guards (*unexpected*, *not implemented*, schema registration). Read the platform logs as [Troubleshooting](/deploy/operate/troubleshoot/) explains.",
   "filter": "Filter messages, error types and functions",
   "sections": [
     {
@@ -230,6 +230,15 @@
           ]
         },
         {
+          "key": "RESOURCE_NOT_FOUND|File not found or restricted",
+          "cells": [
+            "File not found or restricted",
+            "`RESOURCE_NOT_FOUND`",
+            "`fileNotFoundError` (database/file-storage), `handleStorageViewEmbedded` (http/httpPlatform)",
+            "`filename`"
+          ]
+        },
+        {
           "key": "UNSUPPORTED_ERROR|Invalid filter configuration",
           "cells": [
             "Invalid filter configuration",
@@ -270,8 +279,8 @@
           "cells": [
             "This attribute is mandatory",
             "`VALIDATION_ERROR`",
-            "`deleteRelationsByFromAndTo` (database/middleware), `validateMandatoryAttributes` (schema/schema-validator)",
-            "`attribute`, `field`"
+            "`deleteRelationsByFromAndTo` (database/middleware), `validateMandatoryAttributes` (schema/schema-validator), `validateSchemaMandatoryAttributesOnCreation` (schema/schema-validator)",
+            "`attribute`, `entity_type`, `field`"
           ]
         },
         {
@@ -369,7 +378,7 @@
           "cells": [
             "You must be logged in to do this.",
             "`AUTH_REQUIRED`",
-            "`authDirectiveTransformer` (graphql/authDirective), `checkIntrospection` (graphql/graphql), `checkAuthenticationFromRequest` (http/httpTaxii) and 1 more",
+            "`authDirectiveTransformer` (graphql/authDirective), `checkIntrospection` (graphql/graphql), `checkDraftInContext` (http/httpServer-draft) and 2 more",
             ""
           ]
         },
@@ -911,7 +920,7 @@
           "cells": [
             "Engine execution fail, some shards are not available, please check your engine status",
             "`DATABASE_ERROR`",
-            "`elRawSearchFn` (database/engine)",
+            "`elRawSearchFn` (database/engine), `toCount` (database/engine)",
             "`shards`"
           ]
         },
@@ -976,15 +985,6 @@
             "`FUNCTIONAL_ERROR`",
             "`loadedFilesListing` (database/file-storage)",
             ""
-          ]
-        },
-        {
-          "key": "FUNCTIONAL_ERROR|File not found or restricted",
-          "cells": [
-            "File not found or restricted",
-            "`FUNCTIONAL_ERROR`",
-            "`loadFile` (database/file-storage)",
-            "`filename`"
           ]
         },
         {
@@ -2745,6 +2745,15 @@
           ]
         },
         {
+          "key": "FORBIDDEN_ACCESS|The XTM Hub key settings cannot be edited",
+          "cells": [
+            "The XTM Hub key settings cannot be edited",
+            "`FORBIDDEN_ACCESS`",
+            "`settingsEditField` (domain/settings)",
+            ""
+          ]
+        },
+        {
           "key": "UNSUPPORTED_ERROR|This message does not exist",
           "cells": [
             "This message does not exist",
@@ -2986,15 +2995,6 @@
           "key": "FUNCTIONAL_ERROR|Draft {draft_context} cannot be found{serviceAccountHint}",
           "cells": [
             "Draft {draft_context} cannot be found{serviceAccountHint}",
-            "`FUNCTIONAL_ERROR`",
-            "`checkDraftInContext` (http/httpServer-draft)",
-            ""
-          ]
-        },
-        {
-          "key": "FUNCTIONAL_ERROR|User cannot be found",
-          "cells": [
-            "User cannot be found",
             "`FUNCTIONAL_ERROR`",
             "`checkDraftInContext` (http/httpServer-draft)",
             ""
@@ -3537,12 +3537,30 @@
           ]
         },
         {
+          "key": "CLIENT_ABORT_ERROR|The preview was cancelled",
+          "cells": [
+            "The preview was cancelled",
+            "`CLIENT_ABORT_ERROR`",
+            "`throwIfConfigPresetRequestAborted` (modules/configPreset/import/configPreset-import-utils)",
+            ""
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|The previous import was interrupted, start over first",
           "cells": [
             "The previous import was interrupted, start over first",
             "`FUNCTIONAL_ERROR`",
             "`checkConfigPresetImportNotApplying` (modules/configPreset/import/configPreset-import-session-domain)",
             "`event`, `status`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The type is not listed page by page",
+          "cells": [
+            "The type is not listed page by page",
+            "`FUNCTIONAL_ERROR`",
+            "`findConfigPresetImportItems` (modules/configPreset/import/configPreset-import-domain)",
+            "`type`"
           ]
         },
         {
@@ -3613,7 +3631,7 @@
           "cells": [
             "Unknown configuration preset type",
             "`FUNCTIONAL_ERROR`",
-            "`findConfigPresetFamily` (modules/configPreset/export/configPreset-export-domain), `findConfigPresetFamily` (modules/configPreset/import/configPreset-import-utils)",
+            "`findConfigPresetFamily` (modules/configPreset/export/configPreset-export-domain), `findConfigPresetImportItems` (modules/configPreset/import/configPreset-import-domain), `findConfigPresetFamily` (modules/configPreset/import/configPreset-import-utils)",
             "`type`"
           ]
         },
@@ -4907,6 +4925,15 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|The workflow status of a draft can only be changed through a workflow transition",
+          "cells": [
+            "The workflow status of a draft can only be changed through a workflow transition",
+            "`FUNCTIONAL_ERROR`",
+            "`draftWorkspaceEditField` (modules/draftWorkspace/draftWorkspace-domain)",
+            "`draftId`"
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|Too many IDs to resolve (max 100)",
           "cells": [
             "Too many IDs to resolve (max 100)",
@@ -5184,6 +5211,15 @@
             "`FUNCTIONAL_ERROR`",
             "`fintelTemplateConfigurationImport` (modules/fintelTemplate/fintelTemplate-domain)",
             "`reason`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The filters of the widgets are malformed",
+          "cells": [
+            "The filters of the widgets are malformed",
+            "`FUNCTIONAL_ERROR`",
+            "`prepareWidgets` (modules/fintelTemplate/fintelTemplate-import)",
+            ""
           ]
         },
         {
@@ -6192,6 +6228,15 @@
             "`UNSUPPORTED_ERROR`",
             "`validateNotifier` (modules/notifier/notifier-domain)",
             "`id`"
+          ]
+        },
+        {
+          "key": "VALIDATION_ERROR|Invalid webhook header {stringify}",
+          "cells": [
+            "Invalid webhook header {stringify}",
+            "`VALIDATION_ERROR`",
+            "`validateWebhookHeaders` (modules/notifier/notifier-domain)",
+            "`field: notifier_configuration`"
           ]
         },
         {
@@ -7476,6 +7521,15 @@
             "`FUNCTIONAL_ERROR`",
             "`userEditField` (modules/user/user-domain)",
             ""
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The login history count must be an integer between 0 and 50",
+          "cells": [
+            "The login history count must be an integer between 0 and 50",
+            "`FUNCTIONAL_ERROR`",
+            "`checkLoginHistoryCountEdit` (modules/user/user-login-history)",
+            "`value`"
           ]
         },
         {
@@ -8875,6 +8929,35 @@
       ]
     },
     {
+      "title": "modules/xtm",
+      "columns": [
+        "Message",
+        "Error type",
+        "Raised by",
+        "Data attached"
+      ],
+      "rows": [
+        {
+          "key": "UNSUPPORTED_ERROR|An XTM Hub assertion needs the platform id",
+          "cells": [
+            "An XTM Hub assertion needs the platform id",
+            "`UNSUPPORTED_ERROR`",
+            "`signAssertion` (modules/xtm/hub/xtm-hub-key)",
+            ""
+          ]
+        },
+        {
+          "key": "UNSUPPORTED_ERROR|Invalid XTM Hub key version",
+          "cells": [
+            "Invalid XTM Hub key version",
+            "`UNSUPPORTED_ERROR`",
+            "`assertXtmHubKeyVersion` (modules/xtm/hub/xtm-hub-key)",
+            "`version`"
+          ]
+        }
+      ]
+    },
+    {
       "title": "parser",
       "columns": [
         "Message",
@@ -8884,12 +8967,39 @@
       ],
       "rows": [
         {
+          "key": "FUNCTIONAL_ERROR|A JSON mapper formula must be a single expression",
+          "cells": [
+            "A JSON mapper formula must be a single expression",
+            "`FUNCTIONAL_ERROR`",
+            "`checkJsonMapperFormula` (parser/json-mapper-formula)",
+            "`formula`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|JSON mapper formula must be a string",
+          "cells": [
+            "JSON mapper formula must be a string",
+            "`FUNCTIONAL_ERROR`",
+            "`checkJsonMapperFormula` (parser/json-mapper-formula)",
+            ""
+          ]
+        },
+        {
           "key": "UNSUPPORTED_ERROR|Only one value expected as attribute definition is not multiple",
           "cells": [
             "Only one value expected as attribute definition is not multiple",
             "`UNSUPPORTED_ERROR`",
             "`format` (parser/json-mapper)",
             "`value`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Template delimiters are not allowed in a JSON mapper formula",
+          "cells": [
+            "Template delimiters are not allowed in a JSON mapper formula",
+            "`FUNCTIONAL_ERROR`",
+            "`checkJsonMapperFormula` (parser/json-mapper-formula)",
+            "`formula`"
           ]
         },
         {
@@ -9643,15 +9753,6 @@
             "`UNSUPPORTED_ERROR`",
             "`deriveBytes` (utils/platformCrypto)",
             "`version`"
-          ]
-        },
-        {
-          "key": "UNSUPPORTED_ERROR|Workflow status filter only supports equality and empty operators",
-          "cells": [
-            "Workflow status filter only supports equality and empty operators",
-            "`UNSUPPORTED_ERROR`",
-            "`resolveFilter` (utils/filtering/workflow-status-filter)",
-            "`operator`"
           ]
         },
         {

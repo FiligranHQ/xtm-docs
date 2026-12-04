@@ -21,6 +21,10 @@ A draft is a workspace where you create, change and delete knowledge without tou
 - Your role has the **Import knowledge** capability, to import files inside a draft.
 - An administrator can grant capabilities that only apply inside drafts, for example to let a junior analyst propose changes that someone else approves. See [Grant rights with roles](/opencti/administer/roles/).
 
+:::only{opencti=">=7.261204"}
+A role that grants any knowledge capability inside drafts, even **Access knowledge** alone, shows the **Drafts** tab of :menu[Data > Import]. Its users list the drafts and review what they hold, but need **Create / Update knowledge** to create one.
+:::
+
 ## How a draft works
 
 ::diagram{id=opencti-ingest-drafts-lifecycle}
@@ -116,7 +120,11 @@ Only the address `203.0.113.21`, the indicator and the change to the report reac
 :::
 
 ::::only{opencti=">=7.260811"}
-When your administrator has set up a [draft workflow](/opencti/use/automate/draft-workflow/), the draft bar shows its status and the transitions you can take instead of **Approve draft**. A transition with the **Validate draft** action approves the draft.
+When your administrator has set up a [draft workflow](/opencti/use/automate/draft-workflow/), the draft bar shows its status and the transitions you can take instead of **Approve draft**. A transition with the **Validate draft** action approves the draft. In :menu[Data > Import], tab **Drafts**, the **Status** column shows the workflow status of each draft, so the team sees which drafts wait for review.
+
+:::only{opencti=">=7.261204"}
+A validated draft shows `validated` in the **Status** column instead of a workflow status: once approved, it no longer moves through the workflow.
+:::
 ::::
 
 ## What a draft cannot do

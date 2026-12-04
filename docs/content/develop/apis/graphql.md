@@ -155,6 +155,10 @@ Ask only for the fields you use: nested fields, such as `createdBy` or `objectMa
 curl -s "$OPENCTI_URL/schema" -H "Authorization: Bearer $OPENCTI_TOKEN" | jq -r .schema > opencti.graphql
 ```
 
+:::only{opencti=">=7.261204"}
+The platform marks this answer `Cache-Control: private, max-age=3600`: your client can reuse it for an hour, but a shared cache, such as a reverse proxy or a CDN in front of the platform, does not store it.
+:::
+
 ## Page through long results
 
 Pass the `endCursor` of a page as `after` to get the next one, until `hasNextPage` is `false`. `globalCount` gives the total number of matches from the first page. This loop prints every report on Velvet Harbor, two per page:
@@ -290,6 +294,10 @@ The script did not send `valid_from` nor `valid_until`: OpenCTI set them, the en
 :::
 
 Creation is idempotent on the STIX ID. The STIX ID of an indicator is computed from its pattern: sending the same pattern again updates the existing indicator, with the same `id`, instead of creating a second one. The values the second call sends, such as a new `x_opencti_score`, replace the stored ones as far as the confidence level of the user allows.
+
+:::only{opencti=">=7.261204"}
+To record the domain as an observable as well, send `stixCyberObservableAdd` with `createIndicator: true`: it creates the observable, then an indicator based on it, with the same author, markings and labels. Ask for `createdIndicator { id pattern }` in its answer to get that indicator, new or updated, without a second request. `createdIndicator` is `null` when OpenCTI could not create the indicator, while the observable is created anyway, and in the answers of every other query and mutation. Unlike most mutations, `stixCyberObservableAdd` takes no `input`: `type` names the observable type, such as `Domain-Name`, and an argument named after the type holds its fields, such as `DomainName: {value: "guest-wifi-velvet.example"}`.
+:::
 
 To change fields of an existing object, send the field name and its new values:
 

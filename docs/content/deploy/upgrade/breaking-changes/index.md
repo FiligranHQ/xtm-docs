@@ -34,6 +34,7 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Templates refuse HTML comment markers in their code](#opencti-7-261204-0) | | 7.261204.0 |
 | [Removal of the filter script](#opencti-7-260401-0) | | 7.260401.0 |
 | [SSO in the Enterprise Edition, configured in the UI](/deploy/upgrade/breaking-changes/opencti/7-260224-sso-migration/) | | 7.260224.0 |
 | [Encryption key, tokens, XTM Composer and OpenAEV versions](#opencti-7-260224-0) | | 7.260224.0 |
@@ -44,6 +45,10 @@ A change is **deprecated** in the version that announces it, while the old behav
 | [Functions allowed in webhook templates](#opencti-6-4-11) | | 6.4.11 |
 | [SAML authentication](/deploy/upgrade/breaking-changes/opencti/6-2-saml-authentication/) | | 6.2 |
 | [New filter API](/deploy/upgrade/breaking-changes/opencti/5-12-filters/) | | 5.12 |
+
+### OpenCTI 7.261204.0
+
+**Templates refuse HTML comment markers in their code.** No migration. OpenCTI runs the templates of the email and webhook notifiers, the email templates and the formulas of JSON mappers in a sandbox. Inside a template tag, such as `<% %>` or `<%= %>`, `<!--` and `-->` are now refused, in a string too, or in an expression such as `count-->0`. Only a JavaScript comment, or a `<%# %>` comment tag, may still hold them. The render fails with `HTML comment markers (<!-- and -->) are not allowed inside template tags`, and the notification is not sent. A JavaScript block comment opened in one tag and closed in another fails with `Invalid javascript`. An HTML comment in the text of a template, outside its tags, still works. Before you upgrade, search your templates for these markers inside tags. Build such a string from two parts, such as `'<!' + '--'`, and close each block comment in the tag that opens it.
 
 ### OpenCTI 7.260401.0
 
@@ -71,7 +76,7 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 ### OpenCTI 6.4.11
 
-**Functions allowed in webhook templates.** A webhook template can only use the functions of an allowed list. You cannot create a template that uses another function, or update an existing template with one. In the versions this documentation describes, templates run in a sandbox whose list is fixed: the standard JavaScript objects and functions, such as `Date`, `JSON`, `Math`, `String`, `Array`, `parseInt` and `encodeURIComponent`. The `APP__NOTIFIER_AUTHORIZED_FUNCTIONS` setting of 6.4.11 no longer exists: remove it from your configuration. A template that uses another name fails with `Forbidden variable access`. See [Write a template](/opencti/configure/notifiers/#write-a-template).
+**Functions allowed in webhook templates.** A webhook template can only use the functions of an allowed list. In 6.4.11, OpenCTI refused to save a template that used another function. In the versions this documentation describes, templates run in a sandbox whose list is fixed: the standard JavaScript objects and functions, such as `Date`, `JSON`, `Math`, `String`, `Array`, `parseInt` and `encodeURIComponent`. The `APP__NOTIFIER_AUTHORIZED_FUNCTIONS` setting of 6.4.11 no longer exists: remove it from your configuration. A template is now saved as written, and the sandbox checks it when it renders: a template that uses another name fails with `Forbidden variable access`. Click **Test** before you save. See [Write a template](/opencti/configure/notifiers/#write-a-template).
 
 ## OpenAEV
 

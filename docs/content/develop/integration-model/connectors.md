@@ -11,7 +11,7 @@ migrated_from:
   - opencti:/deployment/connectors/
 ---
 
-A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261127.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
+A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261204.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
 
 ::diagram{id=develop-integration-model-connectors}
 
@@ -35,7 +35,7 @@ The first and the last types run on their own; the others wait for the platform.
 
 ## What the callback receives
 
-The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261127.0.
+The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261204.0.
 
 ::::tabs
 :::tab[Enrichment]
@@ -120,14 +120,14 @@ OpenCTI honors a request on behalf of another user only from a user that bypasse
 
 The worker writes each object with the confidence level of the user it writes as:
 
-- A new object gets the confidence of the bundle, capped at the user's maximum confidence level. An object without `confidence` gets the user's maximum.
-- An existing object takes the new values only when the new confidence is at least the one it has. With a lower confidence, the worker still fills the fields that are empty and adds the labels and external references, but changes nothing else.
+- A new object gets the confidence of the bundle, capped at the user's maximum confidence level, or at the maximum set for its entity type when the user or its groups override it. An object without `confidence` gets that same maximum.
+- An existing object takes the new values only when the new confidence is at least the one it has. With a lower confidence, the worker still fills the fields that are empty, adds the labels and external references, and records the new STIX identifiers and creators, but changes nothing else. The author changes only with a strictly higher confidence.
 
 :::only{opencti=">=7.261127"}
 A start or end date your bundle leaves out no longer erases the one the object has. OpenCTI fills a missing `first_seen`, `start_time` or similar date with a placeholder, `1970-01-01T00:00:00.000Z` for a start and `5138-11-16T09:46:40.000Z` for an end. An existing object keeps its stored `first_seen`, `last_seen`, `start_time`, `stop_time`, `valid_from`, `valid_until`, `first_observed` or `last_observed` instead of that placeholder. Two exceptions: a full synchronization (the `synchronized-upsert: true` header, from a user that bypasses capabilities) replaces every value, and the placeholder still applies when the stored date would no longer bound the new period, such as a stored end date before the new start date. [How a new import moves the dates](/opencti/concepts/dates/#how-a-new-import-moves-the-dates) gives the rules for each date.
 :::
 
-So the confidence of the connector's user is the ceiling of everything it imports. With `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, the connector creates its own user at start: `[C] <CONNECTOR_NAME>`, in the `Connectors` group, with the maximum confidence level `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL` (50 by default in pycti; the xtm-docker stack sets 100, and 75 for MITRE ATT&CK). XTM Composer does the same from the catalog: its form proposes the `max_confidence_level` of the [manifest](/develop/build/manifest/).
+So the confidence of the user a connector writes as is the ceiling of everything it imports: the connector's user, or the uploader for a file import, with the overrides per entity type of that user and its groups. With `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, the connector creates its own user at start: `[C] <CONNECTOR_NAME>`, in the `Connectors` group, with the maximum confidence level `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL` (50 by default in pycti; the xtm-docker stack sets 100, and 75 for MITRE ATT&CK). XTM Composer does the same from the catalog: its form proposes the `max_confidence_level` of the [manifest](/develop/build/manifest/).
 
 ## The settings that depend on the type
 
@@ -142,7 +142,7 @@ pycti reads these settings for every connector; each one matters to some types o
 | `CONNECTOR_VALIDATE_BEFORE_IMPORT` | File import, external import | `true`: what the connector sends waits in a workbench or a draft for a user to validate it |
 | `CONNECTOR_DURATION_PERIOD` | External import | Time between two runs, as an ISO 8601 duration (`PT1H`); `0` runs once |
 | `CONNECTOR_RUN_AND_TERMINATE` | External import | `true`: run once and exit, for a connector started by cron or a Kubernetes job |
-| `CONNECTOR_QUEUE_THRESHOLD` | External import | Size of the connector's queue, in megabytes, above which a scheduled run is skipped until the workers catch up. 500 by default |
+| `CONNECTOR_QUEUE_THRESHOLD` | External import | Size of the connector's two queues together, in megabytes, from which a scheduled run is skipped until the workers catch up. The run at start is never skipped; a run-once connector whose queues reach the threshold exits without running. 500 by default |
 | `CONNECTOR_LIVE_STREAM_ID` | Stream | The live stream to follow, from :menu[Data > Data sharing > Live streams]; unset, the raw stream of all events, which only a user that bypasses capabilities can read |
 | `CONNECTOR_LIVE_STREAM_LISTEN_DELETE` | Stream | `false`: skip deletion events |
 | `CONNECTOR_LIVE_STREAM_NO_DEPENDENCIES` | Stream | `false`: also send the objects each event depends on |
@@ -167,9 +167,17 @@ With both, an enrichment connector never connects to RabbitMQ. The `MQ_*` settin
 
 Three more settings shape the connection to the platform:
 
-- `OPENCTI_SSL_VERIFY=true` checks the platform's TLS certificate, off by default. Turn it on whenever `OPENCTI_URL` is HTTPS.
+- `OPENCTI_SSL_VERIFY=true`, or the path of a CA bundle, checks the platform's TLS certificate. Turn it on whenever `OPENCTI_URL` is HTTPS.
 - `OPENCTI_CUSTOM_HEADERS` adds HTTP headers to every API call, as `name:value` pairs separated by `;`, for a gateway in front of the platform.
 - `CONNECTOR_EXPOSE_METRICS=true` exposes Prometheus metrics of the connector on `CONNECTOR_METRICS_PORT` (9095 by default): bundles sent, runs, errors.
+
+:::only{opencti=">=7.261119"}
+`OPENCTI_SSL_VERIFY` defaults to the value of `OPENCTI_TLS_REJECT_UNAUTHORIZED`, off when that one is unset too.
+:::
+
+:::only{opencti="<7.261119"}
+`OPENCTI_SSL_VERIFY` is off by default.
+:::
 
 ## Keep a copy of what the connector sends
 

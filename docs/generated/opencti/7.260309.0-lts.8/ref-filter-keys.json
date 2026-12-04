@@ -436,7 +436,7 @@
     },
     {
       "title": "Special keys of the API",
-      "text": "Keys with their own handling, which the API converts before searching. Those with a label (`creator_id`, `entity_type`, `fromId`...) also appear in the filter menu of the types they apply to; the others are set by the screens (relationship lists, logs, bulk search...) and by API filter groups. Operators marked \"Not restricted\" are not limited by a definition: the API passes the one given on, except for `x_opencti_workflow_id` (`eq`, `not_eq`, `nil`, `not_nil` only) and for `connections` and `last_pir_score_date`, whose operators go in their sub-filters.",
+      "text": "Keys with their own handling, which the API converts before searching. Those with a label (`creator_id`, `entity_type`, `fromId`...) also appear in the filter menu of the types they apply to; the others are set by the screens (relationship lists, logs, bulk search...) and by API filter groups. Operators marked \"Not restricted\" are not limited by a definition: the API passes the one given on, except for `x_opencti_workflow_id` and `workflowInstanceCurrentState` (`eq`, `not_eq`, `nil`, `not_nil` only; `workflowInstanceCurrentState` also reads `only_eq_to` as `eq` and `not_only_eq_to` as `not_eq`) and for `connections` and `last_pir_score_date`, whose operators go in their sub-filters.",
       "columns": [
         "Key",
         "Applies to",

@@ -46,7 +46,11 @@ An activity trigger watches the [activity events](/opencti/configure/activity/ev
 
 :::
 
-For example, to hear about login failures, filter on **Event type** `authentication` and **Event scope** `login`; failed logins carry the status error. To catch attempts to go beyond one's rights, filter on **Event scope** `unauthorized`.
+For example, to hear about logins, filter on **Event type** `authentication` and **Event scope** `login`. The trigger catches successful logins too: the filter bar offers no status, and only a failed login reads ``detects `login failure` for``, followed by the email address entered. To catch attempts to go beyond one's rights, filter on **Event scope** `unauthorized`.
+
+:::only{opencti=">=7.261204"}
+To hear about local accounts that the [account lockout policy](/opencti/administer/authentications/#lock-accounts-after-failed-logins) locks, filter on **Event type** `authentication` and **Event scope** `lock`. The event names the email address, whether the lock is temporary (with its duration) or waits for an administrator, and the number of failed attempts. A lock on an email address that matches no account is attributed to the system user, so a **User** filter on a person does not catch it.
+:::
 
 :::example[Alert administrators when a contractor oversteps]
 The contractors of Harbor Security work on the Example CERT platform with limited rights. The administrators want to know at once when one of them tries an action their role does not allow.
@@ -57,7 +61,7 @@ The contractors of Harbor Security work on the Example CERT platform with limite
 - **Recipients**: the **Administrators** group
 - Filters: **Event scope** `unauthorized`, and **Group** `Harbor contractors`
 
-The two filters combine with AND, so analysts of Example CERT who hit a missing capability do not raise the alert. When Sam Reyes, a member of Harbor contractors, tries to delete a report, every administrator gets a notification and an email naming Sam Reyes and the refused action.
+The two filters combine with AND, so analysts of Example CERT who hit a missing capability do not raise the alert. When Sam Reyes, a member of Harbor contractors, tries to delete a report, every administrator gets a notification and an email that read `Sam Reyes` tries an `unauthorized mutation`. The refused request is in the **Raw data** of the event, in :menu[Settings > Activity > Events].
 :::
 
 ## Create a digest

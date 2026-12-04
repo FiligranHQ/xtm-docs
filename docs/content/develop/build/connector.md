@@ -17,7 +17,7 @@ In this tutorial, you write the connector that imports the hospitality threat fe
 
 ## What you need
 
-- An OpenCTI 7.261127 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
+- An OpenCTI 7.261204 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
 - The API token of the user the connector will write as, in the `OPENCTI_TOKEN` variable of your shell. For a test, an administrator's token works; in production, give the connector its own user in the `Connectors` group ([Run an integration without XTM Composer](/deploy/integrations/manual/#create-a-token)).
 - Python 3.10 or later, and Docker for the last step.
 
@@ -49,7 +49,7 @@ Pin the libraries in `src/requirements.txt`, then install them in a virtual envi
 `src/requirements.txt`:
 
 ```text
-pycti==7.261127.0
+pycti==7.261204.0
 requests~=2.33
 ```
 
@@ -129,8 +129,8 @@ class FeedClient:
 `converter.py` builds the STIX objects with the `stix2` library, which `pycti` installs. Three rules make a connector a good citizen:
 
 - **Deterministic identifiers.** Each object gets the identifier OpenCTI would compute itself, from `pycti`'s `generate_id` functions: `IntrusionSet.generate_id(name)`, `Indicator.generate_id(pattern)`, `Report.generate_id(name, published)`. Sent twice, the same object updates the existing one instead of creating a duplicate, and the `Hospitality` sector merges with the one the platform already has.
-- **An author and a marking on every object.** `created_by_ref` points to the `Example CERT` organization, and `object_marking_refs` to TLP:GREEN. Analysts can then filter by source, and markings restrict who sees the data.
-- **A confidence on every object.** The feed rates each item; when the worker writes it, the platform caps it at the maximum confidence level of the connector's user.
+- **An author and a marking on every object you import.** `created_by_ref` points to the `Example CERT` organization, and `object_marking_refs` to TLP:GREEN; only the organization itself and the marking go without. Analysts can then filter by source, and markings restrict who sees the data.
+- **A confidence on every object of a feed item.** The feed rates each item; when the worker writes it, the platform caps it at the maximum confidence level of the connector's user.
 
 Two OpenCTI properties extend the STIX indicator: `x_opencti_main_observable_type`, the observable type the pattern detects, and `x_opencti_create_observables`, which makes the worker also create the observable.
 
@@ -358,7 +358,7 @@ class FeedUnavailable(Exception):
 
 A run can also report errors without raising: `process()` returns a list of dictionaries with `code`, `message` and `criticity`, or calls `self.helper.connector_info.add_error(code, message, criticity)`. The helper logs and drops an error that is not valid, such as a criticity that is not an integer.
 
-An error of criticity 40 or more that `process()` returns or raises fails the run: the **Last run** date of the connector stays at the last run without such an error. An error added with `add_error()` is reported, but does not change the **Last run** date. The errors of a run replace those of the run before. The platform keeps the 20 most critical, one per code, and drops them 10 minutes after the last ping that sent them. The connector's page does not show them: read them through the API, with the **Access connectors** capability:
+An error of criticity 40 or more that `process()` returns or raises fails the run: the **Last run** date of the connector stays at the last run without such an error. An error added with `add_error()` is reported, but does not change the **Last run** date. The errors of a run replace those of the run before. The platform keeps the 20 most critical, one per code, and drops them 10 minutes after the last ping that sent them. Within a minute, the connector's page shows each error in a banner, with its code and its message, URLs removed and cut at 200 characters: **This connector is degraded** for an error under 40, **This connector is not working** for 40 or more. To read their criticity, query the API with the **Access connectors** capability:
 
 ```graphql
 query {

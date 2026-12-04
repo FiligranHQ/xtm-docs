@@ -29,6 +29,7 @@ OpenCTI offers several ways in for code, and they do not do the same job. The Gr
 | Serve a tool that speaks Trusted Automated Exchange of Intelligence Information (TAXII) 2.1 | TAXII collection | `/taxii2/root/collections/{id}/objects/` | [Share knowledge with your security tools](/opencti/use/share/feeds/#create-a-taxii-collection) |
 | Let a partner push STIX objects into OpenCTI | TAXII push | `/taxii2/root/collections/{id}/objects/` (`POST`) | [Let partners push intelligence to you](/opencti/use/ingest/taxii-push/) |
 | Import, enrich or export data continuously, as a component of the platform | Connector | Queues and `/graphql` | [Connectors](/develop/integration-model/connectors/) |
+| Download a file the platform stores: an import, an export, an attachment | File storage | `/storage/get/{file}` | [HTTP endpoints](/reference/opencti/http-endpoints/#files) |
 | Let an AI assistant or an AI agent query OpenCTI | Model Context Protocol (MCP) server of XTM One | `/mcp/opencti` on XTM One | [MCP servers](/develop/apis/mcp/) |
 | Script OpenAEV scenarios, simulations and results | OpenAEV REST API | `/api` | [REST API](/develop/apis/rest/) |
 
@@ -56,7 +57,7 @@ A connector can combine these: a stream connector listens to a live stream and w
 | API token | `Authorization: Bearer` followed by the token | **Allow token usage** |
 | Login and password | `Authorization: Basic` followed by `login:password` in Base64 | **Allow basic auth usage** |
 
-Both capabilities sit under **API usage with authorization header** in the role editor. A user creates tokens in the **API access** card of their profile, with a duration from 30 days to unlimited: see [Get an API token](/develop/apis/graphql/#get-an-api-token). On top of that, feeds and live streams need **Access data sharing**, and a feed or a live stream made public needs no credential at all.
+Both capabilities sit under **API usage with authorization header** in the role editor. A user creates tokens in the **API access** card of their profile, with a duration from 30 days to unlimited: see [Get an API token](/develop/apis/graphql/#get-an-api-token). On top of that, CSV feeds, TAXII collections and live streams need **Access data sharing**, and one made public needs no credential at all.
 
 :::only{opencti=">=7.261127"}
 Prefer the API token: Basic authentication sends a password with every request. An administrator can turn it off for the whole platform with **Allow API Basic authentication**, and a new platform starts with it off. With `app:authentication:secure_by_default` set to `true`, the platform also refuses it to the accounts that two-factor authentication applies to. See [Send a first request](/develop/apis/graphql/#send-a-first-request).
@@ -88,6 +89,20 @@ A platform that turns on the secure HTTP defaults (`app:http:secure_by_default` 
 :::
 
 A platform engineer changes them in the configuration: see the [configuration reference](/reference/opencti/configuration/).
+
+:::only{opencti=">=7.261204"}
+## Missing files and unknown login providers
+
+The file endpoints of OpenCTI (`/storage/get/`, `/storage/view/`, `/storage/html/`, `/storage/encrypted/` and the files embedded in an entity's content) answer HTTP `404` when the file does not exist, when its content is missing from the object storage, or when the user may not read it. The body is the same in every case, so it does not reveal that a file exists: `{"status":"error","error":"File not found or restricted","request_id":"…"}`. A request without valid credentials answers `403`; any other failure of these endpoints still answers `503`.
+
+The login endpoint `/auth/{provider}` answers `404` for a provider that is not a single sign-on provider enabled on the platform. A browser that comes back to `/auth/{provider}/callback` for such a provider returns to the login page, with the error `Invalid authentication, please ask your administrator`.
+:::
+
+:::only{opencti="<7.261204"}
+## Missing files and unknown login providers
+
+The file endpoints of OpenCTI (`/storage/get/`, `/storage/view/`, `/storage/html/`, `/storage/encrypted/`) answer HTTP `503` when the file does not exist or the user may not read it, with `File not found or restricted` in the `error` field of the body: read that field before a script retries. The login endpoint `/auth/{provider}` answers `503` for an unknown provider.
+:::
 
 ## What's next
 

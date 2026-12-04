@@ -51,7 +51,7 @@ This needs an Enterprise Edition license: without it, **Platform organization** 
 
 :::
 
-From then on, members of the main organization see all the data their markings allow. Members of other organizations only see what is shared with one of their organizations. Service accounts count as members of the main organization without being listed among its users. The **Allow users to view users of other organizations** option of **Users visibility** turns off.
+From then on, members of the main organization see all the data their markings allow. Members of other organizations only see what is shared with one of their organizations, the objects whose authorized members include them, and their own individual. Segregation never restricts organizations, sectors, locations, or objects such as labels and markings: members of every organization see them, within their markings. Service accounts count as members of the main organization without being listed among its users. The **Allow users to view users of other organizations** option of **Users visibility** turns off.
 
 ## Delegate user management to organization administrators
 
@@ -83,6 +83,14 @@ Deleting a user also removes them from the administrators of every organization 
 
 :::only{opencti="<7.261127"}
 Without other settings capabilities, an organization administrator finds **Users** and **Organizations** under :menu[Settings > Security].
+:::
+
+:::only{opencti=">=7.261204"}
+On a user of their organization, an organization administrator sees the **API Tokens** list, without **Generate Token** or **Revoke**. Generating or revoking another user's token needs **Manage credentials**: the user generates it on their profile, or a platform administrator does.
+:::
+
+:::only{opencti="<7.261204"}
+On a user of their organization, an organization administrator sees **Generate Token** and **Revoke** next to the **API Tokens**, but the platform refuses both: generating or revoking another user's token needs **Manage credentials**. The user generates it on their profile, or a platform administrator does.
 :::
 
 :::example[Let a member hotel manage its own analysts]
@@ -153,11 +161,11 @@ What travels with the share depends on the object:
 
 Partners who see two entities but not the relationship between them get empty widgets, because dashboards are built on relationships. When you share a bare entity, share its neighborhood too, with the playbook below.
 
-On a container restricted with authorized members, the **Share with an organization** button is disabled. The authorized members list decides who sees it, even organizations the container was never shared with.
+On a container restricted with authorized members, the **Share with an organization** button is disabled for the users who manage its authorized members. The authorized members list decides who sees it, even organizations the container was never shared with.
 
 ### At creation
 
-Objects created by a user who is not in the main organization are shared with that user's organizations.
+Objects created by a user who is not in the main organization are shared with that user's organizations, unless the user has **Restrict organization access** and sets the organizations themselves. Types that segregation never restricts, such as organizations, locations and labels, are not shared.
 
 :::only{opencti=">=7.260811"}
 The same goes for a service account that you add to other organizations. To send everything a connector ingests to an organization, add the connector's service account to that organization: no playbook needed. Everything the connector brings later is shared too, so review its scope when it changes.
@@ -177,7 +185,7 @@ A playbook shares recurring knowledge reliably. To share an entity with its neig
 4. Add **Share with organizations** and select the **Target organizations**.
 
    :::only{opencti=">=7.260811"}
-   Set **Apply to** to **All elements in the bundle**. Left on **Only main element in the bundle**, it shares the entity alone. **Apply with filters** narrows what is shared.
+   Set **Apply to** to **All elements in the bundle**. Left on **Only main element in the bundle**, it shares the entity alone. **Apply when** narrows what is shared.
    :::
 
    :::only{opencti="<7.260811"}
@@ -191,7 +199,7 @@ A playbook shares recurring knowledge reliably. To share an entity with its neig
 ::::example[Share the threats against hotels with a member hotel]
 Example CERT tracks the intrusion sets that target hotels, labeled `hotel-sector`, and wants Grand Meridian Hotels to see each of them with its neighborhood.
 
-1. **Listen knowledge events**, with a filter on the entity type Intrusion set and the label `hotel-sector`.
+1. **Listen knowledge events**, with **update** turned on and a filter on the entity type Intrusion set and the label `hotel-sector`.
 2. **Apply predefined rule**, **Rule to apply**: **Resolve neighbors relations and entities (add in bundle)**.
 3. **Share with organizations**, **Target organizations**: Grand Meridian Hotels.
 

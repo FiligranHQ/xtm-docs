@@ -1,0 +1,6 @@
+{
+  "branch": "release/opencti-7.261204.0",
+  "commit": "932853e17493fab179a39ada302d9d97d74781eb",
+  "base": "3fd958a7bce2c4e1329b7bd8ffdfac12885c3940",
+  "pr": 424
+}

@@ -86,8 +86,32 @@ A relationship goes from one entity to another, and the type of relationship dep
 :::steps
 
 1. Open the report, grouping or case and go to its **Entities** tab, or its **Observables** tab for observables.
-2. Click the add button. The **Add entities** panel opens.
+2. Click **Add entity**, or **Add observable** on the **Observables** tab. The **Add entities** panel opens, or the **Add observables** panel.
 3. Search for the objects and click each one. It is added to the container at once.
+
+:::
+
+::screenshot{id=opencti-ingest-manual-container-add-panel alt="The Add entities panel of a report, with the Create an entity button at its top and the list of entities to click to add them."}
+
+When an object does not exist yet, click **Create an entity**, or **Create an observable**, at the top of the panel, fill in the form and click **Create**.
+
+:::only{opencti=">=7.261204"}
+
+### Objects created from a container join it
+
+An object you create from the **Add entities** panel of a report, grouping or case is added to that container: you do not search for it and click it afterwards. A message confirms both, such as **Malware created and added to the Report**, with an **Undo** button that takes the object out of the container again. Undo removes it from the container only: the object stays in OpenCTI.
+
+- **Several entities at once**: entities created with **Create multiple entities** are added together once all of them exist. The result of the creation ends with a line such as "2 entities added to the Report", with its own **Undo**.
+- **An observable with its indicator**: when you turn on **Create an indicator from this observable**, the indicator joins the container too.
+- **An object that already existed**: when what you create matches an object the container already holds, OpenCTI updates that object and adds nothing; the message says **Already in the Report**.
+- **Enforced references**: when the container's type has **Enforce references** on, the **Reference modification** dialog asks for the references of the add. Cancel it, and the objects are created but not added to the container.
+- **Content mapping**: the objects you create while you map the **Content** of a container are not added on their own.
+
+:::
+
+:::only{opencti="<7.261204"}
+
+An object you create from the **Add entities** panel is not added to the container on its own: once it is created, search for it in the panel and click it.
 
 :::
 

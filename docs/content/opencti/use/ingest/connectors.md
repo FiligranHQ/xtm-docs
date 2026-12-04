@@ -230,6 +230,10 @@ Each work shows its **Status**, its **Work start time** and **Work end time**, t
 
 Each line gives the **Timestamp**, the **Code**, the **Message** and the **Source** object; **Details** shows the object and, for a relationship, its **From** and **To**. Only the first 100 errors of a work are listed. The [error reference](/reference/opencti/errors/) explains the messages.
 
+:::only{opencti=">=7.261204"}
+A work that reached this limit shows `100+` on its errors button: more objects may have failed than the list shows.
+:::
+
 ::screenshot{id=opencti-ingest-connectors-works alt="The Works tab of a connector lists a completed work with its start and end times, its operations completed out of the total, a full progress bar, and a button counting its errors."}
 
 A work that never ends usually means the connector stopped in the middle of a run. Many warnings about confidence mean the connector's account has a lower confidence level than the knowledge it tries to update: ask an administrator whether to raise it.

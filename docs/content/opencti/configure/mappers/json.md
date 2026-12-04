@@ -17,7 +17,7 @@ A JSON mapper turns what a partner's API returns, such as the threats it tracks 
 ## Before you start
 
 - Your role has the **Manage data mappers** capability.
-- You have a sample of the API response, no more than 50 lines and 1 MB, to test the mapper. Ask the provider for one, or save one from their documentation.
+- You have a sample of the API response, a JSON file of 1 MB at most, to test the mapper. Ask the provider for one, or save one from their documentation.
 
 ## The JSON paths you need
 
@@ -38,7 +38,7 @@ A JSON document is a tree, while a mapper is a flat list of **representations**,
 
 1. The **Entity path mapping** of a representation selects the items it turns into objects, for example `$.threats[*]` for every element of a `threats` array.
 2. Each attribute has a **JSON Path** that reads its value inside one item: `$` is the item itself.
-3. The **Identifier** of a representation is a path to a value that names each item, such as `$.name`. Other representations use it to find that item when they refer to it: a relationship, or an attribute such as the author. Items that share an identifier make a single object: the first one read is kept.
+3. The **Identifier** of a representation is a path to a value that names each item, such as `$.name`. Other representations use it to find that item when they refer to it: a relationship, or an attribute such as the author. When several items share an identifier, a reference finds the first one read. The items still make separate objects, unless their key attributes, such as the name of an intrusion set, are the same.
 
 ::diagram{id=opencti-json-mapper-paths}
 
@@ -47,7 +47,7 @@ The identifier is what CSV mappers do not need: in a CSV file, everything on a r
 ## An example
 
 :::example[Read the threats and addresses of a partner API]
-The partner API `https://api.example.com/v1/threats` returns the threats it tracks, with the IP addresses each one uses:
+The partner API `https://api.example.com/v1/threats` returns the threats it tracks, with the IP addresses each one uses. Each address repeats the name of its threat:
 
 ```json
 {
@@ -56,8 +56,8 @@ The partner API `https://api.example.com/v1/threats` returns the threats it trac
       "name": "Velvet Harbor",
       "first_seen": "2025-03-04T00:00:00Z",
       "addresses": [
-        { "ip": "203.0.113.31" },
-        { "ip": "198.51.100.44" }
+        { "ip": "203.0.113.31", "threat": "Velvet Harbor" },
+        { "ip": "198.51.100.44", "threat": "Velvet Harbor" }
       ]
     }
   ]
@@ -70,9 +70,11 @@ To create an Intrusion Set, two IPv4 addresses and a relationship between each a
 | --- | --- | --- | --- |
 | Intrusion Set | `$.threats[*]` | `$.name` | name: `$.name`; first seen: `$.first_seen` |
 | IPv4 address | `$.threats[*].addresses[*]` | `$.ip` | value: `$.ip` |
-| Relationship **related to** | `$.threats[*]` | | `from`: the IPv4 address representation, identifier `$.addresses[*].ip`; `to`: the Intrusion Set representation, identifier `$.name` |
+| Relationship **related to** | `$.threats[*].addresses[*]` | | `from`: the IPv4 address representation, identifier `$.ip`; `to`: the Intrusion Set representation, identifier `$.threat` |
 
-The relationship reads each threat. Its `from` path returns the two IP addresses of the threat, which match the identifiers of two IPv4 objects; its `to` path returns the name of the threat. The test finds three entities, Velvet Harbor, 203.0.113.31 and 198.51.100.44, and two relationships: each address related to Velvet Harbor.
+The relationship reads each address. Its `from` path returns the IP address, which matches the identifier of one IPv4 object; its `to` path returns the name of the threat, which matches the identifier of the Intrusion Set. The test finds three entities, Velvet Harbor, 203.0.113.31 and 198.51.100.44, and two relationships: each address related to Velvet Harbor.
+
+A `from` or `to` path must return one value per item. Read from a threat, `$.addresses[*].ip` returns two: OpenCTI joins them with a comma, finds no object, and makes no relationship.
 :::
 
 An identifier can combine several paths separated by commas, when one value is not enough to tell items apart.
@@ -84,7 +86,7 @@ If you leave the identifier of a reference empty, the reference points to every 
 ::::steps
 
 1. Open :menu[Data > Processing > JSON Mappers] and click **Create a JSON mapper**.
-2. Give the mapper a **Name**. It is the only field required to save.
+2. Give the mapper a **Name**. The form requires it, and OpenCTI creates the mapper only once it is valid: see [Check and test the mapper](#check-and-test-the-mapper).
 3. Next to **Representations for entity**, click the add button, expand the new representation and pick its **Entity type**.
 4. Fill the **JSON Path** of **Entity path mapping**, and the **JSON Path** of **Identifier** if other representations refer to this one.
 5. Fill the **JSON Path** of each attribute. Mandatory attributes are marked with an asterisk.
@@ -107,24 +109,44 @@ If you leave the identifier of a reference empty, the reference points to every 
 
 ## Read dates and lists, fill missing values
 
-The settings button next to the path of an attribute opens **Attribute mapping configuration**, with the same options as in CSV mappers: a **Date pattern** when dates are not in ISO 8601, in [Luxon](https://moment.github.io/luxon/#/parsing?id=table-of-tokens) tokens such as `dd/MM/yyyy`; a **List separator** when one string holds several values; and a **Default value** for when the field is missing. When a path returns an array, a multiple attribute such as the labels takes every value, without a separator. Markings take a policy: **Use default marking definitions of the user** or **Let the user choose marking definitions**. See [Map CSV files to knowledge](/opencti/configure/mappers/csv/#fill-missing-values).
+The settings button next to the path of an attribute opens **Attribute mapping configuration**, with the same options as in CSV mappers: a **Date pattern** when dates are not in ISO 8601, in [Luxon](https://moment.github.io/luxon/#/parsing?id=table-of-tokens) tokens such as `dd/MM/yyyy`; and a **Default value** for when the field is missing. A multiple attribute also shows a **List separator**, but a JSON mapper does not split strings with it: a multiple attribute such as the labels needs a path that returns an array, and takes every value of it. Markings take a policy: **Use default marking definitions of the user** or **Let the user choose marking definitions**. See [Map CSV files to knowledge](/opencti/configure/mappers/csv/#fill-missing-values).
 
 ## Check and test the mapper
 
-The list shows the **Validity** of each mapper: a mapper is valid when every representation has all its mandatory attributes mapped. Only valid mappers can be used.
+The list shows the **Validity** of each mapper. A JSON mapper is valid when:
+
+- It has at least one representation.
+- Each representation has an **Entity path mapping** and an entity type OpenCTI knows.
+- Every attribute the data model requires has a JSON path or a default value, set in the mapper or in the settings of the entity type.
+- A reference that holds one object, such as the author, points to one representation.
+- No representation refers to itself, or to a representation that refers back to it.
+
+A JSON feed lists every mapper, valid or not: check the validity before you pick one.
+
+:::only{opencti=">=7.261204"}
+A mapper written outside the form, in an exported file or through the API, can compute an attribute or a variable with a formula. OpenCTI accepts a formula only when it is a single JavaScript expression, without the `<?` and `?>` template delimiters. Otherwise the API refuses to create the mapper, an imported mapper shows as not valid in the list, and running it fails.
+:::
 
 :::steps
 
 1. In the creation or edition panel, click **Test**. The **Testing JSON mapper** dialog opens.
 2. Select your sample file and click **Test**.
-3. Read the number of **Entities** and **Relationships** under **Objects found**, and the STIX 2.1 bundle produced.
+3. Read the number of **Entities** and **Relationships** under **Objects found**, and the first 50 STIX 2.1 objects the mapper made.
 
 :::
 
-If a relationship is missing from the result, check that its identifier paths return exactly the values the identifiers of the other representations return. A reference that can hold only one object, such as the author, fails when its path matches several.
+:::only{opencti=">=7.260811"}
+The test stops after the first 50 objects the mapper makes: the numbers under **Objects found** count those objects only.
+:::
+
+:::only{opencti="<7.260811"}
+The test maps the whole file: the numbers under **Objects found** count every object, and the dialog shows the first 50.
+:::
+
+If a relationship is missing from the result, check that its identifier paths return exactly the values the identifiers of the other representations return, one value per item. A reference that can hold only one object, such as the author, finds nothing when its path returns several values. It fails when its identifier is empty and the representation it points to made several objects.
 
 :::warning
-The test checks the mapping only, not the values or the settings of the entity types, so an object of the test result can still be refused when the feed runs. It also blocks the platform while it runs: keep the sample small.
+The test checks the mapping only, not the values or the settings of the entity types, so an object of the test result can still be refused when the feed runs. Keep the sample small: the dialog refuses a file over 1 MB.
 :::
 
 ## Use the mapper

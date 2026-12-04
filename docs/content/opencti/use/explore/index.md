@@ -312,6 +312,10 @@ When the type has a FINTEL template, **Generate an export** can produce a PDF fr
 Each change fits on one line, cut when it is long: hover the line to read the whole message. A chevron at the end of the line marks a change with details to open. In **Knowledge log details**, a long description or content reads as plain text rather than as its formatting code.
 :::
 
+:::only{opencti=">=7.261204"}
+The dates and measures written in the messages follow your settings, as in **Most recent history** and the rest of the interface: dates in your language and in the time zone of your browser, and the height and weight of an individual threat actor in your unit system. See [Set how the platform looks and reads](/opencti/use/profile/#set-how-the-platform-looks-and-reads).
+:::
+
 ## Display an identity as an author
 
 Organizations, individuals and systems are also the authors of knowledge. On their page, **Display as** switches between **Knowledge entity**, what is known about the identity, and **Author**, what it published. [Explore entities](/opencti/use/explore/entities/) explains both views and how to judge a source with them.

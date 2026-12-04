@@ -10,7 +10,7 @@ owner: docs-opencti
 last_reviewed: 2026-11-01
 ---
 
-A service account is a user for a machine: a connector, an ingestion feed or a script that calls the API. It authenticates with an API token, never with a password, so it cannot log in to the web interface. This page shows how to create one, how it differs from a user, and how to convert an account. For the general model, read [How access control works](/opencti/administer/access-control/).
+A service account is a user for a machine: a connector, an ingestion feed or a script that calls the API. It authenticates with an API token, never with a password, so it cannot log in with the login form. This page shows how to create one, how it differs from a user, and how to convert an account. For the general model, read [How access control works](/opencti/administer/access-control/).
 
 ## Before you start
 
@@ -65,13 +65,26 @@ Every enrichment the connector writes then shows IP reputation connector as its 
 
 ## How a service account differs from a user
 
-- **No password.** It cannot log in to the web interface, only call the API with its token, and has no password to change.
-- **No notifications.** It receives no notifications or digests, and its page has no **Triggers and Digests**.
+- **No password.** It cannot log in with the login form, only call the API with its token, and has no password to change. Leave its **Email address** empty, or give it one that none of your login providers (SSO, certificate, headers) returns.
+- **No email or in-app notifications.** It receives no email and no notification in the interface, and its page has no **Triggers and Digests**.
+
+  :::only{opencti=">=7.261127"}
+  A trigger or a digest that names it directly as a recipient, not through a group or an organization, reaches it through a webhook notifier only: see [Notifiers](/opencti/configure/notifiers/).
+  :::
+
+  :::only{opencti="<7.261127"}
+  A trigger or a digest that names it as a recipient never reaches it.
+  :::
+
 - **Always in the platform organization.** When a platform organization is set, a service account counts as a member of it, in addition to its own organizations, so organization segregation never blocks its ingestion. It can also log in without any organization.
 - **Visible to all.** Every user who can pick users in a list sees service accounts, whatever their organizations.
 - **Not held back by authorized members.** It reads and changes objects restricted to named users, groups or organizations, even when it is not one of them, as long as it has their markings. A connector can therefore keep updating a restricted report or case. See [Restrict one object to chosen people](/opencti/administer/sharing/#rules-that-surprise-people).
 
 The **API Tokens** section of the account lists its tokens with when each was **Last Used**, or **Never used**, and when it **Expires At**. A token that expires within seven days shows **Expires soon**: generate the next one, update the connector, then revoke the old one. **Revoke** a token when the connector that used it is removed, or when it leaked. An expired token is refused, and the connector stops writing.
+
+:::only{opencti=">=7.261204"}
+Generating and revoking the tokens of another account takes **Manage credentials**: only users with it see **Generate Token** and **Revoke**. An organization administrator sees the **API Tokens** of the accounts they administer, without these buttons.
+:::
 
 :::only{opencti=">=7.261127"}
 A connector that XTM Composer deploys gets a token of its own on the account it runs as, named `Composer managed token (connector: <connector id>)`. OpenCTI issues it and hands it to the connector as `OPENCTI_TOKEN`: you never copy it. If you revoke it, OpenCTI issues a new one the next time XTM Composer reads the connector's configuration. Deleting the connector, or making it run as another account, revokes its token. See [XTM Composer architecture](/deploy/integrations/architecture/).
@@ -91,7 +104,7 @@ A connector started with `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true` works diff
 
 Open the user and click **Convert**, then **Convert** in the dialog.
 
-- **User to service account**: the password is deleted, so the account can no longer log in to the interface. It joins the platform organization. Its ID and tokens stay, so what it created keeps its author and integrations keep working. You can convert it back.
+- **User to service account**: the password is deleted, so the account can no longer log in with the login form. It joins the platform organization. Its ID and tokens stay, so what it created keeps its author and integrations keep working. You can convert it back.
 
   :::only{opencti=">=7.261127"}
   It stops receiving emails and notifications in the interface. A trigger that names it as a recipient still reaches it through a webhook notifier: see [Notifiers](/opencti/configure/notifiers/).

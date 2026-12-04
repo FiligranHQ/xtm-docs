@@ -1,6 +1,6 @@
 {
-  "version": "7.261127.0",
-  "source": "OpenCTI-Platform/opencti@1341db4",
+  "version": "7.261204.0",
+  "source": "OpenCTI-Platform/opencti@160c555",
   "themes": [
     "Basic parameters",
     "Network and security",
@@ -1821,7 +1821,8 @@
       "declared": true,
       "read": true,
       "files": [
-        "database/session.js"
+        "database/session.js",
+        "modules/session/session-presence-domain.ts"
       ],
       "default": "shared",
       "theme": "Basic parameters",
@@ -1851,7 +1852,20 @@
       ],
       "default": 30000,
       "theme": "Network and security",
-      "description": "Time, in milliseconds, before a session is logged out once its last browser tab is closed (default 30000), when the platform logs out such sessions."
+      "description": "Time, in milliseconds, before a session is logged out once its last browser tab is closed (default 30000), when **Logout when the last tab is closed** is on in Settings > Security > Authentications, which shows it read-only as **Grace period before logout**. It covers page reloads and short network losses: raise it if users behind an unstable network are logged out while a tab is still open."
+    },
+    {
+      "key": "app:session_presence:lease_ttl",
+      "env": "APP__SESSION_PRESENCE__LEASE_TTL",
+      "type": "number",
+      "declared": true,
+      "read": true,
+      "files": [
+        "modules/session/session-presence-domain.ts"
+      ],
+      "default": 30000,
+      "theme": "Network and security",
+      "description": "Lifetime, in milliseconds, of the lease each open browser tab holds in Redis while **Logout when the last tab is closed** is on (default 30000). The platform node that holds the tab's connection renews it every third of this time, so the tabs are counted across every node; when a node stops answering, the leases of its tabs expire after this time, and their sessions are logged out after the grace period (`app:session_presence:grace_period`) unless the tabs reconnect to another node. A shorter time notices a stopped node sooner, at the cost of more frequent writes to Redis."
     },
     {
       "key": "app:session_timeout",
@@ -2260,6 +2274,18 @@
       "default": true,
       "theme": "Engines, Schedules and Managers",
       "description": "Enable/disable the data sanity manager, which runs the platform's data repair operations (such as fixing case-sensitive duplicated ids), scheduled or requested on demand."
+    },
+    {
+      "key": "data_sanity_manager:inferred_standard_id_requests_per_second",
+      "env": "DATA_SANITY_MANAGER__INFERRED_STANDARD_ID_REQUESTS_PER_SECOND",
+      "type": "string",
+      "declared": false,
+      "read": true,
+      "files": [
+        "modules/dataSanity/operations/inferredRelationshipStandardId.ts"
+      ],
+      "theme": "Engines, Schedules and Managers",
+      "description": "Throttle of the `inferredRelationshipStandardId` data sanity operation, passed as `requests_per_second` to the update by query of Elasticsearch or OpenSearch (default `1000`, not in `default.json`). Lower it to spare a loaded cluster; `-1` removes the throttle. Any other value that is not a positive number falls back to `1000` with a warning."
     },
     {
       "key": "data_sanity_manager:interval",
@@ -5040,7 +5066,20 @@
       ],
       "default": 2,
       "theme": "Technical customization",
-      "description": "Number of idle worker threads kept ready to render EJS templates (email and notification templates) in isolation. A render beyond this number starts a new worker; raise it if the platform sends many emails or notifications at once."
+      "description": "Number of idle worker threads kept ready to render EJS templates (email and notification templates) in isolation. A render beyond this number starts a new worker, up to `safe_ejs:max_pool_size` where the platform has it; raise it if the platform sends many emails or notifications at once."
+    },
+    {
+      "key": "safe_ejs:max_pool_size",
+      "env": "SAFE_EJS__MAX_POOL_SIZE",
+      "type": "number",
+      "declared": true,
+      "read": true,
+      "files": [
+        "utils/safeEjs.pool.ts"
+      ],
+      "default": 4,
+      "theme": "Technical customization",
+      "description": "Maximum number of worker threads that render EJS templates (email and notification templates) at the same time. Each worker holds its own memory, up to the `safe_ejs:resource_limits` keys: this bounds the memory renders use. When every worker is busy, the next render waits for a free one, in arrival order, and the wait does not count in its 5-second timeout. Raise it if many emails or notifications are sent at once and the platform has memory to spare."
     },
     {
       "key": "safe_ejs:max_renders_per_worker",
@@ -5118,6 +5157,45 @@
       ],
       "theme": "Network and security",
       "description": "Named secrets that the authentication providers configured in the interface (OIDC, SAML, LDAP) reference instead of storing a value. Each secret is set as `secrets:<name>:value` (environment variable `SECRETS__<NAME>__VALUE`) or fetched from a remote credentials provider under `secrets:<name>:credentials_provider`."
+    },
+    {
+      "key": "session_presence_manager:enabled",
+      "env": "SESSION_PRESENCE_MANAGER__ENABLED",
+      "type": "boolean",
+      "declared": true,
+      "read": true,
+      "files": [
+        "modules/session/session-presence-manager.ts"
+      ],
+      "default": true,
+      "theme": "Engines, Schedules and Managers",
+      "description": "Enable/disable the session presence manager, which logs out the sessions whose last browser tab is closed, when **Logout when the last tab is closed** is on. `true` by default. With sessions held in memory (`app:session_manager` set to another value than `shared`), it only runs on the nodes that serve the API. When it is off on every node, Settings > Security > Authentications warns that no session is logged out when its last tab is closed."
+    },
+    {
+      "key": "session_presence_manager:interval",
+      "env": "SESSION_PRESENCE_MANAGER__INTERVAL",
+      "type": "number",
+      "declared": true,
+      "read": true,
+      "files": [
+        "modules/session/session-presence-manager.ts"
+      ],
+      "default": 5000,
+      "theme": "Engines, Schedules and Managers",
+      "description": "Interval, in ms, between two runs of the session presence manager, which checks the sessions whose grace period has ended (5000 by default)."
+    },
+    {
+      "key": "session_presence_manager:lock_key",
+      "env": "SESSION_PRESENCE_MANAGER__LOCK_KEY",
+      "type": "string",
+      "declared": true,
+      "read": true,
+      "files": [
+        "modules/session/session-presence-manager.ts"
+      ],
+      "default": "session_presence_manager_lock",
+      "theme": "Engines, Schedules and Managers",
+      "description": "Lock key for the manager in Redis"
     },
     {
       "key": "smtp:auth_type",
@@ -5385,6 +5463,58 @@
       "description": "SMTP username (Basic Auth only)"
     },
     {
+      "key": "sync_inflight_cleanup_manager:enabled",
+      "env": "SYNC_INFLIGHT_CLEANUP_MANAGER__ENABLED",
+      "type": "boolean",
+      "declared": false,
+      "read": true,
+      "files": [
+        "manager/syncInflightCleanupManager.ts"
+      ],
+      "default": "ENABLED_SYNC_MANAGER_FILE_REFERENCE_MODE",
+      "theme": "Engines, Schedules and Managers",
+      "description": "Enable/disable the manager that deletes the files the synchronizers staged in file reference mode and that no worker consumed. Unset, it follows `sync_manager:file_reference_mode_enabled`: set it to `true` to keep cleaning up after you turn file reference mode off."
+    },
+    {
+      "key": "sync_inflight_cleanup_manager:interval",
+      "env": "SYNC_INFLIGHT_CLEANUP_MANAGER__INTERVAL",
+      "type": "number",
+      "declared": true,
+      "read": true,
+      "files": [
+        "manager/syncInflightCleanupManager.ts"
+      ],
+      "default": 3600000,
+      "theme": "Engines, Schedules and Managers",
+      "description": "Interval between two runs of the sync inflight cleanup manager, in ms (1 hour by default)."
+    },
+    {
+      "key": "sync_inflight_cleanup_manager:lock_key",
+      "env": "SYNC_INFLIGHT_CLEANUP_MANAGER__LOCK_KEY",
+      "type": "string",
+      "declared": true,
+      "read": true,
+      "files": [
+        "manager/syncInflightCleanupManager.ts"
+      ],
+      "default": "sync_inflight_cleanup_manager_lock",
+      "theme": "Engines, Schedules and Managers",
+      "description": "Lock key for the manager in Redis"
+    },
+    {
+      "key": "sync_inflight_cleanup_manager:ttl",
+      "env": "SYNC_INFLIGHT_CLEANUP_MANAGER__TTL",
+      "type": "number",
+      "declared": true,
+      "read": true,
+      "files": [
+        "manager/syncInflightCleanupManager.ts"
+      ],
+      "default": 604800000,
+      "theme": "Engines, Schedules and Managers",
+      "description": "Age, in ms, after which the sync inflight cleanup manager deletes a staged file that no worker consumed (604800000, one week, by default)."
+    },
+    {
       "key": "sync_manager:enabled",
       "env": "SYNC_MANAGER__ENABLED",
       "type": "boolean",
@@ -5410,6 +5540,45 @@
       "default": 300000,
       "theme": "Engines, Schedules and Managers",
       "description": "Timeout, in ms, to download from the remote platform a file attached to a synchronized entity or an image embedded in its description. A file that takes longer is skipped."
+    },
+    {
+      "key": "sync_manager:file_reference_mode_enabled",
+      "env": "SYNC_MANAGER__FILE_REFERENCE_MODE_ENABLED",
+      "type": "boolean",
+      "declared": true,
+      "read": true,
+      "files": [
+        "config/conf.js"
+      ],
+      "default": false,
+      "theme": "Engines, Schedules and Managers",
+      "description": "File reference mode of the OpenCTI streams (synchronizers), `false` by default. When `true`, a file attached to a created or updated object that is larger than `sync_manager:file_reference_mode_size_threshold_kb` is copied to the platform's file storage and the bundle sent to the workers carries a reference to it instead of the file's content; smaller files, and the files of external references, still travel inside the bundle. Turn it on when the remote platform holds large files, such as malware samples or PDF reports, that weigh on RabbitMQ and on the workers' memory. Also starts the sync inflight cleanup manager."
+    },
+    {
+      "key": "sync_manager:file_reference_mode_max_size_mb",
+      "env": "SYNC_MANAGER__FILE_REFERENCE_MODE_MAX_SIZE_MB",
+      "type": "number",
+      "declared": true,
+      "read": true,
+      "files": [
+        "manager/syncManager.js"
+      ],
+      "default": 5120,
+      "theme": "Engines, Schedules and Managers",
+      "description": "In file reference mode, largest file, in MB, that a synchronizer stages in the file storage (5120 by default). A larger file is skipped, with a warning in the platform log."
+    },
+    {
+      "key": "sync_manager:file_reference_mode_size_threshold_kb",
+      "env": "SYNC_MANAGER__FILE_REFERENCE_MODE_SIZE_THRESHOLD_KB",
+      "type": "number",
+      "declared": true,
+      "read": true,
+      "files": [
+        "manager/syncManager.js"
+      ],
+      "default": 5000,
+      "theme": "Engines, Schedules and Managers",
+      "description": "In file reference mode, size in KB above which a synchronized file is staged in the file storage rather than sent inside the bundle (5000 by default)."
     },
     {
       "key": "sync_manager:interval",
@@ -5683,17 +5852,6 @@
       "default": "",
       "theme": "XTM Suite",
       "description": "Tenant of OpenAEV in which the platform looks for the OpenAEV objects that match its own, for an OpenAEV that serves several tenants. Unset, the default tenant of OpenAEV. Behind the `XTM_COUNTERPARTS` feature flag."
-    },
-    {
-      "key": "xtm:openaev_token",
-      "env": "XTM__OPENAEV_TOKEN",
-      "type": "string",
-      "declared": true,
-      "read": false,
-      "files": [],
-      "default": "",
-      "theme": "XTM Suite",
-      "description": "Declared in default.json; no code reads it in this version."
     },
     {
       "key": "xtm:openaev_url",

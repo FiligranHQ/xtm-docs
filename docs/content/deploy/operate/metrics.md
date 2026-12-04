@@ -243,6 +243,20 @@ Authentication and permission errors (`AUTH_REQUIRED`, `AUTH_FAILURE`, `FORBIDDE
 
 `opencti_api_direct_bulk` records the size of each bulk request that writes elements to Elasticsearch. `opencti_api_side_bulk` records the size of the bulk request that then updates the entities at both ends of the relationships it wrote. Both count the lines of the request: two for each document.
 
+:::only{opencti=">=7.261204"}
+### Session presence metrics
+
+The session presence metrics follow **Logout when the last tab is closed**, the [authentication setting](/opencti/administer/authentications/) that logs a session out once its last browser tab is gone. Every signed-in tab keeps a WebSocket open on `/graphql`: OpenCTI counts it as a tab connection of its session.
+
+| Metric | Type | What it measures |
+| --- | --- | --- |
+| `opencti_session_presence_connections` | Gauge | Tab connections this node serves, whether the setting is on or off. Each node counts its own: add them up across the nodes |
+| `opencti_session_presence_last_disconnections` | Counter | Sessions whose last tab connection closed, which starts their grace period. Counted only while the setting is on |
+| `opencti_session_presence_checks` | Counter | Checks of the sessions whose grace period is due, by result: `alive`, a tab came back or the grace period is not over; `logout`, the session was logged out; `released`, the session had already ended, or OpenCTI could not log it out |
+
+The result is the attribute `opencti.session_presence.result`, `opencti_session_presence_result` on the Prometheus endpoint. A check ends in `released` without a logout when the setting is off, or when several nodes serve the API with sessions held in memory (`app:session_manager` other than `shared`). The session presence manager runs the checks (`session_presence_manager:enabled`, on by default), on one node at a time under a lock, every 5 seconds: add the counter up across the nodes.
+:::
+
 :::only{opencti=">=7.261030"}
 ### Health and usage metrics
 
@@ -253,6 +267,10 @@ A background monitor refreshes these values, so a scrape never contacts a depend
 The usage metrics need their manager, which is off by default: set `PLATFORM_USAGE_METRICS_MANAGER__ENABLED=true`. A usage metric that could not be collected is left out, not exported as `0`.
 
 `opencti_queue_consumers` has one value for each `connector_type` declared on the push queues, such as `EXTERNAL_IMPORT` or `INTERNAL_ENRICHMENT`, and `UNKNOWN` for the queues without a type. OpenCTI does not add them up: sum the types that matter to you, such as the consumers of the import queues to follow the capacity of your workers.
+:::
+
+:::only{opencti=">=7.261204"}
+OpenCTI logs a dependency that stops answering as one outage, not one error for each failed check. When the outage starts, it logs `[HEALTH] Dependency check failed` at `error` level. While it lasts, it logs `[HEALTH] Dependency still unreachable` at `warn` level every 5 minutes, with the outage duration in `outageDurationMs` and the failed checks in `failedChecks`; the other failed checks log at `debug` level. When the dependency answers again, it logs `[HEALTH] Dependency reachable again` at `info` level. At the `error` level of xtm-docker, only the start of an outage shows: follow `opencti_dependency_up` to see when it ends.
 :::
 
 ### Node.js runtime metrics

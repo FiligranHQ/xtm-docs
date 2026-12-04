@@ -1,8 +1,8 @@
 {
   "name": "managers",
-  "version": "7.261127.0",
-  "source": "OpenCTI-Platform/opencti@1341db4 (opencti-platform/opencti-graphql/src/manager/activityManager.ts, opencti-platform/opencti-graphql/src/manager/clusterManager.ts, opencti-platform/opencti-graphql/src/manager/connectorManager.ts, opencti-platform/opencti-graphql/src/manager/dataSanityManager.ts, opencti-platform/opencti-graphql/src/manager/exclusionListCacheBuildManager.ts, opencti-platform/opencti-graphql/src/manager/exclusionListCacheSyncManager.ts, opencti-platform/opencti-graphql/src/manager/expiredManager.js, opencti-platform/opencti-graphql/src/manager/fileIndexManager.ts, opencti-platform/opencti-graphql/src/manager/garbageCollectionManager.ts, opencti-platform/opencti-graphql/src/manager/historyManager.ts, opencti-platform/opencti-graphql/src/manager/hubRegistrationManager.ts, opencti-platform/opencti-graphql/src/manager/indicatorDecayManager.ts, opencti-platform/opencti-graphql/src/manager/ingestionHealthManager.ts, opencti-platform/opencti-graphql/src/manager/ingestionManager.ts, opencti-platform/opencti-graphql/src/manager/managerModule.ts, opencti-platform/opencti-graphql/src/manager/notificationManager.ts, opencti-platform/opencti-graphql/src/manager/pirManager.ts, opencti-platform/opencti-graphql/src/manager/platformUsageMetricsManager.ts, opencti-platform/opencti-graphql/src/manager/playbookManager/playbookManager.ts, opencti-platform/opencti-graphql/src/manager/publisherManager.ts, opencti-platform/opencti-graphql/src/manager/retentionManager.ts, opencti-platform/opencti-graphql/src/manager/ruleManager.ts, opencti-platform/opencti-graphql/src/manager/syncManager.js, opencti-platform/opencti-graphql/src/manager/taskManager.js, opencti-platform/opencti-graphql/src/manager/telemetryManager.ts, opencti-platform/opencti-graphql/src/manager/workflowStatusCleanupManager.ts, opencti-platform/opencti-graphql/src/manager/xtmOneRegistrationManager.ts, opencti-platform/opencti-graphql/src/managers.ts, opencti-platform/opencti-graphql/src/modules/catalog/catalog-manager.ts, opencti-platform/opencti-front/lang/front/en.json, opencti-platform/opencti-front/src/private/components/settings/settings_managers/settingsManagersUtils.ts)",
-  "intro": "The 26 background managers of OpenCTI 7.261127.0, grouped as the Managers card of **Settings > Parameters** groups them, with how each one runs and the configuration keys that turn it on and tune it. In the code, 15 use the common manager registration (`registerManager`) and 11 still the older pattern, each started on its own; [How OpenCTI works](/opencti/concepts/architecture/#managers) explains what managers are and [Parameters](/opencti/configure/parameters/#check-dependencies-and-managers) how to check them.",
+  "version": "7.261204.0",
+  "source": "OpenCTI-Platform/opencti@160c555 (opencti-platform/opencti-graphql/src/manager/activityManager.ts, opencti-platform/opencti-graphql/src/manager/clusterManager.ts, opencti-platform/opencti-graphql/src/manager/connectorManager.ts, opencti-platform/opencti-graphql/src/manager/dataSanityManager.ts, opencti-platform/opencti-graphql/src/manager/exclusionListCacheBuildManager.ts, opencti-platform/opencti-graphql/src/manager/exclusionListCacheSyncManager.ts, opencti-platform/opencti-graphql/src/manager/expiredManager.js, opencti-platform/opencti-graphql/src/manager/fileIndexManager.ts, opencti-platform/opencti-graphql/src/manager/garbageCollectionManager.ts, opencti-platform/opencti-graphql/src/manager/historyManager.ts, opencti-platform/opencti-graphql/src/manager/hubRegistrationManager.ts, opencti-platform/opencti-graphql/src/manager/indicatorDecayManager.ts, opencti-platform/opencti-graphql/src/manager/ingestionHealthManager.ts, opencti-platform/opencti-graphql/src/manager/ingestionManager.ts, opencti-platform/opencti-graphql/src/manager/managerModule.ts, opencti-platform/opencti-graphql/src/manager/notificationManager.ts, opencti-platform/opencti-graphql/src/manager/pirManager.ts, opencti-platform/opencti-graphql/src/manager/platformUsageMetricsManager.ts, opencti-platform/opencti-graphql/src/manager/playbookManager/playbookManager.ts, opencti-platform/opencti-graphql/src/manager/publisherManager.ts, opencti-platform/opencti-graphql/src/manager/retentionManager.ts, opencti-platform/opencti-graphql/src/manager/ruleManager.ts, opencti-platform/opencti-graphql/src/manager/syncInflightCleanupManager.ts, opencti-platform/opencti-graphql/src/manager/syncManager.js, opencti-platform/opencti-graphql/src/manager/taskManager.js, opencti-platform/opencti-graphql/src/manager/telemetryManager.ts, opencti-platform/opencti-graphql/src/manager/workflowStatusCleanupManager.ts, opencti-platform/opencti-graphql/src/manager/xtmOneRegistrationManager.ts, opencti-platform/opencti-graphql/src/managers.ts, opencti-platform/opencti-graphql/src/modules/catalog/catalog-manager.ts, opencti-platform/opencti-graphql/src/modules/session/session-presence-manager.ts, opencti-platform/opencti-front/lang/front/en.json, opencti-platform/opencti-front/src/private/components/settings/settings_managers/settingsManagersUtils.ts)",
+  "intro": "The 28 background managers of OpenCTI 7.261204.0, grouped as the Managers card of **Settings > Parameters** groups them, with how each one runs and the configuration keys that turn it on and tune it. In the code, 17 use the common manager registration (`registerManager`) and 11 still the older pattern, each started on its own; [How OpenCTI works](/opencti/concepts/architecture/#managers) explains what managers are and [Parameters](/opencti/configure/parameters/#check-dependencies-and-managers) how to check them.",
   "filter": "Filter managers and configuration keys",
   "sections": [
     {
@@ -31,7 +31,7 @@
             "Data sanity manager<br>`DATA_SANITY_MANAGER`",
             "Runs the operations that keep the data consistent, scheduled or forced on demand. See [Data sanity](/opencti/configure/data-sanity/).",
             "Every 10 minutes (`data_sanity_manager:interval`)",
-            "On: `data_sanity_manager:enabled` (default `true`)<br>Tuning: `data_sanity_manager:interval`, `data_sanity_manager:lock_key`, `data_sanity_manager:stale_running_threshold`",
+            "On: `data_sanity_manager:enabled` (default `true`)<br>Tuning: `data_sanity_manager:inferred_standard_id_requests_per_second`, `data_sanity_manager:interval`, `data_sanity_manager:lock_key`, `data_sanity_manager:stale_running_threshold`",
             "All editions"
           ]
         },
@@ -190,12 +190,22 @@
           ]
         },
         {
+          "key": "SYNC_INFLIGHT_CLEANUP_MANAGER",
+          "cells": [
+            "Sync inflight cleanup manager<br>`SYNC_INFLIGHT_CLEANUP_MANAGER`",
+            "Deletes the files the synchronizers staged in the object storage in file reference mode once they are older than `sync_inflight_cleanup_manager:ttl`, one week by default; it runs when file reference mode is on.",
+            "Every hour (`sync_inflight_cleanup_manager:interval`)",
+            "On: `sync_inflight_cleanup_manager:enabled` (default `ENABLED_SYNC_MANAGER_FILE_REFERENCE_MODE`)<br>Tuning: `sync_inflight_cleanup_manager:interval`, `sync_inflight_cleanup_manager:lock_key`, `sync_inflight_cleanup_manager:ttl`",
+            "All editions"
+          ]
+        },
+        {
           "key": "SYNC_MANAGER",
           "cells": [
             "Synchronization manager<br>`SYNC_MANAGER`",
             "Runs the synchronizers, which read the live stream of a remote OpenCTI platform and import its data. See [Live streams](/opencti/use/ingest/streams/).",
             "Every 10 seconds (`sync_manager:interval`)",
-            "On: `sync_manager:enabled` (default `true`)<br>Tuning: `sync_manager:file_fetch_timeout`, `sync_manager:interval`, `sync_manager:lock_key`",
+            "On: `sync_manager:enabled` (default `true`)<br>Tuning: `sync_manager:file_fetch_timeout`, `sync_manager:file_reference_mode_enabled`, `sync_manager:file_reference_mode_max_size_mb`, `sync_manager:file_reference_mode_size_threshold_kb`, `sync_manager:interval`, `sync_manager:lock_key`",
             "All editions"
           ]
         }
@@ -332,6 +342,28 @@
             "Registers the platform with XTM One and repeats the registration as a heartbeat. See [Connect the modules](/deploy/configure/connect-modules/).",
             "Every 5 minutes",
             "Needs a value: `xtm:xtm_one_token`, `xtm:xtm_one_url` (default `https://common.xtm1.filigran.io`)",
+            "All editions"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other managers",
+      "columns": [
+        "Manager",
+        "What it does",
+        "Runs",
+        "Configuration",
+        "Edition"
+      ],
+      "rows": [
+        {
+          "key": "SESSION_PRESENCE_MANAGER",
+          "cells": [
+            "Session presence manager<br>`SESSION_PRESENCE_MANAGER`",
+            "Logs out the sessions none of whose browser tabs has held its WebSocket for the grace period, when **Logout when the last tab is closed** is on. See [Authentications](/opencti/administer/authentications/).",
+            "Every 5 seconds (`session_presence_manager:interval`)",
+            "On: `app:enabled` (default `true`), `session_presence_manager:enabled` (default `true`)<br>Needs a value: `app:session_manager` (default `shared`)<br>Tuning: `session_presence_manager:interval`, `session_presence_manager:lock_key`",
             "All editions"
           ]
         }

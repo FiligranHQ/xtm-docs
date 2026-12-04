@@ -22,7 +22,7 @@ A container keeps together what one source said or one piece of work found. The 
 | Grouping | Keep objects together before you can say what they mean, such as the domains of a phishing wave you are still analyzing | :menu[Analyses > Groupings] |
 | Note | Add your text, analysis or caveat to one or more objects or relationships | :menu[Analyses > Notes] |
 | Opinion | Say how much you agree with an object someone else created | On the object's **Overview** |
-| Observed Data | Record raw observations: which observables were seen, how many times and over which period | :menu[Events > Observed datas] |
+| Observed Data | Record raw observations: which observables were seen, how many times and over which period | :menu[Events > Observed data] |
 | Incident response, Request for information, Request for takedown | Carry an investigation or a request to its end, with tasks and assignees. See [Handle incidents and requests in cases](/opencti/use/analyze/cases/) | :menu[Cases] |
 | Task | Track work to do by a date, usually inside a case | :menu[Cases > Tasks] |
 | Feedback | Hold a user's feedback on an object | :menu[Cases > Feedbacks] |
@@ -41,10 +41,18 @@ A container points to its content; it does not own it. Each object it holds is l
 
 ## Add knowledge to a container
 
-You add to a container from its tabs. The **Knowledge** tab shows the content as a graph, a correlation view or an ATT&CK matrix, and as a timeline on reports and cases, and whatever you create there joins the container. The **Content** tab holds the text and files of the container: map words of the text to objects, and the objects join it. The **Entities** and **Observables** tabs list the content by family, and **Add entity** adds existing objects or creates new ones.
+You add to a container from its tabs. The **Knowledge** tab shows the content as a graph, a correlation view or an ATT&CK matrix, and as a timeline on reports and cases, and the relationships you create there join the container. The **Content** tab holds the text and files of the container: map words of the text to objects, and the objects join it. The **Entities** and **Observables** tabs list the content by family, and **Add entity** adds existing objects or creates new ones.
 
 :::only{opencti=">=7.261030"}
 The **Relationships** tab lists the relationships the container holds, with filters.
+:::
+
+:::only{opencti=">=7.261204"}
+An object you create from the add panel of a container, on the **Entities** or **Observables** tab or from the graph's toolbar, joins the container at once. A message such as "Indicator created and added to the Report" confirms it, with **Undo** to take the object out again; an object that existed and is already in the container gets the message "Already in the Report" instead. When the container requires references for its changes, a dialog asks for them before the object is added. In content mapping, nothing joins automatically: mapping the text adds the object.
+:::
+
+:::only{opencti="<7.261204"}
+An object you create from the add panel of a container is created, not added: select it in the panel's list to add it to the container.
 :::
 
 ::screenshot{id=opencti-containers-entities alt="The Entities tab of the report Velvet Harbor targets hotel booking systems lists the intrusion set Velvet Harbor and the sector Hospitality, with the Add entity button above the list."}
@@ -53,7 +61,7 @@ When you create an object from a container, the **Markings** field starts with t
 
 ## Find every source on a subject
 
-Every entity has an **Analyses** tab that lists the containers it is in: from the malware Harbor Stealer, you reach every report that mentions it. On a report, a grouping or a case, **Correlated containers** lists the other containers that share part of its content, a quick way to find the earlier reports on the same campaign. Container lists can also be filtered on their content. See [Pivot and investigate](/opencti/use/analyze/pivot/).
+Most entities and observables have an **Analyses** tab that lists the containers they are in; courses of action, data components, data sources and the containers themselves have none. From the malware Harbor Stealer, you reach every report that mentions it. On a report, a grouping or a case, **Correlated containers** lists the other containers that share part of its content, a quick way to find the earlier reports on the same campaign. Container lists can also be filtered on their content. See [Pivot and investigate](/opencti/use/analyze/pivot/).
 
 ## Share a container
 
@@ -71,10 +79,14 @@ How the three combine is in [How OpenCTI decides who sees what](/opencti/adminis
 - **Deleting a container** keeps its content by default, and the container goes to the [trash](/opencti/use/delete-restore/). When you delete a report and some of its objects are in no other container, the dialog counts them and offers **Also delete these elements**, so that you do not leave orphans behind.
 
 ::::xtm-one[Summarize a container]
-On a container, **AI Insights** writes a **Container summary** of its content. It needs an Enterprise Edition license and a configured AI service.
+On a report, a grouping or a case, **AI Insights** writes a **Container summary** of its content. It needs an Enterprise Edition license.
 
 :::only{opencti=">=7.260811"}
-When XTM One is connected, you choose the AI agent that writes the summary with **Select agent**.
+The summary also needs a configured AI service or a connected XTM One. When XTM One is connected, you choose the AI agent that writes the summary with **Select agent**.
+:::
+
+:::only{opencti="<7.260811"}
+The summary also needs a configured AI service.
 :::
 ::::
 

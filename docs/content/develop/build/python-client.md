@@ -18,7 +18,7 @@ migrated_from:
 
 ## Before you start
 
-- Install the `pycti` version of your platform, such as `pip install pycti==7.261127.0` for OpenCTI 7.261127.0. The library and the platform are released together, with the same version number.
+- Install the `pycti` version of your platform, such as `pip install pycti==7.261204.0` for OpenCTI 7.261204.0. The library and the platform are released together, with the same version number.
 - Put the platform URL and an API token in `OPENCTI_URL` and `OPENCTI_TOKEN`. Every call runs as the token's user: their capabilities, markings and confidence level apply, as in the interface.
 
 ## Connect
@@ -41,7 +41,7 @@ print(f"Connected to OpenCTI {me['about']['version']} as {me['me']['name']}")
 ```
 
 ```text
-Connected to OpenCTI 7.261127.0 as admin
+Connected to OpenCTI 7.261204.0 as admin
 ```
 
 The constructor also takes `ssl_verify`, `proxies`, `custom_headers` and `requests_timeout`, in seconds (300 by default). `log_level="error"` keeps the client quiet; its default, `info`, logs each call of the entity methods (`list`, `read`, `create`...), while `query()` logs nothing.
@@ -152,11 +152,11 @@ Indicator: indicator--5bc47565-1eed-5022-9d7d-2892cceae172
 Relationship: relationship--fb4d3042-a0dd-5079-9526-4d3ab0ed96e5
 ```
 
-`x_opencti_main_observable_type` is required for an indicator: it is the observable type the pattern detects. The indicator then shows in :menu[Observations > Indicators], with Velvet Harbor in its relationships. The `confidence` you pass is capped at the user's maximum confidence level.
+`x_opencti_main_observable_type` is required for an indicator: it is the observable type the pattern detects. The indicator then shows in :menu[Observations > Indicators], with Velvet Harbor in its relationships. The `confidence` you pass is capped at the user's maximum confidence level, or at its maximum for indicators when the user or one of its groups overrides it for this type.
 
 ## Import a STIX bundle
 
-`client.stix2.import_bundle_from_json()` writes a whole STIX 2.1 bundle through the API, object by object, referenced objects first. It returns two lists: the objects it sent, and the objects it left out, those with more references than its `objects_max_refs` argument allows (no limit by default) and those still failing after its retries. An object the platform refuses outright is logged as an error, but stays in the first list: check the log. It runs in your process, as the token's user: use it for a few hundred objects. For more, or on a schedule, a connector sends the bundle to the workers instead.
+`client.stix2.import_bundle_from_json()` writes a whole STIX 2.1 bundle through the API, object by object, referenced objects first. It returns two lists: the objects it sent, and the objects it left out, those with as many references as its `objects_max_refs` argument or more (no limit by default) and those still failing after its retries. An object the platform refuses outright is logged, as a warning for a known data error such as an invalid pattern and as an error otherwise, but stays in the first list: check the log. It runs in your process, as the token's user: use it for a few hundred objects. For more, or on a schedule, a connector sends the bundle to the workers instead.
 
 This example adds a note to the report "Velvet Harbor targets hotel booking systems":
 

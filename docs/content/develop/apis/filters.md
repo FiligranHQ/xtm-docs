@@ -218,7 +218,7 @@ On relationships, `dynamicFrom` and `dynamicTo` apply a filter group to the sour
 ::::only{opencti=">=7.261127"}
 ## Keys on lists of scores
 
-`coverage_information`, **Coverage** in the filter menu, filters the Security Coverage Results and the `has-covered` relationships by their scores. It holds a list of elements, each with a `coverage_name` (`prevention`, `detection` or `vulnerability`, from the `coverage_ov` vocabulary) and a `coverage_score`, in percent. Its `values` are sub-filters on these two fields, as for `regardingOf`, and an object matches when one of its elements matches every sub-filter.
+`coverage_information`, **Coverage** in the filter menu, filters the Security Coverage Results and the `has-covered` relationships by their scores. It holds a list of elements, each with a `coverage_name` (`prevention`, `detection`, `vulnerability` or `logging`, from the `coverage_ov` vocabulary) and a `coverage_score`, in percent. Its `values` are sub-filters on these two fields, as for `regardingOf`, and an object matches when one of its elements matches every sub-filter.
 
 - **The filter `operator`** is `eq`, left out here, `nil` (no element) or `not_nil` (at least one). Another one fails with `Unsupported operator on a nested filter key`.
 - **Each sub-filter has its own `operator`**, `eq` when left out, such as `gte` on the score. `search`, `only_eq_to`, `not_only_eq_to`, `match`, `script`, `has_changed` and `not_has_changed` fail with `Unsupported sub-filter operator on a nested filter key`.
@@ -250,7 +250,7 @@ Live streams, triggers and playbooks do not query the database: they test each e
 Saving a live stream, a trigger or a playbook with another key fails with `Stix filtering is not compatible with the provided filter key`, and the error data lists the keys allowed. `regardingOf` and the dynamic keys do not work on events.
 
 ::::only{opencti=">=7.260811"}
-On events, the keys of attributes and relationships also accept `has_changed` and `not_has_changed`, without values. `objectAuthorized` refuses them, `pir_score` ignores them, and `connectedToId` and `connectedToId_sideEvents` never match with them. On an update, `has_changed` matches when the event changed the key; on a creation, when the key has a value. For example, `x_opencti_score` `has_changed` keeps the updates that change the score of an indicator and leaves out a label added to it.
+On events, the keys of attributes and relationships also accept `has_changed` and `not_has_changed`, without values. `objectAuthorized` and `pir_score` do not support them, and `connectedToId` and `connectedToId_sideEvents` never match with them. On an update, `has_changed` matches when the event changed the key; on a creation, when the key has a value. For example, `x_opencti_score` `has_changed` keeps the updates that change the score of an indicator and leaves out a label added to it.
 ::::
 
 ## OpenAEV filters

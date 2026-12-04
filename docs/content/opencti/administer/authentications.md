@@ -20,6 +20,11 @@ The **Authentications** screen holds every way users can log in to OpenCTI: the 
 - **Capabilities.** **Manage authentication** opens the screen. It lets you create, edit and delete OIDC, SAML and LDAP providers, and edit the IP allow list. Some settings check another capability:
   - editing **Local**, **HTTP headers** and **Client Certificate**, and **Enforce two-factor authentication**, also needs **Manage credentials**;
   - **Max concurrent sessions (0 equals no maximum)** needs **Manage parameters**.
+
+  :::only{opencti=">=7.261204"}
+  **Last logins shown in the user profile (0 to hide them)** needs **Manage parameters** too, and the Enterprise Edition license: OpenCTI reads the logins from the activity log.
+  :::
+
 - `app:base_url` is the URL users reach OpenCTI at (see [Basic parameters](/reference/opencti/configuration/#basic-parameters)). The callback URLs shown in the forms are built from it.
 - You can register an application at your identity provider (IdP) and read the claims or attributes it returns.
 - You know the password of a local account with **Manage authentication**, in case a provider fails. See [If you are locked out](#if-you-are-locked-out).
@@ -159,7 +164,7 @@ The defaults read the email from `mail`, the name from `givenName` and the group
 | **Allow self-signed certificates** | Off | Accepts a directory certificate that no trusted authority signed. Only for a test directory: anyone on the network path could then impersonate the server and read passwords |
 | **Search attributes (comma-separated)** | All | The user attributes to read. Keep the ones your mapping uses, such as `mail,givenName,sn` |
 | **Group search attributes (comma-separated)** | All | The group attributes to read. Keep the one in **Groups expressions**, such as `cn` |
-| **Username field** and **Password field** | `username` and `password` | The names of the form fields that carry the login and the password. The OpenCTI login form always sends `username` and `password`: leave both empty, or every login fails |
+| **Username field** and **Password field** | `username` and `password` | The names of the form fields that carry the login and the password. The OpenCTI login form always sends `username` and `password`: leave both empty or set them to these names. Any other name makes every login fail |
 | **Credentials lookup** | Empty | Stored with the provider, but this version does not use it to log in. Leave it empty |
 
 :::example[Check logins against Active Directory]
@@ -190,7 +195,7 @@ The **Groups** and **Organizations** tabs work the same way for every provider e
 | **Prevent platform default groups association** | New users of this provider do not get the groups granted by default at user creation |
 
 :::only{opencti=">=7.260811"}
-**Extend platform groups** keeps the groups a user received in OpenCTI by hand. At login, only the groups that appear in the mapping are added or removed.
+**Extend platform groups** keeps the groups a user received in OpenCTI by hand. At login, OpenCTI adds the mapped groups and the provider's **Default groups**, and removes only the mapped groups the IdP no longer returns.
 :::
 
 The **Organizations** tab has the same settings for organizations: **Organizations expressions**, **Organizations splitter**, **Organizations mapping** (**Provider organization** and **Platform organization**), **Default organizations** and **Auto create organizations**. To put users in the platform organization, map the value to the exact name of that organization. The special value `settings_platform_organization` does not work as a target in this version: OpenCTI looks for an organization with that name, refuses the login when **Auto create organizations** is off. When it is on, the user does land in the platform organization, but OpenCTI also creates an empty organization named `settings_platform_organization`.
@@ -254,7 +259,7 @@ Click **Update** on the row of a built-in strategy to edit it, in the **Update L
 Changing the duration moves the expiry date of every local account by the difference: from 90 to 30 days, a password due in 80 days is then due in 20, and one due in 50 days has already expired. Going from `0` to a duration gives every local account that duration from now. Setting `0` clears every expiry date. The change leaves out the users created by single sign-on and the platform administrator.
 :::
 
-Before you turn local login off, log in through another provider and check the groups and organizations you got. The switch stays locked while no other provider is enabled.
+Before you turn local login off, log in through another provider and check the groups and organizations you got. The switch stays locked while no other provider is enabled, and without the Enterprise Edition license, which the other providers need.
 
 :::only{opencti=">=7.261127"}
 With `app:admin:secure_by_default` set to `true`, OpenCTI refuses a password policy that the password of the platform administrator, `app:admin:password`, does not meet. Saving it fails with `The configured admin password (app:admin:password) does not match this password policy, and app:admin:secure_by_default is enabled: the platform would refuse to start. Change the admin password first`. The same check runs at every start: while the key is `false`, the default, a mismatch only logs a warning; once it is `true`, the platform refuses to start. Neither check applies when `app:admin:externally_managed` is `true`. See [Basic parameters](/reference/opencti/configuration/#basic-parameters).
@@ -321,6 +326,46 @@ From then on, any script that still sends a password gets an unauthenticated res
 :::
 ::::
 
+::::only{opencti=">=7.261204"}
+## Lock accounts after failed logins
+
+**Account lockout policy**, at the bottom of the **Update Local Authentication** panel, stops password guessing on local accounts. With **Lock accounts after repeated failed login attempts** on, OpenCTI counts the failed logins of each email address, and locks the account once they reach the maximum. A new platform starts with the policy on. A platform upgraded from an earlier version keeps it off until you turn it on.
+
+::screenshot{id=opencti-authentications-account-lockout alt="The Account lockout policy section of the Update Local Authentication panel: Lock accounts after repeated failed login attempts turned on, the note about the built-in admin account, 5 failed attempts for users and 3 for administrators, the temporary lock action, a counter reset after 15 minutes and a temporary lock of 30 minutes."}
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| **Maximum number of failed login attempts for users** | `10` | How many failures lock an account, from `1` to `100` |
+| **Maximum number of failed login attempts for administrators** | `3` | The same for an account with **Bypass all capabilities**, **Manage credentials**, **Manage authentication** or **Manage parameters** |
+| **Action when the maximum number of failed login attempts is reached** | **Lock for the temporary lock duration** | Or **Lock until an administrator unlocks the account**: see the list below |
+| **Failed login attempts counter reset after (minutes) (0 = no time limit)** | `15` | The count starts at the first failure and starts over this many minutes later, up to `1440`. `0` keeps the failures until a successful login or the end of a temporary lock |
+| **Temporary lock duration (minutes)** | `15` | How long a temporary lock lasts, from `1` to `1440`. Shown with the temporary action only |
+
+OpenCTI counts a failure for a wrong password in the login form or in [API Basic authentication](#make-scripts-use-api-tokens-instead-of-passwords), and for a wrong two-factor code, at login or in the forgotten password flow. A successful login resets the count. For an account with two-factor authentication, only a valid code resets it. An email address that matches no account is counted too, against the maximum for users, so that a lock never tells whether an account exists. A login from an address that the IP allow list refuses is not counted.
+
+The lock only refuses the local password. A login through another provider, such as LDAP or single sign-on, still works, and resets the count. What happens at the maximum depends on the action:
+
+- **Lock for the temporary lock duration**: OpenCTI refuses every local login of the account until the duration ends, even with the right password, and the login form says how long to wait. The account stays **Active**: its open sessions and its API tokens keep working.
+- **Lock until an administrator unlocks the account**: OpenCTI sets the account to **Locked**, which ends its sessions and stops its API tokens. The login form shows **Your account has been locked for security reasons. Please contact your administrator.** To unlock the account, open the user in :menu[Settings > Security > Users], click **Update** and set **Account Status** back to **Active**: this also clears its failures. Users created by single sign-on keep their status: the lock refuses their local logins until their next login through their provider.
+
+With an LDAP provider enabled, the login form shows its usual error instead of these messages, since the email may belong to the directory.
+
+The platform administrator defined by `app:admin:email` is never locked, and its failures are not counted: it is the account that unlocks the other administrators, as the note in the panel reminds you. See [If you are locked out](#if-you-are-locked-out).
+
+When a lock hits an account, OpenCTI emails the administrators who can unlock it: the users with **Manage credentials** and, when the platform has a platform organization, the administrators of the organizations of the locked user. The locked user gets no email, and the administrators get at most one email an hour for the same account. The email uses the "Built-In Template For Locked Users" template, with the subject `OpenCTI account locked`, which you can adapt in the [email templates](/opencti/configure/email-templates/) with the Enterprise Edition. It needs a mail server: see [Send emails from OpenCTI](/opencti/administer/smtp/). With the Enterprise Edition, each lock also goes to the activity log, as an `authentication` event of scope `lock`: see [Activity events](/opencti/configure/activity/events/#event-types-and-scopes).
+
+:::example[Stop password guessing on the front-desk accounts]
+Grand Meridian Hotels gives its front-desk supervisors local accounts. Its auditors ask that an account lock after 5 failed passwords within 15 minutes, for half an hour. The platform was upgraded from an earlier version, so the policy is off.
+
+1. Click **Update** on the **Local** row, and turn on **Lock accounts after repeated failed login attempts**.
+2. **Maximum number of failed login attempts for users**: `5`. Keep `3` for administrators.
+3. **Action when the maximum number of failed login attempts is reached**: keep **Lock for the temporary lock duration**, and set **Temporary lock duration (minutes)** to `30`.
+4. Keep `15` in **Failed login attempts counter reset after (minutes) (0 = no time limit)**, and click **Update**.
+
+After five wrong passwords for `night.manager@example.com` within 15 minutes, OpenCTI refuses that account for 30 minutes, even with the right password, and the administrators with **Manage credentials** get an email. A supervisor already logged in at the desk keeps working.
+:::
+::::
+
 ## Set platform-wide login policies
 
 - **Enforce two-factor authentication** makes every user set up a one-time code application before they can use the platform.
@@ -330,14 +375,25 @@ From then on, any script that still sends a password gets an unauthenticated res
 **Maximum session lifetime**, under **Sessions**, shows how long a session lasts after its login, however active the user is. You cannot change it here: it is `app:session_max_lifetime` of the platform configuration, in milliseconds, and **Unlimited** stands for `0`, the default. The field writes it in the largest whole unit, such as **12 hours** for `43200000`. When a session reaches it, its next request ends it, and the user must log in again. [Cookies](/opencti/administer/cookies/#end-sessions-after-a-fixed-time) explains how it combines with the inactivity timeout.
 :::
 
+:::only{opencti=">=7.261204"}
+**Logout when the last tab is closed**, under **Sessions**, ends a session once its user has closed every browser tab of the platform, for example by closing the browser. It is off by default. Each open tab keeps a WebSocket to the platform. When the last one closes, the session lasts the **Grace period before logout**, so that a page reload or a short network loss does not log the user out. The field shows `app:session_presence:grace_period` of the platform configuration, read-only: 30 seconds by default (see [Sessions](/deploy/operate/harden/#sessions)). A reverse proxy must forward the WebSocket on `/graphql`, or the tabs are not counted and no session ends this way: see [What the platforms expect](/deploy/install/reverse-proxy/#what-the-platforms-expect). The activity log records each of these logouts as `logout (last tab closed)`.
+
+While the switch is on, a warning tells you when no session can be logged out this way:
+
+- **The session presence manager is disabled on every platform node: no session is logged out when its last tab is closed.** The session presence manager logs out the abandoned sessions: set `session_presence_manager:enabled` back to `true`, its default, on at least one node.
+- **Several platform nodes serve the API: no session is logged out when its last tab is closed.** The sessions are kept in the memory of each node, because `app:session_manager` is not `shared`, its default. Set it back to `shared`, or serve the API from a single node.
+
+**Last logins shown in the user profile (0 to hide them)** adds a **Last logins** card to the profile of every user, with the date and the authentication provider of their last successful logins, up to `50`. `0`, the default, hides the card. The field stays disabled without the Enterprise Edition, and only the logins made while the license was active show. See [Set up your profile](/opencti/use/profile/).
+:::
+
 :::only{opencti=">=7.260811"}
 **Enable IP allow list**, in the **IP access allow list** card, rejects logins and requests from addresses outside **Allowed IP addresses (one per line, e.g. 192.168.1.0/24)**. Write single addresses or CIDR ranges, IPv4 or IPv6. At least one address is required.
 
-When you turn the switch on, **Excluded from IP check** fills in with three entries, so that you do not lock out what keeps the platform running: your own account, the `admin` account, and the **Default group for Service accounts** set in [Set platform security policies](/opencti/administer/policies/). Add others with **Add user, group or organization**, for example the analysts who travel. Remove an entry with its cross. Removing your own account or the group of service accounts first asks you to confirm in **Remove exclusion**; any other entry goes at once. Nothing applies until you click **Save**. Turning the switch off and clicking **Save** also empties the address list and the exclusions.
+When you turn the switch on, **Excluded from IP check** fills in so that you do not lock out what keeps the platform running: your own account, the `admin` account (a single entry when you are logged in as admin), and the **Default group for Service accounts** when one is set in [Set platform security policies](/opencti/administer/policies/). Add others with **Add user, group or organization**, for example the analysts who travel. Remove an entry with its cross. Removing your own account or the group of service accounts first asks you to confirm in **Remove exclusion**; any other entry goes at once. Nothing applies until you click **Save**. Turning the switch off and clicking **Save** also empties the address list and the exclusions.
 
 ::screenshot{id=opencti-authentications-ip-allow-list alt="The IP access allow list card with Enable IP allow list turned on, the Allowed IP addresses text area, and the Excluded from IP check list that OpenCTI filled with the admin account and the Connectors group."}
 
-Behind a reverse proxy, set `trust_proxy_addresses` so that OpenCTI sees the client address, not the address of the proxy (see [Network and security](/reference/opencti/configuration/#network-and-security)). Otherwise every request seems to come from the proxy.
+OpenCTI reads the client address from `X-Forwarded-For` when the reverse proxy reaches it from a loopback, link-local or private address. Behind a proxy at another address, add that address to `trust_proxy_addresses` (see [Network and security](/reference/opencti/configuration/#network-and-security)). Otherwise every request seems to come from the proxy.
 :::
 
 :::example[Harden the login of the hotel group platform]
@@ -347,7 +403,7 @@ Grand Meridian Hotels lets its staff in from the head office network only, and r
 - **Max concurrent sessions (0 equals no maximum)**: `2`, one session on the workstation and one on a laptop.
 - **Local password policies** of **Local**: minimum length `14`, at least `1` symbol, `1` digit and `1` uppercase character.
 - **Enable IP allow list**: on. **Allowed IP addresses**: `198.51.100.0/24`, the head office range, and `203.0.113.17`, the VPN gateway.
-- **Excluded from IP check**: keep the three entries OpenCTI added, and add the SOC analysts group, whose members work from the outsourced SOC.
+- **Excluded from IP check**: keep the entries OpenCTI added, and add the SOC analysts group, whose members work from the outsourced SOC.
 
 A login from the guest Wi-Fi of a hotel is then refused, unless the user belongs to SOC analysts, and the connectors in the Connectors group keep working.
 :::
@@ -372,6 +428,10 @@ The platform administrator defined by `app:admin:email` and `app:admin:password`
 
 :::only{opencti=">=7.260811"}
 If the IP allow list locks you out, set `app:ip_whitelist_enabled=false` and restart: OpenCTI ignores the list until you remove the setting. See [Network and security](/reference/opencti/configuration/#network-and-security).
+:::
+
+:::only{opencti=">=7.261204"}
+If the [account lockout policy](#lock-accounts-after-failed-logins) has locked every administrator, log in as the platform administrator defined by `app:admin:email` and `app:admin:password`, which the policy never locks. When `app:admin:externally_managed` is `true`, set it to `false` first, as in the table above. Then set the **Account Status** of the other administrators back to **Active** in :menu[Settings > Security > Users].
 :::
 
 ## What's next

@@ -36,6 +36,12 @@ The data sanity manager is a background process that repairs data when a new ver
 | `data_sanity_manager:interval` (`DATA_SANITY_MANAGER__INTERVAL`) | `600000` | Time between two cycles, in milliseconds. A scheduled run waits up to this long |
 | `data_sanity_manager:stale_running_threshold` (`DATA_SANITY_MANAGER__STALE_RUNNING_THRESHOLD`) | `86400000` (not in `default.json`) | Time, in milliseconds, after which a run still marked as running is considered stale. An invalid value falls back to the default with a warning |
 
+:::only{opencti=">=7.261204"}
+| Key (environment variable) | Default | Effect |
+| --- | --- | --- |
+| `data_sanity_manager:inferred_standard_id_requests_per_second` (`DATA_SANITY_MANAGER__INFERRED_STANDARD_ID_REQUESTS_PER_SECOND`) | `1000` (not in `default.json`) | Throttle of the [Inferred relationship standard ID](#inferred-relationship-standard-id) rewrite, given to the search engine as `requests_per_second`. Lower it to spare a loaded cluster; `-1` removes the throttle. Any other value that is not a positive number falls back to the default with a warning |
+:::
+
 The [configuration reference](/reference/opencti/configuration/#engines-schedules-and-managers) lists them with the other managers.
 
 ## Operations
@@ -48,15 +54,35 @@ The [configuration reference](/reference/opencti/configuration/#engines-schedule
 | Type | `run_once` |
 | Entity types | Attack Pattern, Course of Action |
 
-OpenCTI used to tell entities apart by case, so `Phishing` and `phishing` could exist as two attack patterns. The identifier is now computed without case, so these entities are duplicates. The operation recomputes the identifier of every Attack Pattern and Course of Action, groups the entities that now share one, and merges each group into a single entity.
+OpenCTI computed the identifier of an Attack Pattern or a Course of Action from its MITRE ID with its case, so `T1566` and `t1566` could exist as two attack patterns. The MITRE ID is now compared without case, as the name already was, so these entities are duplicates. The operation recomputes the identifier of every Attack Pattern and Course of Action, groups the entities that now share one, and merges each group into a single entity.
 
 The entity kept is the one with the most relationships, then the oldest, so the fewest relationships move. Relationships, markings, labels and STIX identifiers of the others are kept on it. A group that fails to merge is logged and skipped; the rest of the run goes on.
+
+:::only{opencti=">=7.261204"}
+### Inferred relationship standard ID
+
+| | |
+| --- | --- |
+| Identifier | `inferredRelationshipStandardId` |
+| Type | `run_once` |
+| Entity types | Relationships and sightings inferred by the rule engine (`stix-core-relationship`, `stix-sighting-relationship`) |
+
+The rule engine used to give an inferred relationship the STIX identifier (`standard_id`) computed from its content, the same as a direct relationship of that content. OpenCTI now builds it from the internal identifier of the inferred relationship: `relationship--<internal_id>`, or `sighting--<internal_id>` for a sighting. An inferred relationship then never shares the STIX identifier of a direct one. The operation rewrites the identifier of the inferred relationships and sightings created before the upgrade. Direct relationships keep theirs.
+
+The rewrite runs in Elasticsearch or OpenSearch, as one update by query task per type, relationships first. It changes only the identifier: no update date, no stream event. The task is throttled by `data_sanity_manager:inferred_standard_id_requests_per_second`, and OpenCTI checks it every 5 seconds, logging its progress every minute.
+
+- A rule that writes an inferred relationship during the task makes a version conflict. OpenCTI then runs another pass on what is left, up to three passes.
+- A run interrupted by a node restart leaves its task running in the search engine. The next run waits for that task to end instead of starting a second one.
+- A type whose task fails, is cancelled, times out or still has conflicts after three passes is logged, and the other type still runs. The run then fails with `Inferred standard_id rewrite failed, request a new run`. Schedule a new run with `dataSanityOperationRequestRun`: it only rewrites what is left.
+
+The dry run counts, per type, the inferred relationships and sightings whose identifier is not built from their internal identifier yet.
+:::
 
 ## Follow and control operations
 
 ### With the GraphQL API
 
-The same actions exist in the GraphQL API, as the [GraphQL schema reference](/reference/opencti/graphql-schema/) lists them, with a token of a user who has **Bypass all capabilities**. Every call takes the identifier of the operation.
+The same actions exist in the GraphQL API, as the [GraphQL schema reference](/reference/opencti/graphql-schema/) lists them, with a token of a user who has **Bypass all capabilities**. `dataSanityOperationDryRun`, `dataSanityOperationRequestRun` and `dataSanityOperationStop` take the identifier of the operation in `operation_name`; `dataSanityOperations` takes none and lists them all.
 
 | Call | Kind | Does |
 | --- | --- | --- |
@@ -82,7 +108,7 @@ query {
 
 ## Follow operations in the logs
 
-Every line of the manager in the platform logs starts with `[DATA_SANITY_MANAGER]`. The ones to watch after an upgrade:
+The lines of the data sanity manager in the platform logs start with `[DATA_SANITY_MANAGER]`, except an error that stops a whole cycle, logged as `[OPENCTI-MODULE] Data sanity manager handling error`. The ones to watch after an upgrade:
 
 | Message | Means |
 | --- | --- |
@@ -107,6 +133,10 @@ Every line of the manager in the platform logs starts with `[DATA_SANITY_MANAGER
 A run you schedule with `dataSanityOperationRequestRun` logs the same messages, the estimate included.
 
 The merge operation also logs its progress per entity type: the number of entities evaluated, the number of groups to merge, and each merge, so that you can follow a long run on a large platform.
+
+:::only{opencti=">=7.261204"}
+The lines of the identifier rewrite start with `[DATA_SANITY_MANAGER][inferredRelationshipStandardId]`, followed by the type: `pass 1 started`, then `task … in progress` every minute with `updated` and `total`, then `pass 1 done` with `updated`, `noops` and `version_conflicts`. A type that fails logs `rewrite failed` (warning), with its `cause`.
+:::
 
 ## What's next
 

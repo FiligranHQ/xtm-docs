@@ -71,6 +71,14 @@ Each part of the case page holds one kind of evidence:
 | **Content** tab | Your write-up: the incident report or the answer to the request |
 | **Data** tab | The files: logs, screenshots, the original phishing email, and the exports of the case |
 
+:::only{opencti=">=7.261204"}
+An observable or an entity you create from the **Add observables** or **Add entities** panel goes into the case at once. A message confirms it, such as **IPv4 address created and added to the Incident response**, with an **Undo** button that takes it out of the case again; the object itself stays in OpenCTI. When you tick **Create an indicator from this observable**, the indicator goes into the case too. After **Create multiple observables**, the result of the creation adds a line with the count added to the case, and its own **Undo**. A value that was already in the case shows **Already in the Incident response**. When the case type requires references on changes, a dialog asks for them before the add; cancel it and the objects are created but not added.
+:::
+
+:::only{opencti="<7.261204"}
+An observable or an entity you create from the **Add observables** or **Add entities** panel is created, not added to the case: search for it in the panel and click it to add it.
+:::
+
 :::only{opencti=">=7.261119"}
 The buttons at the top right of **Knowledge** switch between **Graph view**, **TimeLine view**, **Correlation view** and **Matrix view**.
 
@@ -81,7 +89,7 @@ A screenshot or a document you add in **Data**, in PNG, JPEG, PDF, text, HTML or
 The buttons at the top right of **Knowledge** switch between **Graph view**, **TimeLine view**, **Correlation view** and **Tactics matrix view**.
 :::
 
-The **Overview** splits what the case holds into **Observables** and **Other entities**. In **Details**, **Correlated containers** lists the reports and cases that share objects with this one: the fastest sign that the incident belongs to a known campaign. Click **Display the correlation graph** to see what they share.
+The **Overview** splits what the case holds into **Observables** and **Other entities**. In **Details**, **Correlated containers** lists the reports, groupings and cases that share an indicator or an observable with this one, up to ten, the most recently modified first. They are the fastest sign that the incident belongs to a known campaign. A shared intrusion set or malware alone does not list a container. Click **Display the correlation graph** to see what they share.
 
 Write notes as you go, to record what you checked and why. At the end, an opinion records how the case was handled, for lessons learned.
 
@@ -144,11 +152,11 @@ The tasks appear in :menu[Cases > Tasks], and the case appears in the **Analyses
 
 ### When a sighting opens the case
 
-When your web proxy or SIEM reports that it saw an indicator from OpenCTI, it creates a sighting. The rule **Raise incident based on sighting** turns the sighting of a valid indicator into an incident, and a [trigger](/opencti/use/automate/notifications/) can notify you. Open the case from that incident and add the sighting to **Origin of the case**: it holds where and how many times the indicator was seen. See [How OpenCTI infers new relationships](/opencti/use/enrich/inferences/).
+When your web proxy or SIEM reports that it saw an indicator from OpenCTI, it creates a sighting. An administrator can turn on the rule **Raise incident based on sighting**, off by default. It then turns the sighting of an indicator that is not revoked, in an organization or another identity, into an incident, and a [trigger](/opencti/use/automate/notifications/) can notify you. Open the case from that incident and add the sighting to **Origin of the case**: it holds where and how many times the indicator was seen. See [How OpenCTI infers new relationships](/opencti/use/enrich/inferences/).
 
 ::::only{opencti=">=7.260811"}
 :::xtm-one[Cases with XTM One]
-On a case, **AI Insights** gives a summary of its content and activity. When XTM One is connected, a playbook can hand a new case to an AI agent with **Send to AI agent**, for example to draft the first analysis for review. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+On a case, **AI Insights** gives a summary of the case in its **Container summary** tab. When XTM One is connected, a playbook can hand a new case to an AI agent with **Send to AI agent**, as its last step. The agent works with its own tools: OpenCTI does not add its answer to the case, it only writes it to the platform logs. To bring the agent's output back into the playbook, use **Transform with AI agent**. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 :::
 ::::
 

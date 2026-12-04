@@ -19,6 +19,10 @@ Your profile holds what you decide for yourself in OpenCTI: how the platform spe
 - The **Dashboard settings** card shows only with the **Access knowledge** capability.
 - The **XTM One MCP server** card shows only when an administrator has connected the platform to XTM One.
 
+:::only{opencti=">=7.261204"}
+- The **Last logins** card shows only with an Enterprise Edition license, once an administrator has chosen how many logins it lists.
+:::
+
 ## Open your profile
 
 In the top bar, click the **Profile** button, then **Profile** in its menu. The page shows one card per topic. Fields save as soon as you change or leave them: only the password has an **Update** button.
@@ -141,6 +145,18 @@ When an administrator turns on **Enforce two-factor authentication**, users who 
 
 If you lose your phone, ask an administrator to reset your two-factor authentication from your user account, as [Read the user page](/opencti/administer/users/#overview) describes. You then set it up again.
 
+:::only{opencti=">=7.261204"}
+## Check your last logins
+
+The **Last logins** card, under the **Authentication** card, lists your last successful logins to the platform, the newest first. Each line gives the **Date** of the login and the **Authentication provider** you logged in with, under the name the login page shows. A provider removed since then shows its identifier instead. Failed attempts are not listed.
+
+If you do not recognize a login, someone may know your password: change it, as [Change your password](#change-your-password) describes, and tell your administrator.
+
+::screenshot{id=opencti-profile-last-logins alt="The Last logins card of the profile, with its advice to change your password when a login is not yours, and a table giving the date and the authentication provider of each recent login."}
+
+The card needs an Enterprise Edition license: OpenCTI reads the logins from the [activity log](/opencti/configure/activity/), which records them only while the license is active. An administrator chooses how many logins it shows, from 0 to 50, with **Last logins shown in the user profile (0 to hide them)** on the [Authentications](/opencti/administer/authentications/) page. The setting is 0 until an administrator changes it, and the card is then hidden. A card that says **No login recorded yet.** has no login of yours in the activity log yet.
+:::
+
 ## Create and manage API tokens
 
 An API token lets a script or a tool call the OpenCTI API as you: it reads what you can read and changes what you can change. Give each script its own token, so that you can stop one without touching the others.
@@ -219,6 +235,10 @@ Ana Duval joins the CTI team of Example CERT. She compares the timeline of the V
 She also clicks the **Search shortcut** field and presses Ctrl+K, the shortcut of the other tools she uses: from any page, Ctrl+K puts the cursor in the search bar, ready for the next IP address a partner asks about.
 :::
 
+:::only{opencti=">=7.261204"}
+Back from a week at a partner CERT, she opens the **Last logins** card: every login is hers, through the provider she always uses. A login from a night she was offline would have sent her to **Change your password**, then to her administrator.
+:::
+
 The interface turns to French while the reports stay as written, every list gives dates the partners read without converting, and each login asks for a code from her phone. Her script calls the API with the token and sees exactly what Ana sees. When **Expires soon** shows next to the token in April 2026, she generates the next one, updates the script and revokes the old token.
 ::::
 
@@ -227,6 +247,10 @@ The interface turns to French while the reports stay as written, every list give
 - Reload the page: the interface shows in the language and theme you chose, and lists show dates in your format.
 - Log out and log in again: after two-factor authentication is on, the login asks for a code.
 - Run your script with its new token: **Last Used** shows a date instead of **Never used**.
+
+:::only{opencti=">=7.261204"}
+- After a new login, the **Last logins** card, when your platform shows it, lists that login first.
+:::
 
 ## What's next
 

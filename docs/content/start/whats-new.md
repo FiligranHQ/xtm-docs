@@ -1,6 +1,6 @@
 ---
 title: What's new
-description: What OpenCTI 7.261127.0 brings to analysts, team leads, administrators and platform engineers coming from 7.260811 LTS, each change linked to the page that documents it.
+description: What OpenCTI 7.261204.0 brings to analysts, team leads, administrators and platform engineers coming from 7.260811 LTS, each change linked to the page that documents it.
 doc_type: reference
 products:
   - opencti
@@ -9,14 +9,14 @@ products:
   - opencrq
 personas: [admin, cti-analyst, platform-engineer]
 owner: docs-platform
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-04
 sidebar_position: 4
 ---
 
-::::only{opencti=">=7.261127"}
-OpenCTI 7.261127.0, released in November 2026, is the latest release that this documentation describes. This page lists what it changes if you come from the 7.260811 long-term support (LTS) line, the changes of 7.261030, 7.261109, 7.261119 and 7.261124 included. The changes are grouped by who uses them, each with the page that documents it. It leaves out bug fixes and internal changes: the [OpenCTI release notes](https://github.com/OpenCTI-Platform/opencti/releases) on GitHub list every release since 7.260811.0, one by one.
+::::only{opencti=">=7.261204"}
+OpenCTI 7.261204.0, released in December 2026, is the latest release that this documentation describes. This page lists what it changes if you come from the 7.260811 long-term support (LTS) line, the changes of 7.261030, 7.261109, 7.261119, 7.261124 and 7.261127 included. The changes are grouped by who uses them, each with the page that documents it. It leaves out bug fixes and internal changes: the [OpenCTI release notes](https://github.com/OpenCTI-Platform/opencti/releases) on GitHub list every release since 7.260811.0, one by one.
 
-::screenshot{id=opencti-graphs-knowledge alt="The new knowledge graph of a report: badges above the nodes, the legend at the bottom left and the toolbar under the graph."}
+::screenshot{id=opencti-pivot-matrix-filters alt="The matrix view of an investigation with the heat map on and the Filter by type menu of the matrix toolbar open, its filters independent of the graph's."}
 
 ## For analysts
 
@@ -38,7 +38,11 @@ OpenCTI 7.261127.0, released in November 2026, is the latest release that this d
 | Your team's own fields | The custom fields your administrator defines show in the forms and the **Details** card of the types they apply to, and work in filters, bulk updates and playbooks | [Manage labels, vocabularies and templates](/opencti/configure/taxonomies/#custom-fields) |
 | Several linked entities at once | **Add relationship** on a relationship's **Linked entities** links several objects in one go, and creates the missing ones | [Explore knowledge](/opencti/use/explore/) |
 | Variables in dashboards | A variables bar on custom dashboards: a widget filter takes a **Variable** instead of a **Fixed value**, so changing the variable updates every widget that uses it. **Save** > **Save as new preset…** keeps the values of the variables with the time range, to restore them in one click | [Build dashboards](/opencti/use/dashboards/) |
-| A matrix in investigations | **Matrix view**, beside **Graph view**, places the attack patterns of an investigation on the tactics matrix, with a heat map of how much each technique is used, and **Export to image** saves it. On reports, groupings and cases, **Tactics matrix view** is now named **Matrix view** | [Pivot and investigate](/opencti/use/analyze/pivot/) |
+| A matrix in investigations | **Matrix view**, beside **Graph view**, places the attack patterns of an investigation on the tactics matrix. The **Matrix toolbar** has filters of its own, not the graph's: **Filter by type**, **Time range**, **Filter by marking**, **Filter by author** and the kill chain, kept for each investigation. It also offers **Display only used techniques**, a **Heatmap** of how much each technique is used, **Compare with my security posture** and **Export to image**. On reports, groupings and cases, the view named Tactics matrix view in 7.260811 is now **Matrix view** | [Pivot and investigate](/opencti/use/analyze/pivot/) |
+| Objects created in a container join it | An object you create from the add panel of a report, a grouping or a case is added to it at once, with **Undo** in the message that confirms it | [Create knowledge manually](/opencti/use/ingest/manual/) |
+| Several security coverage results | A selector to read each result OpenAEV sent for a threat, a **Logging** score beside prevention and detection, and the last score of a coverage can be removed | [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/) |
+| A history in your own format | The **History** tab and the activity log write their dates and figures in your language, time zone and unit system, and so does the export of the activity log to a CSV file | [Explore knowledge](/opencti/use/explore/), [Audit who did what](/opencti/configure/activity/) |
+| Drafts for every draft right | The **Drafts** list opens for a user with any knowledge capability in draft, not only **Create / Update knowledge**, and its **Status** column gives the step of each draft in its workflow | [Prepare changes in a draft](/opencti/use/ingest/drafts/) |
 | Images in the Content tab | PNG and JPEG files preview in the **Content** tab, a protected PDF asks for its password, and a file of the **Data** tab opens there, with **Open in a new tab** beside it | [Explore knowledge](/opencti/use/explore/) |
 | A history read at a glance | Each event of the history fits on one line, with the full text in a tooltip and the details on a click | [Explore knowledge](/opencti/use/explore/) |
 | Empty numeric fields | **Empty** and **Not empty** in numeric filters, such as the EPSS score of vulnerabilities | [Explore arsenal](/opencti/use/explore/arsenal/) |
@@ -62,7 +66,7 @@ OpenCTI 7.261127.0, released in November 2026, is the latest release that this d
 | A license bound to its platform | A Filigran license of the latest model, entered in OpenCTI, must be issued for this platform or for every platform; any other is refused | [Editions and licensing](/start/editions/) |
 | OpenID Connect with Basic authentication | `token_endpoint_auth_method` set to `client_secret_basic` in the **Extra configuration** of an OpenID Connect provider is now applied, as Okta and Authelia expect | [Manage login providers in the UI](/opencti/administer/authentications/) |
 | Logs of every feed | A **Logs** tab on TAXII, CSV, RSS and JSON feeds and on OpenCTI streams, with each run | [How intelligence gets into OpenCTI](/opencti/use/ingest/) |
-| Faster draft review | Users with **Bypass all capabilities** move a draft to any status from the toolbar | [Approve drafts step by step](/opencti/use/automate/draft-workflow/) |
+| Faster draft review | Users with **Bypass all capabilities** move a draft to any status from the toolbar, and a step of the draft workflow lifts the draft's restriction with **Remove access restriction** | [Approve drafts step by step](/opencti/use/automate/draft-workflow/) |
 | Clearer connector status | Filters on the **Deployment** (**Managed** or **Manual**), the state (**Started** or **Stopped**) and the **Version** of each connector | [Import with connectors](/opencti/use/ingest/connectors/) |
 | A redesigned Parameters page | Default theme, language and date formats for every user, a grid of managers, the versions of the dependencies, and the built-in **Filigran Dark** and **Filigran Light** themes | [Set the platform parameters](/opencti/configure/parameters/) |
 | Your own country boundaries | **Custom country boundaries**, beside the custom map, to color countries in map widgets | [Set the platform parameters](/opencti/configure/parameters/), [Maps](/deploy/configure/maps/) |
@@ -82,6 +86,14 @@ OpenCTI 7.261127.0, released in November 2026, is the latest release that this d
 | Email templates for organization administrators | Organization administrators see **Email templates**, to read a template and send it to a user they manage. Changing a template still needs **Manage credentials** | [Customize the emails OpenCTI sends](/opencti/configure/email-templates/), [Separate data between organizations](/opencti/administer/organizations/) |
 | Pages opened by their URL | A page opened by its URL follows the rules of its menu entry: a user whose capabilities or edition do not show the entry lands on another page they can open | [How access control works](/opencti/administer/access-control/) |
 | TLP 2.0 of other producers | A reference to an OASIS TLP 2.0 marking definition resolves to the built-in TLP marking of the same name | [Restrict access with markings](/opencti/administer/markings/) |
+| Lock accounts after failed logins | **Lock accounts after repeated failed login attempts**, in the **Account lockout policy** of the **Local** login, locks an account after 10 failed attempts by default, 3 for an administrator, for 15 minutes or until an administrator unlocks it. A new platform starts with it on; an upgraded platform keeps it off. The built-in admin account is never locked | [Manage login providers in the UI](/opencti/administer/authentications/) |
+| Logout when the last tab is closed | **Logout when the last tab is closed**, under **Sessions** in the authentication settings, logs a user out once none of their tabs has been open for the **Grace period before logout**, 30 seconds by default. Off until you turn it on; it works with several platform nodes when they share their sessions, the default | [Manage login providers in the UI](/opencti/administer/authentications/) |
+| Last logins in the profile | **Last logins shown in the user profile (0 to hide them)**, under **Sessions** in the authentication settings, gives each user a **Last logins** card in their profile, up to 50 logins read from the activity log (Enterprise Edition). `0`, the default, hides it | [Manage login providers in the UI](/opencti/administer/authentications/), [Set up your profile](/opencti/use/profile/) |
+| Delete old drafts | A retention policy of scope **Draft** deletes the drafts created before its delay. A new platform has a `Draft retention` policy of 30 days, inactive | [Delete old data automatically](/opencti/configure/retention/) |
+| OpenCTI releases in the news feed | A **Last releases** tab lists the releases of OpenCTI on GitHub, and a **New GitHub release** message announces the next one | [Follow what XTM Hub publishes](/opencti/configure/xtm-hub/news-feed/) |
+| Tokens out of reach of organization administrators | Organization administrators no longer generate or revoke the API tokens of the users they manage | [Separate data between organizations](/opencti/administer/organizations/) |
+| A clearer XTM Hub check | When the connectivity check of XTM Hub fails, its settings page shows an error and the last known settings instead of loading forever | [Connect to XTM Hub](/opencti/configure/xtm-hub/) |
+| Cleaner webhook headers | A notifier sends its webhook header names and values without trailing colons and spaces, and drops a header with an empty name | [Send notifications by email or webhook](/opencti/configure/notifiers/) |
 
 ## For platform engineers
 
@@ -116,14 +128,20 @@ OpenCTI 7.261127.0, released in November 2026, is the latest release that this d
 | Usage telemetry in Prometheus | `TELEMETRY_MANAGER__EXPORTER_PROMETHEUS`, a port, also serves the usage telemetry in the Prometheus format, at `/metrics`. Unset by default | [Usage telemetry and privacy](/opencti/configure/telemetry/) |
 | OpenCRQ in the product switcher | The product switcher of OpenCTI has an OpenCRQ entry, which opens the public URL of OpenCRQ set in `XTM__OPENCRQ_URL`. Unset, OpenCTI reads the deprecated `XTM__OPENGRC_URL`; with neither, the entry shows **Get OpenCRQ now** and opens the OpenCRQ page of the Filigran website | [Connect the modules to each other](/deploy/configure/connect-modules/) |
 | The schema for scripts | `schemaAttributes` answers for the type named in `entityType`, with the description, the type, the mandatory status and the default values of each attribute. A `__type` query is answered while introspection is off, unless the secure GraphQL defaults are on | [Query OpenCTI with GraphQL](/develop/apis/graphql/) |
+| Large files in stream synchronization | `SYNC_MANAGER__FILE_REFERENCE_MODE_ENABLED` set to `true` stages the files of a synchronized stream above `SYNC_MANAGER__FILE_REFERENCE_MODE_SIZE_THRESHOLD_KB`, 5000 KB by default, in the S3 storage instead of inlining them in the bundle, up to `SYNC_MANAGER__FILE_REFERENCE_MODE_MAX_SIZE_MB`, 5120 MB. Off by default | [Import from another OpenCTI instance](/opencti/use/ingest/streams/) |
+| Session presence on several nodes | The session presence manager, on by default with `SESSION_PRESENCE_MANAGER__ENABLED`, logs out the sessions whose last tab is closed, from any node. `APP__SESSION_PRESENCE__GRACE_PERIOD`, 30000 milliseconds, sets the grace period. With sessions held in memory (`APP__SESSION_MANAGER`), only one node may serve the API | [Manage login providers in the UI](/opencti/administer/authentications/) |
+| A key of its own for XTM Hub | OpenCTI signs what it sends to XTM Hub with a key pair derived from its encryption key, the same on every node, and publishes the public key at `/xtm/hub/jwks` | [Connect to XTM Hub](/opencti/configure/xtm-hub/) |
+| Not found is 404 | A storage file missing or restricted, and an unknown login provider on `/auth/:provider`, answer 404 instead of 503 | [APIs and integration options](/develop/apis/) |
+| The schema not cached by proxies | `/schema` answers with `Cache-Control: private` instead of `public` | [Query OpenCTI with GraphQL](/develop/apis/graphql/) |
+| `XTM__OPENAEV_TOKEN` removed | OpenCTI no longer has the setting, which nothing read. xtm-docker still sets it, with no effect | [Connect the modules to each other](/deploy/configure/connect-modules/) |
 
 Before you upgrade, read [Breaking changes](/deploy/upgrade/breaking-changes/) and [Upgrade](/deploy/upgrade/).
 
 ## The other modules
 
-This documentation describes OpenAEV 3.261126.1, XTM One 1.261130.0 and OpenCRQ 0.261130.0 with OpenCTI 7.261127.0. OpenCRQ 0.261120.0 is the first public release of the cyber risk quantification module: it prices each risk of your register in money, from the threats you track in OpenCTI and the results of your OpenAEV simulations. Start with [OpenCRQ](/opencrq/), then [Finish the setup of OpenCRQ](/deploy/configure/opencrq/#finish-the-setup-after-the-install). Since 1.261112.0, XTM One streams its chat over HTTP instead of a WebSocket: the reverse proxy in front of it must serve HTTP/2 to browsers, without buffering `/api/` and with a read timeout above 15 seconds. See [XTM One 1.261112.0](/deploy/upgrade/breaking-changes/#xtm-one-1-261112-0). What each OpenAEV release changes is in the [OpenAEV release notes](https://github.com/OpenAEV-Platform/openaev/releases) on GitHub; which versions work together is in the [compatibility matrix](/deploy/upgrade/compatibility/).
+This documentation describes OpenAEV 3.261201.0, XTM One 1.261130.0 and OpenCRQ 0.261130.0 with OpenCTI 7.261204.0. OpenCRQ 0.261120.0 is the first public release of the cyber risk quantification module: it prices each risk of your register in money, from the threats you track in OpenCTI and the results of your OpenAEV simulations. Start with [OpenCRQ](/opencrq/), then [Finish the setup of OpenCRQ](/deploy/configure/opencrq/#finish-the-setup-after-the-install). Since 1.261112.0, XTM One streams its chat over HTTP instead of a WebSocket: the reverse proxy in front of it must serve HTTP/2 to browsers, without buffering `/api/` and with a read timeout above 15 seconds. See [XTM One 1.261112.0](/deploy/upgrade/breaking-changes/#xtm-one-1-261112-0). What each OpenAEV release changes is in the [OpenAEV release notes](https://github.com/OpenAEV-Platform/openaev/releases) on GitHub; which versions work together is in the [compatibility matrix](/deploy/upgrade/compatibility/).
 ::::
 
-::::only{opencti="<7.261127"}
+::::only{opencti="<7.261204"}
 You are reading the documentation of an OpenCTI long-term support (LTS) line. What the latest release brings is on this page in the documentation of the latest version: switch to it with the version picker. The [OpenCTI release notes](https://github.com/OpenCTI-Platform/opencti/releases) on GitHub list every release, and [Release lifecycle](/deploy/upgrade/lifecycle/) explains how to choose between an LTS line and the latest releases.
 ::::

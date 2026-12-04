@@ -46,7 +46,7 @@ Then the platform acts on what it found:
 | --- | --- |
 | Nothing | The object is created |
 | One object | That object is updated with the incoming data, within the limits of confidence |
-| Several objects | Observables that share hashes are merged into one, then updated. For other types, the platform updates the object that has the computed standard ID, or the one that already carries the incoming STIX ID. When the incoming STIX ID belongs to a second object, it merges the two first, keeping the one with the higher confidence. When none of them has the computed standard ID and the data comes with the update flag, as from the feeds the platform ingests, synchronizers and connectors that send with update, the platform merges all the objects found into one, then updates it |
+| Several objects | Observables that share hashes are merged into one, then updated. For other types, the platform updates the object that has the computed standard ID. When the incoming STIX ID belongs to a second object, it merges the two first, keeping the one with the standard ID unless the other has a strictly higher confidence. When none of them has the computed standard ID and the data comes with the update flag, as from the feeds the platform ingests, synchronizers and connectors that send with update, the platform merges all the objects found into one, then updates it. Otherwise, it updates the one that already carries the incoming STIX ID, or else the first one found |
 | An object you cannot see | The creation fails with "Restricted entity already exists". When request access is set up, you can ask for access to it. See [Let users request access](/opencti/administer/request-access/) |
 
 An automatic merge needs the same confidence as a manual one: the user or connector must have a max confidence level at least equal to the confidence of every object merged. Otherwise, the import of that object fails with "User effective max confidence level is insufficient to update this element", and no object is updated.
@@ -144,6 +144,10 @@ A relationship is identified by its type, its source, its target, its start time
 
 An incoming relationship without start and stop times matches any relationship with the same type, source and target. A relationship also matches by its STIX ID, like any object. Sightings work the same way, with their first seen and last seen dates. Relationships created by [inference rules](/opencti/use/enrich/inferences/) exist once per source, type and target.
 
+:::only{opencti=">=7.261204"}
+An inferred relationship or sighting does not get its **Standard STIX ID** from its properties: the platform builds it from the relationship's internal ID. An inferred relationship therefore never shares the STIX ID of a direct relationship between the same objects, and loading a relationship by its STIX ID finds only one. On an upgraded platform, the data sanity manager rewrites the IDs of the inferred relationships that already exist, see [Repair data after an upgrade](/opencti/configure/data-sanity/).
+:::
+
 For administrators, three configuration keys change the matching, in [Functional customization](/reference/opencti/configuration/#functional-customization):
 
 | Key | Variable | Default | Effect |
@@ -151,6 +155,7 @@ For administrators, three configuration keys change the matching, in [Functional
 | `relations_deduplication:past_days` | `RELATIONS_DEDUPLICATION__PAST_DAYS` | 30 | How many days before the incoming dates still match |
 | `relations_deduplication:next_days` | `RELATIONS_DEDUPLICATION__NEXT_DAYS` | 30 | How many days after the incoming dates still match |
 | `relations_deduplication:created_by_based` | `RELATIONS_DEDUPLICATION__CREATED_BY_BASED` | false | When true, the date window only matches relationships of the same author: two sources keep two relationships |
+| `relations_deduplication:types_overrides` | — | none | Per relationship type, such as `uses`, an object with its own `past_days`, `next_days` and `created_by_based`, used instead of the three keys above for that type: set all three in it |
 
 A wider window merges more periods into one relationship; a narrower one keeps distinct periods of activity apart but multiplies relationships.
 
@@ -168,10 +173,14 @@ When the platform updates an existing object, the [confidence levels](/opencti/c
 | Confidence | Set to the incoming confidence | Kept |
 | Score, validity and revocation of an indicator | Updated, see [Indicator lifecycle](/opencti/use/analyze/indicators-lifecycle/) | Kept |
 
+:::only{opencti=">=7.261119"}
+An incoming entity without a confidence keeps the stored confidence: the max confidence level of the user or connector that sends it only decides what else the entity can change. An incoming relationship without a confidence still takes that max confidence level.
+:::
+
 Three more rules complete the picture:
 
-- **Nothing is removed.** An upsert adds and replaces; it never empties a field or removes a value. Only a synchronizer set to **Use perfect synchronization**, which replaces data exactly, or a playbook whose **Manipulate knowledge** component removes or replaces values, removes data. See [Live streams](/opencti/use/ingest/streams/).
-- **Identifiers and creators always accumulate.** Whatever the confidence, the source's STIX ID goes into **Other STIX IDs**, and the user or connector joins the **Creators**.
+- **Almost nothing is removed.** An upsert adds and replaces; it does not empty a field or remove a value. The exceptions: a synchronizer set to **Use perfect synchronization**, which replaces data exactly, see [Live streams](/opencti/use/ingest/streams/); a playbook whose **Manipulate knowledge** component removes or replaces values; upsert operations sent through the API by a user with **Bypass all capabilities**; and the coverage of a security coverage, always replaced by the incoming one.
+- **Identifiers always accumulate, creators almost always.** Whatever the confidence, the source's STIX ID goes into **Other STIX IDs**, and the user or connector joins the **Creators**, unless all its groups have **Do not accumulate creators for the users of this group** (see [Organize users in groups](/opencti/administer/groups/)).
 - **Dates only widen.** When the confidence allows the change, the original creation date keeps the oldest value, a relationship keeps the earliest start time and the latest stop time, and a sighting keeps the earliest first seen and the latest last seen. See [Meaning of dates](/opencti/concepts/dates/#how-a-new-import-moves-the-dates), which also explains the dates that do not widen.
 
 :::only{opencti=">=7.261124"}
@@ -183,7 +192,7 @@ In this version, an incoming entity without **First seen** or **Last seen**, fro
 :::
 
 :::only{opencti="<7.261030"}
-In this version, one exception to "nothing is removed": a reference that holds a single value, such as the author, can be emptied by an incoming duplicate that comes without it. For the author, that takes a strictly higher confidence; for other single references, such as the parent directory of a file, an equal one.
+In this version, one more exception to "almost nothing is removed": a reference that holds a single value, such as the author, can be emptied by an incoming duplicate that comes without it. For the author, that takes a strictly higher confidence; for other single references, such as the parent directory of a file, an equal one.
 :::
 
 Sharing with organizations follows its own rule: an incoming duplicate only adds organizations when the sender has the **Restrict organization access** capability and the platform runs the Enterprise Edition.

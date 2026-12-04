@@ -20,7 +20,7 @@ OpenCTI uses cookies only for sessions in the browser. API clients, such as the 
 | Cookie | Purpose | Lifetime |
 | --- | --- | --- |
 | `opencti_session` | Keeps the user logged in after any login: local, single sign-on, LDAP, HTTP headers or certificate | `app:session_timeout`, 20 minutes by default, renewed at every request |
-| `opencti_flash` | Carries an error to the interface after a request that redirects the browser fails, such as a single sign-on, certificate or HTTP headers login | 10 seconds |
+| `opencti_flash` | Carries an error code that the login page shows as a message, after a failed request: mostly a single sign-on, certificate or HTTP headers login, but also a logout, file download or chat request | 10 seconds |
 
 Both are needed for the platform to work; neither is used for anything but the session. The session cookie is `HttpOnly`: scripts in the page cannot read it.
 
@@ -30,7 +30,7 @@ Both are needed for the platform to work; neither is used for anything but the s
 
 1. The user logs in. The server creates a session and sends the `opencti_session` cookie. With `app:session_manager` set to `shared`, the default, the session is stored in Redis; otherwise it stays in the memory of the platform node.
 2. The browser sends the cookie with every request, and the server checks the session.
-3. Every request pushes the expiry back by `app:session_timeout`: the session only ends after that long without activity.
+3. Every request pushes the expiry back by `app:session_timeout`; in Redis, the stored session is pushed back at most every 2 minutes. The interface counts only clicks: after `app:session_timeout` without a click in any OpenCTI tab, it logs the user out, whatever requests it keeps sending.
 
 With several platform nodes, keep the shared session manager so every node sees the same sessions: see [Scale](/deploy/operate/scale/).
 
@@ -100,6 +100,10 @@ APP__HTTPS_CERT__COOKIE_SAMESITE=lax
 
 :::only{opencti=">=7.261127"}
 A session that reaches `app:session_max_lifetime` ends like an expired one, at its next request, even when the user is active.
+:::
+
+:::only{opencti=">=7.261204"}
+With **Logout when the last tab is closed** on in :menu[Settings > Security > Authentications], off by default, a session also ends once none of its browser tabs has been open for the **Grace period before logout**: 30 seconds by default, set by `app:session_presence:grace_period` in milliseconds. The cookie then no longer matches a session, as after an expiry. With sessions held in the memory of each node (`app:session_manager` other than `shared`) and several nodes serving the API, no session ends this way. See [Sessions](/deploy/operate/harden/#sessions).
 :::
 
 ## What's next

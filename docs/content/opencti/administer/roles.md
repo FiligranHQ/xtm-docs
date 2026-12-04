@@ -128,6 +128,10 @@ These capabilities can be added in drafts: **Access knowledge**, **Access to col
 **Restrict organization access** can also be added in drafts. Creating a draft requires **Create / Update knowledge**, outside or in drafts. Validating or deleting a draft requires **Delete knowledge** outside drafts.
 :::
 
+:::only{opencti=">=7.261204"}
+Listing drafts and reading their content requires **Access knowledge**, outside or in drafts: a role that grants **Access knowledge** in drafts only lets its users list the drafts and review what they hold.
+:::
+
 :::only{opencti="<7.260811"}
 Creating or deleting a draft requires **Access knowledge**. Validating a draft requires **Delete knowledge** outside drafts.
 :::
