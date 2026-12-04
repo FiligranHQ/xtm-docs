@@ -1,0 +1,25 @@
+title: The organization profile says who you are and what you can lose, the syncs feed the inventory from the platforms you can plug in, asset matching merges their records, and the CTEM loop weighs each signal against this context
+lanes:
+  - label: Platforms
+    tone: external
+    nodes:
+      - {id: platforms, label: Platforms you plug in, icon: Laptop, note: "Endpoint, EDR, CMDB, code"}
+  - label: OpenCRQ
+    tone: product
+    nodes:
+      - {id: business, label: Primary assets, icon: LogoOpenCRQ, note: "Business services, criticality", href: /xtm-one/use/ctem-primary-asset/}
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: profile, label: Organization profile, icon: Gauge, note: "Versioned, risk and costs", href: /xtm-one/administer/organization-profile/}
+      - {id: syncs, label: Sources and syncs, icon: ArrowLeftRight, note: "Import or push, on a schedule", href: /xtm-one/use/ctem-inventory/}
+      - {id: matching, label: Asset matching, icon: Layers, note: "Ordered identifiers", href: /xtm-one/use/ctem-inventory/#choose-how-records-merge}
+      - {id: inventory, label: Inventory, icon: Boxes, note: "Assets, software, business", href: /xtm-one/use/ctem-software/}
+      - {id: signal, label: Signal weighed, icon: LogoXTMOne, note: "Relevance, scope gate", href: /xtm-one/use/ctem-signals/}
+edges:
+  - {from: platforms, to: syncs, label: records}
+  - {from: syncs, to: matching, label: merged}
+  - {from: matching, to: inventory, label: one asset}
+  - {from: business, to: inventory, label: business tab}
+  - {from: profile, to: signal, label: context}
+  - {from: inventory, to: signal, label: what you run}
