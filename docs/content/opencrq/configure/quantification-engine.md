@@ -32,7 +32,7 @@ Every price and score OpenCRQ gives rests on a few assumptions: which threat int
 | **doubtful (20)** | Relationships at 20 or more |
 | **improbable (0)** | Every relationship |
 
-A gate too high drops the targeting claims and the techniques that do not reach it. The admitted actors stay the same, but their country and sector weights and their techniques come only from the relationships that pass, which can leave a scenario with few or no techniques to weigh. A gate above **probably true (60)** drops every relationship that states no confidence. A gate too low lets weak claims shape your prices.
+A gate too high drops the targeting and technique claims that do not reach it. The admitted actors stay the same, and the attack run still plays every technique they are known to use, whatever the gate. Only their country and sector weights, and the technique weights the scenario's **TTP** tab shows, come from the relationships that pass. When none of the technique claims that pass describes the scenario's attack outcome, OpenCRQ has no attackers to price the scenario with, and its simulation does not run. A gate above **probably true (60)** also drops every relationship that states no confidence. A gate too low lets weak claims shape your prices.
 
 **Activity half-lives.** An actor weighs less as its last known activity ages: after one half-life, its weight is halved. OpenCRQ dates that activity from two kinds of anchor:
 
