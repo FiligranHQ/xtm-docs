@@ -1,0 +1,21 @@
+title: An agent that waits for a decision sends its question with one signed answer link per option, and the click of the recipient records the answer and lets the agent go on
+lanes:
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: agent, label: Agent, icon: Bot, note: "Waits for a decision", href: /xtm-one/use/work-history/#read-a-work-item}
+      - {id: page, label: Answer link page, icon: ClipboardCheck, note: "Signed for one recipient"}
+  - label: Teams, Google Chat or email
+    tone: external
+    nodes:
+      - {id: message, label: Message, icon: MessageSquare, note: "One link per option"}
+  - label: Recipient
+    tone: external
+    nodes:
+      - {id: person, label: Person asked, icon: Users, note: "Signed in to XTM One"}
+edges:
+  - {from: agent, to: message, label: sends the question}
+  - {from: message, to: person, label: delivers}
+  - {from: person, to: page, label: clicks an option}
+  - {from: page, to: agent, label: records the answer}
+  - {from: page, to: message, label: replaces the card, style: dashed}
