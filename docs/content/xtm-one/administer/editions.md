@@ -18,7 +18,8 @@ XTM One is one platform with two editions, and every deployment contains all of 
 
 | Area | Community Edition | Enterprise Edition |
 | --- | --- | --- |
-| Sign-in, single sign-on, users, groups, invitations, API keys | Yes | Yes |
+| Sign-in, users, groups, invitations, API keys | Yes | Yes |
+| Single sign-on | No | Yes |
 | :menu[Administration > Settings], branding, :menu[Administration > Audit logs], the security audit, secret vaults | Yes | Yes |
 | Registering OpenCTI, OpenAEV and OpenCRQ, and the exposure figures of the CTEM dashboards | Yes | Yes |
 | The MCP servers of the connected platforms, such as `/mcp/opencti`, for AI clients | Yes | Yes |
