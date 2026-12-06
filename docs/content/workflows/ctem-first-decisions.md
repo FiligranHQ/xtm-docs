@@ -8,7 +8,7 @@ products:
   - opencti
 personas: [soc-manager, soc-analyst]
 owner: docs-suite
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, the CTEM loop fleet has worked its first cases and every step that left XTM One waited for a person. At **Full human gates**, the fleet prepares each step of a case on its own: it reads the threat, scores its relevance, checks the versions the estate runs and drafts the next action. Each action that would write outside XTM One, or close a case, comes to you as one decision with its options and the option the fleet recommends. You answer, and the fleet goes on from your answer.
@@ -42,13 +42,13 @@ Open :menu[CTEM > Cases] ([step 1](/xtm-one/use/ctem-cases/#follow-the-ctem-loop
 
 The case at the top patches CVE-2026-125350 in Microsoft Edge and Google Chrome on employee workstations: in KEV, P1. The fleet skipped its validation: Microsoft Intune already proved which workstations run an affected version, so no OpenAEV scenario had anything left to prove. The next step, mobilize, opens a ticket outside XTM One, so it waits ([step 2](/xtm-one/use/work-history/#read-a-work-item)).
 
-The decision names the case, the fix and the recommended option, **Open the ticket**. Once the SOC manager answers it, the fleet opens the ticket in Jira with the fix, the due date and a link back to the case, records the ticket on the case, and moves the case to **Remediating** ([step 3](/xtm-one/use/ctem-cases/#read-a-case)). From here the ticket carries the fix, and a re-test closes the case.
+The decision arrives whole: what is known and where it comes from, the options with what each one starts, and the recommended option, **Open the ticket**. Once the SOC manager answers it, the fleet opens the ticket in Jira with the fix, the due date and a link back to the case, records the ticket on the case, and moves the case to **Remediating** ([step 3](/xtm-one/use/ctem-cases/#read-a-case)). From here the ticket carries the fix, and a re-test closes the case.
 
 ### A threat case: the fleet asks for evidence first
 
 A P2 case responds to ShadowSyndicate, a threat actor OpenCTI tracks. The fleet scored the actor's relevance to Grand Meridian at 17 out of 100, under the threshold of 50, and no priority intelligence requirement (PIR) of the organization names it. Before it proposes anything, it needs one fact it cannot read alone: whether the code the organization runs still pins a version of `aiohttp` below 3.9.2, the version the actor's exploit needs. It asks for that evidence as a work item, with the options to answer ([step 4](/xtm-one/use/work-history/#read-a-work-item)).
 
-The answer, every repository already fixed, removes the last reason to keep the case. The fleet then raises the scoping gate, close as not relevant, which waits at **Full human gates**. The SOC manager answers **Close**, and the case closes as not relevant, with the relevance score, the evidence and the answer on its record ([step 5](/xtm-one/use/ctem-cases/#follow-the-ctem-loop)).
+The answer, every repository already fixed, becomes evidence on the case, with the name of the person who gave it, and removes the last reason to keep the case. The fleet then raises the scoping gate, close as not relevant, which waits at **Full human gates**. The SOC manager answers **Close**, and the case closes as not relevant, with the relevance score, the evidence and the answer on its record ([step 5](/xtm-one/use/ctem-cases/#follow-the-ctem-loop)).
 
 ### A name match closes the same way
 

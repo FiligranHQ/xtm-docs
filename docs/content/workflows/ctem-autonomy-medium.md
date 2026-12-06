@@ -8,7 +8,7 @@ products:
   - opencti
 personas: [soc-manager, soc-analyst]
 owner: docs-suite
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, the CTEM loop fleet closes a case that is not relevant without asking anyone, and the case records that the policy allowed it. You lower the fleet's human approval one notch, from **Full human gates** to **Medium**. Two low-impact steps then run alone: closing a case at scoping as not relevant, and reviewing a threat package. Every step that writes outside XTM One, launches a scenario or accepts a risk still waits for a person.
@@ -48,7 +48,7 @@ Open the case and read its history ([step 3](/xtm-one/use/ctem-cases/#read-a-cas
 
 ### What still waits
 
-Open :menu[CTEM > Cases] in the **Kanban view** ([step 4](/xtm-one/use/ctem-cases/#group-save-and-switch-views)). The **Waiting for decision** column held 96 cases before the change and still holds 96 after it: the decisions already raised stay until a person answers them, and the level does not answer them for you. What changed is what comes next: since the switch, the fleet has asked no new scoping decision and no new analyst review. The low-impact step runs alone and is logged as policy; mobilizing, validating with OpenAEV and accepting a risk still wait.
+Open :menu[CTEM > Cases] in the **Kanban view** ([step 4](/xtm-one/use/ctem-cases/#group-save-and-switch-views)). The **Waiting for decision** column held 96 cases before the change and still holds 96 after it: the decisions already raised stay until a person answers them, and the level does not answer them for you. What changed is what comes next: since the switch, the fleet has asked no new scoping decision and no new analyst review. The low-impact steps run alone and are logged as policy: closing a case at scoping as not relevant and reviewing a threat package. Launching a test in OpenAEV, choosing the remediation option, mobilizing a fix, changing production, accepting a risk and closing a case without a passing re-test still wait for a person.
 
 ## The steps
 

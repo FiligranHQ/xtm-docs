@@ -368,6 +368,18 @@
     - {url: /workflows/ctem-loop/, label: Approve the detection fix}
     - {url: /xtm-one/use/ctem-cases/, label: Close the case on the re-test}
 
+- id: ctem-surface-cases
+  title: Turn attack-surface drift and stale assets into cases, in XTM One
+  outcome: A host no earlier pass saw and a repository its source no longer sees become outside-lens signals; the scope gate opens their cases by the policy, the fleet scopes them and recommends restricting SSH and archiving the repository, and both fixes wait for a person.
+  products: [xtm-one, openaev]
+  shot: xtm-one-ctem-cases-list
+  steps:
+    - {url: /xtm-one/use/ctem-inventory/, label: Read what the outside lens watches}
+    - {url: /xtm-one/use/ctem-signals/, label: Read the outside paths and sources}
+    - {url: /xtm-one/use/ctem-signals/, label: Follow the drift signal}
+    - {url: /xtm-one/use/ctem-cases/, label: Answer the drift case}
+    - {url: /xtm-one/use/ctem-cases/, label: Answer the stale asset case}
+
 - id: ctem-autonomy-medium
   title: Let the low-impact steps of the CTEM loop fleet run alone, in XTM One
   outcome: The fleet's human approval moves from full human gates to Medium; the next low-relevance case closes at scoping without a decision and its history reads validated by policy, while the decisions already raised still wait.

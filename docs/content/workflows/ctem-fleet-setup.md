@@ -10,7 +10,7 @@ products:
   - opencrq
 personas: [admin, soc-manager]
 owner: docs-suite
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, the CTEM loop fleet of XTM One is on and works the cases. The fleet ships off: until an administrator sets it up, nothing it would do runs, and a case says that no active fleet owns it. The guided setup reads the context of the organization and the connected modules, chooses the tools the loop's agents act through, sets which actions wait for a person, and switches every automation on in one confirmation. From that switch on, the cases read **Owned by CTEM loop**.
@@ -45,7 +45,7 @@ The story: Grand Meridian Hotels, a hotel group with a public booking site and o
 
 ### The fleet waits for its setup
 
-Open :menu[Orchestration > Fleets] and click the **CTEM loop** fleet ([step 1](/xtm-one/build/fleets/#read-a-fleet-s-page)). Before the setup, its **About** tab says what the fleet does, that it is not set up yet, and about how many runs a month it takes. The fleet ships at **Full human gates**. The **Graph**, **Data flow** and **Approval** tabs show its members, what starts each of them and which of their actions would wait for a person.
+Open :menu[Orchestration > Fleets] and click the **CTEM loop** fleet ([step 1](/xtm-one/build/fleets/#read-a-fleet-s-page)). Before the setup, its **About** tab says what the fleet does, that it is not set up yet, and about how many runs a month it takes. The fleet ships at **Full human gates**. The **Graph**, **Data flow** and **Approval** tabs show its members, what starts each of them and which of their actions would wait for a person. The fleet is a team of specialist agents led by an orchestrator, each with its own role, tools and limits; every link of the graph says who hands work to whom.
 
 ### The setup reads the organization and the modules
 
@@ -83,11 +83,11 @@ An integration offered on several capabilities, such as Microsoft Defender XDR f
 
 ### Choose what waits for a person
 
-On **Gates and autonomy**, keep **Full human gates** ([step 4](/xtm-one/build/fleets/#choose-what-waits-for-a-person)): every action of the loop that writes outside XTM One waits for a person's approval, and drafts and reads need none. A gate that waits is one decision between two steps of a case, never a pause inside a run, and you change it later on the fleet's **Approval** tab.
+On **Gates and autonomy**, the step offers three choices: **Full autonomous**, **Recommended gates** and **Add gates**. With **Recommended gates**, the destructive gates wait: launching a validation in OpenAEV and mobilizing a fix; every other gate runs and the case records it. At Grand Meridian, the administrator keeps **Full human gates** ([step 4](/xtm-one/build/fleets/#choose-what-waits-for-a-person)): every action of the loop that writes outside XTM One waits for a person's approval, and drafts and reads need none. A gate that waits is one decision between two steps of a case, never a pause inside a run, and you change it later on the fleet's **Approval** tab.
 
 ### Switch the fleet on
 
-**What the fleet will do** lists the 33 automations the fleet switches on. On **Turn on the CTEM loop**, click **Review and enable** ([step 5](/xtm-one/build/fleets/#switch-its-automations-on)). The review says as whom the loop acts in OpenCTI, OpenAEV and OpenCRQ, and gives the estimate of runs a month. Click **Enable 33 automations**, then **Finish setup**.
+**What the fleet will do** lists the 33 automations the fleet switches on. On **Turn on the CTEM loop**, click **Review and enable** ([step 5](/xtm-one/build/fleets/#switch-its-automations-on)). The review says as whom the loop acts in OpenCTI, OpenAEV and OpenCRQ, a named person per module, and gives the estimate of runs a month, before anything runs. Click **Enable 33 automations**, then **Finish setup**.
 
 The fleet's header now reads **On**, its prerequisites are all met, and its automations read 33 of 33 on.
 

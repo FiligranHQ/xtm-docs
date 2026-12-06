@@ -8,7 +8,7 @@ products:
   - opencti
 personas: [soc-manager, admin]
 owner: docs-suite
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, you know why one signal opens a case and another waits. Every signal the CTEM loop of XTM One records meets two things: the exposure policy of your organization, which says what deserves a case, and the context of your organization, which says what you run and what it serves. The gate between them is a set of rules, not a model: the same signal against the same policy and context always gets the same state, and that state always says why. The steps below are the pages to follow, in order; the [organization context journey](/workflows/ctem-organization-context/) fills the context, and the [CTEM loop journey](/workflows/ctem-loop/) takes a case from there to the fix.
@@ -53,7 +53,7 @@ The scores apply together: a vulnerability passes when it reaches the CVSS minim
 
 A signal first goes through the reconcile: XTM One matches what it names, a host, a software, a CVE, a threat, to your inventory and your primary assets. Then the gate checks, in order, and stops at the first rule that fails: an accepted risk, the scores, internet exposure when the policy requires it, the minimum primary asset criticality, a risk scenario when the policy requires one, and the scope threshold. Every rule passed opens or joins a case, with its priority.
 
-No model takes part: recording a signal and deciding it calls none. A held signal is decided again when its context changes: a new sighting decides a **Watchlist** signal again, so a rising EPSS or a new KEV flag can open its case, and a change of the inventory or the profile decides the **Unmatched** signals again.
+Together the rules weigh how severe and how exploitable the subject is, how critical it is to the business and how relevant the threat is to you, against the owned domains that make up your attack surface. No model takes part: recording a signal and deciding it calls none; the policy decides. A held signal is decided again when its context changes: a new sighting decides a **Watchlist** signal again, so a rising EPSS or a new KEV flag can open its case, and a change of the inventory or the profile decides the **Unmatched** signals again.
 
 ### The loop trace shows each step of one signal
 
@@ -78,6 +78,8 @@ The next step under each held signal says what would move it, such as "Becomes a
 ### The tabs read the states left to right
 
 The state filter above the table reads the states in the order of the loop: **All**, **New**, **Confirmed**, **Unmatched**, **Discarded**, **Watchlist** and **Case opened**. **New** waits for the reconcile, **Confirmed** passed the gate and waits for its case, **Discarded** was dismissed by a person, contradicted by its source or excluded by the policy. Click a tab to read its signals, each with its reason under **State and why** ([step 3](/xtm-one/use/ctem-signals/#read-the-signals)).
+
+Across the whole estate, the **Prioritization funnel** of the command center counts the same narrowing, from the known vulnerabilities to the ones on software you run, the exploitable ones and the open cases: see [Read the CTEM command center](/workflows/ctem-command-center/#the-funnel-narrows-the-known-vulnerabilities-down-to-the-cases).
 
 A case opened by a signal shows it under **Opened by**, with the same loop trace: see [how cases are built](/xtm-one/use/ctem-cases/#how-cases-are-built) ([step 5](/xtm-one/use/ctem-cases/)).
 

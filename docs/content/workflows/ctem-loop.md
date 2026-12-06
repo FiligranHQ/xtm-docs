@@ -9,7 +9,7 @@ products:
   - opencrq
 personas: [soc-manager, validation-engineer, risk-manager]
 owner: docs-suite
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, an exposure that reached your estate is fixed, tested and priced, and every step of it is on record. Continuous threat exposure management (CTEM) runs as a loop in XTM One: a signal names a change in your exposure, the scope gate decides whether it matters, a case tracks the one fix that closes it, the agents of the CTEM loop fleet prepare each step, and a person decides each step that writes outside XTM One. Jira carries the ticket, OpenAEV proves the fix, an EDR such as Microsoft Defender XDR receives the detection, and OpenCRQ prices what the case could cost and what the fix removes. The steps below are the pages to follow, in order.
@@ -33,6 +33,8 @@ Each part of the loop lives where its data is:
 - **OpenAEV** runs the scenario that proves the fix on the case's assets, and its expectations score each step.
 - **Microsoft Defender XDR**, or another integration bound to the fleet, receives the change the loop applies in production: a custom detection rule, with the way to roll it back.
 - **OpenCRQ** prices the risk: the expected loss each remediation option starts from and ends at, and the treatment plan the decision records.
+
+Every module also feeds the loop from its own side: OpenCTI pushes what changes in the threat landscape, OpenAEV what its tests prove, and OpenCRQ what the risk costs. The tools the organization already runs feed it too, through their integrations: Wiz, Tenable, GitHub and Aikido among them, each listed with its trigger paths on the **Signal sources** page.
 
 A list of vulnerabilities alone does not say which one to fix first, who fixes it, or whether the fix worked. In the loop, the scope gate keeps what lands on your primary assets, the case keeps the fix and its proof together, and each step that writes outside XTM One waits for the person who owns it.
 

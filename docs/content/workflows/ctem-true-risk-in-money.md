@@ -8,7 +8,7 @@ products:
   - xtm-one
 personas: [soc-manager, admin]
 owner: docs-suite
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, the exposure the CTEM loop works on has a price. OpenCRQ says how likely a loss is this year, how large it would be and what a year costs on average, for each risk scope and each risk scenario. It knows which supporting assets carry each primary asset, links new ones by rule as the inventory grows, and says which attack techniques a scenario walks and which of them a control covers. XTM One reads the same evidence on a schedule, so an asset nobody measured recently becomes a signal of the loop instead of reading as safe.
@@ -48,7 +48,7 @@ The **What it means and how it is computed** button next to a figure gives its d
 
 ### A primary asset shows the supporting assets that carry it
 
-In the sidebar, under the risk scope, click :menu[Primary Assets]. The list gives the primary assets of the scope: what the business would lose, such as the employee workstations, the booking platform or the guest records. Open one and its **Business dependencies** tab.
+In the sidebar, under the risk scope, click :menu[Primary Assets]. The list gives the primary assets of the scope: what the business would lose, such as the employee workstations, the booking platform or the guest records. OpenCRQ is where the risk management process declares the primary assets and gives each its criticality level; XTM One reads them, with that criticality, into the **Business** tab of its inventory. Open one and its **Business dependencies** tab.
 
 The graph shows the supporting assets the primary asset rests on, with counters of the critical, exposed and unowned assets in the chain. When the chain is large, the graph draws only part of it and says how many it shows of how many it reached, with **See the whole chain** to open the rest. Click an asset of the graph to read its criticality, its exposure, its owner and its findings beside it ([step 2](/opencrq/concepts/risk-scopes-and-assets/)).
 

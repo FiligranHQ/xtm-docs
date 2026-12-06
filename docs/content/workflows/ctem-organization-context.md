@@ -8,7 +8,7 @@ products:
   - opencrq
 personas: [admin, soc-manager, soc-analyst]
 owner: docs-suite
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, XTM One knows who you are, what you can lose and what you run. The CTEM loop weighs every signal against this context: a vulnerability on a software nobody runs stays a signal, the same vulnerability on an internet-facing asset that serves a primary asset opens a case. Two places hold the context. The organization profile, in Settings, says who you are and what an hour and a loss cost you. The inventory, under CTEM, says what you run, where it comes from and what it serves. The steps below are the pages to follow, in order; the [CTEM loop journey](/workflows/ctem-loop/) takes the signal from there to the fix.
@@ -50,7 +50,7 @@ The **Risk and response** tab holds the money the loop weighs. In **Risk appetit
 
 Open :menu[CTEM > Inventory] and click **Sources**. The **Sources and syncs** table gives each source with the sections it feeds, its direction, who it runs as, its schedule, its last run and its next run. To follow the journey, read the table; never click **Run all syncs** from this walkthrough, which runs every enabled sync at once.
 
-**Add a sync** opens a wizard. Its first step chooses the direction, an import from a platform, or a push to a platform with XTM One as master where the platform supports it, and the section it feeds. The next step lists the platforms an organization can plug in: endpoint managers, EDR, a CMDB, code hosts and the Filigran modules. Leaving the dialog saves nothing ([step 2](/xtm-one/use/ctem-inventory/)).
+**Add a sync** opens a wizard, with no AI in it: one section from one platform. Its first step chooses the direction, an import from a platform, or a push to a platform with XTM One as master where the platform supports it, and the section it feeds: assets, asset groups, software or primary assets. The next step lists the platforms an organization can plug in: endpoint managers, EDR, a CMDB, code hosts and the Filigran modules. Nothing is saved before **Import**, and rows typed by hand are kept; leaving the dialog saves nothing ([step 2](/xtm-one/use/ctem-inventory/)).
 
 ### Asset matching merges the records of several sources into one asset
 
@@ -72,7 +72,7 @@ Click an asset to read everything known about it, its sources and the software i
 
 ### A software page answers where a vulnerability lands
 
-When a vulnerability names a software, type its name in **Search software by name or vendor** on the **Software** tab and open its row. The page lists its **Versions**, the assets it is **Installed on** and the **Sources** that reported it: the loop reads the same page to know which assets a signal reaches ([step 6](/xtm-one/use/ctem-software/)).
+So a plain question has an answer: do we run this software, in which versions, and where. When a vulnerability names a software, type its name in **Search software by name or vendor** on the **Software** tab and open its row. The page lists its **Versions**, the assets it is **Installed on** and the **Sources** that reported it: the loop reads the same page to know which assets a signal reaches ([step 6](/xtm-one/use/ctem-software/)).
 
 Each signal then goes through the scope gate against this context: it stays **Unmatched**, goes to the **Watchlist**, or opens or joins a case.
 

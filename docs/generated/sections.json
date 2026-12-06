@@ -3534,8 +3534,8 @@
     ]
   },
   "workflows": {
-    "done": 28,
-    "total": 28,
+    "done": 29,
+    "total": 29,
     "groups": [
       {
         "id": "ctem-cycle",
@@ -3771,6 +3771,25 @@
             "more": 0,
             "more_done": 0,
             "group": "ctem-threat-validation"
+          }
+        ]
+      },
+      {
+        "id": "ctem-surface-cases",
+        "label": "CTEM surface cases",
+        "pages": [
+          {
+            "target": "/workflows/ctem-surface-cases/",
+            "title": "Turn attack-surface drift and stale assets into cases, in XTM One",
+            "doc_type": "journey",
+            "products": [
+              "xtm-one",
+              "openaev"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "ctem-surface-cases"
           }
         ]
       },

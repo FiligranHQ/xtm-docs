@@ -9,10 +9,12 @@ products:
   - openaev
 personas: [executive, soc-manager, admin]
 owner: docs-suite
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, you know where the CTEM loop of XTM One starts: how exposed the organization is, which modules feed that reading, which stage needs work, and how many known vulnerabilities narrow down to the cases open on them. You also know the state of the CTEM loop fleet before anyone sets it up: it ships off, and nothing it would do runs until an administrator switches it on. Two places hold this. The **CTEM Command Center**, the home page of XTM One, reads the exposure from the connected modules. The **Fleets** page holds the fleet that will act on it. The steps below are the pages to follow, in order; the [organization context journey](/workflows/ctem-organization-context/) gives the loop what it weighs, and the [CTEM loop journey](/workflows/ctem-loop/) takes the signal from there to the fix.
+
+One platform runs one loop. XTM One holds the context and the agents, and three modules feed it, each one feeding the others: OpenCTI knows the threat, OpenAEV proves the defenses, and OpenCRQ puts the risk in money. The loop runs the five stages of continuous threat exposure management, scope, discover, prioritize, validate and mobilize, and a signal sets it in motion. Each signal is seen through one of three lenses: **Inside**, what your own tools see, such as a flaw in your code; **Outside**, what an attacker sees, such as your attack surface drifting; and **World**, the threats that might concern you.
 
 ::diagram{id=journey-ctem-command-center}
 
