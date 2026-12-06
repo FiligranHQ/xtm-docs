@@ -9,7 +9,7 @@ products:
   - openaev
 personas: [soc-manager, soc-analyst, admin]
 owner: docs-suite
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, you know what a case is, who works it and what the work is worth. A case of the CTEM loop of XTM One is one exposure followed from its signals to the proof that the fix worked. XTM One groups the open issues by the fix that closes them, so one case is one remediation, with a priority, a due date and an owner. The case calls no model: the chat and the agents read it, and a person or an automation works it.
@@ -91,6 +91,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 8 of 15: previous, [the exposure gate](/workflows/ctem-exposure-gate/); next, [fleet setup](/workflows/ctem-fleet-setup/).
 - [Read how the CTEM loop gates each signal, in XTM One](/workflows/ctem-exposure-gate/), why this signal opened a case.
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what the loop does with a case once someone works it.
 - [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/), every action on a case.

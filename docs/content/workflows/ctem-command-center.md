@@ -78,6 +78,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 1 of 15: previous, [the hub](/workflows/ctem-end-to-end/); next, [signals and the three lenses](/workflows/ctem-loop/).
 - [Give the CTEM loop the context of your organization, in XTM One](/workflows/ctem-organization-context/), what the loop weighs each signal against.
 - [Feed the CTEM loop with the threats that matter, from OpenCTI](/workflows/ctem-threat-informed-defense/), the world lens of the loop.
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what XTM One does with a signal once the fleet is set up.

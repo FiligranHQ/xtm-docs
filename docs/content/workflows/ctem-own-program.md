@@ -88,6 +88,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 14 of 15: previous, [surface cases](/workflows/ctem-surface-cases/); next, [measure the value](/workflows/ctem-measure-value/).
 - [Measure how efficient your CTEM agents and fleets are, in XTM One](/workflows/ctem-measure-value/), the value of the program.
 - [Build an agent](/xtm-one/build/agents/), every trigger of an assignment and the gates that skip the runs with nothing to do.
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what the fleet does on its own.

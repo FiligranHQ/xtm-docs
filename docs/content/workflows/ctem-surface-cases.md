@@ -71,6 +71,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 13 of 15: previous, [autonomy](/workflows/ctem-autonomy-medium/); next, [your own program](/workflows/ctem-own-program/).
 - [See your attack surface from the outside, with OpenAEV and XTM One](/workflows/ctem-outside-lens/), where these signals come from.
 - [Read how the CTEM loop gates each signal, in XTM One](/workflows/ctem-exposure-gate/), why a drift opens a case or waits.
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what the loop does with a case once a person decides.

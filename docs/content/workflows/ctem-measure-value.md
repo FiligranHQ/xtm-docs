@@ -68,6 +68,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 15 of 15, the last: previous, [your own program](/workflows/ctem-own-program/); then back to [the five proofs](/workflows/ctem-end-to-end/#the-five-proofs).
 - [Measure what your agents' work is worth](/xtm-one/use/value/), every figure of the Value page and its exports.
 - [How XTM One computes the value of agents' work](/xtm-one/concepts/value-methodology/), the model, the origin of each input and who sees what.
 - [Build your own CTEM program with an agent, in XTM One](/workflows/ctem-own-program/), the agent whose work you measure.

@@ -8,7 +8,7 @@ products:
   - xtm-one
 personas: [cti-lead, cti-analyst, soc-manager]
 owner: docs-suite
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, the threats that matter to your organization reach the CTEM loop of XTM One as signals, scored and explained, and your team reads the same threats in OpenCTI. Threat-informed defense starts from intelligence: OpenCTI ingests it through its connectors, a priority intelligence requirement (PIR) scores each threat against what your organization needs to know, reports, graphs and dashboards put it in context, and two objects XTM One provisions in OpenCTI, the PIR playbooks and a live trigger, hand each relevant change to the loop. The steps below are the pages to follow, in order; the [CTEM loop journey](/workflows/ctem-loop/) takes the signal from there to the fix.
@@ -84,6 +84,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 3 of 15: previous, [signals and the three lenses](/workflows/ctem-loop/); next, [the outside lens from OpenAEV](/workflows/ctem-outside-lens/).
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what XTM One does with the signal next.
 - [Check your defenses against the threats you track](/workflows/threat-informed-validation/), the threats of OpenCTI tested in OpenAEV.
 - [Automate threat intelligence](/workflows/automate-intelligence/), the playbooks of your own team.

@@ -10,7 +10,7 @@ products:
   - xtm-one
 personas: [risk-manager, validation-engineer, executive]
 owner: docs-platform
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, the board sees where the organization stands in money each quarter, and what the next dollar of security budget should buy. Continuous threat exposure management (CTEM) is a cycle of five stages: scope what matters, discover what threatens it, prioritize, validate, and mobilize the people who fix it. OpenCRQ scopes the business, prices each risk and ranks the work by the loss it removes. OpenCTI brings in the threats, OpenAEV tests the controls against real attacks, and XTM One scores the exposure posture from what OpenCTI and OpenAEV report. The risk manager drives it, with the validation engineer who runs the tests. The steps below are the pages to follow, in order.
@@ -34,7 +34,9 @@ Each stage of the cycle lives where its data is:
 - **Validate** with OpenAEV, whose simulations audit what you declared for each control: where a control held less often than declared, OpenCRQ lowers it, in proportion to the share of the scope's hosts the tests ran on.
 - **Mobilize** in OpenCRQ again, where treatment plans compare what each option costs with the loss it removes.
 
-XTM One's **CTEM Command Center** scores the five stages from what OpenCTI and OpenAEV report. Its **Governance & Risk** card opens OpenCRQ, where the risk is priced in money.
+XTM One's **CTEM Command Center** scores the five stages from what OpenCTI and OpenAEV report; its lifecycle band names the fifth one **Remediation**, the stage this cycle calls mobilize. Its **Governance & Risk** column opens OpenCRQ, where the risk is priced in money.
+
+This cycle is the quarterly, budget side of CTEM, led from OpenCRQ by the risk manager. The same five stages also run case by case, every day, in the CTEM loop of XTM One: a signal opens a case, the CTEM loop fleet works it, and a person decides each step that waits. [CTEM end to end on XTM One](/workflows/ctem-end-to-end/) walks that loop stage by stage; its OpenCRQ stage is [Read the true risk of your exposure in money, with OpenCRQ and XTM One](/workflows/ctem-true-risk-in-money/).
 
 A risk register alone prices assumptions; a list of findings alone does not say which to fix first. In the cycle, threats and test results move the price, and the price orders the work. The model behind it is in [Risk scopes, primary assets and supporting assets](/opencrq/concepts/risk-scopes-and-assets/) and [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/).
 
@@ -88,6 +90,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- [CTEM end to end on XTM One](/workflows/ctem-end-to-end/), the same five stages run case by case in the CTEM loop of XTM One.
 - [Check your defenses against the threats you track](/workflows/threat-informed-validation/), the validation stage on its own, from an OpenCTI report, every week.
 - [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/), to ask **Ask Ariane** which risk scenarios cost more than $100K a year.
 - [How you validate your defenses in OpenAEV](/openaev/concepts/validation/), for what a simulation measures.

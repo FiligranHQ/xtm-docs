@@ -8,7 +8,7 @@ products:
   - xtm-one
 personas: [validation-engineer, soc-manager, admin]
 owner: docs-suite
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-06
 ---
 
 At the end of this journey, what an attacker sees of you from the internet reaches the CTEM loop of XTM One as signals, and your team reads the same exposure in OpenAEV. The outside lens has two eyes. OpenAEV discovers actively: scheduled scenarios enumerate, scan and check what you expose, and its graph shows which asset groups were tested and how. XTM One looks on its own: a scheduled outside pass reads an internet scanner and compares each pass with the previous one. The live triggers XTM One installs in OpenAEV hand each relevant change to the loop. The steps below are the pages to follow, in order; the [CTEM loop journey](/workflows/ctem-loop/) takes the signal from there to the fix.
@@ -93,6 +93,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 4 of 15: previous, [threats from OpenCTI](/workflows/ctem-threat-informed-defense/); next, [organization context and inventory](/workflows/ctem-organization-context/).
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what XTM One does with the signal next.
 - [Feed the CTEM loop with the threats that matter, from OpenCTI](/workflows/ctem-threat-informed-defense/), the world lens of the same loop.
 - [Get notified of score drops and changes](/openaev/configure/notifications/), the triggers of your own team.

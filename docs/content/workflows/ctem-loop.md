@@ -59,22 +59,22 @@ A case gathers every issue one fix closes: here, "Upgrade Example Networks Examp
 
 ### Set up the loop and choose what waits
 
-Hélène runs **Set up the CTEM loop**: the organization, the modules, the ecosystem (the integrations of each capability), the gates, a preview, and the enable step, which switches the automations on as the users she picks for each module. Nothing runs before that last step ([step 3](/xtm-one/build/fleets/)).
+Hélène runs **Set up the CTEM loop**: the organization context, the modules, the security stack (the integrations of each capability), the gates and autonomy, what the fleet will do, and the enable step, whose review names as whom the loop acts in each module before it switches the automations on. Nothing runs before that last step ([step 3](/xtm-one/build/fleets/)).
 
 The human approval level of the fleet decides which gates wait for a person. The loop ships at **Full human gates**, and that is the level to start with:
 
 | Gate | Full human gates | Medium |
 | --- | --- | --- |
 | Close a case at scoping as not relevant | Waits | Runs alone, recorded |
-| Review the threat package before its security coverage | Waits | Runs alone, recorded |
-| Validate: create or launch an OpenAEV scenario | Waits | Waits |
+| Validate: create or launch an OpenAEV scenario or atomic test | Waits | Waits |
+| Review the threat package in its OpenCTI draft | Waits | Runs alone, recorded |
 | Decide the remediation option and record it in OpenCRQ | Waits | Waits |
 | Mobilize: tickets, owners notified, change handed over | Waits | Waits |
-| Apply a change in production through an integration | Waits | Waits |
+| Apply a change on production through an integration, with its rollback | Waits | Waits |
 | Accept a residual risk beyond the policy cap | Waits | Waits |
-| Close a case with no passing re-test | Waits | Waits |
+| Close a case without a passing re-test | Waits | Waits |
 
-At **Medium**, only the low-impact gates run alone. Whoever manages the fleet lowers the level; only an administrator raises it.
+At **Medium**, only the low-impact gates run alone, and the case history marks each such step validated by policy. Whoever manages the fleet lowers the level; only an administrator raises it.
 
 ### A person decides
 
@@ -104,6 +104,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 2 of 15: previous, [the platform and the loop](/workflows/ctem-command-center/); next, [threats from OpenCTI](/workflows/ctem-threat-informed-defense/).
 - [Run a CTEM cycle across the platform](/workflows/ctem-cycle/), the cycle in OpenCRQ that scopes the business and funds the plans.
 - [Check your defenses against the threats you track](/workflows/threat-informed-validation/), the validation stage on its own.
 - [Prove a threat against your defenses with the CTEM fleet](/workflows/ctem-threat-validation/), the fleet building, running and re-testing the scenario of a threat case.

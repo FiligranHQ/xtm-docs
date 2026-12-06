@@ -91,6 +91,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 7 of 15: previous, [the risk in money from OpenCRQ](/workflows/ctem-true-risk-in-money/); next, [cases](/workflows/ctem-case/).
 - [Give the CTEM loop the context of your organization, in XTM One](/workflows/ctem-organization-context/), the inventory and primary assets the gate weighs each signal against.
 - [Feed the CTEM loop with the threats that matter, from OpenCTI](/workflows/ctem-threat-informed-defense/), where the relevant threats come from.
 - [See your attack surface from the outside, with OpenAEV and XTM One](/workflows/ctem-outside-lens/), where the attack-surface drift comes from.

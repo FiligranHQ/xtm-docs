@@ -103,6 +103,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 9 of 15: previous, [cases](/workflows/ctem-case/); next, [first decisions](/workflows/ctem-first-decisions/).
 - [Follow one exposure as a case, from its signal to its fix, in XTM One](/workflows/ctem-case/), the case the fleet now works.
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what the loop does with a case.
 - [Run agents as a team with fleets](/xtm-one/build/fleets/), every action on a fleet.

@@ -3534,9 +3534,30 @@
     ]
   },
   "workflows": {
-    "done": 30,
-    "total": 30,
+    "done": 31,
+    "total": 31,
     "groups": [
+      {
+        "id": "ctem-end-to-end",
+        "label": "CTEM end to end",
+        "pages": [
+          {
+            "target": "/workflows/ctem-end-to-end/",
+            "title": "CTEM end to end on XTM One",
+            "doc_type": "journey",
+            "products": [
+              "xtm-one",
+              "opencti",
+              "openaev",
+              "opencrq"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "ctem-end-to-end"
+          }
+        ]
+      },
       {
         "id": "ctem-cycle",
         "label": "CTEM cycle",

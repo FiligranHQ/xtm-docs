@@ -42,24 +42,6 @@
     - {url: /opencti/use/automate/playbooks/monitor/, label: Check each run of the playbook}
     - {url: /xtm-one/use/work-history/, label: Review the weekly brief}
 
-- id: ctem-cycle
-  title: Run a CTEM cycle across the platform
-  outcome: Scope what the business could lose, bring in the threats that target it, price each risk in money, check the controls against real attacks, and fund what removes the most loss.
-  products: [opencrq, opencti, openaev, xtm-one]
-  shot: opencrq-treatment-plan
-  steps:
-    - {url: /opencrq/concepts/risk-scopes-and-assets/, label: Scope the business at risk}
-    - {url: /opencrq/use/attack-surface/assets/, label: Map the estate that carries it}
-    - {url: /opencrq/use/sources/opencti/, label: Bring in the threats from OpenCTI}
-    - {url: /opencrq/use/threats/threat-center/, label: See who targets the scope}
-    - {url: /opencrq/use/attack-surface/findings/, label: Find the open doors}
-    - {url: /opencrq/use/quantify/risk-scenarios/, label: Price each risk in money}
-    - {url: /opencrq/use/defenses/controls/, label: Declare the controls}
-    - {url: /openaev/use/simulations/, label: Test the controls with real attacks}
-    - {url: /opencrq/use/sources/openaev/, label: Audit the controls with the results}
-    - {url: /opencrq/use/decide/treatment-plans/, label: Fund what removes the most loss}
-    - {url: /xtm-one/use/dashboard/, label: Follow the five stages in XTM One}
-
 - id: investigate-an-incident
   title: Investigate an incident
   outcome: From the lure to the people it reached, one night's intrusion is worked as a case in OpenCTI, replayed in OpenAEV to check the fix, priced again in OpenCRQ, and summarized for the CISO by XTM One.
@@ -222,6 +204,41 @@
     - {url: /deploy/integrations/migrate/, label: Move the integrations you run by hand}
     - {url: /deploy/integrations/troubleshoot/, label: Fix an integration that does not start}
 
+# CTEM: the hub first, then every CTEM journey in the order of the loop it walks
+# (/workflows/ctem-end-to-end/ lists them as its stages; keep the two orders equal).
+- id: ctem-end-to-end
+  title: CTEM end to end on XTM One
+  outcome: The whole CTEM workflow in the order it runs, from the platform and its signals to the gate, the cases, the fleet, the proof, autonomy and the value, with the journey of each stage and the five proofs it gives.
+  products: [xtm-one, opencti, openaev, opencrq]
+  diagram: journey-ctem-end-to-end
+  steps:
+    - {url: /workflows/ctem-command-center/, label: The platform and the loop}
+    - {url: /workflows/ctem-loop/, label: Signals and the three lenses}
+    - {url: /workflows/ctem-threat-informed-defense/, label: Threats from OpenCTI}
+    - {url: /workflows/ctem-outside-lens/, label: The outside lens from OpenAEV}
+    - {url: /workflows/ctem-organization-context/, label: Organization context and inventory}
+    - {url: /workflows/ctem-true-risk-in-money/, label: The risk in money from OpenCRQ}
+    - {url: /workflows/ctem-exposure-gate/, label: The exposure gate}
+    - {url: /workflows/ctem-case/, label: Cases}
+    - {url: /workflows/ctem-fleet-setup/, label: Fleet setup}
+    - {url: /workflows/ctem-first-decisions/, label: First decisions}
+    - {url: /workflows/ctem-threat-validation/, label: Threat validation and re-test}
+    - {url: /workflows/ctem-autonomy-medium/, label: Autonomy}
+    - {url: /workflows/ctem-surface-cases/, label: Surface cases}
+    - {url: /workflows/ctem-own-program/, label: Your own program}
+    - {url: /workflows/ctem-measure-value/, label: Measure the value}
+
+- id: ctem-command-center
+  title: Read where the CTEM loop starts, in XTM One
+  outcome: The command center gives the exposure posture and how it is computed, the modules that feed it with their builds, the five stages of the lifecycle and the funnel from the known vulnerabilities to the open cases, and the CTEM loop fleet waits, not set up and at full human gates, until an administrator sets it up.
+  products: [xtm-one, opencti, openaev]
+  shot: xtm-one-dashboard-command-center
+  steps:
+    - {url: /xtm-one/use/dashboard/, label: Read the posture and the stages}
+    - {url: /xtm-one/use/governance/, label: Follow the posture against its target}
+    - {url: /xtm-one/use/ctem-cases/, label: Open the cases the funnel ends on}
+    - {url: /xtm-one/build/fleets/, label: Read the CTEM loop fleet before its setup}
+
 - id: ctem-loop
   title: From signal to fix with the CTEM loop
   outcome: A signal that lands on your primary assets opens a case, a person decides each step that writes outside XTM One, Jira carries the ticket, OpenAEV proves the fix, Defender XDR receives the detection with its rollback, and OpenCRQ prices the case and its treatment.
@@ -278,17 +295,6 @@
     - {url: /xtm-one/administer/tracked-organizations/, label: Track the organizations you depend on}
     - {url: /xtm-one/use/ctem-software/, label: Find where a software runs}
 
-- id: ctem-command-center
-  title: Read where the CTEM loop starts, in XTM One
-  outcome: The command center gives the exposure posture and how it is computed, the modules that feed it with their builds, the five stages of the lifecycle and the funnel from the known vulnerabilities to the open cases, and the CTEM loop fleet waits, not set up and at full human gates, until an administrator sets it up.
-  products: [xtm-one, opencti, openaev]
-  shot: xtm-one-dashboard-command-center
-  steps:
-    - {url: /xtm-one/use/dashboard/, label: Read the posture and the stages}
-    - {url: /xtm-one/use/governance/, label: Follow the posture against its target}
-    - {url: /xtm-one/use/ctem-cases/, label: Open the cases the funnel ends on}
-    - {url: /xtm-one/build/fleets/, label: Read the CTEM loop fleet before its setup}
-
 - id: ctem-true-risk-in-money
   title: Read the true risk of your exposure in money, with OpenCRQ and XTM One
   outcome: OpenCRQ gives the likelihood, loss magnitude and annual loss exposure of a risk scope, the supporting assets behind each primary asset and the rules that link them, the loss exceedance curve and technique coverage of each scenario, and XTM One reads its evidence on a schedule as CTEM signals.
@@ -300,6 +306,24 @@
     - {url: /opencrq/configure/quantification-engine/, label: Read how rules link the assets}
     - {url: /opencrq/use/quantify/risk-scenarios/, label: Read the price and coverage of a scenario}
     - {url: /xtm-one/use/ctem-signals/, label: Find where the loop reads OpenCRQ}
+
+- id: ctem-cycle
+  title: Run a CTEM cycle across the platform
+  outcome: Scope what the business could lose, bring in the threats that target it, price each risk in money, check the controls against real attacks, and fund what removes the most loss.
+  products: [opencrq, opencti, openaev, xtm-one]
+  shot: opencrq-treatment-plan
+  steps:
+    - {url: /opencrq/concepts/risk-scopes-and-assets/, label: Scope the business at risk}
+    - {url: /opencrq/use/attack-surface/assets/, label: Map the estate that carries it}
+    - {url: /opencrq/use/sources/opencti/, label: Bring in the threats from OpenCTI}
+    - {url: /opencrq/use/threats/threat-center/, label: See who targets the scope}
+    - {url: /opencrq/use/attack-surface/findings/, label: Find the open doors}
+    - {url: /opencrq/use/quantify/risk-scenarios/, label: Price each risk in money}
+    - {url: /opencrq/use/defenses/controls/, label: Declare the controls}
+    - {url: /openaev/use/simulations/, label: Test the controls with real attacks}
+    - {url: /opencrq/use/sources/openaev/, label: Audit the controls with the results}
+    - {url: /opencrq/use/decide/treatment-plans/, label: Fund what removes the most loss}
+    - {url: /xtm-one/use/dashboard/, label: Follow the five stages in XTM One}
 
 - id: ctem-exposure-gate
   title: Read how the CTEM loop gates each signal, in XTM One
@@ -368,6 +392,17 @@
     - {url: /workflows/ctem-loop/, label: Approve the detection fix}
     - {url: /xtm-one/use/ctem-cases/, label: Close the case on the re-test}
 
+- id: ctem-autonomy-medium
+  title: Let the low-impact steps of the CTEM loop fleet run alone, in XTM One
+  outcome: The fleet's human approval moves from full human gates to Medium; the next low-relevance case closes at scoping without a decision and its history reads validated by policy, while the decisions already raised still wait.
+  products: [xtm-one, opencti]
+  shot: xtm-one-ctem-cases-list
+  steps:
+    - {url: /xtm-one/build/fleets/, label: Lower the approval to Medium}
+    - {url: /xtm-one/use/ctem-cases/, label: See the next case close alone}
+    - {url: /xtm-one/use/ctem-cases/, label: Read who validated the step}
+    - {url: /xtm-one/use/ctem-cases/, label: Read what still waits}
+
 - id: ctem-surface-cases
   title: Turn attack-surface drift and stale assets into cases, in XTM One
   outcome: A host no earlier pass saw and a repository its source no longer sees become outside-lens signals; the scope gate opens their cases by the policy, the fleet scopes them and recommends restricting SSH and archiving the repository, and both fixes wait for a person.
@@ -379,17 +414,6 @@
     - {url: /xtm-one/use/ctem-signals/, label: Follow the drift signal}
     - {url: /xtm-one/use/ctem-cases/, label: Answer the drift case}
     - {url: /xtm-one/use/ctem-cases/, label: Answer the stale asset case}
-
-- id: ctem-autonomy-medium
-  title: Let the low-impact steps of the CTEM loop fleet run alone, in XTM One
-  outcome: The fleet's human approval moves from full human gates to Medium; the next low-relevance case closes at scoping without a decision and its history reads validated by policy, while the decisions already raised still wait.
-  products: [xtm-one, opencti]
-  shot: xtm-one-ctem-cases-list
-  steps:
-    - {url: /xtm-one/build/fleets/, label: Lower the approval to Medium}
-    - {url: /xtm-one/use/ctem-cases/, label: See the next case close alone}
-    - {url: /xtm-one/use/ctem-cases/, label: Read who validated the step}
-    - {url: /xtm-one/use/ctem-cases/, label: Read what still waits}
 
 - id: ctem-own-program
   title: Build your own CTEM program with an agent, in XTM One

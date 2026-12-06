@@ -89,6 +89,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 11 of 15: previous, [first decisions](/workflows/ctem-first-decisions/); next, [autonomy](/workflows/ctem-autonomy-medium/).
 - [Answer the first decisions of the CTEM loop fleet, in XTM One](/workflows/ctem-first-decisions/), the decisions a case raises before any test.
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), every gate of the loop and what each one does.
 - [Check your defenses against the threats you track](/workflows/threat-informed-validation/), the same validation run from OpenCTI and OpenAEV alone.

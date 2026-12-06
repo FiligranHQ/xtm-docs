@@ -82,6 +82,8 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 6 of 15: previous, [organization context and inventory](/workflows/ctem-organization-context/); next, [the exposure gate](/workflows/ctem-exposure-gate/).
+- [Run a CTEM cycle across the platform](/workflows/ctem-cycle/), the same stages run as a quarterly budget cycle led from OpenCRQ.
 - [Give the CTEM loop the context of your organization, in XTM One](/workflows/ctem-organization-context/), where the primary assets of OpenCRQ meet the inventory of XTM One.
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what XTM One does with a signal.
 - [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/), the model behind every figure of this journey.

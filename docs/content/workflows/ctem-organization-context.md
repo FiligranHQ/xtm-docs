@@ -84,6 +84,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 5 of 15: previous, [the outside lens from OpenAEV](/workflows/ctem-outside-lens/); next, [the risk in money from OpenCRQ](/workflows/ctem-true-risk-in-money/).
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what XTM One does with a signal that reaches what you run.
 - [See your attack surface from the outside, with OpenAEV and XTM One](/workflows/ctem-outside-lens/), the outside lens of the same loop.
 - [Feed the CTEM loop with the threats that matter, from OpenCTI](/workflows/ctem-threat-informed-defense/), the world lens of the same loop.
