@@ -95,3 +95,4 @@ The control now reads 84%, **Strong**. Its **Events** tab shows both declaration
 - [Choose the treatment plan that removes the most loss](/opencrq/use/decide/treatment-plans/): a plan sets target levels for controls and prices the difference.
 - [Measure your compliance maturity against a framework](/opencrq/use/defenses/compliance/), whose published answers feed the controls.
 - [Import OpenAEV results](/opencrq/use/sources/openaev/).
+- [Prove a threat against your defenses with the CTEM fleet](/workflows/ctem-threat-validation/), where a test lowers a declared control and a re-test proves its fix.

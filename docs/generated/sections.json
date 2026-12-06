@@ -3534,8 +3534,8 @@
     ]
   },
   "workflows": {
-    "done": 27,
-    "total": 27,
+    "done": 28,
+    "total": 28,
     "groups": [
       {
         "id": "ctem-cycle",
@@ -3750,6 +3750,27 @@
             "more": 0,
             "more_done": 0,
             "group": "ctem-first-decisions"
+          }
+        ]
+      },
+      {
+        "id": "ctem-threat-validation",
+        "label": "CTEM threat validation",
+        "pages": [
+          {
+            "target": "/workflows/ctem-threat-validation/",
+            "title": "Prove a threat against your defenses with the CTEM fleet",
+            "doc_type": "journey",
+            "products": [
+              "xtm-one",
+              "opencti",
+              "openaev",
+              "opencrq"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "ctem-threat-validation"
           }
         ]
       },

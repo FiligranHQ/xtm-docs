@@ -104,4 +104,5 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 - [Run a CTEM cycle across the platform](/workflows/ctem-cycle/), the cycle in OpenCRQ that scopes the business and funds the plans.
 - [Check your defenses against the threats you track](/workflows/threat-informed-validation/), the validation stage on its own.
+- [Prove a threat against your defenses with the CTEM fleet](/workflows/ctem-threat-validation/), the fleet building, running and re-testing the scenario of a threat case.
 - [Follow the decisions waiting on cases](/xtm-one/use/governance/#follow-the-decisions-waiting-on-cases).

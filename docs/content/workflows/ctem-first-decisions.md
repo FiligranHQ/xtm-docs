@@ -66,6 +66,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
+- [Prove a threat against your defenses with the CTEM fleet](/workflows/ctem-threat-validation/), a threat case kept open, tested on one machine and closed on its re-test.
 - [Let the low-impact steps of the CTEM loop fleet run alone, in XTM One](/workflows/ctem-autonomy-medium/), the next notch of human approval.
 - [From signal to fix with the CTEM loop](/workflows/ctem-loop/), every gate of the loop and what each one does.
 - [Follow one exposure as a case, from its signal to its fix, in XTM One](/workflows/ctem-case/), the P1 case before the fleet worked it.

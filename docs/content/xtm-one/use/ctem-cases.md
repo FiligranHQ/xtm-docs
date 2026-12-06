@@ -135,6 +135,10 @@ An open case moves through the statuses of the CTEM loop. The CTEM loop agents m
 
 A passing re-test resolves the case. When it proves only a mitigation, the case moves to **Mitigated, watching**. A case with a validation plan closes only on a passing validation, unless a person decides. An agent closes a **Control or evidence decay** case only on a passing validation, or when a person answers to close it without a re-test.
 
+### Validate a threat case
+
+A vulnerability case matched on the versions your assets run is already proven by the inventory: a patch or upgrade case resolves only on remediation evidence, every in-scope asset at or above the fixed version, and a detection test recorded on it never resolves it. A threat case has no version to read: it is proven by testing it. When the fleet recommends closing a threat case at scoping, a person can answer the decision without closing it and ask the fleet to test the threat. The fleet then drafts the threat package in OpenCTI, has OpenAEV build a scenario from it and asks where to run it; the launch waits for a person at **Full human gates**. When the arsenal has no payload for some techniques, the case reads that the scenario is not playable, and the fleet asks whether to test by hand, drop the test or build the steps. A validation recorded as failed keeps the case open; a passing re-test resolves it, and its **History** keeps every run. The whole path is told in [Prove a threat against your defenses with the CTEM fleet](/workflows/ctem-threat-validation/).
+
 ## Resolve or reopen a case
 
 :::steps

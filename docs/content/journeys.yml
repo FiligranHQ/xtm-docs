@@ -352,6 +352,22 @@
     - {url: /xtm-one/use/ctem-cases/, label: Close a case as not relevant}
     - {url: /xtm-one/build/fleets/, label: Read what waits for a person}
 
+- id: ctem-threat-validation
+  title: Prove a threat against your defenses with the CTEM fleet
+  outcome: A threat case the fleet would close stays open; the fleet drafts the threat package in OpenCTI, builds a safe OpenAEV scenario, runs it on one machine once a person says where, the OpenAEV result lowers the declared control in OpenCRQ, a detection fix is approved with its rollback, and a passing re-test resolves the case, prevention still at zero.
+  products: [xtm-one, opencti, openaev, opencrq]
+  shot: xtm-one-ctem-cases-list
+  steps:
+    - {url: /xtm-one/use/ctem-cases/, label: Keep the threat case open}
+    - {url: /opencti/use/ingest/drafts/, label: Review the threat package}
+    - {url: /openaev/use/scenarios/from-opencti/, label: Read the scenario of placeholders}
+    - {url: /openaev/use/scenarios/build/, label: Have the fleet build the steps}
+    - {url: /xtm-one/use/ctem-inventory/, label: Choose where to run}
+    - {url: /openaev/use/simulations/, label: Read the result}
+    - {url: /opencrq/use/defenses/controls/, label: Read the control evidence}
+    - {url: /workflows/ctem-loop/, label: Approve the detection fix}
+    - {url: /xtm-one/use/ctem-cases/, label: Close the case on the re-test}
+
 - id: ctem-autonomy-medium
   title: Let the low-impact steps of the CTEM loop fleet run alone, in XTM One
   outcome: The fleet's human approval moves from full human gates to Medium; the next low-relevance case closes at scoping without a decision and its history reads validated by policy, while the decisions already raised still wait.
