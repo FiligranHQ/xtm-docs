@@ -393,7 +393,7 @@
 
 - id: ctem-own-program
   title: Build your own CTEM program with an agent, in XTM One
-  outcome: A company-managed agent outside the CTEM loop fleet runs the organization's own CTEM program; its assignments start on a schedule, on a CTEM case event or on a CTEM signal.
+  outcome: A company-managed agent outside the CTEM loop fleet runs the organization's own CTEM program; its assignments start on a schedule, on a CTEM case event or on a CTEM signal, and an agent asked for in one sentence is live with its trigger and its instructions.
   products: [xtm-one, opencti]
   shot: xtm-one-build-agents-assignment
   steps:
@@ -401,3 +401,15 @@
     - {url: /xtm-one/build/agents/, label: Add an assignment and choose its trigger}
     - {url: /xtm-one/build/agents/, label: Start a run on a case event}
     - {url: /xtm-one/use/ctem-signals/, label: Start a run on a CTEM signal}
+    - {url: /xtm-one/use/chat/, label: Ask for an agent in one sentence}
+
+- id: ctem-measure-value
+  title: Measure how efficient your CTEM agents and fleets are, in XTM One
+  outcome: The CTEM loop fleet's work is counted in units of work against the manual time they replace, its return is read run by run on its ROI tab, and the Value page compares every agent and fleet.
+  products: [xtm-one]
+  shot: xtm-one-value-page
+  steps:
+    - {url: /xtm-one/build/agents/, label: Count what an agent produces}
+    - {url: /xtm-one/concepts/value-methodology/, label: Tune or replace the defaults}
+    - {url: /xtm-one/build/fleets/, label: Read the fleet's return}
+    - {url: /xtm-one/use/value/, label: Compare agents and fleets on the Value page}
