@@ -1,8 +1,8 @@
 # The XTM platform and what flows between its parts. One source for the visuals that show it:
 # the suite map (::suite-map) and each module's connections (::connections{product=...}).
 # `short` is the label the suite map writes on a link.
-# The map: XTM Hub on top (the community portal), XTM One at the center, OpenCTI and OpenAEV
-# with XTM Composer between them, OpenCRQ below.
+# The map: XTM Hub on top (the community portal), then XTM One as the frame that holds OpenCTI (top),
+# OpenAEV (bottom left) and OpenCRQ (bottom right), with the flows between these three.
 # A flow says what the receiving side gets, in the words of its interface; check it in the code.
 # The roles and the short labels are filigran.io's (https://filigran.io/xtm-platform): eXtended Threat Management,
 # orchestrated by agentic AI.
@@ -21,19 +21,24 @@ products:
 flows:
   - from: opencti
     to: openaev
-    short: threat data & payloads
+    short: Threat landscape
     what: Threats and the techniques they use become simulation scenarios.
   - from: openaev
     to: opencti
+    short: Security posture
     what: Simulation results update the security coverage of those threats.
   - from: opencti
     to: opencrq
-    short: threat landscape
+    short: Threat signals
     what: Threat actors, the sectors and countries they target, their techniques and CVEs, from an OpenCTI Live Stream.
   - from: openaev
     to: opencrq
-    short: security posture
+    short: Security posture
     what: Detection and prevention results per ATT&CK technique and security platform, as findings on your assets and a posture score per control.
+  - from: opencrq
+    to: openaev
+    short: Criticality
+    what: The risk OpenCRQ prices for a threat, a CVE or an asset (the risk scenarios it drives, its annual loss, what fixing it is worth), shown beside that object in OpenAEV.
   - from: microsoft
     to: opencrq
     what: Devices, identities and their logons, and software vulnerabilities, to build the attack surface.
