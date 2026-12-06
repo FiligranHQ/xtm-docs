@@ -1,17 +1,17 @@
-{"hash": "6b4df24ee826d65b",
+{"hash": "2b66a4da8c2df0bb",
 "full": {
-  "width": 1042, "height": 294,
+  "width": 1081, "height": 294,
   "lanes": [
     {"x":16,"y":84,"w":636,"h":184,"header":{"x":28,"y":95,"w":70.3,"h":14}},
-    {"x":768,"y":16,"w":258,"h":262,"header":{"x":780,"y":27,"w":178.6,"h":14}}
+    {"x":768,"y":16,"w":297,"h":262,"header":{"x":780,"y":27,"w":178.6,"h":14}}
   ],
   "nodes": {
     "agent": {"x":28,"y":120,"w":262,"h":58,"note":["Company-managed, outside the fleet"]},
     "assignment": {"x":378,"y":129.7,"w":262,"h":58,"note":["A prompt and a trigger"]},
     "sentence": {"x":28,"y":198,"w":262,"h":58,"note":["The assistant picks the trigger"]},
-    "schedule": {"x":780,"y":52,"w":234,"h":58,"note":["Daily, every 15 minutes, weekly"]},
-    "cases": {"x":780,"y":130,"w":234,"h":58,"note":["Opened, stalled, SLA breached"]},
-    "signals": {"x":780,"y":208,"w":234,"h":58,"note":["Recorded or triaged"]}
+    "schedule": {"x":780,"y":52,"w":273,"h":58,"note":["Daily, every 15 minutes, weekly"]},
+    "cases": {"x":780,"y":130,"w":273,"h":58,"note":["Opened, owner changed, SLA breached"]},
+    "signals": {"x":780,"y":208,"w":273,"h":58,"note":["Recorded or triaged"]}
   },
   "edges": [
     {"points":[[290,149],[378,149]],"label":{"x":313.5,"y":138.5,"w":41,"h":20}},

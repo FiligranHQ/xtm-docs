@@ -10,7 +10,7 @@ lanes:
     tone: core
     nodes:
       - {id: schedule, label: On a schedule, icon: Clock, note: "Daily, every 15 minutes, weekly"}
-      - {id: cases, label: On a case event, icon: Workflow, note: "Opened, stalled, SLA breached"}
+      - {id: cases, label: On a case event, icon: Workflow, note: "Opened, owner changed, SLA breached"}
       - {id: signals, label: On a CTEM signal, icon: LogoXTMOne, note: "Recorded or triaged", href: /xtm-one/use/ctem-signals/#read-the-signals}
 edges:
   - {from: agent, to: assignment, label: adds}

@@ -50,7 +50,7 @@ On the agent's **Overview**, click **Add Assignment** ([step 2](/xtm-one/build/a
 
 ### Start a run on a case event
 
-With **Platform event**, the run starts when something happens to a CTEM case ([step 3](/xtm-one/build/agents/#give-it-recurring-work-with-an-assignment)). The case events are `ctem_case.opened`, `ctem_case.opening_changed`, `ctem_case.reopened`, `ctem_case.resolved`, `ctem_case.retest_requested`, `ctem_case.sla_breached`, `ctem_case.stalled` and `ctem_case.validation_finished`; the signals have `ctem_signal.recorded` and `ctem_signal.triaged`. An assignment on `ctem_case.stalled` or `ctem_case.sla_breached` is the one that answers a case nobody moves, and `ctem_case.opened` the one that sees each new case. A case that changes owner raises no event yet ([xtm-one #4053](https://github.com/XTM-One-Platform/xtm-one/issues/4053)).
+With **Platform event**, the run starts when something happens to a CTEM case ([step 3](/xtm-one/build/agents/#give-it-recurring-work-with-an-assignment)). The case events are `ctem_case.opened`, `ctem_case.opening_changed`, `ctem_case.owner_changed`, `ctem_case.reopened`, `ctem_case.resolved`, `ctem_case.retest_requested`, `ctem_case.sla_breached`, `ctem_case.stalled` and `ctem_case.validation_finished`; the signals have `ctem_signal.recorded` and `ctem_signal.triaged`. An assignment on `ctem_case.stalled` or `ctem_case.sla_breached` is the one that answers a case nobody moves,, `ctem_case.opened` the one that sees each new case, and `ctem_case.owner_changed` the one that follows a case to its new owner. It is raised when a person starts the case, reassigns it or clears its owner, and when another fleet takes over the case work; an owner written unchanged raises nothing, and neither does the first owner of a new case, which `ctem_case.opened` already announces.
 
 ### Start a run on a CTEM signal
 
@@ -81,10 +81,6 @@ To measure what the program is worth, see [Measure how efficient your CTEM agent
 Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
 
 ::journey-steps
-
-## What the product does not do yet
-
-- [xtm-one #4053](https://github.com/XTM-One-Platform/xtm-one/issues/4053): no platform event is raised when a CTEM case changes owner, so an assignment cannot start on it yet. Watch `ctem_case.opened` and read the owner in the run instead.
 
 ## Where to go next
 
