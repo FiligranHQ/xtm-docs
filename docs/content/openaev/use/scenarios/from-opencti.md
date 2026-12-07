@@ -34,6 +34,7 @@ OpenCTI sends the coverage, the covered threat and its entities as a Structured 
 | **Tags** | One per platform of the coverage's **Platform(s) affinity**: `security coverage: windows`, `security coverage: linux`, `security coverage: macos` |
 | **Threat intelligence** | **Open in OpenCTI**, on the scenario's **Overview**, opens the covered threat |
 | Schedule | The coverage's recurrence, from 2 minutes after the scenario is created, until the end of its **Duration** |
+| **Scheduled by** | The service account of the OpenAEV Coverage connector, `Security Coverage OpenCTI Connector`, when the coverage sets a recurrence and the scenario has no scheduler yet |
 
 The injects come from the entities the threat holds:
 
@@ -46,7 +47,7 @@ The injects come from the entities the threat holds:
 | A file (artifact) | An inject that drops the file on the endpoints; a placeholder when OpenAEV cannot download it from OpenCTI |
 | A vulnerability | An inject from the actions OpenAEV has for that CVE. Without one, a read-only installed-version check per platform, such as `Installed version check - Windows`, when OpenAEV knows the products the CVE affects; a placeholder otherwise |
 
-OpenAEV matches an attack pattern by its MITRE ATT&CK ID or its name. A parent technique, such as T1059, also matches the payloads of its sub-techniques.
+OpenAEV matches an attack pattern by its MITRE ATT&CK ID only: an attack pattern without one becomes a placeholder named after it, such as `[Spearphishing Attachment] Placeholder`. A parent technique, such as T1059, also matches the payloads of its sub-techniques.
 
 An installed-version check reads the installed versions of the products the CVE affects, changes nothing on the endpoints, and prints a verdict per endpoint in its output instead of a score. See [When OpenAEV has no test for a vulnerability](/opencti/use/analyze/security-coverage/#when-openaev-has-no-test-for-a-vulnerability).
 
@@ -54,11 +55,13 @@ An installed-version check reads the installed versions of the products the CVE 
 
 The platform tags of the scenario decide the targets. Each tag has a rule in :menu[Settings > Customization > Default asset rules] that lists asset groups, and every inject runs on the asset groups of the scenario's tags. By default, the rule of `security coverage: windows` lists the dynamic groups **All Windows x86_64** and **All Windows arm64**: every Windows endpoint of the tenant.
 
-OpenAEV then looks for a payload for each technique and each platform and architecture of those endpoints. When the endpoints run Windows on x86_64 only, one payload for Windows x86_64 is enough; when they mix architectures, a payload that covers them all is preferred, otherwise one inject per platform and architecture is created. A combination left without a payload becomes a placeholder.
+OpenAEV then looks, for each technique and each asset group, for a payload that covers every platform and architecture of the group's endpoints. When the group runs Windows on x86_64 only, one payload for Windows x86_64 is enough. When a group mixes platforms or architectures and no payload covers them all, no inject runs on that group: at most, a placeholder names its most common platform and architecture. Keep one platform and architecture per asset group, as the default groups do.
 
 A coverage without **Platform(s) affinity** gives the scenario no tag, so its injects have no target: set the platforms in OpenCTI.
 
-::screenshot{id=openaev-scenarios-from-opencti-overview alt="The Overview of the scenario Coverage of Velvet Harbor that OpenAEV built: Attack Scenario, high, Scheduled, 17 injects and 2 asset groups, the coverage's description, the Endpoint type affinity and the Linux and Windows platforms, its security coverage tags, the Open in OpenCTI button, and its first scheduled simulation."}
+The simulations of the schedule are launched in the name of the scenario's **Scheduled by**, and run with that user's marking clearance. The connector's service account belongs to the **STIX bundle processors** group, which receives every marking of its tenant, so the scheduled simulations also reach marked targets.
+
+::screenshot{id=openaev-scenarios-from-opencti-overview alt="The Overview of the scenario Coverage of Velvet Harbor that OpenAEV built: Attack Scenario, high, Scheduled, Scheduled by Security Coverage OpenCTI Connector, 17 injects and 2 asset groups, the coverage's description, the Endpoint type affinity and the Linux and Windows platforms, its security coverage tags, the Open in OpenCTI button, and its first scheduled simulation."}
 
 ::screenshot{id=openaev-scenarios-from-opencti-injects alt="The Injects tab of the same scenario: four enabled injects, PowerShell, two Data from Local System and Web Protocols, each on its platform, among the disabled placeholders of the techniques no payload runs, such as T1566.001 for Windows x86_64 and Linux arm64."}
 
@@ -73,11 +76,11 @@ Set the targets before the coverage is created: an inject keeps the asset groups
 3. In OpenCTI, create the automated security coverage on the threat. Within a few seconds, the scenario appears in :menu[Scenarios] in OpenAEV, and **Go to OpenAEV** in OpenCTI opens it.
 4. Open the scenario, then its **Injects** tab, and check the targets of each inject. To change them for this scenario only, edit the inject.
 5. For each placeholder, read its title. With a platform and architecture, such as `[T1566.001] Placeholder - Windows x86_64`, no payload runs the technique there: search the :menu[Threat Arsenal] by the MITRE ATT&CK ID, and add the payload that is missing, from a payload collector such as Atomic Red Team or by hand. See [Threat arsenal](/openaev/use/threat-arsenal/). With the ID alone, OpenAEV does not know the attack pattern: add it in :menu[Settings > Taxonomies > Attack patterns], or let a collector import MITRE ATT&CK.
-6. In OpenCTI, open the coverage, open the menu of actions of its header and choose **Enrichment**, then click **Refresh the knowledge using this connector** on the OpenAEV connector. OpenAEV removes the placeholders and the installed-version checks, builds the injects and checks that are now possible, and keeps the other injects it had already built, with their targets.
+6. In OpenCTI, open the coverage, open the menu of actions of its header and choose **Enrichment**, then click **Refresh the knowledge using this connector** on the OpenAEV connector. OpenAEV removes the placeholders and the installed-version checks, and builds the injects and checks that are now possible. It keeps the injects that still match the coverage, with their targets, and deletes those the coverage no longer asks for, and every manual inject, even one added by hand.
 
 :::
 
-The first simulation starts 2 minutes after the scenario is created. If you need more time to adjust it, click **Stop** in the header of the scenario to remove the schedule, then set it again with **Scheduling**.
+The first simulation starts 2 minutes after the scenario is created. If you need more time to adjust it, click **Stop** in the header of the scenario to remove the schedule, then set it again with **Scheduling**. Setting the schedule by hand makes you its **Scheduled by**: a later refresh of the coverage keeps you, and the scheduled simulations run with your marking clearance.
 
 ## Results back in OpenCTI
 

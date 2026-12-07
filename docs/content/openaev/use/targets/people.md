@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/usage/people/
 ---
 
-The human side of a simulation needs people to reach: the front-desk employees who receive a phishing email, the crisis cell that gets a journalist's call, the SOC that must answer a manual expectation. In OpenAEV, each of them is a person, persons are grouped in teams, and an inject always reaches persons through their teams. Organizations sort persons and teams by company or subsidiary. This page creates them and adds them to a scenario. Why teams and not persons is explained in [How injects reach assets and people](/openaev/use/targets/).
+The human side of a simulation needs people to reach: the front-desk employees who receive a phishing email, the crisis cell that gets a journalist's call, the SOC that must answer a manual expectation. In OpenAEV, each of them is a person, persons are grouped in teams, and an inject reaches persons through their teams; only a chained scenario can also reach the persons placed in its **Scope**. Organizations sort persons and teams by company or subsidiary. This page creates them and adds them to a scenario. Why teams and not persons is explained in [How injects reach assets and people](/openaev/use/targets/).
 
 ::diagram{id=openaev-people-model}
 
@@ -33,7 +33,7 @@ The human side of a simulation needs people to reach: the front-desk employees w
 
 To keep the persons in step with your directory instead of typing them, run a collector that imports them, such as Microsoft Entra or Google Workspace: see [How collectors measure what your security tools saw](/openaev/use/collectors/).
 
-A person is a user of OpenAEV without a password: they receive injects, and sign in only if an administrator gives them access. When the email address already belongs to a user, **Create** adds that user to your persons and keeps their own details. To change or delete a person, open the menu at the end of their line; a platform administrator account can be updated only by an administrator and never deleted, and you cannot delete your own account. **Export this list** saves the persons as a CSV file.
+A person is a user of OpenAEV without a password: they receive injects, and sign in only if an administrator gives them access. When the email address already belongs to a user, **Create** adds that user to your persons and keeps their own details. To change or delete a person, open the menu at the end of their line. When an update fails, the **Update the player** panel stays open with the error, so you can correct the value. A platform administrator account can be updated only by an administrator and never deleted, and you cannot delete your own account. **Export this list** saves the persons as a CSV file.
 
 ::screenshot{id=openaev-person-create alt="The Create a new person panel: email address, first and last name, organization, country, phone numbers, PGP public key and tags."}
 
@@ -41,7 +41,7 @@ A person is a user of OpenAEV without a password: they receive injects, and sign
 
 :::steps
 1. Open :menu[Teams] and click **Create**. The **Create a new team** panel opens.
-2. Enter the **Name**: two teams of the list cannot share one. Add a **Description**, the **Organization** and **Tags**.
+2. Enter the **Name**: **Create** refuses a name another team of the list already has, whatever its case. Renaming a team is not checked. Add a **Description**, the **Organization** and **Tags**.
 3. Click **Create**.
 4. Open the menu at the end of the team's line and choose **Manage persons**.
 5. Click **Add players**, select the persons, and click **Add**.
@@ -74,10 +74,12 @@ An inject can only target the teams of its scenario or simulation.
 :::steps
 1. Open the scenario and click **Configuration** in its header. The **Scenario configuration** panel opens on its **Teams** tab.
 2. Add the teams the scenario reaches.
-3. Click a team to see its persons. All of them are **Enabled** when the team joins the scenario: click **Enabled** beside a person to switch it to **Disabled**, and that person no longer receives the scenario's injects.
+3. Click a team to see its persons. All of them are **Enabled** when the team joins the scenario: click **Enabled** beside a person to switch it to **Disabled**, and that person no longer receives the injects of this time-based scenario.
 :::
 
-The injects of the scenario can now target these teams under **Targeted teams**, or every team of the scenario with **All teams**. Each enabled person gets their own expectations, and so does the team. When the scenario is launched, its simulation copies the teams and their enabled persons as they are at that moment.
+The injects of the scenario can now target these teams under **Targeted teams**, or every team of the scenario with **All teams**. Each enabled person gets their own expectations, and so does a team with at least one enabled person: a team whose persons are all disabled gets none. When the scenario is launched, its simulation copies the teams and their enabled persons as they are at that moment.
+
+A chained scenario has no **Configuration** button, and disabling a person does not hold there: each action enables every member of the teams it targets when it runs. To keep a person out of a chained scenario, add them to the deny list of its **Scope**: see [Set the targets and limits of a chained scenario](/openaev/use/attack-chaining/scope/).
 
 :::example[Prepare the front desk for a phishing exercise]
 Grand Meridian Hotels wants to know whether its front desks report a fake booking request like the one Velvet Harbor sent on 9 January 2026. The exercise planner creates:

@@ -37,7 +37,7 @@ Each expectation can name the **Expected security platforms** that must answer i
 | Vulnerability | **Not vulnerable** | **Vulnerable** | **Partially Vulnerable** | **Pending** |
 | Manual, article, challenge | **Success** | **Failed** | **Partial** | **Pending** |
 
-A result is a score from 0 to 100. Each expectation has a success score: a result at or above it is a success, below it a failure. The success score is 100 by default, and 50 for a manual expectation (`openaev.expectation.manual.default-score-value`).
+A result is a score from 0 to 100. Each expectation has a success score: a result at or above it is a success, below it a failure. The success score is 100 by default, manual expectations included. `openaev.expectation.manual.default-score-value` (50) only pre-fills the **Success score** of a manual expectation whose action proposes no score.
 
 ## How the answers add up
 
@@ -75,6 +75,8 @@ An expectation waits for its answers for a set time, counted from the run of the
 - prevention and detection fail: **Not Prevented**, **Not Detected**;
 - manual, article and challenge fail: **Failed**;
 - vulnerability succeeds, **Not vulnerable**, only when a test is proven to have completed on the target: no scanner reported anything after a test that ran, so nothing was found. Otherwise the target stays untested: see [When a vulnerability test never completed](#when-a-vulnerability-test-never-completed).
+
+The **Expectations Expiration Manager** runs as one platform job that goes through the tenants in turn: each tenant where the manager is running in :menu[Integrations] gets its check, and a failure in one tenant does not stop the others. While a tenant's manager is stopped, its expectations do not expire.
 
 | Expectation | Default | Configuration key, in seconds |
 | --- | --- | --- |

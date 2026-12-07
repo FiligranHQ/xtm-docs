@@ -66,7 +66,7 @@ For example, after a weekly run of `Velvet Harbor replay`, a **Detection** gauge
 ::screenshot{id=openaev-dashboards-home alt="The home dashboard of the tenant: the exposure command center with a score of 40 At risk, 1 prevention and 2 detections, the Prevention, Detection, Vulnerability and Human response gauges, and the performance by security domain, 75% for Endpoint."}
 
 - The tenant's three defaults are in :menu[Settings > Parameters]: see [Set the name, look and home page of a tenant](/openaev/administer/parameters/).
-- Your own home dashboard is in your profile: see [Set up your profile](/openaev/use/profile/).
+- Your own home dashboard is the **Home dashboard** field of the **User Experience** card of your profile: see [Set up your profile](/openaev/use/profile/).
 - To give one scenario or simulation its own dashboard, open its **Statistics** tab, click **Change dashboard** (or **Select a dashboard** when none shows), choose the **Dashboard**, and click **Continue**. The button shows when you can change that scenario or simulation, through **Manage assessment** or a grant on it, and your role has **Access dashboards**.
 
 A simulation created from a scenario starts with the tenant's **Default simulation dashboard**. In a simulation's **Statistics** tab, a **Scenario** or **Simulation** parameter takes that simulation and its scenario by itself. In a scenario's, a **Scenario** parameter takes the scenario, and a **Simulation** parameter starts on its latest ended simulation, which you can change. One dashboard serves every scenario.

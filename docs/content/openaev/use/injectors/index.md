@@ -32,6 +32,8 @@ The platform decides when each inject runs. Then:
 - A **built-in** injector runs the inject in the platform: it sends the email through the platform's mail server, or publishes the article on the player interface.
 - An **external** injector registers with the platform when it starts, with its URL, token and identifier. The platform answers with the connection details of RabbitMQ, and puts each inject in the injector's own queue. So the injector must reach RabbitMQ under the host name and port the platform gives it. Deployed from the catalog with XTM Composer, it registers with the token of the tenant's **Catalog connectors** service account, which every integration of the catalog shares: see [Run a collector](/openaev/use/collectors/#run-a-collector). How an external integration reaches its platform, with XTM Composer or without it, is in [How integrations run](/deploy/integrations/how-they-run/).
 
+An external injector sends its contracts each time it registers again. When they changed since its last registration, the platform applies them at once. Unchanged, they are applied again at the first registration after 15 to 20 minutes, which links a technique the platform did not know the time before. Each time, a contract's name, content, platforms and attack patterns come back to what the injector declares, and a contract it no longer declares is deleted, with the injects built on it. The actions you made from its contracts are kept: see [Create your own actions from an injector's contracts](#create-your-own-actions-from-an-injector-s-contracts).
+
 The inject picker of scenarios, simulations and atomic tests offers only the contracts of an injector registered in the tenant. A contract whose injector has not registered would fail at launch, so it stays hidden until its injector registers.
 
 ## Injectors that act on endpoints
@@ -48,8 +50,6 @@ Open :menu[Integrations], **Active** tab. Each injector card shows its status an
 
 Open an injector to see its contracts, with their **Kill chains**, **Domains** and **Attack patterns**. On the page of a built-in injector, the health dot reads **Runs inside the platform** when you hover it. An injector from the catalog also shows, in its **Overview**, the **Commit hash** of the build it reported when it registered and, when XTM Composer runs it, the **Image digest** of its container: the digest tells which build runs behind a moving tag such as `latest`. An injector deployed by XTM Composer also has a **Logs** tab, with the last lines of its container and the lines XTM Composer adds, which start with `[XTM Composer]`: how the previous container ended after a crash or a restart, the last lines of the previous container after a redeployment, and `[XTM Composer] Image updated:` with the old and the new image digests when XTM Composer redeploys the injector on a new image of its `rolling` tag.
 
-Some injectors accept contracts of your own, built from one of theirs: their contract list then has a **Create** button that opens **Create a new action**, in two steps, **Select the template** and **Create the action**.
-
 :::example[What Grand Meridian's Velvet Harbor scenario uses]
 The scenario that replays Velvet Harbor against Grand Meridian Hotels uses four injectors:
 
@@ -64,6 +64,30 @@ Only Nmap needs a container: the platform engineer deploys it from the **Availab
 :::
 
 ::screenshot{id=openaev-integrations-injectors-deployed alt="The Active tab of Integrations filtered on injectors: the built-in Challenges, Email, Manual, Media pressure, OpenAEV Implant and Phishing injectors, all Running and Always on."}
+
+## Create your own actions from an injector's contracts
+
+Some injectors, the built-in **Manual** injector among them, accept contracts of your own, built from one of theirs: an action with its own name, attack patterns and domains, whose fields start with the values you set. Their contract list then has a **Create** button. Your role needs **Manage tenant settings** to create and update an action, and **Delete tenant settings** to delete one.
+
+:::steps
+
+1. Open :menu[Integrations], **Active** tab, then the injector.
+2. Click **Create**. The **Create a new action** panel opens on **Select the template**: click the contract to start from.
+3. In **Create the action**, enter the **Name** and pick at least one of the **Domains**. Add **Attack patterns** if the action plays a technique.
+4. Each field of the template shows its **Type**. Set its **Default value**, the value an inject of this action starts with, and turn on **Read only** to keep it from being changed in the inject.
+5. Click **Create**.
+
+:::
+
+The action shows in the injector's list of contracts. Its menu, on the right of the line, has **Update**, which opens **Update the action** with the same fields, and **Delete**, which asks **Do you want to delete this action?**. Deleting an action also deletes the injects built on it, in every scenario, simulation and atomic test. On a contract the injector brings, **Delete** is greyed out, and **Update** changes only its **Attack patterns**, **Domains** and **Tags**.
+
+::screenshot{id=openaev-injector-manual-create-action alt="The Create a new action panel of the Manual injector, on its first step, Select the template, with the Manual contract to start from."}
+
+:::example[A duty manager call for the Velvet Harbor drills]
+The exercise planner of Grand Meridian Hotels adds the same manual step to every Velvet Harbor drill: the front desk calls the hotel's duty manager. In :menu[Integrations], **Active** tab, the planner opens the **Manual** injector, clicks **Create**, then the **Manual** contract. The **Name** is `Call the duty manager`, the domain **Tabletop**. **Create** adds it to the injector's list, where the planner can rename it later with **Update**.
+
+After the January 2026 drills, the team replaces this step with a crisis cell call. Before deleting the action, the planner checks that no scenario still needs it: **Delete** also removes every inject built on it.
+:::
 
 ## What's next
 

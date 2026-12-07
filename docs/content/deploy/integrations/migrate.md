@@ -57,10 +57,11 @@ OpenAEV registers the collector or injector again under XTM Composer, and keeps 
 3. Fill the settings with the values of your current configuration, then click **Migrate**.
 
    :::verify
-   OpenAEV opens the new managed instance. You can start and stop it and read its logs like any deployed instance.
+   OpenAEV opens the new managed instance, stopped, with a message that asks you to stop the integration you deployed by hand before you start the instance.
    :::
 
 4. Stop and remove the old container, as described in [Remove the old container](#remove-the-old-container). If a service provider runs your OpenAEV, ask them to do it.
+5. Click **Start** on the managed instance. Its **Logs** tab shows what the integration writes.
 ::::
 
 The managed instance runs the image of the catalog on the `rolling` tag, whatever version your old container ran. While the instance runs, XTM Composer checks the tag every 10 minutes (`MANAGER__IMAGE_UPDATE_INTERVAL`) and redeploys the instance when the tag points to a new build: see [How integrations get new images](/deploy/integrations/how-they-run/#how-integrations-get-new-images).

@@ -55,7 +55,7 @@ The same steps serve two kinds of work, often in the same scenario:
 
 Click a bar, a slice or a number to open the list of what it counts: the expectations, findings or simulations behind it.
 
-This dashboard is the **Platform default**. An administrator can open another one on :menu[Home] for every user of the tenant, and each user can choose their own in their profile: see [Build dashboards of your validation results](/openaev/use/dashboards/). The **Platform default** needs **Access dashboards** in your role, another home dashboard **Access tenant settings**; without it, :menu[Home] shows a message instead of the dashboard. See [How access works in OpenAEV](/openaev/concepts/access/).
+This dashboard is the **Platform default**. An administrator can open another one on :menu[Home] for every user of the tenant, and each user can choose their own, as **Home dashboard** in the **User Experience** card of their profile: see [Build dashboards of your validation results](/openaev/use/dashboards/). The **Platform default** needs **Access dashboards** in your role, another home dashboard **Access tenant settings**; without it, :menu[Home] shows a message instead of the dashboard. See [How access works in OpenAEV](/openaev/concepts/access/).
 
 :::example[Follow Grand Meridian's defenses against Velvet Harbor]
 After the intrusion of 9 January 2026, the validation engineer of Grand Meridian Hotels replays Velvet Harbor against the front desks of its French and Spanish hotels:

@@ -25,7 +25,7 @@ migrated_from:
 
 ::diagram{id=openaev-parameters-fallback}
 
-**Platform name**, **Default theme** and **Default language**, when a tenant does not set them, take the value of the platform, then the default of OpenAEV. The dashboards and the colors and logos of the themes take no value from the platform: left empty, they keep the default of OpenAEV. A user's own theme, language or home dashboard, chosen in their profile, comes before the tenant's.
+**Platform name**, **Default theme** and **Default language**, when a tenant does not set them, take the value of the platform, then the default of OpenAEV. The dashboards and the colors and logos of the themes take no value from the platform: left empty, they keep the default of OpenAEV. A user's own theme, language or home dashboard, chosen in the **User Experience** card of their [profile](/openaev/use/profile/), comes before the tenant's.
 
 ## Set the configuration
 
@@ -45,7 +45,7 @@ migrated_from:
 3. Click **Update**.
 :::
 
-::screenshot{id=openaev-parameters-overview alt="The Configuration card of the default tenant, with its platform name, Dark theme, Automatic language and the Technical scenario and Technical simulation dashboards, above the Starter pack dashboards card. Beside them, the OpenAEV platform card shows the tenant identifier, the version 3.261201.0 and the Enterprise Edition."}
+::screenshot{id=openaev-parameters-overview alt="The Configuration card of the default tenant, with its platform name, Dark theme, Automatic language and the Technical scenario and Technical simulation dashboards, above the Starter pack dashboards card. Beside them, the OpenAEV platform card shows the tenant identifier, the version 3.261204.0 and the Enterprise Edition."}
 
 The dashboards must exist in the tenant: build them first in **Dashboards**. The starter pack, which OpenAEV loads into each new tenant unless `openaev.starterpack.enabled` is `false` (see the [openaev.starterpack block](/reference/openaev/configuration/#openaev-starterpack)), brings the **Technical scenario** and **Technical simulation** dashboards and sets them as the defaults.
 
@@ -81,11 +81,13 @@ The **Execution and agents** card sets how long injects wait for their result an
 
 Raise **Inject execution threshold** when injects need more time, such as an Nmap scan of a large network: past it, they end in **Timeout** (see [Agents that do not report](/openaev/use/injects/status/#agents-that-do-not-report)). The injects already waiting follow the new value. The OpenAEV implant, which agents run for each inject, gets its own time limit when the platform starts: in the existing tenants, it follows a change after the next restart.
 
+**Inject execution threshold** also bounds how long the EDR executors, such as CrowdStrike or SentinelOne, try to send the payload to a busy endpoint. They stop one minute before it, or at half of it when it is under two minutes: the agent then ends in error with `The payload could not be sent before the inject execution threshold` (see [How EDR executors send the payload](/deploy/integrations/how-they-run/#how-edr-executors-send-the-payload)). This send limit is fixed when the executor receives the inject: a later change of the threshold does not move it.
+
 Lower **Jobs per agent poll** to spare busy endpoints, and raise it to run large simulations faster. An agent that **Agent queue threshold** skips gets the **AGENT_OVERLOADED** status (see [Inject status](/openaev/use/injects/status/)).
 
 **Agent auto-update** needs an Enterprise Edition license. With it, turn the switch off to keep agents on their version: the platform stops sending them upgrade jobs. Without it, the switch shows off and cannot change, yet agents always upgrade with the platform.
 
-**Default value** under a field means that nobody set it: it keeps the default of the platform configuration. A value set by an environment variable wins over the screen: its field shows an `env` marker and cannot change. Hover the marker to read the name of the variable. Setting the key in `application.properties` changes the default only, which the screen can still override.
+**Default value** under a field means that nobody set it: it keeps the default of the platform configuration. A valid value set by an environment variable wins over the screen: its field shows an `env` marker and cannot change. A value out of the field's range, not a whole number, or other than `true` or `false` for **Agent auto-update** is ignored, with a warning in the platform log: the field keeps its value and stays editable. Hover the marker to read the name of the variable. Setting the key in `application.properties` changes the default only, which the screen can still override.
 
 | Field | Variable | Key |
 | --- | --- | --- |

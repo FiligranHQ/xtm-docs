@@ -27,10 +27,10 @@ The expectations of an inject decide what its result measures: whether Meridian 
 1. Open the inject: in the **Injects** tab of a scenario or simulation, open the menu of its line and click **Update**. For an atomic test, open its menu and click **Update**.
 2. Find **Inject expectations**. The list shows each expectation with its name, its description, its score, **Automatic** or **Manual**, and its expected security platforms.
 3. Click **Add expectations**. The **Add expectation in this inject** dialog opens. The button is missing when the action allows no other expectation: each type can be added once, unless the action allows more.
-4. Choose the **Type**. Only the types the action allows are offered, and the dialog fills in the action's defaults for that type.
+4. Choose the **Type**. Only the types the action allows are offered, and the dialog fills in the action's defaults for that type. When the action proposes several expectations of one type, each is offered on its own, as its type and its name, until the inject carries it again: a phishing action offers its removed steps as **Manual - Email not opened**, **Manual - Link not clicked** or **Manual - Credentials not submitted**, and a step added back keeps its place in the order of the attack.
 5. Give it a **Name**, and a **Description** if the result needs explaining. A manual expectation is known by its name in [logical chains](/openaev/use/injects/chaining/).
 6. Set the **Expiration time** in **Days**, **Hours** and **Minutes**: how long OpenAEV waits for answers before it fails the expectation. A vulnerability expectation has no expiration time to set.
-7. Set the **Success score**, a whole number from 1 to 100. An answer at or above it is a success. It starts at 100, or at 50 for a manual expectation.
+7. Set the **Success score**, a whole number from 1 to 100. An answer at or above it is a success. It starts at the score the action proposes, 100 for the built-in actions; a manual expectation whose action proposes none starts at 50.
 8. For prevention, detection and vulnerability, choose the **Expected security platforms**: EDR, XDR, SIEM, SOAR, NDR, EMAIL SECURITY and others. Leave it empty for **Any security platform**.
 9. Choose the **Validation mode**: **All assets (per group) must validate the expectation** or **At least one asset (per group) must validate the expectation**; for persons, **All persons (per team) must validate the expectation** or **At least one person (per team) must validate the expectation**. A vulnerability expectation has no validation mode.
 10. Click **Create**, then **Update** in the inject's form to save the inject.
@@ -63,7 +63,7 @@ An inject copies the expectations of its action when you create it, and keeps th
 1. Click **Review expectations**. Under **Validation requirements**, the popover says how many injects drifted, such as **3 of 12 injects use expectations that no longer match the validation requirements defined by their actions**.
 2. Decide whether the difference is on purpose:
    - If you tuned these expectations deliberately, click **Dismiss**. The warning shrinks to an icon, for every user, until someone clicks **Restore warning** or realigns the expectations.
-   - Otherwise, click **Realign expectations**. OpenAEV replaces the expectations of every drifted inject with the current ones of its action. Your changes to those injects are lost.
+   - Otherwise, click **Realign expectations**. OpenAEV replaces the expectations of every drifted inject with the current ones of its action, at a success score of 100. Your changes to those expectations are lost; the rest of each inject is kept.
 
 :::
 

@@ -77,6 +77,8 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Database connections released after 20 minutes stuck](#openaev-3-261204-0) | | 3.261204.0 |
+| [SSO return address on the platform's origin only](#openaev-3-261204-0) | | 3.261204.0 |
 | [Administrators moved to admin groups, signed out once](#openaev-3-261201-0) | | 3.261201.0 |
 | [Technical expectations expire after 1 hour](#openaev-3-261201-0) | | 3.261201.0 |
 | [`openaev.tenant.active-tables` removed](#openaev-3-261201-0) | | 3.261201.0 |
@@ -91,6 +93,32 @@ A change is **deprecated** in the version that announces it, while the old behav
 - **2.1.0**: two settings become mandatory, `openaev.admin.encryption_key` and `openaev.admin.encryption_salt`, to encrypt the secrets of the integrations stored in the database.
 - **2.0.0**: OpenBAS becomes OpenAEV. Images, configuration variables, the default bucket, queues and indices are renamed.
 
+### OpenAEV 3.261204.0
+
+**Database connections released after 20 minutes stuck.** No migration. The `application.properties` that OpenAEV ships now passes three properties to the PostgreSQL driver for the connections of the platform's pool:
+
+| Property | Value | Effect |
+| --- | --- | --- |
+| `options` | `-c idle_in_transaction_session_timeout=20min` | PostgreSQL ends a transaction that stays open more than 20 minutes without sending a statement, and releases its locks. The code that held it gets an error at its next statement |
+| `socketTimeout` | `1200` | A statement that waits more than 1,200 seconds, 20 minutes, for the answer of PostgreSQL fails, instead of holding its connection until the platform restarts |
+| `tcpKeepAlive` | `true` | Keepalive probes detect a connection the network dropped |
+
+A parameter set in `spring.datasource.url` wins over these properties. The migrations of an upgrade run on their own connection, from `spring.flyway.url`, which takes the same URL by default but not these properties. To give the platform's statements more time, add `socketTimeout` to `SPRING_DATASOURCE_URL`, and give the migrations the URL without it, so that a long migration is not cut:
+
+```yaml
+services:
+  openaev:
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://pgsql:5432/openaev?socketTimeout=3600
+      - SPRING_FLYWAY_URL=jdbc:postgresql://pgsql:5432/openaev
+```
+
+See the [spring.datasource block](/reference/openaev/configuration/#spring-datasource) of the configuration reference.
+
+The same release bounds the outgoing HTTP calls that go through the platform's shared HTTP client, such as the calls to XTM One, OpenCTI, XTM Hub or Caldera. A call that sets no timeout of its own gets 10 seconds to connect, with the TLS handshake, and 5 minutes for each read of the answer. These bounds are not configurable.
+
+**SSO return address on the platform's origin only.** No migration. After a sign-in through OpenID Connect or SAML, OpenAEV reopens the page the user started from only when its address is a path on the platform, or has the scheme, host and port of the request, of `openaev.base-url` or of `openaev.frontend-url`. Otherwise, the user lands on the default page, and OpenAEV logs a warning: `SSO return address ignored: origin … is not one of …; check openaev.base-url / frontend-url`. Behind a reverse proxy, check that `OPENAEV_BASE-URL` is the address your users open. See [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
+
 ### OpenAEV 3.261201.0
 
 **Administrators moved to admin groups, signed out once.** Before, any user could hold the administrator flag, which bypasses every access check. Now only the bootstrap admin, the account of `OPENAEV_ADMIN_EMAIL`, keeps it. At the upgrade, a migration moves every other holder to two kinds of group:
@@ -100,7 +128,7 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 The migration creates the platform group, and the **Admin** group of the default tenant, when they are missing. It then clears the flag and deletes the sessions of these users: they sign in again once, with the rights of their groups. A tenant whose **Admin** group is missing, or no longer grants **Bypass (user has all rights)**, is skipped, and OpenAEV logs `No Admin group granting BYPASS in tenant` with the tenant and the user. After the upgrade, check the members of the platform **Administrators** group, and add the skipped users to an admin group of their tenant. See [How access works in OpenAEV](/openaev/concepts/access/).
 
-**Technical expectations expire after 1 hour.** The `application.properties` that OpenAEV ships sets `openaev.expectation.technical.expiration-time` to `3600` instead of `21600`. Detection, prevention and vulnerability expectations therefore wait 1 hour for a result by default, instead of 6, before they expire. An inject saved with its own time keeps it, and an inject saved without one takes the new default. A prevention or detection expectation still waits for two polls of its collectors. A collector that polls less often than every 30 minutes stretches the wait to twice its period. A security platform that reports after that wait misses its expectations. To keep 6 hours, set the key back, or set one type alone with `openaev.expectation.detection.expiration-time`, `openaev.expectation.prevention.expiration-time` or `openaev.expectation.vulnerability.expiration-time`:
+**Technical expectations expire after 1 hour.** The `application.properties` that OpenAEV ships sets `openaev.expectation.technical.expiration-time` to `3600` instead of `21600`. Detection, prevention, vulnerability and logging expectations therefore wait 1 hour for a result by default, instead of 6, before they expire. A vulnerability expectation also waits while its execution on the target still runs. An inject saved with its own time keeps it, and an inject saved without one takes the new default. A prevention or detection expectation still waits for two polls of its collectors. A collector that polls less often than every 30 minutes stretches the wait to twice its period. A security platform that reports after that wait misses its expectations. To keep 6 hours, set the key back, or set one type alone with `openaev.expectation.detection.expiration-time`, `openaev.expectation.prevention.expiration-time`, `openaev.expectation.vulnerability.expiration-time` or `openaev.expectation.logging.expiration-time`:
 
 ```yaml
 services:
@@ -111,7 +139,7 @@ services:
 
 See [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires) and the [openaev.expectation block](/reference/openaev/configuration/#openaev-expectation) of the configuration reference.
 
-**`openaev.tenant.active-tables` removed.** No migration. Before, this key could limit tenant isolation to the tables it named. Now OpenAEV isolates every tenant table, whatever the key says. A value left in your configuration does nothing, and OpenAEV logs a warning at each start: `openaev.tenant.active-tables is ignored`. Remove `OPENAEV_TENANT_ACTIVE-TABLES` from the environment of the `openaev` service. A request whose database statement the isolation refuses answers `500`, and OpenAEV logs `Refused a statement on a scoped table` with the statement, its literal values blanked.
+**`openaev.tenant.active-tables` removed.** No migration. Before, this key could limit tenant isolation to the tables it named. Now OpenAEV isolates every table that carries a tenant, whatever the key says, except `tenants`, `users_tenants` and `attackpath_graph_version`, which the code guards on its own. A value left in your configuration does nothing, and OpenAEV logs a warning at each start: `openaev.tenant.active-tables is ignored`. Remove `OPENAEV_TENANT_ACTIVE-TABLES` from the environment of the `openaev` service. A request whose database statement the isolation refuses answers `500`, and OpenAEV logs `Refused a statement on a scoped table` with the statement, its literal values blanked.
 
 **One tenant for the agent installer and the user reads of the API.** No migration. This concerns the scripts that call the API without `/api/tenants/{tenantId}` in the route:
 

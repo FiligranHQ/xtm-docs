@@ -1,17 +1,17 @@
-{"hash": "7a85c2767985a2bf",
+{"hash": "d1e70bbda87b58e4",
 "full": {
-  "width": 1284, "height": 138,
+  "width": 1303, "height": 138,
   "lanes": [
     {"x":16,"y":16,"w":277,"h":106,"header":{"x":28,"y":27,"w":94.4,"h":14}},
-    {"x":405,"y":16,"w":203,"h":106,"header":{"x":417,"y":27,"w":161.6,"h":14}},
+    {"x":405,"y":16,"w":203,"h":106,"header":{"x":417,"y":27,"w":130.8,"h":14}},
     {"x":734,"y":16,"w":228,"h":106,"header":{"x":746,"y":27,"w":59.9,"h":14}},
-    {"x":1074,"y":16,"w":194,"h":106,"header":{"x":1086,"y":27,"w":130.8,"h":14}}
+    {"x":1074,"y":16,"w":213,"h":106,"header":{"x":1086,"y":27,"w":113.9,"h":14}}
   ],
   "nodes": {
     "request": {"x":28,"y":52,"w":253,"h":58,"note":["Current password and new address"]},
     "link": {"x":417,"y":52,"w":179,"h":58,"note":["Valid 10 minutes"]},
     "applied": {"x":746,"y":52,"w":204,"h":58,"note":["Other sessions signed out"]},
-    "notice": {"x":1086,"y":52,"w":170,"h":58,"note":["The change is done"]}
+    "notice": {"x":1086,"y":52,"w":189,"h":58,"note":["Sent to both addresses"]}
   },
   "edges": [
     {"points":[[281,81],[417,81]],"label":{"x":326,"y":70,"w":46,"h":20}},

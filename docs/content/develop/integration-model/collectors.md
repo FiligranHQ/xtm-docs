@@ -1,6 +1,6 @@
 ---
 title: Collectors
-description: How an OpenAEV collector registers with its security platform, reads the expectations it has not answered, and writes verdicts and alert traces, as of OpenAEV 3.261201.0.
+description: How an OpenAEV collector registers with its security platform, reads the expectations it has not answered, and writes verdicts and alert traces, as of OpenAEV 3.261204.0.
 doc_type: explanation
 products:
   - openaev
@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/integrations/collectors/collectors/
 ---
 
-A collector is the OpenAEV integration that reads another system for the platform. Most collectors read a security tool, such as an endpoint detection and response (EDR) tool or a security information and event management (SIEM) system, to tell whether each attack of a simulation was detected or prevented. A collector is a program of its own, in any language, that only calls the REST API of the platform. This page explains that protocol as OpenAEV 3.261201.0 implements it: the registration and the security platform, the expectations a collector reads, the signatures it matches, and the verdicts it writes. To write one step by step, follow [Build an OpenAEV collector](/develop/build/collector/); to choose among the existing collectors, read [How collectors measure what your security tools saw](/openaev/use/collectors/).
+A collector is the OpenAEV integration that reads another system for the platform. Most collectors read a security tool, such as an endpoint detection and response (EDR) tool or a security information and event management (SIEM) system, to tell whether each attack of a simulation was detected or prevented. A collector is a program of its own, in any language, that only calls the REST API of the platform. This page explains that protocol as OpenAEV 3.261204.0 implements it: the registration and the security platform, the expectations a collector reads, the signatures it matches, and the verdicts it writes. To write one step by step, follow [Build an OpenAEV collector](/develop/build/collector/); to choose among the existing collectors, read [How collectors measure what your security tools saw](/openaev/use/collectors/).
 
 ::diagram{id=develop-integration-model-collectors}
 
@@ -44,7 +44,7 @@ The upsert looks for a platform with the same external reference, then with the 
 
 ## Registration
 
-The collector posts a multipart request to `POST /api/tenants/<tenant id>/collectors`, with the token of its user in `Authorization: Bearer <token>`. The `input` part is a JSON document with the content type `application/json`; an optional `icon` part, a PNG image, becomes its icon. Without the tenant in the path, the platform needs the user to reach a single tenant, and refuses the registration otherwise.
+The collector posts a multipart request to `POST /api/tenants/<tenant id>/collectors`, with the token of its user in `Authorization: Bearer <token>`. The `input` part is a JSON document with the content type `application/json`; an optional `icon` part, a PNG image, becomes its icon. Without the tenant in the path, the platform needs the user to belong to a single tenant, or the `X-Tenant-Ids` header to name one, and otherwise refuses the registration with a 400 `TENANT_WRITE_SCOPE`. The security platform upsert and the alert traces of [Writing the verdicts](#writing-the-verdicts) follow the same rule: they no longer fall back to the default tenant. Keep the tenant in the path of every call.
 
 | Field of `input` | Required | What it does |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ The collector posts a multipart request to `POST /api/tenants/<tenant id>/collec
 | `collector_name` | Yes | The name the interface and the results show |
 | `collector_type` | Yes | A stable technical name, such as `openaev_crowdstrike`. The platform creates the collector type the first time it sees it, and names the icon after it |
 | `collector_period` | No | The time between two runs. The platform stores it at the first registration and never changes it afterwards |
-| `collector_security_platform` | No | The `asset_id` of its security platform. Without it, the results carry no security platform |
+| `collector_security_platform` | No | The `asset_id` of its security platform. Without it, or with an `asset_id` the tenant does not have, OpenAEV does not count the collector among those an inject waits for, and its alert traces fail: always send it |
 | `collector_author` | No | The organization the payloads and contracts it imports are attributed to. Without it, the collector's name |
 | `collector_supported_expectation_types` | No | The expectation types the collector answers, such as `["DETECTION", "PREVENTION"]`. The platform replaces the list at each registration and ignores the values it does not know. Without it, detection and prevention |
 
@@ -66,7 +66,7 @@ The collector reads the expectations no source has answered for it yet, the ones
 | --- | --- |
 | `assets/<collector id>` | The detection and prevention expectations of agents. With `?expiration_time=<minutes>`, only those created in the last minutes |
 | `detection/<collector id>`, `prevention/<collector id>` | One type only |
-| `ai/<collector id>` | The detection and prevention expectations of AI targets, which have no agent, for the collectors of AI defense tools |
+| `ai/<collector id>` | The detection and prevention expectations of targets without an agent, such as AI targets, that expect no security platform type or the type of your collector's platform. The collectors of AI defense tools match them with `ai_request_marker` |
 
 A fourth type, `LOGGING`, checks that the attack left raw events in the tool, whatever its alerts say. It is a preview feature, off by default: `LOGGING_EXPECTATION` in `openaev.enabled-dev-features`. A collector answers it only when its registration lists `LOGGING`, and reads it from `logging/<collector id>` alone, which returns an empty list while the feature is off.
 
@@ -113,9 +113,9 @@ Last, `PUT /api/tenants/<tenant id>/collectors/<collector id>` with `{"collector
 
 ## What no collector answers
 
-A collector does not need to write a negative verdict for an attack it never saw. The built-in **Expectations Expiration Manager** closes every expectation still without a result when its expiration time is over, the `inject_expiration_time` the expectation was created with. For detection and prevention, that time is 1 hour by default: the `openaev.expectation.technical.expiration-time` key of the [`openaev.expectation` block](/reference/openaev/configuration/#openaev-expectation) (`OPENAEV_EXPECTATION_TECHNICAL_EXPIRATION-TIME`), which OpenAEV ships at `3600` seconds and xtm-docker leaves as is. Without the key, the code falls back to 6 hours. `openaev.expectation.detection.expiration-time` and `openaev.expectation.prevention.expiration-time` set one type apart, and an inject can set its own time. The attack then reads **Not Detected** or **Not Prevented**. Write `is_success: false` only when the tool tells you something definite, such as an alert that shows the action ran and was not blocked.
+A collector does not need to write a negative verdict for an attack it never saw. The built-in **Expectations Expiration Manager** closes every expectation still without a result when its expiration time is over, the `inject_expiration_time` the expectation was created with. For detection and prevention, that time is 1 hour by default, raised at creation to twice the period of the slowest collector expected to answer: with a collector that runs every hour, 2 hours. The default is the `openaev.expectation.technical.expiration-time` key of the [`openaev.expectation` block](/reference/openaev/configuration/#openaev-expectation) (`OPENAEV_EXPECTATION_TECHNICAL_EXPIRATION-TIME`), which OpenAEV ships at `3600` seconds and xtm-docker leaves as is. Without the key, the code falls back to 6 hours. `openaev.expectation.detection.expiration-time` and `openaev.expectation.prevention.expiration-time` set one type apart, and an inject can set its own time. The attack then reads **Not Detected** or **Not Prevented**. Write `is_success: false` only when the tool tells you something definite, such as an alert that shows the action ran and was not blocked.
 
-The **Expectations Expiration Manager** runs every 60 seconds, as a built-in integration of each tenant listed with the collectors in :menu[Integrations]. With `collector.expectations-expiration-manager.enable=false`, its instance reads stopped and no expectation expires: an unanswered expectation stays pending until a collector answers it.
+The **Expectations Expiration Manager** is a built-in integration of each tenant, listed with the collectors in :menu[Integrations]. One job of the platform runs every 60 seconds, the `collector.expectations-expiration-manager.interval` key, and goes through the tenants whose instance runs, one after the other: a failure in one tenant is logged and does not stop the others. With `collector.expectations-expiration-manager.enable=false`, its instance reads stopped and no expectation expires: an unanswered expectation stays pending until a collector answers it.
 
 ## The user of a collector
 

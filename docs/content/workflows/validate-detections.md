@@ -44,7 +44,7 @@ A score tells you what was missed, not how to catch it. XTM One closes that gap:
 
 After the night of 9 January 2026, Grand Meridian Hotels wants to know each week whether Meridian EDR, its CrowdStrike Falcon deployment, still stops what Velvet Harbor did at the front desks.
 
-**Run through the EDR.** The validation engineer deploys the CrowdStrike Falcon executor. Every 20 minutes, it imports the endpoints of the Falcon host groups they chose, and each group becomes an asset group: `Front desk workstations`. The actions run with SYSTEM rights, as an attacker in full control of the machine, with nothing installed on the endpoints ([Run attacks through your EDR](/openaev/use/executors/)).
+**Run through the EDR.** The validation engineer deploys the CrowdStrike Falcon executor. Every 20 minutes, it imports the endpoints of the Falcon host groups they chose, and each group that holds at least one endpoint becomes an asset group of the same name: `Front desk workstations`. The actions run with SYSTEM rights, as an attacker in full control of the machine, with nothing installed on the endpoints ([Run attacks through your EDR](/openaev/use/executors/)). When Falcon refuses an action or its API cannot be reached, the inject shows the reason as an error on the endpoint's agent, without waiting for its timeout.
 
 **Build the attacker's actions.** In the Threat Arsenal, the engineer builds what Velvet Harbor ran: the PowerShell loader of the booking attachment (T1059.001), the collection of local guest records (T1005) and the HTTPS beacon (T1071.001), each expecting **Prevention** and **Detection** ([Build the attacker's actions](/openaev/use/threat-arsenal/)).
 

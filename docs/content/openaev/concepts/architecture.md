@@ -27,7 +27,7 @@ OpenAEV is made of a platform, where you build scenarios and run simulations, an
 | Collectors | Standalone Python processes that read data from your security tools and other sources | No |
 | PostgreSQL | The main database, including user sessions, in the database `openaev` by default | Yes |
 | Elasticsearch or OpenSearch | Search indices that the platform builds from PostgreSQL, under the prefix `openaev` by default | Yes, rebuilt from PostgreSQL |
-| RabbitMQ | The queues between the platform and its injectors | Messages in transit |
+| RabbitMQ | The queues of the injectors, and the platform's own queues of execution traces and workflows | Messages in transit |
 | S3 storage (MinIO, or RustFS in xtm-docker) | Files uploaded to the platform, in the bucket `openaev` by default | Yes |
 
 OpenAEV does not use Redis. Sessions are stored in PostgreSQL, so they survive a restart of the platform.
@@ -43,7 +43,7 @@ The platform writes to PostgreSQL first. It then copies the data to Elasticsearc
 To act on an endpoint, OpenAEV needs an executor on it: a program that starts the actions of an inject as separate processes.
 
 - **The OpenAEV agent** is the default executor, for Windows, Linux and macOS, on x64 and ARM64 processors. It enrolls the endpoint as an asset in the platform, fetches the jobs to run and starts an implant for each one. The implant runs the actions; the agent itself does nothing on the endpoint, so it stays neutral toward antivirus software. See [OpenAEV agents](/openaev/use/agents/).
-- **A third-party agent** already on your endpoints can play the same role: CrowdStrike Falcon, SentinelOne, Tanium, Palo Alto Cortex XDR, Microsoft Defender for Endpoint or Caldera. The platform asks the vendor's API to start the implant. Each is turned on in the platform configuration with its own key, such as `executor.crowdstrike.enable`.
+- **A third-party agent** already on your endpoints can play the same role: CrowdStrike Falcon, SentinelOne, Tanium, Palo Alto Cortex XDR, Microsoft Defender for Endpoint or Caldera. The platform asks the vendor's API to start the implant. Each is deployed from :menu[Integrations], in the **Available** tab, as a connector instance that holds its settings. On a new platform, keys such as `executor.crowdstrike.enable` can seed that instance at the first start only. For CrowdStrike, SentinelOne, Tanium, Palo Alto Cortex XDR and Microsoft Defender for Endpoint, the platform sends its requests in batches, one action at a time per endpoint. When a request fails, or the payload cannot be sent before the **Inject execution threshold**, the agent of the inject shows an error trace that says why.
 
 Each implant works in its own folder, under `runtimes/` in the agent's folder, one per inject execution. Antivirus exclusions apply to `runtimes/` only, so the actions themselves can still be detected and blocked: that is what the simulation measures. An OpenAEV agent runs at most 5 jobs at a time by default (`executor.openaev.agent.max-simultaneous-jobs`).
 
@@ -53,7 +53,7 @@ Installing executors on endpoints is in [How integrations run](/deploy/integrati
 
 Injectors deliver injects: they push the actions of a simulation to people and systems. Two kinds exist:
 
-- **Built-in injectors** run inside the platform and are configured in its configuration: email, SMS, media pressure, challenges, manual action reminders and Caldera, among others.
+- **Built-in injectors** run inside the platform: email, phishing, media pressure, challenges, manual actions and the OpenAEV implant are always there; the OVHcloud SMS and OpenCTI injectors are deployed from :menu[Integrations]. Caldera is an executor, not an injector.
 - **External injectors** are standalone Python processes, such as the HTTP query injector. Each one registers with the platform, which gives it the connection details of RabbitMQ. The injector then takes its injects from its own queue. It must be able to reach RabbitMQ under the host name the platform knows it by.
 
 Some injectors run actions on endpoints. When they register, they tell the executors how to start them on Windows, Linux and macOS, and the executors do the rest. See [Injectors](/openaev/use/injectors/).
@@ -80,7 +80,7 @@ Take a simulation that runs an attack technique on a group of endpoints:
 5. Collectors read the alerts and logs of those tools and match them to the inject.
 6. Each match fills an expectation. An expectation that nothing has filled when it expires stays unmet: the attack counts as not detected or not prevented.
 
-Each expectation of an inject expires after its own delay, its **Expiration time**, which you can change in the inject. The platform configuration sets the default delay, in seconds. By default, detection, prevention and vulnerability expectations expire after 1 hour (`openaev.expectation.technical.expiration-time`, `3600` in the configuration OpenAEV ships; with the key unset, the platform falls back to 6 hours). Each of these types can take its own delay, with `openaev.expectation.detection.expiration-time`, `openaev.expectation.prevention.expiration-time` or `openaev.expectation.vulnerability.expiration-time`. Expectations of people expire after 24 hours (`openaev.expectation.human.expiration-time`).
+Each expectation of an inject expires after its own delay, its **Expiration time**, which you can change in the inject. The platform configuration sets the default delay, in seconds. By default, detection, prevention and vulnerability expectations expire after 1 hour (`openaev.expectation.technical.expiration-time`, `3600` in the configuration OpenAEV ships; with the key unset, the platform falls back to 6 hours). A detection or prevention never expires before the collectors expected to answer it have polled twice: OpenAEV raises its delay to twice the longest polling period among them. Each of these types can take its own delay, with `openaev.expectation.detection.expiration-time`, `openaev.expectation.prevention.expiration-time` or `openaev.expectation.vulnerability.expiration-time`. Expectations of people expire after 24 hours (`openaev.expectation.human.expiration-time`).
 
 ## Background work
 
@@ -88,7 +88,8 @@ Background components of the platform, its managers, keep some features working 
 
 | Work | What it does | When it runs |
 | --- | --- | --- |
-| Indexing | Copies the data of PostgreSQL to the Elasticsearch indices | Continuously |
+| Indexing | Copies the data of PostgreSQL to the Elasticsearch indices, one job for each kind of object | Every 15 seconds |
+| Expectation expiration | Closes the expectations whose expiration time has passed with nothing to fill them, for each tenant where the **Expectations Expiration Manager** runs, one tenant after the other. A tenant that fails does not stop the others | Every 60 seconds (`collector.expectations-expiration-manager.interval`, in seconds) |
 | Agent inactivity monitor | Checks which agents have stopped reporting | Every 5 minutes (`openaev.cron.config.agent.inactivity.monitor.interval`, in minutes) |
 | Implant cleanup | Asks the endpoints of the Tanium, CrowdStrike, Palo Alto Cortex XDR and SentinelOne executors to remove the folders of implants and payloads older than 24 hours | Every 8 hours (`clean-implant-interval` of each executor, in hours); for SentinelOne, daily at 3:00 (`executor.sentinelone.clean-implant-cron`) |
 | Health probes | Checks the connection to PostgreSQL, RabbitMQ, S3 storage and Elasticsearch; the health endpoint fails when one of the first three is down | Every 10 seconds (`openaev.healthcheck.connectivity-probe-interval`) |
