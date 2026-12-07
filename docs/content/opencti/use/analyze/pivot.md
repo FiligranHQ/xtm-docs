@@ -112,15 +112,15 @@ The graph gains a second address the domain resolves to, `203.0.113.82`, beside 
 ::::only{opencti=">=7.261119"}
 ## See the techniques on the ATT&CK matrix
 
-Once the graph holds attack patterns, the **Matrix view** places them on the MITRE ATT&CK matrix, and its heat map shows which techniques come back most often among the entities you investigate. Use it to tell your detection team which techniques to hunt for first.
+Once the graph holds attack patterns, the **Matrix view** shows them on the MITRE ATT&CK matrix, and its heat map shows which techniques the entities you investigate use, or are linked to, most. Use it to tell your detection team which techniques to hunt for first.
 
-The **Graph view** and **Matrix view** buttons sit in the page header, left of **Update**. They show only when your role has **Access knowledge**: without it, the investigation stays a graph.
+The **Graph view** and **Matrix view** buttons sit in the page header, left of **Update**.
 
 :::steps
 
-1. Click **Matrix view**. The matrix opens on the `mitre-attack` kill chain when the platform has it; **Kill chain :** picks another one. The techniques of the investigation are highlighted, labeled with their ATT&CK ID, such as `T1059.001 - PowerShell`.
-2. Click **Display only used techniques** to hide the techniques that are not in the investigation. Click it again, now **Display the whole matrix**, to bring them back.
-3. Click **Displays heat map of attack pattern use**. Each technique is colored by the number of entities of the investigation that use it, from yellow to red, under the legend **Technique usage (low → high)**. A technique whose sub-techniques are used, but not itself, gets a colored border only.
+1. Click **Matrix view**. The matrix opens on the `mitre-attack` kill chain when it is installed; use the **Kill chain :** list to pick another. The techniques of the investigation are highlighted, labeled with their ATT&CK ID, such as `T1059.001 - PowerShell`.
+2. Click **Display only used techniques** (eye icon) to hide the techniques that are not in the investigation.
+3. Click the **Displays heat map of attack pattern use** toggle (fire icon). Each technique is colored by the number of entities of the investigation that use it, from yellow to red, under the legend **Technique usage (low → high)**. A technique whose sub-techniques are used, but not itself, gets a colored border only.
 4. Hover a technique to read its **Linked entities**, the entities of the investigation that count for it.
 5. To see what your defenses should catch, pick your security platforms in **Compare with my security posture**, as on a threat's matrix (see [Match threats with your security platforms](/opencti/use/explore/entities/#match-threats-with-your-security-platforms)).
 
