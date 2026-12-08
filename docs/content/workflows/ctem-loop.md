@@ -1,0 +1,111 @@
+---
+title: From signal to fix with the CTEM loop
+description: Follow one exposure through the CTEM loop of XTM One, from its signal to the case, the decisions, the Jira ticket, the OpenAEV validation, the Defender XDR detection and the OpenCRQ price.
+doc_type: journey
+journey: ctem-loop
+products:
+  - xtm-one
+  - openaev
+  - opencrq
+personas: [soc-manager, validation-engineer, risk-manager]
+owner: docs-suite
+last_reviewed: 2026-12-06
+---
+
+At the end of this journey, an exposure that reached your estate is fixed, tested and priced, and every step of it is on record. Continuous threat exposure management (CTEM) runs as a loop in XTM One: a signal names a change in your exposure, the scope gate decides whether it matters, a case tracks the one fix that closes it, the agents of the CTEM loop fleet prepare each step, and a person decides each step that writes outside XTM One. Jira carries the ticket, OpenAEV proves the fix, an EDR such as Microsoft Defender XDR receives the detection, and OpenCRQ prices what the case could cost and what the fix removes. The steps below are the pages to follow, in order.
+
+::diagram{id=journey-ctem-loop}
+
+## Who takes part
+
+- **The administrator** of XTM One sets up the CTEM loop once, chooses its sources and its human approval level, and connects Jira, OpenAEV, OpenCRQ and Defender XDR (steps 1, 3 and 5).
+- **The SOC manager** follows the signals and the cases, and answers the decisions of the loop (steps 1, 2 and 4).
+- **The validation engineer** owns the OpenAEV scenario that proves the fix (step 6).
+- **The detection engineer** of the SOC reviews the rule the loop deploys, and its rollback (step 7).
+- **The risk manager** keeps the OpenCRQ scenarios and treatment plans the decisions read (step 8).
+
+## Why it spans several modules
+
+Each part of the loop lives where its data is:
+
+- **XTM One** records the signals, runs the scope gate, keeps one case per fix with its severity and its service-level agreement (SLA), runs the CTEM loop fleet, and asks a person before each gate.
+- **Jira**, or the case management system the organization profile names, carries the ticket the people who fix work from, with a link back to the case.
+- **OpenAEV** runs the scenario that proves the fix on the case's assets, and its expectations score each step.
+- **Microsoft Defender XDR**, or another integration bound to the fleet, receives the change the loop applies in production: a custom detection rule, with the way to roll it back.
+- **OpenCRQ** prices the risk: the expected loss each remediation option starts from and ends at, and the treatment plan the decision records.
+
+Every module also feeds the loop from its own side: OpenCTI pushes what changes in the threat landscape, OpenAEV what its tests prove, and OpenCRQ what the risk costs. The tools the organization already runs feed it too, through their integrations: Wiz, Tenable, GitHub and Aikido among them, each listed with its trigger paths on the **Signal sources** page.
+
+A list of vulnerabilities alone does not say which one to fix first, who fixes it, or whether the fix worked. In the loop, the scope gate keeps what lands on your primary assets, the case keeps the fix and its proof together, and each step that writes outside XTM One waits for the person who owns it.
+
+## What you need
+
+- **XTM One** in XTM One mode, with the CTEM menu. Reading signals and cases needs **View signals and cases**; deciding needs **View and decide** or the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- **An inventory** of your assets, primary assets and software in :menu[CTEM > Inventory]: the scope gate weighs each signal by them. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
+- **The agents of the loop** need the Enterprise Edition with AI switched on. Signals and cases work without AI.
+- **OpenCTI and OpenAEV** registered with XTM One for the signals and the validation, **OpenCRQ** for the money, and a **Jira** and a **Microsoft Defender** integration for the ticket and the detection. See [Connect the modules to each other](/deploy/configure/connect-modules/).
+
+## How it unfolds
+
+The story: on 13 April 2026, OpenCTI reports CVE-2024-3400 on Example Edge Gateway, the gateway of Grand Meridian Hotels' Paris data center, host `edge-gw-01.paris.example.com`. Hélène Marchetti, the CISO, runs the CTEM loop of XTM One at **Full human gates**; Julien Bernard of the SOC answers its decisions.
+
+### A signal reaches the scope gate
+
+A signal is a change in your exposure, recorded on a trigger path by its source: **New vulnerability on a running version** from OpenCTI, **Relevant new threat or actor**, **Attack-surface drift**, **Stale or orphaned asset**, **Control or evidence decay**, and the other paths of the **Signal sources** page. The scope gate then decides each signal: a signal whose subject your inventory does not hold stays **Unmatched**, to validate; one below the scope threshold of the prioritization policy, **High** by default, goes to the **Watchlist**; one at or above it opens or joins its case, **Case opened**. The CVE-2024-3400 signal lands on the Paris gateway, of criticality **Very high**: its state reads **Case opened** ([step 1](/xtm-one/use/ctem-signals/)).
+
+### One case per fix, worked in order
+
+A case gathers every issue one fix closes: here, "Upgrade Example Networks Example Edge Gateway to a fixed version". The scope gate gives the case its loop severity, P1 to P3, from the criticality of what it reaches and the number of lenses that saw it, and the prioritization policy gives each severity its SLA: by default 24 hours for P1, 72 hours for P2 and 30 days for P3. When the loop catches up the open cases nobody works yet, it takes them P1 first, then the soonest SLA ([step 2](/xtm-one/use/ctem-cases/)).
+
+### Set up the loop and choose what waits
+
+Hélène runs **Set up the CTEM loop**: the organization context, the modules, the security stack (the integrations of each capability), the gates and autonomy, what the fleet will do, and the enable step, whose review names as whom the loop acts in each module before it switches the automations on. Nothing runs before that last step ([step 3](/xtm-one/build/fleets/)).
+
+The human approval level of the fleet decides which gates wait for a person. The loop ships at **Full human gates**, and that is the level to start with:
+
+| Gate | Full human gates | Medium |
+| --- | --- | --- |
+| Close a case at scoping as not relevant | Waits | Runs alone, recorded |
+| Validate: create or launch an OpenAEV scenario or atomic test | Waits | Waits |
+| Review the threat package in its OpenCTI draft | Waits | Runs alone, recorded |
+| Decide the remediation option and record it in OpenCRQ | Waits | Waits |
+| Mobilize: tickets, owners notified, change handed over | Waits | Waits |
+| Apply a change on production through an integration, with its rollback | Waits | Waits |
+| Accept a residual risk beyond the policy cap | Waits | Waits |
+| Close a case without a passing re-test | Waits | Waits |
+
+At **Medium**, only the low-impact gates run alone, and the case history marks each such step validated by policy. Whoever manages the fleet lowers the level; only an administrator raises it.
+
+### A person decides
+
+A gate that waits is one decision, which reaches the people it waits for in the notification bell, and as a Microsoft Teams card or an email when the loop sends one. The card gives the question, its context, opened by the case's severity, the options with what each one does, the recommended option, and the deadline, the case's SLA. When a decision waits for a group, the first member to answer decides. Julien opens the remediation decision of the gateway case: the recommended option upgrades the gateway, and its effect line gives its cost and the expected loss before and after ([step 4](/xtm-one/use/decision-links/)).
+
+### The ticket carries the fix
+
+Mobilize opens the ticket in the project of **CTEM case sync**, in the organization profile. The ticket carries the fix, the due date, the labels, the priority mapped from the case severity, and a link back to the case and its loop trace; a second run finds the same ticket again instead of opening another. By default P1 maps to the Jira priority Highest; Grand Meridian maps P1 to Blocker in the priority by severity ([step 5](/xtm-one/administer/organization-profile/)).
+
+### OpenAEV proves the fix
+
+The validation decision names the scenario, its targets and what it will run on them. A case with few assets offers its own assets; a broad case offers the scenario's own targets, the whole asset group, the organization's validation sample group of each platform, or a set the person names. A payload that checks a vulnerability needs a finding parser of type CVE: the CVE finding it reports settles the expectation. A passing re-test resolves the case; a failing one sends it back to remediation ([step 6](/openaev/use/simulations/)).
+
+### The detection reaches production, with its rollback
+
+A change in production is its own gate. Once Julien approves it, the loop deploys a custom detection rule through the Microsoft Defender integration and records it on the case as an applied change: the integration, the kind, what was pushed, the identifiers Defender returned, and the rollback. A change without its rollback is refused. The applied change moves the case to remediation; only the re-test closes it ([step 7](/xtm-one/build/integrations/)).
+
+### OpenCRQ prices the case and its treatment
+
+Every cost and expected loss a remediation option gives is read from OpenCRQ, and names the scenario, what-if or treatment plan it came from; a figure without its source is refused. OpenCRQ prices in USD. The decision is recorded in OpenCRQ as a treatment plan, attached to the case in its **Treatment plan** card, and OpenCRQ prices the plan again once its controls move ([step 8](/opencrq/use/decide/treatment-plans/)).
+
+## The steps
+
+Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
+
+::journey-steps
+
+## Where to go next
+
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 2 of 15: previous, [the platform and the loop](/workflows/ctem-command-center/); next, [threats from OpenCTI](/workflows/ctem-threat-informed-defense/).
+- [Run a CTEM cycle across the platform](/workflows/ctem-cycle/), the cycle in OpenCRQ that scopes the business and funds the plans.
+- [Check your defenses against the threats you track](/workflows/threat-informed-validation/), the validation stage on its own.
+- [Prove a threat against your defenses with the CTEM fleet](/workflows/ctem-threat-validation/), the fleet building, running and re-testing the scenario of a threat case.
+- [Follow the decisions waiting on cases](/xtm-one/use/governance/#follow-the-decisions-waiting-on-cases).
