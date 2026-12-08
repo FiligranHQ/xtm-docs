@@ -1711,6 +1711,26 @@
       }
     }
   },
+  "opencti-ingest-manual-bulk-relations": {
+    "product": "opencti",
+    "versions": {
+      "7.260811.0-lts.1": {
+        "light": "/shots/4698e5ab7e260be7f3035e052b6917e015273feeb82193956f2c59d9dfd2d0e3.webp",
+        "dark": "/shots/d900b32cccfbe674eb57f9cdfd34d9de1eab36057feecb690f270f71998ae57c.webp",
+        "captured_at": "2026-12-08"
+      },
+      "7.260309.0-lts.8": {
+        "light": "/shots/4698e5ab7e260be7f3035e052b6917e015273feeb82193956f2c59d9dfd2d0e3.webp",
+        "dark": "/shots/d900b32cccfbe674eb57f9cdfd34d9de1eab36057feecb690f270f71998ae57c.webp",
+        "captured_at": "2026-12-08"
+      },
+      "7.261127.0": {
+        "light": "/shots/c43ed21598d56748c1b60457bcbb86db27c9c96b806ac0b0eb67c09dc85d13e8.webp",
+        "dark": "/shots/4dabc314a1dc6a5404d0dd946f42dd6834c5e4a12ea60c96a44a8711fc6485b1.webp",
+        "captured_at": "2026-12-08"
+      }
+    }
+  },
   "opencti-ingest-forms-fill": {
     "product": "opencti",
     "versions": {
