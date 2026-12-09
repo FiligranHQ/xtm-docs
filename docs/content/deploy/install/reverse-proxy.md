@@ -35,6 +35,10 @@ This page puts a reverse proxy in front of the XTM stack, so that users reach ea
 | Forwarded headers | The platforms read the scheme and the client address from `X-Forwarded-Proto` and `X-Forwarded-For`, each with its own rule. OpenAEV reads them whatever the proxy's address (`server.forward-headers-strategy=framework`). After a single sign-on (SSO) sign-in, OpenAEV reopens the page the user came from only when that page is on its own origin: the one the `Host` and forwarded headers of the request give, or the one of `openaev.base-url` or `openaev.frontend-url`. Otherwise it opens its root, `/`, and logs `SSO return address ignored`, with the origins it compared. OpenCTI takes the client address only from a proxy on a loopback, link-local or private address. XTM One reads them only from the addresses `FORWARDED_ALLOW_IPS` names, `127.0.0.1` when it is unset, as in xtm-docker: the proxy reaches the container from the gateway of the Docker network. **Trust proxy headers** (`TRUST_PROXY_HEADERS`), in **Settings** > **Access and security**, makes XTM One read them from any peer instead, and take the client address from the leftmost `X-Forwarded-For` value, which a client can write: prefer `FORWARDED_ALLOW_IPS`. Until one of them covers the proxy, the agent-to-agent endpoints of XTM One refuse every request with `403`: set `FORWARDED_ALLOW_IPS` as step 3 of [Finish the setup of XTM One](/deploy/configure/xtm-one/#finish-the-setup-after-the-install) describes. |
 | Large uploads | Nginx refuses request bodies over 1 MB by default. OpenAEV accepts files up to 5 GB. OpenCRQ accepts files up to 100 MB each, for a Structured Threat Information Expression (STIX) bundle on the **Threats** page and for the files attached in **Ask Ariane**, up to 10 in one request. |
 
+:::only{opencti=">=7.261204"}
+OpenCTI also counts the open tabs of a session by their WebSocket on `/graphql`, which every signed-in tab keeps open. With **Logout when the last tab is closed** on, in the [authentication settings](/opencti/administer/authentications/), OpenCTI logs a session out once none of its tabs has held that WebSocket for the **Grace period before logout**, 30 seconds by default (`app:session_presence:grace_period`). A proxy that does not forward the WebSocket leaves the tabs uncounted: their session is not logged out when they close.
+:::
+
 ## Configure the proxy
 
 :::steps
@@ -129,7 +133,7 @@ This page puts a reverse proxy in front of the XTM stack, so that users reach ea
    }
    ```
 
-   `http2 on;` serves XTM One over HTTP/2 to browsers, which its chat needs. The directive exists from Nginx 1.25.1; on an older Nginx, write `listen 443 ssl http2;` instead of the two lines. The OpenCRQ server block sets it too, for its streams. `client_max_body_size 110m` leaves room above the 100 MB of an OpenCRQ file for the rest of the upload request.
+   `http2 on;` serves XTM One over HTTP/2 to browsers, which its chat needs. The directive exists from Nginx 1.25.1; on an older Nginx, write `listen 443 ssl http2;` instead of the two lines. The OpenCRQ server block sets it too, for its streams. `client_max_body_size 110m` leaves room above the 100 MB of one OpenCRQ file for the rest of the request. An **Ask Ariane** upload carries up to 10 files in one request: raise it, up to `1010m`, if your users attach several large files at once.
 
 2. Check the configuration and load it.
 

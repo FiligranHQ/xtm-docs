@@ -88,6 +88,10 @@ He clicks **Create**. OpenAEV builds a scenario tagged `security coverage: windo
 
 :::
 
+:::only{opencti=">=7.261204"}
+The **Coverage name** list also offers `logging`, for whether your security platforms recorded the attacks in their logs. OpenAEV sends a logging score too when the injects of its scenario expect logs. **Coverage information** gives the metric a gauge of its own.
+:::
+
 :::example[Record a red team exercise on Velvet Harbor techniques]
 An external red team replayed the Velvet Harbor attack against a hotel group in January 2026: the endpoint protection blocked 6 of 10 phishing attachments, and the SOC detected 8 of 10 runs. On the report "Velvet Harbor targets hotel booking systems", click **Add Security coverage**, choose **Manual Input**, then:
 
@@ -112,6 +116,10 @@ Each round of tests is a result of its own, so the coverage keeps its history.
 3. In **Select entities to test**, pick the entities the round tested in the **Entities to test coverage** list, then click **Next**.
 4. In **Coverage scores**, OpenCTI shows the link it creates: the result on the left, **has covered**, and the tested entity on the right, or **Multiple entities selected** when you picked several. Give the scores the tested entities reached, then click **Create**. These scores apply to every entity you picked: to score some entities differently, add them afterwards with **Update existing Security Coverage Result**.
 
+:::
+
+:::only{opencti=">=7.261204"}
+To correct the scores of one tested entity, click its line on the **Result** tab: its **has covered** relationship opens. Click the edit icon of the **Relationship** card, then change, add or delete the scores under **Coverage Information**, the last one included. Each change applies at once, and the **Most recent history** card shows the score it added or removed, such as `detection: 80%`.
 :::
 ::::
 
@@ -158,6 +166,18 @@ When the coverage has several results, such as two red team rounds, **Last resul
 :::only{opencti=">=7.260811"}
 The **Tested entities** chart compares the entities that were tested with those **Not covered** by any test.
 :::
+
+::::only{opencti=">=7.261204"}
+To read one result rather than the averages, pick it in the **Security Coverage Result** list at the top right of the **Overview** tab; **All results** brings the averages back. **Coverage information** then gives the dates and scores of that result, and the **Tested entities** chart, the vulnerability scores and **Attack patterns coverage** count only the entities it tested. Hover the information icon of a panel to know whether it shows the average of the results or the score of the selected one.
+
+The list names each result by its name, followed by its **Source external link** or its ID when two results share a name. It offers only the results you can access, and goes back to **All results** when the result you read is deleted.
+
+::screenshot{id=opencti-security-coverage-result-selector alt="The overview of a security coverage showing the result Red team April 2026 only, with its validity dates and its prevention, detection and logging gauges."}
+
+:::example[Compare two red team rounds]
+The coverage of the report "Velvet Harbor targets hotel booking systems" holds the January exercise and a second round, `Red team April 2026`, which also scored logging. Lionel picks `Red team April 2026` in **Security Coverage Result**: **Valid from** and **Valid until** show the dates of that round, the gauges read 70 for prevention, 90 for detection and 70 for logging, and the matrix colors the techniques with the April scores only. He picks the January result to see what improved, then **All results** to go back to the averages.
+:::
+::::
 
 ::::only{opencti=">=7.261030"}
 The **Result** tab lists each tested entity with its type, name, labels and markings, its coverage score and the result it comes from. Pick a result in **Security coverage results** when there are several. A score shows how much an entity was involved in the OpenAEV scenario, so it can be partial when some injects did not run, when placeholders were not resolved, or when the platform of the assets does not support an action. Hover the **Info** icon above the list for this reminder.

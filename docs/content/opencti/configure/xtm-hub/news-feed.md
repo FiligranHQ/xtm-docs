@@ -30,9 +30,13 @@ The news feed is not available in this version.
 
 ## How news reaches the platform
 
-Every hour, a connected platform fetches the news published on the XTM Hub since the last check. Each item is a new library resource, such as a **Custom Dashboard**, a **Playbook** or a **Custom View**. New items pop up as notifications, with **Open in XTM Hub** on each and **Dismiss all** to close them. Beyond five new items, a link opens them all on the XTM Hub.
+Every hour, a connected platform fetches the news published on the XTM Hub since the last check. Each item is a new library resource, such as a **Custom Dashboard**, a **Playbook** or a **Custom View**. New items pop up as notifications, with **Open in XTM Hub** on each and **Dismiss all** to close them. Beyond five new items, a banner gives the count of the others, with a link to the XTM Hub library.
 
-Items older than 180 days are deleted. To keep them for another period, an administrator sets `hub_registration_manager:news_feed_cleanup_interval_value`, a positive number, and `hub_registration_manager:news_feed_cleanup_interval_unit`, one of `seconds`, `minutes`, `hours`, `days`, `weeks`, `months` or `years`, in the [configuration](/reference/opencti/configuration/#engines-schedules-and-managers). Any other value stops the platform at startup.
+Items whose **Original creation date**, their date on the XTM Hub, is more than 180 days old are deleted at each hourly run. To keep them for another period, an administrator sets `hub_registration_manager:news_feed_cleanup_interval_value`, a positive number, and `hub_registration_manager:news_feed_cleanup_interval_unit`, one of `seconds`, `minutes`, `hours`, `days`, `weeks`, `months` or `years`, in the [configuration](/reference/opencti/configuration/#engines-schedules-and-managers). A negative or non-numeric value, or another unit, stops the platform at startup; 0 or an empty value falls back to 180 days.
+
+:::only{opencti=">=7.261204"}
+When the items beyond the first five are all blog posts, the link of the banner opens the Filigran blog instead. The hourly cleanup skips blog posts: they stay until the XTM Hub drops them.
+:::
 ::::
 
 ::::only{opencti=">=7.261030"}
@@ -58,7 +62,19 @@ The global search also leads there: type `news` or `hub` in the search bar, and 
 When the XTM Hub publishes blog posts for your version of OpenCTI, a **Blogpost** tab shows between **News feed** and **Settings**, with its own count of unread posts. It shows the latest six posts as cards, each with its reading time, such as `5 min read`: click a card to read the post on the XTM Hub, or **See all** for the other posts. The **News feed** tab then lists the other items only, and each tab marks its own items as read when you open it.
 :::
 
-Items are marked as read when you open the page. When the platform is not connected, the page says **XTM Hub is disconnected**, with a **Connect product to XTM Hub** button. When the platform cannot reach the XTM Hub at all, for example behind a firewall that blocks it, the banner says **XTM Hub is unreachable and connection can't be established** and no news arrives.
+:::only{opencti=">=7.261204"}
+### Follow the new OpenCTI releases
+
+When the XTM Hub sends the GitHub releases of OpenCTI to your platform, a **Last releases** tab shows before **Settings**, with its own count of unread releases. It lists the releases, newest first, with the total count, such as `12 releases`. Each line gives the type, **GitHub release**, the version, and the release date. Click the version, or **Open the GitHub release** at the end of the line, to open the release through the XTM Hub in a new tab; **See all releases** opens the releases page of OpenCTI on GitHub. Until a release arrives, the tab reads **No GitHub release has been received yet**.
+
+A new release also pops up as a **New GitHub release** notification, whose link reads **Open the GitHub release** instead of **Open in XTM Hub**. Releases do not show in the **News feed** tab, and opening the **Last releases** tab marks them as read. To stop receiving them, turn off **GitHub release** in the **Settings** tab.
+
+When an hourly fetch gets no answer from the XTM Hub, the **Blogpost** and **Last releases** tabs, and the kinds of news listed in **Settings**, stay as they were.
+
+The blog post cards show the post's image, title, tags and summary, then the authors, the reading time and the publication date.
+:::
+
+Opening the page marks the items of the **News feed** tab as read. Blog posts and releases are marked as read when you open their own tab, or with the **News feed** tab when theirs does not show. When the platform is not connected, the page says **XTM Hub is disconnected**, with a **Connect product to XTM Hub** button. When the platform cannot reach the XTM Hub at all, for example behind a firewall that blocks it, the banner says **XTM Hub is unreachable and connection can't be established** and no news arrives.
 
 ## Choose what you receive
 
@@ -69,13 +85,13 @@ Items are marked as read when you open the page. When the platform is not connec
 
 :::
 
-The page stays available when all news is off, but you no longer get notifications.
+The page stays available when all news is off, with the items you already have, but no new item and no notification reach you.
 
 :::example[Follow only new dashboards and playbooks]
 Ana Duval builds the dashboards and playbooks of the Example CERT team. New custom views and integrations are another colleague's job, so she only wants news about the first two.
 
 1. On the **XTM Hub News Feed** page, open the **Settings** tab.
-2. Keep **Enable News Feed notifications** on, keep **Custom Dashboard** and **Playbook** on, and turn off **Custom View** and **Integration**.
+2. Keep **Enable News Feed notifications** on, keep **Custom Dashboard** and **Playbook** on, and turn off **Custom View**, **Integration** and, when listed, **Blogpost** and **GitHub release**.
 
 From the next hourly fetch, Ana gets a notification only when the XTM Hub library publishes a dashboard or a playbook. The team reviews news once a quarter, so the administrator also keeps items for 90 days instead of 180, and restarts the platform:
 

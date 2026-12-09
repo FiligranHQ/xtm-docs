@@ -17,7 +17,7 @@ A decay rule lowers the score of indicators as they age and revokes them when th
 ## Before you start
 
 - Your role has the **Manage customization** capability.
-- The indicator decay manager is running. It is on by default (`indicator_decay_manager:enabled` in the [configuration reference](/reference/opencti/configuration/)); when it is off, the page says so and no score changes.
+- The indicator decay manager is running. It is on by default (`indicator_decay_manager:enabled` in the [configuration reference](/reference/opencti/configuration/)); when it is off, the page says so. Scores then no longer fall at reaction points, and indicators created meanwhile get no decay rule; turning it back on does not give them one (see [How a rule is chosen](#how-a-rule-is-chosen)). The expiration manager still revokes indicators past their **Valid until**, with the revoke score of their rule or 0.
 
 ## How a rule is chosen
 
@@ -29,7 +29,10 @@ OpenCTI picks the rule of an indicator once, when the indicator is created:
 2. Otherwise, among the active decay rules that match the indicator, the one with the highest **Order** applies.
 3. An indicator created already revoked gets no decay rule.
 
-Then the rule sticks. Changing the filters of a rule, or editing the indicator so that it matches another rule, does not move indicators that already have a rule. Only new indicators follow the new settings, with one exception: when a source sends an existing indicator again with a new score, and its confidence allows the update, the decay restarts from that score under the rule that matches at that moment.
+Then the rule sticks. Changing the filters of a rule, or editing the indicator so that it matches another rule, does not move indicators that already have a rule. Only new indicators follow the new settings, with two exceptions, both when a source sends an existing indicator again and its confidence allows the update:
+
+- With a new score, the decay restarts from that score under the rule that matches at that moment.
+- An indicator without a rule, because it was created revoked or while decay was off, gets the rule that matches, whatever its score, when the source sends it valid while decay is on.
 
 ## The built-in rules
 
@@ -59,11 +62,15 @@ So place a reaction point on every score threshold your integrations filter on. 
 3. Choose the indicators it applies to.
 
    :::only{opencti=">=7.260811"}
-   Add filters on any of these keys: **Author**, **Creator**, **Marking**, **Label**, **Main observable type**, **Indicator type** and **Pattern type**. A rule without filters applies to every indicator.
+   Add filters on any of these keys: **Author**, **Creator**, **Marking**, **Label**, **Main observable type**, **Indicator types** and **Pattern type**. A rule without filters applies to every indicator.
    :::
 
    :::only{opencti=">=7.261117"}
    The keys also offer the [custom fields](/opencti/configure/taxonomies/#custom-fields) added to the **Indicator** type, by their label: a rule can then select the indicators that hold a given value in that field, set by an analyst or sent by a source.
+   :::
+
+   :::only{opencti=">=7.261204"}
+   A filter group, added with **Add Filter Group** and opened from its chip, offers the same keys. OpenCTI checks the filters when it saves the rule, and refuses a filter on a custom field that no longer exists.
    :::
 
    :::only{opencti="<7.260811"}
@@ -124,17 +131,25 @@ Click a rule in the list to open its page. **Configuration** recalls its setting
 In **Configuration**, **Decay indicator filter** shows the filters of the rule. When it is empty, the rule matches every indicator.
 :::
 
+:::only{opencti=">=7.261204"}
+When the filters hold a filter group, **Decay indicator filter** shows **Click to display filters**: it opens a **Filters** dialog with every filter of the rule, groups included.
+:::
+
 :::only{opencti="<7.260811"}
 In **Configuration**, **Indicator observable types** lists the main observable types of the rule. When it is empty, the rule matches every indicator.
 :::
 
 ::screenshot{id=opencti-decay-rule-detail alt="The page of a custom decay rule with its configuration on the left, the number of impacted indicators, and the life curve falling from 100 to the revoke score."}
 
-On an indicator, the lifecycle button next to its score shows the rule applied and the dates of the next score changes. See [Indicator lifecycle](/opencti/use/analyze/indicators-lifecycle/).
+On an indicator, the lifecycle button next to its score shows the curve of its rule, with its reaction points, and the dates of the next score changes; it does not name the rule. See [Indicator lifecycle](/opencti/use/analyze/indicators-lifecycle/).
 
 ## Change, deactivate or delete a rule
 
-On the page of a custom rule, **Update** opens **Update a decay rule**, where you change any setting, and the menu next to it offers **Deactivate** (or **Activate**) and **Delete**. Built-in rules have neither. A change applies to the indicators created afterwards; indicators already under the rule keep the settings they got. An inactive rule is skipped when new indicators are created; indicators already under it keep it.
+On the page of a custom rule, **Update** opens **Update a decay rule**, where you change any setting, and the menu next to it offers **Deactivate** (or **Activate**) and, if your role also has **Delete knowledge**, **Delete**. Built-in rules have neither. A change applies to the indicators created afterwards; indicators already under the rule keep the settings they got. An inactive rule is skipped when new indicators are created; indicators already under it keep it.
+
+:::only{opencti=">=7.261204"}
+**Update a decay rule** saves the filters at each change. When a filter of the rule names a custom field deleted since, the panel still shows it so that you can remove it: until you do, OpenCTI refuses every change of the filters, with an error that names the key of that field.
+:::
 
 To keep some indicators out of decay altogether, open the **Decay exclusion rules** tab of the same screen: see [Keep indicators from decaying](/opencti/configure/decay/exclusions/).
 

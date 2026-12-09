@@ -22,7 +22,7 @@ The XTM Hub is Filigran's portal for ready-made content, free trials, the roadma
 
 | Key | Environment variable | Default | Set it when |
 | --- | --- | --- | --- |
-| `xtm:xtmhub_url` | `XTM__XTMHUB_URL` | `https://hub.filigran.io` | You use another XTM Hub address. An empty value removes the XTM Hub from the interface |
+| `xtm:xtmhub_url` | `XTM__XTMHUB_URL` | `https://hub.filigran.io` | You use another XTM Hub address. An empty value hides the **Import from Hub** buttons and the connect button; the **XTM Hub** card of the **Filigran Experience** page stays, without a way to connect |
 | `xtm:xtmhub_api_override_url` | `XTM__XTMHUB_API_OVERRIDE_URL` | empty | The platform reaches the XTM Hub at another address than the one users open in their browser, for example through an outbound proxy |
 
 A platform in demo mode (`demo_mode`) shows no connect or disconnect button.
@@ -39,6 +39,14 @@ The token authenticates the platform to the XTM Hub. The API returns it only to 
 
 :::only{opencti=">=7.260811"}
 While connected, the platform also fetches the [news feed](/opencti/configure/xtm-hub/news-feed/) every hour.
+:::
+
+:::only{opencti=">=7.261204"}
+### The platform's own XTM Hub key
+
+Each OpenCTI instance holds a key pair of its own for the XTM Hub, an Ed25519 key. OpenCTI derives it from the platform encryption key, `app:encryption_key` (`APP__ENCRYPTION_KEY`): it is never generated nor stored, every node of a cluster derives the same key, and a restart keeps it. Changing the encryption key changes this key too.
+
+The private key never leaves the platform. OpenCTI publishes the public key, as a JSON Web Key Set (JWKS), at `/xtm/hub/jwks` under the platform's base path, for example `https://opencti.example.com/xtm/hub/jwks`. The endpoint asks for no authentication, and its answer may be cached for 5 minutes (`Cache-Control: public, max-age=300`).
 :::
 
 ## Connect the platform
@@ -90,6 +98,10 @@ The **Workspace** row shows once the XTM Hub has returned the organization name 
 To repair a lost connection, click **Connect to XTM Hub** in the card and go through the connection steps again.
 ::::
 
+:::only{opencti=">=7.261204"}
+When the connection check run on opening the **Filigran Experience** page fails, a message reads **Unable to check XTM Hub connectivity. Please try again later.**, and the **XTM Hub** card shows the last XTM Hub settings the platform stored, such as the connection status of the previous check.
+:::
+
 ::::only{opencti=">=7.260811 <7.261127"}
 The **Connection status** of the **XTM Hub** card shows one of three states:
 
@@ -117,6 +129,10 @@ To repair a lost connection, click **Register in XTM Hub** and go through the re
 ::::
 
 When connectivity has been lost for 24 hours since the last successful check, OpenCTI sends one email to the users who bypass all capabilities or hold **Manage XTM Hub**. It sends another only after the connection has come back and been lost again. The email needs a working [SMTP configuration](/opencti/administer/smtp/).
+
+:::only{opencti=">=7.261204"}
+When the email cannot be sent, for example because of a wrong SMTP configuration, the connection check still completes, the platform logs the warning `[XTMH] The lost connectivity email cannot be sent`, and it tries the email again at the next check.
+:::
 
 | Key | Environment variable | Default | Effect |
 | --- | --- | --- | --- |
@@ -147,7 +163,7 @@ services:
       XTM__XTMHUB_TO_EMAIL: "cti-platform@example.com"
 ```
 
-Both cards then read connected, with the date and the administrator who connected them, and both instances appear in the Example CERT organization on the XTM Hub. When staging is down for more than 24 hours, it goes to **Connectivity lost** without emailing anyone. When production loses the connection for 24 hours, the platform team's mailbox gets the email, and every administrator gets a blind copy.
+Both cards then read connected, with the date and the administrator who connected them, and both instances appear in the Example CERT organization on the XTM Hub. When staging is down for more than 24 hours, it goes to **Connectivity lost** without emailing anyone. When production loses the connection for 24 hours, the platform team's mailbox gets the email, and the users who bypass all capabilities or hold **Manage XTM Hub** get a blind copy, up to 500 of them.
 
 :::only{opencti=">=7.261127"}
 Each card also gives the **Workspace** `Example CERT`, the XTM Hub organization you chose in step 2.
@@ -164,7 +180,7 @@ In the **XTM Hub** card of a connected platform, click **Disconnect from XTM Hub
 In the **XTM Hub** card, click **Unregister from XTM Hub**, then **Continue**, and confirm in the XTM Hub tab.
 :::
 
-The platform can no longer deploy XTM Hub content. You can connect it again at any time. The button is missing on a platform that runs an Enterprise Edition trial license.
+The platform can no longer deploy XTM Hub content: a link to a dashboard, a custom view, a playbook or a feed opens the **Connectivity lost** dialog. A connector link still opens the connector's deployment. You can connect it again at any time. The button is missing on a platform that runs an Enterprise Edition trial license.
 
 ## Who can deploy content
 
@@ -176,14 +192,18 @@ A connected platform lets any user deploy XTM Hub content, but the import runs a
 | Custom dashboards | **Create / Update dashboards** |
 | Playbooks | **Manage Playbooks** |
 | Custom views | **Manage customization** |
-| CSV, RSS and TAXII feeds, OpenCTI-to-OpenCTI synchronizers, connectors | **Manage ingestion** |
+| CSV, RSS and TAXII feeds | **Manage ingestion** |
+| OpenCTI-to-OpenCTI synchronizers | **Connectors API usage: register, ping, export push ...** |
+| Connectors | **Connectors API usage: register, ping, export push ...**, on an Enterprise Edition platform with XTM Composer running; **Manage ingestion** shows the deploy button of the catalog |
 :::
 
 :::only{opencti="<7.260811"}
 | Content | Capability |
 | --- | --- |
 | Custom dashboards | **Create / Update dashboards** |
-| CSV and TAXII feeds, OpenCTI-to-OpenCTI synchronizers, connectors | **Manage ingestion** |
+| CSV and TAXII feeds | **Manage ingestion** |
+| OpenCTI-to-OpenCTI synchronizers | **Connectors API usage: register, ping, export push ...** |
+| Connectors | **Connectors API usage: register, ping, export push ...**, on an Enterprise Edition platform with XTM Composer running; **Manage ingestion** shows the deploy button of the catalog |
 :::
 
 What each kind of content becomes, and what to check before using it, is in the [XTM Hub content library](/opencti/configure/xtm-hub/content-library/).

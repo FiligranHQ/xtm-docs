@@ -105,6 +105,10 @@ The less used actions, and those the width of the window leaves no room for, are
 
 The creation tools of the toolbar change the knowledge, not only the drawing: **Add an entity to this container**, **Create a relationship**, **Create a nested relationship**, **Create a sighting**, **Edit the selected item** and **Remove selected items**. You can also draw a relationship by dragging from one entity to another with the right mouse button.
 
+:::only{opencti=">=7.261204"}
+An entity or an observable you create from the panel of **Add an entity to this container** goes into the container and appears in the graph at once. A message confirms it, with an **Undo** button that takes it out of the container again. The investigation graph adds entities its own way, see [Pivot and investigate](/opencti/use/analyze/pivot/).
+:::
+
 :::tip
 Press `?` over a graph to list its keyboard shortcuts. The most used: `F` fits the whole graph, `N` adds neighbors to the selection, `P` highlights the shortest path, `H` hides the selection, `G` shows or folds the legend, `/` puts the cursor in the search field of the graph instead of the global search (the graph of an **Analyses** tab has no search field, and `/` does nothing over it), `Shift` + `M` opens the graph in full screen, and `Esc` clears the selection or leaves full screen.
 :::

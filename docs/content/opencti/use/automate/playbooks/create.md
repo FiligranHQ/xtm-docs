@@ -127,7 +127,13 @@ A stopped playbook opens in **Edit mode** when your role has **Manage Playbooks*
 
 ::screenshot{id=opencti-playbook-editor alt="The triage playbook in Edit mode: each card shows the kind of its step, such as Trigger or End of playbook, and a summary of its settings, and the toolbar at the top right holds Undo, Redo, the two layouts, the zoom buttons and Fit view."}
 
-Each card shows the name of the step, its kind and a summary of its settings, such as `2 filters`. The kind is **Trigger** for the entry point, **End of playbook** for a step without outputs, and the category of the component for the others. A step with a required setting left empty, for example after an import, shows **Configuration required**; a step whose component no longer exists shows **Component unavailable**. Once the playbook has run, a badge on each step gives the result and the duration of its **Last execution**. Click a card to open its settings.
+Each card shows the name of the step, its kind and a summary of its settings, such as `2 filters`. The kind is **Trigger** for the entry point, **End of playbook** for a step without outputs, and the category of the component for the others. A step with a required setting left empty, for example after an import, shows **Configuration required**; a step whose component no longer exists shows **Component unavailable**.
+
+:::only{opencti=">=7.261204"}
+A **Match knowledge** or **Reduce knowledge** step that shows **Configuration required** because it has no filters lets everything through once the playbook runs: **Match knowledge** sends every bundle to `out`, and **Reduce knowledge** keeps the whole bundle. Set its filters before you start the playbook.
+:::
+
+Once the playbook has run, a badge on each step gives the result and the duration of its **Last execution**. Click a card to open its settings.
 
 - **Delete** a step from its menu. When steps follow it, choose **Delete this step only**, the default, to link them to the step before it, or delete them with it. Deleting the entry point deletes every step after it.
 - **Undo** and **Redo**, at the top right of the canvas, take back or replay your last 50 changes until you leave the page. Ctrl+Z and Shift+Ctrl+Z do the same, with ⌘ on macOS. Deleting a step with the steps after it, inserting a step on a link, or replacing a component by one with fewer outputs cannot be undone, and empties the history.

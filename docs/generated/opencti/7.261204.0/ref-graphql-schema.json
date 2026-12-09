@@ -1,8 +1,8 @@
 {
   "name": "graphql-schema",
-  "version": "7.261127.0",
-  "source": "OpenCTI-Platform/opencti@1341db4 (opencti-platform/opencti-graphql/config/schema/opencti.graphql and 79 module schemas in opencti-platform/opencti-graphql/src)",
-  "intro": "The public GraphQL API of OpenCTI 7.261127.0: its 456 queries, 516 mutations (and the 295 mutations of the objects they return), 28 subscriptions and the input types the mutations take, each with the access it requires: a capability, any authenticated user, or none for a public one. How to call the API, authenticate and explore the schema is in [GraphQL API](/develop/apis/graphql/); the capabilities are explained in [Roles and capabilities](/opencti/administer/roles/).",
+  "version": "7.261204.0",
+  "source": "OpenCTI-Platform/opencti@160c555 (opencti-platform/opencti-graphql/config/schema/opencti.graphql and 80 module schemas in opencti-platform/opencti-graphql/src)",
+  "intro": "The public GraphQL API of OpenCTI 7.261204.0: its 460 queries, 517 mutations (and the 295 mutations of the objects they return), 28 subscriptions and the input types the mutations take, each with the access it requires: a capability, any authenticated user, or none for a public one. How to call the API, authenticate and explore the schema is in [GraphQL API](/develop/apis/graphql/); the capabilities are explained in [Roles and capabilities](/opencti/administer/roles/).",
   "filter": "Filter queries, mutations, types and capabilities",
   "sections": [
     {
@@ -466,11 +466,29 @@
           ]
         },
         {
+          "key": "Query.configPresetImportItems",
+          "cells": [
+            "`configPresetImportItems`",
+            "`file_id: ID!`, `type: ID!`, `first: Int`, `after: ID`, `search: String`, `ids: [ID!]`, `excludedIds: [ID!]`, `conflictsOnly: Boolean`",
+            "`ConfigPresetImportItemConnection!`",
+            "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
+          ]
+        },
+        {
           "key": "Query.configPresetImportPreview",
           "cells": [
             "`configPresetImportPreview`",
             "`file_id: ID!`",
             "`ConfigPresetImportPreview!`",
+            "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
+          ]
+        },
+        {
+          "key": "Query.configPresetImportPreviewProgress",
+          "cells": [
+            "`configPresetImportPreviewProgress`",
+            "`file_id: ID!`",
+            "`Int`",
             "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
           ]
         },
@@ -966,7 +984,7 @@
             "`draftWorkspace`",
             "`id: String!`",
             "`DraftWorkspace`",
-            "Requires `KNOWLEDGE`."
+            "Requires `KNOWLEDGE`. In a draft: `KNOWLEDGE`."
           ]
         },
         {
@@ -975,7 +993,7 @@
             "`draftWorkspaceContainerObjects`",
             "`draftId: String!`, `containerId: String!`",
             "`[DraftContainerObjectChange!]!`",
-            "Requires `KNOWLEDGE`."
+            "Requires `KNOWLEDGE`. In a draft: `KNOWLEDGE`."
           ]
         },
         {
@@ -984,7 +1002,7 @@
             "`draftWorkspaceEntities`",
             "`draftId: String!`, `types: [String]`, `first: Int`, `after: ID`, `orderBy: StixCoreObjectsOrdering`, `orderMode: OrderingMode`, `filters: FilterGroup`, `search: String`, `draftOperation: DraftOperation`",
             "`StixCoreObjectConnection`",
-            "Requires `KNOWLEDGE`."
+            "Requires `KNOWLEDGE`. In a draft: `KNOWLEDGE`."
           ]
         },
         {
@@ -993,7 +1011,7 @@
             "`draftWorkspaceEntityContainerRefs`",
             "`draftId: String!`, `entityId: String!`",
             "`[DraftEntityContainerRef!]!`",
-            "Requires `KNOWLEDGE`."
+            "Requires `KNOWLEDGE`. In a draft: `KNOWLEDGE`."
           ]
         },
         {
@@ -1002,7 +1020,7 @@
             "`draftWorkspaceEntityFields`",
             "`draftId: String!`, `entityId: String!`",
             "`[DraftEntityField!]!`",
-            "Requires `KNOWLEDGE`."
+            "Requires `KNOWLEDGE`. In a draft: `KNOWLEDGE`."
           ]
         },
         {
@@ -1011,7 +1029,7 @@
             "`draftWorkspaceEntityRelations`",
             "`draftId: String!`, `entityId: String!`",
             "`[DraftEntityRelation!]!`",
-            "Requires `KNOWLEDGE`."
+            "Requires `KNOWLEDGE`. In a draft: `KNOWLEDGE`."
           ]
         },
         {
@@ -1020,7 +1038,7 @@
             "`draftWorkspaceRelationships`",
             "`draftId: String!`, `types: [String]`, `first: Int`, `after: ID`, `orderBy: StixRelationshipsOrdering`, `orderMode: OrderingMode`, `filters: FilterGroup`, `search: String`",
             "`StixRelationshipConnection`",
-            "Requires `KNOWLEDGE`."
+            "Requires `KNOWLEDGE`. In a draft: `KNOWLEDGE`."
           ]
         },
         {
@@ -1029,7 +1047,7 @@
             "`draftWorkspaceResolveIds`",
             "`draftId: String!`, `ids: [String!]!`",
             "`[DraftResolvedId!]!`",
-            "Requires `KNOWLEDGE`."
+            "Requires `KNOWLEDGE`. In a draft: `KNOWLEDGE`."
           ]
         },
         {
@@ -1038,7 +1056,7 @@
             "`draftWorkspaceSightingRelationships`",
             "`draftId: String!`, `types: [String]`, `first: Int`, `after: ID`, `orderBy: StixSightingRelationshipsOrdering`, `orderMode: OrderingMode`, `filters: FilterGroup`, `search: String`",
             "`StixSightingRelationshipConnection`",
-            "Requires `KNOWLEDGE`."
+            "Requires `KNOWLEDGE`. In a draft: `KNOWLEDGE`."
           ]
         },
         {
@@ -1047,7 +1065,7 @@
             "`draftWorkspaces`",
             "`first: Int`, `after: ID`, `orderBy: DraftWorkspacesOrdering`, `orderMode: OrderingMode`, `filters: FilterGroup`, `search: String`",
             "`DraftWorkspaceConnection`",
-            "Requires `KNOWLEDGE`."
+            "Requires `KNOWLEDGE`. In a draft: `KNOWLEDGE`."
           ]
         },
         {
@@ -2059,6 +2077,15 @@
           ]
         },
         {
+          "key": "Query.myUnreadNewsFeedsCounts",
+          "cells": [
+            "`myUnreadNewsFeedsCounts`",
+            "",
+            "`NewsFeedCount`",
+            "Any authenticated user."
+          ]
+        },
+        {
           "key": "Query.myUnreadNotificationsCount",
           "cells": [
             "`myUnreadNotificationsCount`",
@@ -2719,7 +2746,7 @@
           "key": "Query.retentionRules",
           "cells": [
             "`retentionRules`",
-            "`first: Int`, `after: ID`, `search: String`, `orderBy: RetentionRuleOrdering`, `orderMode: OrderingMode`",
+            "`first: Int`, `after: ID`, `search: String`, `orderBy: RetentionRuleOrdering`, `orderMode: OrderingMode`, `filters: FilterGroup`",
             "`RetentionRuleConnection`",
             "Requires `SETTINGS_SETCUSTOMIZATION`."
           ]
@@ -2911,6 +2938,15 @@
             "`first: Int`, `after: ID`, `orderBy: SecurityPlatformOrdering`, `orderMode: OrderingMode`, `filters: FilterGroup`, `search: String`, `toStix: Boolean`",
             "`SecurityPlatformConnection`",
             "Requires `KNOWLEDGE`."
+          ]
+        },
+        {
+          "key": "Query.sessionPresenceSettings",
+          "cells": [
+            "`sessionPresenceSettings`",
+            "",
+            "`SessionPresenceSettings`",
+            "Requires `SETTINGS_SETAUTH`."
           ]
         },
         {
@@ -9199,6 +9235,15 @@
           ]
         },
         {
+          "key": "Mutation.sessionPresenceSettingsEdit",
+          "cells": [
+            "`sessionPresenceSettingsEdit`",
+            "`input: SessionPresenceSettingsInput!`",
+            "`SessionPresenceSettings`",
+            "Requires `SETTINGS_SETAUTH`."
+          ]
+        },
+        {
           "key": "Mutation.setWorkflowStatus",
           "cells": [
             "`setWorkflowStatus`",
@@ -13228,7 +13273,7 @@
           "key": "input.SecurityCoverageResultAddInput",
           "cells": [
             "`SecurityCoverageResultAddInput`",
-            "`name: String`, `description: String`, `confidence: Int`, `createdBy: String`, `objectMarking: [String]`, `objectLabel: [String]`, `created: DateTime`, `modified: DateTime`, `revoked: Boolean`, `stix_id: StixId`, `x_opencti_stix_ids: [StixId]`, `x_opencti_workflow_id: String`, `x_opencti_modified_at: DateTime`, `externalReferences: [String]`, `file: Upload`, `fileMarkings: [String]`, `files: [Upload]`, `filesMarkings: [[String]]`, `noTriggerImport: [Boolean]`, `embedded: [Boolean]`, `update: Boolean`, `external_uri: String`, `coverage_last_result: DateTime`, `coverage_valid_from: DateTime`, `coverage_valid_to: DateTime`, `coverage_information: [SecurityCoverageExpectation!]`, `resultOf: String!`, `customFieldValues: [CustomFieldValueAddInput!]`, `add_related_entities: SecurityCoverageSelectedEntitiesInput`",
+            "`name: String`, `description: String`, `confidence: Int`, `createdBy: String`, `objectMarking: [String]`, `objectLabel: [String]`, `objectOrganization: [String]`, `created: DateTime`, `modified: DateTime`, `revoked: Boolean`, `stix_id: StixId`, `x_opencti_stix_ids: [StixId]`, `x_opencti_workflow_id: String`, `x_opencti_modified_at: DateTime`, `externalReferences: [String]`, `file: Upload`, `fileMarkings: [String]`, `files: [Upload]`, `filesMarkings: [[String]]`, `noTriggerImport: [Boolean]`, `embedded: [Boolean]`, `update: Boolean`, `external_uri: String`, `coverage_last_result: DateTime`, `coverage_valid_from: DateTime`, `coverage_valid_to: DateTime`, `coverage_information: [SecurityCoverageExpectation!]`, `resultOf: String!`, `customFieldValues: [CustomFieldValueAddInput!]`, `add_related_entities: SecurityCoverageSelectedEntitiesInput`",
             "`securityCoverageResultAdd`"
           ]
         },
@@ -13254,6 +13299,14 @@
             "`SendUserMailInput`",
             "`target_user_id: ID!`, `email_template_id: ID!`",
             "`sendUserMail`"
+          ]
+        },
+        {
+          "key": "input.SessionPresenceSettingsInput",
+          "cells": [
+            "`SessionPresenceSettingsInput`",
+            "`enabled: Boolean`",
+            "`sessionPresenceSettingsEdit`"
           ]
         },
         {

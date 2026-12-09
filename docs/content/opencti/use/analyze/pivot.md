@@ -116,6 +116,8 @@ Once the graph holds attack patterns, the **Matrix view** shows them on the MITR
 
 The **Graph view** and **Matrix view** buttons sit in the page header, left of **Update**.
 
+The matrix toolbar, docked under the matrix like the graph toolbar under the graph, holds every control of the matrix. When the row is too narrow, the filters, the security posture and the image export move to its **More actions** menu.
+
 :::steps
 
 1. Click **Matrix view**. The matrix opens on the `mitre-attack` kill chain when it is installed; use the **Kill chain :** list to pick another. The techniques of the investigation are highlighted, labeled with their ATT&CK ID, such as `T1059.001 - PowerShell`.
@@ -126,13 +128,30 @@ The **Graph view** and **Matrix view** buttons sit in the page header, left of *
 
 :::
 
-::screenshot{id=opencti-pivot-matrix alt="The Matrix view of the investigation Velvet Harbor techniques, with only used techniques shown and the heat map on: PowerShell and Web Protocols in red, used by two entities each, the other techniques in yellow, under the legend Technique usage from 1 to 2."}
+::screenshot{id=opencti-pivot-matrix alt="The Matrix view of the investigation Velvet Harbor techniques, with only used techniques shown and the heat map on: PowerShell and Web Protocols in red, used by two entities each, the other techniques in yellow, and the Matrix toolbar under the matrix with the legend Technique usage from 1 to 2."}
 
 An entity counts for a technique when the investigation also holds the relationship between them: a **uses** relationship in either direction, an indicator that **indicates** the technique, or a container that contains it. Each entity counts once, and the colors scale to the most used technique of the selected kill chain. The heat map stays off until at least one technique has such an entity.
 
-The matrix reads the whole investigation: the filters of the graph toolbar do not apply, and the matrix says **Graph filters don't apply to the matrix** while some are on. An attack pattern that has no phase in the selected kill chain is not drawn, and a line above the matrix counts it. With no attack pattern in the investigation, the matrix says **Add attack patterns to the graph view to visualise them here**: expand a threat or a malware with **Attack pattern** as target type, then come back. Your choices in the matrix toolbar last until you leave the investigation.
+An attack pattern that has no phase in the selected kill chain is not drawn. A count at the left of the matrix toolbar, such as `1 attack pattern not shown`, says how many; hover it for their names. With no attack pattern in the investigation, the matrix says **Add attack patterns to the graph view to visualise them here**: expand a threat or a malware with **Attack pattern** as target type, then come back.
 
-In **Matrix view**, **Export to image** and **Export to PDF** in the page header save the matrix, in a file named after the investigation followed by `Tactics matrix`. They require **Can use web interface export functions (PDF, PNG, etc.)**.
+### Choose what counts in the heat map
+
+The filters of the matrix toolbar choose which links between a technique and an entity count in the heat map and in **Linked entities**. They are the matrix's own: the filters of the graph toolbar never apply to the matrix, and the matrix filters never change the graph. The matrix still draws every attack pattern of the investigation whatever you filter: the filters change the heat colors and **Linked entities** only.
+
+| Filter | What it keeps |
+| --- | --- |
+| **Filter by type** | Under **Entities**, the types of the linked entities, such as **Intrusion Set** or **Malware**. Under **Relationships**, the kinds of link: **uses**, **indicates** and **contains** |
+| **Time range** | The relationships dated within the range you set on the slider it opens under the toolbar |
+| **Filter by marking** | The links whose relationship and entity carry none of the markings you clear. A link through a container reads the container's markings only. **None** stands for the data without marking |
+| **Filter by author** | The links whose relationship and entity come from the authors you keep. A link through a container reads the container's author only. **None** stands for the data without author |
+
+A badge on a filter counts what it leaves out. **Clear all filters** removes them all. When the filters leave no technique linked to an entity in the kill chain shown, the heat map turns off and its button says **No attack pattern is left linked to an entity with these filters**.
+
+OpenCTI keeps the filters of each investigation in your browser: they are still set when you come back to the investigation, after a reload or from another one. The kill chain, **Display only used techniques**, the heat map and the security platforms last while you switch between **Graph view** and **Matrix view**, until you leave the investigation.
+
+### Export the matrix
+
+In **Matrix view**, **Export to image** in the matrix toolbar saves the matrix as an image, in a theme with or without background, with the heat map legend when the heat map is on. **Export to PDF** in the page header saves it as a PDF. Both files are named after the investigation followed by `Matrix view`, and both require **Can use web interface export functions (PDF, PNG, etc.)**.
 
 :::example[Tell the SOC which Velvet Harbor techniques to hunt first]
 Your investigation `Velvet Harbor techniques` holds the intrusion set **Velvet Harbor**, its malware Velvet Loader and Harbor Stealer, and the seven techniques they use. Before the weekly SOC briefing, you want the techniques that come back most.
@@ -140,10 +159,13 @@ Your investigation `Velvet Harbor techniques` holds the intrusion set **Velvet H
 1. Open the investigation and click **Matrix view**. The `mitre-attack` kill chain shows, with the seven techniques highlighted.
 2. Click **Display only used techniques**, then **Displays heat map of attack pattern use**. The legend goes from 1 to 2.
 3. Hover `T1059.001 - PowerShell`: **Linked entities (2)** lists Velvet Harbor and Velvet Loader. `T1071.001 - Web Protocols` is used by Velvet Harbor and Harbor Stealer.
-4. Click **Export to image** in the page header, then **Dark (with background)**.
+4. To check what the malware add to the intrusion set, open **Filter by type** and clear **Intrusion Set**. The legend now goes from 1 to 1, **Linked entities** of PowerShell lists Velvet Loader only, and the techniques only Velvet Harbor uses lose their color. Click **Clear all filters**.
+5. Click **Export to image** in the matrix toolbar, then **Dark (with background)**.
 
-The image `Velvet Harbor techniques - Tactics matrix` goes into the briefing: PowerShell and web traffic to the command and control servers come first in the hunt, ahead of the phishing techniques only Velvet Harbor uses.
+The image `Velvet Harbor techniques - Matrix view` goes into the briefing: PowerShell and web traffic to the command and control servers come first in the hunt, ahead of the phishing techniques only Velvet Harbor uses.
 :::
+
+::screenshot{id=opencti-pivot-matrix-filters alt="The Filter by type menu of the Matrix toolbar of the investigation Velvet Harbor techniques, listing the Intrusion Set and Malware entity types and the uses relationship type, all checked, over the matrix and its heat map."}
 ::::
 
 ## Capitalize on the investigation

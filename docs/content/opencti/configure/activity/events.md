@@ -35,12 +35,20 @@ The same list also answers at `/dashboard/audits`.
 - Tick **Include knowledge** to add the [knowledge history](/opencti/configure/activity/#three-kinds-of-records) and the extended events to the list: both are stored as history. The checkbox shows when you also have the **Access knowledge** capability; without it, the screen lists audit events only.
 - Export the list as CSV with the export button. The file holds the first 5,000 events of the list as it stands, with your filters, search and sorting: the 5,000 most recent with the default sorting by timestamp. It has one column per field: identifiers, type, scope, status, timestamp, user, element concerned, message and changes.
 
+:::only{opencti=">=7.261204"}
+A message that gives a date or a measure of a change, such as a new end date or a height, writes it in the time zone of your browser and in the **Language** and **Unit system** of your profile. The list, **Activity raw detail** and the CSV export give the same text, so an auditor in New York and an administrator in Paris each read the dates at their own local time.
+:::
+
+:::only{opencti="<7.261204"}
+A message that gives a date or a measure of a change is written in UTC, in English and in metric units in the list and in the CSV export. **Activity raw detail** writes the same message in the time zone of your browser and in the **Language** and **Unit system** of your profile.
+:::
+
 ## Event types and scopes
 
 | Type | Scopes | Access | Recorded when |
 | --- | --- | --- | --- |
 | `authentication` | `login`, `logout`, `forgot` | Audit | A user logs in, fails to log in (status error), is refused because of their IP address, logs out, or goes through a password reset |
-| `read` | `read` | Extended | A user opens an entity, a relationship, a dashboard or an investigation. Counted once an hour per user and element |
+| `read` | `read` | Extended | A user opens an entity, a relationship, a dashboard or an investigation. Counted at most once an hour per user and element on each platform node, which remembers its last 5,000 reads |
 | `read` | `unauthorized` | Audit | A user tries to read something their capabilities do not allow |
 | `mutation` | `create`, `update`, `delete` | Audit, or extended for personal objects | A user creates, changes or deletes a platform object: [Audit events](#audit-events) and [Extended events](#extended-events) say which |
 | `mutation` | `unauthorized` | Audit | A user tries a change their capabilities do not allow |
@@ -60,6 +68,13 @@ These events are audit events too, recorded for everyone:
 - `command` · `export` and `import` for a configuration preset: a user exports or imports the configuration of the platform, with **Export Bootstrap Platform Bundle** or **Import Bootstrap Platform Bundle**.
 :::
 
+:::only{opencti=">=7.261204"}
+Two more `authentication` events are audit events, recorded for everyone:
+
+- `authentication` · `lock`, with the status error: the [account lockout policy](/opencti/administer/authentications/#lock-accounts-after-failed-logins) locked a local account once its failed logins reached the maximum. The message gives the account, the lock and the number of attempts, such as ``detects `account lock` for `jdoe@example.com`: locked for `15 minutes` after `10` failed authentication attempts``, or `locked until an administrator unlocks it` for a permanent lock. The event belongs to the locked user; for an email address that matches no account, it belongs to the system user and the lock is always temporary. Its **Raw data** gives, in `lock_source`, where the attempt that locked the account came from: `form`, `basic_auth`, `mfa` or `forgot_password`.
+- `authentication` · `logout` with the message `logout (last tab closed)`: the user closed every tab of the platform with [Logout when the last tab is closed](/opencti/administer/authentications/#set-platform-wide-login-policies) on, and the platform ended the session after the grace period.
+:::
+
 ## Audit events
 
 Audit events are recorded for every user as soon as Enterprise Edition is on, and written to the audit log. They cover the creation, update and deletion of the objects that shape the platform: users, groups, roles and authentication settings; platform parameters; customization such as entity settings, custom fields, rules, retention and decay rules; connectors and ingestion feeds; data sharing feeds and streams; and collaboration objects shared with others. For example, creating a user writes ``creates user `jdoe@example.com` `` in the audit log.
@@ -68,6 +83,10 @@ The [audit event reference](/reference/opencti/audit-events/) lists each of thes
 
 :::only{opencti=">=7.261127"}
 Each run of a [retention policy](/opencti/configure/retention/) that deletes something, or fails to, writes one audit event of type `mutation` and scope `delete`, by the retention manager, such as ``Retention rule `Old activity` deleted `120` `activity` entries, `2` failed``. Its data gives the counts: per entity type for knowledge, with the identifiers of the deleted entries for history and activity.
+:::
+
+:::only{opencti=">=7.261204"}
+A retention policy on drafts writes the same event, such as ``Retention rule `Draft retention` deleted `3` `draft` entries``, whose data gives the counts only.
 :::
 
 :::only{opencti=">=7.260811 <7.261127"}
@@ -121,6 +140,14 @@ Once the audit log reaches your SIEM, the platform is one more system the SOC mo
 | A user trying to go beyond their role | `resource.event_scope` is `unauthorized` |
 | Changes to who can do what | `resource.type` is `mutation` and `resource.data.entity_type` is `User`, `Group` or `Role` |
 | Where a request came from | `auth.ip`, and the headers listed in `app:audit_logs:trace_request_headers` |
+
+:::only{opencti=">=7.260811"}
+Refusals by the [IP allow list](/opencti/administer/authentications/) match the failed logins too: their `resource.data.provider` is `ip_whitelist`. When the request had no session or token, the event belongs to the system user and the message names the source IP address instead of an account.
+:::
+
+:::only{opencti=">=7.261204"}
+To detect accounts the [account lockout policy](/opencti/administer/authentications/#lock-accounts-after-failed-logins) locked, match `resource.type` `authentication` and `resource.event_scope` `lock`. Many locks on unknown addresses, attributed to the system user, are what a credential stuffing attack looks like.
+:::
 
 The log carries extended events, such as reads and downloads, only when `app:audit_logs:logs_in_transports` includes `extended`. Inside OpenCTI, [activity triggers](/opencti/configure/activity/triggers/) catch the same events without a SIEM.
 

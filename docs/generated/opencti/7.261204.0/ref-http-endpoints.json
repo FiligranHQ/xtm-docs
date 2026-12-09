@@ -1,8 +1,8 @@
 {
   "name": "http-endpoints",
-  "version": "7.261127.0",
-  "source": "OpenCTI-Platform/opencti@1341db4 (opencti-platform/opencti-graphql/src/http, graphql/sseMiddleware.js and every file that adds a route)",
-  "intro": "The 58 HTTP endpoints OpenCTI 7.261127.0 serves, the GraphQL API included. Paths are relative to the base path (`app:base_path`, empty by default), except `/metrics` on the Prometheus port, and use the Express syntax: `:id` is one segment, `*file` the rest of the path. *Token or session* means an `Authorization: Bearer` header (an API token, or a JWT signed by OpenCTI or a trusted XTM platform), a Basic login or the cookie of a browser session; a rate limiter (`app:rate_protection`) applies to every request on the platform port, except WebSocket connections and the IPs and user agents its skip lists name. Share data through these endpoints as [Feeds, TAXII collections and streams](/opencti/use/share/feeds/) explains; probe the platform as [Health probes](/deploy/operate/health-probes/) explains.",
+  "version": "7.261204.0",
+  "source": "OpenCTI-Platform/opencti@160c555 (opencti-platform/opencti-graphql/src/http, graphql/sseMiddleware.js and every file that adds a route)",
+  "intro": "The 59 HTTP endpoints OpenCTI 7.261204.0 serves, the GraphQL API included. Paths are relative to the base path (`app:base_path`, empty by default), except `/metrics` on the Prometheus port, and use the Express syntax: `:id` is one segment, `*file` the rest of the path. *Token or session* means an `Authorization: Bearer` header (an API token, or a JWT signed by OpenCTI or a trusted XTM platform), a Basic login or the cookie of a browser session; a rate limiter (`app:rate_protection`) applies to every request on the platform port, except WebSocket connections and the IPs and user agents its skip lists name. Share data through these endpoints as [Feeds, TAXII collections and streams](/opencti/use/share/feeds/) explains; probe the platform as [Health probes](/deploy/operate/health-probes/) explains.",
   "filter": "Filter endpoints and paths",
   "sections": [
     {
@@ -680,6 +680,16 @@
             "GET",
             "`/robots.txt`",
             "Tells crawlers not to index any path.",
+            "Public",
+            ""
+          ]
+        },
+        {
+          "key": "GET /xtm/hub/jwks",
+          "cells": [
+            "GET",
+            "`/xtm/hub/jwks`",
+            "The public key (JWKS) of this instance, derived from its encryption key, with which XTM Hub verifies the requests OpenCTI signs for it (cached five minutes).",
             "Public",
             ""
           ]

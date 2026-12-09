@@ -62,7 +62,7 @@ Every service is on one Docker network, `<COMPOSE_PROJECT_NAME>_default`: `xtm_d
 | Address | Reached by |
 | --- | --- |
 | `http://opencti:8080` | The OpenCTI worker and connectors, XTM Composer, XTM One, OpenAEV (on `/graphql`), and OpenCRQ once a tenant is connected to it |
-| `http://openaev:8080` | The OpenAEV collectors and injectors, XTM Composer, XTM One, OpenCTI, and OpenCRQ once a tenant is connected to it |
+| `http://openaev:8080` | The OpenAEV collectors and injectors, XTM Composer, XTM One, and OpenCRQ once a tenant is connected to it |
 | `http://xtm-one:4000` | OpenCTI, OpenAEV, OpenCRQ |
 | `http://opencrq:3002` | XTM One |
 | `elasticsearch:9200` | OpenCTI, OpenAEV |
@@ -84,7 +84,6 @@ The containers XTM Composer starts join the same network: xtm-docker sets `OPENC
 | XTM One | OpenAEV | `OPENAEV_API_URL=http://openaev:8080` | |
 | OpenCRQ | XTM One | `XTM_ONE__URL` | `PLATFORM_REGISTRATION_TOKEN` |
 | XTM One | OpenCRQ | `OPENCRQ_API_URL=http://opencrq:3002` | |
-| OpenCTI | OpenAEV | `XTM__OPENAEV_API_URL=http://openaev:8080` | `OPENAEV_ADMIN_TOKEN` |
 | OpenAEV | OpenCTI | `openaev.xtm.opencti.api-url`, `http://opencti:8080/graphql` | `OPENCTI_ADMIN_TOKEN` |
 | OpenCRQ | OpenCTI, for one tenant | `CONNECTORS__OPENCTI__<tenant>__URL`, such as `http://opencti:8080` | `CONNECTORS__OPENCTI__<tenant>__TOKEN` |
 | OpenCRQ | OpenAEV, for one tenant | `CONNECTORS__OPENAEV__<tenant>__URL`, such as `http://openaev:8080` | `CONNECTORS__OPENAEV__<tenant>__TOKEN` |
@@ -92,6 +91,8 @@ The containers XTM Composer starts join the same network: xtm-docker sets `OPENC
 | XTM Composer | Docker on the host | `/var/run/docker.sock`, mounted in the container | |
 | Worker and connectors | OpenCTI | `OPENCTI_URL=http://opencti:8080` | `OPENCTI_ADMIN_TOKEN` |
 | Collectors and injectors | OpenAEV | `OPENAEV_URL=http://openaev:8080` | `OPENAEV_ADMIN_TOKEN` |
+
+By default, OpenCTI makes no call to OpenAEV: the OpenAEV entry of its product switcher is a link to `XTM__OPENAEV_URL`, the public URL of OpenAEV. xtm-docker also sets `XTM__OPENAEV_API_URL=http://openaev:8080` and `XTM__OPENAEV_TOKEN` on `opencti`, which OpenCTI does not read. See [Link OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencti-and-openaev).
 
 OpenCTI connectors and OpenAEV injectors also connect to RabbitMQ, with the host name, port and credentials their platform gives them when they register: `rabbitmq` and `5672` in xtm-docker. If an integration runs where that name does not resolve, it cannot reach the queue.
 
@@ -124,6 +125,7 @@ To publish the platforms over TLS behind a reverse proxy, set the scheme to `htt
 | --- | --- | --- |
 | OpenCTI | Your mail server, on port 25 | `SMTP_HOST`. The port is written in `modules/opencti.yml` (`SMTP__PORT=25`) |
 | OpenCTI | The servers your users point it to: CSV, JSON, RSS and TAXII feeds, webhook notifiers, synchronizers | The URL each user enters in OpenCTI |
+| OpenCTI | XTM Hub, `https://hub.filigran.io` by default. Every hour, it checks that XTM Hub answers, whether the platform is connected to it or not, then checks the registration of a connected platform | `XTM__XTMHUB_URL`, or `XTM__XTMHUB_API_OVERRIDE_URL` when the platform reaches XTM Hub at another address than browsers do. xtm-docker sets neither. `HUB_REGISTRATION_MANAGER__ENABLED=false` on the `opencti` service turns the hourly requests off. See [Connect to XTM Hub](/opencti/configure/xtm-hub/) |
 | OpenAEV | Your mail server | `SMTP_HOST` and `SMTP_PORT` |
 | OpenAEV | Your IMAP server, when `OPENAEV_MAIL_IMAP_ENABLED=true` | `IMAP_HOST` and `IMAP_PORT`, `993` in `.env.sample` |
 | Docker on the host | Docker Hub, to download every image of the stack, Elasticsearch included | The `image` of each service |
@@ -135,6 +137,8 @@ To publish the platforms over TLS behind a reverse proxy, set the scheme to `htt
 | OpenCRQ | `login.microsoftonline.com` and `graph.microsoft.com` for Microsoft Defender, `public-api.drata.com` by default for Drata, or the regional API of the Drata account, such as `public-api.eu.drata.com`, for a tenant connected to them | The variables of each tenant: see [Configure OpenCRQ](/deploy/configure/opencrq/#connectors-of-each-tenant) |
 | OpenCRQ | An OpenCTI or an OpenAEV outside the stack, for a tenant connected to it | `CONNECTORS__OPENCTI__<tenant>__URL`, `CONNECTORS__OPENAEV__<tenant>__URL` |
 | OpenCRQ | Your OpenTelemetry collector, over gRPC (port 4317 in the usual examples), and your Pyroscope server, over HTTP (port 4040), when you turn them on | The observability variables of the `opencrq` service: see [Observability metrics](/deploy/operate/metrics/) |
+
+OpenAEV and XTM One also reach XTM Hub: see [Connect a tenant to XTM Hub](/openaev/administer/xtm-hub/) and [Connect XTM One to the XTM Hub](/xtm-one/administer/xtm-hub/).
 
 :::only{opencti=">=7.261127"}
 ### Block the destinations on your internal network

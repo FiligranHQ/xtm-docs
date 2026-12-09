@@ -84,6 +84,33 @@ Imported entities lose their processing status, because the remote status does n
 :::
 ::::
 
+:::only{opencti=">=7.261204"}
+
+## Receive large files from a stream
+
+The files attached to the objects of an OpenCTI stream, such as malware samples or PDF reports, travel by default inside the bundles your platform sends to its workers, encoded in Base64. A remote platform that holds large files then weighs on RabbitMQ and on the memory of the workers. A platform engineer can turn on the file reference mode of the streams in the platform configuration; it applies to every OpenCTI stream of your platform.
+
+With `sync_manager:file_reference_mode_enabled` (`SYNC_MANAGER__FILE_REFERENCE_MODE_ENABLED`) set to `true`:
+
+- A file larger than `sync_manager:file_reference_mode_size_threshold_kb` (`5000` KB by default) is copied to your platform's file storage, and the bundle carries a reference to it. When the worker imports the object, your platform copies the staged file to the object's files, then deletes the staged file.
+- Smaller files still travel inside the bundle, as do the files of external references and the files of events other than creations and updates.
+- A file larger than `sync_manager:file_reference_mode_max_size_mb` (`5120` MB by default) is skipped: the object arrives without it, and your platform logs a warning.
+- The sync inflight cleanup manager deletes the staged files no worker consumed: every hour (`sync_inflight_cleanup_manager:interval`), those older than a week (`sync_inflight_cleanup_manager:ttl`). Both are in milliseconds. The manager runs while file reference mode is on; set `sync_inflight_cleanup_manager:enabled` to `true` to keep it cleaning up after you turn the mode off.
+
+The mode is off by default, and the reference deployment, xtm-docker, does not set it. The workers must run the same version as the platform: an older worker does not read the reference and attaches no file. To turn the mode on with Docker, add the variables to the `opencti` service and restart it:
+
+```yaml
+services:
+  opencti:
+    environment:
+      - SYNC_MANAGER__FILE_REFERENCE_MODE_ENABLED=true
+      - SYNC_MANAGER__FILE_REFERENCE_MODE_SIZE_THRESHOLD_KB=5000
+```
+
+The [Engines, Schedules and Managers](/reference/opencti/configuration/#engines-schedules-and-managers) section of the configuration reference lists these keys.
+
+:::
+
 ## Check that it works
 
 ::::only{opencti=">=7.260811"}

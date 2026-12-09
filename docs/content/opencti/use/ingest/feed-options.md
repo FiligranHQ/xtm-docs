@@ -147,6 +147,31 @@ The sync manager follows the remote streams of OpenCTI streams.
 | `sync_manager:file_fetch_timeout` | `SYNC_MANAGER__FILE_FETCH_TIMEOUT` | `300000` | Time to download a file attached to a streamed object, in milliseconds |
 ::::
 
+::::only{opencti=">=7.261204"}
+### Large files by reference
+
+By default, the sync manager downloads each file attached to a streamed object and puts its content inside the bundle it sends to the workers through RabbitMQ. With file reference mode on, it copies each file larger than a threshold to the platform's file storage instead, and the bundle carries only a reference to that copy. When the worker writes the object, the platform attaches the stored file to it, then deletes the copy. Only the files of created and updated objects go by reference: smaller files and the files of external references still travel inside the bundle.
+
+| Key | Environment variable | Default | Effect |
+| --- | --- | --- | --- |
+| `sync_manager:file_reference_mode_enabled` | `SYNC_MANAGER__FILE_REFERENCE_MODE_ENABLED` | `false` | `true` sends the large files of every OpenCTI stream by reference |
+| `sync_manager:file_reference_mode_size_threshold_kb` | `SYNC_MANAGER__FILE_REFERENCE_MODE_SIZE_THRESHOLD_KB` | `5000` | Size above which a file goes by reference, in KB |
+| `sync_manager:file_reference_mode_max_size_mb` | `SYNC_MANAGER__FILE_REFERENCE_MODE_MAX_SIZE_MB` | `5120` | Largest file sent by reference, in MB. A larger file is skipped, with a warning in the platform log |
+
+Turn it on when the remote platform holds large files, such as malware samples or long PDF reports, that weigh on RabbitMQ and on the memory of the workers. xtm-docker sets none of these keys, so file reference mode stays off. No user can read or download the copies, whatever their capabilities.
+
+The sync inflight cleanup manager deletes the copies that no worker used, for example when a bundle failed. It runs while file reference mode is on:
+
+| Key | Environment variable | Default | Effect |
+| --- | --- | --- | --- |
+| `sync_inflight_cleanup_manager:enabled` | `SYNC_INFLIGHT_CLEANUP_MANAGER__ENABLED` | The value of `sync_manager:file_reference_mode_enabled` | Turns the cleanup on or off |
+| `sync_inflight_cleanup_manager:interval` | `SYNC_INFLIGHT_CLEANUP_MANAGER__INTERVAL` | `3600000` | Time between two cleanups, in milliseconds |
+| `sync_inflight_cleanup_manager:ttl` | `SYNC_INFLIGHT_CLEANUP_MANAGER__TTL` | `604800000` | Age at which the cleanup deletes a copy, in milliseconds: one week |
+| `sync_inflight_cleanup_manager:lock_key` | `SYNC_INFLIGHT_CLEANUP_MANAGER__LOCK_KEY` | `sync_inflight_cleanup_manager_lock` | Redis lock that lets only one platform node clean up at a time |
+
+The cleanup deletes a copy at that age even when its bundle still waits in the queue, so keep the TTL longer than your workers can fall behind. When you turn file reference mode off, set `sync_inflight_cleanup_manager:enabled` to `true` for one more TTL, so that the copies left behind get deleted. See [Receive large files from a stream](/opencti/use/ingest/streams/#receive-large-files-from-a-stream).
+::::
+
 ## What's next
 
 - [How intelligence gets into OpenCTI](/opencti/use/ingest/), for how feeds use these settings.

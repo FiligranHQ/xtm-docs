@@ -51,7 +51,7 @@ Five rules explain most of what you will see:
 1. **The email identifies the user.** OpenCTI looks up the account by the email the IdP returns, and refuses the login when there is none. A new account gets the groups marked **Granted by default at user creation**, unless the provider has **Prevent platform default groups association** on.
 2. **Groups come from the mapping.** You map each value the IdP returns (a group, a role, a claim) to the name of an OpenCTI group. Values without a mapping are ignored. The **Default groups** of the provider are added to the mapped ones.
 3. **A missing group blocks the login.** When a mapping or a default group names a missing group, OpenCTI refuses the login, unless **Auto create groups** is on. A group created this way has no role: give it one, or its members can do nothing.
-4. **Groups are replaced at every login.** When the mapping gives at least one group, the user's groups become exactly those groups. Groups added by hand, and the default groups granted at creation, disappear. When nothing maps, groups stay as they are.
+4. **Groups are replaced at every login.** When the mapping or the provider's **Default groups** give at least one group, the user's groups become exactly those groups. Groups added by hand, and the default groups granted at creation, disappear. When neither gives a group, groups stay as they are.
 5. **Organizations work the same way.** The organization mapping replaces the user's organizations at every login. A missing organization blocks the login, unless **Auto create organizations** is on.
 
 :::only{opencti=">=7.260811"}
@@ -178,6 +178,10 @@ Three safety nets protect local login:
 - The **Local** settings do not let you turn local login off while no other provider is enabled.
 - At startup, OpenCTI turns local login back on when no other provider can work.
 - With **Local** off, the login form, when an LDAP provider shows it, still accepts the email and password of the platform administrator.
+
+:::only{opencti=">=7.261204"}
+The **Account lockout policy** of the **Local** settings locks a local account after repeated failed passwords, and never the platform administrator: that account stays the one that unlocks the other administrators. The policy counts the passwords OpenCTI checks itself: it never sets an account that logs in through SSO or LDAP to **Locked**, and never blocks such a login. Once other administrators exist, the **Local** settings advise disabling the platform administrator with `APP__ADMIN__EXTERNALLY_MANAGED=true`. [Lock accounts after failed logins](/opencti/administer/authentications/#lock-accounts-after-failed-logins) describes the policy.
+:::
 
 If you are locked out anyway, [If you are locked out](/opencti/administer/authentications/#if-you-are-locked-out) gives the recovery steps with `app:authentication:force_local`.
 

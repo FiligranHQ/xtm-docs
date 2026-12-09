@@ -245,6 +245,17 @@ Behind a reverse proxy, OpenCTI does not need certificates. When it serves HTTPS
 
 `app:session_timeout` ends a session that stays idle this many milliseconds: each request starts the count again. The default, `1200000`, is 20 minutes: set it to what your security policy requires. See [Cookies](/opencti/administer/cookies/).
 
+:::only{opencti=">=7.261204"}
+OpenCTI can also end a session shortly after its user closes the last browser tab of the platform. An administrator turns on **Logout when the last tab is closed** in :menu[Settings > Security > Authentications]; it is off by default. See [Authentications](/opencti/administer/authentications/). Two keys of the deployment decide how it applies:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `app:session_presence:grace_period` | `30000` | Milliseconds a session survives without any open tab, so that a page reload or a short network loss keeps it. The Authentications page shows it, read-only, as **Grace period before logout** |
+| `session_presence_manager:enabled` | `true` | Runs the session presence manager, which logs out the abandoned sessions. Turned off on every node, no session is logged out, and the Authentications page warns about it |
+
+With the default shared session store, `app:session_manager` at `shared`, the logout works whichever node serves the tabs. With sessions kept in the memory of each node, it works only while a single node serves the API.
+:::
+
 ### Public dashboards
 
 By default, no other website can embed a public dashboard. To allow some, list them in `app:public_dashboard_authorized_domains`, as the sources of a Content Security Policy `frame-ancestors` directive, separated by spaces, such as `https://intranet.example.com`. Leave it empty to keep embedding forbidden.
@@ -299,7 +310,7 @@ Set it to `false` if your users do not need it. Without the playground, the [Gra
 `app:graphql:playground:force_disabled_introspection` is `true` by default, but xtm-docker sets it to `false`: signed-in users can then introspect the API, which returns the whole schema.
 
 :::only{opencti=">=7.261127"}
-OpenAEV's Coverage connector needs this key at `false` only with the [secure GraphQL defaults](#secure-graphql-defaults), together with `app:graphql:playground:enabled` at `true`. Otherwise, set it to `true` to refuse introspection even with the playground on. Without the playground, or with the interface turned off, OpenCTI refuses the whole schema, `__schema`, but still answers the `__type` queries of signed-in users unless `app:graphql:secure_by_default` is `true`. A `__type` query reads one type.
+OpenAEV's Coverage connector needs this key at `false` only with the [secure GraphQL defaults](#secure-graphql-defaults), together with `app:graphql:playground:enabled` at `true`. Otherwise, set it to `true` to refuse the whole schema, `__schema`, even with the playground on. With this key at `true`, without the playground, or with the interface turned off, OpenCTI still answers the `__type` queries of signed-in users unless `app:graphql:secure_by_default` is `true`. A `__type` query reads one type.
 :::
 
 :::only{opencti="<7.261127"}

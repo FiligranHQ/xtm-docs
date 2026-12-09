@@ -342,7 +342,9 @@
       "category_title": "",
       "summary": "Lets the bundle continue only if at least one element matches the filters. Use the no-match output to handle the other case.",
       "use_when": "you need a condition, for example to treat high-score indicators differently from the others.",
-      "notes": [],
+      "notes": [
+        "From 7.261204, a step saved without filters, which the API allows, matches every element and sends the bundle to its main output. Before, such a step failed at each run."
+      ],
       "requires": [],
       "see_also": [],
       "documented": true
@@ -932,7 +934,8 @@
       "summary": "Removes from the bundle every element that does not match the filters. The main element is always kept.",
       "use_when": "a rule or a connector added more elements than the next steps should handle.",
       "notes": [
-        "Because the main element is always kept, set later steps to \"All elements except the main one\" when they should touch only what was kept."
+        "Because the main element is always kept, set later steps to \"All elements except the main one\" when they should touch only what was kept.",
+        "From 7.261204, a step saved without filters, which the API allows, keeps every element. Before, such a step failed at each run."
       ],
       "requires": [],
       "see_also": [],

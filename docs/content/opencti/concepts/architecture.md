@@ -51,7 +51,7 @@ To write faster, start more workers. Each worker sends its writes to a platform,
 
 Managers are background components inside the platform. Each one does one job: apply inference rules, record history, lower the score of indicators, delete expired data, run playbooks, send notifications. Some read the live stream and react to every change. Others run on a schedule.
 
-Each manager has an `enabled` key in the configuration, and almost all are on by default. For example, `rule_engine:enabled`, or the environment variable `RULE_ENGINE__ENABLED`, turns the rules engine off on the platform that reads it. Intervals are configuration keys too, such as `expiration_scheduler:interval`, in milliseconds. The [manager reference](/reference/opencti/managers/) lists every manager of your version with how it runs, its default and its keys. The keys are also in the [Engines, Schedules and Managers](/reference/opencti/configuration/#engines-schedules-and-managers) section of the configuration reference. To see which managers a running platform has turned on, open the [managers list](/opencti/configure/parameters/#check-dependencies-and-managers) of the platform parameters.
+Most managers have an `enabled` key in the configuration, and almost all are on by default. A few have none: the exclusion list cache sync manager always runs, and the XTM One registration manager runs when its token is set. For example, `rule_engine:enabled`, or the environment variable `RULE_ENGINE__ENABLED`, turns the rules engine off on the platform that reads it. Intervals are configuration keys too, such as `expiration_scheduler:interval`, in milliseconds. The [manager reference](/reference/opencti/managers/) lists every manager of your version with how it runs, its default and its keys. The keys are also in the [Engines, Schedules and Managers](/reference/opencti/configuration/#engines-schedules-and-managers) section of the configuration reference. To see which managers a running platform has turned on, open the [managers list](/opencti/configure/parameters/#check-dependencies-and-managers) of the platform parameters.
 
 :::only{opencti=">=7.261117"}
 ### The ingestion health manager
@@ -59,12 +59,20 @@ Each manager has an `enabled` key in the configuration, and almost all are on by
 The ingestion health manager checks, every minute, the connectors, feeds and synchronizers that are running. It looks at the user each one runs as (missing, inactive, not a service account, lacking a capability), at the heartbeat and the errors of connectors, and at the runs of feeds and synchronizers that fail or that their source refuses. Their health shows on their screens. When a health turns degraded, critical or recovered, the manager records an `ingestion_health` event in the activity log. It runs by default: `ingestion_health_manager:enabled` (`INGESTION_HEALTH_MANAGER__ENABLED`) turns it off, and `ingestion_health_manager:interval` sets its period, in milliseconds (60000 by default).
 :::
 
+:::only{opencti=">=7.261204"}
+### The session presence manager
+
+The session presence manager logs users out once they have closed every tab of OpenCTI, when an administrator turns on **Logout when the last tab is closed** in the [authentication settings](/opencti/administer/authentications/#set-platform-wide-login-policies), off by default. Every signed-in tab keeps a WebSocket open on `/graphql`, and the platform that serves the tab keeps a lease for it in Redis. The manager logs out the sessions that have held no lease for the **Grace period before logout**, 30 seconds by default, whichever platform served their tabs. When a platform stops, the leases of its tabs expire on their own, which leaves the tabs time to reconnect to another platform. With the sessions in the memory of each platform (`app:session_manager` other than `shared`), it logs no session out while several platforms serve the API.
+
+The manager runs by default: `session_presence_manager:enabled` (`SESSION_PRESENCE_MANAGER__ENABLED`) turns it off, and the authentication settings warn when it is off on every platform. `session_presence_manager:interval` sets its period, in milliseconds (5000 by default). The grace period is a key of the deployment: see [Sessions](/deploy/operate/harden/#sessions).
+:::
+
 :::note[Turn a manager off on every platform]
 In a cluster, a manager keeps running as long as one platform has it on. To stop a manager, turn it off in the configuration of every platform.
 :::
 
 :::xtm-one[Registration with XTM One]
-The XTM One registration manager runs when `xtm:xtm_one_token` (`XTM__XTM_ONE_TOKEN`) is set. It registers the platform with XTM One at `xtm:xtm_one_url` (`XTM__XTM_ONE_URL`, `https://common.xtm1.filigran.io` by default): 30 seconds after start, then every 5 minutes, so XTM One always knows the platform. How to set it up is in [Connect the modules](/deploy/configure/connect-modules/).
+The XTM One registration manager runs when `xtm:xtm_one_token` (`XTM__XTM_ONE_TOKEN`) is set. It registers the platform with XTM One at `xtm:xtm_one_url` (`XTM__XTM_ONE_URL`): `http://xtm-one:4000` in xtm-docker, which sets the token too, and `https://common.xtm1.filigran.io` when unset. It registers 30 seconds after start, then every 5 minutes, so XTM One always knows the platform. How to set it up is in [Connect the modules](/deploy/configure/connect-modules/).
 :::
 
 ## Connectors
@@ -106,6 +114,12 @@ The other services play their part on the side:
 - **RabbitMQ** also carries work in the other direction. The platform puts enrichment, analysis, import and export requests in the queue of the connector that handles them.
 
 The built-in feeds (CSV, JSON, RSS and TAXII) run inside the platform, not as connectors. They enter the path at step 2: the platform puts their objects in the queue for the workers.
+
+:::only{opencti=">=7.261204"}
+The synchronizers, which import the live stream of another OpenCTI platform, run inside the platform too and put the objects they read in the queue for the workers. By default, the files attached to these objects travel inside the messages. With file reference mode on (`sync_manager:file_reference_mode_enabled`, off by default), the synchronizer first stores in S3 storage the files larger than 5,000 KB (`sync_manager:file_reference_mode_size_threshold_kb`) of created and updated objects, external references aside. The message then carries only the key of the stored file, so large files no longer go through RabbitMQ. When the worker writes the object, the platform moves the file to it.
+
+A stored file that no worker writes stays in S3 storage until the sync inflight cleanup manager deletes it. That manager runs every hour while the mode is on, and deletes the stored files older than a week (`sync_inflight_cleanup_manager:ttl`). How to set up a synchronizer is in [Import from another OpenCTI instance](/opencti/use/ingest/streams/).
+:::
 
 ## Find where a delay comes from
 

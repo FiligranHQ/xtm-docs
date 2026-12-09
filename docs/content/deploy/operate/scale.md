@@ -60,7 +60,7 @@ A worker reads every connector queue at once, but writes one bundle at a time fr
 | `OPENCTI_REALTIME_EXECUTION_POOL_SIZE` | `opencti.realtime_execution_pool_size` | `3` | Threads kept for the work users wait for: the validation of drafts, the form intakes and, with `PLAYBOOK_MANAGER__REALTIME_PRIORITY=true` on the platform, the playbooks. When one pool is full and the other has a free thread, the worker borrows it, so a quiet worker writes up to five bundles at once by default |
 | `WORKER_LISTEN_POOL_SIZE` | `worker.listen_pool_size` | `5` | Threads that call the connectors that receive their work over HTTP rather than from RabbitMQ: see [Run an integration by hand](/deploy/integrations/manual/) |
 
-Each thread holds a call to the platform, so a node counts threads, not workers: two workers with four threads load it as much as four workers with two. Raise the pools rather than the number of workers when the host of the workers has CPU left and the platform does not: the three or four workers per node of [Add workers](#add-workers) count with the default pools. The observability metrics of the workers show the threads: `opencti_running_ingestion_units` counts the threads the two pools have started, which stay once started, and `opencti_max_ingestion_units` the size of the connector pool only, so a busy worker shows more running units than its maximum. See [Observability metrics](/deploy/operate/metrics/).
+Each thread holds a call to the platform, so a node counts threads, not workers: two workers with four threads load it as much as four workers with two. Raise the pools rather than the number of workers when the host of the workers has CPU left and the platform does not: the three or four workers per node of [Add workers](#add-workers) count with the default pools. The observability metrics of the workers show the load: `opencti_max_ingestion_units` gives the size of the two pools together, five by default, and `opencti_running_ingestion_units` the bundles the worker is writing or has queued in its pools, which falls back as each one ends. It goes above the maximum when more queues have a bundle ready than the pools have threads. See [Observability metrics](/deploy/operate/metrics/).
 
 ### Shape the calls of the workers to the platform
 
@@ -98,7 +98,7 @@ services:
       replicas: 2
 ```
 
-Two workers with four threads for the connectors write as many bundles at once as four workers with the default two, with half the containers to watch. They refuse any server at `cti-ingest.example.com` whose certificate the internal CA did not sign.
+Two workers with four threads for the connectors write as many bundles at once as four workers with the default two, with half the containers to watch. They accept a certificate for `cti-ingest.example.com` signed by the internal CA or by a public CA of the system store of the container, and refuse any other.
 :::
 
 ### Tune what workers write
@@ -133,6 +133,10 @@ The rule engine, the task manager and the notification manager use resources in 
 - TASK_SCHEDULER__ENABLED=false
 - NOTIFICATION_MANAGER__ENABLED=false
 ```
+
+:::only{opencti=">=7.261204"}
+Keep the sessions in Redis in a cluster, with `app:session_manager` at `shared`, the default. **Logout when the last tab is closed** then logs a session out whichever node serves its tabs. With sessions in the memory of each node, it logs no session out while several nodes serve the API. See [Sessions](/deploy/operate/harden/#sessions).
+:::
 
 What each manager does is in [How OpenCTI works](/opencti/concepts/architecture/#managers). Each node needs its health probes behind the load balancer: see [Check that the platforms are healthy](/deploy/operate/health-probes/).
 

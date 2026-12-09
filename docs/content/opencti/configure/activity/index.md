@@ -35,20 +35,28 @@ You find it in :menu[Settings > Activity]. It requires an Enterprise Edition lic
 | Audit | Administration and security actions: logins, users, groups, roles, settings, connectors, feeds, customization | Everyone, as soon as Enterprise Edition is on. It cannot be turned off | The events screen and the audit log |
 | Extended activity | Reads of knowledge and dashboards, file uploads and downloads, imports, exports, enrichments, global searches | Only the users, groups and organizations you [listen to](/opencti/configure/activity/configuration/) | The events screen with **Include knowledge**, which needs the **Access knowledge** capability |
 
-Extended activity is off by default because it records a lot: every read is an event. Turn it on for the people who need it.
+Extended activity is off by default because it records a lot: each entity, relationship, dashboard or investigation a user opens is an event, once an hour. Turn it on for the people who need it.
 
 ## How it works
 
-Every action a user takes through the interface or the API is handed to the activity listener. The listener drops extended actions of users nobody listens to, writes administration actions to the audit log, and passes every event it keeps, administration ones included, to the activity manager. The manager stores the events, shown in :menu[Settings > Activity > Events], and checks them against your activity triggers.
+The actions OpenCTI records as activity (logins, reads, file operations, commands, changes to platform objects) are handed to the activity listener. Changes to knowledge go to the knowledge history instead. The listener drops extended actions of users nobody listens to, writes administration actions to the audit log, and passes every event it keeps, administration ones included, to the activity manager. The manager stores the events, shown in :menu[Settings > Activity > Events], and checks them against your activity triggers.
 
 ::diagram{id=opencti-configure-activity-flow}
 
 Rules that surprise people:
 
 - **Nothing is recorded before you listen.** Extended activity starts when you add a user, a group or an organization; past actions are not recovered.
-- **Reads are counted once an hour.** A user who opens the same report ten times in an hour leaves one read event.
+- **Reads are counted once an hour.** A user who opens the same report ten times in an hour on the same platform node leaves one read event; each node keeps its own count.
 - **The audit log holds administration events only**, by default. The events screen lists audit events, and extended ones too when you tick **Include knowledge**, which needs the **Access knowledge** capability. To ship extended events to the log as well, see [Choose what activity is recorded](/opencti/configure/activity/configuration/#send-activity-to-your-log-pipeline).
 - **Demo mode hides names.** On a platform in demo mode, the names in the activity are redacted.
+
+:::only{opencti=">=7.261204"}
+- **Messages of changes read in your own format.** OpenCTI writes the message of a knowledge change when you read it, everywhere: the events screen, the detail of an event, the CSV export, the **History** of an entity and the **History** tab of a user. The dates it quotes follow your **Language** and your browser's time zone, the heights and weights your **Unit system** ([your profile](/opencti/use/profile/#set-how-the-platform-looks-and-reads)). When an analyst changes the **Valid from** date of an indicator, auditors in Paris and New York each read the new date in their own local time.
+:::
+
+:::only{opencti="<7.261204"}
+- **Dates of changes in UTC in the lists.** In the events screen, its CSV export, the **History** of an entity and the **History** tab of a user, the dates in the messages of knowledge changes are in UTC and in English. The detail of an event shows them in your language and time zone.
+:::
 
 [Activity events](/opencti/configure/activity/events/) explains every event type and scope, and the [audit event reference](/reference/opencti/audit-events/) lists each event the platform publishes.
 

@@ -39,7 +39,7 @@ The **OpenCTI platform** card gives the **Platform identifier**, with a copy but
 On a Community instance, the **OpenCTI platform** card has the **Manage your Enterprise Edition license** button, which starts the [Enterprise Edition](/start/editions/). Once the Enterprise Edition is on, two more cards show the license:
 
 - **Enterprise Edition**: the **Organization** the license was issued to, its **Creator** and its **Scope**. **Global** means the license works on every platform of your organization; **Current instance** means it is tied to this platform's **Platform identifier** and does not validate elsewhere.
-- **License**: the **Start date**, the **Expiration date** and the **License type**. A warning appears when the license expires in less than three months.
+- **License**: the **Start date**, the **Expiration date** and the **License type**. A warning appears when the license expires in less than three months, unless the **License type** is `trial` or `ci`.
 
 To turn the Enterprise Edition off, click **Disable Enterprise Edition** in the **Enterprise Edition** card, then **Validate**. Your data stays intact. The button is missing when the license comes from the `app:enterprise_edition_license` configuration key. When this toggle is a [protected sensitive configuration](/opencti/administer/sensitive-configuration/), only users allowed to change sensitive configurations can use it.
 
@@ -79,7 +79,7 @@ The **Default theme**, **Language** and **Hidden entity types** fields of the **
 **Remove Filigran logos** (Enterprise Edition), in the **OpenCTI platform** card, hides the Filigran logos of the interface.
 :::
 
-**Hidden entity types** removes entity types from menus and creation forms. It only declutters the interface. It is not access control: users can still read and write these types through the API. Groups and organizations can hide more types for their members; the list of types says so next to a type they already hide, for example (Hidden in Groups : Contractors).
+**Hidden entity types** removes entity types from menus and creation forms. It only declutters the interface. It is not access control: users can still read and write these types through the API. Groups and organizations can hide more types for their members; the list of types says so next to a type they already hide, for example (Hidden in Groups : Contractors), when your role also has the **Manage credentials** capability.
 
 ## Post an announcement
 
@@ -178,6 +178,7 @@ To copy a theme to another platform, open its menu (⋮) and choose **Export**: 
 
 | Key | Field |
 | --- | --- |
+| `standard_id` | The identifier of the exported theme, starting with `theme--`. Optional: the imported theme keeps it when no theme of the platform has it, and gets a new one otherwise |
 | `name` | **Name**. Required |
 | `theme_background`, `theme_paper`, `theme_nav`, `theme_primary`, `theme_secondary`, `theme_accent`, `theme_text_color` | The seven colors, in that order of the table above, as hexadecimal values. Required |
 | `theme_logo`, `theme_logo_collapsed`, `theme_logo_login` | The three logos. Optional |
@@ -218,7 +219,11 @@ The theme appears in the **Themes** card. Once it is selected as the **Default t
 ::::only{opencti=">=7.261030"}
 The **Dependencies** card gives the version of each service the platform relies on: the **Search engine** (Elasticsearch or OpenSearch), **RabbitMQ**, **Redis** and, once registered, **XTM One**.
 
-The **Managers** card lists the background managers, grouped by domain, such as **Core platform**, **Knowledge**, **Ingestion and connectors**, **Notifications**, **Enterprise Edition** and **Telemetry and Filigran ecosystem**. Filter them with **All**, **Enabled** and **Disabled**, plus **Enterprise Edition** on a Community platform, or search them by name. The [manager reference](/reference/opencti/managers/) says what each one does and which configuration keys control it.
+The **Managers** card lists the background managers, grouped by domain, such as **Core platform**, **Knowledge**, **Ingestion and connectors**, **Notifications**, **Enterprise Edition** and **Telemetry and Filigran ecosystem**. A manager without a domain goes under **Other managers**. Filter them with **All**, **Enabled** and **Disabled**, plus **Enterprise Edition** on a Community platform, or search them by name. The [manager reference](/reference/opencti/managers/) says what each one does and which configuration keys control it.
+
+:::only{opencti=">=7.261204"}
+The **Session presence manager**, under **Other managers**, logs out the sessions whose last browser tab is closed, when **Logout when the last tab is closed** is on in the [authentication settings](/opencti/administer/authentications/). One manager is missing from the card until its feature is configured, instead of reading **Disabled**: the cleanup manager of [stream synchronization](/opencti/use/ingest/streams/) by file reference, which shows under **Ingestion and connectors** only while `sync_inflight_cleanup_manager:enabled` is `true`. That key defaults to the value of `sync_manager:file_reference_mode_enabled`, `false` by default.
+:::
 
 A manager reads **Enabled** when the configuration turns it on and **Disabled** when it turns it off. The status describes the configuration, not whether the manager is working right now. In a cluster, a manager reads **Enabled** when at least one node turns it on. On a Community platform, managers that need the Enterprise Edition read **Enterprise Edition**.
 

@@ -34,20 +34,28 @@ Each custom notifier is built on one of three connectors:
 | Connector | Sends | You set |
 | --- | --- | --- |
 | Platform mailer | An email whose HTML you write, to the recipient's address | `title` (the subject) and `template` (the body), both EJS templates, required; `url_suffix`, optional, which your template reads as a variable |
-| Simple mailer | An email in the standard OpenCTI layout, to the recipient's address | `title`, the subject as an EJS template, required; then, all optional: `header`, a line under the platform title, and `footer`, a line above the copyright, both plain text where `[text](https://...)` becomes a link; `logo`, the URL of an image shown at the top; `background_color`, a CSS color for the band above it; `url_suffix`, added to the **View** link of each event, after `?source=email&` |
-| Generic webhook | An HTTP request with a JSON body | `verb` (`GET`, `POST` or `PUT`), `url` and `template` (the JSON body, as an EJS template), required; `params` (query string) and `headers`, optional, as name and value pairs |
+| Simple mailer | An email in the standard OpenCTI layout, to the recipient's address | `title`, the subject as an EJS template, required; then, all optional: `header`, a line under the platform title, and `footer`, a line above the copyright, both plain text where `[text](https://...)` becomes a link; `logo`, an image you upload in the form, shown at the top; `background_color`, a CSS color for the band above it; `url_suffix`, added to the **View** link of each event, after `?source=email&` |
+| Generic webhook | An HTTP request with a JSON body | `verb` (`GET`, `POST`, `PUT` or `DELETE`), `url` and `template` (the JSON body, as an EJS template), required; `params` (query string) and `headers`, optional, as name and value pairs |
 
 `url_suffix` tags the traffic the email brings, for example `utm_source=opencti&utm_medium=email`.
 
+::::only{opencti="<7.261204"}
 :::warning
 The **DELETE** verb of the Generic webhook is stored with a leading space in this version, and the call fails. Use `POST` or `PUT`.
+:::
+::::
+
+:::only{opencti=">=7.261204"}
+A Generic webhook saved with the `DELETE` verb before 7.261204 sends `DELETE` too.
+
+OpenCTI stores and sends the `headers` of a Generic webhook the way the HTTP request needs them. It removes the spaces around each name and value, and the colons at the end of a name, so `Authorization:` copied from a curl command becomes `Authorization`. A name may then hold only letters, digits and the characters ``!#$%&'*+.^_`|~-``, and a value only tabs, printable ASCII characters and Latin-1 characters such as `é`, with no line break inside it. Otherwise **Test** shows an error that names the header, such as `Invalid webhook header "X API Key"`, and the notifier cannot be saved. A header whose name is empty is refused too: remove the empty row before you save.
 :::
 
 :::only{opencti=">=7.261127"}
 A webhook whose `url` points to your internal network, such as a chat server on a private address, works by default: OpenCTI logs a warning, once for that destination. When your platform engineer blocks internal destinations (`outbound_requests:block_internal_destinations`), the call fails unless `outbound_requests:allow_list` holds its host, its domain, its IP address or a range that contains it, and **Test** shows an error that names the host. See [Block the destinations on your internal network](/deploy/plan/network/#block-the-destinations-on-your-internal-network).
 :::
 
-A notifier works per recipient. When a trigger or a digest has several recipients, for example a group, OpenCTI renders the template and sends once for each of them, with the data that recipient is allowed to see. A mailer then reaches each analyst; a webhook is called once per recipient, so a chat channel would get the same message several times. Attach a webhook notifier to a trigger with a single recipient, such as the user who owns the channel.
+A notifier works per recipient. When a trigger or a digest has several recipients, for example a group, OpenCTI renders the template and sends once for each of them, with the data that recipient is allowed to see. A mailer then reaches each analyst. A webhook on a live trigger is called for the first recipient only, with the data that recipient sees. On a digest or an activity alert, it is called once per recipient, so a chat channel would get the same message several times. Attach a webhook notifier to a trigger with a single recipient, such as the user who owns the channel.
 
 :::only{opencti=">=7.261127"}
 That recipient can be a service account, through webhook notifiers only: OpenCTI sends a service account no email and no notification in the interface. A service account receives the notifications of a trigger that names it as a recipient; a group or an organization that a trigger targets reaches its human users only.
@@ -78,7 +86,7 @@ Not a service account: OpenCTI sends no notification to a service account, whate
 The notifier now appears in the notifier lists of triggers, digests, activity alerts and the **Send to notifier** playbook component, for the users of **Accessible for**. To change it, open the menu of its row and choose **Update**: the **Notifier edition** panel opens, with the same fields and **Test** button; click **Save**. To remove it, choose **Delete**: triggers that used it stop sending through it.
 
 :::only{opencti=">=7.260811"}
-The **Configuration** card at the top of the page has one platform setting: **Automatically notify users when they are assigned as participant or assignee**. When it is on, users get a notification each time someone adds them as assignee or participant of an object.
+The **Configuration** card at the top of the page has one platform setting: **Automatically notify users when they are assigned as participant or assignee**. When it is on, users are notified, through the **Personal notifiers** of their profile, when they become an assignee or a participant of an object, then of every change to it and of its deletion.
 :::
 
 The platform also comes with two webhook notifiers for Microsoft Teams, ready to adapt. See [Microsoft Teams notifier samples](/opencti/configure/notifiers/samples/).
@@ -99,7 +107,7 @@ Templates use [EJS](https://ejs.co/), HTML or JSON with tags that insert data:
 | --- | --- |
 | `content` | A readable summary: a list of `{title, events}`, where each event has `operation`, `message` and `instance_id`. `notification_content` is the same list |
 | `data` | The full events: a list of `{notification_id, type, message, instance}`, where `instance` is the STIX 2.1 object, with its OpenCTI extension |
-| `notification` | The trigger: `id`, `name`, `trigger_type` (`live` or `digest`) and `created` |
+| `notification` | The trigger: `id`, `name`, `trigger_type` (`live` or `digest`), `period` for a digest (`hour`, `day`, `week` or `month`) and `created` |
 | `user` | The recipient, as `user.user_email` |
 | `settings` | The platform: `platform_title`, `platform_email`, `platform_base_url` and `platform_theme` |
 | `platform_uri` | The base URL of the platform, to build links such as `<%= platform_uri %>/dashboard/id/<%= content[0].events[0].instance_id %>` |
@@ -114,14 +122,14 @@ A test sends samples: `instance` then holds only an `id`, and `notification` onl
 :::
 
 :::only{opencti=">=7.261117"}
-A test sends samples that exist nowhere in the platform. Each `instance` holds only `id`, `type`, `entity_type` and `name`: the report `[TEST] Sample report`, plus the malware `[TEST] Sample malware` in **Sample Digest**, or the synchronizer `[TEST] Sample synchronizer` in **Sample Activity Alert**. `notification` holds `created`, `trigger_type` and a `name`, such as `[TEST] Sample live trigger` or `[TEST] Sample digest trigger`. Guard the other fields with `|| ''`.
+A test sends samples that exist nowhere in the platform. Each `instance` holds `id`, `type`, `entity_type`, `name` and an empty `objectMarking`, plus `input`, the edited fields, in **Sample Activity Alert**: the report `[TEST] Sample report`, plus the malware `[TEST] Sample malware` in **Sample Digest**, or the synchronizer `[TEST] Sample synchronizer` in **Sample Activity Alert**. `notification` holds `created`, `trigger_type` and a `name`, such as `[TEST] Sample live trigger` or `[TEST] Sample digest trigger`. Guard the other fields with `|| ''`.
 :::
 
 :::only{opencti=">=7.261030"}
 Each `instance` of `data` also carries `objectMarking`: its markings, each with `definition_type`, `definition`, `x_opencti_color` and `x_opencti_order`, limited to the markings the recipient can see. Use it to print the TLP in the message: `<%= (data[0].instance.objectMarking || []).map(function(m) { return m.definition; }).join(', ') %>`.
 :::
 
-`content` and `data` are lists. A live trigger sends one notification per event, so they hold one element. A digest groups the events of a period, so they can hold many: loop over them.
+`content` and `data` are lists. A live trigger sends the events of one entity: by default, OpenCTI gathers those that happen within 60 seconds (`publisher_manager:buffering_seconds`), so even a live notification can hold several events. A digest groups the events of a period. Loop over them.
 
 ```ejs
 <% content.forEach(function(item) { %>
@@ -203,7 +211,7 @@ The SOC of Example CERT works in a chat tool whose incoming webhook takes a JSON
 }
 ```
 
-The template loops over `data`, so it works for a live trigger, with one event, and for a digest, with many; the comma goes between events only, which keeps the JSON valid. Each `|| ''` covers a field that some events lack: the test samples carry no labels, so **Test** with **Sample Notification** or **Sample Digest** returns **OK** too. When an analyst labels the report "Velvet Harbor infrastructure moves to new hosting" with hotel-sector, the report starts to match the trigger, so the event reads as a creation, and the channel receives:
+The template loops over `data`, so it works whether `data` holds one event or many, from a live trigger or a digest; the comma goes between events only, which keeps the JSON valid. Each `|| ''` covers a field that some events lack: the test samples carry no labels, so **Test** with **Sample Notification** or **Sample Digest** returns **OK** too. When an analyst labels the report "Velvet Harbor infrastructure moves to new hosting" with hotel-sector, the report starts to match the trigger, so the event reads as a creation, and the channel receives:
 
 ```json
 {
@@ -223,7 +231,7 @@ The template loops over `data`, so it works for a live trigger, with one event, 
 
 ### Keep templates light
 
-Templates run in a sandbox, with a time limit of 5 seconds and a memory limit. A template that loops for too long or builds very large strings fails, and its notification is not sent: the platform logs `Publisher manager notification processing error`. Use `content` for readable text and `data` only for the fields you need, and test with **Sample Digest**, the largest sample.
+Templates run in a sandbox, with a time limit of 5 seconds and a memory limit. A template that loops for too long or builds very large strings fails, and its notification is not sent: the platform logs `Publisher manager notification processing error`, or `Publisher manager buffered notification processing error` for a live trigger or an activity alert. Use `content` for readable text and `data` only for the fields you need, and test with **Sample Digest**, the largest sample.
 
 ::::only{opencti=">=7.260811"}
 For platform engineers, these settings bound what a notifier may take:
@@ -233,6 +241,10 @@ For platform engineers, these settings bound what a notifier may take:
 
 :::only{opencti=">=7.261030"}
 - `safe_ejs:resource_limits:max_old_generation_size_mb` (`SAFE_EJS__RESOURCE_LIMITS__MAX_OLD_GENERATION_SIZE_MB`), 50 MB by default: the memory of each template render. Raise it if large digests fail to render. See [Technical customization](/reference/opencti/configuration/#technical-customization).
+:::
+
+:::only{opencti=">=7.261204"}
+- `safe_ejs:max_pool_size` (`SAFE_EJS__MAX_POOL_SIZE`), 4 by default: how many templates render at the same time, each with its own memory. When all are busy, the next render waits for a free one, and the wait does not count in its 5 seconds. Raise it if many notifications go out at once and the platform has memory to spare.
 :::
 
 The first two are in [Engines, schedules and managers](/reference/opencti/configuration/#engines-schedules-and-managers).

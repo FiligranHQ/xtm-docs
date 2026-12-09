@@ -17,7 +17,7 @@ The **Events** menu holds what actually happened on the systems you protect or f
 ## Before you start
 
 - Your role has the **Access knowledge** capability.
-- Attributing an incident, recording or qualifying a sighting needs **Create / Update knowledge**. Deleting an event needs **Delete knowledge**.
+- Attributing an incident, recording or qualifying a sighting, or adding objects to an observed data needs **Create / Update knowledge**. Deleting an event needs **Delete knowledge**.
 
 ## What the Events menu holds
 
@@ -132,6 +132,16 @@ An ingestion with a lower confidence level than the existing observed data does 
 
 ::screenshot{id=opencti-events-observed-data-counters alt="The details of an observed data: its first and last observed dates, with Number observed, Number seen and Max distinct count side by side."}
 ::::
+
+To complete an observed data, **Add entity** on **Entities** and **Add observable** on **Observables** open a panel that finds the existing objects to add; **Create an entity** and **Create an observable** create new ones.
+
+:::only{opencti=">=7.261204"}
+An object you create from that panel joins the observed data at once. When you create the address `198.51.100.7` that the log line names, the message **IPv4 address created and added to the Observed Data** confirms it, with **Undo** to take the address out of the observed data again; the address itself stays in OpenCTI. See [Containers](/opencti/concepts/containers/#add-knowledge-to-a-container).
+:::
+
+:::only{opencti="<7.261204"}
+An object you create from that panel is created, not added to the observed data: search for it in the panel and click it to add it.
+:::
 
 ## What's next
 

@@ -65,6 +65,10 @@ Open a transition to set what it requires and what it does. These settings need 
 
 **Conditions.** Add filters under **Conditions** so the transition only shows to the right users or drafts: the user, their group or their organization, or attributes of the draft such as its name. A user who can open a draft but does not match the conditions does not see the transition. For example, show `Approve` to the group of senior analysts only.
 
+:::only{opencti=">=7.261204"}
+A transition whose user conditions you match, but whose conditions on the draft's attributes are not met yet, shows locked, with a lock icon. Under **Next status**, its line names the fields it depends on. Click it to open a dialog that says the transition is not available yet and lists the conditions the draft must meet; the transition itself does not fire. Once the draft meets them, the transition unlocks.
+:::
+
 **Comment.** Turn on **Enable comment** to prompt users for a comment when they trigger the transition, and **Required** to make it mandatory. The comment stays visible on the draft while it remains in the target status, for example to explain a rejection. It holds up to 1,000 characters, and the assignees and participants of the draft who can open it receive it as an alert in the platform, except the user who triggered the transition. Users whose role has the **Bypass mandatory fields** capability can confirm a transition without its required comment.
 
 :::only{opencti=">=7.261127"}
@@ -76,6 +80,10 @@ Only the capabilities a role grants outside drafts count here: **Bypass mandator
 **Authorized members.** Turn on **Update authorized members** to change who can access the draft. The members you set replace the existing ones. Besides users, groups and organizations, you can choose dynamic members: the draft creators, its author, its assignees or its participants.
 
 Click a status to run **Update authorized members** when a draft enters it, under **On enter actions**, or leaves it, under **On exit actions**. For example, give the review group access when a draft enters `IN_REVIEW`.
+
+:::only{opencti=">=7.261204"}
+**Remove access restriction.** Turn on **Remove access restriction** on a transition, or **Remove access restriction on enter** and **Remove access restriction on exit** on a status, to lift the draft's restriction: the draft has no authorized members any more, and every user who can access knowledge sees it again. Use it on the last step of the review, for example when a draft enters `APPROVED`. A step either updates or removes the authorized members: turning one switch on turns the other off.
+:::
 
 :::example[Review imported indicators before they reach the knowledge base]
 Drafts of new Velvet Harbor indicators come from several analysts. Before anything reaches the knowledge base, a member of the **CTI analysts** group must check it. The workflow uses four status templates, with `IN_PROGRESS` as the starting status:
@@ -145,6 +153,10 @@ Workflow actions can also set the authorized members of a draft at each step.
 :::
 
 Administrators review drafts with restricted access in :menu[Data > Restriction > Restricted drafts], which lists them with their creator, author, assignees, participants and status. To give everyone access back to drafts, for example when their only members left, select them and remove the access restriction from the toolbar. This screen requires the **Bypass all capabilities** capability.
+
+:::only{opencti=">=7.261204"}
+With a published workflow, the **Status** column of this list, like the one of the draft list, shows the workflow status of an open draft. A validated draft shows `validated`, whatever status its workflow last recorded.
+:::
 
 ## What's next
 

@@ -168,6 +168,10 @@ OpenCTI reads one setting: `XTM__OPENAEV_URL`, the public URL of OpenAEV. The Op
 
 xtm-docker also sets `XTM__OPENAEV_API_URL=http://openaev:8080` and `XTM__OPENAEV_TOKEN=${OPENAEV_ADMIN_TOKEN}` on `opencti`. OpenCTI reads neither, and by default makes no call to OpenAEV, so no certificate setting applies to this link. The coverage data comes from OpenAEV, through the connector of the other tab.
 
+:::only{opencti=">=7.261204"}
+OpenCTI 7.261204.0 removes `xtm:openaev_token` from its configuration: `XTM__OPENAEV_TOKEN` matches no setting and changes nothing.
+:::
+
 xtm-docker also sets `APP__GRAPHQL__PLAYGROUND__FORCE_DISABLED_INTROSPECTION=false` on `opencti`. OpenAEV up to 3.261118.0 sent a GraphQL `__type` query before it registered its coverage connector, which OpenCTI 7.261109.0 to 7.261119.0 refuse by default. From 3.261126.1, OpenAEV sends no such query, and the setting no longer matters to the connector of the other tab. See [Query OpenCTI with GraphQL](/develop/apis/graphql/).
 :::
 ::::

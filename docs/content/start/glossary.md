@@ -91,7 +91,7 @@ This glossary gives the words you meet across the XTM platform and its modules, 
 | Live stream | The events of the knowledge base, published as they happen, that another platform or a detection tool follows. See [Share knowledge with your security tools](/opencti/use/share/feeds/) |
 | Notifier, trigger, digest | A trigger watches the knowledge base for events, a digest groups its alerts on a schedule, and a notifier delivers them: in the platform, by email or to a webhook. See [Get alerted when knowledge changes](/opencti/use/automate/notifications/) |
 | Playbook | An automation drawn on a canvas: it starts on an event, filters, enriches or changes the data step by step, and saves or sends the result. See [Automate with playbooks](/opencti/use/automate/playbooks/) |
-| Retention policy | A rule that deletes data that has not changed for a given time. See [Delete old data automatically](/opencti/configure/retention/) |
+| Retention policy | A rule that deletes data once it is older than a given time, such as knowledge not updated since or imported files; the scopes a rule can target depend on the version. See [Delete old data automatically](/opencti/configure/retention/) |
 | TAXII | Trusted Automated Exchange of Intelligence Information, the protocol to exchange STIX collections. See [Import from a TAXII server](/opencti/use/ingest/taxii-feed/) |
 | Workbench | An analyst workbench holds the objects found in one imported file, to correct them before import; drafts are now the default way. See [Review what a file import found](/opencti/use/ingest/workbench/) |
 

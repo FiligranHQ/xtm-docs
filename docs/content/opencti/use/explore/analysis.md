@@ -79,6 +79,16 @@ The relationships of the report are in its **Knowledge** tab only.
 
 Each table shows whether an object was added directly or by an inference rule.
 
+On **Entities**, **Add entity** opens a panel that finds the existing entities to add to the report, and **Create an entity** creates a new one; on **Observables**, **Add observable** and **Create an observable** do the same for observables.
+
+:::only{opencti=">=7.261204"}
+An object you create from that panel joins the report at once. When you create the address `203.0.113.10` that the text of a report names, the message **IPv4 address created and added to the Report** confirms it, with **Undo** to take the address out of the report again; the address itself stays in OpenCTI. An object that already existed and is in the report gets **Already in the Report** instead. The add panel of a grouping, a note or an opinion works the same way. See [Containers](/opencti/concepts/containers/#add-knowledge-to-a-container).
+:::
+
+:::only{opencti="<7.261204"}
+An object you create from that panel is created, not added to the report: search for it in the panel and click it to add it.
+:::
+
 :::only{opencti=">=7.261119"}
 In **Data**, a click on the source document, such as the PDF of a vendor report or a PNG or JPEG capture, opens it in **Content**, to read it next to the report's text without downloading it. **Open in a new tab** shows it in the browser. See [Explore knowledge](/opencti/use/explore/#data).
 :::

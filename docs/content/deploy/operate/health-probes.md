@@ -61,6 +61,10 @@ The platform checks its dependencies in the background, every `app:health_monito
 Add `&details=true` to get the state of each dependency and the usage figures (`es_used_size`, `s3_used_size`, `queue_consumers`). The details are never given when the key is `public`.
 :::
 
+:::only{opencti=">=7.261204"}
+OpenCTI logs the outage of a dependency as one event rather than at every check. The first failed check logs the error `[HEALTH] Dependency check failed`. While the dependency stays down, the warning `[HEALTH] Dependency still unreachable` comes back every 5 minutes, with `outageDurationMs`, the time since the outage started, and `failedChecks`. When it answers again, OpenCTI logs `[HEALTH] Dependency reachable again` with the same two figures. The failed checks in between are logged at the `debug` level only.
+:::
+
 :::only{opencti="<7.261030"}
 Each call checks the four dependencies, with a timeout of 15 seconds each.
 :::

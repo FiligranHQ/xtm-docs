@@ -144,6 +144,10 @@ If local authentication was disabled and SSO no longer works:
 
 OpenCTI also turns local authentication back on by itself at start when no other way to sign in is usable, for example after the Enterprise Edition license that SSO needs has expired.
 
+:::only{opencti=">=7.261204"}
+The **Account lockout policy** of the **Local** strategy never locks the bootstrap admin: OpenCTI counts none of its failed passwords or two-factor codes. When repeated failures have locked the other administrators, the bootstrap admin signs in and unlocks them. The policy is off on a platform upgraded to 7.261204.0 and on for a new one: see [Authentications](/opencti/administer/authentications/).
+:::
+
 For the other ways back in (a platform administrator locked by `app:admin:externally_managed`, providers that fail since the upgrade to 7.260224, the IP allow list), see [If you are locked out](/opencti/administer/authentications/#if-you-are-locked-out).
 
 :::warning

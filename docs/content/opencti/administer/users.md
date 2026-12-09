@@ -89,7 +89,7 @@ To add or remove groups or organizations for many users at once, select them in 
 Click **Convert** on the user page to turn a user into a service account, or back, one account at a time. See [Create accounts for integrations](/opencti/administer/service-accounts/#convert-a-user-into-a-service-account).
 
 :::only{opencti=">=7.260811"}
-To make a user choose a new password at their next request, click **Force password change** in the **Password** tab. The user page then shows the date under **Password valid until**. Passwords can also expire on their own: see the password policy in [Manage login providers in the UI](/opencti/administer/authentications/#configure-the-built-in-strategies).
+To make a user choose a new password at their next request, click **Force password change** in the **Password** tab. The button does not show while the account is **Locked**: set its **Account Status** to **Active** first. The user page then shows the date under **Password valid until**. Passwords can also expire on their own: see the password policy in [Manage login providers in the UI](/opencti/administer/authentications/#configure-the-built-in-strategies).
 :::
 
 ::::only{opencti=">=7.261117"}
@@ -148,6 +148,23 @@ services:
 After a restart, the first login of a newcomer creates their account as **Inactive** and shows them the approval message. The administrator finds the account in :menu[Settings > Security > Users], checks its groups, and sets **Account Status** to **Active**. Accounts that feeds create for themselves are **Inactive** too: activate them when you create the feed. The platform administrator starts **Active**, unless `app:admin:externally_managed` is `true`: it is then **Locked**. Since **Inactive** now means waiting for approval, close the accounts of people who leave with **Locked**.
 :::
 
+::::only{opencti=">=7.261204"}
+### Unlock an account after failed logins
+
+The **Account lockout policy** of the local strategy, described in [Lock accounts after failed logins](/opencti/administer/authentications/#lock-accounts-after-failed-logins), counts the failed passwords and two-factor codes typed for an email. When its action is **Lock until an administrator unlocks the account**, the attempt that reaches the maximum sets the account to **Locked**: OpenCTI ends its open sessions, and the login shows the message of the **Locked** status. With **Lock for the temporary lock duration**, the account keeps its status and opens again on its own once the **Temporary lock duration (minutes)** ends.
+
+When an account locks, OpenCTI records an `authentication` event with the scope `lock` in the activity log, shown in :menu[Settings > Activity > Events] with Enterprise Edition. It also emails the users who have **Manage credentials**, at most once an hour for the same account. With a platform organization set, the administrators of the locked user's organizations get the email too. The email needs a working [SMTP configuration](/opencti/administer/smtp/).
+
+To unlock the account, open the user, click **Update**, and set **Account Status** back to **Active**. OpenCTI also forgets the failed attempts of the account, so the user gets the full number of attempts again.
+
+- The policy never sets a service account to **Locked**, nor a user who logs in through single sign-on or LDAP.
+- The platform administrator is never locked: keep its password at hand to unlock the other administrators. See [Keep an emergency access](/opencti/administer/sso/#keep-an-emergency-access).
+
+:::example[Unlock Sam Reyes after a password guessing attempt]
+The sharing community locks local accounts until an administrator unlocks them. At 7:40 AM, you get the email of a lock: Sam Reyes, `sam.reyes@harbor-cti.example`, reached the 10 failed attempts allowed to users. In :menu[Settings > Activity > Events], his `lock` event comes from an IP address outside the community's networks, and Sam confirms he did not try to log in. You set **Account Status** back to **Active** in the **Overview** tab, then set a new password in his **Password** tab, click **Update** and click **Force password change**. Sam logs in with the temporary password you gave him by phone and chooses his own.
+:::
+::::
+
 :::note
 When a platform organization is set in [Set platform security policies](/opencti/administer/policies/), a user who belongs to no organization cannot log in. Service accounts and users with **Bypass all capabilities** are not affected.
 :::
@@ -161,7 +178,7 @@ Deleting a user also:
 - ends their open sessions;
 - deletes their notifications, triggers and digests;
 - deletes the investigations and dashboards where they are the only administrator;
-- turns private the public live streams, TAXII collections and CSV feeds that share data with this user's rights. Give them another user to make them public again.
+- turns private the public TAXII collections and CSV feeds that share data with this user's rights, and stops and turns private the public live streams. Give them another user to make them public again, and start the streams again.
 
 :::only{opencti=">=7.261127"}
 OpenCTI also removes the user from the administrators of every organization they administered, whoever deletes the account, an organization administrator included.
@@ -255,11 +272,21 @@ Searches, reads and exports are recorded only for the users, groups and organiza
 
 **History** lists every change the user made to the knowledge. With the **Access security activity** capability, it also lists their actions from the activity log, such as logins and exports. A change made with a commit message, when an entity type requires an external reference, shows an icon: click it, **View commit message**, to read the **Commit message**.
 
+:::only{opencti=">=7.261204"}
+OpenCTI writes the messages of the **History** tab and of the **History** card when you read them. The dates of a change follow the time zone of your browser and the language of your interface. Weights and heights follow the unit system of your profile, metric or imperial.
+:::
+
 ## API tokens
 
 A token lets a person or a script call the API with the rights of the user. The user's role needs **Allow token usage**, without which every token of the user is refused.
 
-Users generate their own tokens on their profile. As an administrator, you see, generate and revoke the tokens of any user on their page. The date a token was last used is updated at most once a minute, to spare Redis: `app:token_activity_period` (`APP__TOKEN_ACTIVITY_PERIOD`), in seconds, 60 by default.
+Users generate their own tokens on their profile. With **Manage credentials**, you see, generate and revoke the tokens of any user on their page. An organization administrator sees the tokens of the members but cannot generate nor revoke them: OpenCTI refuses both without **Manage credentials**.
+
+:::only{opencti=">=7.261204"}
+For an organization administrator, the user page shows neither **Generate Token** nor the **Revoke** icons.
+:::
+
+The date a token was last used is updated at most once a minute, to spare Redis: `app:token_activity_period` (`APP__TOKEN_ACTIVITY_PERIOD`), in seconds, 60 by default.
 
 :::steps
 
@@ -303,6 +330,10 @@ How long a session lasts is set by `app:session_timeout`, 20 minutes without act
 
 :::only{opencti=">=7.261127"}
 To make every user log in again after a fixed time, whatever their activity, set `app:session_max_lifetime` (`APP__SESSION_MAX_LIFETIME`), in milliseconds from the login, `0` (no limit) by default. A session that reaches it ends at the user's next request, and the activity log records a logout. :menu[Settings > Security > Authentications] shows the value under **Maximum session lifetime**, read-only. See [Basic parameters](/reference/opencti/configuration/#basic-parameters).
+:::
+
+:::only{opencti=">=7.261204"}
+To end a session when the user closes the last tab of OpenCTI, turn on **Logout when the last tab is closed** in :menu[Settings > Security > Authentications]. A session with no tab left for the **Grace period before logout**, 30 seconds by default (`app:session_presence:grace_period`), ends, and the activity log records a logout. See [Set platform-wide login policies](/opencti/administer/authentications/#set-platform-wide-login-policies).
 :::
 
 ## Who sees which users

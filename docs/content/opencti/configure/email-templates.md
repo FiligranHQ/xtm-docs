@@ -21,7 +21,13 @@ An email template is a one-time message to OpenCTI users: a welcome email with t
 - Your role has the **Manage credentials** capability.
 - The platform can send emails: see [Send emails from OpenCTI](/opencti/administer/smtp/).
 
+:::only{opencti=">=7.261204"}
+OpenCTI comes with two templates: "Built-In Template For Onboarding", that you can adapt rather than start from scratch, and "Built-In Template For Locked Users", the email the administrators get when the account lockout policy locks an account. See [Adapt the email of a locked account](#adapt-the-email-of-a-locked-account).
+:::
+
+:::only{opencti="<7.261204"}
 OpenCTI comes with one template, "Built-In Template For Onboarding", that you can adapt rather than start from scratch.
+:::
 
 ## Create a template
 
@@ -39,6 +45,10 @@ OpenCTI comes with one template, "Built-In Template For Onboarding", that you ca
 
 3. Write the body in the editor. Format the text and insert images as in any rich text editor.
 4. Add variables from the side panel, which lists them under **Attributes of the user** and **Attributes of the platform**: click **Copy attribute name to clipboard** next to a variable and paste it where the value should appear.
+
+   :::only{opencti=">=7.261204"}
+   The side panel also lists **Attributes of the locked user** and **Attributes of the lock**, the variables of the email of a locked account.
+   :::
 5. Click **Save template**. The tab shows **You have unsaved changes** until you do.
 
    ::screenshot{id=opencti-email-template-editor alt="The Built-In Template For Onboarding open in the Template Editor, with the body on the left and the side panel listing the attributes of the user and of the platform."}
@@ -58,6 +68,10 @@ OpenCTI comes with one template, "Built-In Template For Onboarding", that you ca
 | `$user.account_lock_after_date` | The date the account expires, empty if none |
 | `$user.api_token` | A new API token, created for the recipient when the email is sent |
 | `$settings.platform_url` | The URL of the platform |
+
+:::only{opencti=">=7.261204"}
+The variables of **Attributes of the locked user** and **Attributes of the lock** are filled in the email of a locked account, described in [Adapt the email of a locked account](#adapt-the-email-of-a-locked-account), and with an example account in a test email. In any other email, they are empty.
+:::
 
 :::warning
 Each email that contains `$user.api_token` creates a new token, named `Template generated token`, for its recipient, test emails included. Use it only in onboarding emails, remind users to keep it secret, and revoke the tokens your tests create. The side panel lists this variable as `$user.token_user`; write `$user.api_token`, which is the name OpenCTI replaces.
@@ -94,6 +108,10 @@ For Leo Martin of Grand Meridian Hotels, created with the template chosen in **E
 
 Click the **Send test email** button in the template's header. OpenCTI sends the email to your own address, with the variables filled with your account's values, so you see it as a recipient will.
 
+:::only{opencti=">=7.261204"}
+A test email fills the variables of the locked user and of the lock with an example: the account `jdoe` (John Doe, `john.doe@example.com`), locked now by the account lockout policy of your platform, with its action, its maximum of failed attempts for users and its temporary lock duration.
+:::
+
 ## Change or delete a template
 
 Open the template from the list. In the menu of its header, **Update** opens **Update a template**, where you change the name, the description, the subject and the sender name; the body stays in the **Template Editor**, saved with **Save template**. **Delete** removes the template.
@@ -103,7 +121,7 @@ Open the template from the list. In the menu of its header, **Update** opens **U
 | To | Do this |
 | --- | --- |
 | A new user, when you create the account | In the user creation form of :menu[Settings > Security > Users], choose the template in **Email template** |
-| Several users | In :menu[Settings > Security > Users], select the users, click **Send email** in the toolbar, choose the template, click **Send**, then **Launch** in the **Launch a background task** dialog |
+| Several users | In :menu[Settings > Security > Users], select the users, click **Send email** in the toolbar, choose the template, click **Send**, then **Launch** in the **Launch a background task** dialog. The toolbar shows **Send email** only if your role also has the **Create / Update knowledge** capability |
 | One user | Open the user, click **Send email**, choose the template and click **Send** |
 
 A playbook can also send a template, with the **Send email from template** component: see [Create a playbook](/opencti/use/automate/playbooks/create/). Every email sent is recorded in the [activity events](/opencti/configure/activity/events/).
@@ -115,6 +133,42 @@ A playbook can also send a template, with the **Send email from template** compo
 :::only{opencti="<7.261127"}
 Organization administrators can send a template from the page of a user they manage, but only users with **Manage credentials** see the **Email templates** menu and create, change or delete templates.
 :::
+
+::::only{opencti=">=7.261204"}
+## Adapt the email of a locked account
+
+When the account lockout policy locks a local account, OpenCTI emails the administrators who can unlock it, with the template "Built-In Template For Locked Users": subject `OpenCTI account locked`, sender name `OpenCTI Administrator`. Who gets the email, and how often, is in [Lock accounts after failed logins](/opencti/administer/authentications/#lock-accounts-after-failed-logins). Open the template from :menu[Settings > Security > Email templates] to change its words, as any other template.
+
+::screenshot{id=opencti-email-template-locked-user alt="The Built-In Template For Locked Users open in the Template Editor: the body names the locked account, the date and the failed attempts, and the side panel lists the attributes of the locked user and of the lock."}
+
+In this email, the `$user` variables describe the administrator who receives it, and `$user.api_token` stays empty: a lock email never creates a token. The locked account and its lock have their own variables:
+
+| Variable | Replaced by |
+| --- | --- |
+| `$locked_user.firstname` | First name of the locked account |
+| `$locked_user.lastname` | Last name of the locked account |
+| `$locked_user.name` | User name of the locked account |
+| `$locked_user.user_email` | Email address of the locked account |
+| `$lock.date` | When the account was locked, in UTC, such as `2026-01-15 09:42 UTC` |
+| `$lock.attempts` | The number of failed attempts that locked the account |
+| `$lock.type` | `temporary` or `permanent` |
+| `$lock.end_date` | The end of a temporary lock, in UTC; empty for a permanent lock |
+| `$lock.unlock` | A sentence that fits the lock: `The account is locked until 2026-01-15 09:57 UTC.` for a temporary lock, `The account is locked until an administrator unlocks it.` for a permanent one |
+
+A template has no condition: write `$lock.unlock` rather than `$lock.end_date` in a sentence, so that the email reads well for both kinds of lock.
+
+OpenCTI finds the template by its exact name: keep it. A renamed or deleted template does not stop the email, which then goes with the default content, and the next start of the platform creates the template again with that content. Without an Enterprise Edition license, the email always goes with the default content.
+
+:::example[Ask administrators to check with the SOC before unlocking]
+Example CERT wants the administrators of the platform to confirm a lock with its SOC before they unlock an account of a member hotel chain.
+
+1. Open "Built-In Template For Locked Users" from :menu[Settings > Security > Email templates].
+2. In the **Template Editor**, after the line that holds `$lock.unlock`, add: `Before you unlock $locked_user.name, write to soc@example.com with the subject "Lock of $locked_user.user_email on $lock.date".`
+3. Click **Save template**, then **Send test email**.
+
+The test email names the example account `jdoe` and asks you to write about the lock of `john.doe@example.com`. When the policy locks the account of Leo Martin of Grand Meridian Hotels, the administrators get the same sentence with his user name, his address and the date of the lock.
+:::
+::::
 
 ## Rendering limits
 
@@ -131,6 +185,10 @@ The limits are configuration keys. Raise them, then restart the platform, only i
 | `safe_ejs:resource_limits:max_young_generation_size_mb` (`SAFE_EJS__RESOURCE_LIMITS__MAX_YOUNG_GENERATION_SIZE_MB`) | `10` | Memory for short-lived objects, in MB |
 | `safe_ejs:resource_limits:code_range_size_mb` (`SAFE_EJS__RESOURCE_LIMITS__CODE_RANGE_SIZE_MB`) | `10` | Memory for compiled code, in MB |
 | `safe_ejs:resource_limits:stack_size_mb` (`SAFE_EJS__RESOURCE_LIMITS__STACK_SIZE_MB`) | `4` | Stack size, in MB |
+
+:::only{opencti=">=7.261204"}
+`safe_ejs:max_pool_size` (`SAFE_EJS__MAX_POOL_SIZE`, default `4`) caps the workers that render at the same time. When they are all busy, the next render waits for a free worker, in arrival order, and the wait does not count in the 5-second timeout. Each worker holds its own memory, up to the limits of the table, so raise this cap with the memory of the platform in mind.
+:::
 
 They are in the [Technical customization](/reference/opencti/configuration/#technical-customization) section of the configuration reference.
 ::::

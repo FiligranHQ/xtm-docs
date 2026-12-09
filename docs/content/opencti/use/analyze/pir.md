@@ -105,6 +105,10 @@ The **Overview** holds what you show in a briefing:
 The **Analyses** tab looks up containers from the first 5,000 flagged threats only, so on a very broad PIR some containers can be missing. The **Activities** tab leaves out **indicates** relationships, which would flood it.
 :::
 
+:::only{opencti=">=7.261204"}
+The messages of the **Activities** tab and of the **News feed** write their dates and measures in the language, time zone and unit system of your profile, as the rest of your interface does.
+:::
+
 ### For risk managers and executives
 
 The **Threats** tab sorted by score is the prioritized list of who threatens the scope you care about, and the **Overview** shows how it moves. Use the threats that score 100 as the threats to price in a risk analysis, or to check your defenses against in [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/). If you cannot see it, ask the CTI team to share it with you: they do it with **Manage access restriction**.

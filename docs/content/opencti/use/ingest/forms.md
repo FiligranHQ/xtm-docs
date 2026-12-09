@@ -87,6 +87,14 @@ The field types offered for an attribute depend on its type. Markings, labels, a
 | External References | External references |
 | Files | Files attached to the entity |
 
+:::only{opencti=">=7.261204"}
+An **Object Label** field shows analysts the **Field Label** you wrote, such as `Incident tags`, and **Labels** when you left it empty.
+:::
+
+:::only{opencti="<7.261204"}
+An **Object Label** field always shows **Labels** to analysts, whatever **Field Label** you wrote.
+:::
+
 ### Containers, indicators and observables
 
 - **A container as main entity.** With a report, a grouping or a case, **Include entities in container** adds the additional entities to it. When a submission creates several containers, they are created one after the other: each also contains the containers created before it.
@@ -117,7 +125,7 @@ Values set in the form override the default and required values of entity type c
    - the form itself, in the list of forms.
 2. Fill in the fields. In a field that takes a list of values, one per line or comma-separated, paste observables as they come: defanged values such as `hxxp://` or `example[.]com` are converted back. Other fields take the values as typed.
 
-   ::screenshot{id=opencti-ingest-forms-fill alt="A form for hotel incident reports, with fields labeled in the team's words for the incident title, the affected hotel and the suspicious IP addresses, one per line, and the Create as draft checkbox."}
+   ::screenshot{id=opencti-ingest-forms-fill alt="A form for hotel incident reports, with fields labeled in the team's words for the incident title, its tags, the affected hotel and the suspicious IP addresses, one per line, and the Create as draft checkbox."}
 3. Check **Create as draft** if the form lets you choose, and set the draft fields it shows.
 4. Click **Submit**.
 
@@ -137,7 +145,7 @@ Example CERT wants the hotels of its community to report incidents in their own 
 The team lead of Example CERT designs the form:
 
 - **Name**: `Hotel incident intake`, **Description**: `How a member hotel reports an incident to the sector CERT.`, **Active** on
-- **Main Entity Type**: **Report**, with three fields: `name` mapped as **Field Label** `Incident title`, **Field Type** Text, **Required** on; `description` as `What happened`, Text Area; `objectMarking` as `Markings`, Object Marking
+- **Main Entity Type**: **Report**, with four fields: `name` mapped as **Field Label** `Incident title`, **Field Type** Text, **Required** on; `description` as `What happened`, Text Area; `objectMarking` as `Markings`, Object Marking; `objectLabel` as `Incident tags`, Object Label
 - **Include entities in container**: on, so the report contains the hotel and the addresses
 - **Add additional entity**: **Entity Type** Organization, **Label for entities** `Affected hotel`, **Entity lookup (select existing entities)** on, as member hotels already exist on the platform
 - **Add additional entity**: **Entity Type** IPv4 address, **Label for entities** `Suspicious IP addresses`, **Allow multiple instances** on, **Multiple Mode** **Parsed values**, **Parse Mode** **One per line**, **Map parsed values to attribute** `value`
@@ -149,6 +157,7 @@ A front desk manager of Grand Meridian Hotels then fills it in:
 - **Incident title**: `Fake booking confirmations sent to the Lisbon front desk`
 - **What happened**: `Three front desk staff received emails confirming bookings they never made, with a link to a login page. One of them entered her password.`
 - **Markings**: `TLP:AMBER`
+- **Incident tags**: `phishing`
 - **Affected hotel**: `Grand Meridian Hotels`
 - **Suspicious IP addresses**, one per line: `203.0.113.21` and `203.0.113.22`
 - **Create as draft**: kept checked

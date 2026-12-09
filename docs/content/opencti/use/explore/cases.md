@@ -98,6 +98,16 @@ Any user can send the CTI team a feedback: in the top bar, open **Profile** and 
 
 :::
 
+The **Related entities** card of a feedback's **Overview** lists the entities it is about. With **Create / Update knowledge**, **Add an entity to this container** opens the **Add entities** panel, to attach the entity the user forgot or the one you created to fix the gap.
+
+:::only{opencti=">=7.261204"}
+An entity you create from the **Add entities** panel, with **Create an entity**, joins the feedback at once. A message such as **Malware created and added to the Feedback** confirms it, with **Undo** to take it out of the feedback again; the entity itself stays in OpenCTI.
+:::
+
+:::only{opencti="<7.261204"}
+An entity you create from the **Add entities** panel, with **Create an entity**, is created, not added to the feedback: search for it in the panel and click it to add it.
+:::
+
 ## What's next
 
 - [Handle incidents and requests in cases](/opencti/use/analyze/cases/), to open cases, apply templates and follow workflows.
