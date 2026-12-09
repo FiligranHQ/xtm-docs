@@ -118,7 +118,7 @@ When the sign-in does not work:
 
 ## Connect the first tenant
 
-xtm-docker connects the tenant of `OPENCRQ_TENANT_ID` to the stack's OpenCTI and OpenAEV, with their admin tokens: by default the first tenant, `01a043da-ff47-72c2-aaa4-7da56d85c83e`. You have nothing to set. Both connectors come up enabled at the first start: OpenCRQ creates their service accounts, `OpenCTI (deployment)` and `OpenAEV (deployment)`, and creates in OpenCTI the Live Stream `OpenCRQ threat feed`, which carries the threats and their relationships (`targets`, `uses`, `attributed-to`). The OpenCTI connector needs OpenCTI to answer at that start: OpenCRQ does not wait for it, and tries again only at its next start. If OpenCTI was not ready yet, the log of `opencrq` says `Enabling a deployment-provided integration failed`: run `docker compose restart opencrq` once OpenCTI is healthy. The OpenCTI token needs **Manage data sharing** or **Bypass all capabilities** for that, which the admin token holds: see [Link OpenCRQ to OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencrq-to-opencti-and-openaev). The tenant's **Integrations** shows both connectors enabled.
+xtm-docker connects the tenant of `OPENCRQ_TENANT_ID` to the stack's OpenCTI and OpenAEV, with their admin tokens: by default the first tenant, `01a043da-ff47-72c2-aaa4-7da56d85c83e`. You have nothing to set. Both connectors come up enabled at the first start: OpenCRQ creates their service accounts, `OpenCTI (deployment)` and `OpenAEV (deployment)`, and creates in OpenCTI the Live Stream `OpenCRQ threat feed`, which carries the threats, the reports, and the threats' `targets`, `uses` and `attributed-to` relationships. The OpenCTI connector needs OpenCTI to answer at that start: OpenCRQ does not wait for it, and tries again only at its next start. If OpenCTI was not ready yet, the log of `opencrq` says `Enabling a deployment-provided integration failed`: run `docker compose restart opencrq` once OpenCTI is healthy. The OpenCTI token needs **Manage data sharing** or **Bypass all capabilities** for that, which the admin token holds: see [Link OpenCRQ to OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencrq-to-opencti-and-openaev). The tenant's **Integrations** shows both connectors enabled.
 
 A tenant's identifier is in its :menu[Settings > Parameters], under **Identifier**. If you set `INITIAL_TENANT__ID` on the `opencrq` service, set `OPENCRQ_TENANT_ID` in `.env` to the same value: OpenCRQ skips a connection that names a tenant it does not hold. To connect another tenant, created in the Enterprise Edition, set the variables [Connectors of each tenant](#connectors-of-each-tenant) lists for its identifier, then run `docker compose up -d`.
 
@@ -206,7 +206,7 @@ OpenCRQ checks the XTM license again at every registration, every 5 minutes, aga
 | --- | --- |
 | `standard`, `lts`, `nfr` | 90 days after its expiry date |
 | `trial` | Its expiry date |
-| `ci` | 45 minutes after the creation of the OpenCRQ instance |
+| `ci` | 45 minutes after the creation of the OpenCRQ instance, and never more than 365 days after the start of the license |
 
 At start, the features that depend on the edition wait up to 5 seconds for the first answer of XTM One, then serve the Community Edition until that answer lands. The grant lives in memory: after a restart, a platform without an installed license is in the Community Edition until a registration succeeds.
 

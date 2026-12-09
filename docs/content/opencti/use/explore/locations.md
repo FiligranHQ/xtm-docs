@@ -38,8 +38,8 @@ Places nest through **located at** relationships: a city is located in a country
 1. Open :menu[Locations > Countries], or the entry you need, and search the name or an alias, such as `FR`.
 2. Open the location. Its **Overview** shows a map that locates it: the map of a region highlights the countries located in it.
 3. Open **Knowledge**. Its **Overview** gives the same charts as for any victim: **Distribution of reports** by author, **Top 10 threats targeting this entity** and **Sightings distribution**. See [Explore entities](/opencti/use/explore/entities/#see-which-threats-target-a-victim).
-4. In the side menu, open **All threats**, or one entry such as **Intrusion sets** or **Campaigns**, to list what targets the place. The number beside an entry counts its relationships.
-5. Open **Sightings** to see which indicators were seen in that place, as a **True positive** or a **False positive**, with their **Count**, **First obs.** and **Last obs.**
+4. In the side menu, open **All threats**, or one entry such as **Intrusion sets** or **Campaigns**, to list the threats that target the place, malware, tools and attack patterns included. On a country or an area, **Intrusion sets** also lists the intrusion sets that originate from it. The number beside an entry counts relationships, such as targets, with that kind of threat, and can differ from the list: it leaves out origins, and **All threats** does not count malware, tools and attack patterns.
+5. Open **Sightings** to see which indicators were seen in that place, as a **True positive** or a **False positive**, with their **Count**, **First obs.** and **Last obs.** To record one by hand, such as a value your sensors caught in that country, click **Create Sighting** and pick the threat, the indicator or the observable that was seen: see [Record that your tools saw it](/opencti/use/explore/observations/#record-that-your-tools-saw-it).
 
 :::
 

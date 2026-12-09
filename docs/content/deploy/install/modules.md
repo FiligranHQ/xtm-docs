@@ -73,7 +73,7 @@ XTM Composer always manages both OpenCTI and OpenAEV.
    docker compose up -d
    ```
 
-   Docker Compose creates the services that did not run and recreates those whose configuration or image changed. Unless you pinned the versions, `docker compose pull` downloads the `latest` image of each platform, its worker and integrations, and XTM Composer; Elasticsearch, PostgreSQL, Redis, RabbitMQ, RustFS and OpenSandbox keep the version their Compose file sets, such as `elasticsearch:8.19.23`. This step then also upgrades the modules that already ran: read [Upgrade](/deploy/upgrade/) before you run it. The first start of OpenCTI or OpenAEV creates its indices and databases: allow a few minutes.
+   Docker Compose creates the services that did not run and recreates those whose configuration or image changed. `docker compose pull` downloads the `latest` image of XTM Composer, its key generator and the AWS CLI of `opencrq-bucket-init` in any case, and, unless you pinned the versions, that of each platform, its worker and integrations. Elasticsearch, Redis, RustFS and OpenSandbox keep the version their Compose file sets, such as `elasticsearch:8.19.23`; PostgreSQL (`pgvector/pgvector:pg17`) and RabbitMQ (`rabbitmq:4.3-management`) get the latest image of their tag. This step then also upgrades the modules that already ran: read [Upgrade](/deploy/upgrade/) before you run it. The first start of OpenCTI or OpenAEV creates its indices and databases: allow a few minutes.
 
    :::verify
    ```bash

@@ -1,8 +1,8 @@
 {
   "name": "graphql-schema",
-  "version": "7.261204.0",
-  "source": "OpenCTI-Platform/opencti@160c555 (opencti-platform/opencti-graphql/config/schema/opencti.graphql and 80 module schemas in opencti-platform/opencti-graphql/src)",
-  "intro": "The public GraphQL API of OpenCTI 7.261204.0: its 460 queries, 517 mutations (and the 295 mutations of the objects they return), 28 subscriptions and the input types the mutations take, each with the access it requires: a capability, any authenticated user, or none for a public one. How to call the API, authenticate and explore the schema is in [GraphQL API](/develop/apis/graphql/); the capabilities are explained in [Roles and capabilities](/opencti/administer/roles/).",
+  "version": "7.261207.0",
+  "source": "OpenCTI-Platform/opencti@de2a8a2 (opencti-platform/opencti-graphql/config/schema/opencti.graphql and 80 module schemas in opencti-platform/opencti-graphql/src)",
+  "intro": "The public GraphQL API of OpenCTI 7.261207.0: its 461 queries, 520 mutations (and the 295 mutations of the objects they return), 28 subscriptions and the input types the mutations take, each with the access it requires: a capability, any authenticated user, or none for a public one. How to call the API, authenticate and explore the schema is in [GraphQL API](/develop/apis/graphql/); the capabilities are explained in [Roles and capabilities](/opencti/administer/roles/).",
   "filter": "Filter queries, mutations, types and capabilities",
   "sections": [
     {
@@ -466,6 +466,15 @@
           ]
         },
         {
+          "key": "Query.configPresetImportDryRunResult",
+          "cells": [
+            "`configPresetImportDryRunResult`",
+            "`file_id: ID!`, `run_id: ID!`",
+            "`[ConfigPresetImportResult!]`",
+            "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
+          ]
+        },
+        {
           "key": "Query.configPresetImportItems",
           "cells": [
             "`configPresetImportItems`",
@@ -475,20 +484,20 @@
           ]
         },
         {
-          "key": "Query.configPresetImportPreview",
+          "key": "Query.configPresetImportPreviewResult",
           "cells": [
-            "`configPresetImportPreview`",
-            "`file_id: ID!`",
-            "`ConfigPresetImportPreview!`",
+            "`configPresetImportPreviewResult`",
+            "`file_id: ID!`, `run_id: ID!`",
+            "`ConfigPresetImportPreview`",
             "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
           ]
         },
         {
-          "key": "Query.configPresetImportPreviewProgress",
+          "key": "Query.configPresetImportRun",
           "cells": [
-            "`configPresetImportPreviewProgress`",
-            "`file_id: ID!`",
-            "`Int`",
+            "`configPresetImportRun`",
+            "`file_id: ID!`, `kind: ConfigPresetImportRunKind!`",
+            "`ConfigPresetImportRun`",
             "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
           ]
         },
@@ -4888,6 +4897,24 @@
           ]
         },
         {
+          "key": "Mutation.configPresetImportDryRunStart",
+          "cells": [
+            "`configPresetImportDryRunStart`",
+            "`file_id: ID!`, `selections: [ConfigPresetSelectionInput!]!`, `credentials: [ConfigPresetItemCredentialsInput!]`, `service_accounts: [ConfigPresetItemServiceAccountInput!]`",
+            "`ConfigPresetImportRun!`",
+            "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
+          ]
+        },
+        {
+          "key": "Mutation.configPresetImportPreviewStart",
+          "cells": [
+            "`configPresetImportPreviewStart`",
+            "`file_id: ID!`, `restart: Boolean`",
+            "`ConfigPresetImportRun!`",
+            "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
+          ]
+        },
+        {
           "key": "Mutation.configPresetImportSessionBackToSelection",
           "cells": [
             "`configPresetImportSessionBackToSelection`",
@@ -4911,6 +4938,15 @@
             "`configPresetImportSessionSave`",
             "`file_id: ID!`, `selections: [ConfigPresetSelectionInput!]!`, `revision: Int!`",
             "`ConfigPresetImportSession!`",
+            "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
+          ]
+        },
+        {
+          "key": "Mutation.configPresetImportStart",
+          "cells": [
+            "`configPresetImportStart`",
+            "`file_id: ID!`, `selections: [ConfigPresetSelectionInput!]!`, `credentials: [ConfigPresetItemCredentialsInput!]`, `service_accounts: [ConfigPresetItemServiceAccountInput!]`",
+            "`ConfigPresetImportSession`",
             "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
           ]
         },
@@ -12194,7 +12230,7 @@
           "cells": [
             "`ConfigPresetItemCredentialsInput`",
             "`type: ID!`, `key: ID!`, `values: [ConfigPresetCredentialInput!]!`",
-            "`configPresetImport`, `configPresetPartialImport`"
+            "`configPresetImport`, `configPresetImportDryRunStart`, `configPresetImportStart`, `configPresetPartialImport`"
           ]
         },
         {
@@ -12210,7 +12246,7 @@
           "cells": [
             "`ConfigPresetItemServiceAccountInput`",
             "`type: ID!`, `key: ID!`, `user_id: ID!`",
-            "`configPresetImport`, `configPresetPartialImport`"
+            "`configPresetImport`, `configPresetImportDryRunStart`, `configPresetImportStart`, `configPresetPartialImport`"
           ]
         },
         {
@@ -12218,7 +12254,7 @@
           "cells": [
             "`ConfigPresetSelectionInput`",
             "`type: ID!`, `items: [ID!]`, `excluded_items: [ID!]`, `item_modes: [ConfigPresetItemModeInput!]`",
-            "`configPresetExport`, `configPresetImport`, `configPresetImportSessionSave`"
+            "`configPresetExport`, `configPresetImport`, `configPresetImportDryRunStart`, `configPresetImportSessionSave` and 1 more"
           ]
         },
         {

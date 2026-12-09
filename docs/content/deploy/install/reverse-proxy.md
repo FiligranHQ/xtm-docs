@@ -32,7 +32,7 @@ This page puts a reverse proxy in front of the XTM stack, so that users reach ea
 | No buffering | Responses that stream, such as subscriptions and the answers of AI agents, must reach the browser as they come. A proxy that buffers the XTM One chat shows each answer only once it is complete. The same goes for the **Ask Ariane** chat of OpenCRQ. |
 | A read timeout well above 60 seconds | The XTM One chat streams write a keep-alive every 15 seconds; the **Ask Ariane** chat of OpenCRQ passes on them, and an agent's answer can run for several minutes. The activity stream every open tab of XTM One holds writes its keep-alive only after about a minute without an event, close to Nginx's 60-second default. [Finish the setup of XTM One](/deploy/configure/xtm-one/#finish-the-setup-after-the-install) raises the timeout to 300 seconds, which also covers the long answers of AI agents, and the OpenCRQ server block of [Configure the proxy](#configure-the-proxy) does the same. |
 | HTTPS, for OpenCRQ | In production, the session cookie of OpenCRQ is `Secure`, with `SameSite=None`, and its pages ask the browser to upgrade their requests to HTTPS. OpenCRQ works only over HTTPS, or on `localhost`. |
-| Forwarded headers | The platforms read the scheme and the client address from `X-Forwarded-Proto` and `X-Forwarded-For`, each with its own rule. OpenAEV reads them whatever the proxy's address (`server.forward-headers-strategy=framework`). After a single sign-on (SSO) sign-in, OpenAEV reopens the page the user came from only when that page is on its own origin: the one the `Host` and forwarded headers of the request give, or the one of `openaev.base-url` or `openaev.frontend-url`. Otherwise it opens its root, `/`, and logs `SSO return address ignored`, with the origins it compared. OpenCTI takes the client address only from a proxy on a loopback, link-local or private address. XTM One reads them only from the addresses `FORWARDED_ALLOW_IPS` names, `127.0.0.1` when it is unset, as in xtm-docker: the proxy reaches the container from the gateway of the Docker network. **Trust proxy headers** (`TRUST_PROXY_HEADERS`), in **Settings** > **Access and security**, makes XTM One read them from any peer instead, and take the client address from the leftmost `X-Forwarded-For` value, which a client can write: prefer `FORWARDED_ALLOW_IPS`. Until one of them covers the proxy, the agent-to-agent endpoints of XTM One refuse every request with `403`: set `FORWARDED_ALLOW_IPS` as step 3 of [Finish the setup of XTM One](/deploy/configure/xtm-one/#finish-the-setup-after-the-install) describes. |
+| Forwarded headers | The platforms read the scheme and the client address from `X-Forwarded-Proto` and `X-Forwarded-For`, each with its own rule. OpenAEV reads them whatever the proxy's address (`server.forward-headers-strategy=framework`). After a single sign-on (SSO) sign-in, OpenAEV reopens the page the user came from only when that page is on its own origin: the one the `Host` and forwarded headers of the request give, or the one of `openaev.base-url` or `openaev.frontend-url`. Otherwise it opens its root, `/`, and logs `SSO return address ignored`, with the origins it compared. OpenCTI reads them only from the proxies it trusts, as [Let OpenCTI trust the proxy](#let-opencti-trust-the-proxy) describes. XTM One reads them only from the addresses `FORWARDED_ALLOW_IPS` names, `127.0.0.1` when it is unset, as in xtm-docker: the proxy reaches the container from the gateway of the Docker network. **Trust proxy headers** (`TRUST_PROXY_HEADERS`), in **Settings** > **Access and security**, makes XTM One read them from any peer instead, and take the client address from the leftmost `X-Forwarded-For` value, which a client can write: prefer `FORWARDED_ALLOW_IPS`. Until one of them covers the proxy, the agent-to-agent endpoints of XTM One refuse every request with `403`: set `FORWARDED_ALLOW_IPS` as step 3 of [Finish the setup of XTM One](/deploy/configure/xtm-one/#finish-the-setup-after-the-install) describes. |
 | Large uploads | Nginx refuses request bodies over 1 MB by default. OpenAEV accepts files up to 5 GB. OpenCRQ accepts files up to 100 MB each, for a Structured Threat Information Expression (STIX) bundle on the **Threats** page and for the files attached in **Ask Ariane**, up to 10 in one request. |
 
 :::only{opencti=">=7.261204"}
@@ -181,17 +181,76 @@ OpenCTI also counts the open tabs of a session by their WebSocket on `/graphql`,
    :::
 :::
 
-:::warning[Proxy on another host]
-OpenCTI takes the client address from `X-Forwarded-For` only when the proxy reaches it from a loopback, link-local or private address. From any other address, OpenCTI sees every request as coming from the proxy: the activity and audit logs record the proxy's address, and the IP-based protections, such as rate limiting, apply to the proxy instead of to each user. The session cookie is not affected: once `APP__HTTPS_CERT__COOKIE_SECURE=true`, OpenCTI trusts `X-Forwarded-Proto` from any proxy to send its secure cookie.
-:::
+## Let OpenCTI trust the proxy
 
-:::only{opencti=">=7.260811"}
-If your proxy reaches OpenCTI from a public address, add that address, or its CIDR range, to `TRUST_PROXY_ADDRESSES` (`trust_proxy_addresses`), such as `TRUST_PROXY_ADDRESSES=["203.0.113.10"]`. See [Network and security](/reference/opencti/configuration/#network-and-security).
+OpenCTI takes the client address of a request from `X-Forwarded-For`, and its scheme and host from `X-Forwarded-Proto` and `X-Forwarded-Host`, only when the request comes from a proxy it trusts. Behind a proxy it does not trust, OpenCTI sees every request as coming from the proxy: the activity and audit logs record the proxy's address, and the IP-based protections, such as rate limiting, apply to the proxy instead of to each user. The session cookie is not affected: once `APP__HTTPS_CERT__COOKIE_SECURE=true`, OpenCTI trusts `X-Forwarded-Proto` from any proxy to send its secure cookie.
+
+::::only{opencti=">=7.261207"}
+`APP__HTTP__TRUST_ONLY_LISTED_PROXIES` (`app:http:trust_only_listed_proxies`) decides which proxies OpenCTI trusts:
+
+| Value | Proxies OpenCTI trusts |
+| --- | --- |
+| `false`, the default | A loopback, link-local or private address, and the entries of `TRUST_PROXY_ADDRESSES` (`trust_proxy_addresses`) |
+| `true` | A loopback address and the entries of `TRUST_PROXY_ADDRESSES` only |
+
+Its default is the value of `APP__HTTP__SECURE_BY_DEFAULT`, `false`: `APP__HTTP__SECURE_BY_DEFAULT=true` turns it on too, unless you set it to `false` yourself. xtm-docker sets neither. With `true`, the other containers and hosts of your private networks can no longer set the client address of their requests: turn it on once your proxies are listed. See [Harden the deployment](/deploy/operate/harden/).
+
+`TRUST_PROXY_ADDRESSES` takes a JSON list, such as `["203.0.113.10","10.20.0.0/16"]`, or a comma-separated list, such as `203.0.113.10,10.20.0.0/16`. Each entry is an IP address, a CIDR range, or one of the names `loopback`, `linklocal` and `uniquelocal` (the private addresses). A host name, or any other entry, stops OpenCTI at start: it logs `[OPENCTI] Trusted proxies configuration is invalid`, with the entries it refused. Never list an address that every client comes through, such as a Kubernetes node: every client could then choose the address OpenCTI records.
+
+While `APP__HTTP__TRUST_ONLY_LISTED_PROXIES` is `false`, OpenCTI logs two warnings that help you list your proxies first:
+
+- At each start: `[OPENCTI] The client IP address, protocol and host (X-Forwarded-For, X-Forwarded-Proto, X-Forwarded-Host) are accepted from every link-local and private address`.
+- For each address that is not listed but whose forwarded headers OpenCTI uses: `[HTTP] An address that is not listed in trust_proxy_addresses sets the client IP address, protocol or host`, with that address as `proxy_address`. OpenCTI logs each address at most once an hour, and at most 1,000 addresses an hour.
+
+xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides both.
+
+In xtm-docker, Nginx on the Docker host reaches OpenCTI from the gateway of the stack's network, a private address. To trust that proxy alone:
+
+:::steps
+1. Read the address of the gateway.
+
+   ```bash
+   docker network inspect xtm_default --format '{{(index .IPAM.Config 0).Gateway}}'
+   ```
+
+   `xtm` is the `COMPOSE_PROJECT_NAME` of `.env`. Step 6 of [Configure the stack](/deploy/install/docker-compose/#configure-the-stack) publishes OpenCTI on `127.0.0.1` only, so only the host reaches it through this gateway. Keep it so: on a port published on every interface, other clients could come through the gateway too.
+
+2. List it, and show the warnings for a while. Under the `opencti` service of `docker-compose.override.yml`, above the `# Pinned versions` line:
+
+   ```yaml
+   services:
+     opencti:
+       environment:
+         - TRUST_PROXY_ADDRESSES=172.18.0.1
+         - APP__APP_LOGS__LOGS_LEVEL=info
+   ```
+
+   Apply it with `docker compose up -d opencti`, then open a few pages of OpenCTI at its public URL.
+
+   :::verify
+   ```bash
+   docker compose logs opencti | grep -c 'not listed in trust_proxy_addresses'
+   ```
+   It prints `0`: every address whose forwarded headers OpenCTI uses is listed. Otherwise, the `proxy_address` of each line is another proxy to list, or a client to keep from reaching OpenCTI.
+   :::
+
+3. Trust only the listed proxies. Replace the log level line with `APP__HTTP__TRUST_ONLY_LISTED_PROXIES=true`, then apply it with `docker compose up -d opencti`.
+
+   :::verify
+   `docker compose ps` shows `opencti` healthy, and you still sign in at its public URL. When it restarts in a loop instead, `docker compose logs opencti` names the entries it refused, after `Trusted proxies configuration is invalid`.
+   :::
+:::
+::::
+
+:::only{opencti=">=7.260811 <7.261207"}
+OpenCTI trusts a proxy on a loopback, link-local or private address. If your proxy reaches OpenCTI from a public address, add that address, or its CIDR range, to `TRUST_PROXY_ADDRESSES` (`trust_proxy_addresses`), as a JSON list such as `TRUST_PROXY_ADDRESSES=["203.0.113.10"]`.
 :::
 
 :::only{opencti="<7.260811"}
-No setting adds other addresses: keep the proxy on a private network with OpenCTI.
+OpenCTI trusts a proxy on a loopback, link-local or private address only. No setting adds other addresses: keep the proxy on a private network with OpenCTI.
 :::
+
+All settings: [Network and security](/reference/opencti/configuration/#network-and-security).
 
 ::::only{opencti=">=7.261127"}
 ## Follow a request from the proxy to OpenCTI

@@ -56,7 +56,7 @@ Then fill it in:
 5. Choose the mapper:
    - to use a mapper of the platform, turn on **Existing csv mappers** and choose it in **CSV Mappers**;
    - to write one for this feed only, leave the switch off and fill in the **Inline csv mapper** tab, as described in [Map CSV files to knowledge](/opencti/configure/mappers/csv/).
-6. If the mapper lets the user choose markings, choose them in **Marking definition levels**. If it uses the default markings of the user, the markings of the account that writes the data apply.
+6. If an existing mapper lets the user choose markings, choose them in **Marking definition levels**, which appears once the mapper is picked. If it uses the default markings of the user, the markings of the account that writes the data apply. The field does not appear for an inline mapper, so its **Let the user choose marking definitions** policy applies no marking. Give an inline mapper **Use default marking definitions of the user** instead.
 7. Choose the **Authentication type** and enter the credentials: **Basic user / password**, **Bearer token** or **Client certificate**, or **None**.
 8. Keep **Verify SSL certificate** on, unless the server uses a certificate your platform cannot check.
 9. Click **Verify**, then **Test** in the dialog. The test reads the first 10 lines of the file and shows the entities and relationships it would create, in STIX.
@@ -85,7 +85,7 @@ The platform already has the CSV mapper `IP and malware feed` for this layout:
 | **Char to escape line** | `#`, so the comment line is skipped |
 | IPv4 address | Value in column A |
 | Malware | Name in column B, with the default values `ransomware` for **Malware types** and true for **Is family** |
-| Relationship `related-to` | From the IPv4 address to the malware, start time in column C with the **Date pattern** `DD.MM.YYYY` |
+| Relationship `related-to` | From the IPv4 address to the malware, start time in column C with the **Date pattern** `dd.MM.yyyy` |
 
 Create the feed with:
 
@@ -119,10 +119,14 @@ Open the feed from the **Deployed** tab of :menu[Integrations]. After the first 
 The feed imports through a connector named after it: follow its progress in :menu[Data > Ingestion > Connectors].
 ::::
 
-A line the mapper cannot read appears as an error of the work, with the reason. Fix the mapper, then **Reset state** to import the whole file again.
+A line the mapper cannot read is skipped without an error in the feed: at most, the platform logs of your administrator record it. An object the mapper builds but the platform refuses appears as an error of the work, with the reason. Fix the mapper, then **Reset state** to import the whole file again.
 
 :::only{opencti=">=7.261127"}
 A CSV URL on your internal network, such as a private address, may be refused: when your administrator blocks internal destinations, each fetch fails and **Logs** shows an error that names the host. Ask them to add the host to the allow list, as described in [Tune feeds and streams](/opencti/use/ingest/feed-options/#internal-destinations).
+:::
+
+:::only{opencti=">=7.261207"}
+A CSV URL that redirects to a host of the URI deny list is refused too, even when the URL you entered is allowed. **Test** fails with `This URI is not allowed for ingestion.`, and each fetch of a running feed fails with that error in **Logs**. Ask your administrator to check the host against the [URI deny list](/opencti/use/ingest/feed-options/#uri-deny-list).
 :::
 
 ## What's next

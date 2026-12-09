@@ -45,7 +45,7 @@ A list shows the objects of one type that you can access. From a list you can:
 - **Search** with the search box above the list. The keyword also applies when you export the list.
 - **Filter** on any attribute, relationship or date, and combine filters. **Clear filters** removes them all. The [filter key reference](/reference/opencti/filter-keys/) lists every key and operator a filter accepts.
 - **Sort** by clicking a column header. Columns computed when the list loads, such as **Author**, **Creators** or **Marking**, are sortable only when your search engine supports runtime fields: Elasticsearch 7.12 or later, not OpenSearch. **Labels** are never sortable.
-- **Switch the view.** Threat actors, intrusion sets, campaigns and malware open in **Cards view**, where each card summarizes aliases, used malware and targets; **Lines view** shows them as a table. **Bookmark this item** pins a card to the top of the list and to the bookmarks widget of your dashboards.
+- **Switch the view.** Threat actors, intrusion sets, campaigns and malware open in **Cards view**, where each card summarizes aliases, used malware and targets; **Lines view** shows them as a table. Switching between the two keeps your search keyword and filters. **Bookmark this item** pins a card to the top of the list and to the bookmarks widget of your dashboards.
 - **Export** the list, filtered as it is, to a file. See [Export knowledge to a file](/opencti/use/share/export/).
 - **Act on several objects.** Select lines with their checkboxes to update, merge, enrich, share or delete them in one go. See [Change many objects at once](/opencti/use/automate/background-tasks/).
 - **Create** an object with the button at the top right, when your role has **Create / Update knowledge**. See [Create knowledge manually](/opencti/use/ingest/manual/).
@@ -84,7 +84,7 @@ The header names the object, lists its aliases (**add alias** adds one) and grou
 | **Enroll in playbook** | Runs a playbook on the object. See [Create a playbook](/opencti/use/automate/playbooks/create/) |
 | **Delete** | Deletes the object. See [Delete and restore knowledge](/opencti/use/delete-restore/) |
 
-The last four sit in the actions menu (⋮). Containers add **Manage access restriction** to the same menu, to limit who can see them: see [Sharing models](/opencti/administer/sharing/). Changing knowledge requires **Create / Update knowledge**, and deleting it requires **Delete knowledge**.
+**Delete** sits in the actions menu (⋮). **Share with an organization** and **Enroll in playbook** are header buttons, and join that menu when the header already shows three buttons. **Enrichment** is a header button on containers and an item of the menu on the other types. Containers add **Manage access restriction**, to limit who can see them: a padlock button in the header or, when the header has no room, an item of the actions menu. Organizations offer it in the actions menu. See [Sharing models](/opencti/administer/sharing/). Changing knowledge requires **Create / Update knowledge**, and deleting it requires **Delete knowledge**.
 
 ### Tabs
 
@@ -133,7 +133,7 @@ Administrators can add [custom views](/opencti/use/dashboards/custom-views/) to 
 
 [Reliability and confidence](/opencti/concepts/reliability-confidence/) explains the two scales, and [Meaning of dates](/opencti/concepts/dates/) explains every date. Administrators can change the order and width of these cards for each type: see [Customize entity types](/opencti/configure/entities/#rearrange-the-overview).
 
-Some types show buttons next to the tabs. **AI Insights** summarizes the object: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). On intrusion sets, campaigns, incidents and containers, **Add Security coverage** tests whether your defenses detect them: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
+Some types show buttons next to the tabs. **AI Insights** summarizes the object: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). On intrusion sets, campaigns, incidents, reports, groupings and incident responses, **Add Security coverage** tests whether your defenses detect them: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
 
 ### Knowledge
 
@@ -165,7 +165,7 @@ Reading a report through these views, with the Velvet Harbor example, is in [Exp
 
 #### The side menu
 
-The menu on the right splits the knowledge by type of linked object, with the number of relationships in parentheses: for an intrusion set, **Attribution (1)**, **Victimology (6)**, **Malware (3)**, **Attack patterns (5)** and so on. The number counts relationships, not objects: two campaigns linked by three relationships show **Campaigns (3)**. An entry without a number has nothing yet.
+The menu on the right splits the knowledge by type of linked object, with the number of relationships in parentheses: for an intrusion set, **Attribution (1)**, **Victimology (6)**, **Malware (3)**, **Attack patterns (5)** and so on. The number counts relationships, not objects: two campaigns linked by three relationships show **Campaigns (3)**. An entry without a number usually has nothing yet. The number leaves out some relationship types, such as `exploits`, `drops` or `originates-from`, so an entry that lists them can show objects without a number.
 
 :::only{opencti=">=7.261127"}
 **Observables** counts objects instead: the distinct observables linked to the object by the relationships its list shows, so the number matches the list you open.
@@ -187,7 +187,7 @@ The first entry, **Overview**, summarizes the knowledge. For threats, malware, t
 - **Timeline**: the relationships and sightings of the object, newest first.
 - **Global kill chain**: the attack patterns the object uses, placed on the phases of their kill chains.
 
-On **Timeline** and **Global kill chain**, you can filter the relationships, and the settings icon (**Open time field**) offers two options:
+On **Timeline** and **Global kill chain**, you can filter the relationships, and the settings icon (**Open time field**) offers two options, which change the **Timeline** only:
 
 - **Date reference** orders the timeline by **Technical date** (the default), the day the relationship reached your platform. **Functional date** orders it by **Start time**, the day the fact began, as the source states it. Use the functional date to follow what the threat did, and the technical date to see what you learned recently.
 - **Display nested relationships** adds the references stored inside objects, such as the reports that contain the object. See [Nested objects](/opencti/concepts/nested-objects/).
@@ -227,7 +227,7 @@ Below, the list of targets adds **Nested view**, which groups the targeted organ
 | **Courses of action view** | List the mitigations of each technique, to tell defenders what to put in place |
 | **Relationships view** | List the `uses` relationships themselves, with their author, to open the one you want to check |
 
-In **Matrix view**, **Compare with my security posture** takes one or more security platforms from :menu[Entities > Security platforms]. Each technique then shows whether the selected platforms should cover it, from their `should-cover` relationships, so you see at once which techniques of a threat your defenses miss. **Export to image** and **Export to PDF** save the current view for a briefing, and **Export to CSV**, in **Courses of action view**, saves the mitigations to hand to defenders. These buttons require **Can use web interface export functions (PDF, PNG, etc.)**.
+In **Matrix view**, **Compare with my security posture** takes one or more security platforms from :menu[Entities > Security platforms]. Each technique then shows whether the selected platforms should cover it, from their `should-cover` relationships, so you see at once which techniques of a threat your defenses miss. **Export to image** and **Export to PDF** save the current view for a briefing, and **Export to CSV**, in **Courses of action view**, saves the mitigations to hand to defenders. **Export to image** and **Export to PDF** require **Can use web interface export functions (PDF, PNG, etc.)**; **Export to CSV** does not.
 
 #### The page of a relationship
 

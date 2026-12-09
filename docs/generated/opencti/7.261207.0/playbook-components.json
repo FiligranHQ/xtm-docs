@@ -1,7 +1,7 @@
 {
   "product": "opencti",
-  "version": "7.261204.0",
-  "source": "OpenCTI-Platform/opencti@160c555",
+  "version": "7.261207.0",
+  "source": "OpenCTI-Platform/opencti@de2a8a2",
   "categories": {
     "start_playbook": "Entry points",
     "transform_and_enrich": "Transform and enrich",

@@ -12,7 +12,7 @@ migrated_from:
   - opencti:/administration/smtp-configuration/
 ---
 
-OpenCTI sends notifications, digests, password resets and disseminated files by email. This page shows how to set the mail server from the interface, so a change applies at once, without editing the configuration file or restarting the platform.
+OpenCTI sends notifications, digests, password resets and disseminated files by email. This page shows how to set the mail server from the interface, without editing the configuration file. A change applies at once, without a restart, except with OAuth2. OpenCTI keeps the access token it holds until five minutes before it expires. It keeps the issuer, client ID and client secret it first used until the platform restarts: after you change them, restart the platform.
 
 :::only{opencti="<7.260811"}
 In this version, the mail server is set only in the configuration of the platform: see the `smtp` keys in the [SMTP Service](/reference/opencti/configuration/#smtp-service) section of the configuration reference.
@@ -33,6 +33,10 @@ The mail server can come from two places: the `smtp` keys of the [platform confi
 - **The table shows no value except SMTP enabled at No, with only an Update button.** Nothing is set on the screen yet: the configuration file applies, and that No does not mean that email sending is off.
 - **A message says SMTP is configured through a backend configuration.** Settings are saved on the screen, but **Use configuration in interface** is off: the configuration file applies.
 - **The table lists your settings, next to a Test button.** The screen applies.
+
+:::only{opencti=">=7.261207"}
+The browser tab of this screen reads `SMTP configuration | Security | Settings`, so you find it among your open tabs.
+:::
 
 In the table, **SMTP enabled** is the **Enable email sending** switch of the screen, and **Use configuration in interface** says whether the screen applies.
 
@@ -100,7 +104,7 @@ The connection timeouts of the file, `smtp:connection_timeout` and `smtp:greetin
 
 The confirmation only means the mail server accepted the message. If nothing arrives, check the spam folder and the logs of the mail server.
 
-With OAuth2, a banner warns users who can manage credentials when the refresh token is about to expire, then when it has expired. Get a new token from your provider and paste it in **OAuth refresh token** before that date.
+With OAuth2 on this screen and a **Refresh token expiration date** set, a banner warns users who have **Manage credentials** seven days before that date, then once it has passed. Without a date, or with OAuth2 set in the configuration file, no banner shows. Get a new token from your provider and paste it in **OAuth refresh token** before that date.
 
 ## Go back to the configuration file
 

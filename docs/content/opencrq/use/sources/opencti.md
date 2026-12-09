@@ -106,7 +106,7 @@ mutation CreateRiskQuantificationStream($input: StreamCollectionAddInput!) {
 }
 ```
 
-The stream then shows in **Data > Data sharing > Live streams** of OpenCTI, with its **Stream ID**. Leave out origin filters: OpenCTI does not replay the history of a stream that has them, so the threats already in OpenCTI would never reach OpenCRQ. For the rest of what a stream shares, see [Share knowledge with your security tools](/opencti/use/share/feeds/#create-a-live-stream).
+The stream then shows in **Data > Data sharing > Live streams** of OpenCTI, with its **Stream ID**. Leave it not public, as OpenCRQ's own stream is: anyone who has the address of a public stream reads it without a token. Leave out origin filters: OpenCTI does not replay the history of a stream that has them, so the threats already in OpenCTI would never reach OpenCRQ. For the rest of what a stream shares, see [Share knowledge with your security tools](/opencti/use/share/feeds/#create-a-live-stream).
 
 ## Bind the stream to your tenant
 
@@ -115,7 +115,7 @@ Bind a stream yourself when OpenCRQ could not create its own, when you created a
 :::steps
 1. Open :menu[Integrations], stay on the **Deployed** tab, and click the **OpenCTI** card, under **Threat intelligence**.
 2. Click **Configure**. The **Configure integration** panel lists the Live Streams the token can read.
-3. Choose the stream in **Live Stream**. OpenCRQ judges its filter before you save: **Delivers threat actors** when it admits everything the connector reads. The filter shows below, in a **Readable** and a **Raw** tab.
+3. Choose the stream in **Live Stream**. OpenCRQ judges its filter before you save: **Delivers threat actors** when it admits the threats and every relationship of theirs OpenCRQ scores: `uses` to an attack pattern, `targets`, and `attributed-to`. The malware and the reports do not count in this judgment. The filter shows below, in a **Readable** and a **Raw** tab.
 4. Under **Service account**, choose the account the connector writes as:
    - **Create a new service account**: OpenCRQ creates it in the **Connectors** group when you save, under the **Service account name** you enter, `OpenCTI connector` by default.
    - **Use an existing service account**: pick one of the tenant's accounts in **Service account**.

@@ -26,14 +26,14 @@ Each article becomes a report:
 
 | Report | Comes from |
 | --- | --- |
-| Name | The title of the article, or its link when it has no title |
+| Name | The title of the article, or its link when it has no title, or `Untitled` when it has neither |
 | Description | The summary of the article, converted to Markdown |
-| Publication date | The date of the article |
+| Publication date | The date of the article, or the date of the feed when the article has none |
 | Labels | The categories of the article (RSS 2.0 only) |
 | External reference | The link to the article |
 | Author, markings, report types | The defaults of the feed |
 
-Only articles published after the last run are imported, oldest first. An article without a valid date is skipped.
+Only articles published after the latest article already imported are imported, oldest first. An article whose date cannot be read is skipped.
 
 ## Create the feed
 
@@ -107,6 +107,10 @@ Some sites reject requests that do not come from a browser. If every fetch fails
 
 :::only{opencti=">=7.261127"}
 A feed of a site on your internal network fails when your platform engineer blocks internal destinations: its **Logs** show an error that starts with `RSS feed:` and names the host. See [Internal destinations](/opencti/use/ingest/feed-options/#internal-destinations).
+:::
+
+:::only{opencti=">=7.261207"}
+A feed whose site redirects to a host of the URI deny list fails its run too: the platform checks each redirect against the list, and the feed's **Logs** show `Feed execution failed` with the error `This URI is not allowed for ingestion.` See [URI deny list](/opencti/use/ingest/feed-options/#uri-deny-list).
 :::
 
 ## What's next

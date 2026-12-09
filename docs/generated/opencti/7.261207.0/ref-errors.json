@@ -1,8 +1,8 @@
 {
   "name": "errors",
-  "version": "7.261204.0",
-  "source": "OpenCTI-Platform/opencti@160c555 (opencti-platform/opencti-graphql/src/config/errors.ts and every call of its constructors)",
-  "intro": "The 1005 error messages OpenCTI 7.261204.0 can answer to a user or an API client, by the area of the code that raises them. The GraphQL answer carries the message, the error type in `extensions.code` and the data attached in `extensions.data`; `{name}` marks a part computed at run time. Listed: the 23 error types `ACCESS_REQUIRED`, `ALREADY_DELETED_ERROR`, `AUTH_FAILURE`, `AUTH_REQUIRED`, `BAD_USER_INPUT_ERROR`, `CLIENT_ABORT_ERROR`, `DATABASE_ERROR`, `DRAFT_LOCKED`, `FORBIDDEN_ACCESS`, `FUNCTIONAL_ERROR`, `LOCK_ERROR`, `LTS_REQUIRED_ACTIVATION`, `MISSING_REFERENCE_ERROR`, `OTP_REQUIRED`, `OTP_REQUIRED_ACTIVATION`, `PASSWORD_CHANGE_REQUIRED`, `PASSWORD_CHANGE_THROTTLED`, `PASSWORD_RESET_EXPIRED`, `PASSWORD_REUSED`, `RESOURCE_NOT_FOUND`, `UNSUPPORTED_ERROR`, `VALIDATION_ERROR`, `WORK_NOT_ALIVE`. Left out: the server failures the code classes as technical with a status 500 (`ComplexSearchError`, `ConfigurationError`, `DatabaseError`, `FilesystemError`, `UnknownError`), the code of startup, migrations, background managers and inference rules (a few of their messages also answer the API, such as applying a rule or running a playbook on an entity), messages held entirely in a variable and developer guards (*unexpected*, *not implemented*, schema registration). Read the platform logs as [Troubleshooting](/deploy/operate/troubleshoot/) explains.",
+  "version": "7.261207.0",
+  "source": "OpenCTI-Platform/opencti@de2a8a2 (opencti-platform/opencti-graphql/src/config/errors.ts and every call of its constructors)",
+  "intro": "The 1010 error messages OpenCTI 7.261207.0 can answer to a user or an API client, by the area of the code that raises them. The GraphQL answer carries the message, the error type in `extensions.code` and the data attached in `extensions.data`; `{name}` marks a part computed at run time. Listed: the 23 error types `ACCESS_REQUIRED`, `ALREADY_DELETED_ERROR`, `AUTH_FAILURE`, `AUTH_REQUIRED`, `BAD_USER_INPUT_ERROR`, `CLIENT_ABORT_ERROR`, `DATABASE_ERROR`, `DRAFT_LOCKED`, `FORBIDDEN_ACCESS`, `FUNCTIONAL_ERROR`, `LOCK_ERROR`, `LTS_REQUIRED_ACTIVATION`, `MISSING_REFERENCE_ERROR`, `OTP_REQUIRED`, `OTP_REQUIRED_ACTIVATION`, `PASSWORD_CHANGE_REQUIRED`, `PASSWORD_CHANGE_THROTTLED`, `PASSWORD_RESET_EXPIRED`, `PASSWORD_REUSED`, `RESOURCE_NOT_FOUND`, `UNSUPPORTED_ERROR`, `VALIDATION_ERROR`, `WORK_NOT_ALIVE`. Left out: the server failures the code classes as technical with a status 500 (`ComplexSearchError`, `ConfigurationError`, `DatabaseError`, `FilesystemError`, `UnknownError`), the code of startup, migrations, background managers and inference rules (a few of their messages also answer the API, such as applying a rule or running a playbook on an entity), messages held entirely in a variable and developer guards (*unexpected*, *not implemented*, schema registration). Read the platform logs as [Troubleshooting](/deploy/operate/troubleshoot/) explains.",
   "filter": "Filter messages, error types and functions",
   "sections": [
     {
@@ -3537,6 +3537,24 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|The preview of the configuration bundle is being computed",
+          "cells": [
+            "The preview of the configuration bundle is being computed",
+            "`FUNCTIONAL_ERROR`",
+            "`loadConfigPresetImportIndex` (modules/configPreset/import/configPreset-import-domain)",
+            "`reason`, `run_id`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The preview of the configuration bundle was replaced",
+          "cells": [
+            "The preview of the configuration bundle was replaced",
+            "`FUNCTIONAL_ERROR`",
+            "`loadConfigPresetImportIndex` (modules/configPreset/import/configPreset-import-domain)",
+            "`reason`"
+          ]
+        },
+        {
           "key": "CLIENT_ABORT_ERROR|The preview was cancelled",
           "cells": [
             "The preview was cancelled",
@@ -4458,6 +4476,15 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|{field} can only be set once per edit",
+          "cells": [
+            "{field} can only be set once per edit",
+            "`FUNCTIONAL_ERROR`",
+            "`assertSingleSharingInputs` (modules/dataSharing/dataSharing-utils)",
+            ""
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|A user must be configured when the feed is public",
           "cells": [
             "A user must be configured when the feed is public",
@@ -4584,12 +4611,30 @@
           ]
         },
         {
+          "key": "FORBIDDEN_ACCESS|The public {entityLabel} {id} has no public user: an administrator must configure one to serve it",
+          "cells": [
+            "The public {entityLabel} {id} has no public user: an administrator must configure one to serve it",
+            "`FORBIDDEN_ACCESS`",
+            "`resolvePublicUser` (modules/dataSharing/dataSharing-utils)",
+            ""
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|The user configured for this public sharing no longer exists",
           "cells": [
             "The user configured for this public sharing no longer exists",
             "`FUNCTIONAL_ERROR`",
             "`resolveValidUser` (modules/dataSharing/dataSharing-utils)",
             "`userId`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Unsupported public sharing type",
+          "cells": [
+            "Unsupported public sharing type",
+            "`FUNCTIONAL_ERROR`",
+            "`getSharingConfig` (modules/dataSharing/dataSharing-utils)",
+            "`entity_type`"
           ]
         },
         {

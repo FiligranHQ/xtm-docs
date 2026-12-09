@@ -37,7 +37,11 @@ An incident in **Events** is the event itself. The work your team does to respon
 3. Click an incident to open it on **Overview**.
 :::
 
-Each line of the list also gives the **Assignees**, **Labels**, **Processing status** and **Marking** of the incident. Sort on **Severity** to put the worst first, or on **Original creation date**, the date the source recorded the incident, to put the latest first.
+Each line of the list also gives the **Assignees**, **Labels**, **Processing status** and **Marking** of the incident. Sort on **Original creation date**, the date the source recorded the incident, to put the latest first. Sorting on **Severity** orders the values alphabetically, not from the worst: to see the worst first, filter on **Severity** `high` and `critical`.
+
+:::only{opencti=">=7.261207"}
+To hand a batch of incidents to an analyst, select them in the list, click **Update** in the toolbar, and add **Assignees** or **Participant** in one background task. See [Run a bulk action](/opencti/use/automate/background-tasks/#run-a-bulk-action).
+:::
 
 ::screenshot{id=opencti-events-incident-overview alt="The Overview of the incident Unauthorized access to booking database: incident type Compromise and severity high, first seen on January 9, 2026 at 2:10 AM, reported by Grand Meridian Hotels, and an Entities distribution of the attack patterns, places, people, systems and threats linked to it."}
 
@@ -109,7 +113,7 @@ In :menu[Events > Sightings], add **Target entity**, operator **Equals**, value 
 
 When the hotel shows that the traffic was legitimate, open the sighting, click **Update**, and turn on **False positive** in **Update a sighting**. The sighting stays, so the history is kept, and its **Qualification** reads **False positive** in every list.
 
-You also find sightings from the other side, in the **Sightings** tab of an indicator, an observable, an organization or a location. To record one yourself, see [Record that your tools saw it](/opencti/use/explore/observations/#record-that-your-tools-saw-it).
+You also find sightings from the other side, in the **Sightings** tab of an indicator, an observable, an organization or a location. To record one yourself, start from what was seen, see [Record that your tools saw it](/opencti/use/explore/observations/#record-that-your-tools-saw-it), or from where it was seen, see [Record what was seen at a victim](/opencti/use/explore/entities/#record-what-was-seen-at-a-victim).
 
 ## Observed data
 

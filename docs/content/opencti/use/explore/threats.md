@@ -38,7 +38,7 @@ Attribution carries knowledge upward. When the inference rules **Usage propagati
 
 1. Open :menu[Threats > Intrusion sets], or the entry for the kind of threat you follow. Each card shows the aliases (**Known as**), **Used malware**, **Targeted countries** and **Targeted sectors**.
 2. Search a name or an alias, or filter: **In regards of** keeps the threats linked to an entity, such as a sector you serve.
-3. Click **Bookmark this item** on the threats you follow. Bookmarks come first in the list and feed the bookmarks widget of your dashboards.
+3. Click the star at the bottom right of the card of each threat you follow. In the cards view, your first 8 bookmarks show above the list, under **Favorite entities**; a **Bookmark** widget lists them in a dashboard.
 
 :::
 
@@ -54,7 +54,7 @@ To be alerted when a new threat targets your sector, instead of checking the lis
 
 1. Click a card. **Overview** opens: **Details** describes the threat, **Basic information** says who states it and how sure they are.
 2. Open **Knowledge**. Its **Overview** counts the reports, indicators and relationships of the threat, and draws the **Diamond**: adversary, infrastructure, victimology and capabilities.
-3. Go deeper from the side menu. **Victimology** says who it targets; **Malware**, **Tools** and **Vulnerabilities** what it uses; **Attack patterns** how it operates. **Indicators** and **Observables** give what to detect, **Campaigns** its operations.
+3. Go deeper from the side menu. **Victimology** says who it targets; **Malware** and **Tools** what it uses, **Vulnerabilities** the vulnerabilities it targets; **Attack patterns** how it operates. **Indicators** and **Observables** give what to detect, **Campaigns** its operations.
 
 :::
 
@@ -82,13 +82,15 @@ Open Velvet Harbor. **Details** gives an activity from March 4 to December 18, 2
 In **Knowledge**, **Victimology** lists the Hospitality sector, France, Spain and Grand Meridian Hotels, down to the hotel chain's booking database server, its night auditor Paul Garnier and the European Hospitality Summit its lures posed as. **Malware** lists Velvet Loader, Harbor Stealer and HarborGate backdoor. **Attack patterns** places Phishing, Spearphishing Attachment, Valid Accounts, PowerShell and Web Protocols on the matrix. You can now brief the hotel chains: phishing of front-desk staff, then their accounts used against the booking platform.
 :::
 
+**Sightings**, in the side menu of a threat's **Knowledge**, lists where the threat was seen: a region, a country, a city, a position, a sector, an organization, an individual or a system. To record that a partner saw Velvet Harbor at a hotel chain, click **Create Sighting**. The **Create a sighting** panel lists the most recently created places first: search a name to find another, click it, fill in the form and click **Create**. How to read a sighting is in [Explore events](/opencti/use/explore/events/#sightings).
+
 ## Check what an attribution rests on
 
 A profile is only as good as the relationships behind it. Each relationship has its own author, confidence and sources, so check them before you repeat a claim.
 
 :::steps
 
-1. In **Knowledge**, open **Attribution** to see who the threat is attributed to, or any entry such as **Malware**.
+1. On an intrusion set or a campaign, open **Attribution** in **Knowledge** to see who the threat is attributed to (a threat actor has no such entry), or any entry such as **Malware**.
 2. Switch to **Relationships view**: each line shows the **Confidence** and the author of the link.
 3. Click a line to open the relationship. Its **Description** says why the source states the link, and **Latest containers about the object** lists the reports it comes from.
 4. Back on the threat, **Distribution of reports**, in the knowledge **Overview**, shows how many authors report on it: one author means one source.

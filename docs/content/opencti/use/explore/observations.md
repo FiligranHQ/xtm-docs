@@ -26,7 +26,7 @@ The page of an IP address, a domain, a URL or a hash tells you in one screen how
 2. On **Overview**, read **Score** in **Basic information**: from 0 to 100, how malicious the sources consider the value. A value with no score and no link to a threat is not necessarily malicious: it can be one of your own servers.
 3. Read **Indicators composed with this observable**: the detection rules built on this value. When the list is empty, nothing is ready to push to your detection tools for it yet.
 4. Read **Latest created relationships**: the threats, infrastructures and other values it is linked to, such as the IP address a domain resolves to. **Latest containers about the object** lists the last reports, cases and observed data that hold it.
-5. For the full picture, open **Knowledge**: **Nested objects** lists the objects inside the value, such as the sender of an email message, and **Relations** lists every relationship with its **Confidence level**. **Analyses** lists every report and case that contains it, and **Sightings** where your security tools saw it.
+5. For the full picture, open **Knowledge**: **Nested objects** lists the objects inside the value, such as the sender of an email message, and **Relations** lists its relationships, up to the first 200, with their **Confidence level**. **Analyses** lists every report and case that contains it, and **Sightings** where your security tools saw it.
 :::
 
 ::screenshot{id=opencti-observations-observable-overview alt="The Overview of an IPv4 address: its value and score, the indicators composed with this observable, and its latest relationships with an intrusion set and an infrastructure."}
@@ -67,6 +67,22 @@ A sighting records that a value or an indicator was seen in a place you protect,
 2. Pick where it was seen: an organization, a sector, a location, a system or an individual.
 3. Fill **Count**, the number of times it was seen, and the **First seen** and **Last seen** dates. Leave **False positive** off unless the activity turned out to be legitimate.
 4. Click **Create**. The sighting shows in :menu[Events > Sightings] and on the page of the place it was seen.
+:::
+
+A sighting can also start from the place it was seen. On the **Sightings** tab of an organization, a sector, a location, a system or an individual, **Create Sighting** opens the same panel. It lists what can be seen there, the latest created first: threat actors, intrusion sets, campaigns, malware, tools, vulnerabilities, indicators and observables. Search the value to find an older one.
+
+::::only{opencti=">=7.261207"}
+The observables are in the same list as the threats and the indicators, so the search box and the filters of the panel find them too. A value can show twice, as an observable and as an indicator of the same name: the icon of the line tells them apart.
+
+::screenshot{id=opencti-observations-sighting-from-place alt="The Create a sighting panel opened from the Sightings tab of France: a note that it shows the latest created entities, a search box with its filters, and one list of the latest created threats, indicators and observables, each line with the icon of its type."}
+
+:::example[Record a scan of booking portals in France]
+Your sensors in France caught `203.0.113.10` scanning hotel booking portals 12 times on January 9, 2026, without telling which hotel was targeted. Open :menu[Locations > Countries], then **France**, then **Sightings**, and click **Create Sighting**. Search `203.0.113.10`: the list shows the IPv4 address and the indicator of the same value. Click the IPv4 address, set **Count** to `12` and both dates to January 9, 2026, and click **Create**. The sighting shows on the page of the address and in the **Sightings** of France.
+:::
+::::
+
+:::only{opencti="<7.261207"}
+The observables are listed under the threats and the indicators, and the search box of the panel searches both lists.
 :::
 
 Sightings of an indicator are usually created by your SIEM or EDR through a connector. [Explore events](/opencti/use/explore/events/#sightings) explains how to read them, and a sighting can open a case on its own: see [Handle incidents and requests in cases](/opencti/use/analyze/cases/#when-a-sighting-opens-the-case).
@@ -118,7 +134,7 @@ An indicator is based on observables, and both link to the threats they indicate
 
 **Indicators.** An indicator page shows its **Indicator pattern**, its **Valid from** and **Valid until** dates, its **Score**, whether it is used for **Detection**, its **Main observable type** and the observables it is based on. Its **Sightings** tab shows where it was seen. How its score decays and when it expires is in [How indicators age and expire](/opencti/use/analyze/indicators-lifecycle/). To send indicators to your SIEM, see [Feeds](/opencti/use/share/feeds/).
 
-When you create an indicator with **Create Indicator**, **Indicator types** says what a match means, from the indicator type vocabulary: `malicious-activity`, `anomalous-activity`, `compromised`, `anonymization`, `attribution`, `benign` or `unknown`. Your detection team reads it to decide how to treat an alert. **Create observables from this indicator**, off by default, reads the STIX pattern and creates each observable it names, linked to the indicator by `based-on`, with the score, author, markings and labels of the indicator. Turn it on when you want the values themselves in your knowledge, for example to find them in search and link them to an infrastructure.
+When you create an indicator with **Create Indicator**, **Indicator types** says what a match means, from the indicator type vocabulary: `malicious-activity`, `anomalous-activity`, `compromised`, `anonymization`, `attribution`, `benign` or `unknown`. Your detection team reads it to decide how to treat an alert. **Create observables from this indicator**, off by default, reads the STIX pattern and creates the observables it identifies by a key value, such as an address, a domain or a hash, linked to the indicator by `based-on`, with the score, author, markings and labels of the indicator. A comparison on another property, such as a file size, creates none, and a value that cannot be created is skipped without an error. Turn it on when you want the values themselves in your knowledge, for example to find them in search and link them to an infrastructure.
 
 :::only{opencti=">=7.261127"}
 Only an equality names an observable: a value the pattern excludes, such as `[ipv4-addr:value != '203.0.113.10']`, creates none. A quote escaped in the pattern is kept in the value: `[url:value = 'https://booking-velvetharbor.example/?ref=\'vh\'']` creates the URL `https://booking-velvetharbor.example/?ref='vh'`.

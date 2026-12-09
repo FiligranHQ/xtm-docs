@@ -18,7 +18,7 @@ migrated_from:
 
 ## Before you start
 
-- Install the `pycti` version of your platform, such as `pip install pycti==7.261204.0` for OpenCTI 7.261204.0. The library and the platform are released together, with the same version number.
+- Install the `pycti` version of your platform, such as `pip install pycti==7.261207.0` for OpenCTI 7.261207.0. The library and the platform are released together, with the same version number.
 - Put the platform URL and an API token in `OPENCTI_URL` and `OPENCTI_TOKEN`. Every call runs as the token's user: their capabilities, markings and confidence level apply, as in the interface.
 
 ## Connect
@@ -41,7 +41,7 @@ print(f"Connected to OpenCTI {me['about']['version']} as {me['me']['name']}")
 ```
 
 ```text
-Connected to OpenCTI 7.261204.0 as admin
+Connected to OpenCTI 7.261207.0 as admin
 ```
 
 The constructor also takes `ssl_verify`, `proxies`, `custom_headers` and `requests_timeout`, in seconds (300 by default). `log_level="error"` keeps the client quiet; its default, `info`, logs each call of the entity methods (`list`, `read`, `create`...), while `query()` logs nothing.
@@ -156,7 +156,7 @@ Relationship: relationship--fb4d3042-a0dd-5079-9526-4d3ab0ed96e5
 
 ## Import a STIX bundle
 
-`client.stix2.import_bundle_from_json()` writes a whole STIX 2.1 bundle through the API, object by object, referenced objects first. It returns two lists: the objects it sent, and the objects it left out, those with as many references as its `objects_max_refs` argument or more (no limit by default) and those still failing after its retries. An object the platform refuses outright is logged, as a warning for a known data error such as an invalid pattern and as an error otherwise, but stays in the first list: check the log. It runs in your process, as the token's user: use it for a few hundred objects. For more, or on a schedule, a connector sends the bundle to the workers instead.
+`client.stix2.import_bundle_from_json()` writes a whole STIX 2.1 bundle through the API, object by object, referenced objects first. It returns two lists: the objects it sent, and the objects it left out: those with as many references as its `objects_max_refs` argument or more (no limit by default), and those the platform still could not take after 100 retries because of timeouts, locks or connection errors. An object whose references are still missing after 4 retries, or that the platform refuses outright, is logged, as a warning for a known data error such as an invalid pattern and as an error otherwise, but stays in the first list: check the log. A relationship without its source or target, or a sighting without its references, is in neither list. It runs in your process, as the token's user: use it for a few hundred objects. For more, or on a schedule, a connector sends the bundle to the workers instead.
 
 This example adds a note to the report "Velvet Harbor targets hotel booking systems":
 
@@ -223,6 +223,10 @@ When the platform answers with an error, `query()` raises a `ValueError` whose a
 
 :::only{opencti=">=7.261127"}
 The dictionary also holds `request_id`, the identifier the platform gives the request in its logs. When the platform hides the details of its internal errors (`app:graphql:show_error_details` set to `false`), `error_message` is generic: give the `request_id` to the platform administrator, who finds the full error in the logs.
+:::
+
+:::only{opencti=">=7.261207"}
+`client.indicator.create()` raises the same way when the pattern does not parse: the dictionary holds the `doc_code` `INCORRECT_INDICATOR_FORMAT` and a `reason`, the error of the pattern validator, its class and its message, cut at 1,000 characters. Read the `reason` to correct the pattern. During a bundle import, the same text is in the warning that `pycti` logs for the refused object.
 :::
 
 This example pages through the indicators whose name contains "velvet", two at a time, with the cursor of each page:

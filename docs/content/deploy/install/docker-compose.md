@@ -166,7 +166,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
    An integration that runs on another host, outside XTM Composer, needs to reach some of these services. See [Run an integration without XTM Composer](/deploy/integrations/manual/) before you close them.
    :::
 
-7. Pin the versions. `docker-compose.yml` uses the `latest` tag, so every `docker compose pull` could upgrade a platform. Write the releases you install in `docker-compose.override.yml` with the commands of [Pin the image versions](#pin-the-image-versions), here the current ones: `OPENCTI_VERSION=7.261204.0`, `OPENAEV_VERSION=3.261204.0`, `XTM_ONE_VERSION=1.261130.0` and `OPENCRQ_VERSION=0.261130.0`.
+7. Pin the versions. `docker-compose.yml` uses the `latest` tag, so every `docker compose pull` could upgrade a platform. Write the releases you install in `docker-compose.override.yml` with the commands of [Pin the image versions](#pin-the-image-versions), here the current ones: `OPENCTI_VERSION=7.261207.0`, `OPENAEV_VERSION=3.261204.0`, `XTM_ONE_VERSION=1.261130.0` and `OPENCRQ_VERSION=0.261130.0`.
 
    The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. xtm-docker pins RustFS, the S3 storage, to `1.0.4`. XTM Composer, the `alpine/openssl` key generator and the AWS command line interface of `opencrq-bucket-init` keep `latest`. Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
 
@@ -282,7 +282,7 @@ Apply the change with `docker compose up -d`: Docker Compose recreates the conta
 These commands pin the OpenCTI, OpenAEV, XTM One and OpenCRQ images of the stack. They write the image of each service, with the versions you set, at the end of `docker-compose.override.yml`. Run them again to change the versions: they replace that part of the file.
 
 ```bash
-OPENCTI_VERSION=7.261204.0
+OPENCTI_VERSION=7.261207.0
 OPENAEV_VERSION=3.261204.0
 XTM_ONE_VERSION=1.261130.0
 OPENCRQ_VERSION=0.261130.0

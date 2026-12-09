@@ -123,7 +123,7 @@ To keep it usable, leave local authentication on next to SSO. The sign-in page t
 
 ::::tabs
 :::tab[OpenCTI]
-Local authentication is the **Local** strategy of :menu[Settings > Security > Authentications]. Leave it enabled. OpenCTI refuses to disable it while no other strategy is enabled.
+Local authentication is the **Local** strategy of :menu[Settings > Security > Authentications]. Leave it enabled. The interface lets you turn it off only while the Enterprise Edition is active and another strategy is enabled.
 
 The sign-in form checks an email and a password against each enabled LDAP provider first, then against the local accounts. The bootstrap admin is the exception to the **Local** switch: OpenCTI accepts its email and password even while **Local** is disabled. The sign-in page shows the form only while **Local** or an LDAP provider is enabled. So with an LDAP provider in place, the bootstrap admin can still sign in through the form when the directory is down.
 

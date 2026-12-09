@@ -7,7 +7,7 @@ products:
   - opencti
 personas: [soc-manager, admin, platform-engineer]
 owner: docs-opencti
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-07
 migrated_from:
   - opencti:/usage/feeds/
 ---
@@ -52,8 +52,25 @@ A live stream keeps a tool in step with the knowledge base, removals included, w
 When you make a feed public, choose a user in **Share data corresponding to permissions associated with this user**. The feed publishes only what this user can see: their markings, their organization and the authorized members of each object. For example, with a user cleared up to TLP:GREEN, a report marked TLP:RED never appears in the feed.
 
 If that user is deleted, OpenCTI makes every public feed that used it private, and stops the live streams among them.
+::::
 
+::::only{opencti=">=7.260811 <7.261207"}
 Feeds made public in an earlier version may have no user set: they publish everything that matches their filters. Edit them to set a user.
+::::
+
+::::only{opencti=">=7.261207"}
+### Set a user on public feeds that have none
+
+A feed made public in an earlier version may have no user set. Its edit panel (**Update a feed**, **Update a TAXII collection** or **Update a live stream**) shows the error **No public user is configured**. To fix it, choose a user in **Share data corresponding to permissions associated with this user**.
+
+Until it has a user, what the feed serves depends on the configuration key `app:data_sharing:secure_by_default` (`APP__DATA_SHARING__SECURE_BY_DEFAULT`), set by a platform engineer:
+
+- `false`, the default, which the reference deployment keeps: the feed publishes everything that matches its filters, whatever the markings and organizations. The platform logs a warning, at most once an hour per feed, that such feeds will be refused in an upcoming version.
+- `true`: the feed is refused with a `403` answer, such as `The public live stream <id> has no public user: an administrator must configure one to serve it`.
+
+At each start, the platform logs a warning that lists these feeds, one `Public collection without public user` line for each, with its type, ID and name. A platform engineer reads them, you set a user on each feed, then the platform engineer sets the key to `true`, as [Public collections without a public user](/deploy/operate/harden/#public-collections-without-a-public-user) explains.
+
+A public feed always keeps a user: OpenCTI refuses an edit that removes it, with `A user must be configured when the feed is public`, or the same message for a `Taxii collection` or a `stream collection`. Choose another user, or turn the public switch off to make the feed restricted.
 ::::
 
 ::::only{opencti="<7.260811"}
@@ -124,7 +141,7 @@ A consumer tunes what it receives with parameters of the stream URL, or headers 
 | `from` (or the `Last-Event-ID` header) | Starts after this event ID or date. A consumer that reconnects with the last ID it processed misses nothing |
 | `recover` | With `from`, first sends the current state of the objects that changed between `from` and this date, then the live events |
 | `listen-delete=false` | Ignores deletions |
-| `no-dependencies=true` | Skips related objects |
+| `no-dependencies=true` | Skips the relationships of the objects. Their author, markings and other referenced objects are still sent |
 | `with-inferences=true` | Adds the knowledge inferred by the rules engine |
 
 See [Live streams API](/develop/apis/streams/) for the protocol, and [HTTP endpoints](/reference/opencti/http-endpoints/) for how the stream authenticates.
@@ -135,7 +152,7 @@ The platform keeps its recent events in one Redis stream, shared by all live str
 
 The **Consumers** column of :menu[Data > Data sharing > Live streams] shows how many consumers are connected, and the worst health among them:
 
-- **Healthy**: no consumer is falling behind.
+- **Healthy**: no consumer is estimated to lose events within a day. A consumer that already fell out of the retained events also shows as **Healthy**: check its **Time lag**.
 - **Degraded**: a consumer may lose events within a day.
 - **At risk**: a consumer may lose events within an hour.
 
@@ -163,7 +180,7 @@ A connected consumer also follows the rights of its user. Before each batch of e
 :::
 
 :::only{opencti=">=7.261127"}
-A stream read with a browser session, such as one opened with **Open stream**, also ends when that session reaches its maximum lifetime, which a platform engineer sets in `app:session_max_lifetime` (see [End sessions after a fixed time](/opencti/administer/cookies/#end-sessions-after-a-fixed-time)). A consumer that authenticates with an API token is not concerned.
+A restricted stream read with a browser session, such as one opened with **Open stream**, also ends when that session reaches its maximum lifetime, which a platform engineer sets in `app:session_max_lifetime` (see [End sessions after a fixed time](/opencti/administer/cookies/#end-sessions-after-a-fixed-time)). A public stream, or a consumer that authenticates with an API token, is not concerned.
 :::
 
 To cut a consumer off at once, stop or delete its stream.

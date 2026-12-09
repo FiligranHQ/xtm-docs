@@ -32,7 +32,7 @@ One XTM Composer can serve OpenCTI, OpenAEV or both: each platform has its own b
 
 XTM Composer runs the image the catalog names for each integration. To run the FIPS 140-3 or Red Hat Universal Base Image 9 builds of the integrations instead, set `manager.image_tag_suffix` to `-fips` or `-ubi9`. XTM Composer adds it to the tag of each image it deploys, unless the tag already ends with it. An image without tag becomes `latest-fips` or `latest-ubi9`; an image pinned by a `@sha256:` digest runs unchanged. The FIPS image of XTM Composer sets `-fips`. See [Configure XTM Composer](/deploy/integrations/configure-composer/).
 
-An image on a moving tag (`latest`, `rolling` or no tag) changes when its publisher pushes a new build. XTM Composer checks the registry every 10 minutes by default and redeploys the integration when its tag points to a new image. The OpenAEV catalog names every image on `rolling`, so OpenAEV integrations stay current. The OpenCTI catalog names a version, which XTM Composer does not look up: OpenCTI itself moves each connector XTM Composer runs to the latest version of its catalog compatible with the platform, for example after an upgrade. See [when the tag points to a new image](/deploy/integrations/architecture/#when-the-tag-points-to-a-new-image).
+An image on a moving tag (`latest`, `rolling` or no tag) changes when its publisher pushes a new build. For each running integration on a moving tag, XTM Composer asks the registry which image the tag points to, at once and then every 10 minutes by default, and redeploys the integration when it points to a new image. A stopped integration is not looked up. The OpenAEV catalog names every image on `rolling`, so OpenAEV integrations stay current. The OpenCTI catalog names a version, which XTM Composer does not look up: OpenCTI itself moves each connector XTM Composer runs to the latest version of its catalog compatible with the platform, for example after an upgrade. See [when the tag points to a new image](/deploy/integrations/architecture/#when-the-tag-points-to-a-new-image).
 
 ## What it needs
 
@@ -83,14 +83,22 @@ The deployed instances are listed in **Integrations**, **Active** tab.
 - In OpenCTI, only the instances XTM Composer manages can be started and stopped from the interface, and only they show their logs there. In OpenAEV, an executor deployed from the catalog also has **Start**, **Stop** and a **Logs** tab: OpenAEV starts and stops it itself, with or without XTM Composer.
 - You can update the configuration of a managed instance with **Update**. XTM Composer applies it within a few seconds by recreating the container, or by updating the Deployment on Kubernetes.
 - When the image of an integration cannot be pulled, XTM Composer deploys nothing, or keeps the container that runs with its previous configuration, and says so in the **Logs** tab: `[XTM Composer] Connector not deployed` or `[XTM Composer] Connector not updated, the previous deployment is kept`, with the image and the error. It tries again at each pass. On Kubernetes, the cluster pulls, not XTM Composer: the Deployment is created, and until its pod gets the image the logs say `[XTM Composer] Connector waiting for its image`. See [Troubleshoot XTM Composer](/deploy/integrations/troubleshoot/).
-- When the container of an instance crashed or restarted, the **Logs** tab ends with how it ended, such as `[XTM Composer] The previous container ended: reason OOMKilled, exit code 137, at 2026-11-26T10:00:00Z`. On Kubernetes, the tab also keeps the last lines of the previous container or pod. See [what the logs show](/deploy/integrations/architecture/#what-the-logs-show).
+- When the container of an instance restarted or ended with an error, the **Logs** tab ends with how it ended, such as `[XTM Composer] The previous container ended: reason OOMKilled, exit code 137, at 2026-11-26T10:00:00Z`. On Docker, Podman and Portainer, the line shows only while the container is not running; on Docker Swarm, never. On Kubernetes, the tab also keeps the last lines of the previous container or pod. See [what the logs show](/deploy/integrations/architecture/#what-the-logs-show).
 - On Kubernetes and Docker Swarm, the Deployment or the service of an instance takes a name of 63 characters at most. OpenAEV shortens its own instance names to fit, ending them with the first 8 characters of the instance identifier. An OpenCTI instance name that is longer or holds accented letters is converted and ends with 8 characters of a hash. See [how XTM Composer names containers](/deploy/integrations/architecture/#how-it-marks-its-containers).
 - Secrets such as API keys are encrypted when you save them and never shown again.
 - An integration you deployed by hand can be taken over by XTM Composer: see [Migrate to XTM Composer](/deploy/integrations/migrate/).
 
 ## Add your own connectors to the OpenCTI catalog
 
-The OpenCTI catalog lists the connectors of Filigran. To offer connectors you build yourself, list more catalogs in `app:custom_catalogs` (`APP__CUSTOM_CATALOGS`), as a JSON array of file paths the platform can read, inside its container in Docker. Each file is a JSON catalog in the format of the built-in one, with a `contracts` list. XTM Composer can deploy a contract that has `manager_supported` set to `true`, a `config_schema`, a `container_image` and a `container_type`: a contract without the last two makes OpenCTI reject the whole catalog.
+The OpenCTI catalog lists the connectors of Filigran. To offer connectors you build yourself, list more catalogs in `app:custom_catalogs` (`APP__CUSTOM_CATALOGS`), as a JSON array of file paths the platform can read, inside its container in Docker. Each file is a JSON catalog in the format of the built-in one, with a `contracts` list. XTM Composer can deploy a contract that has `manager_supported` set to `true`, a `config_schema`, a `container_image` and a `container_type`. A contract that has `manager_supported` and a `config_schema` but lacks `container_image` or `container_type`, or whose `config_schema` is not a valid JSON schema, makes the catalog fail to load:
+
+:::only{opencti=">=7.261030"}
+OpenCTI rejects that catalog only, and loads the others.
+:::
+
+:::only{opencti="<7.261030"}
+OpenCTI loads no catalog, Filigran's connectors included, until you fix the file.
+:::
 
 :::only{opencti=">=7.261030"}
 An entry can also be an `http://` or `https://` URL, which OpenCTI downloads. The catalog manager loads the catalogs: its keys are in the [Engines, Schedules and Managers](/reference/opencti/configuration/#engines-schedules-and-managers) section of the configuration reference.

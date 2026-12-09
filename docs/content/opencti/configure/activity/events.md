@@ -60,6 +60,10 @@ A message that gives a date or a measure of a change is written in UTC, in Engli
 | `command` | `import`, `export` | Extended | A user asks for a file import or an export of knowledge |
 | `command` | `send` | Audit | An administrator sends an [email template](/opencti/configure/email-templates/) to a user |
 
+:::only{opencti=">=7.261117"}
+A new password that the [password history](/opencti/administer/authentications/#stop-users-from-reusing-a-password) refuses also gives a `mutation` · `unauthorized` audit event, with the status error. Its data gives `operation` `password_reuse` and the account concerned, never the password.
+:::
+
 :::only{opencti=">=7.261127"}
 These events are audit events too, recorded for everyone:
 
@@ -95,7 +99,7 @@ Each run of a [retention policy](/opencti/configure/retention/) that deletes his
 
 ## Extended events
 
-Extended events are recorded only for the users, groups and organizations you [listen to](/opencti/configure/activity/configuration/). Besides the reads, files and commands of the table above, they cover part of the user's own work: the background tasks they launch or delete, the drafts they create or delete, the triggers they create for themselves, the public dashboards they publish or remove, and the dashboards, investigations, playbooks and JSON mappers they duplicate or import. The [audit event reference](/reference/opencti/audit-events/) marks each of them as extended.
+Extended events are recorded only for the users, groups and organizations you [listen to](/opencti/configure/activity/configuration/). Besides the reads, files and commands of the table above, they cover part of the user's own work: the background tasks they launch or delete, the drafts they create or delete, the triggers they create for themselves, the public dashboards they publish or remove, the dashboards, investigations and playbooks they duplicate or import, and the JSON mappers they import. A duplicated JSON mapper is a creation, an audit event. The [audit event reference](/reference/opencti/audit-events/) marks each of them as extended.
 
 Other personal actions are audit events, recorded for everyone: creating, changing or deleting a dashboard or an investigation, a trigger made for someone else, and the changes users make to their own profile. You do not need to listen to a user to see who deleted a dashboard.
 
@@ -143,6 +147,12 @@ Once the audit log reaches your SIEM, the platform is one more system the SOC mo
 
 :::only{opencti=">=7.260811"}
 Refusals by the [IP allow list](/opencti/administer/authentications/) match the failed logins too: their `resource.data.provider` is `ip_whitelist`. When the request had no session or token, the event belongs to the system user and the message names the source IP address instead of an account.
+:::
+
+`auth.ip` is the client address as OpenCTI reads it. Behind a reverse proxy, OpenCTI takes it from `X-Forwarded-For` only when it trusts the proxy; otherwise `auth.ip` is the address of the proxy for every request. The header itself is in `auth.user_metadata` as long as `app:audit_logs:trace_request_headers` lists `x-forwarded-for`, as it does by default. See [Let OpenCTI trust the proxy](/deploy/install/reverse-proxy/#let-opencti-trust-the-proxy).
+
+:::only{opencti=">=7.261207"}
+With `app:http:trust_only_listed_proxies` set to `true`, which `app:http:secure_by_default` also turns on, OpenCTI trusts only loopback and the addresses of `trust_proxy_addresses`. Before you turn it on, list your reverse proxies there, or `auth.ip` gives the address of the proxy in every event.
 :::
 
 :::only{opencti=">=7.261204"}

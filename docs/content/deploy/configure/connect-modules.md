@@ -214,7 +214,7 @@ The list holds `OpenCRQ threat feed`, with `stream_live` set to `true`. In OpenC
 :::
 
 :::only{opencti=">=7.261127"}
-In the other direction, OpenCTI links to OpenCRQ with one setting: `xtm:opencrq_url` (`XTM__OPENCRQ_URL`), the public URL of OpenCRQ. The OpenCRQ entry of the product switcher in the OpenCTI interface opens it, and shows **Platform connected** while it is set. Unset, the entry shows **Get OpenCRQ now** and opens the OpenCRQ page of the Filigran website. By default, OpenCTI makes no call to OpenCRQ, and xtm-docker leaves `xtm:opencrq_api_url` and `xtm:opencrq_token` unset: the link is in the interface only.
+In the other direction, OpenCTI links to OpenCRQ with one setting: `xtm:opencrq_url` (`XTM__OPENCRQ_URL`), the public URL of OpenCRQ. The **OpenCRQ** entry of the product switcher in the OpenCTI interface opens it, with the tooltip **Platform connected** while it is set. Unset, the entry, whose tooltip reads **Get OpenCRQ now**, opens the OpenCRQ page of the Filigran website. By default, OpenCTI makes no call to OpenCRQ, and xtm-docker leaves `xtm:opencrq_api_url` and `xtm:opencrq_token` unset: the link is in the interface only.
 
 When `XTM__OPENCRQ_URL` is empty, OpenCTI reads `xtm:opengrc_url` (`XTM__OPENGRC_URL`) instead: the same URL under the former name of OpenCRQ, OpenGRC, now deprecated. xtm-docker sets both to the public URL of OpenCRQ, for the OpenCTI releases up to 7.261119.0, which read only the former name.
 :::

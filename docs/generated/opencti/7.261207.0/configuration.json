@@ -1,6 +1,6 @@
 {
-  "version": "7.261204.0",
-  "source": "OpenCTI-Platform/opencti@160c555",
+  "version": "7.261207.0",
+  "source": "OpenCTI-Platform/opencti@de2a8a2",
   "themes": [
     "Basic parameters",
     "Network and security",
@@ -848,6 +848,19 @@
       "description": "Additional connector catalogs to load, as a list of local file paths or `http(s)://` URLs, next to the built-in catalog. Support may be removed in a later version."
     },
     {
+      "key": "app:data_sharing:secure_by_default",
+      "env": "APP__DATA_SHARING__SECURE_BY_DEFAULT",
+      "type": "boolean",
+      "declared": true,
+      "read": true,
+      "files": [
+        "modules/dataSharing/dataSharing-utils.ts"
+      ],
+      "default": false,
+      "theme": "Network and security",
+      "description": "How the platform serves a public CSV feed, TAXII collection or live stream that has no public user, such as one made public in an earlier version. `false`: served with full access to the platform data, ignoring markings and organizations, with a warning at most once an hour per collection. `true`: refused with a `403` answer, `The public <type> <id> has no public user: an administrator must configure one to serve it`. At each start, the platform logs the public collections without a user, one line each. `false` by default for now; a later version turns it on by default. Choose a user on each collection, then set it to `true`."
+    },
+    {
       "key": "app:data_sharing:taxii:max_pagination_result",
       "env": "APP__DATA_SHARING__TAXII__MAX_PAGINATION_RESULT",
       "type": "number",
@@ -1295,7 +1308,20 @@
       ],
       "default": false,
       "theme": "Network and security",
-      "description": "Default of the HTTP protections that do not set their own option. When `true`, the rate limit is 30,000 requests per 60 seconds (`app:rate_protection:max_requests`, `app:rate_protection:time_window`), a JSON request body is limited to `10mb` (`app:max_payload_body_size`), the pages of the platform refuse `http://` resources (`app:allow_unsecure_http_resources`), and outgoing requests follow 5 redirects (`app:http:max_redirects`). It does not send `upgrade-insecure-requests`: only an explicit `app:allow_unsecure_http_resources` set to `false` does. `false` by default for now, and the platform logs a warning at start; a later version turns it on by default. An explicit value of the other keys always wins."
+      "description": "Default of the HTTP protections that do not set their own option. When `true`, the rate limit is 30,000 requests per 60 seconds (`app:rate_protection:max_requests`, `app:rate_protection:time_window`), a JSON request body is limited to `10mb` (`app:max_payload_body_size`), the pages of the platform refuse `http://` resources (`app:allow_unsecure_http_resources`), and outgoing requests follow 5 redirects (`app:http:max_redirects`). From 7.261207, it also trusts only loopback and `trust_proxy_addresses` as reverse proxies (`app:http:trust_only_listed_proxies`). It does not send `upgrade-insecure-requests`: only an explicit `app:allow_unsecure_http_resources` set to `false` does. `false` by default for now, and the platform logs a warning at start; a later version turns it on by default. An explicit value of the other keys always wins."
+    },
+    {
+      "key": "app:http:trust_only_listed_proxies",
+      "env": "APP__HTTP__TRUST_ONLY_LISTED_PROXIES",
+      "type": "boolean",
+      "declared": false,
+      "read": true,
+      "files": [
+        "http/httpConfig.ts"
+      ],
+      "default": "HTTP_SECURE_BY_DEFAULT",
+      "theme": "Network and security",
+      "description": "Which reverse proxies give the client IP address, protocol and host (`X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`). `false`: loopback, every link-local and private address, and `trust_proxy_addresses`; the platform then logs a warning at start, and another for each unlisted address that sets these headers (each at most once an hour, at most 1,000 addresses an hour). `true`: only loopback and `trust_proxy_addresses`. Unset, it takes the value of `app:http:secure_by_default`, so `false` by default for now; a later version turns it on by default. List your proxies in `trust_proxy_addresses` before you set it to `true`."
     },
     {
       "key": "app:https_cert:ca",
@@ -5769,11 +5795,11 @@
       "declared": true,
       "read": true,
       "files": [
-        "http/httpPlatform.js"
+        "http/httpConfig.ts"
       ],
       "default": [],
       "theme": "Network and security",
-      "description": "Additional addresses or CIDR ranges of reverse proxies the platform trusts, on top of loopback, link-local and private addresses. Requests from a trusted proxy get their client IP from the `X-Forwarded-For` header."
+      "description": "Additional addresses or CIDR ranges of reverse proxies the platform trusts, on top of loopback, link-local and private addresses. A request from a trusted proxy gets its client IP address, protocol and host from the `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` headers. From 7.261207, link-local and private addresses are trusted only while `app:http:trust_only_listed_proxies` is `false`, its default, and the list may also be a comma-separated string (`TRUST_PROXY_ADDRESSES=10.20.0.5,10.20.1.0/24`). Each entry is then an IP address, a CIDR range, `loopback`, `linklocal` or `uniquelocal`: any other entry, or one that is not a string, stops the start with `Trusted proxies configuration is invalid`."
     },
     {
       "key": "workflow_status_cleanup_manager:enabled",

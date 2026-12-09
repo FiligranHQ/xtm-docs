@@ -32,6 +32,25 @@ A change is **deprecated** in the version that announces it, while the old behav
 
 ## OpenCTI
 
+:::only{opencti=">=7.261207"}
+| Change | Deprecated in | Changed in |
+| --- | --- | --- |
+| [Public collections without a public user](#opencti-7-261207-0) | 7.261207.0 | |
+| [Proxies trusted only when listed](#opencti-7-261207-0) | 7.261207.0 | 7.261207.0, with `app:http:secure_by_default` on |
+| [Templates refuse HTML comment markers in their code](#opencti-7-261204-0) | | 7.261204.0 |
+| [Removal of the filter script](#opencti-7-260401-0) | | 7.260401.0 |
+| [SSO in the Enterprise Edition, configured in the UI](/deploy/upgrade/breaking-changes/opencti/7-260224-sso-migration/) | | 7.260224.0 |
+| [Encryption key, tokens, XTM Composer and OpenAEV versions](#opencti-7-260224-0) | | 7.260224.0 |
+| [Metrics renamed in client-python](/deploy/upgrade/breaking-changes/opencti/6-8-client-python-metrics/) | | 6.8 |
+| [Scenario generation placeholders](/deploy/upgrade/breaking-changes/opencti/6-5-scenario-generation/) | 6.5 | 6.8 |
+| [Promote to indicator](/deploy/upgrade/breaking-changes/opencti/6-2-promote-to-indicator/) | 6.2 | 6.8 |
+| [Stream connectors data import](/deploy/upgrade/breaking-changes/opencti/6-3-stream-connectors/) | 6.3 | 6.6 |
+| [Functions allowed in webhook templates](#opencti-6-4-11) | | 6.4.11 |
+| [SAML authentication](/deploy/upgrade/breaking-changes/opencti/6-2-saml-authentication/) | | 6.2 |
+| [New filter API](/deploy/upgrade/breaking-changes/opencti/5-12-filters/) | | 5.12 |
+:::
+
+:::only{opencti="<7.261207"}
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
 | [Templates refuse HTML comment markers in their code](#opencti-7-261204-0) | | 7.261204.0 |
@@ -45,6 +64,29 @@ A change is **deprecated** in the version that announces it, while the old behav
 | [Functions allowed in webhook templates](#opencti-6-4-11) | | 6.4.11 |
 | [SAML authentication](/deploy/upgrade/breaking-changes/opencti/6-2-saml-authentication/) | | 6.2 |
 | [New filter API](/deploy/upgrade/breaking-changes/opencti/5-12-filters/) | | 5.12 |
+:::
+
+:::only{opencti=">=7.261207"}
+### OpenCTI 7.261207.0
+
+**Public collections without a public user.** No migration. A public CSV feed, TAXII collection or live stream is read with the rights of its public user. A collection made public before that setting existed may have none: OpenCTI still serves it with full access to the platform data, ignoring markings and organizations, and an upcoming version refuses it by default. At each start, OpenCTI logs `[OPENCTI] Some public collections have no public user`, then one `[OPENCTI] Public collection without public user` line for each, with its type, ID and name. These warnings need `APP__APP_LOGS__LOGS_LEVEL=warn` at least: xtm-docker sets `error`, which hides them. Choose a user for each collection, then set `APP__DATA_SHARING__SECURE_BY_DEFAULT=true` to refuse the ones left without a user now, with `The public <type> <id> has no public user: an administrator must configure one to serve it`. See [Public collections without a public user](/deploy/operate/harden/#public-collections-without-a-public-user).
+
+The same release changes the edits of these collections through the API:
+
+- An edit that clears the user of a collection that is public is refused, with `A user must be configured when the feed is public`, or the same message for a Taxii collection or a stream collection. Before, only an edit that made a collection public without a user was refused.
+- An edit of a TAXII collection or a live stream that sets its public switch, or its public user, twice in one input list is refused, with `<key> can only be set once per edit`, such as `taxii_public_user_id can only be set once per edit`.
+
+**Proxies trusted only when listed.** OpenCTI takes the client address from `X-Forwarded-For`, and the protocol and host from `X-Forwarded-Proto` and `X-Forwarded-Host`, only from a proxy it trusts. `app:http:trust_only_listed_proxies` (`APP__HTTP__TRUST_ONLY_LISTED_PROXIES`) decides which ones:
+
+| Value | Proxies trusted |
+| --- | --- |
+| `false` | Loopback, every link-local and private address, and `trust_proxy_addresses`, as before |
+| `true` | Loopback and `trust_proxy_addresses` only |
+
+Its default is the value of `app:http:secure_by_default`, `false` unless you set it; xtm-docker sets neither key. While it is `false`, OpenCTI logs a warning at each start, and an upcoming version turns it on by default. It also logs `[HTTP] An address that is not listed in trust_proxy_addresses sets the client IP address, protocol or host` for each unlisted link-local or private address whose headers it uses, with that address in `proxy_address`.
+
+A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the listed proxies after the upgrade. A reverse proxy on a private address that `TRUST_PROXY_ADDRESSES` does not list then becomes the client address of every request: in the rate limiting, the IP access allow list and the activity logs. Before you upgrade, list your reverse proxies in `TRUST_PROXY_ADDRESSES`, which now also takes a comma-separated list, such as `10.20.0.5,10.20.1.0/24`. To keep the old trust until then, set `APP__HTTP__TRUST_ONLY_LISTED_PROXIES=false`. An entry that is not an IP address, a CIDR range, `loopback`, `linklocal` or `uniquelocal` stops OpenCTI at start, with `[OPENCTI] Trusted proxies configuration is invalid`. See [Trust only your reverse proxies](/deploy/operate/harden/#trust-only-your-reverse-proxies).
+:::
 
 ### OpenCTI 7.261204.0
 

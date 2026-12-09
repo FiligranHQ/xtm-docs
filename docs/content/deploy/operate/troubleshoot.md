@@ -179,6 +179,10 @@ OpenCTI reports the errors of the bundles it could not write in the works of eac
 | `INCORRECT_OBSERVABLE_FORMAT` | The value of an observable is not valid for its type, such as an IPv4 address that is not one |
 | `INDICATOR_PATTERN_EXCLUDED` | The pattern of an Indicator contains a value of one of your exclusion lists, so the Indicator is rejected on purpose, and the relationships that point to it fail with `MISSING_REFERENCE_ERROR`; the rest of the bundle is imported. The error gives the value and the list. If the value should not be excluded, edit the list in :menu[Settings > Customization > Exclusion lists] |
 
+:::only{opencti=">=7.261207"}
+An `INCORRECT_INDICATOR_FORMAT` error gives the cause in the `reason` of its data: the class and message of the error the pattern's validator raised, cut at 1,000 characters. The error of the connector's work shows it, so you know what to change in the pattern. OpenCTI checks the patterns of type STIX, YARA, Sigma, Snort, Suricata and EQL, and accepts the other types without checking them.
+:::
+
 ## Elasticsearch errors
 
 | Error | Meaning and fix |

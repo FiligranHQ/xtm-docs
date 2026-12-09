@@ -4854,7 +4854,7 @@
       ],
       "default": [],
       "theme": "Network and security",
-      "description": "Additional addresses or CIDR ranges of reverse proxies the platform trusts, on top of loopback, link-local and private addresses. Requests from a trusted proxy get their client IP from the `X-Forwarded-For` header."
+      "description": "Additional addresses or CIDR ranges of reverse proxies the platform trusts, on top of loopback, link-local and private addresses. A request from a trusted proxy gets its client IP address, protocol and host from the `X-Forwarded-For`, `X-Forwarded-Proto` and `X-Forwarded-Host` headers. From 7.261207, link-local and private addresses are trusted only while `app:http:trust_only_listed_proxies` is `false`, its default, and the list may also be a comma-separated string (`TRUST_PROXY_ADDRESSES=10.20.0.5,10.20.1.0/24`). Each entry is then an IP address, a CIDR range, `loopback`, `linklocal` or `uniquelocal`: any other entry, or one that is not a string, stops the start with `Trusted proxies configuration is invalid`."
     },
     {
       "key": "xtm:auth:token_ttl",

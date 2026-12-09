@@ -39,7 +39,11 @@ APP__URI_DENY_LIST='["internal-service.local","*.corp.internal","localhost:4200"
 | `*.mydomain.com` | Every subdomain of `mydomain.com`, and `mydomain.com` itself |
 | `localhost:4200` | That host on that port only |
 
-Matching ignores case. A JSON feed also checks the URL after it puts its variables in, and each next link it follows, so a variable cannot hide a denied host.
+Matching ignores case. A JSON feed also checks each redirect the source answers with, the URL after it puts its variables in, and each next link it follows, so neither a redirect nor a variable can lead it to a denied host.
+
+:::only{opencti=">=7.261207"}
+The TAXII, RSS and CSV feeds check each redirect too, at each run, and so does the test of a CSV feed. A redirect to a denied host fails the fetch with `This URI is not allowed for ingestion.`, and the feed's **Logs** show the failure.
+:::
 ::::
 
 ::::only{opencti="<7.260811"}
@@ -69,7 +73,7 @@ The TAXII, RSS, CSV and JSON feeds, the OpenCTI streams and the notifiers follow
 
 | Key | Environment variable | Default | Effect |
 | --- | --- | --- | --- |
-| `app:http:max_redirects` | `APP__HTTP__MAX_REDIRECTS` | `21`, or `5` when `app:http:secure_by_default` is `true` | Number of redirects a request follows. `0` follows none. A request that needs more fails with `Maximum number of redirects exceeded` |
+| `app:http:max_redirects` | `APP__HTTP__MAX_REDIRECTS` | `21`, or `5` when `app:http:secure_by_default` is `true` | Number of redirects a request follows. With `0`, a request that gets a redirect fails on it, with the redirect's status code (`Request failed with status code 302`); with a higher value, a request that needs more fails with `Maximum number of redirects exceeded` |
 
 A value that is not a whole number of zero or more falls back to the default, with a warning in the log at start. Lower the limit when you want a feed to fail rather than wander through a chain of redirects; raise it when a source sits behind several redirecting gateways. See [Secure HTTP defaults](/deploy/operate/harden/#secure-http-defaults).
 ::::
@@ -138,7 +142,7 @@ The sync manager follows the remote streams of OpenCTI streams.
 | Key | Environment variable | Default | Effect |
 | --- | --- | --- | --- |
 | `sync_manager:enabled` | `SYNC_MANAGER__ENABLED` | `true` | Turns every OpenCTI stream on or off |
-| `sync_manager:interval` | `SYNC_MANAGER__INTERVAL` | `10000` | Time between two checks for streams to start or stop, in milliseconds |
+| `sync_manager:interval` | `SYNC_MANAGER__INTERVAL` | `10000` | How often a platform node tries to take the sync manager lock, in milliseconds. The node that holds it checks every 2 seconds, a delay fixed in the code, for streams to start or stop |
 | `sync_manager:lock_key` | `SYNC_MANAGER__LOCK_KEY` | `sync_manager_lock` | Redis lock that lets only one platform node run the streams |
 
 ::::only{opencti=">=7.260811"}

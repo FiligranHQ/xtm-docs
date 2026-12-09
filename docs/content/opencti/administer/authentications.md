@@ -392,8 +392,21 @@ While the switch is on, a warning tells you when no session can be logged out th
 When you turn the switch on, **Excluded from IP check** fills in so that you do not lock out what keeps the platform running: your own account, the `admin` account (a single entry when you are logged in as admin), and the **Default group for Service accounts** when one is set in [Set platform security policies](/opencti/administer/policies/). Add others with **Add user, group or organization**, for example the analysts who travel. Remove an entry with its cross. Removing your own account or the group of service accounts first asks you to confirm in **Remove exclusion**; any other entry goes at once. Nothing applies until you click **Save**. Turning the switch off and clicking **Save** also empties the address list and the exclusions.
 
 ::screenshot{id=opencti-authentications-ip-allow-list alt="The IP access allow list card with Enable IP allow list turned on, the Allowed IP addresses text area, and the Excluded from IP check list that OpenCTI filled with the admin account and the Connectors group."}
+:::
 
+:::only{opencti=">=7.260811 <7.261207"}
 OpenCTI reads the client address from `X-Forwarded-For` when the reverse proxy reaches it from a loopback, link-local or private address. Behind a proxy at another address, add that address to `trust_proxy_addresses` (see [Network and security](/reference/opencti/configuration/#network-and-security)). Otherwise every request seems to come from the proxy.
+:::
+
+:::only{opencti=">=7.261207"}
+The IP allow list checks the client address that OpenCTI reads from `X-Forwarded-For`, and OpenCTI reads that header only from a reverse proxy it trusts. Which proxies it trusts depends on `app:http:trust_only_listed_proxies` (`APP__HTTP__TRUST_ONLY_LISTED_PROXIES`), whose default is the value of `app:http:secure_by_default`, `false` unless you set it:
+
+| `app:http:trust_only_listed_proxies` | Proxies OpenCTI trusts |
+| --- | --- |
+| `false` | A loopback, link-local or private address, and the entries of `trust_proxy_addresses` |
+| `true` | A loopback address and the entries of `trust_proxy_addresses` only |
+
+A request through a proxy that OpenCTI does not trust seems to come from the proxy, so the list allows or refuses the proxy's address instead of the user's. Before you set the key to `true`, list your reverse proxies in `trust_proxy_addresses` (`TRUST_PROXY_ADDRESSES`), for example `TRUST_PROXY_ADDRESSES=10.20.0.5`. See [Trust only your reverse proxies](/deploy/operate/harden/#trust-only-your-reverse-proxies).
 :::
 
 :::example[Harden the login of the hotel group platform]

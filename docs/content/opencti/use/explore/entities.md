@@ -38,7 +38,7 @@ The **Sectors** list is a tree: subsectors appear under their parent, and the se
 
 1. Open :menu[Entities > Sectors], or the entry of the victim you follow, and search its name.
 2. Open it, then the **Knowledge** tab. Its **Overview** summarizes what is known about the victim.
-3. In the side menu, open **All threats** to list everything that targets it, or one entry, such as **Intrusion sets** or **Campaigns**, to list one kind. The number beside an entry counts its relationships.
+3. In the side menu, open **All threats** to list everything that targets it, or one entry, such as **Intrusion sets** or **Campaigns**, to list one kind. The number beside an entry counts the relationships of any type, not only **targets**, between the victim and objects of that kind. The count of **All threats** leaves out the malware, tools and attack patterns its list shows.
 4. Switch the list to **Relationships view** to see how sure and how recent each targeting is. **Start time** and **Stop time** say when it happened, as the source states it; **Platform creation date** says when it reached OpenCTI. See [Lists of linked objects](/opencti/use/explore/#lists-of-linked-objects).
 5. Click a line to open the relationship and check its sources: see [The page of a relationship](/opencti/use/explore/#the-page-of-a-relationship).
 
@@ -51,19 +51,20 @@ The **Overview** of **Knowledge** is the same for every victim:
 - **Total reports**, **Total observables** and **Total relations**, each with its change over the last **30 days**: is the victim getting more attention?
 - **Distribution of reports**: the reports that contain the victim, by author. One author alone means one source shapes everything you know about it.
 - **Top 10 threats targeting this entity**: the threat actors, intrusion sets, campaigns and malware with a **targets** relationship to the victim, ranked by number of relationships.
-- **Sightings distribution** counts the sightings of the object itself, so it stays empty on a victim, where things are seen. What was seen at the victim is in its **Sightings** tab.
+- **Sightings distribution** counts the sightings of the object itself, such as an event that was seen somewhere. On a sector, an organization, a person or a system it is usually empty: what was seen at the victim is in its **Sightings** tab.
 
 The side menu lists the threats that target the victim, then what describes the victim itself:
 
 | Entry | Lists | On |
 | --- | --- | --- |
 | **All threats**, **Threat actors**, **Intrusion sets**, **Campaigns**, **Incidents**, **Malware**, **Tools** | What targets the victim. For an organization, **Threat actors** also lists the actors it employs | Every type except security platforms |
-| **Attack patterns** | Only the attack patterns recorded as targeting the victim itself. The techniques of the threats that target it are on each threat's own **Attack patterns** | Every type |
+| **Attack patterns** | Only the attack patterns recorded as targeting the victim itself. The techniques of the threats that target it are on each threat's own **Attack patterns**. On a security platform, the techniques it should cover: see [Match threats with your security platforms](#match-threats-with-your-security-platforms) | Every type |
 | **Organizations** | For a sector, the organizations in it; for an organization or a person, the organizations it is part of | Sectors, organizations, individuals |
 | **Sectors**, **Individuals**, **Used tools** | The sectors the organization belongs to, its people, the tools it uses | Organizations |
 | **Locations** | Where the victim is located | Organizations, individuals, events |
-| **Vulnerabilities** | The vulnerabilities the organization or system has: its exposure | Organizations, systems |
-| **Observables**, **Related entities** | What a source linked to the victim without a more precise relationship (**related to**) | Every type except security platforms |
+| **Vulnerabilities** | The vulnerabilities the system has: its exposure. For an organization, those it has and those a source linked to it with **related to** | Organizations, systems |
+| **Observables** | What a source linked to the victim without a more precise relationship (**related to**) | Every type except security platforms |
+| **Related entities** | What a source linked to the object without a more precise relationship (**related to**) | Every type |
 
 :::only{opencti=">=7.260811"}
 An organization also lists, under **Infrastructures**, the infrastructures that belong to it.
@@ -99,6 +100,34 @@ A name reads **Restricted** when the sighted object carries a marking you cannot
 
 On Grand Meridian Hotels, the domain `booking-velvetharbor.example` was seen 14 times on the night of January 8, 2026, and `203.0.113.10` 3 times in December 2025. Both indicate Velvet Harbor: the targeting is no longer only reported, it reached the hotel chain. The third line is the event **European Hospitality Summit 2026**, seen 4 times from January 5 to 8: the booking requests that named it reached the front desk. Its **Name** stays empty in the list; open the line to see which event it is.
 
+## Record what was seen at a victim
+
+A sighting recorded from a victim's page says that a threat, a malware, a tool, a vulnerability, an indicator or an observable was seen at that victim. Use it when a member organization reports what its security tools caught and no connector brings it in. Your role needs **Create / Update knowledge**.
+
+:::steps
+
+1. Open the victim, such as an organization in :menu[Entities > Organizations], then its **Sightings** tab.
+2. Click **Create Sighting**. The **Create a sighting** panel opens on the objects you can pick: threat actors, intrusion sets, campaigns, malware, tools, vulnerabilities, indicators and observables, the latest created first.
+3. Search for what was seen, then click it.
+4. Set **Count**, the number of times it was seen, then **First seen** and **Last seen**: the count starts at 1 and both dates at the start of today. Leave **False positive** off unless the activity turned out to be legitimate.
+5. Click **Create**. The sighting shows in the **Sightings** tab of the victim and in :menu[Events > Sightings].
+
+:::
+
+:::only{opencti=">=7.261207"}
+The panel holds every kind of object in one list, and its search field finds an observable, such as an IP address or a URL, the same way as a threat or an indicator.
+
+::screenshot{id=opencti-entities-organization-sighting-create alt="The Create a sighting panel opened from the Sightings tab of Grand Meridian Hotels: one list of the latest created objects, each with the icon of its type, under a search field and a message that the search finds more."}
+:::
+
+:::only{opencti="<7.261207"}
+The panel lists the latest threats, malware, tools, vulnerabilities and indicators first, then the latest observables in a second list. Its search field searches both lists.
+:::
+
+:::example[Record the proxy of Velvet Harbor seen at Grand Meridian Hotels]
+On January 9, 2026, the firewall of Grand Meridian Hotels blocked 6 connections to `198.51.100.7`, the proxy that relays the fake booking pages of Velvet Harbor. Open :menu[Entities > Organizations], then **Grand Meridian Hotels**, then **Sightings**, and click **Create Sighting**. Search `198.51.100.7` and click the IP address in the list. Set **Count** to 6, and **First seen** and **Last seen** to January 9, 2026, then click **Create**. The IP address now shows in the **Sightings** tab of the hotel chain, beside the earlier sightings of the indicators of Velvet Harbor.
+:::
+
 ## Read the details of each type
 
 **Details**, on **Overview**, holds what makes each type useful to your analysis:
@@ -129,7 +158,7 @@ A system can describe one of your own assets, such as the booking platform of a 
 | **Platform** | An operating system, such as **Linux** or **Windows**, or a kind of platform, such as **Container** | What it runs on |
 | **Asset owner** | Free text | Who to contact about it |
 
-The values of **Criticality** and **Internet facing** are fixed; the other lists are vocabularies an administrator can extend in [Taxonomies](/opencti/configure/taxonomies/). Every field is optional.
+The values of **Criticality** and **Internet facing** are fixed; the other lists are vocabularies an administrator can extend in [Taxonomies](/opencti/configure/taxonomies/). Every field is optional, unless an administrator made it mandatory in the customization of the System type: see [Customize entity types](/opencti/configure/entities/#make-attributes-mandatory-and-set-default-values).
 
 :::only{opencti=">=7.261124"}
 A system can also be a code asset your teams build and ship: choose the category **Source code**, then **Code repository**, **CI/CD pipeline**, **Package registry**, **Software package** or **Other code asset**. A platform upgraded from an earlier version gets this category and its subcategories too. Renaming a category keeps its subcategories.

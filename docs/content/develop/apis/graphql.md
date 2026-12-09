@@ -216,7 +216,7 @@ Each attribute of the answer gives:
 | --- | --- |
 | `name` | The key to send in the `input` of a mutation, such as `report_types` |
 | `type` | `string`, `date`, `numeric`, `boolean` or `object`. `ref` for a link to other objects: `createdBy`, `objectMarking`, `objectLabel`, `externalReferences` |
-| `label`, `description` | The name the interface shows, and what the attribute holds, such as `Date when the report was published, in ISO 8601.` for `published`. `null` for most attributes of the internal types of the platform |
+| `label`, `description` | The name the interface shows, and what the attribute holds, such as `Date when the report was published, in ISO 8601.` for `published`. `label` is the attribute name when the attribute has no label of its own. `description` is `null` for most attributes of the internal types of the platform |
 | `mandatory` | Whether a creation must set it: the data model requires it, or an administrator made it mandatory in the [settings of the type](/opencti/configure/entities/#make-attributes-mandatory-and-set-default-values). `externalReferences` is mandatory when the type enforces references |
 | `multiple` | Whether it takes a list of values |
 | `defaultValues` | The default values set in the settings of the type, each with its `id` and `name`: the ID and the name of an object for a `ref`, the value itself otherwise. Never set for `objectMarking`, whose default is the default markings of the creator's group |
@@ -347,6 +347,10 @@ The errors you meet first:
 | `VALIDATION_ERROR` | A value breaks a rule, such as `The score should be an integer between 0 and 100`; `extensions.data.field` names the field | Fix the value |
 | `RESOURCE_NOT_FOUND` | A query with `__schema` while introspection is turned off: `GraphQL introspection not authorized!` | Read the schema from `/schema` or from the schema reference, or decide from the version (`about { version }`) |
 
+:::only{opencti=">=7.261207"}
+An indicator whose pattern the platform cannot parse fails with `FUNCTIONAL_ERROR` and a message such as `Indicator of type stix is not correctly formatted.`, on creation and when a script changes its `pattern`. OpenCTI checks the `stix`, `yara`, `sigma`, `snort`, `suricata` and `eql` pattern types. `extensions.data.doc_code` is `INCORRECT_INDICATOR_FORMAT`, and `extensions.data.reason` gives the error of the validator: its class, a colon, then its message, such as `ValueError:` followed by the messages of the STIX pattern validator, separated by semicolons. The reason stops at 1,000 characters. Read it to fix the pattern, then send the mutation again.
+:::
+
 :::only{opencti="<7.261127"}
 A query that reads one type with `__type`, such as `__type(name: "Connector")`, counts as introspection: while introspection is turned off, it is refused like `__schema`.
 :::
@@ -355,7 +359,7 @@ A query that reads one type with `__type`, such as `__type(name: "Connector")`, 
 A query that reads one type with `__type`, such as `__type(name: "Connector")` to test whether a field exists, is answered even while introspection is turned off. Such a query needs an authenticated user. A platform with the [secure GraphQL defaults](/deploy/operate/harden/#secure-graphql-defaults) on (`app:graphql:secure_by_default`) refuses it like `__schema`.
 :::
 
-The platform also limits each client, by address and user agent, to 10,000 requests a second by default (`app:rate_protection:max_requests`, `app:rate_protection:time_window`). Beyond it, the answer is HTTP `429` with `{"message":"Too many requests, please try again later."}`. The [errors reference](/reference/opencti/errors/#common-errors-and-what-to-do) lists every message and what to do.
+The platform also limits each client, by address and user agent, to 10,000 requests a second by default (`app:rate_protection:max_requests`, `app:rate_protection:time_window`). Beyond it, the answer is HTTP `429` with `{"message":"Too many requests, please try again later."}`. Behind a reverse proxy, the address is the one of your script only when OpenCTI trusts that proxy; otherwise it is the proxy's address, for every client behind it, as [Let OpenCTI trust the proxy](/deploy/install/reverse-proxy/#let-opencti-trust-the-proxy) explains. The [errors reference](/reference/opencti/errors/#common-errors-and-what-to-do) lists every message and what to do.
 
 :::only{opencti=">=7.261119"}
 A platform with the [secure HTTP defaults](/deploy/operate/harden/#secure-http-defaults) on allows 30,000 requests per 60 seconds instead, unless its platform engineer sets these two keys. It also refuses a request body over 10 MB unless `app:max_payload_body_size` is set: split a large STIX bundle sent to `stixBundlePush` into smaller ones.

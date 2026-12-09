@@ -59,6 +59,10 @@ A connector can combine these: a stream connector listens to a live stream and w
 
 Both capabilities sit under **API usage with authorization header** in the role editor. A user creates tokens in the **API access** card of their profile, with a duration from 30 days to unlimited: see [Get an API token](/develop/apis/graphql/#get-an-api-token). On top of that, CSV feeds, TAXII collections and live streams need **Access data sharing**, and one made public needs no credential at all.
 
+:::only{opencti=">=7.261207"}
+A public CSV feed, TAXII collection or live stream answers with the rights of the public user set on it. One that has no public user depends on `app:data_sharing:secure_by_default`. With `false`, the default, OpenCTI serves it with full access to the platform data, ignoring markings and organizations. With `true`, it refuses it with HTTP `403` and the message `… has no public user: an administrator must configure one to serve it`. See [What every feed shares](/opencti/use/share/feeds/#what-every-feed-shares).
+:::
+
 :::only{opencti=">=7.261127"}
 Prefer the API token: Basic authentication sends a password with every request. An administrator can turn it off for the whole platform with **Allow API Basic authentication**, and a new platform starts with it off. With `app:authentication:secure_by_default` set to `true`, the platform also refuses it to the accounts that two-factor authentication applies to. See [Send a first request](/develop/apis/graphql/#send-a-first-request).
 :::
@@ -86,6 +90,10 @@ XTM One exposes OpenCTI to any MCP client, such as Cursor or an AI agent your te
 
 :::only{opencti=">=7.261119"}
 A platform that turns on the secure HTTP defaults (`app:http:secure_by_default` set to `true`) applies stricter limits to the keys it leaves unset: 30,000 requests a minute per client, and 10 MB per request body. Ask the platform engineer which values your platform runs with before you size a bulk import. See [Rate limiting](/deploy/operate/harden/#rate-limiting).
+:::
+
+:::only{opencti=">=7.261207"}
+The rate limit counts requests by client address and user agent. Behind a reverse proxy, OpenCTI reads the client address from the proxy's `X-Forwarded-For` header only when it trusts the proxy; otherwise every client behind it has the proxy's address, and the clients with the same user agent share one limit. With `app:http:trust_only_listed_proxies` set to `true`, which `app:http:secure_by_default` also turns on, OpenCTI trusts only loopback and the addresses of `trust_proxy_addresses`. See [Let OpenCTI trust the proxy](/deploy/install/reverse-proxy/#let-opencti-trust-the-proxy).
 :::
 
 A platform engineer changes them in the configuration: see the [configuration reference](/reference/opencti/configuration/).

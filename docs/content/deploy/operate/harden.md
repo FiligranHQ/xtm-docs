@@ -120,11 +120,55 @@ A request is not limited when it matches any of the three lists. For example, 5,
 Unset, `app:rate_protection:max_requests` and `app:rate_protection:time_window` follow `app:http:secure_by_default`: 30,000 requests per 60 seconds when it is `true`. See [Secure HTTP defaults](#secure-http-defaults).
 :::
 
-Behind a reverse proxy, OpenCTI limits each client by the address in the proxy's `X-Forwarded-For` header only when it trusts the proxy. Loopback, link-local and private addresses are trusted.
+Behind a reverse proxy, OpenCTI limits each client by the address in the proxy's `X-Forwarded-For` header only when it trusts the proxy.
 
-:::only{opencti=">=7.260811"}
+:::only{opencti="<7.261207"}
+Loopback, link-local and private addresses are trusted.
+:::
+
+:::only{opencti=">=7.260811 <7.261207"}
 Add the address of a proxy outside these ranges to `trust_proxy_addresses`.
 :::
+
+:::only{opencti=">=7.261207"}
+`trust_proxy_addresses` and `app:http:trust_only_listed_proxies` decide which proxies OpenCTI trusts: see [Trust only your reverse proxies](#trust-only-your-reverse-proxies).
+:::
+
+:::::only{opencti=">=7.261207"}
+### Trust only your reverse proxies
+
+OpenCTI takes the client IP address from `X-Forwarded-For`, and the protocol and host from `X-Forwarded-Proto` and `X-Forwarded-Host`, only from a proxy it trusts. The client address is what the [rate limiting](#rate-limiting), the **IP access allow list** of [Authentications](/opencti/administer/authentications/) and the activity and audit logs use. When `app:base_url` is not set, OpenCTI also builds its own links from the protocol and host. A trusted address can write these headers: trust only your reverse proxies.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `trust_proxy_addresses` (`TRUST_PROXY_ADDRESSES`) | `[]` | Your reverse proxies: IP addresses, CIDR ranges, or the names `loopback`, `linklocal` and `uniquelocal`. A JSON array, or a comma-separated string such as `10.20.0.5,10.20.1.0/24` |
+| `app:http:trust_only_listed_proxies` (`APP__HTTP__TRUST_ONLY_LISTED_PROXIES`) | The value of `app:http:secure_by_default`, `false` by default | `false`: OpenCTI trusts loopback, every link-local and private address, and the listed proxies. `true`: only loopback and the listed proxies |
+
+An entry of `trust_proxy_addresses` that is none of these stops OpenCTI at start, with `[OPENCTI] Trusted proxies configuration is invalid` and the cause `Invalid trust_proxy_addresses: each entry must be an IP address, a CIDR range, loopback, linklocal or uniquelocal`.
+
+While `app:http:trust_only_listed_proxies` is `false`, OpenCTI logs a warning at each start, and a later version turns it on by default. It also logs `[HTTP] An address that is not listed in trust_proxy_addresses sets the client IP address, protocol or host` for each link-local or private address that sets these headers without being listed, with that address in `proxy_address`. Each address is logged at most once an hour, and at most 1,000 addresses an hour. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides these warnings: set it to `warn` while you look for your proxies.
+
+::::steps
+1. Read the `proxy_address` of each `[HTTP] An address that is not listed` warning, and keep the addresses of your reverse proxies. Do not list an address that every client comes through, such as the gateway of a Docker bridge network or a Kubernetes node: every client could then choose its IP address again.
+2. List your proxies in `TRUST_PROXY_ADDRESSES`, then trust only them:
+
+   ```yaml
+   - TRUST_PROXY_ADDRESSES=10.20.0.5
+   - APP__HTTP__TRUST_ONLY_LISTED_PROXIES=true
+   ```
+
+3. Apply the change with `docker compose up -d`.
+
+   :::verify
+   ```bash
+   docker compose logs opencti | grep 'accepted from every link-local and private address'
+   ```
+   With the logs at `warn`, no line appears after the restart: OpenCTI trusts only loopback and your listed proxies.
+   :::
+::::
+
+Here the Nginx of `10.20.0.5` gives the client address of each request, and OpenCTI ignores these headers from every other address but loopback.
+:::::
 
 ### GraphQL query limits
 
@@ -182,7 +226,7 @@ It is `false` by default, and OpenCTI logs a warning at each start while it is: 
 Here the armor protection is on and WebSocket carries only subscriptions, while the playground stays available to your analysts.
 :::
 
-:::only{opencti=">=7.261119"}
+::::only{opencti=">=7.261119"}
 ### Secure HTTP defaults
 
 `app:http:secure_by_default` (`APP__HTTP__SECURE_BY_DEFAULT`) tightens, in one setting, the HTTP protections you have not set yourself:
@@ -193,6 +237,12 @@ Here the armor protection is on and WebSocket carries only subscriptions, while 
 | Largest JSON request body, on the GraphQL, TAXII and REST APIs | `50mb` | `10mb` | `app:max_payload_body_size` |
 | [Resources over plain HTTP](#insecure-http-resources) in the pages of the platform | Allowed | Refused | `app:allow_unsecure_http_resources` |
 | Redirects followed by the requests OpenCTI sends, for feeds, synchronizers and notifiers | `21` | `5` | `app:http:max_redirects` |
+
+:::only{opencti=">=7.261207"}
+| Protection | Unset key, by default | Unset key, when `app:http:secure_by_default` is `true` | Overridden by |
+| --- | --- | --- | --- |
+| [Proxies trusted](#trust-only-your-reverse-proxies) to give the client address, protocol and host | Loopback, link-local and private addresses, and `trust_proxy_addresses` | Loopback and `trust_proxy_addresses` only | `app:http:trust_only_listed_proxies` |
+:::
 
 It is `false` by default, and OpenCTI logs a warning at each start while it is: `HTTP secure defaults are disabled for the protections that do not set their own option`. A later version turns it on by default.
 
@@ -207,7 +257,11 @@ Turn it on in a staging platform first. Check that your connectors and scripts s
 ```
 
 Here the rate limit, the plain HTTP resources and the redirects take their secure values, while the API still accepts the 50 MB bundles of connectors that send them over HTTP.
+
+:::only{opencti=">=7.261207"}
+The secure HTTP defaults also trust only loopback and `trust_proxy_addresses`. List your reverse proxies first, as [Trust only your reverse proxies](#trust-only-your-reverse-proxies) describes: otherwise OpenCTI takes the address of an unlisted proxy as the client address of every request that comes through it.
 :::
+::::
 
 ### Requests and uploads
 
@@ -260,6 +314,30 @@ With the default shared session store, `app:session_manager` at `shared`, the lo
 
 By default, no other website can embed a public dashboard. To allow some, list them in `app:public_dashboard_authorized_domains`, as the sources of a Content Security Policy `frame-ancestors` directive, separated by spaces, such as `https://intranet.example.com`. Leave it empty to keep embedding forbidden.
 
+::::only{opencti=">=7.261207"}
+### Public collections without a public user
+
+A public CSV feed, TAXII collection or live stream is read with the rights of the user chosen in **Share data corresponding to permissions associated with this user**. A collection made public in an earlier version may have no user: `app:data_sharing:secure_by_default` (`APP__DATA_SHARING__SECURE_BY_DEFAULT`) decides how OpenCTI serves it.
+
+| Value | A public collection without a user |
+| --- | --- |
+| `false`, the default | Is served with full access to the platform data, ignoring markings and organizations. OpenCTI logs a warning at most once an hour for each collection |
+| `true` | Is refused with `The public <type> <id> has no public user: an administrator must configure one to serve it`, where the type is `csv feed`, `Taxii collection` or `live stream` |
+
+A later version refuses them by default. At each start, OpenCTI logs `[OPENCTI] Some public collections have no public user`, then one `[OPENCTI] Public collection without public user` line for each, with its type, id and name. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides these warnings: the edit form of such a collection also shows **No public user is configured**.
+
+:::steps
+1. In :menu[Data > Data sharing], edit each collection the start log names, and choose a user in **Share data corresponding to permissions associated with this user**. See [What every feed shares](/opencti/use/share/feeds/#what-every-feed-shares).
+2. Refuse the collections left without a user:
+
+   ```yaml
+   - APP__DATA_SHARING__SECURE_BY_DEFAULT=true
+   ```
+:::
+
+OpenCTI also refuses an edit that clears the user of a public collection, with `A user must be configured when the feed is public`, or the same message for a Taxii collection or a stream collection.
+::::
+
 ::::only{opencti=">=7.260811"}
 ### Insecure HTTP resources
 
@@ -276,6 +354,10 @@ Set it to `false` to also make browsers load every resource of the platform over
 ### Ingestion URL filtering
 
 To keep feeds from reaching internal addresses, a server-side request forgery (SSRF) risk, list the URIs that no ingestion feed may call in `app:uri_deny_list`. See [Tune feeds and streams](/opencti/use/ingest/feed-options/).
+
+:::only{opencti=">=7.261207"}
+OpenCTI checks every redirect of a CSV, JSON, RSS or TAXII feed against this list too.
+:::
 ::::
 
 ### Logs

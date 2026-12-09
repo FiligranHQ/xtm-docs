@@ -19,8 +19,8 @@ A background task applies the same action to many objects, so you can relabel, e
 | Kind | Started by | What it does |
 | --- | --- | --- |
 | List task | Selecting objects one by one in a list | Applies the actions to the selected objects |
-| Query task | Selecting all objects of a list | Applies the actions to every object that matches the list's filters and search, in batches of 500 |
-| Rule task | Turning an inference rule on or off | Scans the whole knowledge base to create or remove inferred data. See [Inference rules](/opencti/configure/rules/) |
+| Query task | Selecting all objects of a list | Applies the actions to every object that matches the list's filters and search, except those you untick after selecting all, in batches of 500 |
+| Rule task | Turning an inference rule on or off | Turning a rule on scans the objects the rule reads (every report, for a rule that works on reports) to create what it infers; turning it off removes only the data that rule inferred. See [Inference rules](/opencti/configure/rules/) |
 
 Notifications have their own bulk actions: marking many alerts as read, unread or deleted from your [alerts list](/opencti/use/automate/notifications/) also runs as a background task.
 
@@ -30,7 +30,7 @@ Notifications have their own bulk actions: marking many alerts as read, unread o
 
   | You act on | Capability |
   | --- | --- |
-  | Knowledge (entities, observables, relationships) | **Create / Update knowledge**; **Delete knowledge** to delete, restore or remove; **Merge knowledge** to merge |
+  | Knowledge (entities, observables, relationships) | **Create / Update knowledge**; **Delete knowledge** to delete, restore or remove; **Merge knowledge** to merge; **Restrict organization access** to share or unshare; **Use Playbooks** to enroll in a playbook |
   | Labels, vocabularies and other settings lists | **Manage labels** |
   | Users | **Manage credentials**, or administrator of their organization |
   | Your own notifications | None; **Manage credentials** for other users' notifications |
@@ -69,6 +69,24 @@ Notifications have their own bulk actions: marking many alerts as read, unread o
 The **Field** list of **Update** also offers the [custom fields](/opencti/configure/taxonomies/#custom-fields) of the selected type, by their label: **Replace** and **Remove** work on every custom field, **Add** only on a multiple selection list.
 :::
 
+:::only{opencti=">=7.261207"}
+**Assignees** and **Participant** appear in the **Field** list of **Update** when every selected object is a report, an incident response, a request for information, a request for takedown or an incident. You can assign a batch of incidents from :menu[Events > Incidents] in one task.
+:::
+
+:::only{opencti="<7.261207"}
+**Assignees** and **Participant** appear in the **Field** list of **Update** when every selected object is a report, an incident response, a request for information or a request for takedown.
+:::
+
+**Add in container** on relationships also adds the source and the target of each relationship to the container, so the container shows both ends. Check **Also include first neighbours** to add, as well, the relationships of the selected objects and the objects at their other end.
+
+:::only{opencti=">=7.261207"}
+**Remove from the container** on relationships removes the relationships only: their source and target stay in the container.
+:::
+
+:::only{opencti="<7.261207"}
+**Remove from the container** on relationships also removes their source and target from the container.
+:::
+
 :::example[Label and share the Velvet Harbor indicators]
 Example CERT published indicators of the Velvet Harbor campaign, and the CTI team wants them labelled for the hospitality sector and shared with the member hotel chain Grand Meridian Hotels.
 
@@ -84,22 +102,22 @@ Two tasks appear in :menu[Data > Processing > Tasks]: one adds the label and the
 A query task acts on what the filters match when it runs, not on what you saw. Check the filters before you launch a deletion with every element selected.
 :::
 
-In a [draft](/opencti/use/ingest/drafts/), bulk actions run inside the draft and appear in its **Draft processes**, not in the task list.
+In a [draft](/opencti/use/ingest/drafts/), bulk actions run inside the draft; follow them in its **Draft processes**, the tab the confirmation message names.
 
 ## Follow a task
 
 :::steps
 
 1. Open :menu[Data > Processing > Tasks]. The most recent tasks come first.
-2. Read the task card: the **Targeted entities** and how they were chosen (the filters, the search or the **List of entities**), the **Actions**, the **Initiator**, the **Task start time** and the **Scope**. Once the task is done, **Task end time** gives when it finished; until then, **Task last execution time** gives when it last processed a batch. A rule task reads **All rule targets** and **APPLY RULE**: it covers the whole knowledge base.
-3. Check the **Status**: **Waiting**, **In provisioning** while OpenCTI collects the objects, **Processing**, then **Complete**. The **Progress** bar counts the objects processed.
+2. Read the task card: the **Targeted entities** and how they were chosen (the filters, the search or the **List of entities**), the **Actions**, the **Initiator**, the **Task start time** and the **Scope**. The next column reads **Task last execution time** while OpenCTI queues the objects, then **Task end time**; it shows when the workers finished, and stays empty until then. A rule task reads **All rule targets** and **APPLY RULE**: it covers the objects the rule reads, or, when you turn the rule off, the data it inferred.
+3. Check the **Status**: **Processing** from the launch while OpenCTI queues the objects and the workers apply the actions, then **Complete**. A task with no object to process shows **Waiting** until the task manager picks it up. The **Progress** bar counts the objects processed.
 4. If the task reports errors, click the **errors** button: each line gives the **Timestamp** of a failure and its **Message**.
 
    ::screenshot{id=opencti-background-tasks-list alt="The Tasks list shows a completed task that added a label to twelve reports, with its initiator, start and end times, the KNOWLEDGE scope and a full progress bar."}
 
 :::
 
-To stop a task that has not finished, click **Delete** on its card. The objects already processed keep their changes.
+To stop a task, click **Delete** on its card: OpenCTI queues no more objects, but the changes already sent to the workers are still applied, and the objects already processed keep them.
 
 ## Who sees and deletes tasks
 

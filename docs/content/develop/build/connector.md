@@ -17,7 +17,7 @@ In this tutorial, you write the connector that imports the hospitality threat fe
 
 ## What you need
 
-- An OpenCTI 7.261204 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
+- An OpenCTI 7.261207 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
 - The API token of the user the connector will write as, in the `OPENCTI_TOKEN` variable of your shell. For a test, an administrator's token works; in production, give the connector its own user in the `Connectors` group ([Run an integration without XTM Composer](/deploy/integrations/manual/#create-a-token)).
 - Python 3.10 or later, and Docker for the last step.
 
@@ -49,7 +49,7 @@ Pin the libraries in `src/requirements.txt`, then install them in a virtual envi
 `src/requirements.txt`:
 
 ```text
-pycti==7.261204.0
+pycti==7.261207.0
 requests~=2.33
 ```
 
@@ -478,6 +478,10 @@ for report in reports:
 Each report keeps the confidence of its feed item, because the administrator's maximum confidence level is 100. With a connector user capped at 50, both reports would show 50.
 
 When the **Works** tab counts errors, open them. A common one on a first run is `INDICATOR_PATTERN_EXCLUDED`: an indicator matches an exclusion list of :menu[Settings > Customization > Exclusion lists], and the platform refuses it, then refuses the relationships that point to it with `ELEMENT_NOT_FOUND`. The fix is in the data or in the list, not in the connector.
+
+:::only{opencti=">=7.261207"}
+Another one is `INCORRECT_INDICATOR_FORMAT`: the pattern of an indicator does not parse, and the platform refuses it with `Indicator of type stix is not correctly formatted.` The error carries a `reason`: the error of the pattern validator, its class and its message, cut at 1,000 characters. For a STIX pattern, it starts with `ValueError:`, followed by what the validator found. Read it to tell a feed value that breaks the pattern, such as a quote in a URL, from a template of `PATTERNS` in `converter.py` to fix. OpenCTI checks the syntax of STIX, YARA, Sigma, Snort, Suricata and EQL patterns.
+:::
 
 Run `python main.py` again: the connector logs `No new item`, because its state holds the date of the last item. To import again, reset the connector from its page: **Reset the connector state** forgets the state and purges its queue.
 

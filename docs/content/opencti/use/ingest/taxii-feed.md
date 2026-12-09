@@ -48,12 +48,12 @@ Then fill it in:
 1. Enter a **Name** and a **Description** that say where the data comes from.
 2. Choose a **Schedule period**. **Platform default** fetches about every 30 seconds; a longer period suits a collection that changes a few times a day.
 3. Enter the **TAXII server URL**: the API root.
-4. Keep **TAXII version** on **TAXII 2.1**, the only version supported.
+4. Select **TAXII 2.1** in **TAXII version**, the only version supported: the field starts empty and the form requires it.
 5. Enter the collection ID in **TAXII Collection**.
 6. Choose the **Authentication type** and enter the credentials: **Basic user / password**, **Bearer token** or **Client certificate**, or **None** for a public collection. For a collection of another OpenCTI instance, use **Bearer token** with the token of a user who can read the collection.
 7. Keep **Automatically create a service account** on and set its confidence level, or turn it off and choose an existing account.
 8. Set the import start date to the oldest object to fetch. Leave it empty to import the whole collection.
-9. Turn on **Copy confidence level to OpenCTI scores for indicators** to set the score of each imported indicator from its STIX confidence.
+9. Turn on **Copy confidence level to OpenCTI scores for indicators** to set the score of each imported indicator that has a STIX confidence to that confidence. An indicator without a confidence is imported unchanged.
 10. Keep **Verify SSL certificate** on, unless the server uses a certificate your platform cannot check.
 11. Click **Create**, then **Start** the feed.
 
@@ -61,7 +61,11 @@ Then fill it in:
 
 ::screenshot{id=opencti-ingest-taxii-feed-create alt="The Create a TAXII ingester form lists the schedule period, the TAXII server URL, the TAXII version, the collection and the authentication type, followed by the service account options."}
 
-Credentials are stored encrypted, and the update form does not show them again.
+::::only{opencti=">=7.260811"}
+Credentials are stored encrypted.
+::::
+
+The update form does not show the token, the password or the key again; it shows the username, the certificate and the CA certificate.
 
 :::example[Poll the hotel indicators of a sharing community]
 Your organization joined a fictional hospitality sharing community. Its welcome email gives the discovery URL `https://taxii.example.com/taxii2/`, the API root `https://taxii.example.com/hospitality/`, the collection "Hotel indicators" with the ID `8f3c2a71-5d4e-4b9a-9c61-2e7f0d1b4a53`, and a token for your member account.
@@ -73,7 +77,7 @@ Your organization joined a fictional hospitality sharing community. Its welcome 
 - **TAXII version**: **TAXII 2.1**
 - **TAXII Collection**: `8f3c2a71-5d4e-4b9a-9c61-2e7f0d1b4a53`
 - **Authentication type**: **Bearer token**, with the member token in **Token**
-- **Automatically create a service account**: on, with a confidence level of 60, below that of your own analysts, so the feed never overwrites their corrections
+- **Automatically create a service account**: on, with a confidence level of 60: the feed cannot overwrite an object whose confidence is above 60, so an analyst protects a correction by raising the object's confidence above 60
 - **Import from date (empty = all TAXII collection possible items)**: `2026-01-01 12:00 am`, to skip the years of history the collection holds
 - **Copy confidence level to OpenCTI scores for indicators**: on, as members set a confidence on each indicator
 
@@ -107,6 +111,10 @@ A run that receives nothing is normal when the collection has no new object. If 
 
 ::::only{opencti=">=7.261127"}
 A TAXII server on your internal network, such as one on a private IP address, works by default: your platform logs a warning that names the host. When your platform engineer blocks internal destinations (`outbound_requests:block_internal_destinations`), the feed reaches such a server only if `outbound_requests:allow_list` holds its host, its domain, its IP address or a range that contains it. Otherwise each fetch fails, and **Logs** show `Feed fetch failed` with an error that starts with `TAXII feed:` and names the host. See [Internal destinations](/opencti/use/ingest/feed-options/#internal-destinations).
+::::
+
+::::only{opencti=">=7.261207"}
+A TAXII server that redirects to a host of the URI deny list fails the fetch too: the platform checks each redirect against the list, and **Logs** show `Feed fetch failed` with the error `This URI is not allowed for ingestion.` See [URI deny list](/opencti/use/ingest/feed-options/#uri-deny-list).
 ::::
 
 To limit the number of objects requested per poll on a large collection, an administrator sets `ingestion_manager:taxii_feed:limit_per_request`: see [Tune feeds and streams](/opencti/use/ingest/feed-options/).

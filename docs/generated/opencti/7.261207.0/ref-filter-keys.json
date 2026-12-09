@@ -1,8 +1,8 @@
 {
   "name": "filter-keys",
-  "version": "7.261204.0",
-  "source": "OpenCTI-Platform/opencti@160c555 (95 files, including opencti-platform/opencti-graphql/src/domain/filterKeysSchema.ts and opencti-platform/opencti-graphql/src/utils/filtering/filtering-constants.ts)",
-  "intro": "The 23 operators and 561 filter keys a filter group accepts in OpenCTI 7.261204.0, in the API and in the filter menu of the interface. [Filters](/develop/apis/filters/) explains how to write a filter group.",
+  "version": "7.261207.0",
+  "source": "OpenCTI-Platform/opencti@de2a8a2 (95 files, including opencti-platform/opencti-graphql/src/domain/filterKeysSchema.ts and opencti-platform/opencti-graphql/src/utils/filtering/filtering-constants.ts)",
+  "intro": "The 23 operators and 561 filter keys a filter group accepts in OpenCTI 7.261207.0, in the API and in the filter menu of the interface. [Filters](/develop/apis/filters/) explains how to write a filter group.",
   "filter": "Filter keys, types and operators",
   "sections": [
     {

@@ -56,7 +56,7 @@ This page builds a playbook that triages every new hospitality report for your t
    - to swap a component for another, open its menu and choose **Replace**;
    - to move a step, with the steps after it, under another output, drag that output onto the step, or the input of the step onto that output.
 
-   Each setting the component requires must be filled, such as the **Notifiers** and **Authorized members** of a notifier: until then the form shows **This field is required** and does not save.
+   Each required choice of the component must be filled, such as the **Notifiers** and **Authorized members** of a notifier: until then the form shows **This field is required** and does not save. A required text, time or filter left empty does not stop the save, and the card of the step shows **Configuration required**.
    :::
 
    :::only{opencti="<7.261119"}
@@ -129,14 +129,18 @@ A stopped playbook opens in **Edit mode** when your role has **Manage Playbooks*
 
 Each card shows the name of the step, its kind and a summary of its settings, such as `2 filters`. The kind is **Trigger** for the entry point, **End of playbook** for a step without outputs, and the category of the component for the others. A step with a required setting left empty, for example after an import, shows **Configuration required**; a step whose component no longer exists shows **Component unavailable**.
 
+:::only{opencti=">=7.261207"}
+A **Query knowledge on a regular basis** step whose **Period** is `hour` has no **Time** to set, and its card shows its summary, not **Configuration required**. The same goes for a step that runs every minute, a period an imported playbook can carry. With `day`, `week` or `month`, a step without a **Time** shows **Configuration required**.
+:::
+
 :::only{opencti=">=7.261204"}
 A **Match knowledge** or **Reduce knowledge** step that shows **Configuration required** because it has no filters lets everything through once the playbook runs: **Match knowledge** sends every bundle to `out`, and **Reduce knowledge** keeps the whole bundle. Set its filters before you start the playbook.
 :::
 
-Once the playbook has run, a badge on each step gives the result and the duration of its **Last execution**. Click a card to open its settings.
+Once the playbook has run, a badge on each step that ran gives the result and the duration of its **Last execution**. Click a card to open its settings.
 
 - **Delete** a step from its menu. When steps follow it, choose **Delete this step only**, the default, to link them to the step before it, or delete them with it. Deleting the entry point deletes every step after it.
-- **Undo** and **Redo**, at the top right of the canvas, take back or replay your last 50 changes until you leave the page. Ctrl+Z and Shift+Ctrl+Z do the same, with ⌘ on macOS. Deleting a step with the steps after it, inserting a step on a link, or replacing a component by one with fewer outputs cannot be undone, and empties the history.
+- **Undo** and **Redo**, at the top right of the canvas, take back or replay your last 50 changes until you leave the page. Ctrl+Z and Shift+Ctrl+Z do the same, with ⌘ on macOS. Some changes cannot be undone and empty the history: deleting a step that has steps after it, whichever choice you make, or that several links reach; inserting a step on a link, unless it ends the playbook; replacing a component by one without an output that has steps after it.
 - Drag an output onto a step, or the input of a step onto an output, to move that step and the steps after it under that output. OpenCTI refuses a link that would make a loop or leave a step without a parent.
 - **Vertical layout** and **Horizontal layout** draw the playbook from top to bottom or from left to right, and your browser remembers the choice for each playbook. **Fit view** brings the whole playbook into view. Press **?** on the canvas to list the keyboard shortcuts.
 
@@ -152,14 +156,14 @@ The next hospitality report is assigned to Leo Martin; the reports triaged befor
 Some actions are a choice for an analyst, not a rule: open a case for this report, send these IP addresses to a sandbox. Offer them as a playbook that analysts with **Use Playbooks** run on the entities they pick.
 
 :::only{opencti=">=7.260811"}
-A playbook appears in the **Enroll in playbook** list of an entity when it is running and either starts with **Available for manual enrollment / trigger**, or starts with **Listen knowledge events** with filters that match the entity and its `canEnrollManually` switch on (the default). The settings panel of the entry point shows this switch under its technical name. Turn it off for a playbook that must only react to events, so analysts cannot run it by hand.
+A playbook appears in the **Enroll in playbook** list of an entity when it is running and starts with **Available for manual enrollment / trigger** or **Listen knowledge events**, with filters that match the entity. A **Listen knowledge events** entry point also needs its `canEnrollManually` switch on (the default). The settings panel of the entry point shows this switch under its technical name. Turn it off for a playbook that must only react to events, so analysts cannot run it by hand.
 :::
 
 :::only{opencti="<7.260811"}
 A playbook appears in the **Enroll in playbook** list of an entity when it is running and starts with **Available for manual enrollment / trigger** or **Listen knowledge events**, with filters that match the entity.
 :::
 
-1. Open the entity, open its actions menu (⋮) and choose **Enroll in playbook**. To enroll many entities at once, select them in any list and use the same action in the toolbar.
+1. Open the entity, open its actions menu (⋮) and choose **Enroll in playbook**. To enroll many entities at once, select them in a knowledge list, outside a draft, and use the same action in the toolbar.
 2. Choose the playbook. It runs on each entity as its main element.
 
 ::screenshot{id=opencti-playbook-enroll-select alt="The Available playbooks panel lists the running playbooks with a manual or event entry point that match the entity, each with a run button."}

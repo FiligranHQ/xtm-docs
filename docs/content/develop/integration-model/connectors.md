@@ -11,7 +11,7 @@ migrated_from:
   - opencti:/deployment/connectors/
 ---
 
-A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261204.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
+A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261207.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
 
 ::diagram{id=develop-integration-model-connectors}
 
@@ -35,7 +35,7 @@ The first and the last types run on their own; the others wait for the platform.
 
 ## What the callback receives
 
-The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261204.0.
+The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261207.0.
 
 ::::tabs
 :::tab[Enrichment]
@@ -113,10 +113,22 @@ A connector registers with the token in `OPENCTI_TOKEN`, and the platform record
 | --- | --- |
 | `EXTERNAL_IMPORT`, `STREAM` | The connector's user |
 | `INTERNAL_ENRICHMENT`, `INTERNAL_ANALYSIS` | The connector's user: the platform sends the job without the user who asked |
-| `INTERNAL_IMPORT_FILE` | The user who uploaded the file: the helper sends the bundle on their behalf. With `CONNECTOR_QUEUE_PROTOCOL=api`, the connector's user instead |
+| `INTERNAL_IMPORT_FILE` | The user who asked for the import: the uploader for an import started by the upload, the user who launches it for an import started from the file. The helper sends the bundle on their behalf. With `CONNECTOR_QUEUE_PROTOCOL=api`, the connector's user instead |
 | `INTERNAL_EXPORT_FILE` | The user who asked for the export: the helper reads through `helper.api_impersonate`, with that user's markings, so an export never leaks what they cannot see |
 
-OpenCTI honors a request on behalf of another user only from a user that bypasses capabilities, and silently ignores it otherwise. An export connector whose user does not bypass capabilities therefore reads with its own rights, and its exports can hold what the requester may not see. Run export connectors with a user of a group whose role bypasses capabilities, such as an Administrator role. The other types run with a user of the `Connectors` group: for file imports, the workers write on behalf of the uploader themselves.
+OpenCTI honors a request on behalf of another user only from a user that bypasses capabilities, and silently ignores it otherwise. An export connector whose user does not bypass capabilities therefore reads with its own rights, and its exports can hold what the requester may not see. Run export connectors with a user of a group whose role bypasses capabilities, such as an Administrator role. The other types run with a user of the `Connectors` group: for file imports, the workers write on behalf of the user who asked for the import themselves.
+
+:::only{opencti=">=7.260811"}
+A stream connector that follows a public live stream reads as the public user set on that stream, not as its own user.
+:::
+
+:::only{opencti=">=7.260811 <7.261207"}
+A public live stream without a public user is served with full access to the platform data, ignoring markings and organizations.
+:::
+
+:::only{opencti=">=7.261207"}
+A public live stream without a public user follows the platform's `app:data_sharing:secure_by_default` (`APP__DATA_SHARING__SECURE_BY_DEFAULT`). At `false`, its default, the platform serves the stream with full access to its data, ignoring markings and organizations. At `true`, it refuses the connection with an HTTP 403 status, and the stream connector receives nothing until an administrator sets a public user on the stream: see [Share knowledge with your security tools](/opencti/use/share/feeds/#create-a-live-stream).
+:::
 
 The worker writes each object with the confidence level of the user it writes as:
 

@@ -80,6 +80,7 @@ For disinformation analysis, a narrative is the story an information operation p
 - In :menu[Techniques > Narratives], **Sub entity lines view** nests each narrative's subnarratives under it. On a narrative's **Overview**, **Parent narratives** or **Subnarratives** place it in that tree.
 - A narrative's **Knowledge** lists the **Threat actors**, **Intrusion sets**, **Campaigns** and **Incidents** that use it, and the **Channels** that carry it, such as a social media account or a website.
 - **Sightings**, in the side menu of **Knowledge**, lists where the narrative was seen: a country, a sector, an organization.
+- **Create Sighting**, in that list, records a new place where the narrative was seen. The **Create a sighting** panel lists the most recently created places first: search a name to find another, click it, fill in the form and click **Create**.
 
 ## What's next
 
