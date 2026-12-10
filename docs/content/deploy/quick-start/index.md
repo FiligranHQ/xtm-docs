@@ -20,10 +20,10 @@ The steps that set up the platform are commands, and the configuration and the s
 
 ## What you need
 
-- Docker Engine 20.10 or later with Docker Compose 2.20.2 or later (the stack is split into included files): `docker compose version` answers.
+- Docker Engine 20.10 or later with Docker Compose 2.20.2 or later (the stack is split into included files): `docker compose version` answers. Podman works too, prepared as the Podman section of the [xtm-docker README](https://github.com/FiligranHQ/xtm-docker#podman) describes, with `podman compose` in place of `docker compose`.
 - On a Mac with an Apple chip: Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for Intel processors only and runs through emulation.
-- 16 GB of RAM for the whole platform, 32 GB recommended, and 50 GB of free disk.
-- Git, to get the deployment. On Linux, raise the memory map limit of Elasticsearch once: `sudo sysctl -w vm.max_map_count=262144`. Nothing else: the configuration is generated in a container, and the same commands work on Linux, macOS and Windows.
+- 32 GB of RAM for the whole platform, 64 GB for production, and 50 GB of free disk.
+- Git, to get the deployment. On Linux, raise the memory map limit of Elasticsearch once: `sudo sysctl -w vm.max_map_count=1048576`. Nothing else: the configuration is generated in a container, and the same commands work on Linux, macOS and Windows.
 - Free ports on the machine: 8080 (OpenCTI), 8081 (OpenAEV), 8082 (OpenCRQ), 8090 (XTM One), and 9200, 9000, 5672, 15672 and 6379 for the shared services.
 
 ## What the stack runs
@@ -48,7 +48,7 @@ Every module starts, with the shared services they use, and each platform answer
    docker compose -f init.yml run --rm init
    ```
 
-   A temporary container creates `.env` from `.env.sample`: a random value for every password, key and token, the users of the shared services, and mail sent to `localhost` inside each container, where nothing receives it: no email goes out until you set your SMTP server in `.env`. It prints the address and the admin password of each platform. Every secret stays in `.env`, which only you can read; the command never overwrites an existing `.env`.
+   A temporary container creates `.env` from `.env.sample`: a random value for every password, key and token, the users of the shared services, the socket of your container engine, and mail sent to `localhost` inside each container, where nothing receives it: no email goes out until you set your SMTP server in `.env`. It prints the admin email, `admin@filigran.io` until you change `XTM_ADMIN_EMAIL`, and the address and the admin password of each platform. Every secret stays in `.env`, which only you can read; the command never overwrites an existing `.env`.
 
    :::verify
    ```bash
@@ -57,15 +57,15 @@ Every module starts, with the shared services they use, and each platform answer
    It prints nothing: the stack's configuration is complete.
    :::
 
-   On a machine with 16 GB of RAM, give Elasticsearch 2 GB instead of 4: set `ELASTIC_MEMORY_SIZE=2G` in `.env`. If another program uses one of the ports above, change `OPENCTI_PORT` or `XTM_ONE_PORT` in `.env`. The ports of OpenAEV, OpenCRQ and the shared services move in `docker-compose.override.yml`, with `OPENAEV_PORT` and `OPENCRQ_PORT` set to match, as [Network and ports](/deploy/plan/network/#ports-published-on-the-host) shows.
+   If another program uses one of the ports above, change `OPENCTI_PORT`, `OPENCRQ_PORT` or `XTM_ONE_PORT` in `.env`. The ports of OpenAEV and the shared services move in `docker-compose.override.yml`, with `OPENAEV_PORT` set to match, as [Network and ports](/deploy/plan/network/#ports-published-on-the-host) shows.
 
 3. Start the platform.
 
    ```bash
-   docker compose up -d --pull always
+   docker compose up -d
    ```
 
-   `--pull always` downloads the current images first, even if you have run XTM before: Docker Compose would otherwise start an older image kept under the same `latest` tag. The first start creates the databases: allow a few minutes.
+   Docker Compose downloads the images at the versions xtm-docker pins, the versions it tests the stack with. The first start creates the databases: allow a few minutes.
 
    :::verify
    ```bash

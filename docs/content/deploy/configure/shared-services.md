@@ -29,13 +29,13 @@ This page covers the services the XTM modules share: the search engine, Redis, R
 
 | Service | Service in xtm-docker | Image | Used by | Compose file |
 | --- | --- | --- | --- | --- |
-| Elasticsearch | `elasticsearch` | `elasticsearch:8.19.23` | OpenCTI, OpenAEV | `infra/elasticsearch.yml` |
-| RabbitMQ | `rabbitmq` | `rabbitmq:4.3-management` | OpenCTI, OpenAEV | `infra/rabbitmq.yml` |
-| Redis | `redis` | `redis:8.8.3` | OpenCTI, XTM One | `infra/redis.yml` |
-| S3 object storage | `minio` | `rustfs/rustfs:1.0.4` (RustFS) | OpenCTI, OpenAEV, OpenCRQ, XTM One | `infra/rustfs.yml` |
-| PostgreSQL with pgvector | `pgsql` | `pgvector/pgvector:pg17` | OpenAEV, OpenCRQ, XTM One | `infra/postgresql.yml` |
+| Elasticsearch | `elasticsearch` | `docker.io/library/elasticsearch:9.5.7` | OpenCTI, OpenAEV | `infra/elasticsearch.yml` |
+| RabbitMQ | `rabbitmq` | `docker.io/library/rabbitmq:4.4.1-management` | OpenCTI, OpenAEV | `infra/rabbitmq.yml` |
+| Redis | `redis` | `docker.io/library/redis:8.12.1` | OpenCTI, XTM One | `infra/redis.yml` |
+| S3 object storage | `rustfs` | `docker.io/rustfs/rustfs:1.0.7` (RustFS) | OpenCTI, OpenAEV, OpenCRQ, XTM One | `infra/rustfs.yml` |
+| PostgreSQL with pgvector | `pgsql` | `docker.io/pgvector/pgvector:0.8.7-pg17` | OpenAEV, OpenCRQ, XTM One | `infra/postgresql.yml` |
 
-Every shared service starts with the whole stack, as `docker-compose.yml` includes the five Compose files of `infra/`.
+Every shared service starts with the whole stack, as `docker-compose.yml` includes the Compose files of `infra/`. `infra/opensandbox.yml`, the OpenSandbox server of XTM One, is the exception: it starts with the `opensandbox` profile only, as [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox) describes.
 
 Each module keeps its data apart in the shared services: its own index prefix in Elasticsearch, its own bucket in S3, its own database in PostgreSQL. You can therefore replace one shared service by your own for every module at once, or for one module only.
 
@@ -67,17 +67,16 @@ The bundled `elasticsearch` service is one node, with security turned off (`xpac
 
    | RAM of the host | `ELASTIC_MEMORY_SIZE` |
    | --- | --- |
-   | 16 GB | `2G` |
    | 32 GB | `4G` |
    | 64 GB or more | `8G` |
 
 2. On a Linux host, raise the number of memory maps Elasticsearch may use, or it can fail to start.
 
    ```bash
-   sudo sysctl -w vm.max_map_count=262144
+   sudo sysctl -w vm.max_map_count=1048576
    ```
 
-   To keep the value after a reboot, add `vm.max_map_count=262144` to `/etc/sysctl.conf`.
+   To keep the value after a reboot, add `vm.max_map_count=1048576` to `/etc/sysctl.conf`. Elasticsearch 9, which xtm-docker runs, asks for 1048576 or more.
 
 3. To use your own cluster, set its address and credentials on each platform.
 
@@ -311,7 +310,7 @@ All settings of OpenCTI: [RabbitMQ](/reference/opencti/configuration/#rabbitmq).
 
 ## S3 object storage
 
-OpenCTI, OpenAEV, OpenCRQ and XTM One store their files in S3. The bundled `minio` service runs RustFS, an S3-compatible server, with the credentials `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` of `.env`: the service and the variables keep the names of MinIO, which the stack ran before. Each platform uses its own bucket.
+OpenCTI, OpenAEV, OpenCRQ and XTM One store their files in S3. The bundled `rustfs` service runs RustFS, an S3-compatible server, with the credentials `S3_ACCESS_KEY` and `S3_SECRET_KEY` of `.env`. Each platform uses its own bucket. The variables of OpenCTI and OpenAEV keep the name of MinIO, which the products used first: xtm-docker sets them to `rustfs` and to the same credentials.
 
 ::::tabs
 :::tab[OpenCTI]
@@ -319,7 +318,7 @@ OpenCTI, OpenAEV, OpenCRQ and XTM One store their files in S3. The bundled `mini
 | --- | --- | --- |
 | `MINIO__ENDPOINT`, `MINIO__PORT` | `localhost`, `9000` | Your S3 service, such as `s3.eu-west-3.amazonaws.com` and `443` for AWS. With `s3.amazonaws.com`, the AWS SDK chooses the endpoint of the region itself |
 | `MINIO__USE_SSL` | `false` | `true` for HTTPS |
-| `MINIO__ACCESS_KEY`, `MINIO__SECRET_KEY` | `ChangeMe`, `ChangeMe` | The credentials of OpenCTI. xtm-docker sets `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` of `.env` |
+| `MINIO__ACCESS_KEY`, `MINIO__SECRET_KEY` | `ChangeMe`, `ChangeMe` | The credentials of OpenCTI. xtm-docker sets `S3_ACCESS_KEY` and `S3_SECRET_KEY` of `.env` |
 | `MINIO__SESSION_TOKEN` | | The session token of temporary credentials from AWS Security Token Service (STS), with the access and secret keys. OpenCTI reads it at start and does not renew it: restart it with new credentials before they expire, or prefer `MINIO__USE_AWS_ROLE` |
 | `MINIO__BUCKET_NAME` | `opencti-bucket` | The bucket of OpenCTI |
 | `MINIO__BUCKET_REGION` | `us-east-1` | The region of the bucket on AWS |
@@ -343,9 +342,9 @@ All settings: [S3 Bucket](/reference/opencti/configuration/#s3-bucket).
 :::tab[XTM One]
 | Variable in `modules/xtm-one.yml` | Set from `.env` | Set it to |
 | --- | --- | --- |
-| `S3_ENDPOINT` | | Your S3 service, as `host:port`. xtm-docker sets `minio:9000` |
+| `S3_ENDPOINT` | | Your S3 service, as `host:port`. xtm-docker sets `rustfs:9000` |
 | `S3_USE_SSL` | | `true` for HTTPS |
-| `S3_ACCESS_KEY`, `S3_SECRET_KEY` | `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` | The credentials of XTM One |
+| `S3_ACCESS_KEY`, `S3_SECRET_KEY` | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | The credentials of XTM One |
 | `S3_BUCKET` | `XTM_ONE_S3_BUCKET`, `xtm-one-files` by default | The bucket of XTM One. XTM One creates it at its first start |
 | `S3_REGION` | | The region of the bucket, required on AWS |
 | `S3_USE_AWS_ROLE` | | `true` to take the credentials from the role of the host |
@@ -355,8 +354,8 @@ Set them on `xtm-one` and `xtm-one-worker`.
 :::tab[OpenCRQ]
 | Variable in `modules/opencrq.yml` | Set from `.env` | Set it to |
 | --- | --- | --- |
-| `FILE_STORAGE__ENDPOINT` | | The URL of your S3 service. xtm-docker sets `http://minio:9000` |
-| `FILE_STORAGE__ACCESS_KEY`, `FILE_STORAGE__SECRET_KEY` | `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` | The credentials of OpenCRQ |
+| `FILE_STORAGE__ENDPOINT` | | The URL of your S3 service. xtm-docker sets `http://rustfs:9000` |
+| `FILE_STORAGE__ACCESS_KEY`, `FILE_STORAGE__SECRET_KEY` | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | The credentials of OpenCRQ |
 | `FILE_STORAGE__BUCKET` | `OPENCRQ_S3_BUCKET`, `opencrq` by default | The bucket of OpenCRQ. In production OpenCRQ does not create it, and does not start while it is missing: in xtm-docker, the `opencrq-bucket-init` job creates it at every start |
 | `FILE_STORAGE__REGION` | | The region of the bucket, `eu-west-3` by default |
 
@@ -368,9 +367,9 @@ On your own S3 service, create the bucket first, and keep `opencrq-bucket-init` 
 
 OpenAEV, OpenCRQ and XTM One share the `pgsql` instance, each with its own database: `openaev`, `opencrq` and `xtm_one`.
 
-- OpenAEV connects with the superuser of the instance, `POSTGRES_USER` and `POSTGRES_PASSWORD` of `.env`.
+- OpenAEV connects with its own role, `OPENAEV_POSTGRES_USER` (`openaev`) and `OPENAEV_POSTGRES_PASSWORD`, which must differ from the superuser and from the roles of XTM One and OpenCRQ. At every start, the `openaev-db-init` service creates that role, sets its password from `.env`, and creates the `openaev` database it owns. OpenAEV creates the `hstore` and `pg_trgm` extensions during its migrations, which the owner of the database can create. Set `OPENAEV_POSTGRES_USER` once: changed after the first start, the `openaev` database and its tables stay owned by the old role.
 - XTM One connects with its own role, `XTM_ONE_POSTGRES_USER` and `XTM_ONE_POSTGRES_PASSWORD`, which must differ from the superuser. At every start, the `xtm-one-db-init` service creates that role, the `xtm_one` database and the `vector` extension (pgvector) that XTM One needs. Only a superuser can create that extension.
-- OpenCRQ connects with its own role too, `OPENCRQ_POSTGRES_USER` (`opencrq`) and `OPENCRQ_POSTGRES_PASSWORD`, which must differ from the superuser and from the XTM One role. At every start, the `opencrq-db-init` service creates that role, sets its password from `.env`, and creates the `opencrq` database it owns. The only extension OpenCRQ creates, `unaccent`, is a trusted one: the role, as owner of the database, needs no superuser right. A managed PostgreSQL may allow extensions one by one, such as the `azure.extensions` parameter of Azure Database for PostgreSQL. Add `unaccent` to that list before OpenCRQ's first start: otherwise its first migration fails, and OpenCRQ stops. Set `OPENCRQ_POSTGRES_USER` once: changed after the first start, the `opencrq` database and its tables stay owned by the old role.
+- OpenCRQ connects with its own role too, `OPENCRQ_POSTGRES_USER` (`opencrq`) and `OPENCRQ_POSTGRES_PASSWORD`, which must differ from the superuser and from the roles of XTM One and OpenAEV. At every start, the `opencrq-db-init` service creates that role, sets its password from `.env`, and creates the `opencrq` database it owns. The only extension OpenCRQ creates, `unaccent`, is a trusted one: the role, as owner of the database, needs no superuser right. A managed PostgreSQL may allow extensions one by one, such as the `azure.extensions` parameter of Azure Database for PostgreSQL. Add `unaccent` to that list before OpenCRQ's first start: otherwise its first migration fails, and OpenCRQ stops. Set `OPENCRQ_POSTGRES_USER` once: changed after the first start, the `opencrq` database and its tables stay owned by the old role.
 - `infra/postgresql.yml` starts PostgreSQL with `max_connections=200`: OpenAEV opens up to 20 connections, XTM One up to 40 per process, over its web processes and its worker, and OpenCRQ about 50 at peak. Keep at least this value on your own server.
 - Those 40 connections of XTM One are its request pool, 25 (`DB_POOL_SIZE` and `DB_MAX_OVERFLOW`, 15 and 10), its trace pool, 10 (`TRACING_DB_POOL_SIZE` and `TRACING_DB_MAX_OVERFLOW`), the 4 of `CTEM_SIGNAL_INTAKE_DB_POOL_SIZE` that record the signals of its CTEM sources, and the one of its readiness check. A resync of the CTEM signals, which reads the sources again after a purge or on the routes an administrator chooses, opens none of its own: it holds up to `CTEM_SIGNAL_RESYNC_CONCURRENCY` connections of the request pool at once, `12` by default and `20` at most, so the screens keep the others.
 - `infra/postgresql.yml` also gives the container 1 GB of shared memory (`shm_size`): parallel queries pass their rows through it, and the aggregates of OpenCRQ fail past the 64 MB a container gets by default.
@@ -379,10 +378,11 @@ OpenAEV, OpenCRQ and XTM One share the `pgsql` instance, each with its own datab
 To use your own PostgreSQL server:
 
 :::steps
-1. On your server, connect with `psql` as a superuser and create the databases, the roles of XTM One and OpenCRQ, and the extension. Use the values of `XTM_ONE_POSTGRES_USER` (`xtmone` in `.env.sample`), `XTM_ONE_POSTGRES_PASSWORD`, `OPENCRQ_POSTGRES_USER` (`opencrq`) and `OPENCRQ_POSTGRES_PASSWORD` from `.env`.
+1. On your server, connect with `psql` as a superuser and create the databases, the roles of OpenAEV, XTM One and OpenCRQ, and the extension. Use the values of `OPENAEV_POSTGRES_USER` (`openaev` in `.env.sample`), `OPENAEV_POSTGRES_PASSWORD`, `XTM_ONE_POSTGRES_USER` (`xtmone`), `XTM_ONE_POSTGRES_PASSWORD`, `OPENCRQ_POSTGRES_USER` (`opencrq`) and `OPENCRQ_POSTGRES_PASSWORD` from `.env`.
 
    ```sql
-   CREATE DATABASE openaev;
+   CREATE ROLE openaev LOGIN PASSWORD 'the value of OPENAEV_POSTGRES_PASSWORD';
+   CREATE DATABASE openaev OWNER openaev;
    CREATE ROLE opencrq LOGIN PASSWORD 'the value of OPENCRQ_POSTGRES_PASSWORD';
    CREATE DATABASE opencrq OWNER opencrq;
    CREATE ROLE xtmone LOGIN PASSWORD 'the value of XTM_ONE_POSTGRES_PASSWORD';
@@ -391,12 +391,10 @@ To use your own PostgreSQL server:
    CREATE EXTENSION IF NOT EXISTS vector;
    ```
 
-2. Point OpenAEV to it, in the `openaev` service of `docker-compose.override.yml`. Set `POSTGRES_USER` and `POSTGRES_PASSWORD` in `.env` to a role of your server that can create extensions in the `openaev` database, as the superuser does in xtm-docker: OpenAEV creates the `hstore` and `pg_trgm` extensions during its migrations.
+2. Point OpenAEV to it, in the `openaev` service of `docker-compose.override.yml`. It keeps connecting as `OPENAEV_POSTGRES_USER`, the owner of the `openaev` database, which can create the `hstore` and `pg_trgm` extensions of its migrations:
 
    ```yaml
    - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres.example.com:5432/openaev
-   - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
-   - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
    ```
 
 3. Point XTM One to it, in the `xtm-one` and `xtm-one-worker` services of `docker-compose.override.yml`:
@@ -412,17 +410,15 @@ To use your own PostgreSQL server:
    - POSTGRES__PORT=5432
    ```
 
-5. Keep the `pgsql`, `xtm-one-db-init` and `opencrq-db-init` services from starting, and remove them from the `depends_on` lists of `openaev`, `xtm-one` and `opencrq`. With steps 2 to 4, `docker-compose.override.yml` holds:
+5. Keep the `pgsql`, `openaev-db-init`, `xtm-one-db-init` and `opencrq-db-init` services from starting, and remove them from the `depends_on` lists of `openaev`, `xtm-one` and `opencrq`. With steps 2 to 4, `docker-compose.override.yml` holds:
 
    ```yaml
    services:
      openaev:
        environment:
          - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres.example.com:5432/openaev
-         - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
-         - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
        depends_on:
-         pgsql: !reset null
+         openaev-db-init: !reset null
      xtm-one:
        environment:
          - DATABASE_URL=postgresql+asyncpg://${XTM_ONE_POSTGRES_USER}:${XTM_ONE_POSTGRES_PASSWORD}@postgres.example.com:5432/xtm_one
@@ -439,13 +435,15 @@ To use your own PostgreSQL server:
          opencrq-db-init: !reset null
      pgsql:
        profiles: !override ["disabled"]
+     openaev-db-init:
+       profiles: !override ["disabled"]
      xtm-one-db-init:
        profiles: !override ["disabled"]
      opencrq-db-init:
        profiles: !override ["disabled"]
    ```
 
-   If they ran, remove their containers with `docker compose rm -sf pgsql xtm-one-db-init opencrq-db-init`.
+   If they ran, remove their containers with `docker compose rm -sf pgsql openaev-db-init xtm-one-db-init opencrq-db-init`.
 
    :::verify
    ```bash
@@ -536,7 +534,7 @@ services:
       elasticsearch: !reset null
       redis: !reset null
       rabbitmq: !reset null
-      minio: !reset null
+      rustfs: !reset null
 ```
 
 :::only{opencti="<7.261109"}
@@ -566,7 +564,7 @@ Only a default password counts: the user name is reported with it when it is a d
 - `false`, the default: OpenCTI starts, and logs the warning `Default credentials are configured, change them` with the names of the settings, never their values. A later version refuses to start with them. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides this warning.
 - `true`: OpenCTI logs `Default credentials check failed` and stops.
 
-In xtm-docker, OpenCTI takes the RabbitMQ and S3 credentials from `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` of `.env`. The `init` command of [Install with Docker Compose](/deploy/install/docker-compose/) draws random values for both passwords, names the RabbitMQ user `xtm` and keeps `opencti` as the S3 user; `.env.sample` holds `changeme` for both passwords and for the RabbitMQ user. Once `.env` holds your own values, turn the check on, so that a default value can no longer reach production:
+In xtm-docker, OpenCTI takes the RabbitMQ and S3 credentials from `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `S3_ACCESS_KEY` and `S3_SECRET_KEY` of `.env`. The `init` command of [Install with Docker Compose](/deploy/install/docker-compose/) draws random values for both passwords and names the RabbitMQ user and the S3 access key `xtm`; `.env.sample` holds `ChangeMe` for all four. Once `.env` holds your own values, turn the check on, so that a default value can no longer reach production:
 
 ```yaml
 services:

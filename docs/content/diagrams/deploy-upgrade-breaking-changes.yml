@@ -7,7 +7,7 @@ lanes:
   - label: Breaking changes
     tone: product
     nodes:
-      - {id: docker, label: XTM Docker deployment, icon: Boxes, note: "Split compose, shared PostgreSQL"}
+      - {id: docker, label: XTM Docker deployment, icon: Boxes, note: "Generation 1, pinned images"}
       - {id: opencti, label: OpenCTI, icon: LogoOpenCTI, note: "From 5.12 to 7.260401.0"}
       - {id: openaev, label: OpenAEV, icon: LogoOpenAEV, note: "From 2.0.0 to 2.3.4"}
       - {id: xtmone, label: XTM One, icon: LogoXTMOne, note: "From 1.261110.2 to 1.261126.1"}

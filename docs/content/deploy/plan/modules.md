@@ -20,13 +20,13 @@ The XTM stack is always deployed whole: XTM One, OpenCTI, OpenAEV, OpenCRQ, thei
 
 ## What starts
 
-In [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), `docker-compose.yml` includes one file per module, in `modules/`, and one file per shared service, in `infra/`. `docker compose pull`, then `docker compose up -d`, starts the 32 services of these files. A 33rd, `opensandbox`, where XTM One runs the code of its custom tools and code interpreter, starts only with its profile (`COMPOSE_PROFILES=opensandbox` in `.env`). No setting leaves a module out.
+In [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), `docker-compose.yml` includes one file per module, in `modules/`, and one file per shared service, in `infra/`. `docker compose up -d` starts the 33 services of these files, each at the version xtm-docker pins. A 34th, `opensandbox`, in `infra/opensandbox.yml`, where XTM One runs the code of its custom tools and code interpreter, starts only with its profile (`COMPOSE_PROFILES=opensandbox` in `.env`). No setting leaves a module out.
 
 | Module | Compose file | Services it runs | Shared services it uses |
 | --- | --- | --- | --- |
 | XTM One | `modules/xtm-one.yml` | `xtm-one`, `xtm-one-worker`, and the `xtm-one-db-init` job | Redis, S3 storage, PostgreSQL |
 | OpenCTI | `modules/opencti.yml` | `opencti`, `worker` (3 replicas), and 10 default connectors | Elasticsearch, RabbitMQ, Redis, S3 storage |
-| OpenAEV | `modules/openaev.yml` | `openaev`, 4 default collectors and 2 default injectors | Elasticsearch, RabbitMQ, S3 storage, PostgreSQL |
+| OpenAEV | `modules/openaev.yml` | `openaev`, the `openaev-db-init` job, 4 default collectors and 2 default injectors | Elasticsearch, RabbitMQ, S3 storage, PostgreSQL |
 | OpenCRQ | `modules/opencrq.yml` | `opencrq`, and the `opencrq-db-init` and `opencrq-bucket-init` jobs | S3 storage, PostgreSQL |
 | XTM Composer | `modules/xtm-composer.yml` | `xtm-composer`, and `rsa-key-generator`, which creates its RSA key at the first start, then stays idle | None |
 
@@ -34,7 +34,7 @@ In [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), `docker-co
 ```bash
 docker compose config --services
 ```
-It lists the 32 services of the stack, among them `xtm-one`, `opencti`, `openaev`, `opencrq` and `xtm-composer`.
+It lists the 33 services of the stack, among them `xtm-one`, `opencti`, `openaev`, `opencrq` and `xtm-composer`.
 :::
 
 ## XTM One
@@ -43,7 +43,7 @@ XTM One is the AI layer at the center of the platform. Its AI agents work across
 
 | Variable | What to put |
 | --- | --- |
-| `XTM_ONE_ADMIN_EMAIL` | The admin email of the platforms you connect, so that XTM One finds their user |
+| `XTM_ADMIN_EMAIL` | The admin email of XTM One, OpenCTI and OpenAEV, one address so that XTM One finds their user |
 | `XTM_ONE_ADMIN_PASSWORD` | The password of the XTM One admin |
 | `XTM_ONE_SECRET_KEY` | A long random string, such as the output of `openssl rand -hex 32`. It signs sessions and tokens |
 | `XTM_ONE_POSTGRES_USER`, `XTM_ONE_POSTGRES_PASSWORD` | The PostgreSQL role `xtm-one-db-init` creates. It must differ from `POSTGRES_USER` |
@@ -57,7 +57,7 @@ The threat intelligence platform: it collects, structures and shares knowledge a
 
 | Variable | What to put |
 | --- | --- |
-| `OPENCTI_ADMIN_EMAIL`, `OPENCTI_ADMIN_PASSWORD` | The first admin account |
+| `XTM_ADMIN_EMAIL`, `OPENCTI_ADMIN_PASSWORD` | The first admin account |
 | `OPENCTI_ADMIN_TOKEN` | A UUIDv4, such as the output of `uuidgen`. The platform does not start with another format |
 | `OPENCTI_ENCRYPTION_KEY` | A 32-byte base64 key, the output of `openssl rand -base64 32`, not a UUID |
 | `OPENCTI_HEALTHCHECK_ACCESS_KEY` | A random string that protects the health endpoint |
@@ -82,11 +82,12 @@ Ten connectors run with OpenCTI. Each one reads its ID from a `CONNECTOR_*_ID` v
 
 ## OpenAEV
 
-The exposure validation platform: it runs scenarios and simulations to test how your defenses respond. `modules/openaev.yml` runs the platform. It stores its data in the `openaev` database of the shared PostgreSQL.
+The exposure validation platform: it runs scenarios and simulations to test how your defenses respond. `modules/openaev.yml` runs the platform. It stores its data in the `openaev` database of the shared PostgreSQL, which its own role owns.
 
 | Variable | What to put |
 | --- | --- |
-| `OPENAEV_ADMIN_EMAIL`, `OPENAEV_ADMIN_PASSWORD` | The first admin account |
+| `XTM_ADMIN_EMAIL`, `OPENAEV_ADMIN_PASSWORD` | The first admin account |
+| `OPENAEV_POSTGRES_USER`, `OPENAEV_POSTGRES_PASSWORD` | The PostgreSQL role `openaev-db-init` creates. It must differ from `POSTGRES_USER` and from the roles of XTM One and OpenCRQ |
 | `OPENAEV_ADMIN_TOKEN` | A UUIDv4, such as the output of `uuidgen` |
 | `OPENAEV_HEALTHCHECK_KEY` | A random string that protects the health endpoint |
 | `OPENAEV_ADMIN_ENCRYPTION_KEY`, `OPENAEV_ADMIN_ENCRYPTION_SALT` | A random key and a salt of at least 8 bytes |
@@ -119,7 +120,7 @@ XTM Composer deploys and runs integrations from the interface of OpenCTI and Ope
 | --- | --- |
 | `XTM_COMPOSER_ID` | Its ID, a UUIDv4 that `.env.sample` already sets |
 
-XTM Composer mounts the Docker socket of the host (`/var/run/docker.sock`) to start the integration containers. See [XTM Composer](/deploy/integrations/composer/).
+XTM Composer mounts the socket of the container engine of the host, `CONTAINER_ENGINE_SOCKET` in `.env` (`/var/run/docker.sock` for Docker), to start the integration containers. See [XTM Composer](/deploy/integrations/composer/).
 
 ## OpenCRQ
 

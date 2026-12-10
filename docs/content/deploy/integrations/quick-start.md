@@ -44,10 +44,9 @@ It uses [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), where
 ## Step 2: Start XTM Composer
 
 ::::steps
-1. Download the current images, then start what is not running yet.
+1. Start what is not running yet. Docker Compose downloads the images it does not have, at the versions xtm-docker pins.
 
    ```bash
-   docker compose pull
    docker compose up -d
    ```
 

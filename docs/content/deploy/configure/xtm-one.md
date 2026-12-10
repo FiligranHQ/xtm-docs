@@ -26,7 +26,7 @@ XTM One starts with the rest of the XTM stack, as [Install with Docker Compose](
 | Images | `xtmone/platform`, the interface, the API and the chat on port 4000, and `xtmone/worker`, which runs the background work: assignments, schedules, knowledge base indexing. Both at the same version. They are published for `linux/amd64` only | The `xtm-one` and `xtm-one-worker` services, always started |
 | PostgreSQL | PostgreSQL 17 with the `vector` extension (pgvector) in its database. The extension needs a superuser to create it | The shared `pgsql` service: the `xtm-one-db-init` job creates the `xtm_one` database, its role `XTM_ONE_POSTGRES_USER` and the extension at each start |
 | Redis | The queue of background jobs, the live chat, locks, rate limits and quota counters. It holds working state, not your data | The shared `redis` service |
-| S3 storage | A bucket for uploaded documents, chat attachments, generated files and large trace payloads. XTM One creates it when it does not exist | The shared `minio` service, bucket `XTM_ONE_S3_BUCKET` (`xtm-one-files`) |
+| S3 storage | A bucket for uploaded documents, chat attachments, generated files and large trace payloads. XTM One creates it when it does not exist | The shared `rustfs` service, bucket `XTM_ONE_S3_BUCKET` (`xtm-one-files`) |
 | A language model | At least one provider XTM One reaches, such as OpenAI, Anthropic, Google Gemini, Mistral AI, Azure OpenAI or AWS Bedrock, or a model on your network through Ollama, LiteLLM or an OpenAI-compatible endpoint | None: you add it after the first sign-in |
 | An edition | AI agents and the chat run with the Enterprise Edition only: a Filigran license in XTM One, or a registered OpenCTI or OpenAEV that has one | `XTM_ONE_ENTERPRISE_LICENSE`, empty in `.env.sample` |
 
@@ -39,7 +39,7 @@ Once the stack runs, with XTM One published on `127.0.0.1:8090` and a reverse pr
 | Variable of `.env` | What it is |
 | --- | --- |
 | `XTM_ONE_SECRET_KEY` | Signs the sessions and the tokens XTM One sends to the other platforms, and encrypts the credentials it stores, such as the API keys of the language models. Never change it once XTM One has started: every credential it encrypted becomes unreadable |
-| `XTM_ONE_ADMIN_EMAIL` | The administrator account, created at the first start. It must be the admin email of OpenCTI and OpenAEV: XTM One finds a person in each platform by email |
+| `XTM_ADMIN_EMAIL` | The administrator account, created at the first start. xtm-docker gives the same address to OpenCTI and OpenAEV: XTM One finds a person in each platform by email |
 | `XTM_ONE_ADMIN_PASSWORD` | The password of that account, 72 bytes at most. XTM One applies it again at every start: change it in `.env`, then restart, rather than in the interface, where a change lasts until the next restart |
 
 :::steps
@@ -110,7 +110,7 @@ Once the stack runs, with XTM One published on `127.0.0.1:8090` and a reverse pr
 ## Connect a language model
 
 :::steps
-1. Sign in at `https://xtm-one.example.com` with `XTM_ONE_ADMIN_EMAIL` and `XTM_ONE_ADMIN_PASSWORD`.
+1. Sign in at `https://xtm-one.example.com` with `XTM_ADMIN_EMAIL` and `XTM_ONE_ADMIN_PASSWORD`.
 2. Open **Settings** > **AI and models** > **Models**, click **Add Provider**, choose the provider, enter its API key and the models to offer. See [Set up the platform in Settings](/xtm-one/administer/settings/).
 3. Add the license: **Settings** > **Platform** > **Enterprise License**, or the certificate in `XTM_ONE_ENTERPRISE_LICENSE`, which then locks the field. Skip this step when a registered OpenCTI or OpenAEV has the Enterprise Edition.
 :::
@@ -136,7 +136,7 @@ services:
       - DEFAULT_MODEL=claude-sonnet-5
 ```
 
-After `docker compose up -d`, `/api/health/ready` answers `"status":"ok"`, and Hélène Marchetti, the CISO, signs in with `XTM_ONE_ADMIN_EMAIL`, `helene.marchetti@grand-meridian.example`, the admin email of OpenCTI and OpenAEV too. **Models** shows Anthropic with its **Env** badge, and the license OpenCTI holds gives XTM One its Enterprise Edition once OpenCTI registers.
+After `docker compose up -d`, `/api/health/ready` answers `"status":"ok"`, and Hélène Marchetti, the CISO, signs in with `XTM_ADMIN_EMAIL`, `helene.marchetti@grand-meridian.example`, the admin email of OpenCTI and OpenAEV too. **Models** shows Anthropic with its **Env** badge, and the license OpenCTI holds gives XTM One its Enterprise Edition once OpenCTI registers.
 :::
 
 ## How XTM One reads its settings
@@ -150,16 +150,16 @@ xtm-docker passes XTM One a fixed list of variables, built from `.env`:
 | In `.env` of xtm-docker | XTM One variable | Containers |
 | --- | --- | --- |
 | `XTM_ONE_EXTERNAL_SCHEME`, `XTM_ONE_HOST`, `XTM_ONE_PORT` | `BASE_URL`, `FRONTEND_URL` | Both |
-| `XTM_ONE_ADMIN_EMAIL`, `XTM_ONE_ADMIN_PASSWORD` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Both |
+| `XTM_ADMIN_EMAIL`, `XTM_ONE_ADMIN_PASSWORD` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Both |
 | `XTM_ONE_SECRET_KEY` | `SECRET_KEY` | Both |
 | `XTM_ONE_POSTGRES_USER`, `XTM_ONE_POSTGRES_PASSWORD` | `DATABASE_URL`, on the `xtm_one` database of `pgsql` | Both |
-| `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `XTM_ONE_S3_BUCKET` | `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET` | Both |
+| `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `XTM_ONE_S3_BUCKET` | `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET` | Both |
 | `PLATFORM_REGISTRATION_TOKEN` | `PLATFORM_REGISTRATION_TOKEN` | Both |
 | `XTM_ONE_ENTERPRISE_LICENSE` | `ENTERPRISE_LICENSE` | Both |
 | `XTM_ONE_LOG_LEVEL`, `XTM_ONE_LOG_FORMAT` | `LOG_LEVEL`, `LOG_FORMAT` | Both |
-| Fixed | `PLATFORM_MODE=xtm_one`, `REDIS_URL=redis://redis:6379`, `S3_ENDPOINT=minio:9000`, `S3_USE_SSL=false` | Both |
+| Fixed | `PLATFORM_MODE=xtm_one`, `REDIS_URL=redis://redis:6379`, `S3_ENDPOINT=rustfs:9000`, `S3_USE_SSL=false` | Both |
 | Fixed | `OPENCTI_API_URL=http://opencti:8080`, `OPENAEV_API_URL=http://openaev:8080`, `OPENCRQ_API_URL=http://opencrq:3002`, `XTM_AUTH_ACCEPTED_AUDIENCES=http://xtm-one:4000` | `xtm-one` |
-| `XTM_ONE_CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_API_KEY`, `XTM_ONE_OPENSANDBOX_IMAGES`, `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` | `CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_API_KEY`, `OPENSANDBOX_IMAGES`, `OPENSANDBOX_NETWORK_ALLOW`, with `OPENSANDBOX_DOMAIN=opensandbox:8090`: see [Run code in OpenSandbox](#run-code-in-opensandbox) | Both |
+| `XTM_ONE_CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_API_KEY`, `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` | `CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_API_KEY`, `OPENSANDBOX_NETWORK_ALLOW`, with `OPENSANDBOX_DOMAIN=opensandbox:8090`: see [Run code in OpenSandbox](#run-code-in-opensandbox) | Both |
 
 Any other variable goes in `docker-compose.override.yml`, under the `environment` of the service, above the `# Pinned versions` line: see [Change the stack without editing docker-compose.yml](/deploy/install/docker-compose/#change-the-stack-without-editing-docker-compose-yml).
 
@@ -280,7 +280,7 @@ Custom tools, the code interpreter and the checks and services an agent starts i
 | `auto` | xtm-docker's default, `XTM_ONE_CUSTOM_TOOL_SANDBOX=auto`. A hardened Docker container when the platform can start one, otherwise a restricted process of the XTM One containers. The checks and services of a repository workspace need OpenSandbox: see [Run the repository's checks](/xtm-one/use/sandbox-workspace/#run-the-repository-s-checks) |
 | `opensandbox` | One container per run, started by an OpenSandbox server. Also used by the code interpreter |
 
-xtm-docker ships OpenSandbox as the `opensandbox` profile of `modules/xtm-one.yml`, off by default. Its server mounts the socket of the container engine to start those containers, which gives it control of every container of the host. To run it, set in `.env`:
+xtm-docker ships OpenSandbox as the `opensandbox` profile of `infra/opensandbox.yml`, the image `docker.io/opensandbox/server:release-1.3.0` with the configuration `infra/opensandbox.toml`, off by default. Its server mounts the socket of the container engine to start those containers, which gives it control of every container of the host. To run it, set in `.env`:
 
 ```bash
 COMPOSE_PROFILES=opensandbox
@@ -292,11 +292,12 @@ Then run `docker compose up -d`: the `opensandbox` service starts, and `xtm-one`
 | In `.env` of xtm-docker | XTM One variable | What it sets |
 | --- | --- | --- |
 | `OPENSANDBOX_API_KEY` | `OPENSANDBOX_API_KEY` | The key XTM One sends to the server, and the server's own key. `init-env.sh` draws it; the server does not start without one |
-| `XTM_ONE_OPENSANDBOX_IMAGES` | `OPENSANDBOX_IMAGES` | The image of each language. xtm-docker runs the published `xtmone/sandbox-python` and `xtmone/sandbox-nodejs`, at the tags of the XTM One release. They are published for `linux/amd64` only |
 | `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` | `OPENSANDBOX_NETWORK_ALLOW` | The domains the sandboxes may reach. Empty, they reach nothing |
-| `CONTAINER_ENGINE_SOCKET` | None | The socket the server mounts, `/var/run/docker.sock` by default. Under rootless Podman, `$XDG_RUNTIME_DIR/podman/podman.sock` |
+| `CONTAINER_ENGINE_SOCKET` | None | The socket the server mounts, and XTM Composer too. `init-env.sh` sets the socket of the engine it runs on: `/var/run/docker.sock` for Docker, `/run/podman/podman.sock` for rootful Podman, `$XDG_RUNTIME_DIR/podman/podman.sock` for rootless Podman |
 
-xtm-docker points XTM One to the server at `opensandbox:8090`. The containers the server starts publish their ports on the host, which XTM One reaches as `host.docker.internal`. See [OpenSandbox](/reference/xtm-one/configuration/#opensandbox) in the reference for the other settings.
+xtm-docker points XTM One to the server at `opensandbox:8090`. The containers the server starts publish their ports on the host, which XTM One reaches as `host.docker.internal`.
+
+The image of each language is XTM One's `OPENSANDBOX_IMAGES`, which xtm-docker does not set. XTM One 1.261207.3, the version xtm-docker runs, defaults to the published `docker.io/xtmone/sandbox-python:0.9` and `docker.io/xtmone/sandbox-nodejs:0.9`, published for `linux/amd64` only. XTM One 1.261130.0 defaults to `sandbox-python:0.9` and `sandbox-nodejs:0.9`, the names of images built locally: to run it with OpenSandbox, set `OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.9,nodejs:docker.io/xtmone/sandbox-nodejs:0.9` in the `environment` of `xtm-one` and `xtm-one-worker` in `docker-compose.override.yml`. See [OpenSandbox](/reference/xtm-one/configuration/#opensandbox) in the reference for the other settings.
 
 ## Install packages in the sandbox through a mirror
 
@@ -366,8 +367,8 @@ With 4 web processes and one worker, XTM One takes up to 175 connections, and Op
 
 | Data | Where, in xtm-docker |
 | --- | --- |
-| Agents, conversations, knowledge base chunks and their vectors, assignments, traces, settings, and the encrypted credentials | The `xtm_one` database of `pgsql`, in the `pgsqlshareddata` volume |
-| Uploaded documents, chat attachments, generated reports and decks, large trace payloads | The `xtm-one-files` bucket of `minio`, in the `s3data` volume |
+| Agents, conversations, knowledge base chunks and their vectors, assignments, traces, settings, and the encrypted credentials | The `xtm_one` database of `pgsql`, in the `pgdata` volume |
+| Uploaded documents, chat attachments, generated reports and decks, large trace payloads | The `xtm-one-files` bucket of `rustfs`, in the `s3data` volume |
 | Queued jobs, the state of running chats, rate limits | Redis, in the `redisdata` volume. Working state: XTM One rebuilds it |
 
 Back them up with the rest of the stack, together with `.env`: without the same `XTM_ONE_SECRET_KEY`, a restored XTM One cannot read the credentials it stores. See [Back up and restore](/deploy/operate/backup/).

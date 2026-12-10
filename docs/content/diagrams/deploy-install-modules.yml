@@ -1,13 +1,13 @@
-title: A deployment that ran only some modules drops the lines that chose them from .env, pulls and runs up, and the whole stack starts beside the data already in the shared volumes
+title: A deployment that ran only some modules pulls, upgrades .env and the volumes with the generation script, and runs up, and the whole stack starts beside the data already in the shared volumes
 lanes:
   - label: You
     tone: external
     nodes:
-      - {id: env, label: Clean .env, icon: FileText, note: "Module profiles and Composer switches out, opensandbox kept"}
+      - {id: env, label: Upgrade .env, icon: FileText, note: "upgrade/gen-0-to-1.sh, opensandbox profile set again"}
   - label: Docker Compose
     tone: product
     nodes:
-      - {id: up, label: docker compose up -d, icon: Terminal, note: After docker compose pull}
+      - {id: up, label: docker compose up -d, icon: Terminal, note: "With --remove-orphans"}
   - label: The stack
     tone: product
     nodes:
@@ -16,7 +16,7 @@ lanes:
   - label: Data
     tone: store
     nodes:
-      - {id: volumes, label: Shared volumes, icon: Layers, note: "esdata, pgsqlshareddata, s3data and others"}
+      - {id: volumes, label: Shared volumes, icon: Layers, note: "esdata, pgdata, s3data and others"}
 edges:
   - {from: env, to: up, label: after git pull}
   - {from: up, to: kept, label: keeps or recreates}

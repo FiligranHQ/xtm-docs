@@ -28,7 +28,7 @@ A version reads `1.YYMMDD.patch`, such as `1.261112.0`: the date of the release,
 
 - Read the [breaking changes of XTM One](/deploy/upgrade/breaking-changes/#xtm-one) between your version and the new one, and the [renamed variables](#renamed-variables).
 - From a version before 1.261112.0, behind a reverse proxy, [prepare the proxy](#prepare-the-reverse-proxy-for-1-261112-0) first: the chat needs HTTP/2.
-- Pin the version you run today, if you have not, so that a `docker compose pull` changes nothing you did not choose: see [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions).
+- xtm-docker pins the version of XTM One with the rest of the stack, and `git pull` moves them together. To upgrade XTM One alone, set its version in `docker-compose.override.yml` with the commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions), as step 2 does.
 - Plan a few minutes without XTM One: chats and running assignments stop while `xtm-one` restarts.
 
 ## Prepare the reverse proxy for 1.261112.0
@@ -93,9 +93,9 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
 
    :::verify
    ```bash
-   docker compose config --images | grep '^xtmone/'
+   docker compose config --images | grep -E '^(docker\.io/)?xtmone/'
    ```
-   It prints `xtmone/platform:1.261112.0` and `xtmone/worker:1.261112.0`.
+   It prints `docker.io/xtmone/platform:1.261112.0` and `docker.io/xtmone/worker:1.261112.0`.
    :::
 
 3. Download the images and restart XTM One.

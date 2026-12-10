@@ -1,23 +1,23 @@
-{"hash": "ba1ab06df22271c7",
+{"hash": "998f8bfd411b4f93",
 "full": {
-  "width": 1443, "height": 138,
+  "width": 1515, "height": 138,
   "lanes": [
     {"x":16,"y":16,"w":301,"h":106,"header":{"x":28,"y":27,"w":50.2,"h":14}},
-    {"x":355,"y":16,"w":518,"h":106,"header":{"x":367,"y":27,"w":60.8,"h":14}},
-    {"x":911,"y":16,"w":516,"h":106,"header":{"x":923,"y":27,"w":40.9,"h":14}}
+    {"x":355,"y":16,"w":590,"h":106,"header":{"x":367,"y":27,"w":60.8,"h":14}},
+    {"x":983,"y":16,"w":516,"h":106,"header":{"x":995,"y":27,"w":40.9,"h":14}}
   ],
   "nodes": {
     "backup": {"x":28,"y":52,"w":277,"h":58,"note":["docker compose stop, then the volumes"]},
-    "files": {"x":367,"y":52,"w":237,"h":58,"note":["git pull, then clean .env"]},
-    "start": {"x":624,"y":52,"w":237,"h":58,"note":["The platforms migrate their data"]},
-    "healthy": {"x":923,"y":52,"w":236,"h":58,"note":["docker compose ps"]},
-    "actions": {"x":1179,"y":52,"w":236,"h":58,"note":["Actions after the upgrade"]}
+    "files": {"x":367,"y":52,"w":273,"h":58,"note":["git pull, then compare .env"]},
+    "start": {"x":660,"y":52,"w":273,"h":58,"note":["up -d --remove-orphans, data migrated"]},
+    "healthy": {"x":995,"y":52,"w":236,"h":58,"note":["docker compose ps"]},
+    "actions": {"x":1251,"y":52,"w":236,"h":58,"note":["Actions after the upgrade"]}
   },
   "edges": [
     {"points":[[305,81],[367,81]]},
-    {"points":[[604,81],[624,81]]},
-    {"points":[[861,81],[923,81]]},
-    {"points":[[1159,81],[1179,81]]}
+    {"points":[[640,81],[660,81]]},
+    {"points":[[933,81],[995,81]]},
+    {"points":[[1231,81],[1251,81]]}
   ]
 },
 "mini": {

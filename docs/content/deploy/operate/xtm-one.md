@@ -119,7 +119,7 @@ Alert on:
 - A rising rate of `http_status` 500 and above in the `http_request` lines.
 - `xtm-one-worker` restarting again and again: assignments and background work stop.
 - PostgreSQL connections close to `max_connections`: see [Size the platform and the worker](/deploy/configure/xtm-one/#size-the-platform-and-the-worker).
-- The disk of the `pgsqlshareddata` and `s3data` volumes, which grow with the knowledge bases, the attachments and the traces.
+- The disk of the `pgdata` and `s3data` volumes, which grow with the knowledge bases, the attachments and the traces.
 
 ## Troubleshoot XTM One
 

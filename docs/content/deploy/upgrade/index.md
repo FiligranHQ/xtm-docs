@@ -14,7 +14,7 @@ migrated_from:
   - openaev:/deployment/upgrade/
 ---
 
-This page upgrades an XTM stack deployed with the official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker): back up, get the new deployment files, download the new images and start them. OpenCTI and OpenAEV migrate their databases when they start, so you can upgrade from any version to the latest one, even across several major releases. OpenCRQ migrates its database when it starts too, from any published release to the latest one.
+This page upgrades an XTM stack deployed with the official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker): back up, get the new deployment files and start the stack again. xtm-docker pins every image to the version it tests the stack with, so the new files bring the new versions. OpenCTI and OpenAEV migrate their databases when they start, so you can upgrade from any version to the latest one, even across several major releases. OpenCRQ migrates its database when it starts too, from any published release to the latest one.
 
 ::diagram{id=deploy-upgrade}
 
@@ -24,7 +24,7 @@ This page upgrades an XTM stack deployed with the official Docker deployment, [F
 - Check the [compatibility matrix](/deploy/upgrade/compatibility/) when you upgrade one module and not the others.
 - Plan a maintenance window: the platforms are stopped during the backup and while they migrate their data. The first start after an upgrade can take longer than usual.
 - Run the commands from the `xtm-docker` folder that holds your `.env`.
-- If the `minio` service of your stack still runs MinIO or Silo (`docker compose images minio`), move its storage before step 2: the service now runs RustFS, which does not start on an `s3data` volume that MinIO or Silo wrote. The xtm-docker README, [From MinIO or Silo](https://github.com/FiligranHQ/xtm-docker#from-minio-or-silo), links the guide, whose first steps run before `git pull`.
+- Check the generation of your stack: `grep '^XTM_STACK_GEN=' .env`. A stack installed before the first release of xtm-docker has no such line: it is generation 0, and it upgrades as [Upgrade a stack of generation 0](#upgrade-a-stack-of-generation-0) describes, not with the steps of [Upgrade the stack](#upgrade-the-stack).
 
 ## What migrates on its own
 
@@ -34,11 +34,14 @@ This page upgrades an XTM stack deployed with the official Docker deployment, [F
 | OpenAEV database schema and data | When the new OpenAEV starts |
 | XTM One database schema and data | When the new XTM One starts, as [Upgrade XTM One](/deploy/upgrade/xtm-one/) describes |
 | OpenCRQ database schema | When the new OpenCRQ starts, under a PostgreSQL lock, before it reports healthy: its health check answers `503` until then. A migration that fails stops OpenCRQ, which logs `Migration failed` |
+| `.env` and the volumes, when a new generation of xtm-docker changes them | When you run the script of `upgrade/` for that generation, before the first start |
 | Changes that need you | Listed per version in [Breaking changes](/deploy/upgrade/breaking-changes/), with a guide for each |
 
 To go back to the version you had, restore the backup you take in step 1: the older images alone are not enough. An older OpenCRQ image does not undo the migrations a newer one applied. XTM One refuses to start on a database that a newer version migrated: its log says `The database is ahead of this image`, and names the revision it does not know. Do not re-stamp the database to get past it: restore the backup, or deploy an XTM One image that contains that revision.
 
 ## Upgrade the stack
+
+These steps upgrade a stack of generation 1 or later, whose `.env` has `XTM_STACK_GEN`.
 
 :::steps
 1. Take a snapshot of Elasticsearch, as in [Back up the stack](/deploy/operate/backup/#back-up-the-stack): Elasticsearch cannot be restored from a copy of its volume. Then stop the stack and back up the other volumes. The volume names start with `COMPOSE_PROJECT_NAME` from `.env` (`xtm` by default).
@@ -47,9 +50,9 @@ To go back to the version you had, restore the backup you take in step 1: the ol
    docker compose stop
    P=$(grep -E '^COMPOSE_PROJECT_NAME=' .env | cut -d= -f2)
    mkdir -p backup
-   for v in pgsqlshareddata pgsqldata pgsqlxtmonedata s3data redisdata amqpdata rsakeys; do
+   for v in pgdata s3data redisdata amqpdata rsakeys; do
      docker volume inspect "${P}_$v" >/dev/null 2>&1 || continue
-     docker run --rm -v "${P}_$v":/data:ro -v "$PWD/backup":/backup alpine tar czf "/backup/$v.tgz" -C /data .
+     docker run --rm -v "${P}_$v":/data:ro -v "$PWD/backup":/backup:z docker.io/library/alpine:3.25.0 tar czf "/backup/$v.tgz" -C /data .
    done
    ```
 
@@ -62,21 +65,21 @@ To go back to the version you had, restore the backup you take in step 1: the ol
    It lists one `.tgz` file for each volume of your deployment but `esdata`, none of them empty.
    :::
 
-2. Get the new deployment files. If your stack runs MinIO or Silo as its S3 storage, first move the `s3data` volume as *From MinIO or Silo* in the [XTM Docker README](https://github.com/FiligranHQ/xtm-docker#readme) describes: the new `minio` service runs RustFS, which does not start on a volume written by MinIO or Silo, and the first steps of that move run before the pull.
+2. Get the new deployment files: `git pull` for the latest version of xtm-docker, or `git checkout <tag>` for a release of it.
 
    ```bash
    git pull
    ```
 
-   The new files split the stack: `docker-compose.yml` includes one file per shared service, in `infra/`, and one per module, in `modules/`. The service names, their settings and the volumes stay the same, except PostgreSQL, which moved to a new `pgsqlshareddata` volume, and the `minio` service, which now runs RustFS (see [Before you start](#before-you-start)). A `.env` written before OpenCRQ joined the stack needs `OPENCRQ_ADMIN_TOKEN` and `OPENCRQ_POSTGRES_PASSWORD`, as in `.env.sample`, with values of your own: without the password, `opencrq-db-init` fails and OpenCRQ does not start. If `git pull` refuses because you changed `docker-compose.yml`, move your changes to `docker-compose.override.yml` first: see [Stay on a version or an LTS line](#stay-on-a-version-or-an-lts-line). If you pinned the versions, set the new ones now, as that section describes. If `docker volume ls` lists a volume whose name ends in `pgsqldata` or `pgsqlxtmonedata`, your deployment still has its own PostgreSQL containers: follow [Move to the shared PostgreSQL instance](#move-to-the-shared-postgresql-instance) instead of steps 2 and 3.
+   If `git pull` refuses because you changed a file of xtm-docker, move your changes to `docker-compose.override.yml` first: see [Stay on a version or an LTS line](#stay-on-a-version-or-an-lts-line). If you pinned other versions than those of xtm-docker in `docker-compose.override.yml`, set the new ones now, as that section describes.
 
-   Every module always starts, and XTM Composer always manages both OpenCTI and OpenAEV: the only profile left is `opensandbox`, which starts the optional OpenSandbox server of XTM One. A `COMPOSE_PROFILES` line that names modules, `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE` left in `.env` does nothing: remove them, but keep `COMPOSE_PROFILES=opensandbox` if you run OpenSandbox. The command turns a `COMPOSE_PROFILES` line that names `opensandbox` into `COMPOSE_PROFILES=opensandbox`, and removes the others.
+3. Compare your `.env` with the new `.env.sample`. The command prints the variables of `.env.sample` that `.env` lacks: give each one a value before the first start, as its comment in `.env.sample` says.
 
    ```bash
-   sed -i.bak -E '/^(XTM_COMPOSER_OPENCTI_ENABLE|XTM_COMPOSER_OPENAEV_ENABLE)=/d; s/^COMPOSE_PROFILES=.*opensandbox.*/COMPOSE_PROFILES=opensandbox/; /^COMPOSE_PROFILES=/{/=opensandbox$/!d;}' .env
+   comm -23 <(grep -oE '^[A-Z0-9_]+=' .env.sample | sort) <(grep -oE '^[A-Z0-9_]+=' .env | sort)
    ```
 
-   A service of `docker-compose.override.yml` with a `profiles:` line starts only while one of its profiles is turned on. Unless `COMPOSE_PROFILES` turns its profile on, a service you added with a line such as `profiles: ["opencti-connectors"]` no longer starts: remove that line from it.
+   When the new `XTM_STACK_GEN` of `.env.sample` is higher than the one of your `.env`, the new version changes the data of the volumes or the keys of `.env`: run the script of `upgrade/` that moves your generation to the next one, as the [Upgrade section of the xtm-docker README](https://github.com/FiligranHQ/xtm-docker#upgrade) says, before you start the stack.
 
    :::verify
    ```bash
@@ -85,16 +88,15 @@ To go back to the version you had, restore the backup you take in step 1: the ol
    It prints `configuration OK`.
    :::
 
-3. Download the new images, then start the stack.
+4. Start the stack.
 
    ```bash
-   docker compose pull
-   docker compose up -d
+   docker compose up -d --remove-orphans
    ```
 
-   Download first: Docker Compose would otherwise start the older image kept under the same `latest` tag. The platforms migrate their data as they start: allow several minutes.
+   `docker compose up -d` downloads the images of the new version, and recreates only the services whose image or settings changed: the data stays in the volumes. `--remove-orphans` removes the containers of the services that the new version no longer has. `docker compose pull` is optional: it downloads again an image whose publisher published the same version again. The platforms migrate their data as they start: allow several minutes.
 
-4. Wait until the platforms are healthy.
+5. Wait until the platforms are healthy.
 
    ```bash
    docker compose ps --format '{{.Service}} {{.Health}}' | grep -E '^(opencti|openaev|xtm-one|opencrq) '
@@ -113,10 +115,72 @@ To go back to the version you had, restore the backup you take in step 1: the ol
    The container of XTM One stays `healthy` even when its start fails, so its line checks readiness instead, which succeeds only once the migrations and the start are complete. Until then, `curl -sS "http://localhost:$XTM_ONE_PORT/api/health/ready"` answers `{"status": "starting", ...}`, with a `startup_error` that gives the reason when the start failed, such as `RuntimeError: The database is ahead of this image...` after a rollback without the backup.
    :::
 
-5. Apply the actions the [breaking changes](/deploy/upgrade/breaking-changes/) of your new version ask for after the upgrade.
+6. Apply the actions the [breaking changes](/deploy/upgrade/breaking-changes/) of your new version ask for after the upgrade.
 :::
 
 If a platform does not become healthy, read its logs, for example `docker compose logs opencti`, and see [Troubleshoot the XTM stack](/deploy/operate/troubleshoot/).
+
+## Upgrade a stack of generation 0
+
+Generation 0 is the stack xtm-docker deployed before its first release, from one `docker-compose.yml` file: its `.env` has no `XTM_STACK_GEN`. Generation 1 changes four things, which the script `upgrade/gen-0-to-1.sh` moves for you, keeping your data:
+
+| What | Generation 0 | Generation 1 |
+| --- | --- | --- |
+| S3 storage | The `minio` service, which ran Silo or MinIO, with `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` | The `rustfs` service, RustFS, with `S3_ACCESS_KEY` and `S3_SECRET_KEY`, on the same `s3data` volume |
+| PostgreSQL | The `pgsqlshareddata` volume, and OpenAEV connected as the PostgreSQL superuser | The `pgdata` volume, and OpenAEV connected as a role of its own, `OPENAEV_POSTGRES_USER`, which `openaev-db-init` creates |
+| Admin email | `OPENCTI_ADMIN_EMAIL`, `OPENAEV_ADMIN_EMAIL` and `XTM_ONE_ADMIN_EMAIL` | One `XTM_ADMIN_EMAIL` for XTM One, OpenCTI and OpenAEV |
+| Elasticsearch | Version 8 | Version 9 |
+
+Elasticsearch 8 cannot read the data that Elasticsearch 9 writes: once the stack starts, only the backup takes you back to generation 0.
+
+:::steps
+1. Back up the stack, as step 1 of [Upgrade the stack](#upgrade-the-stack) describes, with `pgsqlshareddata` in place of `pgdata` in the list of volumes. Take the Elasticsearch snapshot too.
+
+2. Stop the stack, then get the new deployment files. If `docker volume ls` lists a volume whose name ends in `pgsqldata` or `pgsqlxtmonedata`, your stack is older than the shared PostgreSQL instance: follow [Move to the shared PostgreSQL instance](#move-to-the-shared-postgresql-instance) instead of this step, then come back to step 3.
+
+   ```bash
+   docker compose down
+   git pull
+   ```
+
+3. Upgrade `.env` and the volumes. Under Podman, run `ENGINE=podman sh upgrade/gen-0-to-1.sh` instead.
+
+   ```bash
+   sh upgrade/gen-0-to-1.sh
+   ```
+
+   The script refuses to run while the stack runs, and does not start it. If it fails, run it again: each step checks whether it is done already. It does four steps, and writes `XTM_STACK_GEN=1` in `.env` once all of them succeed:
+
+   - In `.env`, it keeps every value you set, renames the keys that changed name, draws a value for the new keys, such as `OPENAEV_POSTGRES_PASSWORD`, and drops the keys that the stack no longer reads, such as `OPENCRQ_TENANT_ID`. It lists each change, and keeps a copy of the previous `.env` in `.env.<date>.bak`. If your platforms had different admin emails, `XTM_ADMIN_EMAIL` takes the one of XTM One.
+   - It copies the PostgreSQL volume `pgsqlshareddata` to `pgdata`. `pgsqlshareddata` stays.
+   - It gives the `s3data` volume, which MinIO or Silo wrote as root, to the user that runs RustFS.
+   - It creates the PostgreSQL role of OpenAEV, and gives it the `openaev` database and its tables, which the superuser owned.
+
+   :::verify
+   ```bash
+   grep -E '^(XTM_STACK_GEN|XTM_ADMIN_EMAIL|S3_ACCESS_KEY|OPENAEV_POSTGRES_USER)=' .env | cut -d= -f1
+   ```
+   It prints the four names: `.env` is generation 1.
+   :::
+
+4. Put back what the script dropped and you still use. `.env.sample` has `COMPOSE_PROFILES=opensandbox` as a comment, so the script drops a `COMPOSE_PROFILES` line: if you ran OpenSandbox, add `COMPOSE_PROFILES=opensandbox` to `.env` again. A service of `docker-compose.override.yml` that names `minio`, such as a `ports: !override` block, names `rustfs` now.
+
+5. Start the stack, then continue at step 5 of [Upgrade the stack](#upgrade-the-stack).
+
+   ```bash
+   docker compose up -d --remove-orphans
+   ```
+
+   `--remove-orphans` removes the `minio` container.
+
+6. Once every platform shows your data, remove the former PostgreSQL volume. Its name starts with your `COMPOSE_PROJECT_NAME`.
+
+   ```bash
+   docker volume rm xtm_pgsqlshareddata
+   ```
+:::
+
+OpenCRQ's OpenCTI and OpenAEV connectors now feed the tenant every new OpenCRQ starts with, `01a043da-ff47-72c2-aaa4-7da56d85c83e`, the id that `modules/opencrq.yml` writes. A stack whose `OPENCRQ_TENANT_ID` named another tenant gives its connectors that id again in `docker-compose.override.yml`, as [Configure OpenCRQ](/deploy/configure/opencrq/#connect-the-first-tenant) describes.
 
 ## Tune the OpenCTI migrations
 
@@ -151,7 +215,7 @@ When you upgrade from a version released before September 2025, a migration sets
 
 ## Move to the shared PostgreSQL instance
 
-Earlier versions of xtm-docker ran two PostgreSQL containers: `pgsql` for OpenAEV, on the `pgsqldata` volume, and `pgsql-xtm-one` for XTM One, on `pgsqlxtmonedata`; versions from before XTM One joined the stack ran only `pgsql`. OpenAEV and XTM One now share one pgvector instance, on a new `pgsqlshareddata` volume. The old volumes are left untouched, so the new version starts with empty databases unless you move the data.
+Earlier versions of xtm-docker ran two PostgreSQL containers: `pgsql` for OpenAEV, on the `pgsqldata` volume, and `pgsql-xtm-one` for XTM One, on `pgsqlxtmonedata`; versions from before XTM One joined the stack ran only `pgsql`. Generation 0 of xtm-docker moved them to one pgvector instance, on the `pgsqlshareddata` volume, and generation 1 to the `pgdata` volume. The old volumes are left untouched, so the stack starts with empty databases unless you move the data. These steps move it to `pgsqlshareddata` with the last commit of generation 0, `cc85c4d`, before [Upgrade a stack of generation 0](#upgrade-a-stack-of-generation-0) moves it on.
 
 :::steps
 1. Before you get the new files, dump both databases.
@@ -170,20 +234,21 @@ Earlier versions of xtm-docker ran two PostgreSQL containers: `pgsql` for OpenAE
    `ls -lh openaev.dump xtm_one.dump` lists two files, none of them empty.
    :::
 
-2. Get the new files, prepare the shared instance and restore both databases. The `xtm-one-db-init` service creates the XTM One role, its database and the pgvector extension.
+2. Get the files of generation 0, prepare the shared instance and restore both databases. The `xtm-one-db-init` service creates the XTM One role, its database and the pgvector extension.
 
    ```bash
-   git pull
+   git fetch
+   git checkout cc85c4d
    docker compose run --rm xtm-one-db-init
    docker compose exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d openaev' < openaev.dump
    docker compose exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d xtm_one' < xtm_one.dump
+   docker compose down
    ```
 
-3. Download the new images and start the stack, then continue at step 4 of [Upgrade the stack](#upgrade-the-stack).
+3. Go back to the `main` branch, then continue at step 3 of [Upgrade a stack of generation 0](#upgrade-a-stack-of-generation-0).
 
    ```bash
-   docker compose pull
-   docker compose up -d
+   git checkout main
    ```
 
 4. Once OpenAEV and XTM One show your data, remove the old volumes. Their names start with your `COMPOSE_PROJECT_NAME`.
@@ -194,16 +259,16 @@ Earlier versions of xtm-docker ran two PostgreSQL containers: `pgsql` for OpenAE
 :::
 
 :::warning[Started the new version before the dump?]
-Your data is still in the old volumes. The `xtm_pgsqlshareddata` volume holds the databases the platforms created on that start, with everything written to them since: removing it deletes those writes. If you need them, dump both databases from `pgsql` first with the `pg_dump` commands above. Then run `docker compose down`, remove the `xtm_pgsqlshareddata` volume, check out the previous version of xtm-docker, and start this procedure again.
+Your data is still in the old volumes. The `xtm_pgdata` volume, or `xtm_pgsqlshareddata`, holds the databases the platforms created on that start, with everything written to them since: removing it deletes those writes. If you need them, dump both databases from `pgsql` first with the `pg_dump` commands above. Then run `docker compose down`, remove that volume, check out the previous version of xtm-docker, and start this procedure again.
 :::
 
 ## Stay on a version or an LTS line
 
-xtm-docker starts the platforms, their workers and their integrations with the `latest` tag (the shared services have fixed tags), so each upgrade moves to the latest release. To stay on a version, for example an [LTS line](/deploy/upgrade/lifecycle/) of OpenCTI, set the image tags in `docker-compose.override.yml` with the commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions). With `OPENCTI_VERSION=7.260811.0-lts.1` in them, every OpenCTI image (platform, worker and default connectors) uses `7.260811.0-lts.1`. Give `OPENAEV_VERSION`, `XTM_ONE_VERSION` and `OPENCRQ_VERSION` the releases you run, or `latest`.
+xtm-docker pins every image to the version it tests the stack with: a commit or a tag of xtm-docker is a set of versions, and `git pull` moves them all. To stay on another version, for example an [LTS line](/deploy/upgrade/lifecycle/) of OpenCTI, set the image tags in `docker-compose.override.yml` with the commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions). With `OPENCTI_VERSION=7.260811.0-lts.1` in them, every OpenCTI image (platform, worker and default connectors) uses `7.260811.0-lts.1`. Give `OPENAEV_VERSION`, `XTM_ONE_VERSION` and `OPENCRQ_VERSION` the releases you run, such as those of xtm-docker.
 
 :::verify
 ```bash
-docker compose config --images | grep '^opencti/'
+docker compose config --images | grep -E '^(docker\.io/)?opencti/'
 ```
 Every OpenCTI image ends in `:7.260811.0-lts.1`.
 :::
@@ -212,13 +277,13 @@ An LTS release needs an LTS license key: see [Versioning and LTS](/deploy/upgrad
 
 | OpenCTI line | Release documented | Supported until |
 | --- | --- | --- |
-| Latest | 7.261127.0 | Replaced by each new release |
+| Latest | 7.261207.0 | Replaced by each new release |
 | 7.260811-lts | 7.260811.0-lts.1 | September 2027 |
 | 7.260309-lts | 7.260309.0-lts.8 | April 2027 |
 
-To upgrade later, run the same commands with the release you upgrade to, such as `OPENCTI_VERSION=7.260811.0-lts.2`, then download the images and start the stack as in [Upgrade the stack](#upgrade-the-stack).
+To upgrade later, run the same commands with the release you upgrade to, such as `OPENCTI_VERSION=7.260811.0-lts.2`, then start the stack as in [Upgrade the stack](#upgrade-the-stack).
 
-A changed `docker-compose.yml`, or a changed file of `infra/` or `modules/`, makes `git pull` refuse to merge. List your changes with `git diff`, and write each one in `docker-compose.override.yml`, as [Change the stack without editing docker-compose.yml](/deploy/install/docker-compose/#change-the-stack-without-editing-docker-compose-yml) describes: pin image tags with the commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions). Then put the files of xtm-docker back and pull:
+A changed `docker-compose.yml`, or a changed file of `infra/`, `modules/` or `.env.sample`, makes `git pull` refuse to merge. List your changes with `git diff`, and write each one in `docker-compose.override.yml`, as [Change the stack without editing docker-compose.yml](/deploy/install/docker-compose/#change-the-stack-without-editing-docker-compose-yml) describes: pin image tags with the commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions). Then put the files of xtm-docker back and pull:
 
 ```bash
 git checkout -- .

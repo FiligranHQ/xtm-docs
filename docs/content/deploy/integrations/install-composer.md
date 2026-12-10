@@ -50,7 +50,7 @@ XTM Composer reads its settings from environment variables, which this page uses
 
 ::::::tabs
 :::::tab[XTM stack]
-XTM Composer is part of the stack: there is nothing to add. `docker compose pull` and `docker compose up -d` start it with the rest, from `modules/xtm-composer.yml`, and it serves both OpenCTI and OpenAEV. The `rsa-key-generator` service creates the key in the `rsakeys` volume and `XTM_COMPOSER_ID` in `.env` is the identifier.
+XTM Composer is part of the stack: there is nothing to add. `docker compose up -d` starts it with the rest, from `modules/xtm-composer.yml`, at the version xtm-docker pins, and it serves both OpenCTI and OpenAEV. It reaches the container engine through `CONTAINER_ENGINE_SOCKET` of `.env`, the Docker or Podman socket that `init-env.sh` found. The `rsa-key-generator` service creates the key in the `rsakeys` volume and `XTM_COMPOSER_ID` in `.env` is the identifier.
 
 [Deploy a first integration with XTM Composer](/deploy/integrations/quick-start/) gives every command and its check.
 :::::

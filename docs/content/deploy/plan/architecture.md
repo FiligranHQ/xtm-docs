@@ -21,7 +21,7 @@ The XTM platform runs as one stack. XTM One is at its center. OpenCTI, OpenAEV, 
 | --- | --- | --- |
 | Modules | The XTM applications: XTM One, OpenCTI, OpenAEV, OpenCRQ, XTM Composer and the default integrations | One Compose file per module, in `modules/`. Every module always starts |
 | Shared services | The search engine, queue, cache, file storage and database the modules keep their data in | One instance of each, one Compose file per service, in `infra/` |
-| Init jobs | Short tasks that prepare something for a module, then stop or wait | `xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init` and `rsa-key-generator` |
+| Init jobs | Short tasks that prepare something for a module, then stop or wait | `openaev-db-init`, `xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init` and `rsa-key-generator` |
 
 ## The modules
 
@@ -35,15 +35,15 @@ The threat intelligence platform. It runs as the `opencti` service and the `work
 
 ### OpenAEV
 
-The exposure validation platform, as the `openaev` service. Its default collectors and injectors run with it. How the platform, its agents and its integrations work together is in [OpenAEV architecture](/openaev/concepts/architecture/).
+The exposure validation platform, as the `openaev` service. Before it starts, the `openaev-db-init` job creates its PostgreSQL role, which is not a superuser, and the `openaev` database that role owns. Its default collectors and injectors run with it. How the platform, its agents and its integrations work together is in [OpenAEV architecture](/openaev/concepts/architecture/).
 
 ### OpenCRQ
 
-The cyber risk quantification platform, as the `opencrq` service. Its image is `filigran/opencrq`: see [What xtm-docker runs for OpenCRQ](/deploy/configure/opencrq/#what-xtm-docker-runs-for-opencrq). Before it starts, the `opencrq-db-init` job creates its PostgreSQL role, which is not a superuser, and the `opencrq` database that role owns, and the `opencrq-bucket-init` job creates its bucket. It reads threats from OpenCTI and validation results from OpenAEV, and registers with XTM One, without which it does not start. Inside the container, a process manager supervises an `http` process, for the interface and the API, and a `worker` process, for the background jobs and the connectors, or a single `main` process in the `monolith` profile. It answers the health check for all of them, and reports unhealthy when one stops sending heartbeats for `PROCESS_MANAGER__HEARTBEAT_TIMEOUT`; its Prometheus endpoint merges the metrics of every process. How they work together is in [OpenCRQ architecture](/opencrq/concepts/architecture/).
+The cyber risk quantification platform, as the `opencrq` service. Its image is `docker.io/filigran/opencrq`: see [What xtm-docker runs for OpenCRQ](/deploy/configure/opencrq/#what-xtm-docker-runs-for-opencrq). Before it starts, the `opencrq-db-init` job creates its PostgreSQL role, which is not a superuser, and the `opencrq` database that role owns, and the `opencrq-bucket-init` job creates its bucket. It reads threats from OpenCTI and validation results from OpenAEV, and registers with XTM One, without which it does not start. Inside the container, a process manager supervises an `http` process, for the interface and the API, and a `worker` process, for the background jobs and the connectors, or a single `main` process in the `monolith` profile. It answers the health check for all of them, and reports unhealthy when one stops sending heartbeats for `PROCESS_MANAGER__HEARTBEAT_TIMEOUT`; its Prometheus endpoint merges the metrics of every process. How they work together is in [OpenCRQ architecture](/opencrq/concepts/architecture/).
 
 ### XTM Composer
 
-XTM Composer deploys and runs integrations from the interface of OpenCTI and OpenAEV. It manages the integrations of both platforms, and starts once they are healthy. It starts integration containers through the Docker socket of the host, on the network of the stack. For an integration on a moving tag (`latest`, `rolling` or no tag), it asks the registry which image the tag points to, every 10 minutes by default, and redeploys the integration on a new image. Before it starts, the `rsa-key-generator` job creates its RSA private key: XTM Composer gives the public key to OpenCTI and OpenAEV, which encrypt the secrets of the integrations with it, and decrypts them before it starts a container. See [XTM Composer](/deploy/integrations/composer/).
+XTM Composer deploys and runs integrations from the interface of OpenCTI and OpenAEV. It manages the integrations of both platforms, and starts once they are healthy. It starts integration containers through the socket of the container engine of the host, `CONTAINER_ENGINE_SOCKET` in `.env`, on the network of the stack. For an integration on a moving tag (`latest`, `rolling` or no tag), it asks the registry which image the tag points to, every 10 minutes by default, and redeploys the integration on a new image. Before it starts, the `rsa-key-generator` job creates its RSA private key: XTM Composer gives the public key to OpenCTI and OpenAEV, which encrypt the secrets of the integrations with it, and decrypts them before it starts a container. See [XTM Composer](/deploy/integrations/composer/).
 
 ## The shared services
 
@@ -52,7 +52,7 @@ XTM Composer deploys and runs integrations from the interface of OpenCTI and Ope
 | Elasticsearch | `elasticsearch` | The knowledge of OpenCTI and OpenAEV, and its search indices | `infra/elasticsearch.yml` |
 | RabbitMQ | `rabbitmq` | The queues between the platforms, their workers and their integrations | `infra/rabbitmq.yml` |
 | Redis | `redis` | Cache, sessions and live events | `infra/redis.yml` |
-| S3 storage (RustFS) | `minio` | Files, imports and exports | `infra/rustfs.yml` |
+| S3 storage (RustFS) | `rustfs` | Files, imports and exports | `infra/rustfs.yml` |
 | PostgreSQL with pgvector | `pgsql` | The databases of OpenAEV, OpenCRQ and XTM One | `infra/postgresql.yml` |
 
 Every shared service starts with the stack. Each module waits until the shared services it depends on are healthy before it starts.
@@ -68,7 +68,7 @@ Every shared service starts with the stack. Each module waits until the shared s
 | XTM Composer | No | No | No | No | No |
 | Default integrations | No | Connectors and injectors | No | No | No |
 
-One instance of each service is enough because each module keeps to its own data. OpenCTI and OpenAEV write Elasticsearch indices under their own prefix, `opencti` and `openaev` by default. Each module has its own bucket. OpenAEV and XTM One each have their own database, and XTM One connects with its own role, which is not the PostgreSQL superuser.
+One instance of each service is enough because each module keeps to its own data. OpenCTI and OpenAEV write Elasticsearch indices under their own prefix, `opencti` and `openaev` by default. Each module has its own bucket. OpenAEV, OpenCRQ and XTM One each have their own database, and each connects with its own role, which is not the PostgreSQL superuser.
 
 Two rules surprise people:
 

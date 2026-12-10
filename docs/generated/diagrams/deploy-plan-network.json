@@ -1,11 +1,11 @@
-{"hash": "c5b6bd99b22b1c2f",
+{"hash": "fd3e7c87d470db56",
 "full": {
-  "width": 2689, "height": 329,
+  "width": 2690, "height": 329,
   "lanes": [
     {"x":16,"y":192,"w":290,"h":121,"header":{"x":28,"y":203,"w":98,"h":14}},
     {"x":523,"y":84,"w":1115,"h":192.1,"header":{"x":535,"y":95,"w":76,"h":14}},
     {"x":1933,"y":65,"w":286,"h":106,"header":{"x":1945,"y":76,"w":99.8,"h":14}},
-    {"x":2391,"y":121,"w":282,"h":121,"header":{"x":2403,"y":132,"w":119.5,"h":14}}
+    {"x":2391,"y":121,"w":283,"h":121,"header":{"x":2403,"y":132,"w":119.5,"h":14}}
   ],
   "nodes": {
     "integrations": {"x":28,"y":228,"w":266,"h":73,"note":["Connectors, collectors, injectors, XTM","Composer"]},
@@ -13,7 +13,7 @@
     "openaev": {"x":1364,"y":201.5,"w":262,"h":58,"note":["http://openaev:8080, host port 8081"]},
     "opencrq": {"x":535,"y":184.1,"w":262,"h":58,"note":["http://opencrq:3002, host port 8082"]},
     "xtmone": {"x":1945,"y":101,"w":262,"h":58,"note":["http://xtm-one:4000, host port 8090"]},
-    "stores": {"x":2403,"y":157,"w":258,"h":73,"note":["elasticsearch:9200, rabbitmq:5672,","redis:6379, minio:9000, pgsql:5432"]}
+    "stores": {"x":2403,"y":157,"w":259,"h":73,"note":["elasticsearch:9200, rabbitmq:5672,","redis:6379, rustfs:9000, pgsql:5432"]}
   },
   "edges": [
     {"points":[[294,252.3],[967,252.3],[967,180.7],[977,180.7]],"label":{"x":340.5,"y":241,"w":148,"h":20}},

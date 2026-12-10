@@ -37,7 +37,7 @@ Installed apart, each module needs its own services, OpenCTI and OpenAEV need a 
 
 ## What you need
 
-- A Linux host, `linux/amd64`, with Docker Engine 20.10 or later and Docker Compose 2.24.4 or later, 16 GB of RAM and 50 GB of free disk at least, 32 GB of RAM for production, and about 5 GB more for OpenCRQ. See [Requirements](/deploy/plan/requirements/) and [Sizing](/deploy/plan/sizing/).
+- A Linux host, `linux/amd64`, with Docker Engine 20.10 or later and Docker Compose 2.24.4 or later, 32 GB of RAM and 50 GB of free disk at least, 64 GB of RAM for production. See [Requirements](/deploy/plan/requirements/) and [Sizing](/deploy/plan/sizing/).
 - A host name per platform, and a reverse proxy that serves them over HTTPS: see [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
 - A Filigran license certificate for the Enterprise Edition, and the API key of a language model provider or the address of a model on your network.
 - A mail relay for OpenCTI, OpenAEV and XTM One.
@@ -57,7 +57,7 @@ The engineer checks the versions of Docker and Docker Compose, the processor and
 
 ### Install the stack on one host
 
-In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and token, and a copy goes to the team's secret store ([step 3](/deploy/install/docker-compose/)). `OPENCTI_ADMIN_EMAIL`, `OPENAEV_ADMIN_EMAIL` and `XTM_ONE_ADMIN_EMAIL` all read `admin@example.com`. Each platform's public URL is built from its `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT`, here `https`, its host name and `443`. `docker-compose.override.yml` publishes OpenCTI on `127.0.0.1:8080`, OpenAEV on `127.0.0.1:8081`, XTM One on `127.0.0.1:8090` and OpenCRQ on `127.0.0.1:8082` for the proxy, keeps Elasticsearch and Redis on the host itself, and pins the versions: OpenCTI `7.261204.0`, OpenAEV `3.261201.0`, XTM One `1.261130.0`, OpenCRQ `0.261130.0`.
+In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and token, and a copy goes to the team's secret store ([step 3](/deploy/install/docker-compose/)). `XTM_ADMIN_EMAIL`, the admin email of XTM One, OpenCTI and OpenAEV, reads `admin@example.com`. Each platform's public URL is built from its `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT`, here `https`, its host name and `443`. `docker-compose.override.yml` publishes OpenCTI on `127.0.0.1:8080`, OpenAEV on `127.0.0.1:8081`, XTM One on `127.0.0.1:8090` and OpenCRQ on `127.0.0.1:8082` for the proxy, and keeps Elasticsearch and Redis on the host itself. The versions are those xtm-docker pins: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0`.
 
 ### Make XTM One usable
 
@@ -81,7 +81,7 @@ The engineer monitors `/api/health/ready` as well as `/api/health`: the healthch
 
 ### Upgrade
 
-Each upgrade starts with a snapshot of Elasticsearch and a copy of the other volumes, then `git pull`, the new pinned versions, `docker compose pull` and `docker compose up -d` ([step 9](/deploy/upgrade/)). OpenCTI, OpenAEV, XTM One and OpenCRQ migrate their data as they start. The [breaking changes](/deploy/upgrade/breaking-changes/) say what to do before and after, and the [compatibility matrix](/deploy/upgrade/compatibility/) which versions work together.
+Each upgrade starts with a snapshot of Elasticsearch and a copy of the other volumes, then `git pull`, which brings the new versions xtm-docker pins, and `docker compose up -d --remove-orphans` ([step 9](/deploy/upgrade/)). OpenCTI, OpenAEV, XTM One and OpenCRQ migrate their data as they start. The [breaking changes](/deploy/upgrade/breaking-changes/) say what to do before and after, and the [compatibility matrix](/deploy/upgrade/compatibility/) which versions work together.
 
 ## The steps
 

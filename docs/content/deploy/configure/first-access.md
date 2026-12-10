@@ -27,11 +27,11 @@ Each platform of the XTM stack creates its first administrator from `.env`: the 
 
 | Platform | Variables in `.env` | Passed to the platform as | Rules |
 | --- | --- | --- | --- |
-| OpenCTI | `OPENCTI_ADMIN_EMAIL`, `OPENCTI_ADMIN_PASSWORD`, `OPENCTI_ADMIN_TOKEN` | `APP__ADMIN__EMAIL`, `APP__ADMIN__PASSWORD`, `APP__ADMIN__TOKEN` | A valid email address and a UUID token. OpenCTI does not start while the password or the token is `ChangeMe` |
-| OpenAEV | `OPENAEV_ADMIN_EMAIL`, `OPENAEV_ADMIN_PASSWORD`, `OPENAEV_ADMIN_TOKEN` | The same names | A valid email address and a UUID token |
-| XTM One | `XTM_ONE_ADMIN_EMAIL`, `XTM_ONE_ADMIN_PASSWORD` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The admin email of OpenCTI and OpenAEV: XTM One matches users by email. A password of 72 bytes at most |
+| OpenCTI | `XTM_ADMIN_EMAIL`, `OPENCTI_ADMIN_PASSWORD`, `OPENCTI_ADMIN_TOKEN` | `APP__ADMIN__EMAIL`, `APP__ADMIN__PASSWORD`, `APP__ADMIN__TOKEN` | A valid email address and a UUID token. OpenCTI does not start while the password or the token is `ChangeMe` |
+| OpenAEV | `XTM_ADMIN_EMAIL`, `OPENAEV_ADMIN_PASSWORD`, `OPENAEV_ADMIN_TOKEN` | `OPENAEV_ADMIN_EMAIL`, `OPENAEV_ADMIN_PASSWORD`, `OPENAEV_ADMIN_TOKEN` | A valid email address and a UUID token |
+| XTM One | `XTM_ADMIN_EMAIL`, `XTM_ONE_ADMIN_PASSWORD` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | One `XTM_ADMIN_EMAIL` for the three platforms: XTM One matches users by email. A password of 72 bytes at most |
 
-Every platform applies these values again **at every start**: it creates the admin the first time, then resets it to the values of `.env`. OpenCTI and OpenAEV reset the email, the password and the token of their admin; OpenAEV skips a variable left empty. XTM One finds its admin by `XTM_ONE_ADMIN_EMAIL` and resets its password: a new address creates another admin, see the XTM One tab of [Keep a break-glass account](#keep-a-break-glass-account). Three consequences:
+Every platform applies these values again **at every start**: it creates the admin the first time, then resets it to the values of `.env`. OpenCTI and OpenAEV reset the email, the password and the token of their admin; OpenAEV skips a variable left empty. XTM One finds its admin by `XTM_ADMIN_EMAIL` and resets its password: a new address creates another admin, see the XTM One tab of [Keep a break-glass account](#keep-a-break-glass-account). Three consequences:
 
 - A password changed in the interface lasts until the next restart. Change it in `.env`.
 - Anyone who can read `.env` and restart the stack can take over the admin accounts. Keep `.env` readable by its owner only (`chmod 600 .env`) and out of version control.
@@ -56,7 +56,7 @@ The default value check also covers the health check key, `OPENCTI_HEALTHCHECK_A
 
 ### OpenCRQ
 
-OpenCRQ keeps no password and has no sign-in form: XTM One signs its users in, and the account of `XTM_ONE_ADMIN_EMAIL` is its super administrator. See [Sign in to OpenCRQ](/deploy/configure/opencrq/#sign-in-to-opencrq).
+OpenCRQ keeps no password and has no sign-in form: XTM One signs its users in, and the account of `XTM_ADMIN_EMAIL` is its super administrator. See [Sign in to OpenCRQ](/deploy/configure/opencrq/#sign-in-to-opencrq).
 
 `APP__ADMIN__TOKEN` on the `opencrq` service is a token for the API, the counterpart of the admin tokens of OpenCTI and OpenAEV. It signs nobody in to the interface. xtm-docker sets it from `OPENCRQ_ADMIN_TOKEN` of `.env`, which `init-env.sh` draws as a UUID version 4.
 
@@ -139,7 +139,7 @@ If local authentication was disabled and SSO no longer works:
    ```
 
 2. Run `docker compose up -d`. At start, OpenCTI turns local authentication back on and logs `[MIGRATION-SAFETY] No other provider available, forcing local_auth to enabled`, at the `warn` level: xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides it.
-3. Sign in with `OPENCTI_ADMIN_EMAIL` and `OPENCTI_ADMIN_PASSWORD`, fix the SSO strategy, and check that the **Local** strategy is enabled.
+3. Sign in with `XTM_ADMIN_EMAIL` and `OPENCTI_ADMIN_PASSWORD`, fix the SSO strategy, and check that the **Local** strategy is enabled.
 4. Remove the variable from `docker-compose.override.yml`, then run `docker compose up -d` again.
 
 OpenCTI also turns local authentication back on by itself at start when no other way to sign in is usable, for example after the Enterprise Edition license that SSO needs has expired.
@@ -157,17 +157,17 @@ For the other ways back in (a platform administrator locked by `app:admin:extern
 :::tab[OpenAEV]
 Local authentication is a setting of the platform, `OPENAEV_AUTH-LOCAL-ENABLE`. xtm-docker sets it to `true` in the `openaev` service. Keep it when you enable SSO with `OPENAEV_AUTH-OPENID-ENABLE=true` or `OPENAEV_AUTH-SAML2-ENABLE=true`: the three settings are independent, and the sign-in page shows the form above one button per SSO provider.
 
-If local authentication was turned off, set `OPENAEV_AUTH-LOCAL-ENABLE=true` again in the `openaev` service of `docker-compose.override.yml`, run `docker compose up -d`, and sign in with `OPENAEV_ADMIN_EMAIL` and `OPENAEV_ADMIN_PASSWORD`.
+If local authentication was turned off, set `OPENAEV_AUTH-LOCAL-ENABLE=true` again in the `openaev` service of `docker-compose.override.yml`, run `docker compose up -d`, and sign in with `XTM_ADMIN_EMAIL` and `OPENAEV_ADMIN_PASSWORD`.
 :::
 :::tab[XTM One]
 Local authentication is the **Local Authentication** switch in **Settings** > **Access and security** > **Authentication** of XTM One, on by default. While it is off, nobody can sign in with a password: leave it on to keep the bootstrap admin as a break-glass account.
 
-XTM One refuses to demote, disable or delete the account of `XTM_ONE_ADMIN_EMAIL`, and at every start gives it back the administrator role and re-enables it. When XTM Hub decides who is an administrator of XTM One, it never demotes this account.
+XTM One refuses to demote, disable or delete the account of `XTM_ADMIN_EMAIL`, and at every start gives it back the administrator role and re-enables it. When XTM Hub decides who is an administrator of XTM One, it never demotes this account.
 
-No account of XTM One changes its own email in **My Profile**, and XTM One refuses any change of the email of this account, on its page of **Users and groups** or through System for Cross-domain Identity Management (SCIM): whoever holds that address is the platform administrator. To use another address, change `XTM_ONE_ADMIN_EMAIL` in `.env` and run `docker compose up -d`: XTM One then creates a new admin account with that address, and leaves the account of the previous address as it was.
+No account of XTM One changes its own email in **My Profile**, and XTM One refuses any change of the email of this account, on its page of **Users and groups** or through System for Cross-domain Identity Management (SCIM): whoever holds that address is the platform administrator. To use another address, change `XTM_ADMIN_EMAIL` in `.env` and run `docker compose up -d`: XTM One then creates a new admin account with that address, and leaves the account of the previous address as it was. OpenCTI and OpenAEV, which read the same variable, change the email of their admin instead.
 :::
 :::tab[OpenCRQ]
-OpenCRQ has no local account to keep: **Sign in with XTM One** is its only way in, and the account of `XTM_ONE_ADMIN_EMAIL` is its super administrator. The break-glass account of XTM One is therefore the one of OpenCRQ too: once it has signed in to XTM One with its password, it opens OpenCRQ.
+OpenCRQ has no local account to keep: **Sign in with XTM One** is its only way in, and the account of `XTM_ADMIN_EMAIL` is its super administrator. The break-glass account of XTM One is therefore the one of OpenCRQ too: once it has signed in to XTM One with its password, it opens OpenCRQ.
 
 When XTM One does not answer, the sign-in page of OpenCRQ shows **XTM One is unavailable** and nobody can sign in to the interface until XTM One is back. The token of `APP__ADMIN__TOKEN` does not depend on XTM One and still works on the API: see [OpenCRQ](#opencrq).
 :::

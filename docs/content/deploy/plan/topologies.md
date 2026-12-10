@@ -27,7 +27,7 @@ The modules and shared services of the XTM stack can all run on one host, or be 
 
 The official deployment, xtm-docker, runs the whole stack on one machine with Docker Compose: XTM One, OpenCTI, OpenAEV, OpenCRQ, their default integrations, XTM Composer and one instance of each shared service. It is the fastest way to start, and the [quick start](/deploy/quick-start/) uses it.
 
-Each shared service and each platform runs once; only the OpenCTI worker runs 3 replicas. Elasticsearch runs as a single node, and OpenCTI creates its indices without replicas (`ELASTICSEARCH__NUMBER_OF_REPLICAS=0`). If the machine stops, the whole stack stops. The xtm-docker README asks for 16 GB of RAM at least and 32 GB for production.
+Each shared service and each platform runs once; only the OpenCTI worker runs 3 replicas. Elasticsearch runs as a single node, and OpenCTI creates its indices without replicas (`ELASTICSEARCH__NUMBER_OF_REPLICAS=0`). If the machine stops, the whole stack stops. The xtm-docker README asks for 32 GB of RAM at least and 64 GB for production.
 
 ## Separate shared services
 

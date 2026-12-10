@@ -23,12 +23,12 @@ xtm-docker starts the whole stack: every service below runs. Its only profile, `
 | `OPENCTI_PORT`, `8080` by default | `opencti` | 8080 | OpenCTI web interface and GraphQL API | `.env` |
 | 8081 | `openaev` | 8080 | OpenAEV web interface and API | `modules/openaev.yml`, with `OPENAEV_PORT` in `.env` |
 | `XTM_ONE_PORT`, `8090` by default | `xtm-one` | 4000 | XTM One web interface and API | `.env` |
-| 8082 | `opencrq` | 3002 | OpenCRQ web interface and API | `modules/opencrq.yml`, with `OPENCRQ_PORT` in `.env` for the public URL |
+| `OPENCRQ_PORT`, `8082` by default | `opencrq` | 3002 | OpenCRQ web interface and API | `.env` |
 | 9200 | `elasticsearch` | 9200 | Elasticsearch HTTP API | `infra/elasticsearch.yml` |
 | 5672 | `rabbitmq` | 5672 | RabbitMQ, Advanced Message Queuing Protocol (AMQP) | `infra/rabbitmq.yml` |
 | 15672 | `rabbitmq` | 15672 | RabbitMQ management interface and API | `infra/rabbitmq.yml` |
 | 6379 | `redis` | 6379 | Redis | `infra/redis.yml` |
-| 9000 | `minio` | 9000 | S3 API of RustFS | `infra/rustfs.yml` |
+| 9000 | `rustfs` | 9000 | S3 API of RustFS | `infra/rustfs.yml` |
 | Not published | `pgsql` | 5432 | PostgreSQL | |
 | Not published | `opencrq` | 8444 | OpenCRQ health check, which the healthcheck of the container calls | `HEALTHCHECK_HTTP_SERVER__PORT` in `modules/opencrq.yml` |
 | Not published | `opencrq` | 14269 | OpenCRQ Prometheus endpoint, off by default | The Prometheus variables of the `opencrq` service: see [Observability metrics](/deploy/operate/metrics/) |
@@ -42,7 +42,7 @@ services:
       - "8083:8080"
 ```
 
-Without `!override`, Docker Compose adds 8083 to 8081 instead of replacing it. The host port of OpenCRQ, 8082, moves the same way, in the `opencrq` service.
+Without `!override`, Docker Compose adds 8083 to 8081 instead of replacing it. OpenCTI, OpenCRQ and XTM One publish the port of their public URL, `OPENCTI_PORT`, `OPENCRQ_PORT` and `XTM_ONE_PORT`: behind a reverse proxy on port 443, bind them to local ports the same way, as [Configure the stack](/deploy/install/docker-compose/#configure-the-stack) does.
 
 :::verify[See what your stack publishes]
 ```bash
@@ -69,8 +69,8 @@ Every service is on one Docker network, `<COMPOSE_PROJECT_NAME>_default`: `xtm_d
 | `rabbitmq:5672` | OpenCTI, OpenAEV, and the integrations and workers they give the address to |
 | `rabbitmq:15672` | OpenCTI and OpenAEV, on the RabbitMQ management API |
 | `redis:6379` | OpenCTI, XTM One and its worker |
-| `minio:9000` | OpenCTI, OpenAEV, XTM One and its worker, OpenCRQ and the `opencrq-bucket-init` job. Only the backend of OpenCRQ reaches it: its files go to browsers through the OpenCRQ API |
-| `pgsql:5432` | OpenAEV (database `openaev`), XTM One and its worker (database `xtm_one`), the `xtm-one-db-init` job, OpenCRQ (database `opencrq`) and the `opencrq-db-init` job |
+| `rustfs:9000` | OpenCTI, OpenAEV, XTM One and its worker, OpenCRQ and the `opencrq-bucket-init` job. Only the backend of OpenCRQ reaches it: its files go to browsers through the OpenCRQ API |
+| `pgsql:5432` | OpenAEV (database `openaev`) and the `openaev-db-init` job, XTM One and its worker (database `xtm_one`), the `xtm-one-db-init` job, OpenCRQ (database `opencrq`) and the `opencrq-db-init` job |
 
 The containers XTM Composer starts join the same network: xtm-docker sets `OPENCTI__DAEMON__DOCKER__NETWORK_MODE` and `OPENAEV__DAEMON__DOCKER__NETWORK_MODE` to `${COMPOSE_PROJECT_NAME}_default`. An integration you run yourself must join it too, to reach its platform and RabbitMQ: see [Run an integration without XTM Composer](/deploy/integrations/manual/).
 
@@ -88,7 +88,7 @@ The containers XTM Composer starts join the same network: xtm-docker sets `OPENC
 | OpenCRQ | OpenCTI, for one tenant | `CONNECTORS__OPENCTI__<tenant>__URL`, such as `http://opencti:8080` | `CONNECTORS__OPENCTI__<tenant>__TOKEN` |
 | OpenCRQ | OpenAEV, for one tenant | `CONNECTORS__OPENAEV__<tenant>__URL`, such as `http://openaev:8080` | `CONNECTORS__OPENAEV__<tenant>__TOKEN` |
 | XTM Composer | OpenCTI and OpenAEV | `http://opencti:8080`, `http://openaev:8080` | `OPENCTI_ADMIN_TOKEN`, `OPENAEV_ADMIN_TOKEN` |
-| XTM Composer | Docker on the host | `/var/run/docker.sock`, mounted in the container | |
+| XTM Composer | The container engine of the host, Docker or Podman | The socket of `CONTAINER_ENGINE_SOCKET`, such as `/var/run/docker.sock`, mounted in the container as `/var/run/docker.sock` | |
 | Worker and connectors | OpenCTI | `OPENCTI_URL=http://opencti:8080` | `OPENCTI_ADMIN_TOKEN` |
 | Collectors and injectors | OpenAEV | `OPENAEV_URL=http://openaev:8080` | `OPENAEV_ADMIN_TOKEN` |
 
@@ -109,7 +109,7 @@ Browsers, and the links one platform shows to another, use the public URL of eac
 | OpenCTI | `OPENCTI_EXTERNAL_SCHEME`, `OPENCTI_HOST`, `OPENCTI_PORT` | `http://localhost:8080` | `APP__BASE_URL`, `OPENAEV_XTM_OPENCTI_URL` on OpenAEV and `XTM__OPENCTI_URL` on OpenCRQ |
 | OpenAEV | `OPENAEV_EXTERNAL_SCHEME`, `OPENAEV_HOST`, `OPENAEV_PORT` | `http://localhost:8081` | `OPENAEV_BASE-URL`, and `XTM__OPENAEV_URL` on OpenCTI and OpenCRQ |
 | XTM One | `XTM_ONE_EXTERNAL_SCHEME`, `XTM_ONE_HOST`, `XTM_ONE_PORT` | `http://localhost:8090` | `BASE_URL` and `FRONTEND_URL`, on `xtm-one` and `xtm-one-worker` |
-| OpenCRQ | `OPENCRQ_EXTERNAL_SCHEME`, `OPENCRQ_HOST`, `OPENCRQ_PORT` | `http://localhost:8082` | `XTM_ONE__PLATFORM_URL` on `opencrq`, `XTM__OPENCRQ_URL` and `XTM__OPENGRC_URL` on OpenCTI, `OPENAEV_XTM_OPENCRQ_URL` on OpenAEV |
+| OpenCRQ | `OPENCRQ_EXTERNAL_SCHEME`, `OPENCRQ_HOST`, `OPENCRQ_PORT` | `http://localhost:8082` | `XTM_ONE__PLATFORM_URL` on `opencrq`, `XTM__OPENCRQ_URL` on OpenCTI, `OPENAEV_XTM_OPENCRQ_URL` on OpenAEV |
 
 OpenCRQ links to OpenCTI and OpenAEV with the public URL each of them gives itself: in its product switcher, and from the findings and threats it shows. OpenCRQ reads that URL at the connector's address, with the connector's token: the `platform_url` of OpenCTI's settings, and the `platform_base_url` of OpenAEV's `GET /api/settings`. In xtm-docker, these are the `APP__BASE_URL` of OpenCTI and the `OPENAEV_BASE-URL` of OpenAEV. When OpenCRQ cannot read it, it links to the connector's address, such as `http://opencti:8080`, and asks again a minute later. A browser outside Docker does not reach that address. xtm-docker still sets `XTM__OPENCTI_URL` and `XTM__OPENAEV_URL` on the `opencrq` service: OpenCRQ no longer reads them.
 

@@ -11,7 +11,7 @@ lanes:
   - label: Start
     tone: product
     nodes:
-      - {id: up, label: docker compose up -d, icon: Terminal, note: "--pull always"}
+      - {id: up, label: docker compose up -d, icon: Terminal, note: "Pinned images"}
   - label: Platforms
     tone: product
     nodes:

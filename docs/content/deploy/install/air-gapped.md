@@ -43,7 +43,7 @@ This page installs the XTM stack on a host that cannot reach the internet, by ca
    ```bash
    docker compose config --images | sort -u
    ```
-   It lists every image of the stack, with the versions you pinned, and `xtm-images.tar` exists next to `docker-compose.yml`.
+   It lists every image of the stack, with the versions xtm-docker pins or those you pinned, and `xtm-images.tar` exists next to `docker-compose.yml`.
    :::
 
 3. Copy the whole `xtm-docker` folder, with `.env`, `docker-compose.override.yml`, the `infra` and `modules` folders and `xtm-images.tar`, to the target host. `.env` holds every secret of the stack: copy it the way you copy secrets.
@@ -100,26 +100,26 @@ The OpenCTI map loads its tiles in the browser from `map.opencti.io`. On a netwo
 The FIPS 140-3 images of OpenCTI are built on Alpine Linux with the OpenSSL FIPS provider enabled, from the [base image that Filigran maintains](https://github.com/FiligranHQ/docker-python-nodejs-fips). They exist for the platform, the worker and the connectors, with the tag of the version followed by `-fips`: `7.261127.0-fips`, or `7.260811.0-lts.1-fips` for a long-term support release. XTM Composer has a FIPS image too, which deploys the FIPS images of the connectors. OpenAEV and XTM One have no FIPS images.
 
 :::steps
-1. Pin the versions as [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) describes.
+1. Write the image versions in `docker-compose.override.yml` with the commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions), with the versions xtm-docker pins, such as `OPENCTI_VERSION=7.261207.0`: step 2 changes the OpenCTI images they write.
 
 2. Switch every OpenCTI image to its `-fips` tag in `docker-compose.override.yml`. The Import External Reference connector has no FIPS image and keeps its tag. Run this command again each time you run the pinning commands: they write the tags without `-fips`.
 
    ```bash
-   OPENCTI_VERSION=7.261127.0
+   OPENCTI_VERSION=7.261207.0
    sed -i.bak -E \
-     -e "s#image: (opencti/[a-z0-9-]+):${OPENCTI_VERSION}\$#image: \1:${OPENCTI_VERSION}-fips#" \
+     -e "s#image: ((docker\.io/)?opencti/[a-z0-9-]+):${OPENCTI_VERSION}\$#image: \1:${OPENCTI_VERSION}-fips#" \
      -e "s#(connector-import-external-reference):${OPENCTI_VERSION}-fips#\1:${OPENCTI_VERSION}#" \
      docker-compose.override.yml
    ```
 
    :::verify
    ```bash
-   docker compose config --images | grep '^opencti/'
+   docker compose config --images | grep -E '^(docker\.io/)?opencti/'
    ```
-   Every OpenCTI image ends with `-fips`, except `opencti/connector-import-external-reference`.
+   Every OpenCTI image ends with `-fips`, except `docker.io/opencti/connector-import-external-reference`.
    :::
 
-3. Switch XTM Composer to its FIPS image, so that the connectors you deploy from the catalog run their FIPS images. Add these lines under the `services:` key of `docker-compose.override.yml`, above the `# Pinned versions` line. The pinning commands do not change the image of XTM Composer, so this tag stays.
+3. Switch XTM Composer to its FIPS image, so that the connectors you deploy from the catalog run their FIPS images. Add these lines under the `services:` key of `docker-compose.override.yml`, above the `# Pinned versions` line. The pinning commands do not change the image of XTM Composer, so this tag stays, and so does the version of XTM Composer until you change it here.
 
    ```yaml
      xtm-composer:
@@ -162,7 +162,7 @@ The FIPS images cover OpenCTI. For a compliant stack, the shared services must u
 | RabbitMQ | No FIPS images, but [custom cipher suites](https://www.rabbitmq.com/docs/ssl#cipher-suites); since RabbitMQ 3.12.5, its Erlang build (26.1 and later) [supports FIPS mode on OpenSSL 3](https://www.rabbitmq.com/docs/which-erlang). Or use a Stunnel TLS endpoint. |
 | S3 object storage | Prefer an endpoint that is already validated, such as the [AWS S3 FIPS endpoints](https://aws.amazon.com/compliance/fips/). xtm-docker runs RustFS: check its builds against your FIPS requirements before you rely on them. The last MinIO FIPS images, on [Quay.io](https://quay.io/repository/minio/minio?tab=tags) with tags ending in `.fips`, are no longer maintained: check them against your requirements first. |
 
-The Elasticsearch of xtm-docker, 8.19.23, is in the FIPS 140-3 range, but runs with security off: enable FIPS mode as the Elastic guide describes.
+The Elasticsearch of xtm-docker, 9.5.7, is in the FIPS 140-3 range, but runs with security off: enable FIPS mode as the Elastic guide describes.
 
 :::tip[AWS native services]
 OpenCTI works with AWS native services, available in the [FedRAMP Moderate and FedRAMP High scopes](https://aws.amazon.com/compliance/services-in-scope/FedRAMP/): Amazon OpenSearch Service, Amazon ElastiCache for Redis, Amazon MQ for RabbitMQ and Amazon S3.

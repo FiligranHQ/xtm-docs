@@ -1,4 +1,4 @@
-title: An upgrade backs up the stack, gets the new files and pulls and starts the new images, which migrate their data as they start, and ends with the actions the breaking changes ask for
+title: An upgrade backs up the stack, gets the new files, which pin the new images, and starts them, which migrate their data as they start, and ends with the actions the breaking changes ask for
 lanes:
   - label: Before
     tone: external
@@ -7,8 +7,8 @@ lanes:
   - label: Upgrade
     tone: product
     nodes:
-      - {id: files, label: "2. Get new files", icon: GitBranch, note: "git pull, then clean .env"}
-      - {id: start, label: "3. Pull and start", icon: Rocket, note: "The platforms migrate their data"}
+      - {id: files, label: "2. Get new files", icon: GitBranch, note: "git pull, then compare .env"}
+      - {id: start, label: "3. Start", icon: Rocket, note: "up -d --remove-orphans, data migrated"}
   - label: After
     tone: product
     nodes:

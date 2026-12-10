@@ -53,13 +53,13 @@ Each platform registers itself with XTM One, then registers again every 5 minute
    A platform outside xtm-docker, or a second XTM One, must use the exact same value. XTM One refuses every registration while the token is not set, and the published default `xtm-default-registration-token` cannot register a new platform. After 10 failed attempts in a minute, XTM One refuses a client with HTTP 429 until the minute ends.
    :::
 
-2. Give XTM One the admin email of the platforms. XTM One matches users by email between the modules, so `XTM_ONE_ADMIN_EMAIL` must be the admin email of OpenCTI and OpenAEV.
+2. Check the admin email of the platforms. XTM One matches users by email between the modules, so its admin email must be the admin email of OpenCTI and OpenAEV. xtm-docker gives all three the one value of `XTM_ADMIN_EMAIL`.
 
    ```bash
-   grep -E '^(OPENCTI|OPENAEV|XTM_ONE)_ADMIN_EMAIL=' .env
+   grep -E '^XTM_ADMIN_EMAIL=' .env
    ```
 
-   The three lines show the same address.
+   The line shows the address of your administrator.
 
 3. Apply the change.
 
@@ -198,7 +198,7 @@ A connection set this way comes up enabled. At each start, for every tenant it h
 
 xtm-docker also sets the other direction, from OpenAEV to OpenCRQ, for the default tenant of OpenAEV: on `openaev`, `OPENAEV_XTM_OPENCRQ_URL` (the public URL of OpenCRQ), `OPENAEV_XTM_OPENCRQ_TOKEN` (`OPENCRQ_ADMIN_TOKEN`) and `openaev.xtm.opencrq.api-url` (`http://opencrq:3002/trpc`, in `SPRING_APPLICATION_JSON`). With the URL and the token set, the OpenCRQ entry of the product switcher in the OpenAEV interface opens that URL and shows **Platform connected**. The same `SPRING_APPLICATION_JSON` turns on `BULK_SNAPSHOT_EXPORT`, the preview feature of OpenAEV that the OpenAEV connector of OpenCRQ reads the simulation results from: see [Read the snapshot export of OpenAEV](/opencrq/use/sources/openaev/#read-the-snapshot-export-of-openaev).
 
-These steps never replace a choice a tenant administrator made in **Integrations**: an account already bound, a stream already chosen or a connector turned off stay as they are. A variable that names a tenant the platform does not hold is skipped, and a platform that does not answer leaves its connector for the next start. xtm-docker sets these variables for the tenant of `OPENCRQ_TENANT_ID`, by default the tenant OpenCRQ creates at its first start, which is therefore connected from that start. For a tenant created later, in the Enterprise Edition, add its variables and run `docker compose up -d` so that OpenCRQ starts again and connects it.
+These steps never replace a choice a tenant administrator made in **Integrations**: an account already bound, a stream already chosen or a connector turned off stay as they are. A variable that names a tenant the platform does not hold is skipped, and a platform that does not answer leaves its connector for the next start. xtm-docker sets these variables for the tenant OpenCRQ creates at its first start, `01a043da-ff47-72c2-aaa4-7da56d85c83e`, which is therefore connected from that start. For a tenant created later, in the Enterprise Edition, add its variables and run `docker compose up -d` so that OpenCRQ starts again and connects it.
 
 To create or update its stream, the user of the OpenCTI token needs **Manage data sharing** or **Bypass all capabilities**: the admin token of OpenCTI holds the second. With another token, OpenCRQ creates and repairs nothing in OpenCTI. A stream `OpenCRQ threat feed` already in OpenCTI with its filter intact is still bound. Otherwise a connector nobody configured stays idle, its page saying which capability the token lacks. Grant the capability in OpenCTI and restart OpenCRQ, or let a tenant administrator choose a stream with **Configure**: see [Connect OpenCTI with a Live Stream](/opencrq/use/sources/opencti/). OpenCRQ finds its stream again by a marker in the stream's description, so a stream renamed in OpenCTI still counts; an edit to its filter is replaced at the next start.
 
@@ -216,11 +216,11 @@ The list holds `OpenCRQ threat feed`, with `stream_live` set to `true`. In OpenC
 :::only{opencti=">=7.261127"}
 In the other direction, OpenCTI links to OpenCRQ with one setting: `xtm:opencrq_url` (`XTM__OPENCRQ_URL`), the public URL of OpenCRQ. The **OpenCRQ** entry of the product switcher in the OpenCTI interface opens it, with the tooltip **Platform connected** while it is set. Unset, the entry, whose tooltip reads **Get OpenCRQ now**, opens the OpenCRQ page of the Filigran website. By default, OpenCTI makes no call to OpenCRQ, and xtm-docker leaves `xtm:opencrq_api_url` and `xtm:opencrq_token` unset: the link is in the interface only.
 
-When `XTM__OPENCRQ_URL` is empty, OpenCTI reads `xtm:opengrc_url` (`XTM__OPENGRC_URL`) instead: the same URL under the former name of OpenCRQ, OpenGRC, now deprecated. xtm-docker sets both to the public URL of OpenCRQ, for the OpenCTI releases up to 7.261119.0, which read only the former name.
+When `XTM__OPENCRQ_URL` is empty, OpenCTI reads `xtm:opengrc_url` (`XTM__OPENGRC_URL`) instead: the same URL under the former name of OpenCRQ, OpenGRC, now deprecated. xtm-docker sets `XTM__OPENCRQ_URL` only, to the public URL of OpenCRQ. The OpenCTI releases up to 7.261119.0 read only the former name: give them `XTM__OPENGRC_URL` in the `opencti` service of `docker-compose.override.yml`.
 :::
 
 :::only{opencti="<7.261127"}
-In the other direction, OpenCTI reads `xtm:opengrc_url` (`XTM__OPENGRC_URL`), the URL of OpenCRQ under its former name, OpenGRC. OpenCTI passes it to the interface, but no screen of this version uses it, and it makes no call to OpenCRQ. xtm-docker sets it to the public URL of OpenCRQ, and also sets `XTM__OPENCRQ_URL`, which this version does not read.
+In the other direction, OpenCTI reads `xtm:opengrc_url` (`XTM__OPENGRC_URL`), the URL of OpenCRQ under its former name, OpenGRC. OpenCTI passes it to the interface, but no screen of this version uses it, and it makes no call to OpenCRQ. xtm-docker sets only `XTM__OPENCRQ_URL`, which this version does not read: to pass the URL to this version, set `XTM__OPENGRC_URL` to the public URL of OpenCRQ in the `opencti` service of `docker-compose.override.yml`.
 :::
 
 ## Give XTM Composer its tokens

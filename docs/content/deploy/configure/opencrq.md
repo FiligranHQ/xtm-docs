@@ -23,21 +23,20 @@ This page sets the configuration an OpenCRQ deployment needs: where its database
 | --- | --- | --- |
 | `opencrq-db-init` | Creates the role of OpenCRQ, `OPENCRQ_POSTGRES_USER`, not a superuser, and the `opencrq` database it owns, in the shared `pgsql` instance. OpenCRQ connects as that role | At each start; it sets the role's password from `.env` again, and changes nothing else once they exist |
 | `opencrq-bucket-init` | Creates the OpenCRQ bucket in the shared S3 storage, with the AWS command line interface: in production, OpenCRQ never creates it | At each start; it changes nothing once the bucket exists |
-| `opencrq` | OpenCRQ itself, the image `filigran/opencrq`, public on Docker Hub. It listens on port 3002, published on port 8082 of the host, and answers its health check on port 8444 inside the container | Once both jobs succeeded and XTM One is healthy |
+| `opencrq` | OpenCRQ itself, the image `docker.io/filigran/opencrq`, public on Docker Hub, at the version xtm-docker pins (`0.261206.0` on its `main` branch). It listens on port 3002, published on the port `OPENCRQ_PORT` of the host, 8082 by default, and answers its health check on port 8444 inside the container | Once both jobs succeeded and XTM One is healthy |
 
 The stack also gives the shared PostgreSQL 1 GB of shared memory, which the large queries of OpenCRQ need, and lets XTM One reach OpenCRQ inside the stack (`OPENCRQ_API_URL=http://opencrq:3002`).
 
 | `.env` setting | Default | What it sets |
 | --- | --- | --- |
-| `OPENCRQ_EXTERNAL_SCHEME`, `OPENCRQ_HOST`, `OPENCRQ_PORT` | `http`, `localhost`, `8082` | The public URL of OpenCRQ. It is also its identity towards XTM One: the tokens OpenCRQ signs name it, and the tokens XTM One sends must be addressed to it |
-| `OPENCRQ_POSTGRES_USER`, `OPENCRQ_POSTGRES_PASSWORD` | `opencrq`, drawn by `init-env.sh` | The PostgreSQL role of OpenCRQ, which must differ from `POSTGRES_USER` and `XTM_ONE_POSTGRES_USER`. Set the role once: changed after the first start, the `opencrq` database and its tables stay owned by the old role. Without the password, `opencrq-db-init` fails and OpenCRQ does not start |
+| `OPENCRQ_EXTERNAL_SCHEME`, `OPENCRQ_HOST`, `OPENCRQ_PORT` | `http`, `localhost`, `8082` | The public URL of OpenCRQ. It is also its identity towards XTM One: the tokens OpenCRQ signs name it, and the tokens XTM One sends must be addressed to it. `OPENCRQ_PORT` is also the port of the host that publishes OpenCRQ |
+| `OPENCRQ_POSTGRES_USER`, `OPENCRQ_POSTGRES_PASSWORD` | `opencrq`, drawn by `init-env.sh` | The PostgreSQL role of OpenCRQ, which must differ from `POSTGRES_USER`, `XTM_ONE_POSTGRES_USER` and `OPENAEV_POSTGRES_USER`. Set the role once: changed after the first start, the `opencrq` database and its tables stay owned by the old role. Without the password, `opencrq-db-init` fails and OpenCRQ does not start |
 | `OPENCRQ_ADMIN_TOKEN` | A UUID version 4, drawn by `init-env.sh` | The admin token of the OpenCRQ API (`APP__ADMIN__TOKEN`): see [Sign in the first time and keep an emergency account](/deploy/configure/first-access/#opencrq). Another value stops OpenCRQ at start |
 | `OPENCRQ_S3_BUCKET` | `opencrq` | The bucket of OpenCRQ in the shared S3 storage |
-| `OPENCRQ_TENANT_ID` | Empty, read as `01a043da-ff47-72c2-aaa4-7da56d85c83e` | The identifier of the tenant the OpenCTI and OpenAEV connectors of the `opencrq` service feed |
 
 OpenCRQ registers with XTM One with `PLATFORM_REGISTRATION_TOKEN`, as OpenCTI and OpenAEV do. Its users sign in through XTM One: OpenCRQ keeps no password, and has no sign-in form of its own. OpenCRQ also reaches the internet: `telemetry.ocrq.filigran.io` for the anonymous usage telemetry, on by default; `raw.githubusercontent.com` for the default threats, once a tenant loads them; and the CVE sources (NIST, FIRST and CISA), once a tenant administrator turns them on. See [Network and ports](/deploy/plan/network/#outbound-connections).
 
-At its first start, OpenCRQ creates its first tenant, `Default`, with the identifier `01a043da-ff47-72c2-aaa4-7da56d85c83e`. The connections to OpenCTI and OpenAEV are set per tenant, by the tenant's identifier, and xtm-docker sets them for the tenant of `OPENCRQ_TENANT_ID`, that same identifier by default: the first tenant is connected from that start, as [Connect the first tenant](#connect-the-first-tenant) shows.
+At its first start, OpenCRQ creates its first tenant, `Default`, with the identifier `01a043da-ff47-72c2-aaa4-7da56d85c83e`. The connections to OpenCTI and OpenAEV are set per tenant, by the tenant's identifier, and `modules/opencrq.yml` sets them for that same identifier: the first tenant is connected from that start, as [Connect the first tenant](#connect-the-first-tenant) shows.
 
 OpenCRQ adds two processes to the host: the HTTP server, with a heap of 512 MB, and the worker that runs the background jobs, with a heap of 4,096 MB. Plan about 5 GB for OpenCRQ on top of what the rest of the stack needs, and about 50 more PostgreSQL connections at peak: see [Requirements](/deploy/plan/requirements/) and [Sizing](/deploy/plan/sizing/).
 
@@ -47,7 +46,7 @@ OpenCRQ starts with the rest of the stack. These steps give it its public URL an
 
 - The stack installed and running as [Install with Docker Compose](/deploy/install/docker-compose/) describes, with `PLATFORM_REGISTRATION_TOKEN` set to a value of your own: see [Connect the modules to each other](/deploy/configure/connect-modules/#register-the-platforms-with-xtm-one). Run the commands of this page from its folder.
 - The host name users will type, such as `opencrq.example.com`, served over HTTPS by your reverse proxy: see [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/). XTM One sends users back to OpenCRQ at that URL after they sign in, and accepts it only over HTTPS, or on `localhost` for a trial. The session cookie of OpenCRQ is `Secure`: over plain HTTP, browsers keep it on `localhost` only.
-- The credentials of XTM One's administrator, the account of `XTM_ONE_ADMIN_EMAIL` in `.env`: until you add members to the first tenant, it is the only account that can open OpenCRQ.
+- The credentials of XTM One's administrator, the account of `XTM_ADMIN_EMAIL` in `.env`: until you add members to the first tenant, it is the only account that can open OpenCRQ.
 
 :::steps
 1. Check the public URL of OpenCRQ in `.env`, which [Configure the stack](/deploy/install/docker-compose/#configure-the-stack) sets with the other platforms.
@@ -57,10 +56,10 @@ OpenCRQ starts with the rest of the stack. These steps give it its public URL an
    ```
 
    :::verify
-   `OPENCRQ_EXTERNAL_SCHEME=https`, `OPENCRQ_HOST=opencrq.example.com` and `OPENCRQ_PORT=443`. `OPENCRQ_PORT` is the port of the public URL, 443 behind the reverse proxy: the host still publishes OpenCRQ on port 8082. After a change, run `docker compose up -d`.
+   `OPENCRQ_EXTERNAL_SCHEME=https`, `OPENCRQ_HOST=opencrq.example.com` and `OPENCRQ_PORT=443`. `OPENCRQ_PORT` is the port of the public URL, 443 behind the reverse proxy. xtm-docker publishes OpenCRQ on that port of the host too: `docker-compose.override.yml` publishes it on `127.0.0.1:8082` instead, as [Configure the stack](/deploy/install/docker-compose/#configure-the-stack) writes it. After a change, run `docker compose up -d`.
    :::
 
-2. Check that OpenCRQ runs. Its first start creates its tables and loads the reference catalogues: allow a minute or two. The stack runs `filigran/opencrq:latest`, the latest release of OpenCRQ, like the other modules, unless you [pinned the image versions](/deploy/install/docker-compose/#pin-the-image-versions).
+2. Check that OpenCRQ runs. Its first start creates its tables and loads the reference catalogues: allow a minute or two. The stack runs the version of OpenCRQ that xtm-docker pins, such as `docker.io/filigran/opencrq:0.261206.0`, unless you [pinned other image versions](/deploy/install/docker-compose/#pin-the-image-versions).
 
    ```bash
    docker compose ps opencrq-db-init opencrq-bucket-init opencrq --all --format '{{.Service}} {{.State}} {{.Health}}'
@@ -91,11 +90,11 @@ OpenCRQ starts with the rest of the stack. These steps give it its public URL an
 
 ## Sign in to OpenCRQ
 
-OpenCRQ has no first-administrator form. The account of XTM One's `ADMIN_EMAIL` (`XTM_ONE_ADMIN_EMAIL` in xtm-docker) is OpenCRQ's super administrator: every right on the platform and in every tenant, given again at each sign-in, without being a member of any group. Another XTM One administrator gets no right in OpenCRQ from that role. The super administrator signs in to the first tenant and gives it the name of the organization OpenCRQ prices risk for.
+OpenCRQ has no first-administrator form. The account of XTM One's `ADMIN_EMAIL` (`XTM_ADMIN_EMAIL` in xtm-docker) is OpenCRQ's super administrator: every right on the platform and in every tenant, given again at each sign-in, without being a member of any group. Another XTM One administrator gets no right in OpenCRQ from that role. The super administrator signs in to the first tenant and gives it the name of the organization OpenCRQ prices risk for.
 
 :::steps
 1. Open `https://opencrq.example.com` in a browser and click **Sign in with XTM One**.
-2. Sign in to XTM One with the account of `XTM_ONE_ADMIN_EMAIL`. If XTM One already has a session in this browser, it sends you back at once.
+2. Sign in to XTM One with the account of `XTM_ADMIN_EMAIL`. If XTM One already has a session in this browser, it sends you back at once.
 3. OpenCRQ opens in the `Default` tenant, on its **Get started** wizard the first time.
 4. Open :menu[Settings > Security], choose **Platform** at the top of the menu, and open **Tenants**.
 5. Choose **Rename** in the actions menu of the `Default` card, enter the **Name** of the organization, and click **Save**.
@@ -114,13 +113,13 @@ When the sign-in does not work:
 | **XTM One is unavailable**, with **Try again** | XTM One does not answer OpenCRQ, or has given it no sign-in client yet. There is no other way in. Check that XTM One is healthy, that `PLATFORM_REGISTRATION_TOKEN` is not the published default (XTM One then creates no sign-in client), and the reverse proxy step of [Finish the setup after the install](#finish-the-setup-after-the-install). Then click **Try again** |
 | **You are not signed in**, with the reason | XTM One refused or interrupted the sign-in, or it was cancelled. Click **Sign in with XTM One** again |
 | **You are not signed in**, with **Your XTM One account cannot be matched to an account here. Ask an administrator.** | Another OpenCRQ account, tied to another XTM One user, already holds the email of this XTM One user, whatever its case. A pending account, one an administrator added by email and that nobody has signed in to yet, is not refused: the first XTM One user who signs in with its email takes it. The log of `opencrq` says `Sign-in with XTM One refused: email of another account`, with the XTM One subject (`sub`) of the user it refused. An XTM One user deleted and created again comes back with a new subject: OpenCRQ refuses them the same way, and nothing in its interface ties their old account to the new one |
-| **You don't have access to OpenCRQ yet** | You signed in with another XTM One account than its administrator. Click **Sign out**, sign out of XTM One too, and sign in again with the account of `XTM_ONE_ADMIN_EMAIL` |
+| **You don't have access to OpenCRQ yet** | You signed in with another XTM One account than its administrator. Click **Sign out**, sign out of XTM One too, and sign in again with the account of `XTM_ADMIN_EMAIL` |
 
 ## Connect the first tenant
 
-xtm-docker connects the tenant of `OPENCRQ_TENANT_ID` to the stack's OpenCTI and OpenAEV, with their admin tokens: by default the first tenant, `01a043da-ff47-72c2-aaa4-7da56d85c83e`. You have nothing to set. Both connectors come up enabled at the first start: OpenCRQ creates their service accounts, `OpenCTI (deployment)` and `OpenAEV (deployment)`, and creates in OpenCTI the Live Stream `OpenCRQ threat feed`, which carries the threats, the reports, and the threats' `targets`, `uses` and `attributed-to` relationships. The OpenCTI connector needs OpenCTI to answer at that start: OpenCRQ does not wait for it, and tries again only at its next start. If OpenCTI was not ready yet, the log of `opencrq` says `Enabling a deployment-provided integration failed`: run `docker compose restart opencrq` once OpenCTI is healthy. The OpenCTI token needs **Manage data sharing** or **Bypass all capabilities** for that, which the admin token holds: see [Link OpenCRQ to OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencrq-to-opencti-and-openaev). The tenant's **Integrations** shows both connectors enabled.
+xtm-docker connects the first tenant, `01a043da-ff47-72c2-aaa4-7da56d85c83e`, to the stack's OpenCTI and OpenAEV, with their admin tokens: `modules/opencrq.yml` writes that identifier in the names of the connector variables. You have nothing to set. Both connectors come up enabled at the first start: OpenCRQ creates their service accounts, `OpenCTI (deployment)` and `OpenAEV (deployment)`, and creates in OpenCTI the Live Stream `OpenCRQ threat feed`, which carries the threats, the reports, and the threats' `targets`, `uses` and `attributed-to` relationships. The OpenCTI connector needs OpenCTI to answer at that start: OpenCRQ does not wait for it, and tries again only at its next start. If OpenCTI was not ready yet, the log of `opencrq` says `Enabling a deployment-provided integration failed`: run `docker compose restart opencrq` once OpenCTI is healthy. The OpenCTI token needs **Manage data sharing** or **Bypass all capabilities** for that, which the admin token holds: see [Link OpenCRQ to OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencrq-to-opencti-and-openaev). The tenant's **Integrations** shows both connectors enabled.
 
-A tenant's identifier is in its :menu[Settings > Parameters], under **Identifier**. If you set `INITIAL_TENANT__ID` on the `opencrq` service, set `OPENCRQ_TENANT_ID` in `.env` to the same value: OpenCRQ skips a connection that names a tenant it does not hold. To connect another tenant, created in the Enterprise Edition, set the variables [Connectors of each tenant](#connectors-of-each-tenant) lists for its identifier, then run `docker compose up -d`.
+A tenant's identifier is in its :menu[Settings > Parameters], under **Identifier**. OpenCRQ skips a connection that names a tenant it does not hold. If you set `INITIAL_TENANT__ID` on the `opencrq` service, or if your first tenant has another identifier, such as one created before xtm-docker named it, set the variables [Connectors of each tenant](#connectors-of-each-tenant) lists for that identifier in `docker-compose.override.yml`. Do the same to connect another tenant, created in the Enterprise Edition, then run `docker compose up -d`.
 
 The links OpenCRQ builds to OpenCTI and OpenAEV objects, and the **Filigran products** menu next to the OpenCRQ logo, open each product at the public URL the product gives itself. OpenCRQ reads it with the tenant's connector token: OpenCTI's `platform_url` setting, which `APP__BASE_URL` sets, and OpenAEV's `platform_base_url` of `/api/settings`, which `OPENAEV_BASE-URL` sets. xtm-docker sets both to the public URLs of `.env`, such as `https://opencti.example.com`. OpenCRQ keeps the URL an hour. When it cannot read it, OpenCRQ logs `Product public URL unknown, using the connection URL`, uses the URL of the tenant's connection, `http://opencti:8080` in xtm-docker, which only the containers of the stack reach, and asks again a minute later. A product the tenant is not connected to opens its page on filigran.io instead.
 
@@ -134,7 +133,7 @@ grep -E '^OPENCRQ_(EXTERNAL_SCHEME|HOST|PORT)=' .env
 docker compose logs opencrq | grep -E "Registered with XTM One|Sign-in with XTM One stays off"
 ```
 
-`.env` holds the three values of the public URL, and the log of `opencrq` shows `Registered with XTM One`, and no `Sign-in with XTM One stays off` line. Once the reverse proxy publishes `opencrq.example.com`, the CERT's administrator, `admin@example.com` in XTM One (`XTM_ONE_ADMIN_EMAIL`), clicks **Sign in with XTM One** and lands in the `Default` tenant. They rename it `Grand Meridian Hotels` on the **Tenants** page. Its :menu[Settings > Parameters] shows the **Identifier** `01a043da-ff47-72c2-aaa4-7da56d85c83e`, the one `OPENCRQ_TENANT_ID` keeps when left empty. OpenCTI answered when OpenCRQ started, so its **Integrations** already show the OpenCTI and OpenAEV connectors enabled, and the OpenCTI one reads the Live Stream `OpenCRQ threat feed` that OpenCRQ created with the admin token. The administrator then adds Grand Meridian's risk manager with **Add members**.
+`.env` holds the three values of the public URL, and the log of `opencrq` shows `Registered with XTM One`, and no `Sign-in with XTM One stays off` line. Once the reverse proxy publishes `opencrq.example.com`, the CERT's administrator, `admin@example.com` in XTM One (`XTM_ADMIN_EMAIL`), clicks **Sign in with XTM One** and lands in the `Default` tenant. They rename it `Grand Meridian Hotels` on the **Tenants** page. Its :menu[Settings > Parameters] shows the **Identifier** `01a043da-ff47-72c2-aaa4-7da56d85c83e`, the one `modules/opencrq.yml` connects. OpenCTI answered when OpenCRQ started, so its **Integrations** already show the OpenCTI and OpenAEV connectors enabled, and the OpenCTI one reads the Live Stream `OpenCRQ threat feed` that OpenCRQ created with the admin token. The administrator then adds Grand Meridian's risk manager with **Add members**.
 :::
 
 ## How OpenCRQ reads its settings
@@ -170,7 +169,7 @@ OpenCRQ keeps the files people upload, such as the STIX bundles of the **Threats
 
 | Variable | Default | What it sets |
 | --- | --- | --- |
-| `FILE_STORAGE__ENDPOINT` | Required in the block | The S3 API, such as `http://minio:9000` |
+| `FILE_STORAGE__ENDPOINT` | Required in the block | The S3 API, such as `http://rustfs:9000` |
 | `FILE_STORAGE__ACCESS_KEY`, `FILE_STORAGE__SECRET_KEY` | Required in the block | The keys OpenCRQ signs in with |
 | `FILE_STORAGE__BUCKET` | `opencrq` | The bucket. Create it before the first start: OpenCRQ never creates it in production |
 | `FILE_STORAGE__REGION` | `eu-west-3` | The region the S3 client sends. Any value works for MinIO-compatible storage |
@@ -319,8 +318,8 @@ The user of `GRAND_MERIDIAN_OPENCTI_TOKEN` holds **Manage data sharing** in Open
 
 | Data | Where |
 | --- | --- |
-| Risk scopes, assets, scenarios, prices, settings | The `opencrq` database of `pgsql`, in the `pgsqlshareddata` volume |
-| STIX bundles uploaded on the **Threats** page | The `opencrq` bucket of `minio`, in the `s3data` volume |
+| Risk scopes, assets, scenarios, prices, settings | The `opencrq` database of `pgsql`, in the `pgdata` volume |
+| STIX bundles uploaded on the **Threats** page | The `opencrq` bucket of `rustfs`, in the `s3data` volume |
 
 Back them up with the rest of the stack: see [Back up and restore](/deploy/operate/backup/). OpenCRQ keeps nothing else: the container can be recreated at any time.
 

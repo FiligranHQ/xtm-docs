@@ -17,7 +17,7 @@ A coding agent such as Claude Code can deploy the XTM platform on your machine b
 ## Before you start
 
 - Run the agent on a machine you can reset, or a virtual machine: it runs `docker` and `git` with your rights.
-- Have Docker Compose 2.20.2 or later and 16 GB of RAM on it.
+- Have Docker Compose 2.20.2 or later and 32 GB of RAM on it.
 
 ## Give it this prompt
 

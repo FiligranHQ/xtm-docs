@@ -59,32 +59,33 @@ The minimum versions each platform needs, and the images xtm-docker runs. xtm-do
 
 | Service | OpenCTI needs | OpenAEV recommends | OpenCRQ needs | xtm-docker image |
 | --- | --- | --- | --- | --- |
-| Elasticsearch | 8.0 or later | 8.19 or later | Not used | `elasticsearch:8.19.23` |
+| Elasticsearch | 8.0 or later | 8.19 or later | Not used | `docker.io/library/elasticsearch:9.5.7` |
 | OpenSearch, instead of Elasticsearch | 2.9 or later | Not documented | Not used | Not used |
-| Redis | 7.1 or later | Not used | Not used | `redis:8.8.3` |
-| RabbitMQ | 3.11 or later | 4.1 or later | Not used | `rabbitmq:4.3-management` |
-| S3 storage (RustFS, MinIO) | MinIO RELEASE.2023-02 or later | MinIO RELEASE.2025-06-13T11-33-47Z or later | Any S3-compatible service, its bucket created beforehand; without it, file uploads are off | `rustfs/rustfs:1.0.4` |
-| PostgreSQL | Not used | 17.0 or later | 17 recommended, 16 at least; it creates the `unaccent` extension | `pgvector/pgvector:pg17`, shared by OpenAEV, OpenCRQ and XTM One |
+| Redis | 7.1 or later | Not used | Not used | `docker.io/library/redis:8.12.1` |
+| RabbitMQ | 3.11 or later | 4.1 or later | Not used | `docker.io/library/rabbitmq:4.4.1-management` |
+| S3 storage (RustFS, MinIO) | MinIO RELEASE.2023-02 or later | MinIO RELEASE.2025-06-13T11-33-47Z or later | Any S3-compatible service, its bucket created beforehand; without it, file uploads are off | `docker.io/rustfs/rustfs:1.0.7` |
+| PostgreSQL | Not used | 17.0 or later | 17 recommended, 16 at least; it creates the `unaccent` extension | `docker.io/pgvector/pgvector:0.8.7-pg17`, shared by OpenAEV, OpenCRQ and XTM One |
 
 OpenAEV may work with older versions than those it recommends, but older versions are not supported. Sizing for each service is in [Requirements](/deploy/plan/requirements/).
 
 ## Images of xtm-docker
 
-xtm-docker starts every XTM service with the `latest` tag, so one `docker compose pull` brings all modules to their latest releases together:
+xtm-docker pins every image to the version it tests the stack with: a commit or a tag of xtm-docker is one set of versions, and `git pull` moves them together. Its `main` branch runs:
 
-| Module | Images |
-| --- | --- |
-| XTM One | `xtmone/platform`, `xtmone/worker` |
-| OpenCTI | `opencti/platform`, `opencti/worker` |
-| OpenCTI default connectors | `opencti/connector-*` |
-| OpenAEV | `openaev/platform` |
-| OpenAEV default integrations | `openaev/collector-*`, `openaev/injector-*` |
-| OpenCRQ | `filigran/opencrq` |
-| XTM Composer | `filigran/xtm-composer` |
+| Module | Images | Version |
+| --- | --- | --- |
+| XTM One | `docker.io/xtmone/platform`, `docker.io/xtmone/worker` | `1.261207.3` |
+| OpenCTI | `docker.io/opencti/platform`, `docker.io/opencti/worker` | `7.261207.0` |
+| OpenCTI default connectors | `docker.io/opencti/connector-*` | `7.261207.0` |
+| OpenAEV | `docker.io/openaev/platform` | `3.261207.1` |
+| OpenAEV default integrations | `docker.io/openaev/collector-*`, `docker.io/openaev/injector-*` | `3.261207.1` |
+| OpenCRQ | `docker.io/filigran/opencrq` | `0.261206.0` |
+| XTM Composer | `docker.io/filigran/xtm-composer` | `3.261127.0` |
+| OpenSandbox server, with the `opensandbox` profile | `docker.io/opensandbox/server` | `release-1.3.0` |
 
-The exception is the code that XTM One runs in OpenSandbox, with the `opensandbox` profile: xtm-docker pins `xtmone/sandbox-python:0.4` and `xtmone/sandbox-nodejs:0.4` in `XTM_ONE_OPENSANDBOX_IMAGES`, which a pull does not change. XTM One 1.261130.0 itself defaults to the 0.9 images: to run them, set `XTM_ONE_OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.9,nodejs:docker.io/xtmone/sandbox-nodejs:0.9` in `.env`.
+The code that XTM One runs in OpenSandbox uses the images of XTM One's `OPENSANDBOX_IMAGES`, which xtm-docker does not set: XTM One 1.261207.3 defaults to `docker.io/xtmone/sandbox-python:0.9` and `docker.io/xtmone/sandbox-nodejs:0.9`. See [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox).
 
-To stay on given versions, set the tags yourself: see [Stay on a version or an LTS line](/deploy/upgrade/#stay-on-a-version-or-an-lts-line).
+To stay on other versions, set the tags yourself: see [Stay on a version or an LTS line](/deploy/upgrade/#stay-on-a-version-or-an-lts-line).
 
 ## What's next
 

@@ -20,7 +20,7 @@ The data of the stack lives in six Docker volumes and one file. Their names star
 | What | Where | Holds | Backed up with |
 | --- | --- | --- | --- |
 | Elasticsearch | Volume `esdata` | The knowledge of OpenCTI and OpenAEV and its indices | A snapshot |
-| PostgreSQL | Volume `pgsqlshareddata` | The `openaev`, `opencrq` and `xtm_one` databases | `pg_dump` |
+| PostgreSQL | Volume `pgdata` | The `openaev`, `opencrq` and `xtm_one` databases | `pg_dump` |
 | S3 storage (RustFS) | Volume `s3data` | The files of OpenCTI, OpenAEV, OpenCRQ and XTM One | A copy of the volume |
 | Redis | Volume `redisdata` | Cache, sessions and live events | A copy of the volume |
 | RabbitMQ | Volume `amqpdata` | The queues and the messages waiting in them | A copy of the volume |
@@ -86,7 +86,7 @@ Elasticsearch writes snapshots to a folder declared in its `path.repo` setting. 
 Run every command from the `xtm-docker` folder.
 
 :::steps
-1. Create the backup folder and record the versions you run. In `docker compose images`, the images of the platforms and of XTM Composer show `latest` unless you pinned them. Pin the platforms first, as [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) describes: the restore then runs the same versions from your `docker-compose.override.yml`.
+1. Create the backup folder and record the versions you run: the commit of xtm-docker, which pins every image, and the images themselves, with the versions you pinned in `docker-compose.override.yml`. The restore checks out the same commit, so that it runs the same versions.
 
    ```bash
    mkdir -p backup
@@ -97,7 +97,7 @@ Run every command from the `xtm-docker` folder.
 2. Stop everything that writes: every service except the stores, then the integrations XTM Composer deployed, which it starts again with the stack.
 
    ```bash
-   docker compose stop $(docker compose config --services | grep -vxE 'elasticsearch|pgsql|redis|minio|rabbitmq|rsa-key-generator')
+   docker compose stop $(docker compose config --services | grep -vxE 'elasticsearch|pgsql|redis|rustfs|rabbitmq|rsa-key-generator')
    { docker ps -q --filter label=xtm-manager; docker ps -q --filter label=opencti-manager; } | sort -u | xargs -r docker stop
    ```
 
@@ -107,7 +107,7 @@ Run every command from the `xtm-docker` folder.
    ```bash
    docker compose ps --format '{{.Service}}'
    ```
-   It lists only the stores: `elasticsearch`, `pgsql`, `redis`, `minio`, `rabbitmq` and `rsa-key-generator`.
+   It lists only the stores: `elasticsearch`, `pgsql`, `redis`, `rustfs`, `rabbitmq` and `rsa-key-generator`.
    :::
 
 3. Take an Elasticsearch snapshot of all the indices.
@@ -223,10 +223,11 @@ Restore before the platforms ever start on the new deployment. A platform that s
    done
    ```
 
-4. Restore PostgreSQL. `xtm-one-db-init` first creates the XTM One role, its database and the pgvector extension, and `opencrq-db-init` the OpenCRQ database, then each database is restored.
+4. Restore PostgreSQL. `openaev-db-init` first creates the OpenAEV role and its database, `xtm-one-db-init` the XTM One role, its database and the pgvector extension, and `opencrq-db-init` the OpenCRQ role and its database, then each database is restored.
 
    ```bash
    docker compose up -d --wait pgsql
+   docker compose run --rm openaev-db-init
    docker compose run --rm xtm-one-db-init
    docker compose run --rm opencrq-db-init
    docker compose exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d openaev' < backup/openaev.dump
@@ -268,7 +269,7 @@ Restore before the platforms ever start on the new deployment. A platform that s
    :::
 :::
 
-The restore runs the versions pinned in the `docker-compose.override.yml` of the backup; an image left on `latest` gets the newest version on a new machine. If you start newer images, the platforms migrate the restored data as they would during an upgrade: see [Upgrade](/deploy/upgrade/).
+The restore runs the versions of the xtm-docker commit you checked out, and those pinned in the `docker-compose.override.yml` of the backup. If you start newer images, the platforms migrate the restored data as they would during an upgrade: see [Upgrade](/deploy/upgrade/).
 
 ## What's next
 

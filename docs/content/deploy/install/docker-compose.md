@@ -25,18 +25,19 @@ This page installs the XTM stack for production on one host with the official Do
 ## Before you start
 
 - A Linux host with Docker Engine 20.10 or later and Docker Compose 2.24.4 or later: `docker compose version` prints it. An earlier v2 stops on the `include` list of `docker-compose.yml` (2.20) or on the `!override` tags of this page (2.24.4). To install them, follow the [Docker Engine installation guide](https://docs.docker.com/engine/install/).
-- 16 GB of RAM at least, 32 GB recommended for production, and 50 GB of free disk. [Sizing](/deploy/plan/sizing/) says how much each module needs.
+- 32 GB of RAM at least, 64 GB for production, and 50 GB of free disk. [Sizing](/deploy/plan/sizing/) says how much each module needs.
 - An Intel or AMD (amd64) processor: XTM One is published for amd64 only.
-- Python 3, to pin the image versions.
+- Python 3, only to run other versions than those of xtm-docker, as [Pin the image versions](#pin-the-image-versions) describes.
+- Podman runs the stack too, with Docker Compose run by `podman compose` in place of `docker compose`. Prepare the host first, rootful or rootless, as the Podman section of the [xtm-docker README](https://github.com/FiligranHQ/xtm-docker#podman) describes: podman-compose cannot start the stack.
 - For each platform users reach, the host name they will type, such as `opencti.example.com`, and a reverse proxy that serves it over HTTPS: see [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
 
 ## Prepare the host
 
 :::steps
-1. Raise the memory map limit that Elasticsearch needs, now and after every restart.
+1. Raise the memory map limit that Elasticsearch 9 needs, now and after every restart.
 
    ```bash
-   echo 'vm.max_map_count=262144' | sudo tee /etc/sysctl.d/99-xtm-elasticsearch.conf
+   echo 'vm.max_map_count=1048576' | sudo tee /etc/sysctl.d/99-xtm-elasticsearch.conf
    sudo sysctl --system
    ```
 
@@ -44,10 +45,10 @@ This page installs the XTM stack for production on one host with the official Do
    ```bash
    sysctl vm.max_map_count
    ```
-   It prints `vm.max_map_count = 262144`.
+   It prints `vm.max_map_count = 1048576`, or a higher value that the host already had.
    :::
 
-2. Make Docker start with the host. Every service of the stack has `restart: always`, except the three setup jobs `xtm-one-db-init`, `opencrq-db-init` and `opencrq-bucket-init`, which run once at each start, so the stack comes back when Docker does.
+2. Make Docker start with the host. Every service of the stack has `restart: always`, except the setup jobs `openaev-db-init`, `xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init` and `rsa-key-generator`, which run once at each start, so the stack comes back when Docker does.
 
    ```bash
    sudo systemctl enable --now docker
@@ -63,9 +64,9 @@ This page installs the XTM stack for production on one host with the official Do
 
 ## Configure the stack
 
-`docker-compose.yml` includes one file per shared service, under `infra/`, and one file per module, under `modules/`: `xtm-one.yml`, `opencti.yml`, `openaev.yml`, `opencrq.yml` and `xtm-composer.yml`. Every service they list starts, except `opensandbox`, which starts only with its profile. XTM Composer manages both OpenCTI and OpenAEV.
+`docker-compose.yml` includes one file per shared service, under `infra/`, and one file per module, under `modules/`: `xtm-one.yml`, `opencti.yml`, `openaev.yml`, `opencrq.yml` and `xtm-composer.yml`. Every service they list starts, except `opensandbox` (`infra/opensandbox.yml`), which starts only with its profile. XTM Composer manages both OpenCTI and OpenAEV.
 
-The secrets, addresses, mail and memory settings, the published ports of OpenCTI and XTM One, the identifiers of the integrations and a few XTM One and OpenCRQ options are in `.env`. The Compose files set the rest: the other ports, the image versions, the number of workers, and settings such as the log level of OpenCTI. Change those in `docker-compose.override.yml`, never in the files of xtm-docker: see [Change the stack without editing docker-compose.yml](#change-the-stack-without-editing-docker-compose-yml).
+The secrets, addresses, mail and memory settings, the admin email, the published ports of OpenCTI, OpenCRQ and XTM One, the socket of the container engine, the identifiers of the integrations and a few XTM One and OpenCRQ options are in `.env`. The Compose files set the rest: the other ports, the image versions, the number of workers, and settings such as the log level of OpenCTI. Change those in `docker-compose.override.yml`, never in the files of xtm-docker: see [Change the stack without editing docker-compose.yml](#change-the-stack-without-editing-docker-compose-yml).
 
 :::steps
 1. Create `.env` with fresh secrets.
@@ -74,19 +75,18 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
    docker compose -f init.yml run --rm init
    ```
 
-   A temporary container copies `.env.sample` and gives the passwords, keys and admin tokens of the stack a random value: a UUID for the admin tokens and health check keys, a 32-byte base64 key for `OPENCTI_ENCRYPTION_KEY`, and a random string for the others. It leaves the mail passwords, the tokens of the export connectors and the NVD API key empty. It names the users of PostgreSQL and RabbitMQ, sends mail to `localhost` until step 3, makes `.env` readable by its owner alone, and never overwrites an existing `.env`. It prints the admin password of each platform.
+   A temporary container copies `.env.sample` and gives the passwords, keys and admin tokens of the stack a random value: a UUID for the admin tokens and health check keys, a 32-byte base64 key for `OPENCTI_ENCRYPTION_KEY`, and a random string for the others. It leaves the mail passwords, the tokens of the export connectors and the NVD API key empty. It names the users of PostgreSQL and RabbitMQ and the access key of RustFS, the S3 storage, sets `CONTAINER_ENGINE_SOCKET` to the socket of the engine it runs on (Docker, rootful or rootless Podman), sends mail to `localhost` until step 3, makes `.env` readable by its owner alone, and never overwrites an existing `.env`. It prints the admin email and the admin password of each platform.
 
    `.env` now holds the secrets of the stack, including the encryption keys of OpenCTI and OpenAEV; the private key of XTM Composer is in the `xtm_rsakeys` volume. Keep a copy of `.env` in your secret store: you need the same values to restore the stack.
 
    :::only{opencti=">=7.261127"}
-   Start from the values `init` draws, never from `.env.sample` as it is. At each start, OpenCTI looks for credentials left at a known default value, such as `changeme` for its admin password, RabbitMQ or MinIO, and logs a warning that names each setting. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides warnings. With `APP__CREDENTIALS__SECURE_BY_DEFAULT=true` in the `environment` of `opencti`, OpenCTI refuses to start instead, and logs the error.
+   Start from the values `init` draws, never from `.env.sample` as it is. At each start, OpenCTI looks for credentials left at a known default value, such as `changeme` for its admin password, RabbitMQ or the S3 storage, and logs a warning that names each setting. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides warnings. With `APP__CREDENTIALS__SECURE_BY_DEFAULT=true` in the `environment` of `opencti`, OpenCTI refuses to start instead, and logs the error.
    :::
 
-2. Set the admin accounts. Give `OPENCTI_ADMIN_EMAIL`, `OPENAEV_ADMIN_EMAIL` and `XTM_ONE_ADMIN_EMAIL` the address of your administrator. `XTM_ONE_ADMIN_EMAIL` must be the admin email of the platforms XTM One connects to: OpenCTI and OpenAEV find the user of XTM One's requests, its administrator included, by the email in its token, and a platform with no user of this address refuses them.
+2. Set the admin account. `XTM_ADMIN_EMAIL`, `admin@filigran.io` in `.env.sample`, is the admin email of XTM One, OpenCTI and OpenAEV; OpenCRQ signs its users in through XTM One. One address keeps the administrator the same everywhere: OpenCTI and OpenAEV find the user of XTM One's requests, its administrator included, by the email in its token, and a platform with no user of this address refuses them. Give it the address of your administrator.
 
    ```bash
-   ADMIN=admin@example.com
-   sed -i.bak -E "s/^(OPENCTI|OPENAEV|XTM_ONE)_ADMIN_EMAIL=.*/\1_ADMIN_EMAIL=${ADMIN}/" .env
+   sed -i.bak 's/^XTM_ADMIN_EMAIL=.*/XTM_ADMIN_EMAIL=admin@example.com/' .env
    ```
 
 3. Set the mail server. Replace the `SMTP_*` values of `.env` with those of your relay: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_AUTH`, `SMTP_SSL_ENABLE`, `SMTP_STARTTLS_ENABLE` set to `true` or `false`. OpenAEV reads no mailbox by default (`OPENAEV_MAIL_IMAP_ENABLED=false`). To have it read one, set `OPENAEV_MAIL_IMAP_ENABLED=true` and the `IMAP_*` values: `init` leaves `IMAP_HOST`, `IMAP_USERNAME` and `IMAP_PASSWORD` empty.
@@ -99,7 +99,6 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
 
    | RAM of the host | `ELASTIC_MEMORY_SIZE` |
    | --- | --- |
-   | 16 GB | `2G` |
    | 32 GB | `4G` |
    | 64 GB or more | `8G` |
 
@@ -129,7 +128,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
 
    These URLs are also the identity each module signs its requests to the others with. Inside the stack, the containers reach each other on their service names (`http://opencti:8080`, `http://openaev:8080`, `http://xtm-one:4000`, `http://opencrq:3002`), so the public host names do not need to resolve inside Docker.
 
-6. Publish the platforms on local ports for the reverse proxy. `docker-compose.yml` publishes OpenCTI on `OPENCTI_PORT` and XTM One on `XTM_ONE_PORT`, so with the values above Docker would take port 443 that the proxy needs. It also publishes Elasticsearch and Redis, which run without authentication, on every interface. This command creates `docker-compose.override.yml`, which binds every published port to the host itself, with OpenCTI on 8080, OpenAEV on 8081, OpenCRQ on 8082 and XTM One on 8090. `ports: !override` replaces the ports of `docker-compose.yml` instead of adding to them:
+6. Publish the platforms on local ports for the reverse proxy. `docker-compose.yml` publishes OpenCTI on `OPENCTI_PORT`, OpenCRQ on `OPENCRQ_PORT` and XTM One on `XTM_ONE_PORT`, so with the values above Docker would take port 443 that the proxy needs. It also publishes Elasticsearch and Redis, which run without authentication, on every interface. This command creates `docker-compose.override.yml`, which binds every published port to the host itself, with OpenCTI on 8080, OpenAEV on 8081, OpenCRQ on 8082 and XTM One on 8090. `ports: !override` replaces the ports of `docker-compose.yml` instead of adding to them:
 
    ```bash
    cat > docker-compose.override.yml <<'EOF'
@@ -152,7 +151,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
      redis:
        ports: !override
          - "127.0.0.1:6379:6379"
-     minio:
+     rustfs:
        ports: !override
          - "127.0.0.1:9000:9000"
      rabbitmq:
@@ -166,9 +165,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
    An integration that runs on another host, outside XTM Composer, needs to reach some of these services. See [Run an integration without XTM Composer](/deploy/integrations/manual/) before you close them.
    :::
 
-7. Pin the versions. `docker-compose.yml` uses the `latest` tag, so every `docker compose pull` could upgrade a platform. Write the releases you install in `docker-compose.override.yml` with the commands of [Pin the image versions](#pin-the-image-versions), here the current ones: `OPENCTI_VERSION=7.261207.0`, `OPENAEV_VERSION=3.261204.0`, `XTM_ONE_VERSION=1.261130.0` and `OPENCRQ_VERSION=0.261130.0`.
-
-   The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. xtm-docker pins RustFS, the S3 storage, to `1.0.4`. XTM Composer, the `alpine/openssl` key generator and the AWS command line interface of `opencrq-bucket-init` keep `latest`. Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
+7. Check the versions. xtm-docker pins every image of the stack to the version it tests the stack with, so a version changes only when you `git pull` or check out another commit or tag of xtm-docker. On its `main` branch today: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0` and XTM Composer `3.261127.0`. The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. To run other releases, such as an LTS line of OpenCTI, follow [Pin the image versions](#pin-the-image-versions). Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
 
 8. Size the OpenCTI workers. The worker writes the data that connectors send to OpenCTI; `modules/opencti.yml` starts 3 of them. For more throughput, set `replicas` of the `worker` service in `docker-compose.override.yml`: add the `worker` lines below under the `services:` key of the file, above the `# Pinned versions` line.
 
@@ -186,21 +183,20 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
    docker compose config --quiet && echo "configuration OK"
    docker compose config --services
    ```
-   It prints `configuration OK`, then the 32 services of the stack: XTM One with its worker and `xtm-one-db-init`, OpenCTI with its worker and ten connectors, OpenAEV with four collectors and two injectors, OpenCRQ with `opencrq-db-init` and `opencrq-bucket-init`, XTM Composer with `rsa-key-generator`, and the five shared services. `opensandbox`, which runs the code of XTM One's agents, starts only with its profile: see [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox).
+   It prints `configuration OK`, then the 33 services of the stack: XTM One with its worker and `xtm-one-db-init`, OpenCTI with its worker and ten connectors, OpenAEV with `openaev-db-init`, four collectors and two injectors, OpenCRQ with `opencrq-db-init` and `opencrq-bucket-init`, XTM Composer with `rsa-key-generator`, and the five shared services. `opensandbox`, which runs the code of XTM One's agents, starts only with its profile: see [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox).
    :::
 :::
 
 ## Start the stack
 
 :::steps
-1. Download the images, then start the stack.
+1. Start the stack.
 
    ```bash
-   docker compose pull
    docker compose up -d
    ```
 
-   The first start creates the databases and the indices: allow a few minutes.
+   `docker compose up -d` downloads the images it does not have yet. The first start creates the databases and the indices: allow a few minutes.
 
 2. Wait until the platforms are healthy.
 
@@ -219,7 +215,7 @@ The secrets, addresses, mail and memory settings, the published ports of OpenCTI
    ```
    :::
 
-3. Put the reverse proxy in front of the platforms, as [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/) describes, then sign in at each public URL with the admin email and password of `.env`. OpenCRQ has no password of its own: XTM One's administrator signs in to it through XTM One and lands in its first tenant, `Default`, which OpenCRQ creates at its first start. Then [finish the setup of each module](#finish-the-setup-of-each-module).
+3. Put the reverse proxy in front of the platforms, as [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/) describes, then sign in at each public URL with `XTM_ADMIN_EMAIL` and the admin password of the platform in `.env`. OpenCRQ has no password of its own: XTM One's administrator signs in to it through XTM One and lands in its first tenant, `Default`, which OpenCRQ creates at its first start. Then [finish the setup of each module](#finish-the-setup-of-each-module).
 :::
 
 ## Finish the setup of each module
@@ -279,13 +275,13 @@ Apply the change with `docker compose up -d`: Docker Compose recreates the conta
 
 ### Pin the image versions
 
-These commands pin the OpenCTI, OpenAEV, XTM One and OpenCRQ images of the stack. They write the image of each service, with the versions you set, at the end of `docker-compose.override.yml`. Run them again to change the versions: they replace that part of the file.
+xtm-docker pins every image to a tested version. These commands replace the versions of the OpenCTI, OpenAEV, XTM One and OpenCRQ images, to stay on another release, such as an LTS line of OpenCTI. They write the image of each service, with the versions you set, at the end of `docker-compose.override.yml`. Run them again to change the versions: they replace that part of the file. Delete that part to go back to the versions of xtm-docker.
 
 ```bash
-OPENCTI_VERSION=7.261207.0
-OPENAEV_VERSION=3.261204.0
-XTM_ONE_VERSION=1.261130.0
-OPENCRQ_VERSION=0.261130.0
+OPENCTI_VERSION=7.260811.0-lts.1
+OPENAEV_VERSION=3.261207.1
+XTM_ONE_VERSION=1.261207.3
+OPENCRQ_VERSION=0.261206.0
 touch docker-compose.override.yml
 sed -i.bak '/^# Pinned versions/,$d' docker-compose.override.yml
 PINNED=$(docker compose config --format json | python3 -c '
@@ -293,7 +289,8 @@ import json, sys
 tags = dict(zip(["opencti", "openaev", "xtmone", "filigran/opencrq"], sys.argv[1:]))
 for name, service in sorted(json.load(sys.stdin)["services"].items()):
     repo = service["image"].rsplit(":", 1)[0]
-    key = repo if repo in tags else repo.split("/")[0]
+    name = repo.removeprefix("docker.io/")
+    key = name if name in tags else name.split("/")[0]
     if key in tags:
         print(f"  {name}:\n    image: {repo}:{tags[key]}")
 ' "$OPENCTI_VERSION" "$OPENAEV_VERSION" "$XTM_ONE_VERSION" "$OPENCRQ_VERSION")
@@ -304,7 +301,7 @@ The `---` line starts a second part of the file, which Docker Compose merges lik
 
 :::verify
 ```bash
-docker compose config --images | grep -E '^(opencti|openaev|xtmone|filigran/opencrq)'
+docker compose config --images | grep -E '^(docker\.io/)?(opencti/|openaev/|xtmone/|filigran/opencrq:)'
 ```
 Every image ends with the version you set.
 :::
@@ -316,7 +313,7 @@ The data of the stack lives in Docker volumes, named after `COMPOSE_PROJECT_NAME
 | Volume | Holds |
 | --- | --- |
 | `xtm_esdata` | Elasticsearch: the knowledge of OpenCTI and the indices of OpenAEV |
-| `xtm_pgsqlshareddata` | PostgreSQL: the `openaev`, `opencrq` and `xtm_one` databases |
+| `xtm_pgdata` | PostgreSQL: the `openaev`, `opencrq` and `xtm_one` databases |
 | `xtm_s3data` | RustFS, the S3 object storage: files of OpenCTI, OpenAEV, OpenCRQ and XTM One |
 | `xtm_redisdata` | Redis, used by OpenCTI for its event stream and by XTM One |
 | `xtm_amqpdata` | RabbitMQ: the messages waiting for the workers and integrations |

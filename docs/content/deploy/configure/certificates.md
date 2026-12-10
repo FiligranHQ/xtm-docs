@@ -150,7 +150,7 @@ services:
     environment:
       - HTTPS_PROXY=http://proxy.example.com:3128
       - HTTP_PROXY=http://proxy.example.com:3128
-      - NO_PROXY=localhost,opencti,openaev,xtm-one,elasticsearch,redis,rabbitmq,minio
+      - NO_PROXY=localhost,opencti,openaev,xtm-one,elasticsearch,redis,rabbitmq,rustfs
 ```
 
 OpenCTI applies these values with its own HTTP agents, and clears the proxy variables of its process so that its libraries do not apply them a second time.

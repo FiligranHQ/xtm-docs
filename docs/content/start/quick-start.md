@@ -18,14 +18,14 @@ XTM One, the AI layer at the center of the platform, OpenAEV, OpenCRQ and XTM Co
 ::diagram{id=start-quick-start}
 
 :::note
-The deployment starts the latest release of each module, whatever version of this documentation you read. Long-term support (LTS) versions need a license and their own image tags: see [Release lifecycle](/deploy/upgrade/lifecycle/).
+The deployment starts the release of each module that xtm-docker pins, the one it tests the stack with, whatever version of this documentation you read. Long-term support (LTS) versions need a license and their own image tags: see [Release lifecycle](/deploy/upgrade/lifecycle/).
 :::
 
 ## What you need
 
 - Docker Engine 20.10 or later with Docker Compose 2.20.2 or later (the stack is split into included files): `docker compose version` answers.
 - On a Mac with an Apple chip, Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for Intel processors only and runs through emulation.
-- 16 GB of RAM and 50 GB of free disk.
+- 32 GB of RAM and 50 GB of free disk.
 - Git. Nothing else: the configuration is generated in a container, and the same commands work on Linux, macOS and Windows.
 - These ports free on the machine: 8080 (OpenCTI), 8081 (OpenAEV), 8082 (OpenCRQ), 8090 (XTM One), and 9200, 9000, 5672, 15672 and 6379 for the shared services.
 
@@ -44,13 +44,13 @@ The folder holds `docker-compose.yml`, which describes every service of the plat
 docker compose -f init.yml run --rm init
 ```
 
-A temporary container copies `.env.sample` to `.env` and gives every password, key and token a random value: OpenCTI does not start with the sample values. Mail goes to the local machine, so no mail server is needed. The command prints the address and the administrator password of each platform, and never overwrites an existing `.env`.
+A temporary container copies `.env.sample` to `.env` and gives every password, key and token a random value: OpenCTI does not start with the sample values. Mail goes to the local machine, so no mail server is needed. The command prints the administrator email, the address and the administrator password of each platform, and never overwrites an existing `.env`.
 
 Keep `.env` to yourself: it holds the administrator password, and anyone who can read it can take over the platform. The command makes it readable by you alone.
 
 ## Step 3: Fit the stack to your machine
 
-Give Elasticsearch 2 GB of memory instead of 4, which suits a 16 GB machine: in `.env`, set `ELASTIC_MEMORY_SIZE=2G`.
+Elasticsearch gets 4 GB of memory, which suits a 32 GB machine. On a machine with 64 GB or more, give it 8 GB: in `.env`, set `ELASTIC_MEMORY_SIZE=8G`.
 
 The deployment starts OpenCTI with its worker and ten connectors: file imports and exports, document analysis, and the two that bring data in, **OpenCTI Datasets** and the MITRE ATT&CK connector. XTM One, OpenAEV with its collectors and injectors, XTM Composer and the shared services start with it.
 
@@ -64,10 +64,10 @@ The list holds `opencti`, `worker`, `connector-mitre`, `connector-opencti` and e
 ## Step 4: Start the stack
 
 ```bash
-docker compose up -d --pull always
+docker compose up -d
 ```
 
-`--pull always` downloads the current images first, even if you have used xtm-docker before: Docker Compose would otherwise start an older image kept under the same `latest` tag. The first start creates the databases and indices: allow a few minutes.
+Docker Compose downloads the images at the versions xtm-docker pins, the versions it tests the stack with. The first start creates the databases and indices: allow a few minutes.
 
 :::verify
 ```bash
@@ -76,11 +76,11 @@ docker compose ps opencti openaev xtm-one opencrq
 The four platforms say `(healthy)` in their status. Run it again until they do.
 :::
 
-If a container restarts in a loop, read its logs with `docker compose logs opencti`. Elasticsearch on Linux may need a larger memory map: `sudo sysctl -w vm.max_map_count=262144`.
+If a container restarts in a loop, read its logs with `docker compose logs opencti`. Elasticsearch on Linux may need a larger memory map: `sudo sysctl -w vm.max_map_count=1048576`.
 
 ## Step 5: Sign in
 
-Open `http://localhost:8080` in your browser and sign in with the email and password that step 2 printed for OpenCTI. They are in `.env` too, as `OPENCTI_ADMIN_EMAIL` and `OPENCTI_ADMIN_PASSWORD`. The home dashboard opens.
+Open `http://localhost:8080` in your browser and sign in with the email and password that step 2 printed for OpenCTI. They are in `.env` too, as `XTM_ADMIN_EMAIL` and `OPENCTI_ADMIN_PASSWORD`. The home dashboard opens.
 
 The administrator is created from `.env` and reset to its values at every start: a password you change in the interface lasts until the next restart. See [Sign in the first time and keep an emergency account](/deploy/configure/first-access/).
 
@@ -97,10 +97,10 @@ As soon as OpenCTI is up, the two data connectors send their bundles, and the th
 4. Open :menu[Locations > Countries] and :menu[Entities > Sectors]. The reference data that reports and threats point to is in place.
 
 :::example[Check ATT&CK coverage before a hotel-sector project]
-The architect of Example CERT, which serves hotel chains, wants to see how OpenCTI models an attack technique before proposing the platform. On a 16 GB laptop, `.env` reads:
+The architect of Example CERT, which serves hotel chains, wants to see how OpenCTI models an attack technique before proposing the platform. On a 64 GB workstation, `.env` reads:
 
 ```bash
-ELASTIC_MEMORY_SIZE=2G
+ELASTIC_MEMORY_SIZE=8G
 ```
 
 Ten minutes after the start, the architect types `Phishing` in the search bar at the top and opens the attack pattern **Phishing** (T1566). Its **Overview** gives its sub-techniques and the courses of action that mitigate it, and its **Knowledge** tab lists the intrusion sets that use it, all imported from ATT&CK.

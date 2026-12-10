@@ -1,5 +1,5 @@
 {
-  "source": "FiligranHQ/xtm-docker@24cd380",
+  "source": "FiligranHQ/xtm-docker@81e87e5",
   "modules": [
     {
       "id": "xtm-one",
@@ -27,7 +27,7 @@
         "xtm-one-db-init",
         "pgsql",
         "redis",
-        "minio"
+        "rustfs"
       ],
       "url": "http://localhost:8090",
       "health": "http://localhost:8090/api/health"
@@ -77,7 +77,7 @@
       "needs": [
         "redis",
         "elasticsearch",
-        "minio",
+        "rustfs",
         "rabbitmq"
       ],
       "url": "http://localhost:8080",
@@ -121,8 +121,9 @@
         }
       ],
       "needs": [
+        "openaev-db-init",
         "pgsql",
-        "minio",
+        "rustfs",
         "rabbitmq",
         "elasticsearch"
       ],
@@ -143,7 +144,7 @@
         "opencrq-db-init",
         "pgsql",
         "opencrq-bucket-init",
-        "minio"
+        "rustfs"
       ],
       "url": "http://localhost:8082"
     }
@@ -153,7 +154,7 @@
       "label": "Elasticsearch",
       "icon": "Server",
       "role": "Stores and searches the knowledge of OpenCTI and OpenAEV",
-      "image": "elasticsearch:8.19.23",
+      "image": "docker.io/library/elasticsearch:9.5.7",
       "ports": [
         "9200:9200"
       ]
@@ -162,7 +163,7 @@
       "label": "Redis",
       "icon": "Activity",
       "role": "Cache, sessions and live events",
-      "image": "redis:8.8.3",
+      "image": "docker.io/library/redis:8.12.1",
       "ports": [
         "6379:6379"
       ]
@@ -171,17 +172,17 @@
       "label": "RabbitMQ",
       "icon": "ArrowLeftRight",
       "role": "Queues between platforms, workers and integrations",
-      "image": "rabbitmq:4.3-management",
+      "image": "docker.io/library/rabbitmq:4.4.1-management",
       "ports": [
         "5672:5672",
         "15672:15672"
       ]
     },
-    "minio": {
+    "rustfs": {
       "label": "S3 storage",
       "icon": "Boxes",
       "role": "Files, imports and exports (RustFS, S3 compatible)",
-      "image": "rustfs/rustfs:1.0.4",
+      "image": "docker.io/rustfs/rustfs:1.0.7",
       "ports": [
         "9000:9000"
       ]
@@ -190,11 +191,12 @@
       "label": "PostgreSQL",
       "icon": "Server",
       "role": "Database of OpenAEV, OpenCRQ and XTM One (pgvector)",
-      "image": "pgvector/pgvector:pg17",
+      "image": "docker.io/pgvector/pgvector:0.8.7-pg17",
       "ports": []
     }
   },
   "init": {
+    "openaev-db-init": "Creates the OpenAEV database and its role in PostgreSQL.",
     "rsa-key-generator": "Generates the RSA key XTM Composer encrypts the integrations' configurations with.",
     "xtm-one-db-init": "Creates the XTM One database and its role in PostgreSQL.",
     "opencrq-db-init": "Creates the OpenCRQ database and its role in PostgreSQL.",
@@ -202,228 +204,235 @@
   },
   "services": {
     "redis": {
-      "image": "redis:8.8.3",
+      "image": "docker.io/library/redis:8.12.1",
       "ports": [
         "6379:6379"
       ],
       "depends_on": []
     },
     "elasticsearch": {
-      "image": "elasticsearch:8.19.23",
+      "image": "docker.io/library/elasticsearch:9.5.7",
       "ports": [
         "9200:9200"
       ],
       "depends_on": []
     },
     "pgsql": {
-      "image": "pgvector/pgvector:pg17",
+      "image": "docker.io/pgvector/pgvector:0.8.7-pg17",
       "ports": [],
       "depends_on": []
     },
-    "minio": {
-      "image": "rustfs/rustfs:1.0.4",
+    "rustfs": {
+      "image": "docker.io/rustfs/rustfs:1.0.7",
       "ports": [
         "9000:9000"
       ],
       "depends_on": []
     },
     "rabbitmq": {
-      "image": "rabbitmq:4.3-management",
+      "image": "docker.io/library/rabbitmq:4.4.1-management",
       "ports": [
         "5672:5672",
         "15672:15672"
       ],
       "depends_on": []
     },
+    "opensandbox": {
+      "image": "docker.io/opensandbox/server:release-1.3.0",
+      "ports": [],
+      "depends_on": []
+    },
     "xtm-one-db-init": {
-      "image": "pgvector/pgvector:pg17",
+      "image": "docker.io/pgvector/pgvector:0.8.7-pg17",
       "ports": [],
       "depends_on": [
         "pgsql"
       ]
     },
     "xtm-one": {
-      "image": "xtmone/platform:latest",
+      "image": "docker.io/xtmone/platform:1.261207.3",
       "ports": [
         "8090:4000"
       ],
       "depends_on": [
         "xtm-one-db-init",
         "redis",
-        "minio"
+        "rustfs"
       ]
     },
     "xtm-one-worker": {
-      "image": "xtmone/worker:latest",
+      "image": "docker.io/xtmone/worker:1.261207.3",
       "ports": [],
       "depends_on": [
         "xtm-one"
       ]
     },
-    "opensandbox": {
-      "image": "opensandbox/server:${OPENSANDBOX_SERVER_IMAGE_TAG:-v0.2.1}",
-      "ports": [],
-      "depends_on": []
-    },
     "opencti": {
-      "image": "opencti/platform:latest",
+      "image": "docker.io/opencti/platform:7.261207.0",
       "ports": [
         "8080:8080"
       ],
       "depends_on": [
         "redis",
         "elasticsearch",
-        "minio",
+        "rustfs",
         "rabbitmq"
       ]
     },
     "worker": {
-      "image": "opencti/worker:latest",
+      "image": "docker.io/opencti/worker:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
     "connector-export-file-stix": {
-      "image": "opencti/connector-export-file-stix:latest",
+      "image": "docker.io/opencti/connector-export-file-stix:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
     "connector-export-file-csv": {
-      "image": "opencti/connector-export-file-csv:latest",
+      "image": "docker.io/opencti/connector-export-file-csv:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
     "connector-export-file-txt": {
-      "image": "opencti/connector-export-file-txt:latest",
+      "image": "docker.io/opencti/connector-export-file-txt:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
     "connector-import-file-stix": {
-      "image": "opencti/connector-import-file-stix:latest",
+      "image": "docker.io/opencti/connector-import-file-stix:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
     "connector-import-document": {
-      "image": "opencti/connector-import-document:latest",
+      "image": "docker.io/opencti/connector-import-document:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
     "connector-import-file-yara": {
-      "image": "opencti/connector-import-file-yara:latest",
+      "image": "docker.io/opencti/connector-import-file-yara:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
     "connector-analysis": {
-      "image": "opencti/connector-import-document:latest",
+      "image": "docker.io/opencti/connector-import-document:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
     "connector-import-external-reference": {
-      "image": "opencti/connector-import-external-reference:latest",
+      "image": "docker.io/opencti/connector-import-external-reference:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
     "connector-opencti": {
-      "image": "opencti/connector-opencti:latest",
+      "image": "docker.io/opencti/connector-opencti:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
     "connector-mitre": {
-      "image": "opencti/connector-mitre:latest",
+      "image": "docker.io/opencti/connector-mitre:7.261207.0",
       "ports": [],
       "depends_on": [
         "opencti"
       ]
     },
+    "openaev-db-init": {
+      "image": "docker.io/pgvector/pgvector:0.8.7-pg17",
+      "ports": [],
+      "depends_on": [
+        "pgsql"
+      ]
+    },
     "openaev": {
-      "image": "openaev/platform:latest",
+      "image": "docker.io/openaev/platform:3.261207.1",
       "ports": [
         "8081:8080"
       ],
       "depends_on": [
-        "pgsql",
-        "minio",
+        "openaev-db-init",
+        "rustfs",
         "rabbitmq",
         "elasticsearch"
       ]
     },
     "collector-mitre-attack": {
-      "image": "openaev/collector-mitre-attack:latest",
+      "image": "docker.io/openaev/collector-mitre-attack:3.261207.1",
       "ports": [],
       "depends_on": [
         "openaev"
       ]
     },
     "collector-openaev": {
-      "image": "openaev/collector-openaev:latest",
+      "image": "docker.io/openaev/collector-openaev:3.261207.1",
       "ports": [],
       "depends_on": [
         "openaev"
       ]
     },
     "collector-atomic-red-team": {
-      "image": "openaev/collector-atomic-red-team:latest",
+      "image": "docker.io/openaev/collector-atomic-red-team:3.261207.1",
       "ports": [],
       "depends_on": [
         "openaev"
       ]
     },
     "collector-nvd-nist-cve": {
-      "image": "openaev/collector-nvd-nist-cve:latest",
+      "image": "docker.io/openaev/collector-nvd-nist-cve:3.261207.1",
       "ports": [],
       "depends_on": [
         "openaev"
       ]
     },
     "injector-nmap": {
-      "image": "openaev/injector-nmap:latest",
+      "image": "docker.io/openaev/injector-nmap:3.261207.1",
       "ports": [],
       "depends_on": [
         "openaev"
       ]
     },
     "injector-nuclei": {
-      "image": "openaev/injector-nuclei:latest",
+      "image": "docker.io/openaev/injector-nuclei:3.261207.1",
       "ports": [],
       "depends_on": [
         "openaev"
       ]
     },
     "opencrq-db-init": {
-      "image": "pgvector/pgvector:pg17",
+      "image": "docker.io/pgvector/pgvector:0.8.7-pg17",
       "ports": [],
       "depends_on": [
         "pgsql"
       ]
     },
     "opencrq-bucket-init": {
-      "image": "amazon/aws-cli:latest",
+      "image": "docker.io/amazon/aws-cli:2.43.3",
       "ports": [],
       "depends_on": [
-        "minio"
+        "rustfs"
       ]
     },
     "opencrq": {
-      "image": "filigran/opencrq:latest",
+      "image": "docker.io/filigran/opencrq:0.261206.0",
       "ports": [
         "8082:3002"
       ],
@@ -434,12 +443,12 @@
       ]
     },
     "rsa-key-generator": {
-      "image": "alpine/openssl:latest",
+      "image": "docker.io/alpine/openssl:3.5.10",
       "ports": [],
       "depends_on": []
     },
     "xtm-composer": {
-      "image": "filigran/xtm-composer:latest",
+      "image": "docker.io/filigran/xtm-composer:3.261127.0",
       "ports": [],
       "depends_on": [
         "rsa-key-generator",

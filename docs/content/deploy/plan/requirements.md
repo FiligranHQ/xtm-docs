@@ -21,35 +21,35 @@ This page lists what a deployment of the XTM stack needs before you install it: 
 
 | Requirement | Value |
 | --- | --- |
-| Docker Engine | 20.10 or later |
+| Docker Engine | 20.10 or later, or Podman, rootful or rootless, with the host prepared as the Podman section of the [xtm-docker README](https://github.com/FiligranHQ/xtm-docker#podman) describes |
 | Docker Compose | 2.24.4 or later: `docker compose version` prints it. The `docker-compose.yml` of xtm-docker is a top-level `include` list, which needs 2.20, and the `!reset` and `!override` tags of the override files in this documentation need 2.24.4. An earlier v2 stops on the first of them |
 | Processor | `linux/amd64`. XTM One images exist for this platform only: on an ARM machine they run through emulation. On a Mac with an Apple chip, turn on **Use Rosetta for x86_64/amd64 emulation** in Docker Desktop |
-| Memory and disk | 16 GB of RAM and 50 GB of free disk at least: see [Sizing](/deploy/plan/sizing/) |
+| Memory and disk | 32 GB of RAM, 64 GB for production, and 50 GB of free disk at least: see [Sizing](/deploy/plan/sizing/) |
 | Free ports | The ports the stack publishes: see [Network and ports](/deploy/plan/network/) |
 | Kernel setting (Linux) | `vm.max_map_count` raised for Elasticsearch, below |
 
 ### Raise vm.max_map_count on Linux
 
-Elasticsearch needs more memory map areas than Linux allows by default. The OpenCTI installation guide sets `vm.max_map_count` to 1048575; the xtm-docker troubleshooting section uses 262144. 1048575 covers both.
+Elasticsearch needs more memory map areas than Linux allows by default. Elasticsearch 9, which xtm-docker runs, asks for 1048576 or more, as its README says.
 
 :::steps
 1. Set the value for the running system.
 
    ```bash
-   sudo sysctl -w vm.max_map_count=1048575
+   sudo sysctl -w vm.max_map_count=1048576
    ```
 
 2. Keep it after a restart.
 
    ```bash
-   echo "vm.max_map_count=1048575" | sudo tee -a /etc/sysctl.conf
+   echo "vm.max_map_count=1048576" | sudo tee -a /etc/sysctl.conf
    ```
 
    :::verify
    ```bash
    sysctl vm.max_map_count
    ```
-   It prints `vm.max_map_count = 1048575`.
+   It prints `vm.max_map_count = 1048576`.
    :::
 :::
 

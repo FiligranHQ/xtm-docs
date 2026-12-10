@@ -20,14 +20,13 @@ This page gives the CPU, memory and disk the XTM stack needs: first for the whol
 
 | Resource | Minimum | Recommended |
 | --- | --- | --- |
-| RAM | 16 GB | 32 GB for production |
+| RAM | 32 GB | 64 GB for production |
 | Free disk | 50 GB | |
 
 Elasticsearch takes the largest share. Its Java heap is `ELASTIC_MEMORY_SIZE` in `.env`, `4G` in `.env.sample`. Set it from the RAM of the host:
 
 | RAM of the host | `ELASTIC_MEMORY_SIZE` |
 | --- | --- |
-| 16 GB | `2G` |
 | 32 GB | `4G` |
 | 64 GB or more | `8G` |
 

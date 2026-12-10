@@ -17,7 +17,7 @@ lanes:
   - label: Shared services
     tone: store
     nodes:
-      - {id: stores, label: Shared services, icon: Layers, note: "elasticsearch:9200, rabbitmq:5672, redis:6379, minio:9000, pgsql:5432"}
+      - {id: stores, label: Shared services, icon: Layers, note: "elasticsearch:9200, rabbitmq:5672, redis:6379, rustfs:9000, pgsql:5432"}
 edges:
   - {from: integrations, to: opencti, label: OPENCTI_ADMIN_TOKEN}
   - {from: integrations, to: openaev, label: OPENAEV_ADMIN_TOKEN}

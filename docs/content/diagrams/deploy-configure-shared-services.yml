@@ -15,7 +15,7 @@ lanes:
       - {id: elasticsearch, label: Elasticsearch, icon: Search, note: "Or OpenSearch, an index prefix each"}
       - {id: rabbitmq, label: RabbitMQ, icon: Layers, note: Work for workers and integrations}
       - {id: redis, label: Redis, icon: Activity, note: Event stream of OpenCTI}
-      - {id: s3, label: S3 object storage, icon: Boxes, note: "Service minio, a bucket each"}
+      - {id: s3, label: S3 object storage, icon: Boxes, note: "Service rustfs, a bucket each"}
       - {id: pgsql, label: PostgreSQL, icon: Server, note: "pgvector, a database each"}
 edges:
   - {from: opencti, to: elasticsearch}

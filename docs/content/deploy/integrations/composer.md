@@ -49,7 +49,7 @@ In [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), XTM Compos
 
 A `.env` written for an earlier version of xtm-docker may still set `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE`. They no longer do anything: remove them.
 
-The service connects to `http://opencti:8080` and `http://openaev:8080` with the admin token of each platform, drives the Docker daemon through `/var/run/docker.sock`, and attaches the integrations it starts to the network of the deployment. [Deploy a first integration with XTM Composer](/deploy/integrations/quick-start/) checks that it runs and deploys a first integration.
+The service connects to `http://opencti:8080` and `http://openaev:8080` with the admin token of each platform, drives the container engine through its socket, `CONTAINER_ENGINE_SOCKET` of `.env` mounted as `/var/run/docker.sock`, and attaches the integrations it starts to the network of the deployment. [Deploy a first integration with XTM Composer](/deploy/integrations/quick-start/) checks that it runs and deploys a first integration.
 
 ## Deploy an integration from the interface
 

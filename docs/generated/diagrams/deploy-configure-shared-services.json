@@ -1,4 +1,4 @@
-{"hash": "8c728fd2259d4b1f",
+{"hash": "1b2321edfc7a4bfc",
 "full": {
   "width": 857, "height": 450,
   "lanes": [
@@ -13,7 +13,7 @@
     "elasticsearch": {"x":571,"y":286,"w":258,"h":58,"note":["Or OpenSearch, an index prefix each"]},
     "rabbitmq": {"x":571,"y":364,"w":258,"h":58,"note":["Work for workers and integrations"]},
     "redis": {"x":571,"y":208,"w":258,"h":58,"note":["Event stream of OpenCTI"]},
-    "s3": {"x":571,"y":130,"w":258,"h":58,"note":["Service minio, a bucket each"]},
+    "s3": {"x":571,"y":130,"w":258,"h":58,"note":["Service rustfs, a bucket each"]},
     "pgsql": {"x":571,"y":52,"w":258,"h":58,"note":["pgvector, a database each"]}
   },
   "edges": [

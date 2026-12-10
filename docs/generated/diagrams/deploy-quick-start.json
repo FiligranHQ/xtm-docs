@@ -1,4 +1,4 @@
-{"hash": "5e380bb1563fa219",
+{"hash": "d337a7dbd70ae043",
 "full": {
   "width": 1692, "height": 372,
   "lanes": [
@@ -11,7 +11,7 @@
   "nodes": {
     "clone": {"x":28,"y":136,"w":189,"h":58,"note":["FiligranHQ/xtm-docker"]},
     "env": {"x":402,"y":136,"w":273,"h":58,"note":["docker compose -f init.yml run --rm init"]},
-    "up": {"x":737,"y":136,"w":209,"h":58,"note":["--pull always"]},
+    "up": {"x":737,"y":136,"w":209,"h":58,"note":["Pinned images"]},
     "xtmone": {"x":1090,"y":52,"w":150,"h":58,"note":["localhost:8090"]},
     "opencti": {"x":1090,"y":130,"w":150,"h":58,"note":["localhost:8080"]},
     "openaev": {"x":1090,"y":208,"w":150,"h":58,"note":["localhost:8081"]},
