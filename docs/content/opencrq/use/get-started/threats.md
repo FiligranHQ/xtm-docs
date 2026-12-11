@@ -41,8 +41,9 @@ The threats OpenCTI streams to OpenCRQ follow the **Threat visibility** of the O
 | "Some threats are hidden until OpenCTI is linked." | OpenCTI is not linked to the XTM One of OpenCRQ, so OpenCRQ cannot ask it what you may see |
 | "Some threats are hidden because you have no OpenCTI account." | OpenCTI did not recognize you, most likely because it has no account with your email address |
 | "Some threats are hidden for now." | OpenCTI or XTM One did not answer, or OpenCRQ could not read OpenCTI with the connector's access. The threats come back once they answer |
+| "Some threats are hidden because OpenCTI is no longer connected." | The tenant still holds threats OpenCTI brought in, but the platform no longer sets OpenCTI's URL for the tenant, so there is no OpenCTI to ask. An administrator connects OpenCTI again |
 
-With **As the service account**, only the last case can occur. The warning shows only when the tenant holds a threat you cannot read, and the count beside **Threat sources** counts the threats you can see. See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/).
+With **As the service account**, only the last two cases can occur. The warning shows only when the tenant holds a threat you cannot read, and the count beside **Threat sources** counts the threats you can see. See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/).
 
 ## Load the default threats
 
@@ -61,7 +62,7 @@ Select **Configure** on the **OpenCTI** tile. The **OpenCTI** panel opens:
 - Without **Manage Security**, the panel reads "An administrator configures this connector."
 - When OpenCTI does not answer, the panel reads "Unable to load Live Streams from OpenCTI right now. It may be temporarily unavailable, so try again shortly."
 
-Once the variables are set, OpenCRQ binds a stream itself at its next start. It creates the Live Stream `OpenCRQ threat feed` in OpenCTI, and binds it to the tenant with the service account "OpenCTI (deployment)". The tile then reads **Syncing** with no stream to bind; **Threat visibility** keeps its default until you change it in the panel. This needs the **Manage data sharing** capability, or **Bypass all capabilities**, for the user of the token in OpenCTI. Without it, OpenCRQ binds nothing, and the connector's page in :menu[Integrations] says which capability the token lacks. A stream you bound yourself is never replaced.
+Once the variables are set, OpenCRQ binds a stream itself at its next start. It finds or creates the Live Stream `OpenCRQ threat feed` in OpenCTI, and binds it to the tenant with the service account "OpenCTI (deployment)". The tile then reads **Syncing** with no stream to bind; **Threat visibility** keeps its default until you change it in the panel. Creating or updating that stream needs the **Manage data sharing** capability, or **Bypass all capabilities**, for the user of the token in OpenCTI; a current `OpenCRQ threat feed` already in OpenCTI is bound without it. When OpenCRQ can neither find a current stream nor create one, it binds nothing, and the connector's page in :menu[Integrations] says which capability the token lacks. While nothing is bound, OpenCRQ tries again five minutes after each attempt: an OpenCTI that starts after OpenCRQ, or a token granted the capability later, gets its stream bound without a restart. When OpenCTI refuses the stream OpenCRQ bound, as it does for a stream deleted there, OpenCRQ moves the connector to its own stream, created again when needed, and replays it from its beginning. A stream you bound yourself with **Configure** is never replaced.
 
 To bind another stream, or when OpenCRQ could not create its own, bind the stream yourself with **Manage Security**:
 

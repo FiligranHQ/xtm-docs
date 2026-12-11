@@ -26,7 +26,7 @@ This page installs the XTM stack for production on one host with the official Do
 
 - A Linux host with Docker Engine 20.10 or later and Docker Compose 2.24.4 or later: `docker compose version` prints it. An earlier v2 stops on the `include` list of `docker-compose.yml` (2.20) or on the `!override` tags of this page (2.24.4). To install them, follow the [Docker Engine installation guide](https://docs.docker.com/engine/install/).
 - 32 GB of RAM at least, 64 GB for production, and 50 GB of free disk. [Sizing](/deploy/plan/sizing/) says how much each module needs.
-- An Intel or AMD (amd64) processor: XTM One is published for amd64 only.
+- An Intel or AMD (amd64) processor, or an ARM one with amd64 emulation on: XTM One is published for amd64 only, and the stack pins its platform, so on ARM it runs through emulation. On Docker Desktop, such as on a Mac with an Apple chip, turn on **Use Rosetta for x86_64/amd64 emulation**.
 - Python 3, only to run other versions than those of xtm-docker, as [Pin the image versions](#pin-the-image-versions) describes.
 - Podman runs the stack too, with Docker Compose run by `podman compose` in place of `docker compose`. Prepare the host first, rootful or rootless, as the Podman section of the [xtm-docker README](https://github.com/FiligranHQ/xtm-docker#podman) describes: podman-compose cannot start the stack.
 - For each platform users reach, the host name they will type, such as `opencti.example.com`, and a reverse proxy that serves it over HTTPS: see [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
@@ -215,7 +215,7 @@ The secrets, addresses, mail and memory settings, the admin email, the published
    ```
    :::
 
-3. Put the reverse proxy in front of the platforms, as [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/) describes, then sign in at each public URL with `XTM_ADMIN_EMAIL` and the admin password of the platform in `.env`. OpenCRQ has no password of its own: XTM One's administrator signs in to it through XTM One and lands in its first tenant, `Default`, which OpenCRQ creates at its first start. Then [finish the setup of each module](#finish-the-setup-of-each-module).
+3. Put the reverse proxy in front of the platforms, as [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/) describes, then sign in at each public URL with `XTM_ADMIN_EMAIL` and the admin password of the platform in `.env`. OpenCRQ has no password of its own: XTM One's administrator signs in to it through XTM One and lands in its first tenant, `Default`, which OpenCRQ creates at its first start. Until that administrator adds people with **Add members** in :menu[Settings > Security > Users], anyone else who signs in to OpenCRQ reads **Nobody has access to OpenCRQ yet**. Open OpenCRQ at its HTTPS address: opened over plain HTTP at a host other than `localhost` or a loopback address, its page stays blank, and OpenCRQ logs `OpenCRQ was opened at http://…: it must be served over HTTPS`. Then [finish the setup of each module](#finish-the-setup-of-each-module).
 :::
 
 ## Finish the setup of each module
@@ -298,6 +298,8 @@ printf '%s\n' '# Pinned versions: keep this part last, the pinning commands rewr
 ```
 
 The `---` line starts a second part of the file, which Docker Compose merges like the first. Keep your other changes above the `# Pinned versions` line: the commands delete everything from that line to the end of the file.
+
+Pin OpenCRQ only forward. Once an OpenCRQ release has migrated the `opencrq` database, it records itself there, and an OpenCRQ image of an older release, from 0.261202.0 on, refuses that database. Its container restarts without becoming healthy, and its logs show `The database belongs to release …, newer than this process's …`. To go back to an older OpenCRQ, restore the backup of the database taken before the upgrade: see [Back up and restore](/deploy/operate/backup/).
 
 :::verify
 ```bash

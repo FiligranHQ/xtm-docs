@@ -61,6 +61,8 @@ The cards at the top follow your answers. **Progress** counts the requirements a
 
 Select **Publish** when the assessment is complete. Publishing locks it: its answers can no longer change, so the next assessment can be compared with it. **Reopen** brings it back to **Draft**.
 
+A draft assessment is renamed or deleted from the menu beside **Publish**, with **Rename** or **Delete**; its row in the list also has **Delete**. A published assessment shows "Reopen the assessment first" instead: reopen it before you delete it. Deleting removes the assessment with its answers, owners, due dates and comments, for good. A link to a deleted assessment opens **Assessment unavailable**, with **See all assessments** back to the list.
+
 A published assessment feeds the controls:
 
 - For each requirement, the answer of the latest published assessment that answered it counts: a requirement left unanswered keeps the answer of an earlier published assessment. **Not applicable** feeds nothing, whatever an earlier assessment said.
@@ -73,7 +75,7 @@ OpenCRQ applies a published assessment to the controls in a background job, at t
 
 ## Read the Drata frameworks
 
-Once Drata is synchronized, ISO/IEC 27001:2022 and SOC 2 show in the list with **Source** **Drata**, **Status** **Synced** and their readiness as a percentage. They are read-only: open one to see its **Readiness**, its in-scope requirements and controls, and **Open in Drata** to work on it there. Their controls' readiness feeds OpenCRQ's controls beside your assessments.
+Once Drata is synchronized, ISO/IEC 27001:2022 and SOC 2 show in the list with **Source** **Drata**, **Status** **Synced** and their readiness as a percentage. They are read-only: open one to see its **Readiness**, its in-scope requirements and controls, and **Open in Drata** to work on it there. Their controls' readiness feeds OpenCRQ's controls beside your assessments. A link to a framework OpenCRQ no longer holds opens **Framework unavailable**, with **See all assessments** back to the list.
 
 :::example[Grand Meridian rates its access control after the MFA rollout]
 On 2 March 2026, after the front-desk MFA rollout, Claire Morel, risk manager of Grand Meridian Hotels, opens :menu[Compliance], selects **New assessment**, enters **Name** "NIST CSF 2.0 · Q1 2026" and keeps **Framework** **NIST CSF 2.0**.

@@ -19,4 +19,6 @@ OpenCRQ no longer reads `XTM__OPENCTI_URL` and `XTM__OPENAEV_URL`: a deployment 
 
 OpenCRQ reads an environment value made only of digits, or `true` or `false`, as a number or a boolean: a password or a token must hold other characters, or the platform refuses it at boot.
 
-The `telemetry` block is stricter than the others: a `TELEMETRY__*` variable it does not know, such as a name of an earlier build, stops the platform too. Its table lists the variables of its two groups: usage telemetry (`TELEMETRY__USAGE__*`) and observability (`TELEMETRY__OBSERVABILITY__*`), the statistics of the database tables included.
+OpenCRQ serves plain HTTP on `HTTP_SERVER__PORT` until both `HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_SERVER__HTTPS_CERT__CRT` are set; it then serves HTTPS on that port. One without the other stops the platform at boot with a message that names the missing one, and an empty value counts as unset. See [HTTP and processes](/deploy/configure/opencrq/#http-and-processes).
+
+The `telemetry` block is stricter than the others: a `TELEMETRY__*` variable it does not know, such as a name of an earlier build, stops the platform too. Its table lists the variables of its two groups: usage telemetry (`TELEMETRY__USAGE__*`) and observability (`TELEMETRY__OBSERVABILITY__*`), the statistics of the database tables included. The usage telemetry is set for the whole platform only: a `PROCESS_MANAGER__<profile>__<process>__TELEMETRY__USAGE__*` variable stops the platform at boot.

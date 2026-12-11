@@ -3031,7 +3031,7 @@
   "opencrq-risk-scenarios-list": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/0d5916a017a12947699d06848cc8af1f19c0939cbf1a5b8058a9721aedce5814.webp",
         "dark": "/shots/037c4ffebc8e7f9f8942b71ddaa6562858f9eb82ef0aacf7844ae0f836adcf33.webp",
         "captured_at": "2026-11-30"
@@ -3041,77 +3041,77 @@
   "opencrq-risk-scenario-crq": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/7e5480ee60bc6205a4f0d31a569ce02e65dacad8290149730463d6196b8fdb29.webp",
-        "dark": "/shots/ed5e078e260fcec739cc69bf6fddd82af19569d0533a7b558996e7dc7895fc0e.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/894b7cd36634ef8cc0e9944c24cca6e83a03893a6ce1d62195523bd93ec7694a.webp",
+        "dark": "/shots/c1ee23a85dee35cff4f8a403c6c38c2097516105534b29e2093c15aaf420f98d.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-risk-scenario-changes": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/452b725d939280aedf2ecace9a9677c7bfadc38c4afb85eeea1d18b3672da419.webp",
-        "dark": "/shots/38419101f6b66ce2a8f2a37fcbb2db75bef87884255c43c1371a1759548856a1.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/cd31f0a4ea7ddbf69e483425e64dc4f6280523c625c082f8fef978f97d067c1d.webp",
+        "dark": "/shots/8587d694707a6c65c1856b5eff27dfcd21272dcf2183a0d518ff037a5beacca7.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-threat-center": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/3b0720aab8c0977db976e5cf11cd64f36f2f547d35279c1098de24d2d20594ef.webp",
-        "dark": "/shots/e3262e6de5312b6894e4e9c064a41c2e53b940629fce3e076195475bfc4cf9a0.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/3d440bed8f7371ebc882b4d2cfabb79f62f04b012f5d1ce9a20f995441854db6.webp",
+        "dark": "/shots/366f57f2f52e6915724b7f06392f3512dd6ddd1f57d4f147563cce6659a6acd6.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-controls": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/c788af2533da8bd5956fbd8fa57dcc5a3751371cf51ca457fc67104840c8ea1a.webp",
-        "dark": "/shots/0fd6f9633384b9c19a8d4460dc47a26e03ab5f0ff7e0b17dc6ac5b0c1165ae1d.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/c14c6af7fed34ae06285822b440d68ecd83e5e851881054996ef3e3fed8f584b.webp",
+        "dark": "/shots/0d7f000f5c90f38a4624b84ffae9191862557cb104d1afa5ae0af8229256920b.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-treatment-plan": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/b4e5e09e9e8b797a00bf34165e7637ad2bfd39af768c2f8ef7daceb9324ae75f.webp",
-        "dark": "/shots/7fbaa8fc8db046137ce9295d0e1e0cdfca65320e6eb44ad8385103eb730b5758.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/40779a46545e675012e684e32cf9627fa2df2ab543582a1167b91d5c78f6a4a2.webp",
+        "dark": "/shots/fab5ffd4c0bfb6b7bab2cdbabe53af5c623907f2f23b26fe2989be7cf3f691d4.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-integrations": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/ca8bd244d23608fdbe10a9d8811c4556745a1278ccb169af41841431f9dbc79c.webp",
-        "dark": "/shots/dd50f199f899a61e9978c1c7ec59e068a8fde92f7e79715d7fa54fe45a2d20f6.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/c997a820910e679d099a130116c83cc81d90ccec40a219b3d341cd3b3d87118d.webp",
+        "dark": "/shots/1d199dbe4a80bf9b90557b8098858238dfe7bc7c06363cc433d14ab0c846c80d.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-risk-scopes-and-assets-dependencies": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/7ed11d6e3df66e1c1032acef15a20f5ba10b70cf0d46493a0cfa7e148d10c4c8.webp",
-        "dark": "/shots/3375d8e833de2872349ef4f1aa51f55d10f310c52f66beeb5d7fdcd317fdb91c.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/c24f0b068f9a0c83bef968d41c19b2ca3f011ff4abd2beeb6920bf2dbf49bbac.webp",
+        "dark": "/shots/5d4ca33ab325d3586dc72e6433f3005836d63978cd8301e41fee500882bff64e.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-risk-scenarios-create-outcome": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/abde52fe014a7cbf0ee6d5885667622e55c48342dfa45e74e4bd7d76fe92ceb0.webp",
         "dark": "/shots/10284de9996e09cd446bfd807b0c0f0fd10458a0dd07dd0cbc0392362be9998b.webp",
         "captured_at": "2026-11-30"
@@ -3121,27 +3121,27 @@
   "opencrq-threat-event-frequency-scope": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/b02dfac71e5ebdc7b8041f3615a60f2d60107c5725b024c62ab734b7418de1a1.webp",
-        "dark": "/shots/a447ea03c76f786e840b2d95b231b6844d62ec4239925ea9867549f6b2529a89.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/acc7e779a60e55a4e17af1ac62116ce1297c5756c9a906cc92a8301de2a42cd7.webp",
+        "dark": "/shots/49b6b317d70b5f031ad0b4a0202f122eba787c59d9621561e1d75247b6c873c1.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-threat-event-frequency-scopes": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/c96414fddb140e58654a6f6a92a0a07ffdf682084d6a7844baed94d5ccdd34c2.webp",
-        "dark": "/shots/6c57424d7eff1e8f4b7baa8068cbde2a36c523bac356443f25f44ee2ae002c12.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/8ecf19ac6c5efaedd596d06e24c4cab9d7425f5dd527e6992b3ef52e3a03ee42.webp",
+        "dark": "/shots/9e0d52f61b11771b942bfe8c5279117cfed2c9226bc5f144f1df1c4bcd8717a9.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-threat-event-frequency-manual": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/5cbad15ac1dbde753aebeec6f0dfaa7938fa44144534d9295b5804ce2b0ff397.webp",
         "dark": "/shots/7e76f3b14d615bb150cb6267b60fa73075766b62d217d1ba0ab8d5ffc50bf238.webp",
         "captured_at": "2026-11-30"
@@ -3151,17 +3151,17 @@
   "opencrq-loss-drivers-questionnaire": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/a4a6d4b61d48e08432fdcd1932e70e55bc71aeb78b11070eab9934e00b28358c.webp",
-        "dark": "/shots/f1db9dfa4d4484d3c8cbdc642a755e7dcd3716dba3b7593b12ac9e05d638ab82.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/ea780a103e107c6986ea4f01000ca221ecb6f33fc3dc91e8087f0cc79e7b06ff.webp",
+        "dark": "/shots/ea4f9fbd158f817e4ae560090ee475a8f1ee68dc0bd45944317e36ee263b6323.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-loss-drivers-financial-impact": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/b2a960d511e5513816143a6e40e7f11bb20b4950f211d85dc3693d0a422a86dc.webp",
         "dark": "/shots/dd424e6dd4804012b3f215da7ad029432c06425797c342ca152d276489a72688.webp",
         "captured_at": "2026-11-30"
@@ -3171,10 +3171,10 @@
   "opencrq-assets-list": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/1499ba7797cd926358f66a1c5890d0aedb1802559fc76e531a902647d0a79ce7.webp",
-        "dark": "/shots/8e5428138547e7f17b6f1d214397f37980c589be9e2f82657631390783778acd.webp",
-        "captured_at": "2026-11-23"
+      "0.261202.0": {
+        "light": "/shots/b69336b50d66265d7e25490437b33f43fccb7c37bf076c1e42a4ecb19a26108b.webp",
+        "dark": "/shots/3ca9c6cf7b1e74fd361fed76f25a15f7cb33a5468d6c9a674690f164fba928ff.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3182,30 +3182,41 @@
     "product": "opencrq",
     "since": "0.261116.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/e2083c2f27d4735377aba42e703f7d2b2c012b913c44d13891f28d549c949d59.webp",
-        "dark": "/shots/9b933028ff42f0e75b03f05f029ee2065a59a3dccec9d76d834e46911d6de428.webp",
-        "captured_at": "2026-11-23"
+      "0.261202.0": {
+        "light": "/shots/f701faa8d57a144f97602db4ffc6f638443647c7dc83af2a99d14855c7ce2534.webp",
+        "dark": "/shots/9342fcc7835c5f2baf9d5b00b2ef5d308c7340c72d52a25363a027ad4d7d811c.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-assets-create": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/8498e37a8659bdeda81edc518314b85351536ababe7ec30a29909cf52f062387.webp",
-        "dark": "/shots/a5a89968e98c18a228f91541b5ec21703d90a4bee30134c3217cf59ab6d3451b.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/ec9e7bd2ce7b2c8e6507987c2783484f183e1e265eadf4bb9067f29829020474.webp",
+        "dark": "/shots/945e3796c3bbab185e73c9e0bdf59986f6c2806d02f41b445bfe372143740bba.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-assets-dependencies": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/9e927b72054458f2187287f022bffaae76fbad7690a32037cb4b5a0e04d64dbe.webp",
-        "dark": "/shots/57ed53b3c54a587b79b027951f5a5df97cbc057572ae72a0fd85ff1c24775504.webp",
-        "captured_at": "2026-11-23"
+      "0.261202.0": {
+        "light": "/shots/004873e7c9174820b4a97f0ec1c6751e990a564902a99326374b3fec1738a344.webp",
+        "dark": "/shots/44bad50e124fbb4706288dd4dd9ff05ab07001e0d97faf64e62e166164ee22b5.webp",
+        "captured_at": "2026-12-02"
+      }
+    }
+  },
+  "opencrq-assets-ttp-verdicts": {
+    "product": "opencrq",
+    "since": "0.261202.0",
+    "versions": {
+      "0.261202.0": {
+        "light": "/shots/7a5b21e2070082c24fffdb5d07c282532f904a9ffc53b11d8dd449766e235db8.webp",
+        "dark": "/shots/a115a38b63408e063a64ae3505f19c7ee6f9e54dd01a52cb8d2e74b69fb017c1.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3213,10 +3224,10 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/0ccf1fefc1da02031c96fcf1c7dd2df481c72598b6ba777635c4a3922e3d1348.webp",
-        "dark": "/shots/a6a006bc60e660f5b5f8cd5e89632612c4be45fdd98c352cd1a1e87ae79542a3.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/9347f752327da83f26d0d40983622d950bc60a57b14a889deb6aeb3039e30666.webp",
+        "dark": "/shots/d8a2bed392f7830971bb72ad3e80bb2201cd86fbad18ec0445c7cb0d431c910a.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3224,10 +3235,10 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/f5e3ae0d801e5353f60da7d0891292293bab9e57d1d22a35d63768aeed1e2ca3.webp",
-        "dark": "/shots/b26eb4f1126c23c19900fcc44cc441fa18ce5773bc6bc5cec33eb513897dbfc4.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/e1fd3bc8b8b151a29c379b491d9a30a0bad96cb24455826f9ebb7e26d12d0e2e.webp",
+        "dark": "/shots/c57ce1e03e96e83086a5248b892520f6ce5cbeed8715bea372fa08cba614f942.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3235,10 +3246,10 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/f5487e2dbf48ab93659161fe3f5b4f72c6466e3be2a90fcb5f33f087034f0896.webp",
-        "dark": "/shots/cc16f5a45fe17272f3581ffe6348fe17f74934dfea99fd1465be5241529aedd4.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/03bd74db01be419f0a4f4bd19d9f559a46e5fc5a9d82332915393bc166a9171b.webp",
+        "dark": "/shots/9c4a133410510a92ff8c29c193cbb08bd7ceab27f86c75dfbdc9ce2ce22d774c.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3246,10 +3257,10 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/098dabe5732f426b423639bc76aec5a853bade8e3e3714cf69564d334670eede.webp",
-        "dark": "/shots/d0d0fefc44476f87ffe7eb24399587ed11e349041f26ede31093af39e60ee5e1.webp",
-        "captured_at": "2026-11-23"
+      "0.261202.0": {
+        "light": "/shots/fef4bcdade0e3bfeaf6622d52830e763f6584b3a0c9ac9d848a776137084e2dd.webp",
+        "dark": "/shots/54c24050e2b8df130fa66bc7736f862f5fae46a14aef021615039ad27f01a910.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3257,10 +3268,10 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/1b1479b31f7efa71ea4c047e297bffec13443f27278f9733229379c66aa8d62c.webp",
-        "dark": "/shots/132d4853cafa53831d656bd00ec67c62bde43c839c94abf454d00c850addd9a8.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/7ae967d12a01e64b249601989f0100376bfc660bff64704a55d3e499690e692e.webp",
+        "dark": "/shots/35828720386bd8648eb09ac5cdb239dd91213f335ef4906d392115b4e25a0bac.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3268,10 +3279,10 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/c5f8dcaf8c204b75bf4638dff4cd9acd541b8f0895fa056c8210f90674cdc1d6.webp",
-        "dark": "/shots/377ae6c6bd22b84b1b4b59925b7ab5787c232756459a675a38e4e4e842f3091a.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/18ef7334a892dce718eba1eaf26886d0fc4c0b1d68685e71292c0aa3b4a03b4b.webp",
+        "dark": "/shots/e5904196874d246362aa5de8d2256d82b914fe08e2058e816ace207e870ae05a.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3279,10 +3290,10 @@
     "product": "opencrq",
     "since": "0.261130.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/a66c055825790184610d6a619dc905c6de5b152b573f27b4f5b12f66a08d0843.webp",
-        "dark": "/shots/b4da85571ed011b30ecdf83ffe626c7b42b1de31a09ce626f112dd3a2564d301.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/b67cf9fc67d98a145e95f278c3fc1cef6ff996dfe32fffb0b71a36e30492607d.webp",
+        "dark": "/shots/5575415df209dc77a686d08f2c4b12cb21e6b4ad8c415bb035195180938dcef6.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3290,10 +3301,10 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/d7690e727ebce4f48c9d38e40c8af9ae78537fad97e8816159fa16d879506c79.webp",
-        "dark": "/shots/cd688f62efd8225519fc5e9a615ba495b59e29fc72786cd47b01fc79b6f8072f.webp",
-        "captured_at": "2026-11-23"
+      "0.261202.0": {
+        "light": "/shots/799e323eb88f4b50e49dffe73c47a2b4783f27e4fc9eb4a28741e86b1c45bb80.webp",
+        "dark": "/shots/fb186fb9b588f21a1c8650a50d8041fca88c7c58bf05994b3104c3a7c81910a0.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3301,10 +3312,21 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/03af526d6f6fd95b5e132856ea092045d55197fb46006e87a5cefec4d2420e67.webp",
-        "dark": "/shots/fb32896c5abc6c11cd10cf620a0a3ae2c4db51c56d5e984f9465132cee9cf74e.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/34fd77bb982d8b23c20e423243abaf118ac83bc53a27abe1a527f5c490536d53.webp",
+        "dark": "/shots/f26731049dd0dfea52f4e6d7f3561a4824b8854b03a120511125a9f60bb5a842.webp",
+        "captured_at": "2026-12-02"
+      }
+    }
+  },
+  "opencrq-get-started-defenses": {
+    "product": "opencrq",
+    "since": "0.261202.0",
+    "versions": {
+      "0.261202.0": {
+        "light": "/shots/f9e1c3afaefe77fdc7ff20a42835d3337f8e177cd82a5791b1fab4eff582a3e6.webp",
+        "dark": "/shots/0191236ad81806be041b8fbe1b02f602da1af531854ccdbeebcfa3ca37b90e7d.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3312,10 +3334,10 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/e4d266e7e09d80c1a669491f9e4714f191268ce3a7d7c557b03013fb92fe3759.webp",
-        "dark": "/shots/15e2aa32dc585e4f0bcf107a479bb0b70c33075579fc6c47346f54f3082a4518.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/943876e3ee29baabf760a0c9fa0955c46dc521ddb7a9759665af17dd4f1ee509.webp",
+        "dark": "/shots/abd88ede10f78c1acdbf997bbe2cbee7f25a0b27c83e32e71d706a4cebffe349.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3323,9 +3345,9 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/64e732b3abb79ae16d5026fa8bf6a8bbc90b19519346776b3734439366a51fc8.webp",
-        "dark": "/shots/2876833501bfc65243b1cb4be3b1f23b8c981e40963493046f344644ed688225.webp",
+      "0.261202.0": {
+        "light": "/shots/448ff49f5766b6398574624413a3eabfab49ec110e187c4d0952f713bb227daf.webp",
+        "dark": "/shots/f07d8df00b1f01e01ae16d231d7ce984c8cdb3dfd0f9cc546cac17bd6c819fe9.webp",
         "captured_at": "2026-12-02"
       }
     }
@@ -3333,10 +3355,10 @@
   "opencrq-findings-list": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/66276d021175bb1bb0f4a7b205d3b9350a3ccb581c413d58349e89ccaff8294b.webp",
-        "dark": "/shots/fa0961176420a8813b0c7bc3ed643677ad588c788ce42de380550a6116ce08d2.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/49ae3274b9937b5649e9e104e5a5a3b69b38be721d1b9544e47e00976a11307d.webp",
+        "dark": "/shots/73f98f72aeb55d53631e2ef2a4083de016b363a45dfeb1cd3cf3f9ef3aff04a9.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3344,27 +3366,27 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/15f29c1dca0da15e1cc5a073c789ea39db2bc282eff189635fa5ff638f069624.webp",
-        "dark": "/shots/a46358686aab502da443401065b6cf70fdb347a36426b5fa243ef4407a1c8cf5.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/bacabe5c9dba3710bca6c4d4f2bf7f7da8440d186702cba90e94addbd9740819.webp",
+        "dark": "/shots/331ca735e7d6705e2df4c2790b65f3a3e458ba02d39a0acadb8e9dc3201d186b.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-threat-center-threat": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/eea377108fb3bcb2bad6c9e52251d3a8c0b3b0359db57305ec6411831d86c73d.webp",
-        "dark": "/shots/b52ef9d0cff6ef54720e76f0013e22005f0de6a88ee2c5dc78e3463961b9b127.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/bfca8678401d020796b3731c2bf6bc69efff49223c30cfdda4e2b727bb92db66.webp",
+        "dark": "/shots/9ee9bfa9c824d51ad27c823fb857bed6ea4c65b16752f617bcccc9dbc7ff9904.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-threat-center-relevant-threats": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/ff9af53e7e718dda4d734f1af9497799aeb874d0cf4c8a19b8bca87d04f695f2.webp",
         "dark": "/shots/79beb5fc40318a786d19da4f20e8891556bf762f2e86dce409aed6e62cea4908.webp",
         "captured_at": "2026-11-30"
@@ -3375,120 +3397,120 @@
     "product": "opencrq",
     "since": "0.261123.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/fa862bc76720a105bc78d8de2e8dba10a4d9a3a14fbc6edf8d853792215e6cd7.webp",
-        "dark": "/shots/1973557bf1abf16959696f0d5089d743167b47d947cef61e5ba4165ce01de59c.webp",
-        "captured_at": "2026-11-23"
+      "0.261202.0": {
+        "light": "/shots/e3ccff47a199ba9192a0f158fc5a26ed7b09661d43f58fba532f9431865e9f8c.webp",
+        "dark": "/shots/cebbb8f791bf863c8ea5764ce3121376b7bce172003c3a590816923cec6a29c7.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-controls-assessment": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/09da345dd11e13c056f47ccd0d112374c96f5e562507f8561924836c6a173ee7.webp",
-        "dark": "/shots/34a67189b50ed225c39f43d2f0e214ecfec5733374effd9f7e6ec7f71466f4b7.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/7b1e383b01e08ba353df9abbd1e4a830bdc77aa57aaf3d61704d99c4e1f5d883.webp",
+        "dark": "/shots/4d6435116abe38130f5118aeb8f63adf857a979b9ca17aea98fa6326f8ee43ba.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-compliance-assessment": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/4014be5e24ca5994c1c184a4bca03f2df60012d93bf6407e6864abd20ff9a24b.webp",
-        "dark": "/shots/2c334c1ab9d12cea0a64873a96015c58ae097265d1c2faac301bfb57a109349b.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/177ca150aeac31a0af144a0cb87f6f80320e9af6b9e463c66292983361cf8831.webp",
+        "dark": "/shots/8b1ea684549b1af32b11e37d148b222d295b24c8e1dd672707bd712e925cb954.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-treatment-plans-controls": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/f62fc9ac31c5d1363e9c82d7908ca6940ce4bb0743931b066f9fa300b6c69fff.webp",
-        "dark": "/shots/54f17a55cb3faad22cba3de3e9da5a2e486967b89c1eaafeb1aa40c01681a723.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/6632a028c8f99b1750d889f4af1251a7eab381ff6afbe00ebb2c048bef5a09c2.webp",
+        "dark": "/shots/5501f0ee05a912529a10a2f0b4892126366dea6c6e65bd56da760bbb8b44a55c.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-treatment-plans-list": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/139d6d2a816681abbf0bcec7dd7bd432ef2ddf0730315f606a3aaa64815361b9.webp",
-        "dark": "/shots/fb1f62624323a69e7b71c1b92c19b33f9cccd42e6c3bf85a7ae7a047f57884f3.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/e55ec89e70b64009d4b39b1a8821d110f394ad29726214dd58647b41091021bf.webp",
+        "dark": "/shots/0b2b9868eed1114bbff935139d277129428ad2b06c4fdc5e17d59f309c4d65b1.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-budget-review": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/c27c5ca42e638df867fa129cd594087a3041346858d1992d3db7c7d7aaf1b43c.webp",
-        "dark": "/shots/f69694dc147e712df3beb9111d36d82ae375a94da9eac8b9aab4270427483219.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/2935d2b780a7a9db0fc3b6b8e7f4f891eb58426b99cde69f55acee7828b2b9a6.webp",
+        "dark": "/shots/e8687d3ec570a7799618391acd4a26eeedfa6196e4adbc52b3d653ba36b8da5c.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-budget-reviews-returned": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/abec2d423f41f3681cc2f12e298dd23c54e7cd4050f35a23c104c86bd15489a1.webp",
-        "dark": "/shots/e4bc760a004b25284b2926143c4ad62ede7574c7a83a200c85ef4c22207e94e0.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/c0943a93d518488103c2987821751f32008640bb2e41a91ed7bbb0ba0f75ba18.webp",
+        "dark": "/shots/5489e986210413204befd00224de5aa369bb97e4348aa129f0987584655df860.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-budget-reviews-line-drawer": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/b4f43e03e9eb38fb602f2fc1183d24494d8cbfb12c01fbec3cebf9df3b024898.webp",
-        "dark": "/shots/ca3a2ee8c2e5149306db12a90383901edb19b285cd87b1113aed2976d2eaa3ce.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/1d53a90fbeb03c4710457616f17f3e17ab7ee7ed8c3fe927060b477fd4d4a038.webp",
+        "dark": "/shots/ce0575c43124e84452a868959cf941f3153a80e0d18391572778da295afe5de7.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-dashboards-list": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/9e8c9da900162981ba1e4b1c2e95a84f367cc113b9dbd3d5b79659b77dff23e1.webp",
-        "dark": "/shots/f929cfe939ccdc0ba84945eb4f402e87a7e6e2361fd5393363fd03eaacfdc5ef.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/fd84277f107fb3dd1ace6290bf842fb145751a4413f7a56374f79328e6c8ab39.webp",
+        "dark": "/shots/d0333636fcef85c06ddf2e8596399c98948f9122987c141e67bca795f55adcb7.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-dashboards-aggregate-risk": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/7e5b6ec3fc435082b114382ce184a20fb9661b81e605e87c9dd94085470a541c.webp",
-        "dark": "/shots/dadbf1fb3bf05c31137b488be442c3e44a3049dc63d730f4e8d353f54de5fa8e.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/b9bafacbcc15677abafc4d76c18811ad012398fadc7847c833ecc0cde57bb5ba.webp",
+        "dark": "/shots/880bca5625d250a584576a8bb7b9d54a88fab98281389eb8dbe90e50edd3c5dc.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-profile": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/3b36c68ba5ea56bcff57b2762bef02e47d1180f42be8d9166ff100ae32b25f95.webp",
-        "dark": "/shots/6eb80ad0633c415025894a075d2c0ef979f72329f1a802c2a6e2d7646db34be9.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/c9b325e5aa50cb31660c5bdab49de4077558d16fd3e4aecc5530d5428defc885.webp",
+        "dark": "/shots/0c17dc0fd8f84addc48435b7fe86fb4eefb4c117fba118b0564eac91dd6d796b.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-opencti-configure": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/7b15405c05a3f7b4b08766db8538924fd85ed0ef7a1009ae028700d55218f325.webp",
-        "dark": "/shots/1369c7453498a77bc9ff1a43c53215a54a09217b280caf8db42306c9e75e28b7.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/4065c978622ee0ed8c905ad35dd1a24c67db94daa56c2fe951badeeaecc8f033.webp",
+        "dark": "/shots/e47299f3dcf464ceb48ebb1751de27c42331b2e20cf5d4b2acc987a7919a4f51.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3496,60 +3518,60 @@
     "product": "opencrq",
     "since": "0.261130.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/adabdf9100b381e523d6570046f433125cdf8c98deccfe8da899705b47bbb416.webp",
-        "dark": "/shots/a5701e1581a2d784969cb32fa4d89c65e7bec2457b57713c1559230127c8dd99.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/e50b8b6fbb3ce02062ca1eb2b5e5fe92c33d14781d24c57b99564cafd6cf2fdf.webp",
+        "dark": "/shots/3c68f14719d75f2119d21663b443f3c819e2ccb5799eab0ce9945403aca150c8.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-opencti-stream": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/e97a6be853864a595a39f9219d3826ef5c5e32de3f57fc822bc63ff08ee00e9b.webp",
-        "dark": "/shots/0fedd1cd06505307915b586ec2f83fb64261b1dd9dbd7379d3fb595c00e18544.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/e947719260078cb59be31f874f1d209001511bfa251a49461ee2a8b51867a8b9.webp",
+        "dark": "/shots/8a69187d744278bb1641a84613083a1f7b48c08c2d9ebcebd566af46c88fa9ca.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-openaev-configure": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/fee862aadee51e2967ed88ec1be5f18602118cd0b9f3dbf06f2bf061b91ae0f3.webp",
-        "dark": "/shots/60039d3f263df3a06b723b279284a0413734419112d4b3fe1a8f2d64e465debb.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/e9f10d36bc33fd9d59b0670cd29978d26a281ca3b4c1dcb756fdf0b971595b55.webp",
+        "dark": "/shots/fb76173f2d50ebee9267e5f5212776d271d954f3b4c588f3276b1ca2a66f9c85.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-defender-connector": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/b4cdf50e56a0753427c7a75e283080341f35ae640e092579206b695b8afefd7c.webp",
-        "dark": "/shots/136a9d99fa632f8c926dfbd77a98b90b4bb7aeda61cc5c43ef2c91e223012ce1.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/482b77a142e78bc6b7908e2ae9cdd83b427ec211adba43f5ba73d92c4cac42b4.webp",
+        "dark": "/shots/9b861a3da4e48d6fbb83c5a209e42378208c0494ef4a8082adf21dc522719456.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-drata-configure": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/95ea2b27375eb66fa78b7ba85e947b959b8a54ab9268c1cf356f87d0a8efe964.webp",
-        "dark": "/shots/ec306352be05057cb70debf11b8e7d06b790828d040edf1c7b530cf77612faf8.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/d0ae34686455e6282d187af923e75b8dcd7715b95952df80d231ef058168340c.webp",
+        "dark": "/shots/f9c8d6b19acef9ac656ad58832ee41b7521232a3123b040df91aed83088877de.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-sources-nist-configure": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/9d27061abb3de11f472411ef9b7964535fd39381c872670d690fba4770564bd1.webp",
-        "dark": "/shots/4a3f4bbada0c3f15425d6d0bd627a81025edab3ac619c846dc528ba586266008.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/ee0389f32aa8e5cddb04030560d40ceb6a9cabcda6ca1041ada3f77a0b2b39e6.webp",
+        "dark": "/shots/5a34d4eadacc771151b2f2f07aabebc0105db038e1995dd7530729dd8a72f50e.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3557,10 +3579,10 @@
     "product": "opencrq",
     "since": "0.261116.0",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/137ecf40b0dd9c0165503ca7da9f543ac29ed1c298429f81f5f241a96e194559.webp",
         "dark": "/shots/37f0d6cfc9125a8e8bf02338a7367280187ff2eb9fea63f778d7f328a99c3ae4.webp",
-        "captured_at": "2026-11-21"
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3568,70 +3590,92 @@
     "product": "opencrq",
     "since": "0.261116.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/5fd1d84294783ccb7a7df37e3cc1abfbd8d464bdf851d88d949323e4c920f1e7.webp",
-        "dark": "/shots/9d88b30db5c9121e8e9fbbd029f6d7f59a6749230928fb254062d713832acfdd.webp",
-        "captured_at": "2026-11-23"
+      "0.261202.0": {
+        "light": "/shots/100be324faabf97b5476040202f8e4768bde3f31787a5de08bc0c15a22d963a8.webp",
+        "dark": "/shots/8e65601eb4d91a35e1455198308120f15392aac1bfac634498c0989f4e82e430.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-users-and-roles-user": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/5f3a787aab6c683588d6e70b4907719c891c39519175bcdf2159e8073a4f8d00.webp",
-        "dark": "/shots/12214f13db6458c0ca6409f6276eeb20a1c9dd957e9811c258b2f87d3af96735.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/97c8dbb5803291248ca064da2f88783324e17a852eb168a9e52d761f4c11fd77.webp",
+        "dark": "/shots/02086ca650e2792eebca9eb410358c09342a82699c385b1ead41e0ef46f2a3de.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-service-accounts-list": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/5cea58b61679004ac3029e391e4a36cd349b9253a6c2d70452caaa90c0ea94bb.webp",
-        "dark": "/shots/def0734eea936580da976cf11d9caaa9fb3eea21277ef559c50e0168fd6f7ea8.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/5fc2451b14e1f8cc6d2ba4c2870fdc52792e7114afece8fc888b3dbdc6d53ceb.webp",
+        "dark": "/shots/4c0a586485cc9066c4a238227b3e73312c6f8e107a2ae0a6b158efed8633801e.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-service-accounts-token": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/ca48a5804dcf3373c00abc755cb2b3bc1069247c7c2e3972b5a8c41419ae786b.webp",
-        "dark": "/shots/72de929189bda947ca619d7b0796e7bdf3d5b75a6cfc21596c326b2f01488f42.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/c2c0661c39320067bd5d70d0e98ae84c804ceb328e6773a1c7e587446835de8c.webp",
+        "dark": "/shots/17ef120dae092e9ae52805bcbfa3a227abec16835604da6825707a43be9e0bc6.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-background-jobs-runs": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/5db5c4fb81606cbaac71a291780945fcc3a4102c86b1f467d2dba9e1a8ed4a1a.webp",
-        "dark": "/shots/1c0b4e7bb99eb272438277042388d84fb3f3d8bfaca63e859e8a013010c7a9fe.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/8289ad0267ae4a72d05cd286d261e2aa056ec90af1a06d0a32340fe036e616cd.webp",
+        "dark": "/shots/fe4d45be0d457bf237cbf45d4dc6459f4d8fffc214f2bb2d869119554d6faadc.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-background-jobs-logs": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/6772ce81a344ffc706c767499f26cd8a1ed867073e3afd26109e042fe8addd23.webp",
-        "dark": "/shots/248f65e97377d9f382e1396e3149fbb9024c6bcc54cf92c45c6b755e87a85383.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/88ee44e1b0fa41482d461cef07c1425304e24debad2d4984fe36c3a3e6ef0fa6.webp",
+        "dark": "/shots/ec4d93c45bb02d3e407df3a7e033e90d36e2b9ce9a009ca782556dcefac4ad56.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-parameters": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/012a9d3474f75229ee4fb1f996de03ec50e0a2003a46e7da7a95e9b041e854c3.webp",
-        "dark": "/shots/d0f289349046b1eed8c7bb47a25b804ebcf9e701798011fc62917a016d6c8f3a.webp",
-        "captured_at": "2026-11-23"
+      "0.261202.0": {
+        "light": "/shots/fe0e6865332ea53de2ca162da776fb30e009bb433082aebc371a5ead1655d9ef.webp",
+        "dark": "/shots/83a5f403dd5be494a40dc5386fc670f2039e5d6454f916bf83603ff1c5e37cb5.webp",
+        "captured_at": "2026-12-02"
+      }
+    }
+  },
+  "opencrq-usage-telemetry-card": {
+    "product": "opencrq",
+    "since": "0.261202.0",
+    "versions": {
+      "0.261202.0": {
+        "light": "/shots/ed156044d7cc7bc51db9447df281cb7cd818c8123e89026ab6f92ee36fe14f84.webp",
+        "dark": "/shots/431c532cec81b7b14993e783f8c25c390f89cb7addf95e2d223f6ea0fd3982f5.webp",
+        "captured_at": "2026-12-02"
+      }
+    }
+  },
+  "opencrq-parameters-status": {
+    "product": "opencrq",
+    "since": "0.261202.0",
+    "versions": {
+      "0.261202.0": {
+        "light": "/shots/bf0d13c95ba6b879d1e1d8ff03c190b7df5ba605e745dd776a9a066462c8519f.webp",
+        "dark": "/shots/9e63a1192f96facb26e21b29fb6d6618ae3bf27503c7925e3c2b35cf5ab2ad17.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3639,10 +3683,10 @@
     "product": "opencrq",
     "since": "0.261116.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/b52c650fad4f51ed03dd2aff7aa0436d3ec458c76bcbe972f9ff6e8bb48af040.webp",
-        "dark": "/shots/c28b4c572f2aed0f8864807ac74e451e70d113a728c59cd93689f3d64c48962c.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/63a697dfe728ab9e581f45f7b838d3198848f4aa0ed34579ee6da3918916dfcd.webp",
+        "dark": "/shots/2d3f0ea447a8909b2635176f5b3b4eb01f4b0d030bdd2d1f4d97041a81d76a62.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3650,30 +3694,30 @@
     "product": "opencrq",
     "since": "0.261120.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/a64fca98fb2e7c2e99f77791c1a75692e127fec10f796a4f29d0b7eeb9fc6a8e.webp",
-        "dark": "/shots/c2f32f3f2ed78aef9f2ad60ddf2a1c075f96a701f12042f99a7da33815c52433.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/28fcb5e00ea747942f6a80e832fc6740daf7c86c639364355f4d4b021d112c1a.webp",
+        "dark": "/shots/3f069a9525cfe750fb506099ed4e585c2a65ce6acc1c9b08f2a6e053d3378d17.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-engine-threat-relevance": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/e5ec04157ed0dce570afc8a920667bee9ad3342ab18597189aa40bf9fab1987f.webp",
-        "dark": "/shots/df2591ff3cff2ced10632d1428ee7b688fc9f744d527b37931fd3c2d4fa05d79.webp",
-        "captured_at": "2026-11-21"
+      "0.261202.0": {
+        "light": "/shots/31eb0712ed467d675c20e5da996496c5c1911e0437879b35e98af98a74efdbee.webp",
+        "dark": "/shots/d3d3ec3d664423eafa18369a4857364f811ab201c1efc367e1b48a024c6e1ad3.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-engine-crq-indicators": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/d97b0d1f87cba6ce517f4e7221ec8f837ff0af0a0605da364061f05c7e5709fe.webp",
         "dark": "/shots/85a79e8f4923b718510204e9f154810498733814b5e69753e8e20851655758d9.webp",
-        "captured_at": "2026-11-21"
+        "captured_at": "2026-12-02"
       }
     }
   },
@@ -3681,37 +3725,37 @@
     "product": "opencrq",
     "since": "0.261130.0",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/30295abc71679d5247ef2093fece95137b45981f17f0ca72be0cafb63041bd96.webp",
-        "dark": "/shots/32facc85b54c578e362322c639f59bec3e7763d83cabcd9b80950624fdd49630.webp",
-        "captured_at": "2026-11-30"
+      "0.261202.0": {
+        "light": "/shots/c2a44e4231938a60cb7a7b03842cf27216afeb113250c4c89448dd958cebb68b.webp",
+        "dark": "/shots/1421214b3600eaa0be77dfa94f10f57a29467f8fc745d2f12ee308773f4e848f.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-taxonomies-attack-outcome": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
-        "light": "/shots/72b78d09d732540ca747765eeaf2b9f03ddbf21f879276f601c0a09ced3f8c91.webp",
-        "dark": "/shots/723acb4c5f4880b9ce79aa2be0e6ebdf902dc277778d81578956ea4d25b7595f.webp",
-        "captured_at": "2026-11-23"
+      "0.261202.0": {
+        "light": "/shots/857425f88c6431d0a3ae3df3aa362d4604dbd155c0a138c7cfd817cfaa94299e.webp",
+        "dark": "/shots/8e9401cd1fe58c4ccd97cf1f39fc90162a460ab61783aa1dde62e49de877fb58.webp",
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-taxonomies-tags": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/371456230ad4e6d53d72013910de522158601e66e9ab8c46cd2a273152045c38.webp",
         "dark": "/shots/b23b60b8429bd6f2819eccefdb1734486257291c9538f80296da3e3212e403cf.webp",
-        "captured_at": "2026-11-30"
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-catalogues-technique-coverage": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/c09f2d375058feb575704d36a707ca59ae9ebfeed2ae40cb6ff56f9240b23d1f.webp",
         "dark": "/shots/78f4c74355ea4acdc87be8eb440b57407be660b10956aa4a2e28acfdc2497386.webp",
         "captured_at": "2026-11-30"
@@ -3721,20 +3765,20 @@
   "opencrq-catalogues-cwe-weakness": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/f61aeba341699fe3b1ceac03f89827e86599aa479a744fc51aeb2072ccf8795a.webp",
         "dark": "/shots/17f066c830a636328656cccd3b41727ea0a523ffad5a6abd970b63a96d48a429.webp",
-        "captured_at": "2026-11-23"
+        "captured_at": "2026-12-02"
       }
     }
   },
   "opencrq-xtm-one-mcp-card": {
     "product": "opencrq",
     "versions": {
-      "0.261130.0": {
+      "0.261202.0": {
         "light": "/shots/25bc0ca37e329cc113775c839b97da4d5f46f767f0c97ef60faf5f088c6a094b.webp",
         "dark": "/shots/b7090830f96c45cef51d4898198e3587d13b8472341a56ee0d462fdc0fe493ee.webp",
-        "captured_at": "2026-11-21"
+        "captured_at": "2026-12-02"
       }
     }
   },

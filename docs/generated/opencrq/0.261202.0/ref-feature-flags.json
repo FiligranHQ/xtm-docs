@@ -1,7 +1,7 @@
 {
   "name": "feature-flags",
-  "version": "0.261130.0",
-  "source": "OpenCRQ-Platform/opencrq@7a2848a (utils/src/feature-flags.ts)",
+  "version": "0.261202.0",
+  "source": "OpenCRQ-Platform/opencrq@7a1d5fd (utils/src/feature-flags.ts)",
   "intro": "The feature flags of this version: features still in development, off by default and reserved to development and testing. A guide never names a flag: it describes the platform without them. A flag disappears from the registry when its feature ships to everyone.",
   "sections": [
     {
@@ -12,14 +12,6 @@
         "Checked in"
       ],
       "rows": [
-        {
-          "key": "enterprise-edition-status",
-          "cells": [
-            "`enterprise-edition-status`",
-            "The Settings card reporting which edition the platform runs and what its XTM One contract covers. It also hides the **Go to details** link of the notice that shows while the registration with XTM One fails.",
-            "Front end (2 files), back end (0 files)"
-          ]
-        },
         {
           "key": "technique-coverage-changes",
           "cells": [
@@ -32,7 +24,7 @@
     },
     {
       "title": "Turn a flag on",
-      "text": "Set `FEATURE_FLAGS` to the flags to turn on, separated by commas (`FEATURE_FLAGS=enterprise-edition-status`), or to `*` for every flag. A name the registry does not hold stops the platform at boot.",
+      "text": "Set `FEATURE_FLAGS` to the flags to turn on, separated by commas (`FEATURE_FLAGS=technique-coverage-changes`), or to `*` for every flag. A name the registry does not hold stops the platform at boot.",
       "columns": [
         "Variable",
         "Accepts"
@@ -42,7 +34,7 @@
           "key": "FEATURE_FLAGS",
           "cells": [
             "`FEATURE_FLAGS`",
-            "`enterprise-edition-status`, `technique-coverage-changes`, `*`"
+            "`technique-coverage-changes`, `*`"
           ]
         }
       ]

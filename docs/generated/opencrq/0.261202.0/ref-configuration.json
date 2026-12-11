@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "0.261130.0",
-  "source": "OpenCRQ-Platform/opencrq@7a2848a (back/src/config-schema.ts)",
+  "version": "0.261202.0",
+  "source": "OpenCRQ-Platform/opencrq@7a1d5fd (back/src/config-schema.ts)",
   "intro": "Every key OpenCRQ reads at boot, from its configuration schema, grouped by block, by its environment variable: the key in upper case with `__` between the levels (`JOBS__MAX_CONCURRENT` is `jobs.max_concurrent` in a configuration file). A variable with `<tenant-uuid>` is set per tenant: `CONNECTORS__OPENCTI__<tenant-uuid>__URL`. **Required** says what a block needs when it is set; a whole block the platform does not use (file storage, a connector) can be left out. **When `<group>` is set** names an optional group inside a block (a connector of one tenant, the XTM One administrator of the platform seed): set all of its required keys, or none.",
   "filter": "Filter keys, variables, descriptions",
   "sections": [
@@ -157,6 +157,26 @@
             "`20000`",
             "No",
             "Largest number of items an API call may return. Over it the call is refused with `PAYLOAD_TOO_LARGE` instead of serializing a list that would exhaust the process's memory; the procedure then needs a paginated input."
+          ]
+        },
+        {
+          "key": "http_server.https_cert.key",
+          "cells": [
+            "`HTTP_SERVER__HTTPS_CERT__KEY`",
+            "string",
+            "",
+            "No",
+            "Private key the HTTP server serves HTTPS with on `HTTP_SERVER__PORT`, an unencrypted PEM private key: PEM content (a value that starts with `-----BEGIN`, as a Kubernetes secret puts it in the variable) or the path of a PEM file. Set it with `HTTP_SERVER__HTTPS_CERT__CRT`, or neither for plain HTTP: one without the other stops the platform at boot with a message that names the missing one. An empty value counts as unset. With both set, a plain HTTP request on that port gets a `308` to the same host and path over `https://`, or a `400` without a usable `Host` header."
+          ]
+        },
+        {
+          "key": "http_server.https_cert.crt",
+          "cells": [
+            "`HTTP_SERVER__HTTPS_CERT__CRT`",
+            "string",
+            "",
+            "No",
+            "Certificate the HTTP server serves HTTPS with, or a chain that starts with it, as PEM content or the path of a PEM file. It must match the key of `HTTP_SERVER__HTTPS_CERT__KEY`: a certificate that does not, or a file the platform cannot read, stops the HTTP server at boot with a message that names the variable. The healthcheck port stays plain HTTP."
           ]
         }
       ]
@@ -357,7 +377,7 @@
             "boolean",
             "`true`",
             "No",
-            "Turns the anonymous usage telemetry sent to Filigran on or off. With `false`, the platform makes no connection to Filigran's collector, and its startup log says `Anonymous usage telemetry is disabled by TELEMETRY__USAGE__ENABLED=false, nothing is sent`."
+            "Turns the anonymous usage telemetry sent to Filigran on or off. With `false`, the platform counts nothing and makes no connection to Filigran's collector, and the log of the process that runs jobs says `Anonymous usage telemetry is disabled by TELEMETRY__USAGE__ENABLED=false, nothing is counted or sent`. With `true`, that process sends one export every 6 hours, a lease in the database keeping the platform to one whatever the number of processes."
           ]
         },
         {
@@ -1040,7 +1060,7 @@
           "key": "feature_flags",
           "cells": [
             "`FEATURE_FLAGS`",
-            "list of \"*\" | \"enterprise-edition-status\" | \"technique-coverage-changes\"",
+            "list of \"*\" | \"technique-coverage-changes\"",
             "`[]`",
             "No",
             "Comma-separated list of enabled flags (e.g. `FEATURE_FLAGS=*`). Each value must be a name declared in the registry, or `*`. The indexed form `FEATURE_FLAGS__0`, `FEATURE_FLAGS__1`, … also works; in a JSON config file this is the `feature_flags` array."
@@ -1179,6 +1199,26 @@
           ]
         },
         {
+          "key": "process_manager.<profile>.<process>.http_server.https_cert.key",
+          "cells": [
+            "`PROCESS_MANAGER__<profile>__<process>__HTTP_SERVER__HTTPS_CERT__KEY`",
+            "string",
+            "",
+            "No",
+            "Overrides `http_server.https_cert.key` for this process of the profile."
+          ]
+        },
+        {
+          "key": "process_manager.<profile>.<process>.http_server.https_cert.crt",
+          "cells": [
+            "`PROCESS_MANAGER__<profile>__<process>__HTTP_SERVER__HTTPS_CERT__CRT`",
+            "string",
+            "",
+            "No",
+            "Overrides `http_server.https_cert.crt` for this process of the profile."
+          ]
+        },
+        {
           "key": "process_manager.<profile>.<process>.front_path",
           "cells": [
             "`PROCESS_MANAGER__<profile>__<process>__FRONT_PATH`",
@@ -1266,6 +1306,16 @@
             "`30`",
             "No",
             "Overrides `jobs.run_retention_days` for this process of the profile."
+          ]
+        },
+        {
+          "key": "process_manager.<profile>.<process>.telemetry.usage",
+          "cells": [
+            "`PROCESS_MANAGER__<profile>__<process>__TELEMETRY__USAGE`",
+            "never",
+            "",
+            "No",
+            "Refused: the usage telemetry holds for the whole platform. Set for one process (`PROCESS_MANAGER__<profile>__<process>__TELEMETRY__USAGE__*`), it stops the platform at boot with `telemetry.usage cannot be set per process: set it in the global configuration`."
           ]
         },
         {

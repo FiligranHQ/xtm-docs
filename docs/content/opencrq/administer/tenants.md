@@ -8,7 +8,7 @@ products:
 edition: ee
 personas: [admin, platform-engineer]
 owner: docs-opencrq
-last_reviewed: 2026-11-20
+last_reviewed: 2026-12-02
 ---
 
 A tenant holds everything OpenCRQ knows about one organization: its risk scopes, scenarios, assets, controls, plans and budget reviews, its members, groups and roles, its service accounts, its integrations and its jobs. Nothing crosses from one tenant to another. With several tenants, one OpenCRQ instance serves several organizations, such as a CERT pricing the risk of each of its members, or a group whose subsidiaries keep their figures apart. This page creates tenants, connects each to its sources, renames one, and deletes one.
@@ -17,7 +17,7 @@ A tenant holds everything OpenCRQ knows about one organization: its risk scopes,
 
 ## Before you start
 
-- More than one tenant requires the Enterprise Edition. OpenCRQ is in Enterprise Edition while XTM One grants it an XTM license that covers this instance, when OpenCRQ registers with XTM One (the `xtm_one` keys of the [configuration](/reference/opencrq/configuration/#xtm-one)). Each answer of XTM One grants it for 7 days, and a restart starts in the Community Edition until the next registration succeeds: see [Configure OpenCRQ](/deploy/configure/opencrq/#xtm-one).
+- More than one tenant requires the Enterprise Edition. OpenCRQ is in Enterprise Edition while XTM One grants it an XTM license that covers this instance, when OpenCRQ registers with XTM One (the `xtm_one` keys of the [configuration](/reference/opencrq/configuration/#xtm-one)). Each verified answer of XTM One grants it for 7 days at most, and the next answer renews it. The grant never runs past the end of the license and its 90-day grace period, which the `trial` and `ci` license types do not have. After a restart, a platform without a Filigran license installed before 17 November 2026 runs the Community Edition until a registration succeeds: the features that depend on the edition wait up to 5 seconds for it. See [Configure OpenCRQ](/deploy/configure/opencrq/#the-edition).
 - Your platform role has **Create Tenants**, and **Platform Administration Access** to open the **Platform** pages of :menu[Settings > Security]. XTM One's administrator, who signs in to OpenCRQ as its super administrator, holds both, and so does the **Platform administrator** role, which OpenCRQ creates at its first boot with the **Platform administrators** group. See [Give people access with users, groups and roles](/opencrq/administer/users-and-roles/).
 
 A Community Edition platform serves one tenant. OpenCRQ creates it at its first boot, when the platform holds no tenant: its name is `Default` and its identifier `01a043da-ff47-72c2-aaa4-7da56d85c83e`, unless the deployment sets `INITIAL_TENANT__NAME` and `INITIAL_TENANT__ID` before that boot (the `initial_tenant` keys of the [configuration](/reference/opencrq/configuration/#initial-tenant)). Setting the identifier first lets the platform engineer write the tenant's connection keys in the same deployment. See [Connect the first tenant](/deploy/configure/opencrq/#connect-the-first-tenant). Creating a second tenant is refused with "Multiple tenants require an Enterprise Edition license". A platform that returns to the Community Edition keeps every tenant and its data, but each person then reaches only one: of the tenants they reach, the one whose **Identifier** comes first in alphabetical order. For the tenants OpenCRQ created, that is the oldest; an identifier set with `INITIAL_TENANT__ID` takes its place by its own value.
@@ -86,6 +86,8 @@ Changing it needs **Manage Security** in the tenant, from a signed-in session: a
 
 Each tenant has its own integrations, configured from its **Integrations** page by a member with **Manage Security**. The connections to OpenCTI, OpenAEV, Microsoft Defender and Drata, and the NVD API key, are deployment settings keyed by the tenant's identifier: `CONNECTORS__OPENCTI__` followed by the identifier and `__URL`, for example. Read the identifier in the tenant's :menu[Settings > Parameters], under **Identifier**, and see the `connectors` keys of the [configuration](/reference/opencrq/configuration/#connectors).
 
+OpenCRQ connects the OpenAEV integration a deployment sets when it starts. The OpenCTI integration is connected by a background job, `opencti-deployment-stream`, which OpenCRQ queues for the tenant when it starts. The job tries three times. While the tenant stays unconnected, OpenCRQ queues the job again every 5 minutes, so an OpenCTI that starts after OpenCRQ, or a token given its rights later, connects without a restart. An integration the deployment connected that stopped on an authentication failure is retried the same way, and resumes once the token answers again. A stream an administrator chose in **Configure integration** is kept. The job runs in the processes that run jobs: see [Follow the background jobs and run one again](/opencrq/administer/background-jobs/).
+
 :::example[Serve a second member of Example CERT]
 Example CERT already prices the risk of Grand Meridian Hotels in OpenCRQ, and takes on Seaside Resorts, another member hotel chain, whose figures Grand Meridian must not see.
 
@@ -98,7 +100,7 @@ CONNECTORS__OPENCTI__019a3c5e-8f21-7c4d-9b6a-2e7f1d0c4a83__URL: https://cti.exam
 CONNECTORS__OPENCTI__019a3c5e-8f21-7c4d-9b6a-2e7f1d0c4a83__TOKEN: ${SEASIDE_OPENCTI_TOKEN}
 ```
 
-After a restart, OpenCRQ connects the OpenCTI integration of Seaside Resorts by itself: it creates the service account `OpenCTI (deployment)` and binds the connector to the Live Stream `OpenCRQ threat feed`, which it creates in Example CERT's OpenCTI when it is not there yet. The user of the token needs **Manage data sharing** in OpenCTI for that. Nina can switch to the stream Example CERT shares with Seaside Resorts in the connector's **Configure integration** panel. Grand Meridian Hotels keeps its own stream and its own figures. Nina belongs to Seaside Resorts alone: her sidebar shows no tenant switcher.
+After a restart, the `opencti-deployment-stream` job connects the OpenCTI integration of Seaside Resorts by itself: it creates the service account `OpenCTI (deployment)` and binds the connector to the Live Stream `OpenCRQ threat feed`, which it creates in Example CERT's OpenCTI when it is not there yet. The user of the token needs **Manage data sharing** in OpenCTI for that. Nina can switch to the stream Example CERT shares with Seaside Resorts in the connector's **Configure integration** panel. Grand Meridian Hotels keeps its own stream and its own figures. Nina belongs to Seaside Resorts alone: her sidebar shows no tenant switcher.
 :::
 
 ## Delete a tenant

@@ -303,7 +303,7 @@ OpenCRQ can also send traces and logs to an OTLP collector, and continuous profi
 
 A switch on without its URL stops the platform at start. With a switch off, OpenCRQ does not check the other settings of that transport, so an empty URL beside it is fine.
 
-The data of each process carries its name in `process.name`: `http`, `worker` or `pm`, the process manager that supervises the other two. Pyroscope tags each profile with the same name and the process ID. When the OTLP collector does not answer, OpenCRQ logs the error once every 5 minutes, with the number of failures since.
+The data of each process carries its name in `process.name`: with the default `split` profile, `http`, `worker` or `pm`, the process manager that supervises the other two; with the `monolith` profile, `main` or `pm`. Pyroscope tags each profile with the same name and the process ID. When the OTLP collector does not answer, OpenCRQ logs the error once every 5 minutes, with the number of failures since.
 
 :::example[Send the traces and logs of OpenCRQ to the collector]
 Example CERT sends the traces and logs of its OpenCRQ to the OpenTelemetry collector of its monitoring stack, under a name that tells this platform apart:
@@ -492,7 +492,31 @@ and ignoring (db_client_connection_state) (
 
 On the main pool, raise `POSTGRES__POOL_MAX`, and `max_connections` on PostgreSQL with it: see [Database](/deploy/configure/opencrq/#database). The alert can also fire on the `#control` pool, at its limit of 5, which `POSTGRES__POOL_MAX` does not change.
 
-A threat that fails its rebuild fails again at every run, and the run still succeeds. Alert when `increase(opencrq_opencti_mirror_rebuild_actors_total{outcome="failed"}[1h]) > 0` stays true over several hours. The log line `OpenCTI actor rebuild failed, its rows stay marked` gives the STIX ID of the threat.
+A threat that fails its rebuild keeps its rows marked and is tried again at the next run, and the run still succeeds. Alert when `increase(opencrq_opencti_mirror_rebuild_actors_total{outcome="failed"}[1h]) > 0` stays true over several hours: a threat keeps failing. The log line `OpenCTI actor rebuild failed, its rows stay marked` gives the STIX ID of the threat.
+
+### Find the slow API calls in the logs
+
+OpenCRQ's metrics say that API calls got slower; its log says which call, and where the time went in the database. An API call, a tRPC procedure, that takes 0.5 seconds or more writes `Slow tRPC call` to the log of the process that serves the API, with these fields:
+
+| Field | What it holds |
+| --- | --- |
+| `procedure`, `type` | The procedure, such as `riskScenarios.getRiskScenariosOverview`, and `query` or `mutation` |
+| `durationMs` | Duration of the call, in milliseconds |
+| `items` | When the call returns a list, its length |
+| `db` | What the call spent on the database: see the table below |
+
+Before the procedures of a request run, OpenCRQ authenticates the request once, with its session or its service account token. When that takes 0.5 seconds or more, it writes `Slow tRPC context`, with the `procedures` of the request that waited on it, `durationMs` and `db`.
+
+| Field of `db` | What it holds |
+| --- | --- |
+| `statements`, `statementMs` | SQL statements run on the connections the call took, and their total time, in milliseconds |
+| `poolWaitMs` | Time spent waiting for a database connection, opening one included |
+| `planWaitMs` | Time spent waiting, after the call, for the `EXPLAIN` statements that tell which tables its queries read |
+| `wallMs` | Time with at least one statement or wait in progress. Well below `durationMs`, the time went elsewhere than the database |
+| `unfinished` | Statements and waits still running when the line was written, counted with their time so far |
+| `slowest` | The three slowest statements, each with its SQL text, cut at 2,500 characters, and its `ms` |
+
+A high `poolWaitMs` points at a saturated pool: see [Alerts worth setting](#alerts-worth-setting). Unlike the metrics, these lines carry SQL text: with `TELEMETRY__OBSERVABILITY__OTLP__LOGS__ENABLED`, it reaches your collector too.
 
 ### How the endpoint collects the processes
 
