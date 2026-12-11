@@ -43,8 +43,12 @@ A container points to its content; it does not own it. Each object it holds is l
 
 You add to a container from its tabs. The **Knowledge** tab shows the content as a graph, a correlation view or an ATT&CK matrix, and as a timeline on reports and cases, and the relationships you create there join the container. The **Content** tab holds the text and files of the container: map words of the text to objects, and the objects join it. The **Entities** and **Observables** tabs list the content by family, and **Add entity** adds existing objects or creates new ones.
 
-:::only{opencti=">=7.261030"}
+:::only{opencti=">=7.261030 <7.261210"}
 The **Relationships** tab lists the relationships the container holds, with filters.
+:::
+
+:::only{opencti=">=7.261210"}
+The **Relationships** tab lists, with filters, the relationships the container holds and those that link the container itself to another object, such as a request for takedown related to an incident. Removing relationships from the container on this tab takes out only those it holds: the confirmation dialog counts the others, which stay unchanged.
 :::
 
 :::only{opencti=">=7.261204"}
@@ -61,7 +65,7 @@ When you create an object from a container, the **Markings** field starts with t
 
 ## Find every source on a subject
 
-Most entities and observables have an **Analyses** tab that lists the containers they are in; courses of action, data components, data sources and the containers themselves have none. From the malware Harbor Stealer, you reach every report that mentions it. On a report, a grouping or a case, **Correlated containers** lists the other containers that share part of its content, a quick way to find the earlier reports on the same campaign. Container lists can also be filtered on their content. See [Pivot and investigate](/opencti/use/analyze/pivot/).
+Most entities and observables have an **Analyses** tab that lists the containers they are in; courses of action, data components, data sources, artifacts, malware analyses, security coverages and the containers themselves have none. From the malware Harbor Stealer, you reach every report that mentions it. On a report, a grouping or a case, **Correlated containers** lists the other containers that share part of its content, a quick way to find the earlier reports on the same campaign. Container lists can also be filtered on their content. See [Pivot and investigate](/opencti/use/analyze/pivot/).
 
 ## Share a container
 

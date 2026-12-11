@@ -1,7 +1,7 @@
 {
   "product": "opencti",
-  "version": "7.261207.0",
-  "source": "OpenCTI-Platform/opencti@de2a8a2",
+  "version": "7.261210.0",
+  "source": "OpenCTI-Platform/opencti@5856c47",
   "categories": {
     "start_playbook": "Entry points",
     "transform_and_enrich": "Transform and enrich",
@@ -449,7 +449,8 @@
         "When an enrichment connector follows this step, its changes and yours are both kept in the final write.",
         "From 7.261109, the Field list also offers the custom fields of the platform, by their label. Replace and remove work on every custom field; add only on a multiple selection list, option by option.",
         "From 7.261117, the Field list also offers Report types, with add, replace and remove. Its values come from the report types vocabulary, and only reports in scope are changed.",
-        "From 7.261119, replacing the Status asks for an Entity type first, then lists only the statuses of that type's workflow. The step sets the status on the elements of that type and leaves the other types untouched. A Status action saved before 7.261119 has no entity type and still applies to every element in scope."
+        "From 7.261119, replacing the Status asks for an Entity type first, then lists only the statuses of that type's workflow. The step sets the status on the elements of that type and leaves the other types untouched. A Status action saved before 7.261119 has no entity type and still applies to every element in scope.",
+        "From 7.261210, a Status replace whose configuration sets `apply_transition_actions` to `true` goes through the published workflow of the element's type, for every entity type: the step moves the element to that status at once, without a transition, and runs the actions of the workflow on leaving the current status and on entering the new one. An element already in that status is left as is. A type without a published workflow, a status outside it, or a transition pending or failed on the element leaves the status unchanged, with a warning in the platform logs, and the step goes on with the next element. No field of the step sets this option: only a configuration written through the API carries it, and a Status set from the step's form stays a plain change of the attribute. Before 7.261210, the option was ignored."
       ],
       "requires": [],
       "see_also": [],

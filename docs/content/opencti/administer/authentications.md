@@ -43,7 +43,7 @@ The **IP access allow list** card sits under the platform-wide settings.
 
 ::screenshot{id=opencti-sso-in-the-ui-authentications alt="The Authentications screen with the two-factor and session settings at the top, the Local, HTTP headers and Client Certificate strategies, then the list of SSO providers with their status and the Create Authentication button."}
 
-If the screen shows a banner about environment variables instead of the list of SSO providers, `app:authentication:force_env` is on. The providers then come from the configuration file, and only the password policy and two-factor authentication can change here. See [Configure single sign-on](/opencti/administer/sso/#configure-the-providers).
+If the screen shows a banner about environment variables instead of the list of SSO providers, `app:authentication:force_env` is on. The providers then come from the configuration file, and a change made here to a strategy is not taken into account, except the password policies of **Local**. The other settings of the screen still apply. See [Configure single sign-on](/opencti/administer/sso/#configure-the-providers).
 
 ## Add an OIDC provider
 
@@ -256,7 +256,17 @@ Click **Update** on the row of a built-in strategy to edit it, in the **Update L
 :::only{opencti=">=7.260811"}
 **Password validity duration in days** makes passwords expire: above `0`, a password expires that many days after it was set. The user must then set a new one before doing anything else. When they do, their other sessions end. To force a change now, click **Force password change** in the user's **Password** tab. For several users, select them in the users list and update their **Force password change date**.
 
-Changing the duration moves the expiry date of every local account by the difference: from 90 to 30 days, a password due in 80 days is then due in 20, and one due in 50 days has already expired. Going from `0` to a duration gives every local account that duration from now. Setting `0` clears every expiry date. The change leaves out the users created by single sign-on and the platform administrator.
+Changing the duration moves the expiry date of every local account by the difference: from 90 to 30 days, a password due in 80 days is then due in 20, and one due in 50 days has already expired. Going from `0` to a duration gives every local account that duration from now. Setting `0` clears every expiry date. The change leaves out the users created by single sign-on.
+:::
+
+:::only{opencti=">=7.261210"}
+A user whose password has expired sets the new one on the login screen. After their email and password, or at their next request when the password expires during a session, the screen shows **New password** and **Confirmation**, with the password policies, and an **Update** button. With two-factor authentication, the one-time code comes first. Until the user clicks **Update**, the session can only change the password or log out: OpenCTI refuses every other request with `PASSWORD_CHANGE_REQUIRED`. Once the password is saved, the platform opens.
+
+The expiry applies to the local password only:
+
+- A user of single sign-on or LDAP changes it only after logging in with their local password, never when logging in through their provider or with an API token.
+- The platform administrator defined by `app:admin:email` never has to change it, even though it gets an expiry date like the other local accounts: its password comes from the platform configuration.
+- For a local account, an API token or [API Basic authentication](#make-scripts-use-api-tokens-instead-of-passwords) is refused until the password is changed.
 :::
 
 Before you turn local login off, log in through another provider and check the groups and organizations you got. The switch stays locked while no other provider is enabled, and without the Enterprise Edition license, which the other providers need.
@@ -435,7 +445,7 @@ The platform administrator defined by `app:admin:email` and `app:admin:password`
 
 | Situation | Setting | Effect |
 | --- | --- | --- |
-| Local login is off, and you know the password of a local account that has **Manage authentication** | `app:authentication:force_local=true` | The local form shows again, whatever the screen says. Turn **Local** back on, then remove the setting |
+| Local login is off, and you know the password of a local account that has **Manage authentication** | `app:authentication:force_local=true` | At start, OpenCTI turns **Local** back on and shows the local form. Remove the setting once you have fixed the cause |
 | Same, but the platform administrator is locked by `app:admin:externally_managed` | `app:admin:externally_managed=false` and `app:authentication:force_local=true` | The administrator defined by `app:admin:email` and `app:admin:password` is active again and can use the local form |
 | SSO worked before the upgrade to 7.260224 and fails since | `app:authentication:force_env=true` | Providers come from the configuration file again. OpenCTI deletes the providers stored in the database, and migrates them again at the next start without the setting |
 

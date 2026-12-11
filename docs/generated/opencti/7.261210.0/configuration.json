@@ -1,6 +1,6 @@
 {
-  "version": "7.261207.0",
-  "source": "OpenCTI-Platform/opencti@de2a8a2",
+  "version": "7.261210.0",
+  "source": "OpenCTI-Platform/opencti@5856c47",
   "themes": [
     "Basic parameters",
     "Network and security",
@@ -1180,6 +1180,19 @@
       "description": "Maximum number of times a GraphQL request can call the `subTypes` query through aliases, higher than the default because the interface asks for it several times."
     },
     {
+      "key": "app:graphql:csrf_prevention:enabled",
+      "env": "APP__GRAPHQL__CSRF_PREVENTION__ENABLED",
+      "type": "boolean",
+      "declared": false,
+      "read": true,
+      "files": [
+        "config/conf.js"
+      ],
+      "default": "GRAPHQL_SECURE_BY_DEFAULT",
+      "theme": "Network and security",
+      "description": "Cross-site request forgery (CSRF) prevention of the GraphQL HTTP endpoint. When `true`, the requests a browser sends cross-site without a CORS preflight (a `multipart/form-data` upload, a `text/plain` or `application/x-www-form-urlencoded` body, or no `Content-Type`) are refused with an HTTP 400 error unless they carry an `x-apollo-operation-name` or `apollo-require-preflight` header. JSON requests and the WebSocket endpoint are not affected. The interface sends `x-apollo-operation-name`; pycti sends `apollo-require-preflight` with its uploads from 7.261210, so an older pycti, or another client that uploads files without either header, gets its uploads refused. Unset, it takes the value of `app:graphql:secure_by_default`, so `false` by default."
+    },
+    {
       "key": "app:graphql:playground:enabled",
       "env": "APP__GRAPHQL__PLAYGROUND__ENABLED",
       "type": "boolean",
@@ -1216,7 +1229,7 @@
       ],
       "default": false,
       "theme": "Network and security",
-      "description": "Default of the GraphQL protections that do not set their own option. When `true`, the GraphQL armor protection is on (`app:graphql:armor_protection:disabled` defaults to `false`), the playground is off (`app:graphql:playground:enabled` defaults to `false`, which also refuses introspection), and the WebSocket endpoint accepts only subscriptions. `false` by default for now, and the platform logs a warning at start; a later version turns it on by default. An explicit value of the other keys always wins."
+      "description": "Default of the GraphQL protections that do not set their own option. When `true`, the GraphQL armor protection is on (`app:graphql:armor_protection:disabled` defaults to `false`), the playground is off (`app:graphql:playground:enabled` defaults to `false`, which also refuses introspection), and the WebSocket endpoint accepts only subscriptions. From 7.261210, it also turns on the CSRF prevention (`app:graphql:csrf_prevention:enabled`). `false` by default for now, and the platform logs a warning at start; a later version turns it on by default. An explicit value of the other keys always wins."
     },
     {
       "key": "app:graphql:show_error_details",
@@ -6040,6 +6053,7 @@
       "read": true,
       "files": [
         "domain/settings.js",
+        "http/httpConfig.ts",
         "modules/catalog/sync/catalog-sync-domain.ts",
         "modules/xtm/hub/xtm-hub-client.ts"
       ],

@@ -125,6 +125,10 @@ Your administrator may keep you from reusing your recent passwords. The rules ab
 While this rule is on, you have a few attempts in a short time, the successful ones included: after that, OpenCTI says **Too many password change attempts. Please try again in a few minutes.** Wait, then try again. [Stop users from reusing a password](/opencti/administer/authentications/#stop-users-from-reusing-a-password) explains the rule and its limits.
 :::
 
+:::only{opencti=">=7.261210"}
+When your password has expired, OpenCTI asks for a new one on the login screen, once you have logged in with your email, your password and, when it is on, your two-factor code: enter it in **New password** and **Confirmation**, then click **Update**. Your current password is not asked again. Until you do, you can only change your password or log out, and OpenCTI also refuses the scripts that call the API with your tokens. Once the new password is saved, your other sessions end, in other browsers included. Your administrator sets when passwords expire, with the [local password settings](/opencti/administer/authentications/#configure-the-built-in-strategies).
+:::
+
 Accounts that log in through single sign-on have no password section: change your password with your identity provider.
 
 ## Turn on two-factor authentication

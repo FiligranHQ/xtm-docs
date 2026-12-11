@@ -34,8 +34,12 @@ Every hour, a connected platform fetches the news published on the XTM Hub since
 
 Items whose **Original creation date**, their date on the XTM Hub, is more than 180 days old are deleted at each hourly run. To keep them for another period, an administrator sets `hub_registration_manager:news_feed_cleanup_interval_value`, a positive number, and `hub_registration_manager:news_feed_cleanup_interval_unit`, one of `seconds`, `minutes`, `hours`, `days`, `weeks`, `months` or `years`, in the [configuration](/reference/opencti/configuration/#engines-schedules-and-managers). A negative or non-numeric value, or another unit, stops the platform at startup; 0 or an empty value falls back to 180 days.
 
-:::only{opencti=">=7.261204"}
+:::only{opencti=">=7.261119"}
 When the items beyond the first five are all blog posts, the link of the banner opens the Filigran blog instead. The hourly cleanup skips blog posts: they stay until the XTM Hub drops them.
+:::
+
+:::only{opencti=">=7.261210"}
+News you have not read yet also pops up when you open OpenCTI, not only when it arrives: at each login, page reload or new tab, the platform shows up to the 50 newest unread items of the kinds you receive. **Dismiss all** closes them for good in this browser: the items it closed do not pop up again at the next load, while an item that arrives later still does. When 50 unread items wait, the banner gives the count of the others followed by a plus sign, such as **(45+) Click to view all the new items**: more unread items may wait on the **News Feed** page.
 :::
 ::::
 

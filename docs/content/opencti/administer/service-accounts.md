@@ -80,6 +80,10 @@ Every enrichment the connector writes then shows IP reputation connector as its 
 - **Visible to all.** Every user who can pick users in a list sees service accounts, whatever their organizations.
 - **Not held back by authorized members.** It reads and changes objects restricted to named users, groups or organizations, even when it is not one of them, as long as it has their markings. A connector can therefore keep updating a restricted report or case. See [Restrict one object to chosen people](/opencti/administer/sharing/#rules-that-surprise-people).
 
+:::only{opencti=">=7.261210"}
+The [activity log](/opencti/configure/activity/events/) names a service account by its **Name**, not by its email address, which is often a random one. Creating, updating or deleting the account, changing its groups or organizations, and generating or revoking its tokens are logged as, for example, `creates user IP reputation connector`.
+:::
+
 The **API Tokens** section of the account lists its tokens with when each was **Last Used**, or **Never used**, and when it **Expires At**. A token that expires within seven days shows **Expires soon**: generate the next one, update the connector, then revoke the old one. **Revoke** a token when the connector that used it is removed, or when it leaked. An expired token is refused, and the connector stops writing.
 
 :::only{opencti=">=7.261204"}

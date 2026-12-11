@@ -61,7 +61,7 @@ Hide the types your team does not use, for example Narrative and Channel if you 
 
 :::
 
-The same card shows where else the type is hidden: **Hidden in groups** and **Hidden in organizations**. To hide a type only for some users, edit their group in :menu[Settings > Security > Groups] or their organization in :menu[Settings > Security > Organizations] and fill **Hidden entity types**. The field of the same name in :menu[Settings > Parameters] lists every type hidden platform-wide. See [Platform parameters](/opencti/configure/parameters/).
+If your role also has **Manage credentials**, the same card shows where else the type is hidden: **Hidden in groups** and **Hidden in organizations**. To hide a type only for some users, edit their group in :menu[Settings > Security > Groups] or their organization in :menu[Settings > Security > Organizations] and fill **Hidden entity types**. The field of the same name in :menu[Settings > Parameters] lists every type hidden platform-wide. See [Platform parameters](/opencti/configure/parameters/).
 
 ## Require references
 
@@ -72,11 +72,11 @@ The **References** card has two options, both off by default:
 | **Create external reference at upload** | Each file uploaded to an object of this type also becomes an external reference of that object |
 | **Enforce references** | An object of this type cannot be created without at least one external reference, nor changed without naming the external reference that justifies the change. In the interface, a change opens the **Reference modification** dialog, where the user picks the references and can add a **Message** |
 
-**Enforce references** is checked by the platform, not only by the forms: it applies to the API too. Users whose role has the **Bypass enforced reference** capability skip it. The default Connector role has it, so connectors keep importing; an integration that runs with a user without it gets the error `You must provide at least one external reference for this type of entity/relationship`. The option slows down manual work, so keep it for the types where every change must be traced, such as reports and incidents.
+**Enforce references** is checked by the platform, not only by the forms: it applies to the API too. Users whose role has the **Bypass enforced reference** capability skip it. The default Connector role has it, so connectors keep importing. An integration that runs with a user without it gets the error `You must provide at least one external reference for this type of entity/relationship` when it creates an object, and `You must provide at least one external reference to update` when it changes one. The option slows down manual work, so keep it for the types where every change must be traced, such as reports and incidents.
 
 Two platform settings complete these options:
 
-- `app:reference_attachment` (`APP__REFERENCE_ATTACHMENT`), off by default: when on, every new external reference must come with an attached file, on every type. Users with **Bypass enforced reference** are exempt. See the [configuration reference](/reference/opencti/configuration/#maps-references).
+- `app:reference_attachment` (`APP__REFERENCE_ATTACHMENT`), off by default: when on, every new external reference must come with an attached file, on every type. Only users whose role has **Bypass all capabilities** are exempt: **Bypass enforced reference** does not exempt from it. See the [configuration reference](/reference/opencti/configuration/#maps-references).
 - `app:enforce_references` (`APP__ENFORCE_REFERENCES`) is a legacy list of types. Only a 2023 migration reads it, to copy it into the **Enforce references** option of each type; setting it today changes nothing. See the [configuration reference](/reference/opencti/configuration/#functional-customization).
 
 ## Make attributes mandatory and set default values
@@ -116,7 +116,7 @@ services:
 An analyst who creates the report "Velvet Harbor infrastructure moves to new hosting" finds **Report types** marked with an asterisk and already set to threat-report; they change it to incident only for incident write-ups. A CSV import of reports without a type also gets threat-report. When the analyst changes the severity of an incident, OpenCTI asks for the external reference behind the change, and a new reference needs the hotel's report attached. The connectors, whose role bypasses both checks, keep importing. Narrative and Channel no longer appear in the menus.
 :::
 
-Default values apply wherever OpenCTI creates an object of this type without the attribute: creation forms, and CSV and JSON imports that use a mapper. A mapper can set its own default, which wins over the one set here. See [Map CSV files to knowledge](/opencti/configure/mappers/csv/#fill-missing-values).
+Default values apply wherever OpenCTI creates an object of this type without the attribute: creation forms, the API and connectors, and CSV and JSON imports that use a mapper. They do not apply when a creation matches an object that already exists, which OpenCTI updates instead. A mapper can set its own default, which wins over the one set here. See [Map CSV files to knowledge](/opencti/configure/mappers/csv/#fill-missing-values).
 
 A few attributes behave differently:
 
@@ -136,7 +136,7 @@ A custom field, created in [Manage labels, vocabularies and templates](/opencti/
 
 1. Open the **Attributes** tab of the type. Under the attributes, the **Custom fields** card lists the custom fields of the type, with their **Label**, **Technical name**, **Type**, whether they are **Mandatory**, and their **Default value**.
 2. Click **Add custom field**. In the **Add a custom field** dialog, pick the field in **Custom fields**, turn on **Mandatory** if every object of this type must have a value, then click **Add**.
-3. To set a default value, open the menu of the field in the card, choose **Update**, fill **Default value**, then click **Update**. For a **Date** field, **Use current date/time (@now)** fills the creation date of each object instead of a fixed date.
+3. To set a default value, click the pencil icon (**Update**) on the row of the field, fill **Default value**, then click **Update**. For a **Date** field, **Use current date/time (@now)** fills the creation date of each object instead of a fixed date.
 
 :::
 
@@ -152,12 +152,20 @@ OpenCTI checks a default value when you save it, so that every new object gets i
 OpenCTI does not check a default value when you save it. Enter one the field accepts, such as a whole number within the bounds of an **Integer** field: otherwise new objects of the type do not get it, or their creation fails.
 :::
 
-**Remove**, in the menu of the field, takes it off this type: OpenCTI warns that **The values stored for this custom field will be permanently removed from all existing entities of this type.** Without the Enterprise Edition, the card stays, but a mandatory custom field can only be made optional.
+The bin icon (**Remove**) on the row of the field takes it off this type: OpenCTI warns that **The values stored for this custom field will be permanently removed from all existing entities of this type.** Without the Enterprise Edition, the card stays, but a mandatory custom field can only be made optional.
 ::::
 
 ## Set up statuses
 
+:::only{opencti="<7.261210"}
 The **Workflow** tab sets the processing statuses an object of this type moves through, for example New, In progress and Analyzed. Statuses come from the status templates of :menu[Settings > Taxonomies > Status templates]. How to design and use them is in [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/); the draft workflow is in [Approve drafts step by step](/opencti/use/automate/draft-workflow/).
+:::
+
+:::only{opencti=">=7.261210"}
+The **Workflow** tab holds the workflow that objects of this type follow: its statuses, which come from the status templates of :menu[Settings > Taxonomies > Status templates], and the transitions that move an object from one status to another. Build it on the canvas with **Add Status**, as for the [draft workflow](/opencti/use/automate/draft-workflow/#design-the-workflow), then click **Publish**. Changes save as a draft: objects follow the published version until you publish again. Statuses and transitions work in Community Edition; the conditions and actions of transitions, and the **On enter actions** and **On exit actions** of statuses, need an Enterprise Edition license.
+
+Once the workflow is published, a new object of the type starts in the starting status of the workflow. Its **Processing status** shows users with **Create / Update knowledge** the button of the transition it can take, or a **Next status** menu when it can take several, and the **Status** field of its edition form is read-only. A type without a published workflow keeps its legacy statuses: users pick any of them in the **Status** field. How teams use statuses day to day is in [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
+:::
 
 :::only{opencti=">=7.261030"}
 The tab also has the **Entity status sync** switch, off by default. Turn it on when you receive this type from another OpenCTI instance through a [live stream](/opencti/use/ingest/streams/). Without it, OpenCTI keeps the internal reference of the remote status as it is, and that reference matches no local status. With it, OpenCTI applies the local status that has the same name:
@@ -168,7 +176,44 @@ The tab also has the **Entity status sync** switch, off by default. Turn it on w
 The option only affects objects received from a live stream. Both platforms need statuses with the same names for this type.
 :::
 
+:::only{opencti="<7.261210"}
 In Enterprise Edition, the **Workflow** tab of some types also holds the settings of request access. See [Let users request access](/opencti/administer/request-access/).
+:::
+
+:::only{opencti=">=7.261210"}
+In Enterprise Edition, the **Workflow** tab of the Request for information type holds a second workflow, for access requests: switch between **Global** and **Request access** above the canvas. See [Let users request access](/opencti/administer/request-access/).
+:::
+
+::::only{opencti=">=7.261210"}
+### Turn legacy statuses into a workflow
+
+When a platform is upgraded from a version before 7.261210, OpenCTI turns the statuses of each type into a published workflow. It skips the types that already have a workflow, published or not, and the Report type when it still has the statuses OpenCTI creates at installation: `NEW`, `IN_PROGRESS`, `ANALYZED` and `CLOSED`, in this order. A type whose conversion fails keeps its legacy statuses too; the platform logs say why. On a new platform, the statuses of Report are legacy statuses until you migrate them.
+
+:::steps
+
+1. Open the **Workflow** tab of the type. When the type has legacy statuses and no published workflow, the canvas says so.
+2. Click **Migrate statuses**. The dialog lists the **States** and the **Transitions** it creates. Each legacy status becomes a status of the workflow, and the first one in the order becomes the starting status. Each status can move to every other one, through transitions named after the status they lead to, such as `MOVE_TO_ANALYZED`. Objects keep their current status.
+
+   ::screenshot{id=opencti-entities-workflow-migrate alt="The Migrate statuses dialog of the Report type, listing the NEW, IN_PROGRESS, ANALYZED and CLOSED states, a MOVE_TO transition into each of them, and the Publish immediately switch turned on."}
+
+3. If the dialog shows a **Blocking** message, fix what it names first. If the type already has a draft workflow, the dialog warns that the migration replaces it: tick **Replace the current draft of the workflow**.
+4. Keep **Publish immediately** on and click **Migrate**. Turned off, the workflow stays a draft until you click **Publish**.
+
+:::
+
+The migrated workflow lets objects move between statuses as freely as before. To guide them, click a transition you do not want and click **Delete**, give the others a **Transition name** users understand, then click **Publish**. Once a workflow is published, **Migrate statuses** no longer shows.
+
+:::example[Make reports go through analysis before they close]
+Example CERT runs a new platform, so its reports still have the legacy statuses `NEW`, `IN_PROGRESS`, `ANALYZED` and `CLOSED`, and analysts sometimes close a report that nobody analyzed.
+
+1. In :menu[Settings > Customization > Entity types], open **Report**, then the **Workflow** tab, and click **Migrate statuses**.
+2. Keep **Publish immediately** on and click **Migrate**. `NEW` becomes the starting status.
+3. Click the transition from `NEW` to `CLOSED` and click **Delete**. Do the same for the transition from `IN_PROGRESS` to `CLOSED`.
+4. Click the transition from `IN_PROGRESS` to `ANALYZED`, set **Transition name** to `Mark as analyzed`, and click **Update**. Click **Publish**.
+
+A report Ana Duval creates now starts in `NEW`. Once it is in `IN_PROGRESS`, its **Processing status** offers `Mark as analyzed` and `MOVE_TO_NEW`, and no way to close it before it is analyzed.
+:::
+::::
 
 ## Create FINTEL templates
 

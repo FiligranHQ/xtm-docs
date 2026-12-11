@@ -25,13 +25,21 @@ The XTM Hub is Filigran's portal for ready-made content, free trials, the roadma
 | `xtm:xtmhub_url` | `XTM__XTMHUB_URL` | `https://hub.filigran.io` | You use another XTM Hub address. An empty value hides the **Import from Hub** buttons and the connect button; the **XTM Hub** card of the **Filigran Experience** page stays, without a way to connect |
 | `xtm:xtmhub_api_override_url` | `XTM__XTMHUB_API_OVERRIDE_URL` | empty | The platform reaches the XTM Hub at another address than the one users open in their browser, for example through an outbound proxy |
 
+:::only{opencti=">=7.261210"}
+`xtm:xtmhub_url` may use a port other than the default one of its scheme, such as `https://hub.example.com:8443`. OpenCTI then adds that address to its Content Security Policy, so that the browser reaches it. An `http://` address is allowed only while `app:allow_unsecure_http_resources` allows plain HTTP resources: see [Insecure HTTP resources](/deploy/operate/harden/#insecure-http-resources).
+:::
+
+:::only{opencti="<7.261210"}
+The browser reaches the XTM Hub only on the default port of its scheme, 443 for `https://` and 80 for `http://`. The Content Security Policy of the platform blocks another port, such as `https://hub.example.com:8443`. The connect button and the **Import from Hub** buttons then stay hidden.
+:::
+
 A platform in demo mode (`demo_mode`) shows no connect or disconnect button.
 
 ## How the connection works
 
 ::diagram{id=admin-xtm-hub-registration}
 
-When you connect, your browser sends the XTM Hub the URL, title, identifier, edition and version of the platform, and brings back a token. Every hour, and each time you open the **Filigran Experience** page, the platform checks with the XTM Hub that its registration is still valid. If the XTM Hub no longer knows the platform, the platform resets its registration and reads as not connected.
+When you connect, your browser sends the XTM Hub the URL, title, identifier, edition and version of the platform, and brings back a token. Every hour, and each time someone with **Manage parameters** opens the **Filigran Experience** page, the platform checks with the XTM Hub that its registration is still valid. If the XTM Hub no longer knows the platform, the platform resets its registration and reads as not connected.
 
 :::only{opencti=">=7.261127"}
 The token authenticates the platform to the XTM Hub. The API returns it only to users who bypass all capabilities or hold **Manage XTM Hub**; for everyone else the field is empty.
@@ -93,7 +101,7 @@ Once the platform is connected, the **Connection status** of the **XTM Hub** car
 
 A platform that is not connected has no status: the card lists what the XTM Hub offers, and **Explore XTM Hub** opens a page about the XTM Hub.
 
-The **Workspace** row shows once the XTM Hub has returned the organization name at a connection check. OpenCTI runs one right after you connect, then every hour and each time you open the page. An XTM Hub that does not return the name yet leaves the row hidden. A failed check keeps the last name known; disconnecting, or connecting again, clears it until the next check.
+The **Workspace** row shows once the XTM Hub has returned the organization name at a connection check. OpenCTI runs one every hour and, when you hold **Manage parameters**, right after you connect and each time you open the page. An XTM Hub that does not return the name yet leaves the row hidden. A failed check keeps the last name known; disconnecting, or connecting again, clears it until the next check.
 
 To repair a lost connection, click **Connect to XTM Hub** in the card and go through the connection steps again.
 ::::
@@ -212,7 +220,7 @@ What each kind of content becomes, and what to check before using it, is in the 
 
 Next to the **XTM Hub** card, the page holds two more parts.
 
-**The Enterprise Edition card.** Its chip reads **Community edition**, **Activated** or **Expired**. On a Community platform, it lists what the Enterprise Edition adds; with **Manage parameters**, its button starts the Enterprise Edition (see [Editions and licensing](/start/editions/)). Once the Enterprise Edition is on, the card gives the license, as the [platform summary](/opencti/configure/parameters/#read-the-platform-summary) page does, and, with **Manage parameters**, **Disable Enterprise Edition**, unless the license comes from the configuration. With **Manage parameters**, the card also turns the AI features of the platform on or off:
+**The Enterprise Edition card.** Its chip reads **Community edition**, **Activated** or **Expired**. On a Community platform, it lists what the Enterprise Edition adds; with **Manage parameters**, its button starts the Enterprise Edition (see [Editions and licensing](/start/editions/)). Once the Enterprise Edition is on, the card gives the license, as the [platform summary](/opencti/configure/parameters/#read-the-platform-summary) page does, and, with **Manage parameters**, **Disable Enterprise Edition**, unless the license comes from the configuration. Once the Enterprise Edition is on, with **Manage parameters**, the card also turns the AI features of the platform on or off:
 
 - **Agentic AI (Ariane Assistant)**, marked **Preview**: the assistant users open from the top bar. The first time, click **Validate the Filigran AI Terms**, read them with **Read the Filigran AI Terms**, check the box, then click **I Agree to Filigran AI Terms**. **Decline** keeps the assistant off. Afterwards, a switch turns it on or off.
 - **Generative AI (AI Insight, NLQ)**: the AI features built into the screens, such as the summaries of an entity and search in natural language. They use the AI provider set in the [AI configuration](/reference/opencti/configuration/#ai-service).
@@ -229,7 +237,7 @@ The card also gives the **License source**:
 
 :::::only{opencti=">=7.260811"}
 ::::xtm-one[With XTM One]
-When the platform is registered with XTM One, the first AI row reads **XTM One (Agentic AI)** and its switch governs the XTM One agents in OpenCTI, under the same Filigran AI Terms; the **Generative AI** row goes away. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+When the platform is configured for XTM One, with both `xtm:xtm_one_url` and `xtm:xtm_one_token` set, the first AI row reads **XTM One (Agentic AI)** and its switch governs the XTM One agents in OpenCTI, under the same Filigran AI Terms; the **Generative AI** row goes away. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 ::::
 :::::
 

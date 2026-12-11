@@ -10,7 +10,7 @@ products:
   - xtm-one
 personas: [platform-engineer, admin]
 owner: docs-suite
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-10
 sidebar_position: 63
 ---
 
@@ -57,7 +57,7 @@ The engineer checks the versions of Docker and Docker Compose, the processor and
 
 ### Install the stack on one host
 
-In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and token, and a copy goes to the team's secret store ([step 3](/deploy/install/docker-compose/)). `XTM_ADMIN_EMAIL`, the admin email of XTM One, OpenCTI and OpenAEV, reads `admin@example.com`. Each platform's public URL is built from its `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT`, here `https`, its host name and `443`. `docker-compose.override.yml` publishes OpenCTI on `127.0.0.1:8080`, OpenAEV on `127.0.0.1:8081`, XTM One on `127.0.0.1:8090` and OpenCRQ on `127.0.0.1:8082` for the proxy, and keeps Elasticsearch and Redis on the host itself. The versions are those xtm-docker pins: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0`.
+In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and token, and a copy goes to the team's secret store ([step 3](/deploy/install/docker-compose/)). `XTM_ADMIN_EMAIL`, the admin email of XTM One, OpenCTI and OpenAEV, reads `admin@example.com`. Each platform's public URL is built from its `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT`, here `https`, its host name and `443`. `docker-compose.override.yml` publishes OpenCTI on `127.0.0.1:8080`, OpenAEV on `127.0.0.1:8081`, XTM One on `127.0.0.1:8090` and OpenCRQ on `127.0.0.1:8082` for the proxy, keeps Elasticsearch and Redis on the host itself, and pins OpenCTI `7.261210.0`, newer than the `7.261207.0` of xtm-docker. The other versions are those xtm-docker pins: OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0`.
 
 ### Make XTM One usable
 

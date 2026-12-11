@@ -54,6 +54,10 @@ It is often faster to start from the threat: its **Analyses** tab lists every re
 
 The **Overview** of a report tells you how far to trust it and what else to read. **Entity details** gives its **Report types** and **Publication date**, the **Entities distribution** of what it contains, and the **Correlated containers**: other reports and cases that share objects with it, drawn as a graph by **Display the correlation graph**. **Basic information** gives the **Reliability (of author)** of its source, its **Confidence level**, and the **Assignees** and **Participants** who work on it.
 
+:::only{opencti=">=7.261210"}
+When an administrator has published a workflow for reports, the **Processing status** of **Basic information** shows where the report stands in it. With **Create / Update knowledge** and the right to edit the report, you move it on with the button of the transition it can take, or the **Next status** menu when it can take several, and a report closed with a reason shows its **Closing reason** below. Groupings and cases work the same way. See [Move an entity through its workflow](/opencti/use/automate/entity-workflows/#move-an-entity-through-its-workflow).
+:::
+
 ::screenshot{id=opencti-report-overview alt="The Overview of a report: its description, report types and publication date, the distribution of the entities it contains, and its reliability, confidence and processing status."}
 
 ## The tabs of a report
@@ -71,6 +75,10 @@ A report opens on **Overview**. Its other tabs show the same content from other 
 
 :::only{opencti=">=7.261030"}
 A **Relationships** tab lists the relationships of the report as a table too.
+:::
+
+:::only{opencti=">=7.261210"}
+The **Relationships** tab also lists the relationships that link an object to the report itself, which are not part of its content. **Remove from the container** leaves them in place: the launch dialog counts them as only linked to the container and left unchanged.
 :::
 
 :::only{opencti="<7.261030"}

@@ -76,10 +76,10 @@ To cut the token off the API at once, choose **Disable** for the `Deployment adm
 1. Read the admin accounts in `.env`.
 
    ```bash
-   grep -E '^(OPENCTI|OPENAEV|XTM_ONE)_ADMIN_(EMAIL|PASSWORD)=' .env
+   grep -E '^(XTM_ADMIN_EMAIL|(OPENCTI|OPENAEV|XTM_ONE)_ADMIN_PASSWORD)=' .env
    ```
 
-2. Open each platform at its public URL, `http://localhost:8080` for OpenCTI, `http://localhost:8081` for OpenAEV and `http://localhost:8090` for XTM One with the values of `.env.sample`, and sign in with its email and password.
+2. Open each platform at its public URL, `http://localhost:8080` for OpenCTI, `http://localhost:8081` for OpenAEV and `http://localhost:8090` for XTM One with the values of `.env.sample`, and sign in with `XTM_ADMIN_EMAIL` and the password of the platform.
 
    :::verify
    Each platform opens with the admin signed in.
@@ -146,6 +146,10 @@ OpenCTI also turns local authentication back on by itself at start when no other
 
 :::only{opencti=">=7.261204"}
 The **Account lockout policy** of the **Local** strategy never locks the bootstrap admin: OpenCTI counts none of its failed passwords or two-factor codes. When repeated failures have locked the other administrators, the bootstrap admin signs in and unlocks them. The policy is off on a platform upgraded to 7.261204.0 and on for a new one: see [Authentications](/opencti/administer/authentications/).
+:::
+
+:::only{opencti=">=7.261210"}
+The password of the bootstrap admin never expires: the **Password validity duration in days** of the **Local** strategy does not apply to it, as `.env` sets that password. OpenCTI never stops the bootstrap admin at sign-in to ask for a new password.
 :::
 
 For the other ways back in (a platform administrator locked by `app:admin:externally_managed`, providers that fail since the upgrade to 7.260224, the IP allow list), see [If you are locked out](/opencti/administer/authentications/#if-you-are-locked-out).

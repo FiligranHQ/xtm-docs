@@ -34,7 +34,7 @@ By default, everyone whose markings and organization allow it can access an obje
 
 ::diagram{id=opencti-administer-authorized-members}
 
-Authorized members add a check; they do not replace the others. A member still needs the capabilities for the action and the markings of the object. Every restricted object must keep at least one member with **can manage**, so nobody creates an object no one can manage. Users with **Bypass all capabilities** always have full access.
+Authorized members add a check; they do not replace the others. A member still needs the capabilities for the action and the markings of the object. When you change the authorized members, OpenCTI refuses a list without a member with **can manage** who also has the capability to manage the object, such as **Manage authorized members** for knowledge. In a creation form, you must yourself be among the members with **can manage**. Users with **Bypass all capabilities** always have full access.
 
 ### Where they apply
 
@@ -52,21 +52,21 @@ Sharing dashboards and investigations works in Community Edition. Restricting kn
 
 For a knowledge object, such as a report or an organization, your role needs the **Manage authorized members** capability. On any object, you need **can manage** once it is restricted.
 
-1. Open the object and click the padlock, **Manage access restriction**, in its header. When the header has no room for it, and for a dashboard or an investigation, choose **Manage access restriction** in the actions menu (⋮).
+1. Open the object and click the padlock, **Manage access restriction**, in its header. For an organization, a dashboard or an investigation, and when the header has no room for the padlock, choose **Manage access restriction** in the actions menu (⋮).
 2. For a knowledge object, turn on **Activate access restriction**.
 3. Under **Add new specific access**, select a user, group or organization, choose its **Access right** and click **Add**. For an organization, **Advanced options** > **Groups restriction** narrows the access to the members of some groups.
-4. Click **Save**. The padlock shows the object is restricted.
+4. Click **Save**. On a report, a grouping or a case, the padlock shows the object is restricted.
 
-When you turn on the restriction, OpenCTI lists you with **can manage**, so that you keep control of the object. For reports, groupings, incident responses, requests for information and requests for takedown, you can also set authorized members in the creation form.
+When you turn on the restriction, OpenCTI lists you and the creator of the object with **can manage**, so that you keep control of it. Remove the creator if they must not keep access. For reports, groupings, incident responses, requests for information and requests for takedown, you can also set authorized members in the creation form.
 
 :::example[Keep an incident case to its responders]
 The incident response "Booking system intrusion at a hotel chain" holds exports of guest records from a member hotel. Until the investigation closes, only the SOC analysts who work it may change it, and the CTI analysts may read it to link it to Velvet Harbor.
 
-- **Activate access restriction**: on. You stay listed with **can manage**.
+- **Activate access restriction**: on. You and the creator of the case are listed with **can manage**.
 - **Add new specific access**: SOC analysts, **Access right** **can edit**, then **Add**.
 - **Add new specific access**: CTI analysts, **Access right** **can view**, then **Add**.
 
-After **Save**, other users no longer find the case in lists or searches, even members of the platform organization, unless they have **Bypass all capabilities**. A SOC analyst can change it only if their role also has **Create / Update knowledge**. The IP address, the domain and the Velvet Harbor intrusion set in the case stay visible to everyone their markings allow: restrict them too if they must stay hidden.
+After **Save**, other users no longer find the case in lists or searches, even members of the platform organization, unless they have **Bypass all capabilities** or are service accounts. The creator of the case keeps **can manage** unless you remove them. A SOC analyst can change it only if their role also has **Create / Update knowledge**. The IP address, the domain and the Velvet Harbor intrusion set in the case stay visible to everyone their markings allow: restrict them too if they must stay hidden.
 :::
 
 ### Rules that surprise people
@@ -91,6 +91,10 @@ A service account always gets **can edit**, even when it is listed with **can ma
 Users with **Bypass all capabilities** see every restricted object in :menu[Data > Restriction > Restricted entities], with the date the restriction was set, and can remove a restriction there. The list needs an Enterprise Edition license. **Restricted drafts** does the same for drafts.
 
 A playbook can also set or remove restrictions in bulk, with **Manage access restrictions** and **Remove access restrictions**: see [Playbook components](/reference/opencti/playbook-components/).
+
+:::only{opencti=">=7.261210"}
+A workflow can set or lift restrictions too. On reports, groupings, notes, incident responses, requests for information, requests for takedown and organizations, a transition can **Update authorized members** or **Remove access restriction**, and a status can do the same on enter or on exit. These actions require the Enterprise Edition. They can leave an object without a member with **can manage**: only users with **Bypass all capabilities** can then manage it. An object that gains or loses its restriction when its status changes comes from these actions: see [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
+:::
 
 ## Authorized members and the alternatives
 

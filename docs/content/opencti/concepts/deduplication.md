@@ -38,7 +38,15 @@ Every object has several identifiers, and a match on any of them is a match:
 The built-in Traffic Light Protocol (TLP) markings, TLP:CLEAR, TLP:GREEN, TLP:AMBER, TLP:AMBER+STRICT and TLP:RED, also hold in **Other STIX IDs** the IDs of the OASIS TLP 2.0 marking definitions, which many STIX producers use. A partner's bundle that marks a report with the OASIS ID of TLP:AMBER gets your TLP:AMBER marking. The upgrade adds these IDs to existing platforms, except an ID that another object of your platform already holds.
 :::
 
-Names are compared without case and without spaces around them: "Velvet Harbor" and "velvet harbor " give the same ID. Aliases, MITRE IDs and label values are compared the same way. Observables keep their case: a file name, a mutex name or a URL is only stripped of the spaces around it.
+Names are compared without case and without spaces around them: "Velvet Harbor" and "velvet harbor " give the same ID. Aliases, MITRE IDs and label values are compared the same way.
+
+:::only{opencti=">=7.260811"}
+Observables keep their case: a URL or another value is only stripped of the spaces around it, while a file name or a mutex name counts exactly as sent, spaces included.
+:::
+
+:::only{opencti="<7.260811"}
+In this version, observables keep their case and their spaces: a file name, a mutex name or a URL counts exactly as sent.
+:::
 
 Then the platform acts on what it found:
 
@@ -106,7 +114,8 @@ The abstract of a Note also contributes to its ID, with its content and creation
 For Attack Patterns, Campaigns, Channels, Courses of Action, Events, Incidents, Infrastructures, Intrusion Sets, Languages, Malware, Narratives, Threat Actors, Tools, Vulnerabilities, identities (except Security Platforms) and locations, each alias is an identifier too. An alias is not an identifier of an Attack Pattern or a Course of Action that has a MITRE ID, nor of a Position that has coordinates, because their ID does not come from the name. As a result:
 
 - Creating a Malware named like the alias of an existing Malware updates the existing one.
-- The names and aliases of a type form one set of unique values. Adding an alias that is already the name or an alias of another object of the same type fails with "This update will produce a duplicate". To bring the two together, [merge them](/opencti/use/enrich/merge/).
+- An incoming duplicate whose confidence allows the change can rename the object. When a feed at a confidence equal to or higher than Velvet Harbor's sends it under its alias "Harbor Mantis", the Intrusion Set takes the name Harbor Mantis, "Velvet Harbor" becomes an alias, and the aliases the feed sends are added. The next source that names Velvet Harbor still lands on this Intrusion Set, through the alias.
+- The names of a type and its aliases that count as identifiers form one set of unique values. Adding such an alias when it is already the name or an alias of another object of the same type fails with "This update will produce a duplicate". An alias that the rules of your administrator exclude is not checked. To bring the two together, [merge them](/opencti/use/enrich/merge/).
 
 For administrators: generic aliases, such as "APT" or a product name, can make unrelated objects meet. The `aliases_identifier_rules` key (`ALIASES_IDENTIFIER_RULES`) restricts which aliases count as identifiers, with a list of regular expressions per type in lower case, such as `intrusion-set`. Without a rule for a type, every alias counts. See [Functional customization](/reference/opencti/configuration/#functional-customization) in the configuration reference.
 
@@ -179,7 +188,16 @@ An incoming entity without a confidence keeps the stored confidence: the max con
 
 Three more rules complete the picture:
 
-- **Almost nothing is removed.** An upsert adds and replaces; it does not empty a field or remove a value. The exceptions: a synchronizer set to **Use perfect synchronization**, which replaces data exactly, see [Live streams](/opencti/use/ingest/streams/); a playbook whose **Manipulate knowledge** component removes or replaces values; upsert operations sent through the API by a user with **Bypass all capabilities**; and the coverage of a security coverage, always replaced by the incoming one.
+- **Almost nothing is removed.** An upsert adds and replaces; it does not empty a field or remove a value. The exceptions: a synchronizer set to **Use perfect synchronization**, which replaces data exactly, see [Live streams](/opencti/use/ingest/streams/); a playbook whose **Manipulate knowledge** component removes or replaces values; upsert operations sent through the API by a user with **Bypass all capabilities**; and the coverage information, always replaced by the incoming one.
+
+  :::only{opencti=">=7.261124"}
+  The coverage information replaced this way is that of a security coverage, of a security coverage result and of its has-covered relationships.
+  :::
+
+  :::only{opencti="<7.261124"}
+  In this version, the coverage information replaced this way is that of a security coverage and of a relationship.
+  :::
+
 - **Identifiers always accumulate, creators almost always.** Whatever the confidence, the source's STIX ID goes into **Other STIX IDs**, and the user or connector joins the **Creators**, unless all its groups have **Do not accumulate creators for the users of this group** (see [Organize users in groups](/opencti/administer/groups/)).
 - **Dates only widen.** When the confidence allows the change, the original creation date keeps the oldest value, a relationship keeps the earliest start time and the latest stop time, and a sighting keeps the earliest first seen and the latest last seen. See [Meaning of dates](/opencti/concepts/dates/#how-a-new-import-moves-the-dates), which also explains the dates that do not widen.
 

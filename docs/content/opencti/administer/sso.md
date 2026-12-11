@@ -17,7 +17,7 @@ Single sign-on (SSO) lets people log in to OpenCTI with their account in your id
 
 ## Before you start
 
-- Your platform has an Enterprise Edition license. Without it, you can still create providers in the interface, but OpenCTI refuses the logins through them: only local login (email and password) works.
+- Your platform has an Enterprise Edition license. Without it, you can still create providers in the interface, but OpenCTI refuses the logins through them, through the client certificate and through HTTP headers. Local login (email and password) keeps working.
 - Your role has the **Manage authentication** capability.
 - You have administrator access to your IdP, to register OpenCTI as a client application.
 - `app:base_url` is the public URL users reach OpenCTI at (see [Basic parameters](/reference/opencti/configuration/#basic-parameters)). Callback URLs are built from it.
@@ -58,6 +58,10 @@ Five rules explain most of what you will see:
 To keep groups added by hand, turn on **Extend platform groups**. At login, OpenCTI then adds or removes only the groups that appear in the mapping.
 :::
 
+:::only{opencti=">=7.261210"}
+A login through single sign-on or LDAP never asks for a password change. An account that logs in through a provider becomes a single sign-on account. When the local password it kept from before has expired, OpenCTI asks for a new one only when the user logs in with that password in the login form. See the password policy in [Configure the built-in strategies](/opencti/administer/authentications/#configure-the-built-in-strategies).
+:::
+
 :::example[Follow the first Entra ID login of an analyst]
 Ana Duval logs in for the first time with Microsoft Entra ID. The ID token returns `ana.duval@example.com` and the object ID of the Entra group mapped to CTI analysts. No account has this email, so OpenCTI creates one with the groups granted by default at user creation, then replaces them with CTI analysts, the only mapped group. Ana gets the Analyst role, a maximum confidence level of 75 and the TLP:AMBER clearance of that group. If an administrator later adds her to SOC analysts by hand, her next login removes it again, as rule 4 says.
 :::
@@ -80,7 +84,7 @@ After the migration, open each SAML provider and check **Want assertion signed**
 
 The [7.260224 migration notes](/deploy/upgrade/breaking-changes/opencti/7-260224-sso-migration/) cover the details.
 
-**Keep using the file.** Set `app:authentication:force_env` to `true` (see [Functional customization](/reference/opencti/configuration/#functional-customization)) and restart. OpenCTI then deletes the providers stored in the database and loads them from the file only. The interface can no longer change them, except the password policy and two-factor authentication. This mode is a deprecated safeguard: plan to move back to the interface.
+**Keep using the file.** Set `app:authentication:force_env` to `true` (see [Functional customization](/reference/opencti/configuration/#functional-customization)) and restart. OpenCTI then deletes the providers stored in the database, loads them from the file only, and turns local login on or off from the file. The interface can no longer change them. The other **Local** settings, two-factor authentication, and the client certificate and HTTP headers settings stay those of the interface: the file does not set them. This mode is a deprecated safeguard: plan to move back to the interface.
 
 In the file, each provider is an entry of `providers` with a `strategy`, an optional `identifier` and a `config`.
 
@@ -168,6 +172,10 @@ The group search returns the directory groups the user is a member of, and their
 If the IdP is down or a mapping is wrong, nobody can log in through SSO, administrators included. Keep a local administrator account, with a strong password stored in your vault, and use it only in that case.
 
 The platform administrator is the account defined by `app:admin:email` and `app:admin:password` (see [Basic parameters](/reference/opencti/configuration/#basic-parameters)). OpenCTI resets its password to `app:admin:password` at every start. Keep local login on until you have logged in through SSO with the right groups and organizations.
+
+:::only{opencti=">=7.261210"}
+The password of the platform administrator never expires, whatever the **Password validity duration in days** of the **Local** settings or a **Force password change date** set on it: OpenCTI never asks it for a new password before the platform opens.
+:::
 
 :::only{opencti=">=7.261127"}
 At every start, OpenCTI also checks `app:admin:password` against the password policy of the **Local** settings, unless `app:admin:externally_managed` is `true`. A password that fails it logs a warning; with `app:admin:secure_by_default` (`APP__ADMIN__SECURE_BY_DEFAULT`) set to `true`, the platform refuses to start instead, and refuses a new policy that the password does not meet. Choose an emergency password that meets your policy. See [Basic parameters](/reference/opencti/configuration/#basic-parameters).

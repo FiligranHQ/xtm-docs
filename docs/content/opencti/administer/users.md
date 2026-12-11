@@ -82,7 +82,7 @@ A service account has no password: its panel has no **Password** tab.
 A service account has no password: its **Password** tab is disabled.
 :::
 
-A level set on the user replaces the levels of their groups, even when it is lower, and also replaces the per-type levels of the groups. Without one, the user gets the highest level among their groups.
+A level set on the user replaces the levels of their groups, even when it is lower, and also replaces the per-type levels of the groups. Without one, the user gets the highest level among their groups. A user with **Bypass all capabilities** always has 100, whatever the levels of the user and their groups.
 
 To add or remove groups or organizations for many users at once, select them in the list, click **Update** in the toolbar, choose **Add** or **Remove**, then **Groups** or **Organizations**.
 
@@ -90,6 +90,10 @@ Click **Convert** on the user page to turn a user into a service account, or bac
 
 :::only{opencti=">=7.260811"}
 To make a user choose a new password at their next request, click **Force password change** in the **Password** tab. The button does not show while the account is **Locked**: set its **Account Status** to **Active** first. The user page then shows the date under **Password valid until**. Passwords can also expire on their own: see the password policy in [Manage login providers in the UI](/opencti/administer/authentications/#configure-the-built-in-strategies).
+:::
+
+:::only{opencti=">=7.261210"}
+A user whose password is due sets the new one on the login screen. Until they click **Update** there, their session can only change the password or log out, and saving it ends their other sessions. The date applies to the local password only: a single sign-on or LDAP user who gets a **Force password change date** from the toolbar changes it only after logging in with their local password, and the platform administrator never does.
 :::
 
 ::::only{opencti=">=7.261117"}

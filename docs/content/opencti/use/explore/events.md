@@ -43,6 +43,10 @@ Each line of the list also gives the **Assignees**, **Labels**, **Processing sta
 To hand a batch of incidents to an analyst, select them in the list, click **Update** in the toolbar, and add **Assignees** or **Participant** in one background task. See [Run a bulk action](/opencti/use/automate/background-tasks/#run-a-bulk-action).
 :::
 
+:::only{opencti=">=7.261210"}
+When an administrator has published a workflow for incidents, the **Processing status** of an incident, in its **Basic information**, shows its status and the transitions it can take: click one to move the incident to its next step, such as from triage to investigation. To move several incidents at once, select them in the list, click **Update**, choose the **Action type** **Replace** and the **Field** **Workflow transition**. See [Move an entity through its workflow](/opencti/use/automate/entity-workflows/#move-an-entity-through-its-workflow).
+:::
+
 ::screenshot{id=opencti-events-incident-overview alt="The Overview of the incident Unauthorized access to booking database: incident type Compromise and severity high, first seen on January 9, 2026 at 2:10 AM, reported by Grand Meridian Hotels, and an Entities distribution of the attack patterns, places, people, systems and threats linked to it."}
 
 The **Details** of an incident tell you how serious it is and what it was about:

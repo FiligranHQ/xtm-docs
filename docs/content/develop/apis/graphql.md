@@ -320,6 +320,10 @@ Some request headers change how a mutation runs:
 | `opencti-draft-id` | Runs the request inside this draft workspace instead of the live knowledge base. See [Prepare changes in a draft](/opencti/use/ingest/drafts/) |
 | `opencti-applicant-id` | Sent by a user with **Bypass all capabilities**, runs the request as this user, with this user's rights. From other users, it is only recorded in the origin of the change. Connectors and playbooks set it |
 
+:::only{opencti=">=7.261210"}
+A mutation that uploads a file, such as `uploadImport`, goes as a `multipart/form-data` request: send it with the header `apollo-require-preflight: true`. A platform with the [cross-site request forgery prevention](/deploy/operate/harden/#cross-site-request-forgery-prevention) on refuses with HTTP `400` an upload that carries neither this header nor `x-apollo-operation-name`. The prevention follows `app:graphql:csrf_prevention:enabled` (`APP__GRAPHQL__CSRF_PREVENTION__ENABLED`), which takes the value of `app:graphql:secure_by_default` when it is not set, `false` by default; xtm-docker sets neither key, so the prevention is off. The Python client adds `apollo-require-preflight` to its uploads. JSON requests are not concerned.
+:::
+
 ## Read the errors
 
 The API answers HTTP `200` even when a request fails. Read the `errors` array of the body: `message` says what happened, `extensions.code` gives the error type, and `extensions.data` the details, with the HTTP status the error stands for in `http_status`. When the failure is in one field, `data` holds `null` for that field and the rest of the answer is still there.
@@ -349,6 +353,10 @@ The errors you meet first:
 
 :::only{opencti=">=7.261207"}
 An indicator whose pattern the platform cannot parse fails with `FUNCTIONAL_ERROR` and a message such as `Indicator of type stix is not correctly formatted.`, on creation and when a script changes its `pattern`. OpenCTI checks the `stix`, `yara`, `sigma`, `snort`, `suricata` and `eql` pattern types. `extensions.data.doc_code` is `INCORRECT_INDICATOR_FORMAT`, and `extensions.data.reason` gives the error of the validator: its class, a colon, then its message, such as `ValueError:` followed by the messages of the STIX pattern validator, separated by semicolons. The reason stops at 1,000 characters. Read it to fix the pattern, then send the mutation again.
+:::
+
+:::only{opencti=">=7.261210"}
+A user account whose password has expired cannot work through a browser session opened with that password: every operation of the session that needs a logged-in user, in the playground too, fails with `PASSWORD_CHANGE_REQUIRED`, subscriptions included, except `meEdit` to change the password and `logout`. The public fields answer the session as they answer a visitor who is not logged in. The user sets a new password on the login screen of OpenCTI, which ends their other sessions. A token or the Basic authentication of that account gets `AUTH_REQUIRED`, except the token of an account that signs in through single sign-on or LDAP. The password of the administrator that the platform creates from its configuration (`app:admin:email`) never expires.
 :::
 
 :::only{opencti="<7.261127"}

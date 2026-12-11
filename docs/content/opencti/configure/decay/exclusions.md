@@ -40,6 +40,10 @@ Once an indicator falls under an exclusion rule, it stays there: deleting the ru
    A filter group, added with **Add Filter Group** and opened from its chip, offers the same keys. OpenCTI checks the filters when it saves the rule, and refuses a filter on a custom field that no longer exists.
    :::
 
+   :::only{opencti=">=7.261210"}
+   A filter on a date custom field compares the date the indicator is created with, or the one a source sends with it again: a field the source does not send counts as empty. **Within**, the operator a date filter starts with, takes a **From** and a **To**: dates, or relative dates such as `now-30d` and `now`, counted in UTC from the moment OpenCTI checks the rules. **Empty** selects the indicators without a value in the field, **Not empty** those with one.
+   :::
+
 5. Leave **Active** off for now and click **Create**. A rule is created inactive unless you turn on **Active**.
 6. Check the filters once more, then open the menu of the rule in the list and choose **Enable**.
 
@@ -87,7 +91,7 @@ For example, with a rule that filters on the creator of a trusted feed, an indic
 An indicator excluded at creation keeps the score its source or an analyst sets: no reaction point lowers it. An indicator that was already decaying when it moved under an exclusion rule keeps the reaction points of its decay rule: its score still falls, and it is revoked when it reaches the revoke score.
 
 :::only{opencti=">=7.261127"}
-Decay never revokes an indicator excluded at creation and computes no **Valid until** for it. A **Valid until** that its source sets still applies, and the indicator is revoked when that date passes. When a source sends the indicator again without a **Valid until**, the indicator keeps the date it has, including the one decay gave it before it moved under an exclusion rule. Only a new **Valid from** after that date removes it: the indicator then has no end date. A synchronizer set to **Use perfect synchronization** replaces the date with the one it receives when it also sends a new score; with the same score, the indicator keeps its date.
+Decay never revokes an indicator excluded at creation and computes no **Valid until** for it. A **Valid until** that its source sets still applies, and the indicator is revoked when that date passes. When a source sends the indicator again without a **Valid until** and what it sends still matches an active exclusion rule, the indicator keeps the date it has, including the one decay gave it before it moved under the rule. Only a new **Valid from** after that date removes it: the indicator then has no end date. When what the source sends matches no active exclusion rule and carries another score, the indicator gets the **Valid until** of the decay rule it would fall under. A synchronizer set to **Use perfect synchronization** replaces the date with the one it receives when it also sends a new score; with the same score, the indicator keeps its date.
 :::
 
 :::only{opencti="<7.261127"}

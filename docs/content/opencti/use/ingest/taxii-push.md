@@ -44,6 +44,10 @@ Then fill it in:
 
 :::
 
+:::only{opencti=">=7.261210"}
+**Create** opens the page of the new TAXII Push collection, under :menu[Integrations]: choose **Start** in the actions menu (⋮) at the top right of that page. A collection created from a configuration you import opens its page the same way.
+:::
+
 ::screenshot{id=opencti-ingest-taxii-push-create alt="The TAXII Push creation form has only a name, a description, the user responsible for data creation, the Accessible for field and the confidence-to-score switch."}
 
 ## Tell the partner how to push

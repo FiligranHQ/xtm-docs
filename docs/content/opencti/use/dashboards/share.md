@@ -35,6 +35,10 @@ Keep three rules in mind:
 The period and the values of the dashboard variables are frozen as well: you choose them under **Published values** when you create the public dashboard, and visitors cannot change them. See [Choose the published values](#choose-the-published-values).
 :::
 
+:::only{opencti=">=7.261210"}
+Disabling a public dashboard closes it completely: its link answers as if it did not exist, and gives neither the name nor the layout of the dashboard. Who shared it, its markings and the custom dashboard it comes from are given only to users who can open that custom dashboard.
+:::
+
 Check the widgets before you share, because a few of them do not work on the public page:
 
 - a **Bookmark** widget, or any widget of the **Activity & history** perspective, shows a message saying it is not supported;

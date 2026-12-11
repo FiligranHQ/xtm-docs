@@ -131,12 +131,18 @@ A mapper written outside the form, in an exported file or through the API, can c
 
 1. In the creation or edition panel, click **Test**. The **Testing JSON mapper** dialog opens.
 2. Select your sample file and click **Test**.
-3. Read the number of **Entities** and **Relationships** under **Objects found**, and the first 50 STIX 2.1 objects the mapper made.
+3. Read the number of **Entities** and **Relationships** under **Objects found**, and the STIX 2.1 objects the mapper made.
 
 :::
 
-:::only{opencti=">=7.260811"}
-The test stops after the first 50 objects the mapper makes: the numbers under **Objects found** count those objects only.
+:::only{opencti=">=7.261210"}
+The JSON mapper test maps a sample of the file for each representation. Each representation reads only the first 50 items its **Entity path mapping** selects, and stops once it has made 50 objects. The relationships, which the mapper makes last, therefore show in the result even when the file holds hundreds of entities. The numbers under **Objects found** count every object of the sample, and the dialog shows them all.
+
+A relationship whose ends sit after the first 50 items of their representations finds no object in the test, though the feed, which maps the whole response, makes it.
+:::
+
+:::only{opencti=">=7.260811 <7.261210"}
+The test stops after the first 50 objects the mapper makes: the numbers under **Objects found** count those objects only, and the dialog shows them. The mapper reads the representations in order, entities first and relationships last, so a file with many entities can fill the 50 objects before any relationship.
 :::
 
 :::only{opencti="<7.260811"}

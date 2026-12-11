@@ -101,7 +101,7 @@ Each platform registers itself with XTM One, then registers again every 5 minute
 
 Each module has two URLs, and the signed calls between them use both.
 
-- The **public URL** is the one users open in their browser. It is also the module's identity: every token a module signs names it as the issuer, and every token sent to a module must be addressed to it. xtm-docker builds it from `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT` in `.env`, and passes it as `APP__BASE_URL` to OpenCTI, `OPENAEV_BASE-URL` to OpenAEV, `XTM_ONE__PLATFORM_URL` to OpenCRQ, and `BASE_URL` to both XTM One containers.
+- The **public URL** is the one users open in their browser. It is also the module's identity: every token a module signs names it as the issuer. XTM One, OpenAEV and OpenCRQ refuse a token that is not addressed to them. OpenCTI checks the signature of a token, not its audience. xtm-docker builds it from `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT` in `.env`, and passes it as `APP__BASE_URL` to OpenCTI, `OPENAEV_BASE-URL` to OpenAEV, `XTM_ONE__PLATFORM_URL` to OpenCRQ, and `BASE_URL` to both XTM One containers.
 - The **internal URL** is only where the other containers connect: `http://opencti:8080`, `http://openaev:8080`, `http://opencrq:3002` and `http://xtm-one:4000`. The public host names therefore do not need to resolve inside Docker. OpenCRQ reads the public URL of OpenCTI and OpenAEV at the internal URL of its connection, with the connection's token: the `platform_url` of OpenCTI's settings, and the `platform_base_url` of OpenAEV's `GET /api/settings`, which are the `APP__BASE_URL` of OpenCTI and the `OPENAEV_BASE-URL` of OpenAEV. Its product switcher and the objects it shows open there. When OpenCRQ cannot read that URL, it links to the internal URL, which a browser outside Docker does not reach, and asks again a minute later. xtm-docker still sets `XTM__OPENCTI_URL` and `XTM__OPENAEV_URL` on the `opencrq` service: OpenCRQ no longer reads them. See [Plan the network](/deploy/plan/network/).
 
 When you publish the platforms on other URLs, change the three variables of each platform together, with the scheme set to `https` over TLS, as described in [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/). Keep these rules:
@@ -140,11 +140,25 @@ curl -s "http://localhost:$XTM_ONE_PORT/xtm/auth/metadata"
 The `issuer` is the public URL of XTM One, such as `https://xtm-one.example.com`, whatever URL you reach it on.
 :::
 
-If the assistant answers but every action on a platform's data fails with `401`, look for the reason in the XTM One logs: the message names the issuer, the audience or the key URL that did not match.
+If the assistant answers but every action on a platform's data is refused, look for the reason in the logs of that platform. XTM One signs a token for each of these actions, and the platform checks it: OpenAEV refuses it with `401`, OpenCTI with an `AUTH_REQUIRED` error.
+
+:::only{opencti=">=7.260811"}
+OpenCTI logs the reason under `Error resolving user by JWT`:
 
 ```bash
-docker compose logs xtm-one | grep "XTM JWT rejected"
+docker compose logs opencti | grep "Error resolving user by JWT"
 ```
+:::
+
+:::only{opencti="<7.260811"}
+This version of OpenCTI receives the `XTM One` API token instead, and logs the reason under `Error resolving user by token`:
+
+```bash
+docker compose logs opencti | grep "Error resolving user by token"
+```
+:::
+
+XTM One logs `XTM JWT rejected` only for the tokens the platforms send to it, naming the issuer, the audience or the key URL that did not match.
 
 ## Link OpenCTI and OpenAEV
 
@@ -239,6 +253,29 @@ XTM Composer deploys and runs the integrations that users choose in the interfac
 | `MANAGER__CREDENTIALS_KEY_FILEPATH` | `/keys/private_key.pem` | The RSA key that the `rsa-key-generator` service creates at the first start, in the `rsakeys` volume |
 
 Every other setting of XTM Composer is in [Configure XTM Composer](/deploy/integrations/configure-composer/).
+
+:::only{opencti=">=7.261210"}
+## Turn on the GraphQL CSRF prevention of OpenCTI
+
+OpenCTI 7.261210.0 adds a protection against cross-site request forgery (CSRF) on its `/graphql` endpoint: `app:graphql:csrf_prevention:enabled` (`APP__GRAPHQL__CSRF_PREVENTION__ENABLED`). When it is on, OpenCTI refuses with HTTP 400 a request with no `Content-Type`, or with `multipart/form-data`, `text/plain` or `application/x-www-form-urlencoded`, unless the request carries an `apollo-require-preflight` or `x-apollo-operation-name` header. The WebSocket endpoint is not checked. The key takes the value of `app:graphql:secure_by_default` (`APP__GRAPHQL__SECURE_BY_DEFAULT`), `false` by default. xtm-docker sets neither key, so the protection is off.
+
+The links of the modules react differently when you turn it on:
+
+- OpenAEV, OpenCRQ and XTM Composer call OpenCTI with JSON requests: the protection lets them through.
+- The connectors send `apollo-require-preflight` with their file uploads from the `pycti` of OpenCTI 7.261210.0. A connector built on an older `pycti` gets HTTP 400 on each upload: deploy the connector images of your OpenCTI version.
+- XTM One sends its file uploads to OpenCTI without either header. OpenCTI refuses them, and the AI agent reports `OpenCTI upload failed (HTTP 400)`: a file attached to an entity, an intake form or a dashboard imported, an exclusion list created from values. Its other calls to OpenCTI go through.
+
+Turn the protection on when no AI agent of XTM One uploads files to your OpenCTI, then run `docker compose up -d opencti`:
+
+```yaml
+services:
+  opencti:
+    environment:
+      - APP__GRAPHQL__CSRF_PREVENTION__ENABLED=true
+```
+
+`APP__GRAPHQL__SECURE_BY_DEFAULT=true` turns it on too: set `APP__GRAPHQL__CSRF_PREVENTION__ENABLED=false` beside it to keep the uploads of XTM One working.
+:::
 
 ## What's next
 

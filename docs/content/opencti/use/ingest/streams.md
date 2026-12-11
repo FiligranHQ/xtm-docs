@@ -50,6 +50,10 @@ Then fill it in:
 
 :::
 
+:::only{opencti=">=7.261210"}
+**Create** opens the page of the new OpenCTI stream, under :menu[Integrations]: choose **Start** in the actions menu (⋮) at the top right of that page. A stream created from a configuration you import, or from an XTM Hub link, opens its page the same way.
+:::
+
 :::example[Receive the hospitality stream of the national CERT]
 Example CERT runs its own OpenCTI instance and shares a live stream named "Hospitality sector" with its members. It gave your team a token of a user who can read that stream.
 

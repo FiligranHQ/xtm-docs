@@ -20,8 +20,18 @@ The XTM Hub library holds ready-made OpenCTI content, published by Filigran and 
 | Start with a useful home view | Custom dashboards | The imported dashboard, in :menu[Dashboards] |
 | Automate a common task | Playbooks | The imported playbook, stopped, in :menu[Data > Processing > Automation] |
 | Change how an entity type looks | Custom views | :menu[Settings > Customization] |
-| Ingest a source without code | CSV, RSS and Trusted Automated Exchange of Intelligence Information (TAXII) feeds, OpenCTI-to-OpenCTI synchronizers | A prefilled creation form; once closed, the deployed integrations of :menu[Integrations] |
+| Ingest a source without code | CSV, RSS and Trusted Automated Exchange of Intelligence Information (TAXII) feeds, OpenCTI-to-OpenCTI synchronizers | A prefilled creation form |
 | Add a connector | Connectors of the catalog | The catalog page of the connector, with the deployment dialog open |
+
+:::only{opencti=">=7.261210"}
+Once you create a feed or a synchronizer from its prefilled form, its page opens in :menu[Integrations]. Closing the form without creating anything takes you to the **Deployed** tab of :menu[Integrations] instead.
+
+A connector opens with its deployment dialog only when XTM Composer can deploy that connector on your version of OpenCTI. Otherwise, the catalog page of the connector opens alone.
+:::
+
+:::only{opencti="<7.261210"}
+Once you close the prefilled form of a feed or a synchronizer, whether you created it or not, the **Deployed** tab of :menu[Integrations] opens.
+:::
 ::::
 
 ::::only{opencti="<7.260811"}
@@ -41,7 +51,7 @@ There are two ways in:
 - **From the XTM Hub.** Click deploy on an item. The XTM Hub opens OpenCTI on a deployment link. OpenCTI downloads the file from the XTM Hub, imports it and takes you to the result.
 - **From OpenCTI.** Screens that accept library content have an **Import from Hub** button, which opens the matching part of the library. You find it on the dashboards list and on the feed and synchronizer screens, for example. The button only shows when your browser reaches the XTM Hub.
 
-The import runs as you, so you need the right to create that kind of content: the capability for each kind is listed in [Who can deploy content](/opencti/configure/xtm-hub/#who-can-deploy-content). Without it, the import stops with a message saying you do not have the rights to create that content.
+The import runs as you, so you need the right to create that kind of content: the capability for each kind is listed in [Who can deploy content](/opencti/configure/xtm-hub/#who-can-deploy-content). Without it, the import of a dashboard, a playbook or a custom view stops with a message saying you do not have the rights to create that content. A feed or a synchronizer form may still open: creating it then fails with the platform's generic permission error.
 
 When the platform is not connected, or has lost its connection, a **Connectivity lost** dialog says the XTM Hub connection is unavailable. With **Manage XTM Hub**, it offers **Reconnect**; otherwise it asks you to contact your administrator. When the download or the import fails, a message says so, such as **An error occurred while importing dashboard** or **An error occurred while importing playbook**, and you land back on the home page or on the list of that content.
 
@@ -50,9 +60,17 @@ When the platform is not connected, or has lost its connection, a **Connectivity
 Content from the library is a starting point, not a finished setup.
 
 - **Playbooks arrive stopped.** Check that the labels, markings, connectors, notifiers and templates they refer to exist on your platform, then start them. See [Create a playbook](/opencti/use/automate/playbooks/create/).
-- **Feeds need your settings.** Review the schedule, the author and the markings of a feed in its creation form before you save it.
+- **Feeds need your settings.** Review the schedule of a feed and the user that creates its data in its creation form before you save it. A CSV or RSS feed also sets markings, and an RSS feed an author.
 - **Dashboards follow access rights.** A dashboard shows only the data its viewer may see, so a widget can look empty to a user with restricted access. Share it with [authorized members](/opencti/administer/sharing/).
-- **Connectors deploy through XTM Composer.** Without it, the catalog says so. See [XTM Composer](/deploy/integrations/composer/).
+- **Connectors deploy through XTM Composer, on an Enterprise Edition platform.** Without a running XTM Composer, the deployment form of a connector has no **Create** button, and an Enterprise Edition platform shows a warning on the catalog. See [XTM Composer](/deploy/integrations/composer/).
+
+:::only{opencti=">=7.261210"}
+- **Community Edition shows the connector form read-only.** On Community Edition, the deployment form of a connector is read-only and says so.
+:::
+
+:::only{opencti=">=7.260811"}
+- **The XTM Composer warning can be dismissed.** Once you dismiss it, your browser no longer shows it, even while XTM Composer is still missing.
+:::
 
 :::only{opencti=">=7.260811"}
 - **Community connectors are not supported by Filigran.** The catalog page of a connector reads **Supported by Filigran** or **Supported by Community**. Deploying a community connector opens **Deploy a Community Connector**, where you acknowledge that you deploy it at your own risk. Read its source code before you give it credentials.
@@ -61,7 +79,7 @@ Content from the library is a starting point, not a finished setup.
 ::::only{opencti=">=7.260811"}
 ## Stay informed of new content
 
-Connected platforms receive the [Follow what XTM Hub publishes](/opencti/configure/xtm-hub/news-feed/): a notification each time the library publishes new content, such as a dashboard or a playbook.
+A platform connected to the XTM Hub fetches the news of the library every hour. Each user gets a notification of the new content, such as a dashboard or a playbook, unless they turned that kind of news off. See [Follow what XTM Hub publishes](/opencti/configure/xtm-hub/news-feed/).
 ::::
 
 ## What's next

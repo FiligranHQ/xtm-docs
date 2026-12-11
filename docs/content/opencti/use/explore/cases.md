@@ -90,13 +90,21 @@ As a team lead, remove the **Assignees** filter and set **Due date** to **From**
 
 Any user can send the CTI team a feedback: in the top bar, open **Profile** and choose **Feedback**. The feedback holds a description, a **Rating** and the **Entities** it is about. It arrives in :menu[Cases > Feedbacks] as a case to solve, often about a gap or an inconsistency in the knowledge.
 
-:::steps
+::::steps
 
 1. Open :menu[Cases > Feedbacks] and click a feedback.
 2. Read the description and the **Rating** in **Details**, and open the entities it points to.
-3. Fix the knowledge, write a note on the feedback to record what you did, and update its status with **Update**.
+3. Fix the knowledge, write a note on the feedback to record what you did, and move the feedback to its next status.
 
-:::
+   :::only{opencti=">=7.261210"}
+   When an administrator published a workflow for feedbacks, take its transition from the **Processing status** of the **Overview**: the **Status** field of **Update** is read-only. Without a published workflow, click **Update** and choose its **Status**. See [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
+   :::
+
+   :::only{opencti="<7.261210"}
+   Click **Update** and choose its **Status**.
+   :::
+
+::::
 
 The **Related entities** card of a feedback's **Overview** lists the entities it is about. With **Create / Update knowledge**, **Add an entity to this container** opens the **Add entities** panel, to attach the entity the user forgot or the one you created to fix the gap.
 

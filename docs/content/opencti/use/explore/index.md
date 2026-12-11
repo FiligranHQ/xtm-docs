@@ -86,6 +86,10 @@ The header names the object, lists its aliases (**add alias** adds one) and grou
 
 **Delete** sits in the actions menu (⋮). **Share with an organization** and **Enroll in playbook** are header buttons, and join that menu when the header already shows three buttons. **Enrichment** is a header button on containers and an item of the menu on the other types. Containers add **Manage access restriction**, to limit who can see them: a padlock button in the header or, when the header has no room, an item of the actions menu. Organizations offer it in the actions menu. See [Sharing models](/opencti/administer/sharing/). Changing knowledge requires **Create / Update knowledge**, and deleting it requires **Delete knowledge**.
 
+:::only{opencti=">=7.261210"}
+**add alias**, and the cross that removes an alias, show only when you may change the object: your role has **Create / Update knowledge** and the object's authorized members, if any, let you edit it. Otherwise the aliases are read-only.
+:::
+
 ### Tabs
 
 Each type shows the tabs that make sense for it, in this order:
@@ -130,6 +134,12 @@ Administrators can add [custom views](/opencti/use/dashboards/custom-views/) to 
 | **Processing status** | Where the object stands in your team's workflow |
 | **Revoked** | Whether the source withdrew the object |
 | **Labels**, **Creators**, **Standard STIX ID**, **Other STIX IDs** | Your tags, the users or connectors that created it, and its identifiers |
+
+:::only{opencti=">=7.261210"}
+When the type has a published workflow, **Processing status** also shows the transitions the object can take, to move it to its next step: see [Move an entity through its workflow](/opencti/use/automate/entity-workflows/#move-an-entity-through-its-workflow).
+
+The **Standard STIX ID** is the identifier OpenCTI computes from the object's main attributes. The brush icon next to it opens **Other STIX IDs**, the identifiers the same object received elsewhere, such as from a source that named it with another ID or from an object merged into it; the icon is grayed out when there are none. Any reader can open the list; removing an identifier requires **Create / Update knowledge**.
+:::
 
 [Reliability and confidence](/opencti/concepts/reliability-confidence/) explains the two scales, and [Meaning of dates](/opencti/concepts/dates/) explains every date. Administrators can change the order and width of these cards for each type: see [Customize entity types](/opencti/configure/entities/#rearrange-the-overview).
 
@@ -240,6 +250,10 @@ Click a line in a list to open the relationship. Its page reads like a statement
 - **Linked entities**: the objects linked to the relationship itself rather than to either end, such as an observable that supports it. **Add relationship** links more.
 - **Latest containers about the object**, **External references** and **Notes about this relationship**: the sources of the link, and what analysts wrote about it.
 
+:::only{opencti=">=7.261210"}
+The **Details** of a relationship also give its **Standard STIX ID**, as for an object, with a button to copy it, for example to look up the relationship in a STIX bundle. Its **Other STIX IDs** are read-only: a relationship offers no way to remove one.
+:::
+
 :::only{opencti=">=7.261109"}
 In the **Create a relationship** panel that **Add relationship** opens, select one or several objects in the table, which you can search and filter, then click **Continue** and choose the relationship type: OpenCTI creates one relationship per object, and offers only the types valid for all of them. **Create an entity** and **Create an observable** add an object that does not exist yet.
 :::
@@ -279,6 +293,10 @@ Markdown fields, here and in descriptions, accept images: paste them, drop them 
 ### Entities, Observables and Relationships
 
 Containers list what they hold in tables, with search and filters: **Entities** for STIX domain objects, **Observables** for STIX cyber observables, **Relationships** for the relationships. A line shows whether the object was added directly or by an [inference rule](/opencti/use/enrich/inferences/).
+
+:::only{opencti=">=7.261210"}
+**Relationships** also lists the relationships that start from or point to the container itself, even when the container does not hold them, such as an incident `related-to` the request for takedown a form created. Removing these lines from the container changes nothing: when you remove a selection from the container, the **Launch a background task** dialog counts the relationships only linked to the container and leaves them unchanged.
+:::
 
 :::only{opencti="<7.261119"}
 No container has a **Relationships** tab: they show **Entities** and **Observables** only.

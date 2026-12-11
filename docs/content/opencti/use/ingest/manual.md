@@ -140,6 +140,10 @@ When AI is available on your platform, text fields such as **Description** offer
 
 Open the new entity: its **Overview** shows the fields you set, and its **Knowledge** tab shows its relationships. In a container, the **Entities** tab lists what you added.
 
+:::only{opencti=">=7.261210"}
+An entity whose type has a published workflow starts at the starting status of that workflow. Its **Overview** shows that status under **Processing status**, with the transitions that move the entity on. See [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
+:::
+
 ## What's next
 
 - [Create knowledge with forms](/opencti/use/ingest/forms/), for knowledge you submit often.

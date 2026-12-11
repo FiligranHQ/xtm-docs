@@ -11,7 +11,7 @@ migrated_from:
   - opencti:/deployment/connectors/
 ---
 
-A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261207.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
+A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261210.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
 
 ::diagram{id=develop-integration-model-connectors}
 
@@ -33,9 +33,20 @@ The first and the last types run on their own; the others wait for the platform.
 - A self-triggered connector calls `helper.schedule_iso(message_callback, duration_period)`: the helper runs the callback now, then every `CONNECTOR_DURATION_PERIOD`. A stream connector calls `helper.listen_stream(message_callback)`.
 - A platform-triggered connector calls `helper.listen(message_callback)`: the helper calls `message_callback(data)` for each job and reports the string it returns as the result of the job.
 
+:::only{opencti=">=7.261210"}
+When the callback of a platform-triggered or stream connector raises, the helper reports the exception to the platform as an error of the connector, with its next ping, as it does for a scheduled run. [Report a failed run](/develop/build/connector/#report-a-failed-run) gives the code and the criticity an exception gets.
+
+- A platform-triggered connector logs the exception, closes the job in error with the text of the exception, and takes the next job. Each ping sends the errors raised since the ping before.
+- A stream connector goes on when the exception carries a `criticity` of 30 or less: the helper logs it and saves the position of the event as handled. A higher criticity, or none, stops the stream: the helper sends the error with an immediate ping and does not save the event, so a restart reads it again.
+:::
+
+:::only{opencti="<7.261210"}
+When the callback of a platform-triggered connector raises, the helper closes the job in error with the text of the exception and takes the next job. An exception in the callback of a stream connector stops the stream, without saving the event, so a restart reads it again.
+:::
+
 ## What the callback receives
 
-The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261207.0.
+The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261210.0.
 
 ::::tabs
 :::tab[Enrichment]
@@ -132,7 +143,7 @@ A public live stream without a public user follows the platform's `app:data_shar
 
 The worker writes each object with the confidence level of the user it writes as:
 
-- A new object gets the confidence of the bundle, capped at the user's maximum confidence level, or at the maximum set for its entity type when the user or its groups override it. An object without `confidence` gets that same maximum.
+- A new object gets the confidence of the bundle, capped at the user's maximum confidence level, or at the maximum set for its entity type when an override applies: the user's own override for that type, or, when the user has no maximum confidence level of its own, the highest override among its groups. An object without `confidence` gets that same maximum. A user that bypasses capabilities is never capped.
 - An existing object takes the new values only when the new confidence is at least the one it has. With a lower confidence, the worker still fills the fields that are empty, adds the labels and external references, and records the new STIX identifiers and creators, but changes nothing else. The author changes only with a strictly higher confidence.
 
 :::only{opencti=">=7.261127"}

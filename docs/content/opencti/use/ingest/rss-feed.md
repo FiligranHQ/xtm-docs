@@ -64,6 +64,10 @@ Then fill it in:
 
 :::
 
+:::only{opencti=">=7.261210"}
+**Create** opens the page of the new RSS feed, under :menu[Integrations]: click **Start** at the top right of that page, next to the actions menu (⋮). A feed created from a configuration you import, or from an XTM Hub link, opens its page the same way.
+:::
+
 :::only{opencti=">=7.261127"}
 A feed you take from a full configuration bundle opens this form already filled in, **Verify SSL certificate** included. **Default author** is filled when your platform holds the same author, and **Default marking definitions** keeps the markings your platform has. See [Share feed configurations](/opencti/use/ingest/#share-feed-configurations).
 :::
@@ -111,6 +115,10 @@ A feed of a site on your internal network fails when your platform engineer bloc
 
 :::only{opencti=">=7.261207"}
 A feed whose site redirects to a host of the URI deny list fails its run too: the platform checks each redirect against the list, and the feed's **Logs** show `Feed execution failed` with the error `This URI is not allowed for ingestion.` See [URI deny list](/opencti/use/ingest/feed-options/#uri-deny-list).
+:::
+
+:::only{opencti=">=7.261210"}
+A feed larger than about 512 MB cannot be read: the platform stops the download as soon as it goes over the limit, and the feed's **Logs** show `Feed execution failed` with the error code `ERR_CONTENT_LENGTH_EXCEEDED`. Ask the site for a feed that lists only its recent articles. See [Response size limit](/opencti/use/ingest/feed-options/#response-size-limit).
 :::
 
 ## What's next

@@ -50,6 +50,10 @@ The [OpenCTI-Platform/connectors](https://github.com/OpenCTI-Platform/connectors
 | `container_type` | Connector type | `EXTERNAL_IMPORT`, `INTERNAL_ENRICHMENT`, `INTERNAL_IMPORT_FILE`, `INTERNAL_EXPORT_FILE`, `INTERNAL_ANALYSIS` or `STREAM` |
 | `config_schema` | JSON Schema | Filled from `connector_config_schema.json` by the catalog build |
 
+:::only{opencti=">=7.261210"}
+A manifest can also set `error_observability`, a boolean, when the connector reports its errors to OpenCTI. With `true`, its card and its line in the **Available** tab of :menu[Integrations] show an icon whose tooltip reads **This connector reports its errors to OpenCTI**. So does each connector XTM Composer deploys from it, in the **Deployed** tab. `false`, a value that is not a boolean, or no key shows nothing. The key only declares: pycti does not read it. The hospitality threat feed connector reports the exceptions of its runs, as [Report a failed run](/develop/build/connector/#report-a-failed-run) shows, so its manifest can set `"error_observability": true`.
+:::
+
 The manifest of the hospitality threat feed connector:
 
 ```json
@@ -92,7 +96,7 @@ A JSON Schema (draft 2020-12) of type `object`. Each property is a setting, name
 | `deprecated: true` | Hidden from the form |
 | `additionalProperties` | No effect: OpenCTI keeps only the settings the schema lists, whatever its value. List every setting the connector reads |
 
-OpenCTI checks every deployment against the schema when you create or update it, and refuses an invalid one with a notification that names the field, such as `Missing required field`. A few settings never appear in the form: `OPENCTI_URL`, which XTM Composer sets, `OPENCTI_TOKEN` and `CONNECTOR_TYPE`, which the platform sets, and `CONNECTOR_RUN_AND_TERMINATE`, which nothing sets: the connector runs with its own default. `CONNECTOR_ID` comes from the deployment, and the default of `CONNECTOR_NAME` becomes the default display name. `OPENCTI_TOKEN` is a token of the deployment's service account, which OpenCTI creates and encrypts for XTM Composer.
+OpenCTI checks every deployment against the schema when you create or update it, and refuses an invalid one with a notification that names the field, such as `Missing required field`. A few settings never appear in the form: `OPENCTI_URL`, which XTM Composer sets, `OPENCTI_TOKEN` and `CONNECTOR_TYPE`, which the platform sets, and `CONNECTOR_RUN_AND_TERMINATE`, which nothing sets: the connector runs with its own default. `CONNECTOR_ID` comes from the deployment, and the default of `CONNECTOR_NAME` becomes the default display name, followed by `-2`, `-3`... when the connector is already deployed. `OPENCTI_TOKEN` is a token of the deployment's service account, which OpenCTI creates and encrypts for XTM Composer.
 
 The schema of the hospitality threat feed connector:
 
@@ -227,6 +231,10 @@ The result, `example-cert-catalog.json`, starts like this:
 
 :::only{opencti=">=7.261119"}
 OpenCTI also reads a newer catalog format, marked with `"manifest_schema_version": "1"`, where each contract carries `version`, `image_name`, `image_type`, `min_version` and `max_version`, and puts `playbook_supported` and `max_confidence_level` under `additional_properties`. Write the format above unless you generate catalogs with the tools of the connectors repository.
+:::
+
+:::only{opencti=">=7.261210"}
+In the `"manifest_schema_version": "1"` format too, `error_observability` sits at the root of each contract, not under `additional_properties`.
 :::
 
 ## Load your catalog

@@ -101,6 +101,10 @@ Bulk search looks for a case-insensitive exact match, not a partial one, in thes
 
 The same search bar finds threats, reports and any other object by name. It searches all STIX domain objects and STIX cyber observables you can access. Results are sorted by relevance: matches in the name, the abstract and the identifiers come first, then in the description, then in other attributes such as the aliases. Narrow them with filters, for example on the entity type or the author, as in any list. Pasting an internal or STIX identifier finds its object.
 
+:::only{opencti=">=7.261210"}
+From the search bar, an identifier can also open its object directly: see [Open an object from its identifier](#open-an-object-from-its-identifier).
+:::
+
 Every word you type gets an implicit trailing wildcard: `apt2` also finds `apt28` and `apt29`. You can also use:
 
 | Syntax | Effect | Example |
@@ -138,12 +142,40 @@ The search bar also finds the pages of the platform, such as a list, a tab or a 
 
 ::screenshot{id=opencti-search-application-pages alt="The top bar search with blocklist typed: under the field, the Search: blocklist line, then the pages Indicators, under Observations, and CSV feeds, under Data > Data sharing, each with the keyword blocklist in quotes."}
 
-The list only holds the pages you can open, as your capabilities, the license and the current draft allow, and leaves out the entity types your administrator hid. Without the **Access knowledge** capability, the list has no **Search** line, and Enter does nothing until you highlight a page.
+The list only holds the pages you can open, as your capabilities, the license and the current draft allow, and leaves out the entity types your administrator hid.
+
+:::only{opencti="<7.261210"}
+Without the **Access knowledge** capability, the list has no **Search** line, and Enter does nothing until you highlight a page.
+:::
+
+:::only{opencti=">=7.261210"}
+As you type, the first line of the list is highlighted: Enter runs it, and the down arrow moves to the next line. Without the **Access knowledge** capability, the list has no **Search** line, so Enter opens the first page. When you type an identifier, a **Go to** line comes before **Search**: see [Open an object from its identifier](#open-an-object-from-its-identifier).
+:::
 
 When you press Enter on a keyword instead, the **Knowledge search** tab shows the matching pages in an **Application pages** card above the results: two pages first, then up to ten with **Show more**.
 
 :::example[Find where the blocklist is published]
 A member hotel asks which feed carries your blocklist, and you no longer remember the menu of the feeds. Type `blocklist` in the search bar. Under the **Search** line, the list shows **Indicators**, under :menu[Observations], and **CSV feeds**, under :menu[Data > Data sharing], both with the keyword “blocklist”. Click **CSV feeds**: the list of the CSV feeds the platform publishes opens, and the search bar is empty again.
+:::
+::::
+
+::::only{opencti=">=7.261210"}
+## Open an object from its identifier
+
+When a bundle, a log or a link gives you the identifier of an entity, an observable or a relationship, the search bar opens its page directly instead of a list of results. It accepts the **Standard STIX ID**, one of the **Other STIX IDs**, or the internal ID.
+
+:::steps
+1. Paste the identifier in the search bar: a STIX ID such as `report--` followed by a UUID, or an internal ID, which is a UUID alone.
+2. Read the list under the field. Its first line, **Go to** followed by the identifier, is highlighted. The **Search** line comes next.
+3. Press Enter, or click the **Go to** line. The page of the object opens and the search bar empties. A relationship or a sighting opens on the page of one of its entities.
+:::
+
+::screenshot{id=opencti-search-go-to-id alt="The top bar search with the STIX ID of a security coverage pasted: under the field, the highlighted Go to line for that identifier, then the Search line for the same identifier."}
+
+When nothing you can access has this identifier, Enter runs a keyword search for it instead. The same happens for an object without a page of its own. To see the search results rather than the object, highlight the **Search** line with the arrow keys and press Enter.
+
+:::example[Open the security coverage a colleague points you to]
+A colleague asks you to review the defenses tested against Velvet Harbor, and sends only the STIX ID `security-coverage--6f3a9c1e-2b4d-4e8f-9a1c-3d5e7f9b1c2d`. Paste it into the search bar: the list shows the **Go to** line for this identifier, highlighted, above the **Search** line. Press Enter. The security coverage **Coverage of Velvet Harbor targets hotel booking systems** opens, and the search bar is empty again.
 :::
 ::::
 

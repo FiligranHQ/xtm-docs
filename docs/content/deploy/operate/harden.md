@@ -28,7 +28,7 @@ In xtm-docker, the platforms take their settings from `docker-compose.yml`. Put 
 
 ## Close Elasticsearch and Redis to the network
 
-xtm-docker publishes the ports of the shared services on every interface of the host. Two of them have no authentication: Elasticsearch, on port 9200, runs with `xpack.security.enabled=false`, and Redis, on port 6379, has no password. Anyone who reaches these ports reads and changes all the data. The platforms reach them on the Docker network, so the published ports are not needed.
+xtm-docker publishes the ports of Elasticsearch, Redis, RabbitMQ and the S3 storage on every interface of the host; PostgreSQL stays on the Docker network. Two of them have no authentication: Elasticsearch, on port 9200, runs with `xpack.security.enabled=false`, and Redis, on port 6379, has no password. Anyone who reaches these ports reads and changes all the data. The platforms reach them on the Docker network, so the published ports are not needed.
 
 :::steps
 1. Remove the published ports in `docker-compose.override.yml`. If the file already has `ports` for these services, replace them. The `!reset` tag needs Docker Compose 2.24 or later.
@@ -62,7 +62,7 @@ RabbitMQ (5672, and 15672 for its management interface) and S3 storage (9000) ar
 The health endpoints of OpenCTI and OpenAEV answer only with their key; those of XTM One and OpenCRQ need none. See [Check that the platforms are healthy](/deploy/operate/health-probes/).
 
 - OpenCTI refuses every call while its key is empty or `ChangeMe`. Keep a random `OPENCTI_HEALTHCHECK_ACCESS_KEY`, and do not set it to `public` on a network you do not trust.
-- OpenAEV accepts its default key, `ChangeMe`, and xtm-docker falls back to it when `OPENAEV_HEALTHCHECK_KEY` is missing from `.env`. Set a random value.
+- OpenAEV accepts its default key, `ChangeMe`, which `.env.sample` holds: set a random value, as the `init` command of [Install with Docker Compose](/deploy/install/docker-compose/) does. Without `OPENAEV_HEALTHCHECK_KEY` in `.env`, OpenAEV gets an empty key and refuses every health call.
 
 ## Limit who gets an OpenCRQ account
 
@@ -205,7 +205,7 @@ Turn it on in a staging platform first, and check that the screens and the integ
 - APP__GRAPHQL__ARMOR_PROTECTION__BLOCK_FIELD_SUGGESTION=true
 ```
 
-:::only{opencti=">=7.261109"}
+::::only{opencti=">=7.261109"}
 ### Secure GraphQL defaults
 
 `app:graphql:secure_by_default` (`APP__GRAPHQL__SECURE_BY_DEFAULT`) turns on, in one setting, the GraphQL protections you have not set yourself:
@@ -216,6 +216,12 @@ Turn it on in a staging platform first, and check that the screens and the integ
 | The [GraphQL playground](#graphql-playground) is off, and introspection with it | `app:graphql:playground:enabled` |
 | The WebSocket endpoint accepts subscriptions only, the operations the interface sends there; a query or a mutation sent over WebSocket gets `Only subscriptions are allowed over WebSocket` | |
 
+:::only{opencti=">=7.261210"}
+| When `app:graphql:secure_by_default` is `true` | Overridden by |
+| --- | --- |
+| The [cross-site request forgery prevention](#cross-site-request-forgery-prevention) is on: file uploads without one of its headers are refused | `app:graphql:csrf_prevention:enabled` |
+:::
+
 It is `false` by default, and OpenCTI logs a warning at each start while it is: `GraphQL secure defaults are disabled for the protections that do not set their own option`. A later version turns it on by default. Turn it on in a staging platform first, then in production, and set the other keys only where you need an exception:
 
 ```yaml
@@ -224,6 +230,30 @@ It is `false` by default, and OpenCTI logs a warning at each start while it is: 
 ```
 
 Here the armor protection is on and WebSocket carries only subscriptions, while the playground stays available to your analysts.
+
+:::only{opencti=">=7.261210"}
+The secure GraphQL defaults also turn on the cross-site request forgery prevention, which refuses the file uploads of older clients. Check your connectors and scripts first, as [Cross-site request forgery prevention](#cross-site-request-forgery-prevention) describes.
+:::
+::::
+
+:::only{opencti=">=7.261210"}
+### Cross-site request forgery prevention
+
+The GraphQL cross-site request forgery (CSRF) prevention protects your users from another website that makes their browser send a request to OpenCTI with their session cookie. A browser sends such a request without asking OpenCTI first only when it is a "simple" request: a `multipart/form-data` file upload, a `text/plain` or `application/x-www-form-urlencoded` body, or a body without a `Content-Type`. Once the prevention is on, the GraphQL HTTP endpoint refuses these requests unless they carry an `x-apollo-operation-name` or `apollo-require-preflight` header, which a page of another website cannot add. JSON requests and the WebSocket endpoint are not affected.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `app:graphql:csrf_prevention:enabled` (`APP__GRAPHQL__CSRF_PREVENTION__ENABLED`) | The value of `app:graphql:secure_by_default`, `false` by default | `true` refuses the simple requests without one of the two headers, with an HTTP 400 error that starts with `This operation has been blocked as a potential Cross-Site Request Forgery (CSRF)` |
+
+xtm-docker sets neither key: the prevention is off. Without it, only the `SameSite` attribute of the session cookie, `app:https_cert:cookie_samesite`, `lax` by default, keeps the browser from sending the cookie with these requests, and not when it is `none`: see [Cookies](/opencti/administer/cookies/).
+
+The interface sends `x-apollo-operation-name` with every request, and pycti 7.261210 or later sends `apollo-require-preflight` with its file uploads. Before you turn it on, update the connectors and scripts that upload files with an older pycti, and add the header to the other clients that send files. XTM One, at the version this documentation describes, sends its file uploads to OpenCTI without either header: they are refused too.
+
+```yaml
+- APP__GRAPHQL__CSRF_PREVENTION__ENABLED=true
+```
+
+Here a page of another website can no longer upload a file to OpenCTI in the name of a signed-in analyst, while the interface and the connectors on pycti 7.261210 keep uploading.
 :::
 
 ::::only{opencti=">=7.261119"}
@@ -349,6 +379,10 @@ Set it to `false` to also make browsers load every resource of the platform over
 
 :::only{opencti="<7.261119"}
 `app:allow_unsecure_http_resources` is `true` by default. Set it to `false` to make browsers load every resource of the platform over HTTPS: OpenCTI then sends the `upgrade-insecure-requests` directive.
+:::
+
+:::only{opencti=">=7.261210"}
+The pages of the platform check that the XTM Hub of `xtm:xtmhub_url` is reachable. When that address has a port other than the default one of its scheme, such as `https://hub.example.com:8443`, the Content Security Policy allows it too: over `https://` always, over `http://` only while `app:allow_unsecure_http_resources` allows plain HTTP resources.
 :::
 
 ### Ingestion URL filtering

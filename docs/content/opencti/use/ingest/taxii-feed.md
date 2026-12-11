@@ -59,6 +59,10 @@ Then fill it in:
 
 :::
 
+:::only{opencti=">=7.261210"}
+**Create** opens the page of the new TAXII feed, under :menu[Integrations]: click **Start** at the top right of that page, next to the actions menu (⋮). A feed created from a configuration you import, or from an XTM Hub link, opens its page the same way.
+:::
+
 ::screenshot{id=opencti-ingest-taxii-feed-create alt="The Create a TAXII ingester form lists the schedule period, the TAXII server URL, the TAXII version, the collection and the authentication type, followed by the service account options."}
 
 ::::only{opencti=">=7.260811"}
@@ -116,6 +120,10 @@ A TAXII server on your internal network, such as one on a private IP address, wo
 ::::only{opencti=">=7.261207"}
 A TAXII server that redirects to a host of the URI deny list fails the fetch too: the platform checks each redirect against the list, and **Logs** show `Feed fetch failed` with the error `This URI is not allowed for ingestion.` See [URI deny list](/opencti/use/ingest/feed-options/#uri-deny-list).
 ::::
+
+:::only{opencti=">=7.261210"}
+An answer of the TAXII server larger than about 512 MB cannot be read: the platform stops the download as soon as it goes over the limit, and **Logs** show `Feed fetch failed` with the error code `ERR_CONTENT_LENGTH_EXCEEDED`. The feed keeps its state, so the next poll asks for the same objects again. Ask your platform engineer to limit the number of objects per poll with `ingestion_manager:taxii_feed:limit_per_request`. See [Response size limit](/opencti/use/ingest/feed-options/#response-size-limit).
+:::
 
 To limit the number of objects requested per poll on a large collection, an administrator sets `ingestion_manager:taxii_feed:limit_per_request`: see [Tune feeds and streams](/opencti/use/ingest/feed-options/).
 

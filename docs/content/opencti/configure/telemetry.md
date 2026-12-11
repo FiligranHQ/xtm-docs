@@ -48,7 +48,7 @@ To watch the usage telemetry in your own monitoring, set `telemetry_manager:expo
 
 - `telemetry_manager:exporter_prometheus_host` (`TELEMETRY_MANAGER__EXPORTER_PROMETHEUS_HOST`) is the IPv4 address the endpoint listens on, `0.0.0.0` by default: every interface of the container.
 - Only the node that runs the telemetry manager serves the endpoint: in a cluster, one node at a time.
-- Pick a port no other endpoint uses, so not the observability metrics port (`app:telemetry:metrics:exporter_prometheus`, `14269` by default). When the port is taken, the platform logs `[TELEMETRY] Prometheus exporter could not start` and runs without the endpoint.
+- Pick a port no other endpoint uses, so not the observability metrics port (`app:telemetry:metrics:exporter_prometheus`, `14269` by default). When the port is taken, the platform runs without the endpoint and logs `[TELEMETRY] Prometheus exporter could not start` at the `warn` level. OpenCTI logs at the `info` level by default, but xtm-docker sets `app:app_logs:logs_level` (`APP__APP_LOGS__LOGS_LEVEL`) to `error`: set it to `warn` to see the line.
 - The endpoint asks for no authentication: keep its port inside your monitoring network.
 - With `telemetry_manager:enabled` set to `false`, the telemetry manager does not start, and neither does the endpoint.
 
@@ -95,6 +95,10 @@ When the operator sets `telemetry_manager:tags`, such as `saas,eu-west`, the dep
 
 :::only{opencti=">=7.261119"}
 The number of investigations is sent too, as `opencti_investigations_count`: every investigation of the platform counts, whoever it is shared with. Only the number leaves the platform, never their names or content.
+:::
+
+:::only{opencti=">=7.261210"}
+The adoption of [entity workflows](/opencti/use/automate/entity-workflows/) is sent too. For each entity type that can hold a workflow, `opencti_workflow_enabled_by_entity_type` is 1 when a published global workflow, the one of the type's **Workflow** tab, governs the type and 0 otherwise: a workflow saved as a draft and never published counts 0, and a request access workflow does not count. `opencti_workflows_enabled_count` gives the number of types at 1. `opencti_workflow_publish_by_entity_type` counts the workflows published, by entity type and by scope, `global` or `request_access`: each hourly data point counts the publications since the previous one. Only the names of the entity types and the counts leave the platform, never the statuses or transitions of a workflow.
 :::
 
 The [Usage telemetry sent to Filigran](/reference/opencti/metrics/#usage-telemetry-sent-to-filigran) section of the metrics reference lists every value your version sends. Earlier versions send fewer.

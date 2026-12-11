@@ -100,7 +100,7 @@ You can combine them: the default integrations run as Compose services while XTM
 An image on a moving tag (`latest`, `rolling`, or no tag) changes when its publisher pushes a new build under the same tag. An image on a version, such as `opencti/connector-mitre:7.261030.1`, or on a `@sha256:` digest, stays the one you deployed. Who fetches the new build depends on how the integration runs:
 
 - XTM Composer redeploys an integration on a moving tag when the tag points to a new image. While the integration runs, XTM Composer reads the digest of its tag in the registry, then again every 10 minutes by default (`manager.image_update_interval`, `0` turns it off). On Docker, Podman, Docker Swarm and Portainer, it pulls the new image before it redeploys: when the pull fails, the running integration stays. On Kubernetes, it points the Deployment to the new digest and the cluster pulls: the previous pod keeps running until the new one starts. The OpenAEV catalog deploys every integration on `rolling`, so they follow each new build. The OpenCTI catalog gives images on a version, which XTM Composer never looks up. See [Configure XTM Composer](/deploy/integrations/configure-composer/#xtm-composer-itself).
-- The default integrations of xtm-docker run on the version of their platform, which xtm-docker pins: `git pull`, then `docker compose up -d`, updates them with their platform.
+- The default integrations of xtm-docker run on `latest`, as their platform does: `git pull`, `docker compose pull`, then `docker compose up -d`, updates them with their platform. Without `docker compose pull`, Compose keeps the image already on the host.
 - An integration you run by hand keeps its image until you pull and start it again.
 
 ## The default integrations of xtm-docker
@@ -144,6 +144,17 @@ Each platform lists the integrations that registered with it, managed by XTM Com
 
 - OpenCTI: :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Connectors] before 7.260811) shows each connector, its status and the messages waiting in its RabbitMQ queue.
 - OpenAEV: **Integrations**, **Active** tab shows each collector, injector and executor and its status. A built-in integration that runs as an instance shows the status of that instance: the **Expectations Expiration Manager** reads **Stopped** when the platform configuration sets `collector.expectations-expiration-manager.enable` to `false`, and **Running** otherwise.
+
+:::only{opencti=">=7.261210"}
+An OpenCTI connector reports its errors to the platform with its heartbeat, and they show in the health of the integration: see [Spot an integration that stops working](/opencti/use/ingest/connectors/#spot-an-integration-that-stops-working). A connector whose catalog entry says it reports its errors shows an icon next to its name, with the tooltip **This connector reports its errors to OpenCTI**: in the **Available** tab, and in the **Deployed** tab once XTM Composer deploys it.
+
+With the Python helper (pycti) of 7.261210 or later, a connector that listens to its queue, such as an enrichment, import or export connector, or to a live stream, also reports the exceptions its processing raises:
+
+- A connector that listens to its queue closes the work of the message in error, with the text of the exception, reports the error at its next heartbeat, and goes on with the next message.
+- A stream connector reports the exception. An exception that carries a criticity of 30 or less is logged, and the connector goes on with the next event. Any other exception, a plain Python exception included, stops the stream as in earlier versions, once a last heartbeat has sent the error.
+
+Each of these errors is sent by one heartbeat only. OpenCTI keeps the errors a heartbeat sends for 10 minutes, unless a later heartbeat sends other errors.
+:::
 
 From the host, the containers of the default integrations are Compose services:
 

@@ -58,7 +58,7 @@ Open :menu[Settings > Taxonomies]. The menu on the right leads to **Labels**, **
 With **Manage custom fields**, it also leads to **Custom fields**.
 :::
 
-Each list has a create button at the top right and a menu (⋮) on each line to update or delete it.
+**Labels**, **Kill chain phases** and **Status templates** have a create button at the top right and a menu (⋮) on each line to update or delete it. In **Vocabularies**, open a category first: its values have the create button and the menus. A case template is updated or deleted from its own page.
 
 ## Labels
 
@@ -126,6 +126,12 @@ Rules to know:
 
 :::only{opencti=">=7.261127"}
 Each value of `system_subcategory_ov` that OpenCTI provides belongs to a value of `system_category_ov`, such as `CODE_REPOSITORY` to `SOURCE_CODE`: the **System subcategory** field of a system offers the subcategories of the **System category** chosen. When you rename a category, its subcategories follow the new name. A subcategory you create belongs to no category, so the field offers it whatever the category, under **Other** when none is chosen. To file it under a category, end its **Description** with that category in parentheses, such as `(category: HOST)`, when you create it: OpenCTI attaches the subcategory to `HOST` and removes the suffix from the description.
+:::
+
+:::only{opencti=">=7.261210"}
+A platform synchronized from yours keeps the category of each subcategory: the export of a value carries the name of its category, and the import of a synchronized platform files the subcategory under it. Both platforms need this version or a later one.
+
+The `closing_reason_ov` category lists the reasons an analyst gives when a [workflow transition](/opencti/use/automate/entity-workflows/) closes an entity: `true-positive`, `false-positive`, `duplicate`, `indeterminate` and `other`. A transition with **Enable closing reason** offers them in its **Closing reason** field, and the overview of the entity shows the reason chosen. Add the reasons your team needs to this category, such as `out-of-scope`, as you add values to any other.
 :::
 
 ::::only{opencti=">=7.261117"}

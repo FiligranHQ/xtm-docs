@@ -184,6 +184,34 @@ OpenCTI reports the errors of the bundles it could not write in the works of eac
 An `INCORRECT_INDICATOR_FORMAT` error gives the cause in the `reason` of its data: the class and message of the error the pattern's validator raised, cut at 1,000 characters. The error of the connector's work shows it, so you know what to change in the pattern. OpenCTI checks the patterns of type STIX, YARA, Sigma, Snort, Suricata and EQL, and accepts the other types without checking them.
 :::
 
+::::only{opencti=">=7.261210"}
+## OpenCTI refuses file uploads with HTTP 400
+
+A file upload to the GraphQL API of OpenCTI that fails with HTTP 400, while the other calls of the same client go through, comes from the protection against cross-site request forgery (CSRF). `app:graphql:csrf_prevention:enabled` (`APP__GRAPHQL__CSRF_PREVENTION__ENABLED`) turns it on; unset, it takes the value of `app:graphql:secure_by_default` (`APP__GRAPHQL__SECURE_BY_DEFAULT`), `false` by default. xtm-docker sets neither key, so the protection is off.
+
+When it is on, OpenCTI refuses a request to `/graphql` with no `Content-Type`, or with `multipart/form-data`, `text/plain` or `application/x-www-form-urlencoded`, unless it carries an `apollo-require-preflight` or `x-apollo-operation-name` header. A file upload is a `multipart/form-data` request. The WebSocket endpoint is not checked.
+
+| Client that fails | Fix |
+| --- | --- |
+| A connector built on a `pycti` older than 7.261210.0 | `pycti` sends `apollo-require-preflight` with its uploads from 7.261210.0: deploy the connector images of your OpenCTI version |
+| XTM One, whose AI agent reports `OpenCTI upload failed (HTTP 400)` | XTM One sends neither header with its uploads. Set `APP__GRAPHQL__CSRF_PREVENTION__ENABLED=false` on `opencti` |
+| A script of your own | Add the header `apollo-require-preflight: true` to its uploads |
+
+:::example[Keep the uploads of XTM One with the secure GraphQL defaults]
+Example CERT turns on the secure GraphQL defaults, and the AI agents of XTM One can no longer attach files to entities. Keep the other protections, and turn this one off:
+
+```yaml
+services:
+  opencti:
+    environment:
+      - APP__GRAPHQL__SECURE_BY_DEFAULT=true
+      - APP__GRAPHQL__CSRF_PREVENTION__ENABLED=false
+```
+
+Then run `docker compose up -d opencti`. See [Turn on the GraphQL CSRF prevention of OpenCTI](/deploy/configure/connect-modules/#turn-on-the-graphql-csrf-prevention-of-opencti).
+:::
+::::
+
 ## Elasticsearch errors
 
 | Error | Meaning and fix |

@@ -68,6 +68,10 @@ The **Deployment** filter separates the connectors XTM Composer can deploy, **Ma
 :::
 
 **Sort by** orders the catalog by **Name (A-Z)**, **Most deployed** or **Verified first**. The view buttons switch between cards and lines. A count next to **Deploy** shows how many instances XTM Composer already runs; connectors started by hand are not counted.
+
+:::only{opencti=">=7.261210"}
+A connector whose catalog entry says it reports its errors to OpenCTI shows an icon with the tooltip **This connector reports its errors to OpenCTI**. When it meets an error, its health gives the error's code and message: see [Spot an integration that stops working](#spot-an-integration-that-stops-working). Once XTM Composer deploys it, the **Deployed** tab shows the same icon on its card and its line.
+:::
 ::::
 
 ::::only{opencti="<7.260811"}
@@ -84,6 +88,10 @@ A badge on **Deploy** shows that the connector is already deployed.
 
 ::::only{opencti=">=7.260811"}
 The **Built-in ingestion** cards at the top of the **Available** tab are feeds, not connectors: the platform runs them itself, with nothing to deploy. Click **Create** on a card to open its form; for a CSV or JSON feed, **Verify** then **Test** show what the feed would import before you create it. Each form is described on its own page: [Import a CSV file from a URL](/opencti/use/ingest/csv-feed/), [Import from a JSON API](/opencti/use/ingest/json-feed/), [Import from a TAXII server](/opencti/use/ingest/taxii-feed/), [Turn RSS articles into reports](/opencti/use/ingest/rss-feed/) and [OpenCTI streams](/opencti/use/ingest/streams/).
+
+:::only{opencti=">=7.261210"}
+Once the feed is created, its page opens. For a [form](/opencti/use/ingest/forms/), its page opens only when you can fill it in, as [Before you start](#before-you-start) lists; otherwise you stay on the **Available** tab.
+:::
 ::::
 
 A connector that XTM Composer cannot deploy can still run: an administrator starts it beside the platform, as [Run an integration manually](/deploy/integrations/manual/) describes. It appears with the others once it registers.

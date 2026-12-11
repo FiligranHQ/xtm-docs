@@ -41,6 +41,10 @@ Four rules explain most of the model, and most of what surprises analysts:
 
 The page of a relationship shows what makes it an object: its description, its confidence, its author, its markings and the containers that state it.
 
+:::only{opencti=">=7.261210"}
+Like an entity, a relationship also shows its **Standard STIX ID**, the identifier other STIX tools know it by. The button next to it opens **Other STIX IDs**, the identifiers the sources that reported the same relationship gave it. See [Deduplication](/opencti/concepts/deduplication/).
+:::
+
 ::screenshot{id=opencti-explore-relationship-page alt="The page of the relationship Velvet Harbor uses Harbor Stealer: its description says a single source links them, its confidence level is low, and the report it comes from is listed under Latest containers about the object."}
 
 ### Observables and indicators are separate objects
@@ -104,6 +108,10 @@ A System, such as a hotel chain's booking platform, also describes the asset it 
 
 :::only{opencti=">=7.261124"}
 A System can also be a code asset your teams build and ship: the **Source code** category, with the subcategories **Code repository**, **CI/CD pipeline**, **Package registry**, **Software package** and **Other code asset**. A Software observable carries a **PURL**, the package URL that identifies the package in its ecosystem, such as `pkg:npm/lodash@4.17.21`. You can filter on it, and a STIX export writes it as `purl` in the OpenCTI extension of the observable.
+:::
+
+:::only{opencti=">=7.261210"}
+Every domain object, from a report to an intrusion set, can carry a **Closing reason**: why its work was closed, such as `false-positive` or `duplicate`. A workflow transition that allows or requires a reason sets it; any other change of it is refused, unless the user has **Bypass all capabilities**. The values come from the closing reasons vocabulary (`closing_reason_ov`): `true-positive`, `false-positive`, `duplicate`, `indeterminate` and `other` by default. The **Overview** shows it under **Processing status**, and you can filter on it. How a transition asks for it is in [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
 :::
 
 - The [data model reference](/reference/opencti/data-model/) gives, for each type of your version, the attributes it adds, which ones are required and the inherited attributes of each family.

@@ -133,6 +133,10 @@ The **Date attribute** of a **Knowledge graph** widget also offers `start_time` 
 The **Date attribute** of a visualization that can count relationships also offers `start_time` and `stop_time`, whatever the perspective, and, except on a **List** or a **Timeline**, `first_seen` and `last_seen`.
 :::
 
+:::only{opencti=">=7.261210"}
+A widget that counts by status, the **Attribute** **Status** in **Entities** and **Processing status** in **Knowledge graph**, shows each status once, by its [status template](/opencti/configure/taxonomies/#status-templates). Each entity type has its own status for a shared template: a widget on reports and cases adds up their `IN_PROGRESS` objects in one entry, with the template's name and color. The ranking and **Number of results** apply to these totals.
+:::
+
 :::only{opencti=">=7.260811"}
 In **Activity & history**, **Number**, **Line** and **Area** widgets can count the **Distinct** values of a field, for example the number of different users who logged in. Above 40,000 distinct values, the count is an estimate.
 :::

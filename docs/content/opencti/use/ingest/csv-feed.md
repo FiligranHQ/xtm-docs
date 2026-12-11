@@ -65,6 +65,12 @@ Then fill it in:
 
 :::
 
+:::only{opencti=">=7.261210"}
+**Create** opens the page of the new feed, under :menu[Integrations]: click **Start** at the top right of that page, next to the actions menu (⋮). If you cancel the form instead, it closes and you stay on the **Available** tab.
+
+The test of a CSV feed downloads the file only until it has its first 10 lines, so a large file tests as fast as a small one. A platform node runs two tests of CSV or JSON feeds at a time, and one per user. **Test** fails with `A feed test of yours is already running, wait for it to end` while another test of yours runs, or with `Too many feed tests are running, try again in a moment` when two tests already run: click **Test** again once they end.
+:::
+
 :::example[Import the ransomware servers listed by a research lab]
 Bluefin Labs, a fictional threat research lab, updates every hour a public CSV file of the servers that ransomware families use, with the date each one was first seen:
 
@@ -127,6 +133,10 @@ A CSV URL on your internal network, such as a private address, may be refused: w
 
 :::only{opencti=">=7.261207"}
 A CSV URL that redirects to a host of the URI deny list is refused too, even when the URL you entered is allowed. **Test** fails with `This URI is not allowed for ingestion.`, and each fetch of a running feed fails with that error in **Logs**. Ask your administrator to check the host against the [URI deny list](/opencti/use/ingest/feed-options/#uri-deny-list).
+:::
+
+:::only{opencti=">=7.261210"}
+A CSV file larger than about 512 MB cannot be imported: the platform stops the download as soon as the file goes over the limit, and each fetch fails with the error code `ERR_CONTENT_LENGTH_EXCEEDED` in **Logs**. Ask the source for a smaller file, such as one that lists only the recent entries. See [Response size limit](/opencti/use/ingest/feed-options/#response-size-limit).
 :::
 
 ## What's next

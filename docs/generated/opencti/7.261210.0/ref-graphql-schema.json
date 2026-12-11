@@ -1,8 +1,8 @@
 {
   "name": "graphql-schema",
-  "version": "7.261207.0",
-  "source": "OpenCTI-Platform/opencti@de2a8a2 (opencti-platform/opencti-graphql/config/schema/opencti.graphql and 80 module schemas in opencti-platform/opencti-graphql/src)",
-  "intro": "The public GraphQL API of OpenCTI 7.261207.0: its 461 queries, 520 mutations (and the 295 mutations of the objects they return), 28 subscriptions and the input types the mutations take, each with the access it requires: a capability, any authenticated user, or none for a public one. How to call the API, authenticate and explore the schema is in [GraphQL API](/develop/apis/graphql/); the capabilities are explained in [Roles and capabilities](/opencti/administer/roles/).",
+  "version": "7.261210.0",
+  "source": "OpenCTI-Platform/opencti@5856c47 (opencti-platform/opencti-graphql/config/schema/opencti.graphql and 80 module schemas in opencti-platform/opencti-graphql/src)",
+  "intro": "The public GraphQL API of OpenCTI 7.261210.0: its 461 queries, 520 mutations (and the 295 mutations of the objects they return), 28 subscriptions and the input types the mutations take, each with the access it requires: a capability, any authenticated user, or none for a public one. How to call the API, authenticate and explore the schema is in [GraphQL API](/develop/apis/graphql/); the capabilities are explained in [Roles and capabilities](/opencti/administer/roles/).",
   "filter": "Filter queries, mutations, types and capabilities",
   "sections": [
     {
@@ -201,7 +201,7 @@
             "`backgroundTask`",
             "`id: String!`",
             "`BackgroundTask`",
-            "Requires one of `KNOWLEDGE`, `SETTINGS_SETCUSTOMIZATION`."
+            "Requires one of `KNOWLEDGE`, `SETTINGS_SETCUSTOMIZATION`, `AUTOMATION_AUTMANAGE`."
           ]
         },
         {
@@ -210,7 +210,7 @@
             "`backgroundTasks`",
             "`first: Int`, `after: ID`, `orderBy: BackgroundTasksOrdering`, `orderMode: OrderingMode`, `includeAuthorities: Boolean`, `filters: FilterGroup`, `search: String`",
             "`BackgroundTaskConnection`",
-            "Requires one of `KNOWLEDGE`, `SETTINGS_SETCUSTOMIZATION`."
+            "Requires one of `KNOWLEDGE`, `SETTINGS_SETCUSTOMIZATION`, `AUTOMATION_AUTMANAGE`."
           ]
         },
         {
@@ -4098,7 +4098,7 @@
             "`workflowMassTransitions`",
             "`entityType: String!`, `entityIds: [String!]`, `filters: String`, `search: String`, `excludedIds: [String!]`",
             "`[WorkflowTransition!]!`",
-            "Requires `KNOWLEDGE_KNUPDATE`. Behind the feature flag `ENTITIES_WORKFLOW` (returns an empty value while it is off)."
+            "Requires `KNOWLEDGE_KNUPDATE`."
           ]
         },
         {
@@ -4116,7 +4116,7 @@
             "`workflowStatuses`",
             "`entityType: String!`",
             "`[Status!]!`",
-            "Requires one of `KNOWLEDGE_KNUPDATE`, `AUTOMATION_AUTMANAGE`. Behind the feature flag `ENTITIES_WORKFLOW` (returns an empty value while it is off)."
+            "Requires one of `KNOWLEDGE_KNUPDATE`, `AUTOMATION_AUTMANAGE`."
           ]
         },
         {

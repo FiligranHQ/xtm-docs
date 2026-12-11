@@ -51,6 +51,12 @@ Then fill it in:
 
 :::
 
+:::only{opencti=">=7.261210"}
+**Create** opens the page of the new JSON feed, under :menu[Integrations]: open its actions menu (⋮) at the top right, choose **Start**, and confirm. A feed created from a configuration file you import opens its page the same way.
+
+A platform node runs two tests of CSV or JSON feeds at a time, and one per user, because each test keeps the answer of the API in memory. **Test** fails with `A feed test of yours is already running, wait for it to end` while another test of yours runs, or with `Too many feed tests are running, try again in a moment` when two tests already run: click **Test** again once they end.
+:::
+
 ## Paginate with query attributes
 
 A query attribute is a variable the feed computes from each answer and sends in the next request. You write it in the URL, the body or a header as `$name`, for example `$offset`.
@@ -151,6 +157,10 @@ If the state stops moving, the path no longer matches the answer. Fix the query 
 
 :::only{opencti=">=7.261127"}
 An API on your internal network fails when your platform engineer blocks internal destinations: the **Logs** show an error that starts with `JSON feed:` and names the host. See [Internal destinations](/opencti/use/ingest/feed-options/#internal-destinations).
+:::
+
+:::only{opencti=">=7.261210"}
+An answer larger than about 512 MB cannot be imported: the platform stops reading it as soon as it goes over the limit, and the run fails with the error code `ERR_CONTENT_LENGTH_EXCEEDED` in **Logs**. Ask for smaller pages, with a lower page size in the URL or the body, and paginate with a query attribute. See [Response size limit](/opencti/use/ingest/feed-options/#response-size-limit).
 :::
 
 ## What's next

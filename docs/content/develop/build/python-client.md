@@ -18,7 +18,7 @@ migrated_from:
 
 ## Before you start
 
-- Install the `pycti` version of your platform, such as `pip install pycti==7.261207.0` for OpenCTI 7.261207.0. The library and the platform are released together, with the same version number.
+- Install the `pycti` version of your platform, such as `pip install pycti==7.261210.0` for OpenCTI 7.261210.0. The library and the platform are released together, with the same version number.
 - Put the platform URL and an API token in `OPENCTI_URL` and `OPENCTI_TOKEN`. Every call runs as the token's user: their capabilities, markings and confidence level apply, as in the interface.
 
 ## Connect
@@ -41,7 +41,7 @@ print(f"Connected to OpenCTI {me['about']['version']} as {me['me']['name']}")
 ```
 
 ```text
-Connected to OpenCTI 7.261207.0 as admin
+Connected to OpenCTI 7.261210.0 as admin
 ```
 
 The constructor also takes `ssl_verify`, `proxies`, `custom_headers` and `requests_timeout`, in seconds (300 by default). `log_level="error"` keeps the client quiet; its default, `info`, logs each call of the entity methods (`list`, `read`, `create`...), while `query()` logs nothing.
@@ -152,7 +152,7 @@ Indicator: indicator--5bc47565-1eed-5022-9d7d-2892cceae172
 Relationship: relationship--fb4d3042-a0dd-5079-9526-4d3ab0ed96e5
 ```
 
-`x_opencti_main_observable_type` is required for an indicator: it is the observable type the pattern detects. The indicator then shows in :menu[Observations > Indicators], with Velvet Harbor in its relationships. The `confidence` you pass is capped at the user's maximum confidence level, or at its maximum for indicators when the user or one of its groups overrides it for this type.
+`x_opencti_main_observable_type` is required for an indicator: it is the observable type the pattern detects. The indicator then shows in :menu[Observations > Indicators], with Velvet Harbor in its relationships. The `confidence` you pass is capped at the user's maximum confidence level, or at its maximum for indicators when an override for this type applies: one of the user's own, or, when the user has no maximum confidence level of its own, the highest among its groups. A user that bypasses capabilities is never capped.
 
 ## Import a STIX bundle
 
@@ -218,6 +218,12 @@ An object of the bundle can carry its labels in `labels`, in the `labels` of the
 ## Run your own GraphQL query
 
 `client.query(query, variables)` sends any GraphQL query or mutation and returns the JSON response. Use it for a field or an operation the entity classes do not cover. The [GraphQL schema reference](/reference/opencti/graphql-schema/) lists the types and fields.
+
+When a variable holds a file, a `File` of `pycti.api.opencti_api_client` with its name, its data and its MIME type, `query()` sends the request as a multipart upload.
+
+:::only{opencti=">=7.261210"}
+`pycti` adds the `apollo-require-preflight` header to these uploads. The platform requires it, or `x-apollo-operation-name`, on a multipart request when its GraphQL cross-site request forgery (CSRF) prevention is on: `app:graphql:csrf_prevention:enabled` (`APP__GRAPHQL__CSRF_PREVENTION__ENABLED`), which takes the value of `app:graphql:secure_by_default` when unset, so off by default and in xtm-docker. See [Network and security](/reference/opencti/configuration/#network-and-security). A script that uploads files with its own HTTP client sends one of the two headers: otherwise the platform refuses the upload with an HTTP 400 error.
+:::
 
 When the platform answers with an error, `query()` raises a `ValueError` whose argument is a dictionary: the error's `name`, its `error_message`, and the data the platform attached to it.
 

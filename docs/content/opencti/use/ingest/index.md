@@ -68,6 +68,10 @@ Connectors and feeds share one screen, :menu[Integrations], with two tabs:
 
 Click a feed in the **Deployed** tab to open its page. It shows the feed's configuration and its activity: the bundles in queue, the last and next run, and the current state, then each import with its errors.
 
+:::only{opencti=">=7.261210"}
+Creating a feed in :menu[Integrations] opens the new feed's page, where you start it. This holds for a feed created with a **Create** button, from a configuration file you import, or from a configuration deployed from the XTM Hub. Cancelling a deployment from the XTM Hub opens the **Deployed** tab, filtered on the kind of feed. A new form opens on its page only for people who can fill in forms: someone who only manages ingestion stays on the **Available** tab.
+:::
+
 :::only{opencti=">=7.261030"}
 The page has three tabs: **Overview**, **Works**, which lists each import with its errors, and **Logs**, which lists the recent fetches and their outcome. An OpenCTI stream has no **Works** tab.
 :::

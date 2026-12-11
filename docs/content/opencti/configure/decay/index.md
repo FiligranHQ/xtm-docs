@@ -73,6 +73,10 @@ So place a reaction point on every score threshold your integrations filter on. 
    A filter group, added with **Add Filter Group** and opened from its chip, offers the same keys. OpenCTI checks the filters when it saves the rule, and refuses a filter on a custom field that no longer exists.
    :::
 
+   :::only{opencti=">=7.261210"}
+   A filter on a date custom field compares the date the indicator is created with, or the one a source sends with it again: a field the source does not send counts as empty. **Within**, the operator a date filter starts with, takes a **From** and a **To**: dates, or relative dates such as `now-30d` and `now`, counted in UTC from the moment OpenCTI checks the rules. **Empty** selects the indicators without a value in the field, **Not empty** those with one.
+   :::
+
    :::only{opencti="<7.260811"}
    Pick the main observable types in **Apply on indicator observable types (none = ALL)**. A rule without types applies to every indicator.
    :::
@@ -110,7 +114,7 @@ The Example Scanner Feed sends thousands of IPv4 addresses of mass scanners a da
 - **Order**: `5`, above the built-in rule (order 1)
 - **Active**: on
 
-An indicator the feed creates at score 50 then goes through these steps; the **Life curve** on the page of the rule draws the same curve:
+An indicator the feed creates at score 50 then goes through these steps. The **Life curve** on the page of the rule draws the same rule from a score of 100; the curve of an indicator created at 50 is on the indicator, behind its lifecycle button:
 
 ```text
 Day 0      score 50   created by Example Scanner Feed, rule "Noisy feed IP addresses"
@@ -155,7 +159,7 @@ To keep some indicators out of decay altogether, open the **Decay exclusion rule
 
 ## When two sources disagree on a score
 
-Two sources of equal trust can keep resetting the score of the same indicator. To stop that loop, a source cannot set a score it already set in the past. For example: source 1 creates an indicator at 90, source 2 raises it to 95, then source 1 sends 90 again: that last update is ignored. You can also lower the confidence level of the user of one source, so that the other one wins. See [Reliability and confidence](/opencti/concepts/reliability-confidence/).
+Two sources of equal trust can keep resetting the score of the same indicator. To stop that loop, a source cannot set a score it already set in the past. For example: source 1 creates an indicator at 90, source 2 raises it to 95, then source 1 sends 90 again: the score stays at 95, while the other changes of that update still apply. You can also lower the confidence level of the user of one source, so that the other one wins. See [Reliability and confidence](/opencti/concepts/reliability-confidence/).
 
 ## What's next
 

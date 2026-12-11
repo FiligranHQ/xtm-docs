@@ -95,6 +95,10 @@ The **Review** tab compares the draft with the knowledge base. On the left, it l
 
 The draft bar shows how many processes run in the draft, such as enrichments and background tasks. Click the count to see them in **Draft processes**, with their **Works** and **Tasks**.
 
+:::only{opencti=">=7.261210"}
+The count of the draft bar includes the background tasks that every user started in the draft, not only yours, so **No processes running** means that no task of a colleague still changes the draft.
+:::
+
 ## Approve a draft
 
 :::steps
@@ -126,6 +130,29 @@ When your administrator has set up a [draft workflow](/opencti/use/automate/draf
 A validated draft shows `validated` in the **Status** column instead of a workflow status: once approved, it no longer moves through the workflow.
 :::
 ::::
+
+## Delete a draft
+
+Deleting a draft discards everything it holds: its objects, its changes and its files never reach the knowledge base, and the users working in it leave it. Delete a draft you no longer need, such as the import of a wrong file. Like approval, it needs the **Delete knowledge** capability and the right to edit the draft.
+
+From the drafts list, delete a draft outside draft mode only: click **Exit draft** first if the draft bar shows. Then, in :menu[Data > Import], tab **Drafts**, open the actions menu (⋮) of the draft, choose **Delete**, and click **Confirm**.
+
+:::only{opencti=">=7.261210"}
+The draft's **Overview** has a **Delete** button, next to the edit button, so you delete a draft from the screen where you reviewed it. Click **Delete**, then **Confirm**. When you are in that draft, OpenCTI exits it first, deletes it, and opens the drafts list; a draft created from an entity's **Data** tab opens that entity instead. A capability that your role grants only inside drafts does not count here: the button shows only when your role has **Delete knowledge** outside drafts.
+
+OpenCTI does not enter a validated draft when you open it, so you may still be working in another draft. The dialog then warns: **You are working in another draft: it will be exited before this draft is deleted.**
+
+::screenshot{id=opencti-ingest-drafts-delete alt="The Overview of the draft Hotel IOC review shows a Delete button next to the edit button, above the Details and Basic information of the draft."}
+:::
+
+:::example[Discard a draft that holds the wrong file]
+An analyst of Example CERT imported a bundle of the Saltmarsh CERT into the draft `Saltmarsh CERT IOCs`, then found that it was last year's edition, which the knowledge base already holds. Nothing of the draft should reach the SOC.
+
+1. The senior analyst opens the draft from :menu[Data > Import], tab **Drafts**, and checks its **Review** tab: only last year's indicators.
+2. On the **Overview** of the draft, the analyst clicks **Delete**, then **Confirm**. In a version without that button, the analyst clicks **Exit draft**, then chooses **Delete** in the actions menu (⋮) of `Saltmarsh CERT IOCs` in the list.
+
+The draft disappears from the list, with its objects and files. The knowledge base is unchanged, and the analyst imports the right file in a new draft.
+:::
 
 ## What a draft cannot do
 

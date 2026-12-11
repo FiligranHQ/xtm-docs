@@ -12,7 +12,7 @@ migrated_from:
   - opencti:/administration/parameters/
 ---
 
-The **Parameters** page holds the settings that apply to the whole OpenCTI instance: its name, its look, the banners every user sees and the themes they can pick. It also tells you which version and edition run, which services the platform depends on and which managers are on. This page walks through it card by card, then covers the interface customizations that live in the configuration instead: custom labels, a script snippet and the demo mode.
+The **Parameters** page holds the settings that apply to the whole OpenCTI instance: its name, its look, the announcement banners and the themes users can pick. It also tells you which version and edition run, which services the platform depends on and which managers are on. This page walks through it card by card, then covers the interface customizations that live in the configuration instead: custom labels, a script snippet and the demo mode.
 
 ## Before you start
 
@@ -225,6 +225,10 @@ The **Managers** card lists the background managers, grouped by domain, such as 
 The **Session presence manager**, under **Other managers**, logs out the sessions whose last browser tab is closed, when **Logout when the last tab is closed** is on in the [authentication settings](/opencti/administer/authentications/). One manager is missing from the card until its feature is configured, instead of reading **Disabled**: the cleanup manager of [stream synchronization](/opencti/use/ingest/streams/) by file reference, which shows under **Ingestion and connectors** only while `sync_inflight_cleanup_manager:enabled` is `true`. That key defaults to the value of `sync_manager:file_reference_mode_enabled`, `false` by default.
 :::
 
+:::only{opencti=">=7.261210"}
+The **Workflow status cleanup manager**, under **Core platform**, deletes the statuses that a republished [entity workflow](/opencti/use/automate/entity-workflows/) no longer uses, once a day by default (`workflow_status_cleanup_manager:interval`). A status removed from a workflow waits 30 days first, and is kept while an entity carries it or request access points to it. Setting `workflow_status_cleanup_manager:enabled` to `false` turns it off.
+:::
+
 A manager reads **Enabled** when the configuration turns it on and **Disabled** when it turns it off. The status describes the configuration, not whether the manager is working right now. In a cluster, a manager reads **Enabled** when at least one node turns it on. On a Community platform, managers that need the Enterprise Edition read **Enterprise Edition**.
 
 ::screenshot{id=opencti-parameters-managers alt="The Managers card with the All, Enabled and Disabled filters above managers grouped under Core platform, Knowledge, Ingestion and connectors, Notifications, Enterprise Edition and Telemetry and Filigran ecosystem."}
@@ -242,7 +246,7 @@ Three customizations have no field on this page. They are configuration keys, re
 
 | Key | Environment variable | Default | Effect |
 | --- | --- | --- | --- |
-| `app:translations` | `APP__TRANSLATIONS` | `{}` | Replaces labels of the interface, per language. A JSON object maps a language code, such as `en-us` or `fr-fr`, to the labels to replace and their new text. A label you do not list keeps its built-in text |
+| `app:translations` | `APP__TRANSLATIONS` | `{}` | Replaces labels of the interface, per language. A JSON object, given as a string, maps a language code, such as `en-us` or `fr-fr`, to the labels to replace and their new text. A label you do not list keeps its built-in text |
 | `app:script_snippet` | `APP__SCRIPT_SNIPPET` | empty | HTML inserted in every page of the interface, such as an inline `<script>` for a web analytics tool. It runs in the browser of every user, inside their session: only paste code you trust. The content security policy blocks scripts loaded from another host |
 | `demo_mode` | `DEMO_MODE` | `false` | Replaces user names and email addresses with a redacted value in the interface, the history and the activity logs, and hides the buttons that connect the platform to the XTM Hub. Use it for public demonstrations, never on a production platform, where it hides who did what |
 
@@ -253,14 +257,16 @@ The content security policy accepts inline scripts only while `app:script_snippe
 The labels to replace are the English texts of the interface, as the [translation files](https://github.com/OpenCTI-Platform/opencti/tree/master/opencti-platform/opencti-front/lang/front) write them. For Google Analytics, prefer the **Google Analytics (v4)** field of the **Configuration** card to a snippet.
 
 :::example[Call reports "advisories" for the member hotel chains]
-Example CERT publishes its reports to member hotel chains as "advisories", and wants the interface to use their word, in English and in French. The platform engineer sets, in the docker compose file:
+Example CERT publishes its reports to member hotel chains as "advisories", and wants the interface to use their word, in English and in French. The platform turns an environment variable that holds a JSON object into an object, which it cannot send to the interface. So the value is a JSON string: in double quotes, with its inner quotes escaped. The platform engineer sets, in the docker compose file:
 
 ```yaml
 services:
   opencti:
     environment:
-      APP__TRANSLATIONS: '{"en-us": {"Reports": "Advisories"}, "fr-fr": {"Reports": "Avis"}}'
+      APP__TRANSLATIONS: '"{\"en-us\": {\"Reports\": \"Advisories\"}, \"fr-fr\": {\"Reports\": \"Avis\"}}"'
 ```
+
+In the configuration file, the same value is `"translations": "{\"en-us\": {\"Reports\": \"Advisories\"}, \"fr-fr\": {\"Reports\": \"Avis\"}}"` under `app`.
 
 After a restart, every place of the interface that showed **Reports** shows **Advisories** to users in English and **Avis** to users in French, menus included. Data, filters and the API keep the Report type: only the labels change.
 :::

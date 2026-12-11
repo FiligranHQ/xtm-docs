@@ -46,7 +46,7 @@ An activity trigger watches the [activity events](/opencti/configure/activity/ev
 
 :::
 
-For example, to hear about logins, filter on **Event type** `authentication` and **Event scope** `login`. The trigger catches successful logins too: the filter bar offers no status, and only a failed login reads ``detects `login failure` for``, followed by the email address entered. To catch attempts to go beyond one's rights, filter on **Event scope** `unauthorized`.
+For example, to hear about logins, filter on **Event type** `authentication` and **Event scope** `login`. The trigger catches successful logins too: the filter bar offers no status, and only a failed login reads ``detects `login failure` for``, followed by the email address entered. A request that the [IP allow list](/opencti/administer/authentications/) refuses counts as a failed login too: it names the source IP address, or the email address of the account when the request had a session or token. To catch attempts to go beyond one's rights, filter on **Event scope** `unauthorized`.
 
 :::only{opencti=">=7.261204"}
 To hear about local accounts that the [account lockout policy](/opencti/administer/authentications/#lock-accounts-after-failed-logins) locks, filter on **Event type** `authentication` and **Event scope** `lock`. The event names the email address, whether the lock is temporary (with its duration) or waits for an administrator, and the number of failed attempts. A lock on an email address that matches no account is attributed to the system user, so a **User** filter on a person does not catch it.
@@ -87,6 +87,10 @@ Make the trigger fire: for a login trigger, log out and log in again, or enter a
 ## Change or delete a trigger
 
 Open the row menu of the trigger in :menu[Settings > Activity > Alerting] and choose **Update** or **Delete**. **Update** opens **Update an activity live trigger** or **Update an activity digest trigger**, with the fields of the creation panel; each change is saved when you leave the field. The list shows the **Type** of each trigger, live or digest, and its **Notification** channels.
+
+:::only{opencti=">=7.261210"}
+The API follows the same rules as the panel. An update of an activity trigger changes the fields of the panel: name, description, filters, notifiers, recipients and, for a digest, its triggers, period and time. The type of the trigger, live or digest, and its scope, activity or knowledge, are set at creation: an update that sets them is refused with `Trigger attributes cannot be edited`. An activity trigger is changed or deleted only with `triggerActivityFieldPatch` and `triggerActivityDelete`, which require the **Access security activity** capability: the mutations of knowledge triggers refuse it.
+:::
 
 ## What's next
 

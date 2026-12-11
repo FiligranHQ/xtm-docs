@@ -247,6 +247,10 @@ Live streams, triggers and playbooks do not query the database: they test each e
 `x_opencti_closing_reason` works there too, and so does each [custom field](/opencti/configure/taxonomies/#custom-fields) of the platform, under its technical name, such as `x_opencti_cf_member_impact`.
 ::::
 
+::::only{opencti=">=7.261210"}
+A custom field of the **Date** type takes on events the values a date takes in a query: a full date, such as `2026-01-15T00:00:00.000Z`, or a relative date, such as `now-7d` or `now-1d/d`, computed in UTC when the event is tested. `gt`, `gte`, `lt`, `lte` and `within` compare with them; `within` includes its two bounds. A relative date rounded to a unit (`/d`) is rounded up to the end of that unit for `gt`, `lte` and the end of a `within`, down to its start otherwise. `has_changed` and `not_has_changed` work on the field, and `nil`, or `eq` without values, keeps the objects that do not have it. With a custom field `x_opencti_cf_review_date`, a trigger filtered on `x_opencti_cf_review_date` `within` `now-7d` and `now` notifies on the events of the objects whose review date falls in the last seven days.
+::::
+
 Saving a live stream, a trigger or a playbook with another key fails with `Stix filtering is not compatible with the provided filter key`, and the error data lists the keys allowed. `regardingOf` and the dynamic keys do not work on events.
 
 ::::only{opencti=">=7.260811"}

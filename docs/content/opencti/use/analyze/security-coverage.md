@@ -19,7 +19,7 @@ A security coverage tells the SOC, for one threat, how much of its attack patter
 
 ::diagram{id=opencti-security-coverage-loop}
 
-OpenCTI sends the coverage and the threat to OpenAEV as a STIX bundle, through the OpenAEV connector. OpenAEV builds a scenario with one inject per technique it can test on your assets, runs it at the recurrence you set, and sends the results of the last simulation back.
+OpenCTI sends the coverage and the threat to OpenAEV as a Structured Threat Information Expression (STIX) bundle, through the OpenAEV connector. OpenAEV builds a scenario with one inject per technique it can test on your assets, runs it at the recurrence you set, and sends the results of the last simulation back.
 
 OpenAEV sends the results of a simulation once every expectation of its injects has an answer or has expired. By default, an expectation of these injects waits one hour for your security platforms to answer: see [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires).
 
@@ -147,6 +147,10 @@ The SOC wants a coverage for each new report about Velvet Harbor, tested every w
 | **Send for ingestion** | No settings |
 
 Each new report labelled `velvet-harbor` gets its coverage within seconds, and OpenAEV sends the first scores after its first run.
+:::
+
+:::only{opencti=">=7.261210"}
+The scores of a tested entity travel with its **has covered** relationship when OpenCTI exports it as STIX, in `x_opencti_coverage`. A playbook whose **Send for ingestion** step sends these relationships back keeps their scores. Another OpenCTI instance that imports them from a live stream or a STIX bundle keeps them too when it runs 7.261210 or later; an older one drops the scores.
 :::
 
 ## Read the results

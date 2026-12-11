@@ -22,7 +22,7 @@ The draft workflow arrived in OpenCTI 7.260811. In this version, a draft goes to
 
 ## How the draft workflow works
 
-Without a workflow, any user who can validate drafts clicks **Approve draft** and the content goes to the knowledge base. Once you publish a workflow, every draft, existing and new, follows it: the draft toolbar shows its status and one button per transition it can take, in place of **Approve draft**.
+Without a workflow, any user who can validate drafts clicks **Approve draft** and the content goes to the knowledge base. Once you publish a workflow, every draft, existing and new, follows it: in place of **Approve draft**, the draft toolbar shows its status and the transitions it can take, as buttons or, when there are several, under a **Next status** menu.
 
 ::diagram{id=opencti-draft-workflow-flow}
 

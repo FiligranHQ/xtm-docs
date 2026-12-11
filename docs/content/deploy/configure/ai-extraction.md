@@ -177,9 +177,25 @@ The connector is not part of xtm-docker. Add it to `docker-compose.override.yml`
 
 If the import fails with `ImportDocumentAI webservice seems to be unreachable`, the connector cannot reach the address you set: check the service name and the port.
 
+:::only{opencti=">=7.261210"}
+The connector also reports a failed import to OpenCTI with its next ping, so you see it without reading the logs: the connector's page shows the error in a banner, with the name and the message of the exception, and :menu[Integrations] shows the connector's health, as [Spot an integration that stops working](/opencti/use/ingest/connectors/#spot-an-integration-that-stops-working) describes. OpenCTI drops the error 10 minutes after the ping that sent it.
+:::
+
 ## Connect OpenCTI to your own language model
 
+:::only{opencti=">=7.260811"}
+The connector above handles documents only. Without XTM One, the other AI features of OpenCTI, such as the summaries of an entity, the search in natural language and the text generation in the editors, call the language model set in the `ai` keys of the platform. To keep those prompts on your premises too, point these keys to a model you host.
+:::
+
+::::only{opencti=">=7.260811"}
+:::xtm-one[Use your own model through XTM One]
+When OpenCTI is [registered with XTM One](/deploy/configure/connect-modules/), as xtm-docker sets it up with `XTM__XTM_ONE_URL` and `XTM__XTM_ONE_TOKEN`, the summaries, the search in natural language and the text generation call XTM One AI agents instead, and the `ai` keys serve none of them. Set your own model in the [models of XTM One](/xtm-one/administer/settings/#ai-and-models), or run OpenCTI without XTM One to use these keys.
+:::
+::::
+
+:::only{opencti="<7.260811"}
 The connector above handles documents only. The other AI features of OpenCTI, such as the summaries of an entity, the search in natural language and the text generation in the editors, call the language model set in the `ai` keys of the platform. To keep those prompts on your premises too, point these keys to a model you host.
+:::
 
 | Key | Default | What it does |
 | --- | --- | --- |
@@ -188,14 +204,22 @@ The connector above handles documents only. The other AI features of OpenCTI, su
 | `ai:endpoint` | empty | URL of the model API. Empty with `openai`: the OpenAI cloud. With `mistralai`, the summaries and the text generation call the Mistral API at this URL, or the Mistral AI cloud when it is empty. The search in natural language calls the Mistral AI cloud only when the URL contains `https://api.mistral.ai`, and otherwise an OpenAI-compatible API at the URL followed by `/v1`, as vLLM exposes. Set `https://api.mistral.ai` for the Mistral AI cloud: left empty, the search in natural language fails |
 | `ai:token` | empty | The API key. Without it, the AI features have no model |
 | `ai:model` | empty | The model name, as the API knows it |
-| `ai:max_tokens` | `30000` | Length, in characters despite its name, of the text OpenCTI puts in a summary or text-generation request: the content past it is cut, not the instructions. The search in natural language is not cut |
+| `ai:max_tokens` | `30000` | Length, in characters despite its name, of the prompt OpenCTI sends in a summary or text-generation request, its system instructions apart. Past it, OpenCTI cuts the end of the prompt: the content, and in a summary of an entity's reports the output-format instructions that follow them. The search in natural language is not cut |
 | `app:ai:timeout` | `60000` | Time, in milliseconds, a search in natural language waits for the model before it fails. Raise it for a slow model |
 
 For Azure OpenAI, set `ai:type` to `azureopenai` and `ai:version`, the API version. The summaries and the text generation call `ai:endpoint`, the URL of your deployment. The search in natural language reads `ai:ai_azure_instance` instead, the instance name, such as `example-cert` for `https://example-cert.openai.azure.com`, and `ai:ai_azure_deployment`, the deployment name.
 
-Two keys of `config/default.json` have no effect: `ai:timeout`, since the timeout is read from `app:ai:timeout` (`APP__AI__TIMEOUT`), and `ai:model_images`, which no code reads. The platform also needs the **Generative AI (AI Insight, NLQ)** switch on, in :menu[Settings > Filigran Experience]. Every other AI key is in the [AI Service section](/reference/opencti/configuration/#ai-service) of the configuration reference.
+Two keys of `config/default.json` have no effect: `ai:timeout`, since the timeout is read from `app:ai:timeout` (`APP__AI__TIMEOUT`), and `ai:model_images`, which no code reads. Every other AI key is in the [AI Service section](/reference/opencti/configuration/#ai-service) of the configuration reference.
 
-:::example[Use the model of Example CERT's GPU cluster]
+:::only{opencti=">=7.260811"}
+Without XTM One, the platform also needs the **Generative AI (AI Insight, NLQ)** switch on, in :menu[Settings > Filigran Experience]. With XTM One registered, as in xtm-docker, that switch is hidden: the **XTM One (Agentic AI)** switch governs the AI features, which go to XTM One.
+:::
+
+:::only{opencti="<7.260811"}
+The platform also needs the **Generative AI (AI Insight, NLQ)** switch on, in :menu[Settings > Filigran Experience].
+:::
+
+::::example[Use the model of Example CERT's GPU cluster]
 Example CERT serves a Mistral model with vLLM at `https://llm.example.com`, behind its own API key, kept in `.env` as `OPENCTI_AI_TOKEN`. It adds to `docker-compose.override.yml`:
 
 ```yaml
@@ -210,8 +234,14 @@ services:
       - APP__AI__TIMEOUT=120000
 ```
 
+:::only{opencti=">=7.260811"}
+On a stack where OpenCTI is not registered with XTM One, after `docker compose up -d opencti` the summaries and the search in natural language use this model, and no prompt leaves the network. In xtm-docker, which registers OpenCTI with XTM One, they go to XTM One AI agents: configure the model there.
+:::
+
+:::only{opencti="<7.260811"}
 After `docker compose up -d opencti`, the summaries and the search in natural language of OpenCTI use this model, and no prompt leaves the network.
 :::
+::::
 
 ## What's next
 

@@ -36,8 +36,15 @@ Notifications have their own bulk actions: marking many alerts as read, unread o
   | Your own notifications | None; **Manage credentials** for other users' notifications |
   | Imported files and workbenches | **Import knowledge** |
   | Dashboards, investigations, public dashboards | **Delete dashboards**, **Delete investigations**, **Manage public dashboards** |
+  | Playbooks, to delete them | **Manage Playbooks**; before 7.261210, **Delete knowledge** and **Manage credentials** |
 
+:::only{opencti=">=7.261210"}
+- To see :menu[Data > Processing > Tasks], your role needs **Create / Update knowledge** or **Manage Playbooks**.
+:::
+
+:::only{opencti="<7.261210"}
 - To see :menu[Data > Processing > Tasks], your role needs **Create / Update knowledge**.
+:::
 
 ## Run a bulk action
 
@@ -77,10 +84,18 @@ The **Field** list of **Update** also offers the [custom fields](/opencti/config
 **Assignees** and **Participant** appear in the **Field** list of **Update** when every selected object is a report, an incident response, a request for information or a request for takedown.
 :::
 
+:::only{opencti=">=7.261210"}
+When every selected object is of one type, **Replace** can change their status. If that type has a published workflow, choose **Workflow transition** in **Field**: **Values** lists the transitions every selected object can take, each with the status it leads to, and the comment, closing reason or organizations the transition asks for appear under it. **Status**, which sets a status directly, is then offered only to users with **Bypass all capabilities**, with **Apply transition actions** on by default. For a type without a published workflow, and inside a draft, **Status** sets the status directly. See [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
+:::
+
 **Add in container** on relationships also adds the source and the target of each relationship to the container, so the container shows both ends. Check **Also include first neighbours** to add, as well, the relationships of the selected objects and the objects at their other end.
 
 :::only{opencti=">=7.261207"}
 **Remove from the container** on relationships removes the relationships only: their source and target stay in the container.
+:::
+
+:::only{opencti=">=7.261210"}
+The relationships list of a report, a grouping or a case also shows the relationships linked to the container itself, which are not part of it. **Remove from the container** leaves them unchanged: **Launch a background task** says how many it skips, and **Launch** stays disabled when no selected relationship is part of the container.
 :::
 
 :::only{opencti="<7.261207"}
@@ -121,7 +136,13 @@ To stop a task, click **Delete** on its card: OpenCTI queues no more objects, bu
 
 ## Who sees and deletes tasks
 
-:::only{opencti=">=7.260811"}
+:::only{opencti=">=7.261210"}
+- You see the tasks you started. Users with the **Bypass all capabilities** capability see every task.
+- You can delete every task you see, rule tasks included: **Delete** shows on every card.
+- Through the API, a user can also read and delete a task started by someone else when their role has the capability of what the task acts on: **Create / Update knowledge** for knowledge, **Manage labels** for labels and vocabularies, **Manage credentials** for users and notifications, **Import knowledge** for imported files, **Delete dashboards**, **Delete investigations**, **Manage public dashboards** or **Manage Playbooks** for these objects, and **Manage customization** for a rule task.
+:::
+
+:::only{opencti=">=7.260811 <7.261210"}
 - You see the tasks you started. Users with the **Bypass all capabilities** capability see every task.
 - You can delete every list or query task you see. Deleting a rule task takes **Delete knowledge**.
 :::

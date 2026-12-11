@@ -28,6 +28,10 @@ Export turns what you know into a file you can hand over: a report as STIX 2.1 f
 | **Content max marking definition levels** | Leaves out what is marked higher. Choose one level per marking type: with TLP:GREEN, objects marked TLP:AMBER or TLP:RED are left out. For a marking type you leave empty, such as PAP, your own maximum shareable marking of that type applies, and objects of a type you may not share at all are always left out. You can only choose up to your own maximum shareable markings |
 | **File marking definition levels** | Marks the file itself: only users who have these markings can see and download it |
 
+:::only{opencti=">=7.261210"}
+The information icon next to the **Generate an export** title recalls this rule: **The content max markings can't exceed your max shareable markings. If none are selected, your max shareable markings are used. Entities above this limit are excluded from the export.**
+:::
+
 See [Markings](/opencti/administer/markings/) for maximum shareable markings.
 
 ## Export an entity
@@ -111,6 +115,10 @@ In reports, groupings and cases, an Enterprise Edition platform can fill a finte
 
 4. Enter the **Export file name**, the file markings and the **Content max marking definition levels**: a template can list the container's objects, such as its indicators, and this setting leaves out those marked higher.
 5. Click **Create**.
+
+   ::::only{opencti=">=7.261210"}
+   Your browser builds the document from the template: **Create** shows a loader until the file is saved, then the window closes. Keep the page open until then.
+   ::::
 
 :::
 

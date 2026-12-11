@@ -19,6 +19,10 @@ A playbook does for your team what it would otherwise do by hand, the same way, 
 
 You find playbooks in :menu[Data > Processing > Automation]. They require an Enterprise Edition license. Building and running them takes the **Manage Playbooks** capability, and the buttons that create or import a playbook also need **Create / Update knowledge**; enrolling an entity in a running playbook takes **Use Playbooks**.
 
+:::only{opencti=">=7.261210"}
+**Manage Playbooks** is also enough to delete several playbooks at once: check them in the list and click the **Delete** button of the toolbar that appears. OpenCTI deletes them in a [background task](/opencti/use/automate/background-tasks/), which you follow in :menu[Data > Processing > Tasks].
+:::
+
 :::only{opencti=">=7.261119"}
 A stopped playbook opens in **Edit mode** for users with **Manage Playbooks**. A running playbook opens in view only, so that nobody changes live automation by accident: turn on the **Edit mode** switch of its header to change it, knowing that each change applies at once.
 :::
@@ -77,6 +81,10 @@ Playbooks work with [custom fields](/opencti/configure/taxonomies/#custom-fields
 
 :::only{opencti=">=7.261119"}
 Each entity type has its own workflow, so a **Status** set by **Manipulate knowledge** belongs to one type. You choose the **Entity type** first, then one of its statuses, and the action only changes the elements of that type: a report status is never written on the case of the same bundle. An action saved in an earlier version, without a type, keeps applying to every element in its scope.
+:::
+
+:::only{opencti=">=7.261210"}
+A status set by **Manipulate knowledge** is written as is, not through a transition of the type's [workflow](/opencti/use/automate/entity-workflows/): the playbook writes it as the platform's automation identity, which bypasses the workflow, and the actions of the transitions do not run. When a status change must notify, share or assign, leave it to the analysts, who move the entity through its transitions.
 :::
 
 ## What to decide before you build

@@ -26,6 +26,14 @@ The global search finds them too: type `SIEM` for **Live streams**, `blocklist` 
 - To make a feed public, your role also has the **Manage credentials** capability.
 - Each consumer that authenticates uses the API token of a user who has the **Access data sharing** capability. Give each tool its own user: what it receives follows that user's markings and organization, and its connections show under its name.
 
+:::only{opencti=">=7.260811"}
+- When local passwords expire on your platform, a consumer stops reading its feeds once the local password of its user has expired: OpenCTI refuses that user's API token until a new password is set. [Configure the built-in strategies](/opencti/administer/authentications/#configure-the-built-in-strategies) explains password expiry.
+:::
+
+:::only{opencti=">=7.261210"}
+- A browser session whose password has expired cannot read a restricted feed either, including with **Open stream**: change the password first.
+:::
+
 ## Choose a kind of feed
 
 | | Live stream | CSV feed | TAXII collection |

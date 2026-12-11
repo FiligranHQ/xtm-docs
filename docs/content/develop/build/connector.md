@@ -17,7 +17,7 @@ In this tutorial, you write the connector that imports the hospitality threat fe
 
 ## What you need
 
-- An OpenCTI 7.261207 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
+- An OpenCTI 7.261210 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
 - The API token of the user the connector will write as, in the `OPENCTI_TOKEN` variable of your shell. For a test, an administrator's token works; in production, give the connector its own user in the `Connectors` group ([Run an integration without XTM Composer](/deploy/integrations/manual/#create-a-token)).
 - Python 3.10 or later, and Docker for the last step.
 
@@ -49,7 +49,7 @@ Pin the libraries in `src/requirements.txt`, then install them in a virtual envi
 `src/requirements.txt`:
 
 ```text
-pycti==7.261207.0
+pycti==7.261210.0
 requests~=2.33
 ```
 
@@ -248,7 +248,7 @@ class Converter:
 
 `main.py` ties the pieces together with the connector helper:
 
-- `OpenCTIConnectorHelper(config)` reads every `OPENCTI_*` and `CONNECTOR_*` setting, environment variable first, then `config.yml`, then default. It registers the connector and starts its heartbeat.
+- `OpenCTIConnectorHelper(config)` reads every `OPENCTI_*` and `CONNECTOR_*` setting, environment variable first, then `config.yml`, then default. It registers the connector and, unless the connector runs once (`CONNECTOR_RUN_AND_TERMINATE=true` or a `CONNECTOR_DURATION_PERIOD` of 0), starts its heartbeat.
 - `get_config_variable()` reads the connector's own settings the same way.
 - `helper.get_state()` and `helper.set_state()` read and save a dictionary on the platform. The connector keeps the date of the last item it imported, so a restart does not import everything again.
 - `helper.api.work.initiate_work()` opens a work, the record of one run that the **Works** tab of the connector shows; `send_stix2_bundle(bundle, work_id=...)` attaches the bundle to it; `to_processed()` closes it with a message.
@@ -358,7 +358,7 @@ class FeedUnavailable(Exception):
 
 A run can also report errors without raising: `process()` returns a list of dictionaries with `code`, `message` and `criticity`, or calls `self.helper.connector_info.add_error(code, message, criticity)`. The helper logs and drops an error that is not valid, such as a criticity that is not an integer.
 
-An error of criticity 40 or more that `process()` returns or raises fails the run: the **Last run** date of the connector stays at the last run without such an error. An error added with `add_error()` is reported, but does not change the **Last run** date. The errors of a run replace those of the run before. The platform keeps the 20 most critical, one per code, and drops them 10 minutes after the last ping that sent them. Within a minute, the connector's page shows each error in a banner, with its code and its message, URLs removed and cut at 200 characters: **This connector is degraded** for an error under 40, **This connector is not working** for 40 or more. To read their criticity, query the API with the **Access connectors** capability:
+An error of criticity 40 or more that `process()` returns or raises fails the run: the **Last run** date of the connector stays at the last run without such an error. An error added with `add_error()` is reported, but does not change the **Last run** date. The errors of a run replace those of the run before. The platform keeps the 20 most critical, one per code, and drops them 10 minutes after the last ping that sent them. Within a minute, the connector's page shows the errors in a banner, with their code and their message, URLs removed and cut at 200 characters: **This connector is degraded** for errors under 40, **This connector is not working** for 40 or more. When a banner holds several errors, the first one shows and a button, such as "Show 2 more", unfolds the others. To read their criticity, query the API with the **Access connectors** capability:
 
 ```graphql
 query {
@@ -371,6 +371,10 @@ query {
   }
 }
 ```
+:::
+
+:::only{opencti=">=7.261210"}
+The helper also reports the exceptions that the callback of `helper.listen()` or `helper.listen_stream()` raises, with the same code and criticity. Each ping of these connectors sends only the errors raised or added since the ping before. A connector that listens to its queue closes the work of the message in error, with the text of the exception, and takes the next message. A stream connector goes on after an exception of criticity 30 or less, and stops after any other. [Connectors](/develop/integration-model/connectors/) describes both.
 :::
 
 ## Step 5: Run it once
@@ -515,6 +519,10 @@ XTM Composer deploys connectors from the catalog of the platform. To be listed t
   "container_type": "EXTERNAL_IMPORT"
 }
 ```
+
+:::only{opencti=">=7.261210"}
+This connector reports its errors, as [Report a failed run](#report-a-failed-run) shows. To say so in the catalog, add `"error_observability": true` to the manifest: its card then shows an icon with the tooltip **This connector reports its errors to OpenCTI**.
+:::
 
 [Integration manifest](/develop/build/manifest/) explains every field, writes the configuration schema of this connector, and builds a catalog that OpenCTI can load.
 

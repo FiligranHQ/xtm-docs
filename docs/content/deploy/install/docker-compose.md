@@ -48,7 +48,7 @@ This page installs the XTM stack for production on one host with the official Do
    It prints `vm.max_map_count = 1048576`, or a higher value that the host already had.
    :::
 
-2. Make Docker start with the host. Every service of the stack has `restart: always`, except the setup jobs `openaev-db-init`, `xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init` and `rsa-key-generator`, which run once at each start, so the stack comes back when Docker does.
+2. Make Docker start with the host. Every service of the stack has `restart: always`, `rsa-key-generator` included, which creates the key of XTM Composer once and then stays idle, except the setup jobs `openaev-db-init`, `xtm-one-db-init`, `opencrq-db-init` and `opencrq-bucket-init`, which run once at each start, so the stack comes back when Docker does.
 
    ```bash
    sudo systemctl enable --now docker
@@ -165,7 +165,7 @@ The secrets, addresses, mail and memory settings, the admin email, the published
    An integration that runs on another host, outside XTM Composer, needs to reach some of these services. See [Run an integration without XTM Composer](/deploy/integrations/manual/) before you close them.
    :::
 
-7. Check the versions. xtm-docker pins every image of the stack to the version it tests the stack with, so a version changes only when you `git pull` or check out another commit or tag of xtm-docker. On its `main` branch today: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0` and XTM Composer `3.261127.0`. The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. To run other releases, such as an LTS line of OpenCTI, follow [Pin the image versions](#pin-the-image-versions). Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
+7. Check the versions. xtm-docker pins every image of the stack to the version it tests the stack with, so a version changes only when you `git pull` or check out another commit or tag of xtm-docker. On its `main` branch today: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0` and XTM Composer `3.261127.0`. The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. To run other releases, such as OpenCTI `7.261210.0` or an LTS line of OpenCTI, follow [Pin the image versions](#pin-the-image-versions). Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
 
 8. Size the OpenCTI workers. The worker writes the data that connectors send to OpenCTI; `modules/opencti.yml` starts 3 of them. For more throughput, set `replicas` of the `worker` service in `docker-compose.override.yml`: add the `worker` lines below under the `services:` key of the file, above the `# Pinned versions` line.
 
@@ -278,7 +278,7 @@ Apply the change with `docker compose up -d`: Docker Compose recreates the conta
 xtm-docker pins every image to a tested version. These commands replace the versions of the OpenCTI, OpenAEV, XTM One and OpenCRQ images, to stay on another release, such as an LTS line of OpenCTI. They write the image of each service, with the versions you set, at the end of `docker-compose.override.yml`. Run them again to change the versions: they replace that part of the file. Delete that part to go back to the versions of xtm-docker.
 
 ```bash
-OPENCTI_VERSION=7.260811.0-lts.1
+OPENCTI_VERSION=7.261210.0
 OPENAEV_VERSION=3.261207.1
 XTM_ONE_VERSION=1.261207.3
 OPENCRQ_VERSION=0.261206.0
@@ -287,12 +287,12 @@ sed -i.bak '/^# Pinned versions/,$d' docker-compose.override.yml
 PINNED=$(docker compose config --format json | python3 -c '
 import json, sys
 tags = dict(zip(["opencti", "openaev", "xtmone", "filigran/opencrq"], sys.argv[1:]))
-for name, service in sorted(json.load(sys.stdin)["services"].items()):
+for svc, service in sorted(json.load(sys.stdin)["services"].items()):
     repo = service["image"].rsplit(":", 1)[0]
     name = repo.removeprefix("docker.io/")
     key = name if name in tags else name.split("/")[0]
     if key in tags:
-        print(f"  {name}:\n    image: {repo}:{tags[key]}")
+        print(f"  {svc}:\n    image: {repo}:{tags[key]}")
 ' "$OPENCTI_VERSION" "$OPENAEV_VERSION" "$XTM_ONE_VERSION" "$OPENCRQ_VERSION")
 printf '%s\n' '# Pinned versions: keep this part last, the pinning commands rewrite it' '---' 'services:' "$PINNED" >> docker-compose.override.yml
 ```

@@ -1,8 +1,8 @@
 {
   "name": "audit-events",
-  "version": "7.261207.0",
-  "source": "OpenCTI-Platform/opencti@de2a8a2 (opencti-platform/opencti-graphql/src: calls to publishUserAction, manager/activityListener.ts)",
-  "intro": "The 245 events OpenCTI 7.261207.0 publishes to its activity, with the message each one writes and the function that publishes it; {braces} mark a value of the event. The activity module records them only when Enterprise Edition is on: administration events for every user, extended events only for the users you listen to, directly or through their group or organization, as [Activity](/opencti/configure/activity/) explains; read them on the [Activity events](/opencti/configure/activity/events/) screen.",
+  "version": "7.261210.0",
+  "source": "OpenCTI-Platform/opencti@5856c47 (opencti-platform/opencti-graphql/src: calls to publishUserAction, manager/activityListener.ts)",
+  "intro": "The 245 events OpenCTI 7.261210.0 publishes to its activity, with the message each one writes and the function that publishes it; {braces} mark a value of the event. The activity module records them only when Enterprise Edition is on: administration events for every user, extended events only for the users you listen to, directly or through their group or organization, as [Activity](/opencti/configure/activity/) explains; read them on the [Activity events](/opencti/configure/activity/events/) screen.",
   "filter": "Filter events, messages and functions",
   "sections": [
     {
@@ -684,19 +684,19 @@
           ]
         },
         {
-          "key": "assignOrganizationToUser:mutation.update:6bdfcc00",
+          "key": "assignOrganizationToUser:mutation.update:4f2c6607",
           "cells": [
             "`mutation` · `update`",
-            "adds {to type} `{name}` to user `{user email}`",
+            "adds {to type} `{name}` to user `{action user name}`",
             "`assignOrganizationToUser` in `user-domain.ts`",
             "Administration (always)"
           ]
         },
         {
-          "key": "createUser:mutation.create:c906bac4",
+          "key": "createUser:mutation.create:6464df93",
           "cells": [
             "`mutation` · `create`",
-            "creates user `{user email}`",
+            "creates user `{action user name}`",
             "`createUser` in `user-domain.ts`",
             "Administration (always)"
           ]
@@ -729,46 +729,46 @@
           ]
         },
         {
-          "key": "userEditField:mutation.update:f867d6d8",
+          "key": "userEditField:mutation.update:378f5f3f",
           "cells": [
             "`mutation` · `update`",
-            "updates `{fields}` for `themselves` *or* user `{user email}`",
+            "updates `{fields}` for `themselves` *or* user `{action user name}`",
             "`userEditField` in `user-domain.ts`",
             "Administration (always)"
           ]
         },
         {
-          "key": "userDelete:mutation.delete:ae373789",
+          "key": "userDelete:mutation.delete:b56d15b2",
           "cells": [
             "`mutation` · `delete`",
-            "deletes user `{user email}`",
+            "deletes user `{action user name}`",
             "`userDelete` in `user-domain.ts`",
             "Administration (always)"
           ]
         },
         {
-          "key": "userAddRelation:mutation.update:af3b9c98",
+          "key": "userAddRelation:mutation.update:600ed87f",
           "cells": [
             "`mutation` · `update`",
-            "adds {to type} `{name}` for user `{user email}`",
+            "adds {to type} `{name}` for user `{action user name}`",
             "`userAddRelation` in `user-domain.ts`",
             "Administration (always)"
           ]
         },
         {
-          "key": "userDeleteRelation:mutation.update:d310e507",
+          "key": "userDeleteRelation:mutation.update:56bcfce0",
           "cells": [
             "`mutation` · `update`",
-            "removes {entity type} `{name}` for user `{user email}`",
+            "removes {entity type} `{name}` for user `{action user name}`",
             "`userDeleteRelation` in `user-domain.ts`",
             "Administration (always)"
           ]
         },
         {
-          "key": "userDeleteOrganizationRelation:mutation.update:d310e507",
+          "key": "userDeleteOrganizationRelation:mutation.update:56bcfce0",
           "cells": [
             "`mutation` · `update`",
-            "removes {entity type} `{name}` for user `{user email}`",
+            "removes {entity type} `{name}` for user `{action user name}`",
             "`userDeleteOrganizationRelation` in `user-domain.ts`",
             "Administration (always)"
           ]
@@ -783,10 +783,10 @@
           ]
         },
         {
-          "key": "addUserTokenByAdmin>addToken:mutation.update:e94cff38",
+          "key": "addUserTokenByAdmin>addToken:mutation.update:479523cd",
           "cells": [
             "`mutation` · `update`",
-            "generated a new API token '{name}' for user '{user email}'",
+            "generated a new API token '{name}' for user '{user audit label}'",
             "`addUserTokenByAdmin` in `user-domain.ts`, through `addToken`",
             "Administration (always)"
           ]
@@ -801,10 +801,10 @@
           ]
         },
         {
-          "key": "revokeUserTokenByAdmin>revokeToken:mutation.update:8bfcb69e",
+          "key": "revokeUserTokenByAdmin>revokeToken:mutation.update:eadc1ebf",
           "cells": [
             "`mutation` · `update`",
-            "revoked API token '{name}' for user '{user email}'",
+            "revoked API token '{name}' for user '{user audit label}'",
             "`revokeUserTokenByAdmin` in `user-domain.ts`, through `revokeToken`",
             "Administration (always)"
           ]
@@ -2116,11 +2116,11 @@
           ]
         },
         {
-          "key": "triggerDelete:mutation.delete:f86d9807",
+          "key": "deleteTrigger:mutation.delete:f86d9807",
           "cells": [
             "`mutation` · `delete`",
             "deletes trigger `{name}` for `themselves` *or* `{recipient names}`, …",
-            "`triggerDelete` in `notification-domain.ts`",
+            "`deleteTrigger` in `notification-domain.ts`",
             "Set at run time: Extended (listened users) when `isSelfTrigger`, otherwise Administration (always)"
           ]
         },

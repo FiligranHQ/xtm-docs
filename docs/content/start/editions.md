@@ -58,6 +58,14 @@ The pages of these features carry the Enterprise Edition badge, or say in their 
 | Integrations | Deploying connectors from the catalog with [XTM Composer](/deploy/integrations/composer/): without the license, the catalog is read-only |
 | Customization | Third-party analytics and **Remove Filigran logos**, in the [platform parameters](/opencti/configure/parameters/) |
 
+:::only{opencti=">=7.260811 <7.261210"}
+In the [draft workflow](/opencti/use/automate/draft-workflow/), the **Conditions**, **Organization sharing**, **Authorized members** and **Comment** of a transition, and the **On enter actions** and **On exit actions** of a status, need the Enterprise Edition. Statuses and transitions themselves work in both editions.
+:::
+
+:::only{opencti=">=7.261210"}
+In the workflows of [drafts](/opencti/use/automate/draft-workflow/) and of [every entity type](/opencti/use/automate/entity-workflows/), the **Conditions**, **Organization sharing**, **Authorized members** and **Comment** of a transition, and the **On enter actions** and **On exit actions** of a status, need the Enterprise Edition. Statuses, transitions and closing reasons work in both editions.
+:::
+
 Throughout the interface, an Enterprise Edition feature on a Community platform carries an EE chip. An administrator can start the Enterprise Edition from there; other users get **Create a feedback**, to ask for it.
 
 ::::only{opencti=">=7.260811"}

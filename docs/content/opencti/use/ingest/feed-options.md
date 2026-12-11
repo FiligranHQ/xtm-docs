@@ -99,6 +99,16 @@ CSV feed: the destination feeds.corp.example.com is an internal network address.
 Before you turn the block on, look in the platform log for the warnings `Outbound request to an internal destination`: each names a host your users reach today, to add to the allow list. Destinations that the platform configuration sets itself, such as XTM Hub and XTM One, are not checked. See [Block the destinations on your internal network](/deploy/plan/network/#block-the-destinations-on-your-internal-network).
 ::::
 
+::::only{opencti=">=7.261210"}
+## Response size limit
+
+The TAXII, RSS, CSV and JSON feeds read each answer of their source in memory, up to a limit that no key changes: the largest string the platform's Node.js runtime can hold, 536,870,888 bytes, about 512 MB. The limit counts the bytes after decompression, so a compressed answer counts at its full size. When the source announces a larger uncompressed answer in its `Content-Length` header, the request fails before the download; otherwise the download stops as soon as it goes over the limit.
+
+A fetch that goes over the limit fails, and the feed's **Logs** show the failure with the error code `ERR_CONTENT_LENGTH_EXCEEDED`. The platform keeps polling the feed at its schedule. Ask the source for smaller answers: a file of recent entries only, or, for a TAXII feed, a page size set with `ingestion_manager:taxii_feed:limit_per_request`, as described in [TAXII feeds](#taxii-feeds).
+
+The tests of the CSV and JSON feeds keep the downloaded data in memory until they map it, so each platform node runs two of them at a time, and one per user. Another test is refused with `Too many feed tests are running, try again in a moment`, or, when the same user already runs one, `A feed test of yours is already running, wait for it to end`. The test of a CSV feed stops its download once it has the first 10 lines of the file.
+::::
+
 ## TAXII feeds
 
 | Key | Environment variable | Default | Effect |

@@ -52,7 +52,7 @@ Relationships match on their STIX ID, or on their type, their source and their t
 
 ## Confidence levels
 
-Every user, and so every connector, feed and synchronizer, has a max confidence level, set on its groups or on itself. It caps the confidence of what the user creates. When an object already exists, an update whose confidence, capped at its source's max confidence level, is equal to or higher than the object's confidence replaces its values. An update below it can only fill fields that are still empty and add labels and external references. A community feed at 40 cannot overwrite the Intrusion Set your team rated 80. See [Reliability and confidence](/opencti/concepts/reliability-confidence/).
+Every user, and so every connector, feed and synchronizer, has a max confidence level: its own, or else the highest of its groups. A user with **Bypass all capabilities** counts as 100, and a user without a level cannot create knowledge. The level caps the confidence of what the user creates. When an object already exists, the platform compares the update's confidence, capped at its source's max confidence level, with the object's confidence. At an equal or higher confidence, the update replaces single values, such as the description, and adds to lists. The author changes only at a strictly higher confidence. An update below it can only fill fields that are still empty and add labels and external references. A community feed at 40 cannot overwrite the Intrusion Set your team rated 80. See [Reliability and confidence](/opencti/concepts/reliability-confidence/).
 
 ## Markings and organizations
 
@@ -73,7 +73,13 @@ Inferred knowledge is marked as such, with the rule and the facts it comes from.
 
 ## Indicator decay
 
-An Indicator loses value with time. Its decay rule, chosen by the type of observable it detects, lowers its score over time and revokes it when the score reaches the revoke score. A source that sends the indicator again with a new score restarts the decay. See [How indicators age and expire](/opencti/use/analyze/indicators-lifecycle/) and [Age indicators with decay rules](/opencti/configure/decay/).
+An Indicator loses value with time. Its decay rule, chosen by the type of observable it detects, lowers its score over time and revokes it when the score reaches the revoke score. A source that sends the indicator again with a score different from the current one restarts the decay, unless that source already gave this score. See [How indicators age and expire](/opencti/use/analyze/indicators-lifecycle/) and [Age indicators with decay rules](/opencti/configure/decay/).
+
+:::only{opencti=">=7.261210"}
+## Workflow status of new objects
+
+An object created in a type that has a published workflow enters that workflow when it is written, whoever creates it: an analyst, a connector, a feed or a synchronizer. It starts at the workflow's initial status, or at the status it arrives with when that status belongs to the workflow, and the workflow runs the actions set on its initial status. When the Report type has a published workflow, a report that Example CERT's feed brings in shows its first status without anybody setting it. An object created inside a draft enters the workflow only once the draft is approved. See [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
+:::
 
 ## What administrators control
 

@@ -89,6 +89,10 @@ A screenshot or a document you add in **Data**, in PNG, JPEG, PDF, text, HTML or
 The buttons at the top right of **Knowledge** switch between **Graph view**, **TimeLine view**, **Correlation view** and **Tactics matrix view**.
 :::
 
+:::only{opencti=">=7.261210"}
+The **Relationships** tab lists, with filters, the relationships the case holds and those that link the case itself to another object, such as the incident a request for takedown is related to. **Remove from the container**, in its toolbar, takes out only the relationships the case holds: the confirmation counts the others, which stay unchanged.
+:::
+
 The **Overview** splits what the case holds into **Observables** and **Other entities**. In **Details**, **Correlated containers** lists the reports, groupings and cases that share an indicator or an observable with this one, up to ten, the most recently modified first. They are the fastest sign that the incident belongs to a known campaign. A shared intrusion set or malware alone does not list a container. Click **Display the correlation graph** to see what they share.
 
 Write notes as you go, to record what you checked and why. At the end, an opinion records how the case was handled, for lessons learned.
@@ -115,15 +119,33 @@ Give each analyst a custom dashboard with a list of the tasks assigned to them, 
 
 ## Track and close
 
-The **Processing status** of a case shows where it stands. Administrators define the statuses and their order per case type, see [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/). Until they do, it shows **Disabled**.
+:::only{opencti=">=7.261210"}
+The **Processing status** of a case shows where it stands. Administrators give each case type a workflow: its statuses and the transitions that move a case from one to another, see [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/). At the upgrade, the statuses already set on a case type become its workflow, where a case can go from any status to any other through transitions named after their target, such as `MOVE_TO_CLOSED`. A case type without statuses shows **Disabled**.
 
-:::steps
+Next to the status, the overview shows the transitions you can take: a button for a single one, a **Next status** menu for several. A transition with a lock waits for conditions the case does not meet yet: click it to see which fields they check. Some transitions open a dialog, titled with their name and the status they lead to after **Transitioning to**, which asks for a **Comment** or a **Closing reason**, required or optional, before you click **Confirm**.
+
+The closing reason, such as `true-positive`, `false-positive` or `duplicate`, then shows under **Closing reason** in the overview, and the **View last comment** icon next to the status shows the last comment. Users with the **Bypass all capabilities** capability can also move a case to any status of its workflow directly from the status. For a case type with a workflow, the **Status** field of the **Update** panel is read-only: **This entity type is managed by a workflow, status is read-only here**.
+:::
+
+:::only{opencti="<7.261210"}
+The **Processing status** of a case shows where it stands. Administrators define the statuses and their order per case type, see [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/). Until they do, it shows **Disabled**.
+:::
+
+::::steps
 
 1. Check in the **Tasks** card that every task has reached its final status.
 2. Write the final report in the **Content** tab, or click **Generate an export** in the header and fill a template, as [Generate a finished intelligence document](/opencti/use/share/export/#generate-a-finished-intelligence-document) explains.
-3. Move the case to its final status with **Update**.
+3. Move the case to its final status.
 
-:::
+   :::only{opencti=">=7.261210"}
+   On the **Overview**, take the transition to it, from its button or the **Next status** menu, such as `MOVE_TO_CLOSED`. Give the **Closing reason** if the dialog asks for it.
+   :::
+
+   :::only{opencti="<7.261210"}
+   Click **Update** and choose its **Status**.
+   :::
+
+::::
 
 The case stays as the record of the incident. Its objects remain linked to it, so the next analyst who opens the intrusion set finds the case in its **Analyses** tab.
 
@@ -156,7 +178,7 @@ When your web proxy or SIEM reports that it saw an indicator from OpenCTI, it cr
 
 ::::only{opencti=">=7.260811"}
 :::xtm-one[Cases with XTM One]
-On a case, **AI Insights** gives a summary of the case in its **Container summary** tab. When XTM One is connected, a playbook can hand a new case to an AI agent with **Send to AI agent**, as its last step. The agent works with its own tools: OpenCTI does not add its answer to the case, it only writes it to the platform logs. To bring the agent's output back into the playbook, use **Transform with AI agent**. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+On a case, **AI Insights** gives a summary of the case in its **Container summary** tab. When XTM One is connected, a playbook can hand a new case to an AI agent with **Send to AI agent**, as its last step. The agent works with its own tools: OpenCTI does not add its answer to the case and logs only its first 200 characters. To bring the agent's output back into the playbook, use **Transform with AI agent**. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 :::
 ::::
 

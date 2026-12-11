@@ -57,11 +57,11 @@ A webhook whose `url` points to your internal network, such as a chat server on 
 
 A notifier works per recipient. When a trigger or a digest has several recipients, for example a group, OpenCTI renders the template and sends once for each of them, with the data that recipient is allowed to see. A mailer then reaches each analyst. A webhook on a live trigger is called for the first recipient only, with the data that recipient sees. On a digest or an activity alert, it is called once per recipient, so a chat channel would get the same message several times. Attach a webhook notifier to a trigger with a single recipient, such as the user who owns the channel.
 
-:::only{opencti=">=7.261127"}
+:::only{opencti=">=7.261119"}
 That recipient can be a service account, through webhook notifiers only: OpenCTI sends a service account no email and no notification in the interface. A service account receives the notifications of a trigger that names it as a recipient; a group or an organization that a trigger targets reaches its human users only.
 :::
 
-:::only{opencti="<7.261127"}
+:::only{opencti="<7.261119"}
 Not a service account: OpenCTI sends no notification to a service account, whatever the notifier.
 :::
 
@@ -115,6 +115,14 @@ Templates use [EJS](https://ejs.co/), HTML or JSON with tags that insert data:
 
 Anything else is removed before rendering: a template cannot read other fields of the trigger, the user or the settings.
 
+:::only{opencti=">=7.261210"}
+`doc_uri` holds `https://filigran.io/docs/opencti/`, the OpenCTI space of this documentation.
+:::
+
+:::only{opencti="<7.261210"}
+`doc_uri` holds `https://docs.opencti.io`.
+:::
+
 The `message` of an update says who made it, for example ``[report] Velvet Harbor infrastructure moves to new hosting - `jdoe` adds `hotel-sector` in `Label` ``.
 
 :::only{opencti="<7.261117"}
@@ -148,6 +156,10 @@ In the Platform mailer and the title of the Simple mailer, `octi.markdownToHtml(
 ### Title variables
 
 The `title` of a Platform mailer, the subject of its email, also takes variables, shorter to write than EJS tags. When you pick **Platform mailer**, the form says so above the `title` field, with a **See the available variables** link, suggests `e.g. New alert: $notification.name` in the empty field, and reminds you under it that a missing value is left empty.
+
+:::only{opencti=">=7.261210"}
+The **See the available variables** link opens this section, **Title variables**, of the OpenCTI documentation.
+:::
 
 - A variable starts with `$` and one of the variables of [the data a template receives](#the-data-a-template-receives): `notification`, `notification_content`, `content`, `data`, `user` or `platform_uri`. `.field` and `[index]` go further down: `$notification.name`, `$notification_content[0].title`, `$data[0].instance.name`.
 - A text, a number or a true or false value is inserted as it is. A list of such values is joined with commas, for example `$data[0].instance.labels`. `.length` gives the size of a list, for example `$data.length`, the number of events.

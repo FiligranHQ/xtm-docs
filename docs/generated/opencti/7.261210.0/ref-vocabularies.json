@@ -1,8 +1,8 @@
 {
   "name": "vocabularies",
-  "version": "7.261207.0",
-  "source": "OpenCTI-Platform/opencti@de2a8a2 (opencti-platform/opencti-graphql/src/modules/vocabulary/vocabulary-types.ts, opencti-platform/opencti-graphql/src/modules/vocabulary/vocabulary-utils.ts)",
-  "intro": "The 54 vocabulary categories of OpenCTI 7.261207.0, as **Settings > Taxonomies > Vocabularies** lists them, with the entity types and fields that take their values and the 477 values a new platform is created with. Add, rename, hide or delete values as [Taxonomies](/opencti/configure/taxonomies/#vocabularies) explains.",
+  "version": "7.261210.0",
+  "source": "OpenCTI-Platform/opencti@5856c47 (opencti-platform/opencti-graphql/src/modules/vocabulary/vocabulary-types.ts, opencti-platform/opencti-graphql/src/modules/vocabulary/vocabulary-utils.ts)",
+  "intro": "The 54 vocabulary categories of OpenCTI 7.261210.0, as **Settings > Taxonomies > Vocabularies** lists them, with the entity types and fields that take their values and the 477 values a new platform is created with. Add, rename, hide or delete values as [Taxonomies](/opencti/configure/taxonomies/#vocabularies) explains.",
   "filter": "Filter categories and values",
   "sections": [
     {

@@ -20,6 +20,10 @@ Start from the domain or the IP address of an alert and see, in a few double-cli
 - An investigation is visible only to its creator until they share it. To share it, open its menu and choose **Manage access restriction**, as for [dashboards](/opencti/use/dashboards/share/).
 - Creating a relationship inside an investigation writes it to the knowledge base, so it also needs **Create / Update knowledge**.
 
+:::only{opencti=">=7.261210"}
+Without **Create / Update knowledge**, the graph of the investigation hides **Create a relationship**, **Create a nested relationship** and **Create a sighting**, and dragging from one entity to another draws no relationship. You can still add, expand and remove entities.
+:::
+
 :::only{opencti=">=7.261127"}
 An investigation shared with you as **can view** opens read-only. So does any investigation when your role has neither **Create / Update investigations** nor **Create / Update dashboards**. The graph then offers no tool to add, expand, link or remove entities, and a double-click does not expand. You can still select, filter and export what it holds. The positions you drag stay in your view and are not saved.
 :::
@@ -85,7 +89,7 @@ Launching an enrichment needs edit access to the investigation, **Create / Updat
 
 1. Select the entities to enrich, all of the same type, then click **Enrichment** in the toolbar, or right-click the selection and choose **Enrichment**. Only the connectors that accept that type are listed. A selection mixing types, or a type no connector accepts, shows **No connector available for the selected entities.**
 2. In **Start an enrichment**, pick one or more connectors and click **Enrich**. The enrichment starts at once, as a background task. Picking a connector in the **Enrichment** entry of the right-click menu starts it the same way. A selection of more than 1,000 entities first opens **Launch a background task**: click **Launch** to confirm.
-3. Follow the runs in the **Enrichment** drawer: **In progress**, then **To review** when the results are ready, then **Done**. The **Enrichment** button of the toolbar shows how many enrichments are in progress or have results waiting.
+3. Follow the runs in the **Enrichment** drawer: **In progress**, then **To review** when the results are ready, then **Done**. A run goes to **To review** only when it created entities or relationships that the investigation does not hold yet. Otherwise it goes straight to **Done**, even when it updated the enriched entity. The **Enrichment** button of the toolbar shows how many enrichments are in progress or have results waiting.
 4. In **To review**, choose for each run:
    - **Review results**: the **Enrichment Results** dialog lists only the data the enrichment created or updated. Pick what to bring in and click **Expand**.
    - **Add all to graph**: everything the run found joins the graph, after you confirm.
@@ -96,6 +100,10 @@ Launching an enrichment needs edit access to the investigation, **Create / Updat
 ::screenshot{id=opencti-pivot-enrichment-drawer alt="The Enrichment drawer of the investigation Velvet Harbor pivot: the Start an enrichment card offers VirusTotal for the selection, and the To review tab holds VirusTotal's run on booking-velvetharbor.example with its Review results, Add all to graph and Mark as reviewed buttons."}
 
 **Review all** opens the results of every run waiting for review. A run whose enrichment found nothing new says **Nothing to add to the graph**. **Refresh the knowledge using this connector**, beside a connector in the drawer, runs it again on the same entity.
+
+In **Done**, hover the date of a run to read whether it changed the enriched entity: **Entity updated** or **No change to the entity**, in bold above the connector's messages. To go on from an enriched entity that is in the graph, click **Expand with knowledge** beside its name: the drawer closes and the expansion dialog opens on that entity.
+
+::screenshot{id=opencti-pivot-enrichment-done alt="The Done tab of the Enrichment drawer of the investigation Velvet Harbor pivot: VirusTotal's completed run on booking-velvetharbor.example, with the Expand with knowledge button beside the domain's name."}
 
 :::example[Enrich the look-alike booking domain with VirusTotal]
 Your investigation `Velvet Harbor pivot` holds the domain `booking-velvetharbor.example` and the intrusion set **Velvet Harbor**. Before you search the proxy logs, you want what VirusTotal knows of the domain, without opening every result one by one.
@@ -121,7 +129,7 @@ The matrix toolbar, docked under the matrix like the graph toolbar under the gra
 :::steps
 
 1. Click **Matrix view**. The matrix opens on the `mitre-attack` kill chain when it is installed; use the **Kill chain :** list to pick another. The techniques of the investigation are highlighted, labeled with their ATT&CK ID, such as `T1059.001 - PowerShell`.
-2. Click **Display only used techniques** (eye icon) to hide the techniques that are not in the investigation.
+2. Click **Display only used techniques** (eye icon) to hide the techniques that are not in the investigation. **Expand all**, beside it, opens the sub-techniques of every technique.
 3. Click the **Displays heat map of attack pattern use** toggle (fire icon). Each technique is colored by the number of entities of the investigation that use it, from yellow to red, under the legend **Technique usage (low → high)**. A technique whose sub-techniques are used, but not itself, gets a colored border only.
 4. Hover a technique to read its **Linked entities**, the entities of the investigation that count for it.
 5. To see what your defenses should catch, pick your security platforms in **Compare with my security posture**, as on a threat's matrix (see [Match threats with your security platforms](/opencti/use/explore/entities/#match-threats-with-your-security-platforms)).
@@ -130,24 +138,32 @@ The matrix toolbar, docked under the matrix like the graph toolbar under the gra
 
 ::screenshot{id=opencti-pivot-matrix alt="The Matrix view of the investigation Velvet Harbor techniques, with only used techniques shown and the heat map on: PowerShell and Web Protocols in red, used by two entities each, the other techniques in yellow, and the Matrix toolbar under the matrix with the legend Technique usage from 1 to 2."}
 
-An entity counts for a technique when the investigation also holds the relationship between them: a **uses** relationship in either direction, an indicator that **indicates** the technique, or a container that contains it. Each entity counts once, and the colors scale to the most used technique of the selected kill chain. The heat map stays off until at least one technique has such an entity.
+An entity counts for a technique when the investigation also holds the relationship between them: a **uses** relationship in either direction, an indicator that **indicates** the technique, or a container that contains it. Each entity counts once, and the colors scale to the most used technique of the selected kill chain. The heat map stays off until at least one technique has such an entity. With the heat map on, a technique of the investigation that no entity counts for is not highlighted.
 
-An attack pattern that has no phase in the selected kill chain is not drawn. A count at the left of the matrix toolbar, such as `1 attack pattern not shown`, says how many; hover it for their names. With no attack pattern in the investigation, the matrix says **Add attack patterns to the graph view to visualise them here**: expand a threat or a malware with **Attack pattern** as target type, then come back.
+An attack pattern that has no phase in the selected kill chain is not drawn. A count at the left of the matrix toolbar, such as `1 attack pattern not shown`, says how many; hover it for their names under **Outside the selected kill chain (1)**. With no attack pattern in the investigation, the matrix says **Add attack patterns to the graph view to visualise them here**: expand a threat or a malware with **Attack pattern** as target type, then come back.
 
 ### Choose what counts in the heat map
 
-The filters of the matrix toolbar choose which links between a technique and an entity count in the heat map and in **Linked entities**. They are the matrix's own: the filters of the graph toolbar never apply to the matrix, and the matrix filters never change the graph. The matrix still draws every attack pattern of the investigation whatever you filter: the filters change the heat colors and **Linked entities** only.
+The filters of the matrix toolbar choose which links between a technique and an entity count in the heat map and in **Linked entities**. They are the matrix's own: the filters of the graph toolbar never apply to the matrix, and the matrix filters never change the graph.
+
+A technique of the investigation that the filters leave linked to no entity, or to fewer entities than the minimum of **Filter by frequency**, is drawn as if the investigation did not hold it. It loses its highlight, **Display only used techniques** hides it, and the count at the left of the matrix toolbar includes it: hover the count to read how many the filters hide. A technique that the investigation holds without any link to an entity never counts as hidden.
 
 | Filter | What it keeps |
 | --- | --- |
 | **Filter by type** | Under **Entities**, the types of the linked entities, such as **Intrusion Set** or **Malware**. Under **Relationships**, the kinds of link: **uses**, **indicates** and **contains** |
+| **Filter by linked entity** | The links to the entities you pick, such as one intrusion set and its malware, in a list grouped by entity type. With none picked, every entity counts |
+| **Filter by frequency** | The techniques linked to at least the **Minimum frequency** you set with its slider or its number field, counted after the other filters. The slider goes up to the highest count the other filters leave in the kill chain shown |
 | **Time range** | The relationships dated within the range you set on the slider it opens under the toolbar |
 | **Filter by marking** | The links whose relationship and entity carry none of the markings you clear. A link through a container reads the container's markings only. **None** stands for the data without marking |
 | **Filter by author** | The links whose relationship and entity come from the authors you keep. A link through a container reads the container's author only. **None** stands for the data without author |
 
-A badge on a filter counts what it leaves out. **Clear all filters** removes them all. When the filters leave no technique linked to an entity in the kill chain shown, the heat map turns off and its button says **No attack pattern is left linked to an entity with these filters**.
+A badge on a filter counts what it leaves out; on **Filter by linked entity**, it counts the entities you picked. **Clear all filters** removes them all. When the filters leave no technique linked to an entity in the kill chain shown, the heat map turns off and its button says **No attack pattern is left linked to an entity with these filters**.
 
-OpenCTI keeps the filters of each investigation in your browser: they are still set when you come back to the investigation, after a reload or from another one. The kill chain, **Display only used techniques**, the heat map and the security platforms last while you switch between **Graph view** and **Matrix view**, until you leave the investigation.
+When no technique is linked to more than one entity, **Filter by frequency** is disabled and says **No technique is linked to more than one entity**. A minimum higher than the highest count the other filters leave applies as that count, and applies in full again once you clear them.
+
+::screenshot{id=opencti-pivot-matrix-frequency alt="The Filter by frequency panel of the Matrix toolbar of the investigation Velvet Harbor techniques, with the Minimum frequency at 2: only PowerShell and Web Protocols stay highlighted on the heat map, and the toolbar says 5 attack patterns not shown."}
+
+OpenCTI keeps the filters of each investigation in your browser: they are still set when you come back to the investigation, after a reload or from another one. The kill chain, **Display only used techniques**, **Expand all**, the heat map and the security platforms last while you switch between **Graph view** and **Matrix view**, until you leave the investigation.
 
 ### Export the matrix
 
@@ -159,10 +175,11 @@ Your investigation `Velvet Harbor techniques` holds the intrusion set **Velvet H
 1. Open the investigation and click **Matrix view**. The `mitre-attack` kill chain shows, with the seven techniques highlighted.
 2. Click **Display only used techniques**, then **Displays heat map of attack pattern use**. The legend goes from 1 to 2.
 3. Hover `T1059.001 - PowerShell`: **Linked entities (2)** lists Velvet Harbor and Velvet Loader. `T1071.001 - Web Protocols` is used by Velvet Harbor and Harbor Stealer.
-4. To check what the malware add to the intrusion set, open **Filter by type** and clear **Intrusion Set**. The legend now goes from 1 to 1, **Linked entities** of PowerShell lists Velvet Loader only, and the techniques only Velvet Harbor uses lose their color. Click **Clear all filters**.
+4. To check what the malware add to the intrusion set, open **Filter by type** and clear **Intrusion Set**. The legend now goes from 1 to 1, **Linked entities** of PowerShell lists Velvet Loader only, and the techniques only Velvet Harbor uses are hidden: the toolbar says `5 attack patterns not shown`. Click **Clear all filters**.
 5. Click **Export to image** in the matrix toolbar, then **Dark (with background)**.
+6. To list the techniques that come back, open **Filter by frequency** and set **Minimum frequency** to `2`. Only PowerShell and Web Protocols stay highlighted, and hovering `5 attack patterns not shown` in the toolbar reads **Hidden by filters (5)**.
 
-The image `Velvet Harbor techniques - Matrix view` goes into the briefing: PowerShell and web traffic to the command and control servers come first in the hunt, ahead of the phishing techniques only Velvet Harbor uses.
+The image `Velvet Harbor techniques - Matrix view` goes into the briefing, with the two techniques left highlighted at the top of the hunt list: PowerShell and web traffic to the command and control servers come first, ahead of the phishing techniques only Velvet Harbor uses.
 :::
 
 ::screenshot{id=opencti-pivot-matrix-filters alt="The Filter by type menu of the Matrix toolbar of the investigation Velvet Harbor techniques, listing the Intrusion Set and Malware entity types and the uses relationship type, all checked, over the matrix and its heat map."}

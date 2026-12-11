@@ -69,7 +69,6 @@ These events are audit events too, recorded for everyone:
 
 - `authentication` · `logout` with the message `logout (maximum session lifetime reached)`: a session reached the [maximum session lifetime](/opencti/administer/cookies/#end-sessions-after-a-fixed-time) set by `app:session_max_lifetime`, and the platform ended it. An ended session gives one event, even when several of its requests reach the limit at the same time.
 - `ingestion_health`, with the scopes `critical`, `degraded` and `recovered`: the [health of a connector, a feed or a synchronizer](/opencti/use/ingest/connectors/) changed and stayed so. The message names the source and what fails, and the status is error, except for `recovered`.
-- `command` · `export` and `import` for a configuration preset: a user exports or imports the configuration of the platform, with **Export Bootstrap Platform Bundle** or **Import Bootstrap Platform Bundle**.
 :::
 
 :::only{opencti=">=7.261204"}
@@ -84,6 +83,10 @@ Two more `authentication` events are audit events, recorded for everyone:
 Audit events are recorded for every user as soon as Enterprise Edition is on, and written to the audit log. They cover the creation, update and deletion of the objects that shape the platform: users, groups, roles and authentication settings; platform parameters; customization such as entity settings, custom fields, rules, retention and decay rules; connectors and ingestion feeds; data sharing feeds and streams; and collaboration objects shared with others. For example, creating a user writes ``creates user `jdoe@example.com` `` in the audit log.
 
 The [audit event reference](/reference/opencti/audit-events/) lists each of these events by area, with its type, scope and message, so that you can pick the right ones for a filter or a trigger.
+
+:::only{opencti=">=7.261210"}
+An event about a [service account](/opencti/administer/service-accounts/) names the account by its name rather than by its email address: the feed Harbor Security Blog creates its account with ``creates user `[F] Harbor Security Blog` ``. The events that create, change or delete a user, change its groups or organizations, or generate or revoke an API token for it also give the user's name in their data, `entity_name`: in the **Raw data** of the event, and in `resource.data.entity_name` of the audit log.
+:::
 
 :::only{opencti=">=7.261127"}
 Each run of a [retention policy](/opencti/configure/retention/) that deletes something, or fails to, writes one audit event of type `mutation` and scope `delete`, by the retention manager, such as ``Retention rule `Old activity` deleted `120` `activity` entries, `2` failed``. Its data gives the counts: per entity type for knowledge, with the identifiers of the deleted entries for history and activity.

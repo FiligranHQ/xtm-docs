@@ -37,6 +37,12 @@ All of them draw nodes, links and states the same way. The inferred relationship
 
 :::
 
+:::only{opencti=">=7.261210"}
+
+- Without **Create / Update knowledge**, or in a draft where you only have **can view**, the graph hides the tools that create, change or remove knowledge, in an investigation too. See [Act on an element](#act-on-an-element).
+
+:::
+
 ::::only{opencti=">=7.261030"}
 
 ## Read the graph
@@ -47,7 +53,7 @@ Each entity is a node with the color and icon of its type and its name below. Ab
 | --- | --- |
 | Colored dot | The markings of the entity, in the color of its first marking, with a count when there are several |
 | Gauge with a number | A confidence below 50 |
-| Wand | The entity was created by the rules engine |
+| Wand | The rules engine created the entity, or a rule added it to the container: its tooltip says which |
 
 An entity you cannot see because of its markings or an organization restriction has a dashed outline and the name **Restricted**. A relationship that is itself the source or target of another relationship, such as a sighting of a relationship, is drawn as a smaller node.
 
@@ -104,6 +110,10 @@ Right-click an entity, a relationship or the empty canvas, or press `Shift` + `F
 The less used actions, and those the width of the window leaves no room for, are in **More actions** at the right end of the toolbar. In 3D mode, which has no right-click menu, the actions of the empty canvas are there too.
 
 The creation tools of the toolbar change the knowledge, not only the drawing: **Add an entity to this container**, **Create a relationship**, **Create a nested relationship**, **Create a sighting**, **Edit the selected item** and **Remove selected items**. You can also draw a relationship by dragging from one entity to another with the right mouse button.
+
+:::only{opencti=">=7.261210"}
+Without **Create / Update knowledge**, or in a draft where you only have the **can view** access level, the toolbar of a container graph hides its whole **Creation and removal** section, and you can no longer draw a relationship nor create one from the menu of a selection. An investigation keeps its tools to add, expand and remove entities, which change the investigation only, but hides **Create a relationship**, **Create a nested relationship** and **Create a sighting**, and does not let you draw a relationship either. On a container where you only have **can view**, **Edit the selected item** is the one tool left: it changes the selected entity, not the container.
+:::
 
 :::only{opencti=">=7.261204"}
 An entity or an observable you create from the panel of **Add an entity to this container** goes into the container and appears in the graph at once. A message confirms it, with an **Undo** button that takes it out of the container again. The investigation graph adds entities its own way, see [Pivot and investigate](/opencti/use/analyze/pivot/).

@@ -65,6 +65,10 @@ OpenCTI runs the merge in a [background task](/opencti/use/automate/background-t
 
 A description written on a non-main entity is lost when the main entity has its own. Copy what you need to the main entity before merging.
 
+:::only{opencti=">=7.261210"}
+A merge never decides an access request. When you merge requests for information and the main one has no status, OpenCTI does not copy the status of another one when that status is the **Approved** or **Declined** outcome of the [request access](/opencti/administer/request-access/) workflow, nor its request: only a transition of the workflow, or a status bypass, reaches an outcome.
+:::
+
 ## Merge or deduplicate
 
 You rarely need to merge objects that come in with the same identity: OpenCTI recognizes them at creation and updates the existing object instead. Merge is for duplicates that deduplication cannot see, such as an intrusion set known under two names. See [Deduplication](/opencti/concepts/deduplication/).

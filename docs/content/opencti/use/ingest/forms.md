@@ -65,6 +65,10 @@ A form intake turns the knowledge your team records again and again, such as an 
 
 :::
 
+:::only{opencti=">=7.261210"}
+A form created from :menu[Integrations] opens on its page when your role can fill in forms. Otherwise you stay on the **Available** tab, and the form is listed in the **Deployed** tab.
+:::
+
 ### How relationships are created
 
 Analysts do not choose the relationships. Each relationship you add is created on every submission, from every source entity to every target entity the submission holds: with three suspicious addresses and one affected hotel, a `related-to` relationship from the addresses to the hotel gives three relationships. When the submission has no source or no target for it, nothing is created. The **Required** switch of a relationship does not change this.
@@ -97,11 +101,27 @@ An **Object Label** field always shows **Labels** to analysts, whatever **Field 
 
 ### Containers, indicators and observables
 
-- **A container as main entity.** With a report, a grouping or a case, **Include entities in container** adds the additional entities to it. When a submission creates several containers, they are created one after the other: each also contains the containers created before it.
+- **A container as main entity.** With a report, a grouping or a case, **Include entities in container** adds the additional entities to it.
 - **Indicators and observables.** For an Indicator, **Automatically convert to STIX patterns** lets analysts type plain values, such as an IP address, and **Automatically create observables from indicators** adds the matching observables. For an observable, **Automatically create indicators from observables** does the reverse. Turn on one direction only. These switches show once the entity takes **Parsed values**, and the two **Automatically create** switches only for the main entity.
+
+:::only{opencti=">=7.261210"}
+When a submission creates several containers with **Include entities in container**, each holds the same objects: the containers do not contain one another. A main container does not list the relationships that start or end at it, nor the tasks, notes and opinions attached to it. They are still created and show on the container: a form whose main entity is a Request for Takedown and that relates it to an Incident shows that relationship on the Request for Takedown, also when the submission goes through a draft.
+:::
+
+:::only{opencti="<7.261210"}
+When a submission creates several containers, they are created one after the other: each also contains the containers created before it.
+:::
 
 :::only{opencti="<7.261119"}
 In this version, the two **Automatically create** switches are saved with the form but create nothing on submission.
+:::
+
+:::only{opencti=">=7.261210"}
+### Tasks, notes and opinions
+
+A Task, a Note or an Opinion that a form adds as an additional entity is attached to the main entities of the submission: it references them. A form whose main entity is an incident response case and that adds a task, such as `Reset the front desk passwords`, puts that task in the case's tasks, and a note added by a report form shows on the report.
+
+With **Entity lookup (select existing entities)**, an existing task, note or opinion that the analyst picks is attached too: the submission adds the main entities to what it already references. This is the only lookup that changes the picked entity, so the analyst needs **Create / Update knowledge**: granted outside drafts, or inside drafts when the submission goes to a draft. **Create knowledge via Form Intake** alone is not enough. When the picked entity already references other entities, the analyst's max confidence level must also reach its confidence level. Otherwise the submission is refused.
 :::
 
 ::::only{opencti=">=7.260811"}
@@ -136,7 +156,7 @@ A form you open while you work in a draft submits into that draft. Entities you 
 :::
 
 :::only{opencti=">=7.261119"}
-An entity you pick in a lookup field is only referenced: the submission creates its relationships and adds it to the container when the form includes entities in it, but never changes the entity itself. This holds for every type, an existing Observed Data included.
+An entity you pick in a lookup field is only referenced: the submission creates its relationships and adds it to the container when the form includes entities in it, but never changes the entity itself, an existing Observed Data included. A picked task, note or opinion is the exception: the submission adds the main entities to what it references, see [Tasks, notes and opinions](#tasks-notes-and-opinions).
 :::
 
 :::example[Let member hotels report an incident to the sector CERT]
@@ -179,6 +199,10 @@ To bring a form from another platform, click **Import form intake** and choose t
 
 ::::only{opencti=">=7.260811"}
 **Import form intake** is on the **Form intake** card of the **Available** tab of :menu[Integrations]. Your forms are listed in the **Deployed** tab.
+
+:::only{opencti=">=7.261210"}
+The imported form is created at once, and its page opens when your role can fill in forms.
+:::
 ::::
 
 ## Design tips
