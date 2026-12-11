@@ -6,17 +6,17 @@ doc_type: how-to
 products: [opencrq, openaev]
 personas: [risk-manager, validation-engineer]
 owner: docs-opencrq
-last_reviewed: 2026-11-04
+last_reviewed: 2026-12-10
 ---
 
-A **finding** is a flaw an integration reports on one of your supporting assets: a known vulnerability (a CVE) on a server, or an attack technique that an OpenAEV simulation ran on a workstation without a security tool preventing or detecting it. OpenCRQ scores each vulnerability from 0 to 100, from how reachable it is, how actively it is exploited and what it would damage, and the attack run uses the open ones as doors into your estate. This page reads the findings, explains their score, and sets aside the ones you accept or that are not true. Read [Build the attack surface from your assets](/opencrq/use/attack-surface/assets/) first if your estate is not declared yet.
+A **finding** is a flaw an integration reports on one of your supporting assets: a known vulnerability (a CVE) on a server, an attack technique that an OpenAEV simulation ran on a workstation without a security tool preventing or detecting it, or a misconfiguration, such as a weak certificate, that an OpenAEV check found on one of its ports. OpenCRQ scores each vulnerability from 0 to 100, from how reachable it is, how actively it is exploited and what it would damage, and the attack run uses the open ones as doors into your estate. This page reads the findings, explains their score, and sets aside the ones you accept or that are not true. Read [Build the attack surface from your assets](/opencrq/use/attack-surface/assets/) first if your estate is not declared yet.
 
 ## Before you start
 
 - You are a member of the tenant: every member can read findings, attach a CVE and set one aside. A service account cannot change a finding's state.
 - A finding on a marked asset shows only to the members whose groups are cleared for all of the asset's markings. An unmarked finding shows to every member. An administrator sets the clearance: see [Give people access with users, groups and roles](/opencrq/administer/users-and-roles/).
 - At least one integration brings findings in, connected by an administrator with **Manage Security**:
-  - [OpenAEV](/opencrq/use/sources/openaev/): the CVEs it found on each asset, and the result of each simulated technique, per security platform.
+  - [OpenAEV](/opencrq/use/sources/openaev/): the CVEs it found on each asset, the result of each simulated technique, per security platform, and the misconfigurations its post-quantum TLS check found on each port.
   - [Microsoft Defender](/opencrq/use/sources/microsoft-defender/): the CVEs on each device.
 - For the scores, the [CVE sources](/opencrq/use/sources/vulnerability-sources/) give each CVE its CVSS vector (NIST), its exploitation probability (FIRST EPSS) and whether it is known to be exploited (CISA KEV). The tenant's threats, such as those OpenCTI streams, tell which CVEs they cite.
 
@@ -26,19 +26,20 @@ A **finding** is a flaw an integration reports on one of your supporting assets:
 | --- | --- | --- | --- |
 | A CVE on an asset | **Vulnerability** | OpenAEV, Microsoft Defender, or attached by hand | Yes, from 0 to 100 |
 | A technique a simulation ran on an asset, not stopped | **Control Response: Detection**, **Control Response: Prevention** | OpenAEV | No: it measures your controls instead |
+| A TLS defect on a port of an asset, such as a legacy protocol it accepts | **Misconfiguration** | OpenAEV's post-quantum TLS check | No: the control its check measures carries the risk |
 
-A finding is one flaw on one asset. When two integrations report the same CVE on the same asset, it stays one finding with two sources. A technique finding has no score and no history: its verdict counts in the success rate of the controls that should have stopped it. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/).
+A finding is one flaw on one asset. When two integrations report the same CVE on the same asset, it stays one finding with two sources. A technique finding has no score and no history: its verdict counts in the success rate of the controls that should have stopped it. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/). A misconfiguration is one defect on one port of the asset, and has no score either: see [Read what fixing a misconfiguration is worth](#read-what-fixing-a-misconfiguration-is-worth).
 
 ## Read the findings
 
 :::steps
-1. Go to :menu[Findings]. The cards count the **Findings**, the **Impacted assets**, those **New, last 7 days**, and the findings in each band: **Critical**, **High**, **Medium**, **Low**. The first three count the applicable findings the list shows, technique findings included; hover over **Findings** to read how many of them are technique findings, which have no score and sit in no band. **Pending vector** counts the vulnerabilities whose CVE has no usable CVSS vector: they have no score and sit in no band. The CVE either waits for NVD to score it or has no usable NVD record, and the list's **Score** column says which; see [Spot a CVE that NVD has no record of](#spot-a-cve-that-nvd-has-no-record-of).
+1. Go to :menu[Findings]. The cards count the **Findings**, the **Impacted assets**, those **New, last 7 days**, and the findings in each band: **Critical**, **High**, **Medium**, **Low**. The first three count the applicable vulnerabilities and technique findings, not the misconfigurations; hover over **Findings** to read how many of them are technique findings, which have no score and sit in no band. **Pending vector** counts the vulnerabilities whose CVE has no usable CVSS vector: they have no score and sit in no band. The CVE either waits for NVD to score it or has no usable NVD record, and the list's **Score** column says which; see [Spot a CVE that NVD has no record of](#spot-a-cve-that-nvd-has-no-record-of).
 
    ::screenshot{id=opencrq-findings-list alt="The All findings tab of Grand Meridian Hotels: one applicable finding, CVE-2024-3400 on the head-office VPN gateway, counted under Pending vector rather than in a band, its score pending."}
 
-2. Stay on **All findings** to see one line per asset and flaw, sorted by **Score**, the worst first. **Search findings...** keeps the findings whose CVE identifier or title, technique identifier or name, or asset name holds what you type, such as `CVE-2024-3400` or `VPN`; when none does, the list reads **No finding matches this search.** **Filter by state** shows the **Applicable** findings by default; choose **Set aside, no longer reported or not exposed** or **All states** to see the others. **Filter by source** keeps one integration, or **Set by user** for the CVEs attached by hand.
-3. Open **Unique findings** to see one line per flaw across the estate: a CVE with its **Worst finding**, its **Affected assets** and its **KEV / EPSS** reading. Its **Score** is the worst asset's score, raised when the CVE reaches other assets at a close level, and capped at 100. **Search findings...** works here too, on the CVE or the technique only. Select a CVE to open its page across the estate, with the tabs **Overview**, **Assets**, **Attack**, **Remediation** and **Events**.
-4. Select a finding to open it. A vulnerability opens on **Overview**, with the tabs **Score**, **Attack**, **Controls**, **Remediation**, **Activity** and **Events**.
+2. Stay on **All findings** to see one line per asset and flaw, sorted by **Score**, the worst first. **Search findings...** keeps the findings whose CVE identifier or title, technique identifier or name, misconfiguration, check name or asset name holds what you type, such as `CVE-2024-3400`, `weak certificate` or `VPN`; when none does, the list reads **No finding matches this search.** **Filter by state** shows the **Applicable** findings by default; choose **Set aside, no longer reported or not exposed** or **All states** to see the others. **Type** keeps the **Vulnerability**, **Control Response** or **Misconfiguration** findings; it reads **All types** by default. **Filter by source** keeps one integration, or **Set by user** for the CVEs attached by hand.
+3. Open **Unique findings** to see one line per flaw across the estate: a CVE with its **Worst finding**, its **Affected assets** and its **KEV / EPSS** reading. The misconfigurations stay out of it. Its **Score** is the worst asset's score, raised when the CVE reaches other assets at a close level, and capped at 100. **Search findings...** works here too, on the CVE or the technique only. Select a CVE to open its page across the estate, with the tabs **Overview**, **Assets**, **Attack**, **Remediation** and **Events**.
+4. Select a finding to open it. A vulnerability opens on **Overview**, with the tabs **Score**, **Attack**, **Controls**, **Remediation**, **Activity** and **Events**. A technique finding or a misconfiguration opens on a single page, without tabs.
 :::
 
 ## See the CVE in OpenCTI and OpenAEV
@@ -93,6 +94,37 @@ A vulnerability finding has no score until its CVE has a usable CVSS vector, whi
 
 Both count under **Pending vector** in the cards of :menu[Findings]. Before you wait for a score that will not come, check the identifier, as the mark's tooltip asks: NVD does not know a CVE attached by hand with a mistyped number. Delete that finding and attach the right CVE, as [Attach a CVE by hand](#attach-a-cve-by-hand) shows.
 
+## Read what fixing a misconfiguration is worth
+
+OpenAEV's post-quantum TLS check reports each defect it finds on a port of an asset as a misconfiguration finding: **TLS handshake failed**, **No hybrid post-quantum key exchange**, **Legacy TLS protocol accepted**, **TLS 1.3 not supported**, **Certificate authority on P-256**, **Key below the transition floor**, **Weak certificate**, such as an expired certificate or one signed with SHA-1, and **Not checked** when the check could not test the port. The list names each one with its port, such as **Weak certificate (port 443)**, under the check's name, `tls-pqc`.
+
+A misconfiguration has no score and carries no risk of its own: the risk lies in the coverage of **Post-Quantum Cryptography**, the control the check measures, in your **Harvest Now, Decrypt Later** scenarios. So it shows in **All findings** and on the asset's **Findings** tab, but stays out of the cards of :menu[Findings], **Unique findings** and the dashboards. Only **TLS handshake failed** and **No hybrid post-quantum key exchange** fail the asset's post-quantum verdict, as [Read the post-quantum TLS check of an asset](/opencrq/use/attack-surface/assets/#read-the-post-quantum-tls-check-of-an-asset) shows.
+
+:::steps
+1. In :menu[Findings], on **All findings**, choose **Misconfiguration** under **Type**.
+2. Select a misconfiguration. Its page has no tabs. The **Information** card gives the **Misconfiguration**, with the line the check wrote about it, such as the certificate's expiry date or key size, its **Port** and **Check**, the **Asset**, the **Source**, the **First Seen** and **Last Seen** dates, the OpenAEV simulation and inject it comes from, and its **State**.
+3. Read **What fixing it is worth**: one line per **Harvest Now, Decrypt Later** scenario whose data the asset transmits or stores, the largest gain first, with the scenario's **Annual Loss Exposure** and the **Fix gain (share)**.
+:::
+
+The **Fix gain (share)** is a share, not an exact price of the asset. The latest simulation of the scenario priced the control's lever: the annual loss the scenario would lose if every asset that fails the check passed it. Each failing asset takes an equal share of it, whatever data it carries, so the card reads "Each gain is about 1/N of fixing all N failing assets of its scenario, and the shares do not add up exactly." The caption under the gain gives the lever it is a share of. When the asset is a supplier's endpoint, the share is of the lever of that supplier fixing all its failing endpoints, and the caption starts with **Ask** and the supplier's name.
+
+A line can also read:
+
+- A sentence instead of a gain, when the asset already negotiates a hybrid post-quantum key exchange: the risk reads the check's verdict, which fixing this defect does not change.
+- $0: fixing every failing asset does not lower the scenario's simulated annual loss, so no single asset does either.
+- **Not priced**: the latest simulation counted no failing asset for the control, as the check failed after it ran. Select **Run CRQ** on the scenario to price the fix.
+- **Not computed**: no simulation has priced the scenario's control levers yet, or the scenario had no annual loss exposure when they were computed. Give the scenario a threat event frequency and a loss magnitude if it has none, then select **Run CRQ** on it.
+
+When the asset carries the data of none of your harvest now, decrypt later scenarios, the card says that fixing it lowers none of their risk: link the asset to the primary assets whose data it transmits or stores. See [How a harvest now, decrypt later scenario is priced](/opencrq/concepts/how-risk-is-quantified/#how-a-harvest-now-decrypt-later-scenario-is-priced).
+
+A misconfiguration is reported only while the check still finds it: it is never **Not exposed**. You set it aside as you set a vulnerability aside.
+
+:::example[A legacy protocol on the booking site]
+The risk manager of Grand Meridian France prices a **Harvest Now, Decrypt Later** scenario on Guest records, and links booking.grand-meridian.example to them as **Transmits**, beside the Booking database server, which **Stores** them. OpenAEV's post-quantum TLS check reports two misconfigurations on port 443 of the site: **No hybrid post-quantum key exchange** and **Legacy TLS protocol accepted**. The site's verdict is **Failed**, and so is the database server's.
+
+The risk manager sets **Type** to **Misconfiguration** in :menu[Findings] and opens **Legacy TLS protocol accepted (port 443)**. **What fixing it is worth** lists the scenario, its **Annual Loss Exposure**, and a **Fix gain (share)** whose caption says it is about half of fixing both failing assets. **No hybrid post-quantum key exchange (port 443)** shows the same gain: it is the worth of the site passing the check, and only the key exchange makes it pass. Once a check finds the site negotiating a hybrid post-quantum key exchange, its verdict is **Passed**, and the legacy protocol, if still there, reads that the asset already negotiates one: it no longer weighs on the scenario.
+:::
+
 ## Attach a CVE by hand
 
 When you know of a vulnerability no integration reports:
@@ -134,9 +166,11 @@ On 12 April the finding is **Applicable**, with **Set by user** as its source, b
 - In :menu[Findings], the counters and the list show the findings of every integration, with **Set by user** for the ones you attached.
 - A finding you set aside shows under **Set aside, no longer reported or not exposed**, and the decision in the **History** of its **Activity** tab.
 - The asset's **Events** tab shows the change of its **OpenCRQ Posture**.
+- With **Type** set to **Misconfiguration**, the list shows the defects OpenAEV's post-quantum TLS check reported, each with its port.
 
 ## What's next
 
 - [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/): the technique findings measure them.
 - [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/), whose citations raise a finding's score.
 - [Import OpenAEV results](/opencrq/use/sources/openaev/).
+- [Build and price a risk scenario](/opencrq/use/quantify/risk-scenarios/): the **Findings** tab of a harvest now, decrypt later scenario lists its **Misconfigurations to fix first**.

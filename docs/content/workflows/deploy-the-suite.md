@@ -77,7 +77,7 @@ Neither xtm-docker nor the module's Compose file passes XTM One a mail server: u
 
 ### Watch it
 
-The engineer monitors `/api/health/ready` as well as `/api/health`: the healthcheck of xtm-docker asks `/api/health`, which answers as soon as the server listens ([step 7](/deploy/operate/xtm-one/)). Prometheus metrics, one JSON line per request in the logs, and the **Security audit** section of **Administration** > **Settings** > **Access and security** complete the picture: the audit flags a published registration token or a proxy XTM One does not trust.
+The engineer monitors `/api/health/ready` as well as `/api/health`: the healthcheck of xtm-docker asks `/api/health`, which answers as soon as the server listens ([step 7](/deploy/operate/xtm-one/)). Prometheus metrics, one JSON line per request in the logs, and the **Security audit** section of **Administration** > **Settings** > **Access and security** complete the picture: the audit flags a published registration token or a proxy XTM One does not trust. OpenCRQ answers its health checks on port `8444` inside its container: the healthcheck of xtm-docker asks `/health`, its readiness, and an orchestrator that restarts a failed container points its liveness probe at `/health/live` ([Probe the health of OpenCRQ](/deploy/configure/opencrq/#probe-the-health-of-opencrq)).
 
 ### Upgrade
 

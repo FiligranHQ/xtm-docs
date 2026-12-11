@@ -7,7 +7,7 @@ products:
   - opencrq
 personas: [risk-manager, executive]
 owner: docs-opencrq
-last_reviewed: 2026-11-04
+last_reviewed: 2026-12-10
 ---
 
 A budget review sets twelve months of security spend for one risk scope against the annual loss it avoided. You enter what the budget paid for, line by line, and OpenCRQ prices each line, the projects and the standing costs, and the whole, on the latest simulation of the scope's scenarios. The page then answers a board's questions in order: what was funded, what it returned, and whether the scope stayed within its risk tolerance. If you are new to how OpenCRQ prices a scenario, read [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/) first.
@@ -88,7 +88,7 @@ Next to the lines, **Spend by NIST CSF function** draws the spend on the six fun
 
 ::screenshot{id=opencrq-budget-review alt="The budget review Security budget 2026 of Grand Meridian France, with its Identity card, the In brief card stating $225K spent, $528K of loss avoided per year, of which $78K by the build work, and 0 of 2 scenarios outside tolerance, and the What was funded section."}
 
-Beside the **Identity** card, the **In brief** card answers in two sentences: **From** the period's start **to** its end, the scope spent this much; the build work removed this much annual loss and brought this many scenarios back within tolerance. Under them, it gives three figures: **Spent**, **Loss avoided per year** (the **Overall** figure, with the part of the build work below it) and the scenarios outside tolerance.
+Beside the **Identity** card, the **In brief** card answers in two sentences: **From** the period's start **to** its end, the scope spent this much; then what the build work did to the annual loss, and, when it brought at least one scenario back within its tolerance, how many. While the build figure is not priced, the second sentence says that what it removes awaits a new simulation. Under them, it gives three figures: **Spent**, **Loss avoided per year** (the **Overall** figure, with the part of the build work below it) and the scenarios outside tolerance.
 
 The **What it returned** section is a table read left to right: **Spent**, then **Loss avoided per year** with its p10 to p90 band (added up over the scenarios, as [How a line is priced](#how-a-line-is-priced) explains), then **Return** with its prudent and amortized readings, for the **Build**, **Run** and **Overall** rows. Each line also shows its own chain of figures in **What was funded**.
 
@@ -104,7 +104,7 @@ The **Are we within our risk tolerance?** section reads, for each scenario, the 
 - **Outside tolerance without the period's build work**: the same, with the build lines' controls set back to the start of the fiscal year.
 - **Brought back within tolerance by the build work**: the scenarios outside tolerance without the build work that are within it with the build work, the argument a board remembers.
 
-The table gives each scenario's **Threshold**, its own or else its scope's, then both probabilities. Expand a row to see its loss exceedance curve. A tolerance applies to each scenario on its own, never to the sum of the scope's scenarios. When the scope has none, **Set a risk tolerance** opens the scope's tolerance.
+The table gives each scenario's **Threshold**, its own or else its scope's, then both probabilities. Expand a row to see its loss exceedance curve. A tolerance applies to each scenario on its own, never to the sum of the scope's scenarios. When no scenario of the scope applies a risk tolerance, an open review shows **No risk tolerance is set on this scope.** with **Set a risk tolerance**, which opens the scope's tolerance.
 
 ## Close the review
 
@@ -115,7 +115,7 @@ When the fiscal year is presented, close the review to keep its figures as they 
 2. Confirm. The figures are frozen at that day: later simulations no longer change them, and the lines can no longer be edited.
 :::
 
-A closed review keeps each scenario of its tolerance section as the closing read it, under its name of that day, even when the scenario is deleted afterwards. Each scenario's row shows only to the members whose groups are cleared for its markings: the scenario's own while it exists, and, once it is deleted, those it carried at closing that the tenant still defines.
+A closed review keeps each scenario of its tolerance section as the closing read it, under its name of that day, even when the scenario is deleted afterwards. Every member of the tenant reads these rows, as every figure of the review: a marking hides records, never the figures computed from them. See [Limit what people see with markings](/opencrq/administer/users-and-roles/#limit-what-people-see-with-markings).
 
 A closed review shows **Closed** and a **Reopen** button. Reopening drops the frozen figures: the review shows its last figures as **Expired** until you click **Re-simulate scenarios**, which prices it on today's model. The new figures may differ from the ones presented. To delete a review, its lines and its figures, use **Delete** in the menu of its page or of its row in the list. A link to a deleted review opens **Budget review unavailable**, with **See all budget reviews** back to the list.
 
@@ -128,7 +128,7 @@ The list of reviews shows each review's **Status**, **Period**, **Owner**, **Spe
 - **Build return**: the return of the build work alone, with its prudent reading. The run spending is left out: its return is measured against removing every existing control.
 - **Spent**: the latest review's total, with the part of build work.
 
-The list of every scope sums the loss avoided of the latest review of each scope, without a band, since the bands of several scopes do not add up.
+The list of every scope sums the loss avoided of the latest review of each scope whose figures are priced, and says how many scopes it counts. It gives no band, since the bands of several scopes do not add up.
 
 To find a review, type part of its name or of its owner's name in **Search budget reviews...**, whatever its case and accents. While the search narrows the list, the count above it reads the matches out of the whole list, such as `2 of 5 entities`; the four counters do not follow the search. A search that matches nothing shows **No results**, with **Clear filters** to list every review again.
 

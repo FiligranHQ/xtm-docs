@@ -7,7 +7,7 @@ products:
   - opencrq
 personas: [risk-manager]
 owner: docs-opencrq
-last_reviewed: 2026-11-20
+last_reviewed: 2026-12-10
 ---
 
 A risk scenario is one line of your risk register, priced in money: an attack outcome, such as ransomware or a data breach, on the primary assets of a risk scope. OpenCRQ prices it as an **Annualized Loss Expectancy** (ALE), with the range the expected annual loss takes as the uncertain inputs vary, and keeps the price current as threats, controls and assets change. This page creates a scenario, reads its price, and follows it in the scenario list. If you are new to the method, read [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/) first.
@@ -25,13 +25,15 @@ A risk scenario is one line of your risk register, priced in money: an attack ou
 
 1. In the left navigation, open your risk scope, which the menu lists after **Budget Reviews**, click :menu[Risk Scenarios], then **Create**. From the tenant's own :menu[Risk Scenarios], the wizard starts with a **Risk scope** step instead.
 
-2. On **Outcome**, choose the attack outcome: what the attacker is after. You cannot change it after creation, because the scenario's timing assumptions and threat intelligence derive from it. The [attack outcomes reference](/reference/opencrq/attack-outcomes/) describes the seven. Click **Next**.
+2. On **Outcome**, choose the attack outcome: what the attacker is after. You cannot change it after creation, because the scenario's timing assumptions and threat intelligence derive from it. The [attack outcomes reference](/reference/opencrq/attack-outcomes/) describes the eight. Click **Next**.
 
-   ::screenshot{id=opencrq-risk-scenarios-create-outcome alt="The Create Risk Scenario wizard on its Outcome step, with the seven attack outcomes from Data Breach & Resale to Service Disruption."}
+   ::screenshot{id=opencrq-risk-scenarios-create-outcome alt="The Create Risk Scenario wizard on its Outcome step, with the eight attack outcomes from Data Breach & Resale to Service Disruption, Harvest Now, Decrypt Later among them."}
 
-3. On **Target Assets**, select the primary assets the outcome would hit. The assets under **Suggested for this outcome** hold business resources the outcome has loss drivers for; the others come under **Other assets**. Click **Next**.
+3. For **Harvest Now, Decrypt Later** only, choose the **Framing** and the **Entry path** on **Attack entry**, then click **Next**. See [Price a harvest now, decrypt later scenario](#price-a-harvest-now-decrypt-later-scenario).
 
-4. On **Review & Create**, check the **Name** that OpenCRQ built from the outcome and the assets, and change it to the wording of your risk register. Add a **Description** and an **Owner**, then click **Create Scenario**.
+4. On **Target Assets**, select the primary assets the outcome would hit. The assets under **Suggested for this outcome** hold business resources the outcome has loss drivers for; the others come under **Other assets**. Click **Next**.
+
+5. On **Review & Create**, check the **Name** that OpenCRQ built from the outcome and the assets, and change it to the wording of your risk register. Add a **Description** and an **Owner**, then click **Create Scenario**.
 
 :::
 
@@ -71,16 +73,59 @@ The **Overview** tab gives the headline: the **Annual Loss Exposure**, the mean 
 
 Every **What it means and how it is computed** button explains its figure, with its caveat. OpenCRQ works in US dollars: every amount you enter and every price it gives is in dollars.
 
+## Price a harvest now, decrypt later scenario
+
+A **Harvest Now, Decrypt Later** scenario prices encrypted data recorded today and read once a quantum computer can break its key exchange. [How a harvest now, decrypt later scenario is priced](/opencrq/concepts/how-risk-is-quantified/#how-a-harvest-now-decrypt-later-scenario-is-priced) explains the model. Its wizard adds an **Attack entry** step after **Outcome**, with two choices:
+
+- **Framing**: **The full chain**, the default, prices how likely an adversary is to capture your traffic, then decrypt it. **Access to the traffic assumed** takes the capture as given and prices what the recorded traffic exposes.
+- **Entry path**: where the attack starts. **Any initial access**, the default, plays whichever initial access the threat actors use. **A chosen initial access** plays the one technique you pick in **Initial access technique**. **Already inside the estate** starts from a foothold in the estate. **Outside the perimeter** records the traffic on its way, outside the estate, where none of its controls applies. With **Access to the traffic assumed**, the entry path is not used.
+
+::screenshot{id=opencrq-risk-scenarios-create-entry alt="The Attack entry step of the Create Risk Scenario wizard for Harvest Now, Decrypt Later: The full chain selected under Framing, and Outside the perimeter under Entry path."}
+
+Choosing another outcome puts both choices back to their defaults. The **Name** that OpenCRQ builds ends with the framing, such as `Harvest Now, Decrypt Later on Guest records, full chain`. **Review & Create** shows the **Framing** and the **Entry path** beside the outcome and the assets.
+
+The scenario's header shows its framing and its entry path; the information mark beside the framing says what it answers. To change either, open **More actions** in the header and choose **Edit**: OpenCRQ prices the scenario again at once. The attack outcome stays fixed.
+
+A harvest that succeeds is never detected, so no incident count gives its frequency. On **Threat**, the TEF in **Auto** mode is suggested from the scope's **Espionage** frequency. With **Access to the traffic assumed**, the TEF switches to **Manual**, prefilled with that suggestion: the frequency is yours to set. When the scope has no **Espionage** frequency, enter one by hand. See [Set the threat event frequency](/opencrq/use/threats/threat-event-frequency/).
+
+On **Relevant Threats**, an actor counts toward the scenario through the first that applies:
+
+- a judgment;
+- the analyst label `harvest-now-decrypt-later`, on the actor or on a campaign attributed to it;
+- the rule: a state-sponsored actor likely to lead to **Espionage** that uses a bulk collection technique, such as network sniffing or adversary-in-the-middle;
+- the outcome counter, when it gives more.
+
+The scenario's tabs add cards of their own:
+
+- **Overview**: **Decrypted while still sensitive** gives the share of the simulated worlds where a quantum computer arrives before the data's **Sensitivity lifetime** ends. The loss counts in full in those worlds, and not at all in the others. A post-quantum control lowers the likelihood that a harvest is decrypted, not the amount of the loss. With **Outside the perimeter** and no internet-facing asset carrying the data, **No internet-facing asset carries this scenario's data** warns that every attack is blocked: the loss reads zero until you **Set the exposure of the assets carrying the data**.
+- **Controls**: when the post-quantum TLS check of OpenAEV measures a control, its card adds "measured on this scenario's data" to its name. It gives the control's **Coverage** and **Strength**, and the **Passed**, **Failed** and **Untested** assets: see [How the post-quantum TLS checks measure Post-Quantum Cryptography](/opencrq/use/sources/openaev/#how-the-post-quantum-tls-checks-measure-post-quantum-cryptography). **Shorter retention** prices a **Shorter lifetime (years)** on the latest run, with the **Risk left** and the **ALE Reduction**: a what-if that changes no asset.
+- **Targets**: **Assets to link or qualify** lists the assets the harvest cannot count yet, with **Set the exposure**, **Link to this scenario's data** or **Qualify the role**. An asset linked with no role counts in no harvest until you say it transmits or stores the data.
+- **Findings**: **Misconfigurations to fix first** ranks the misconfigurations by their **Fix gain (share)**, with the **Data it carries**. **Ask the supplier** lists the suppliers whose **Failing endpoints** carry the data, with the **Gain if the supplier fixes them**.
+
+:::example[Price the harvest of the guest records traffic]
+Grand Meridian France fears that a state actor records the booking traffic of its guests, to read it in a few years. The guest records travel through booking.grand-meridian.example, which transmits them. The risk manager creates the scenario:
+
+| Step | Value |
+| --- | --- |
+| **Outcome** | **Harvest Now, Decrypt Later** |
+| **Framing** | **The full chain** |
+| **Entry path** | **Outside the perimeter** |
+| **Target Assets** | **Guest records** |
+
+OpenCRQ names it `Harvest Now, Decrypt Later on Guest records, full chain` and suggests its TEF from the scope's **Espionage** frequency. Outside the perimeter, no control of the estate stops the recording. Post-quantum cryptography on the booking site, or a shorter retention of the records, lowers the price. See [Declare post-quantum cryptography](/opencrq/use/defenses/controls/#declare-post-quantum-cryptography).
+:::
+
 ## See what changed between two runs
 
 When a scenario has two runs or more, the **Overview** tab shows **What changed** beside the **Annual Loss Exposure**. Click it, or click the exposure or one of its three factors, to open the comparison on that figure. It compares two runs of the scenario: by default the latest one and the last one at least seven days older.
 
 - The tabs choose the figure: **Annual Loss Exposure**, **Threat event frequency (TEF)**, **Effective susceptibility** or **Loss magnitude (LM)**. Each shows the figure **Before** and **After**, its change, and its curve over every run of the scenario.
 - **Previous run**, **7 days**, **30 days**, **90 days** and **1 year** pick the two runs, ending on the latest. A click on the curve moves the nearer of the two onto that run. **Zoom in** fits the curve to the runs compared.
-- The tiles below count the changes between the two runs by category: **Run results**, **Model**, **Controls**, **Critical findings**, **High findings**, **Other findings**, **Critical assets**, **High assets**, **Other assets** and **Attack frequency**. Click tiles to keep only their categories; **Show all** brings the others back.
-- The chronology lists each change in order, from the **Earlier run** to the **Later run**, such as a control's strength or coverage that moved or a TEF switched from automatic to manual, with a link to the tab where it happened.
+- The tiles below count the changes between the two runs by category: **Controls**, **Critical findings**, **High findings**, **Other findings**, **Critical assets**, **High assets**, **Other assets**, **Attack frequency**, **Attacker mixture**, **Run results** and **Model**. Each tab shows only the categories that can move its figure. Click tiles to keep only their categories; **Show all** brings the others back.
+- **Attacker mixture** holds the attackers each run simulated: the share of each class of attacker, and the **Admitted actors**. The figures a run computed, such as its TEF or its share of blocked attacks, stay under **Run results**.
+- The chronology lists each change in order, from the **Earlier run** to the **Later run**, such as a control's strength or coverage that moved or a TEF switched from automatic to manual, with a link to the tab where it happened. When the ALE moved and no input, model or estate change explains it, the chronology says so on the later run: weigh it as a real shift, not as noise.
 
-::screenshot{id=opencrq-risk-scenario-changes alt="What changed for Data Breach on Guest Records, on its Annual Loss Exposure tab over 7 days: the exposure on the run of Mar 2, 2026 and on the run of Apr 12, 2026, its curve over every run since January, lower after March, and two changes, one in Other findings and one in Run results."}
+::screenshot{id=opencrq-risk-scenario-changes alt="What changed for Data Breach on Guest Records, on its Annual Loss Exposure tab over 7 days: the exposure on the run of Mar 2, 2026 and on the run of Apr 12, 2026, its curve over every run since January, lower after March, and the changes between the two runs by category, one of them in Other findings."}
 
 A change of **Model**, such as a new calibration or control catalogue, moves the figure without any change of your risk: weigh it before you report the change.
 
@@ -92,7 +137,7 @@ A change of **Model**, such as a new calibration or control catalogue, moves the
 - **Stale**: inputs changed after the latest simulation;
 - **Incomplete**: the **Financial Impact** was never filled in or comes to no loss at all, or the **Threat Event Frequency** in **Manual** mode was never filled in. A frequency in **Auto** mode always counts as filled in, even before OpenCRQ first computes it;
 - **Not simulated**: no simulation has run yet;
-- **No mapped asset**: the scope is measured over its mapped assets, maps none and declares no estate. Map assets into it, or declare its estate.
+- **No mapped asset**: the scope is measured over its mapped assets, maps none and declares no estate. Map assets into it, or declare its estate. The scenario's card offers **Manage assets**, and its **CRQ** and **TTP** tabs say it is not priced, with **Manage assets** and **Declare the estate**.
 
 ::screenshot{id=opencrq-risk-scenarios-list alt="The Risk Scenarios of Grand Meridian France as cards: Ransomware on the Booking Platform at $254K a year, down $9K, and Data Breach on Guest Records, down since January, each with its ALE, its p10 to p90 band and a line of past prices."}
 

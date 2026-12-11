@@ -50,7 +50,7 @@ In a new tenant, :menu[Get started] asks the same questions on its **Finances** 
 
 A few answers need care:
 
-- **Loaded daily labour cost** starts empty. Left blank, OpenCRQ uses the benchmark of the scope's country, or a platform default without a country, which the card shows, and flags internal response labour as low confidence. Enter your own rate if you know it.
+- **Loaded daily labour cost** starts empty. Left blank, OpenCRQ uses a benchmark, which the card shows, and flags internal response labour as low confidence. The benchmark is the one of the scope's country; for a scope of several countries, the average of their benchmarks, weighted equally; without a country, a platform default of 300 USD a day, which also stands in for a country that has no benchmark. Enter your own rate if you know it, above all when the workforce sits mostly in one of the countries.
 - **Restore test recency** left blank counts as tested. A restore tested long ago or never widens the worst case of the seven drivers that hang on the restore time, from forensics to customer attrition.
 - The workstations and servers of the scope are no longer asked here: declare them on the scope's **Declared estate** tab, beside **Financial profile**. The counts declared there, an exact number or a range, replace the estimate from the scope's size in the forensics and restoration drivers, and lift its low-confidence flag once both are declared. See [Risk scopes, primary assets and supporting assets](/opencrq/concepts/risk-scopes-and-assets/).
 - **Ransom payment posture** at **No** records the extortion payment as zero in every scenario, a **declared zero**, rather than leaving it unestimated.

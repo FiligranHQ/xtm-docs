@@ -15,13 +15,17 @@ last_reviewed: 2026-11-20
 
 - You are a member of the tenant.
 - Have the figures at hand: revenue and gross margin from finance, recovery targets from IT, the number of records and of card transactions from the data protection officer, the liability clauses from legal. Bands are enough for most answers.
-- Choose the **Country** on the [Company step](/opencrq/use/get-started/company/) first: the step reads the labour cost benchmark of that country.
+- Choose the **Countries** on the [Company step](/opencrq/use/get-started/company/) first: the step reads the labour cost benchmark of those countries.
 
 ## What the step asks
 
 Under **Why this step?**, the questionnaire shows a progress bar and how many answers are given, such as **5 of 21 answered**. Its eight sections are all open, each with its own count: **A · Revenue and margin**, **B · Digital dependency**, **C · Data held**, **D · Regulatory**, **E · Customers and contracts**, **F · Funds and IP**, **G · Extortion** and **H · Loss history**. They are the sections of the financial profile, and [Set what an attack costs with the financial profile](/opencrq/use/quantify/loss-drivers/#answer-the-financial-profile) says what each one asks and which loss drivers it sets.
 
-Section A opens on **Loaded daily labour cost**, which is not one of the 21 questions. It starts empty. Left blank, OpenCRQ uses the benchmark of the scope's country, such as 480 USD / day for France, or the platform default of 300 USD / day, and flags internal response labour as low confidence. The field says which one applies.
+Section A opens on **Loaded daily labour cost**, which is not one of the 21 questions. It starts empty. Left blank, OpenCRQ uses a benchmark and flags internal response labour as low confidence. The field says which one applies:
+
+- With one country, the benchmark of that country, such as 480 USD / day for France.
+- With several countries, the average of their benchmarks, each country weighing the same, rounded to the dollar: 420 USD / day for France and Spain. The scope does not say how its staff splits between its countries.
+- With no country, the platform default of 300 USD / day. A country without a benchmark of its own also counts at 300 USD / day.
 
 The step is started once one question is answered, and done once the 21 are. A started step is enough for Get started to finish.
 
@@ -56,7 +60,7 @@ She leaves **Loaded daily labour cost** blank: the field reads the 480 USD / day
 ## Check that it works
 
 - The step counts your answers, and each section its own.
-- The **Financial profile** tab of the **Enterprise** scope, under :menu[Details], shows the same answers.
+- The **Financial profile** tab of the scope, **Enterprise** unless you renamed it, under :menu[Details], shows the same answers.
 - The stepper shows **Finances** started, then a check once the 21 questions are answered.
 
 ## What's next

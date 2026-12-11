@@ -32,7 +32,7 @@ An asset left on **Unknown** is priced as the tenant setting says: **Internal** 
 ## Declare a supporting asset
 
 :::steps
-1. Go to :menu[Assets]. The card above the list counts the assets of each category, the largest first, and the list shows each asset with its **Exposure**, **Criticality**, **Category TTPs** and **Findings**. On a short screen, the card shows its first three categories, and **Show all categories** opens the rest. Inside a risk scope, the card also sets the scope's [declared estate](/opencrq/concepts/risk-scopes-and-assets/#the-declared-estate) beside what is measured, and **Estimate my estate** (**Review my estimate** once the scope has one) leads to the risk scope to answer it.
+1. Go to :menu[Assets]. The card above the list counts the assets of each category, the largest first, and the list shows each asset with its **Exposure**, **Criticality**, **Category TTPs** and **Findings**. After an asset's name, a mark shows each module of the XTM platform that holds it: see [See the asset in XTM One, OpenCTI and OpenAEV](#see-the-asset-in-xtm-one-opencti-and-openaev). On a short screen, the card shows its first three categories, and **Show all categories** opens the rest. Inside a risk scope, the card also sets the scope's [declared estate](/opencrq/concepts/risk-scopes-and-assets/#the-declared-estate) beside what is measured, and **Estimate my estate** (**Review my estimate** once the scope has one) leads to the risk scope to answer it.
 
    ::screenshot{id=opencrq-assets-list alt="The Assets list of Grand Meridian Hotels: six assets, from the internet-facing booking web application and VPN gateway to the internal database server, workstations, night.audit account and Spanish payment terminals, each with its exposure and criticality."}
 
@@ -102,10 +102,11 @@ A dependency rule can also link the asset to a primary asset, from what the asse
 
 OpenCRQ shows where the same asset lives in the rest of the XTM platform: in the CTEM inventory of XTM One, in OpenCTI as a System or a Hostname, and in OpenAEV as an asset.
 
+- In :menu[Assets], each row shows after the asset's name the mark of each module that holds it, in this order: XTM One, OpenCTI, OpenAEV. Hover over a mark to preview the object there, and select it to open it in that module, in a new tab. A module that does not hold the asset, that is not connected or that could not be read shows no mark on the row: the panel below says which.
 - The asset's header starts its row of actions with one XTM One emblem, before **Edit**. Its mark is purple when at least one module holds the asset, grey otherwise. Hover over it to read **Across the XTM Platform**, **Not found across the XTM Platform** or **Some of the XTM Platform could not be read**.
 - Select the emblem to open the **Across the XTM Platform** panel: a section for XTM One, then OpenCTI, then OpenAEV, each with a chip that gives its state.
 
-An asset imported from OpenCTI or OpenAEV is found there from its import. Otherwise, OpenCRQ looks for it by every key the module may hold: the reference of its import from OpenAEV or OpenCTI, its **Hostname**, its name and the host of its **URL** when they read as a host name, its **Seen IP**, its **IP addresses** and its **MAC addresses**. A web application without a hostname is found by its name or its URL. OpenCRQ looks with your own account in each module, the one with your email address, so an asset you cannot see there is not found.
+An asset imported from OpenCTI or OpenAEV is found there from its import, whatever its kind in OpenAEV: an endpoint, and also a code repository, a package or a web application. Otherwise, OpenCRQ looks for it by every key the module may hold: the reference of its import from OpenAEV or OpenCTI, its **Hostname**, its name and the host of its **URL** when they read as a host name, its **Seen IP**, its **IP addresses** and its **MAC addresses**. A web application without a hostname is found by its name or its URL. OpenCRQ looks with your own account in each module, the one with your email address, so an asset you cannot see there is not found.
 
 Each section of the panel reads one of these chips:
 
@@ -133,7 +134,7 @@ The **TTP** tab of an asset gives each attack technique a verdict: whether a fla
 A vulnerability opens a technique when an open vulnerability finding on the asset scores it: the finding's vector access, times its threat, times the impact its CVSS vector gives. The technique takes its worst finding. A user account has no such finding: when it is enabled, its phishing technique, T1566, takes the susceptibility of its people instead. That is the share of people your last phishing simulation caught, declared under :menu[Settings > Engine > CRQ Indicators], or 7 % without a declaration or once it has expired; see [Tune the simulation and the scores](/opencrq/configure/quantification-engine/#tune-the-simulation-and-the-scores). A user account counts as enabled unless every integration that reports it says it is disabled. Both readings come before any control: the effect of your controls shows on the **Controls** tab of a risk scenario.
 
 :::steps
-1. Open the asset and its **TTP** tab. Five tiles count its techniques by verdict: **Exposed**, **Open, untested**, **Not held**, **Held** and **Not assessed**. A technique **Out of category** stays visible but never counts in them. The **What it means and how it is computed** button, titled **Technique verdict**, gives the rules.
+1. Open the asset and its **TTP** tab. Five tiles count its techniques by verdict: **Exposed**, **Open, untested**, **Not held**, **Held** and **Not assessed**. A technique **Out of category** stays visible but never counts in them. The tiles read the same for every member: a technique that a finding your clearance hides opens counts under the verdict that finding gives it, and the tile says how many of its techniques are "hidden by your clearance". The list shows such a technique without that finding, or not at all. The **What it means and how it is computed** button, titled **Technique verdict**, gives the rules.
 2. Read the techniques in the matrix, where the tab opens, or in the **List view**. In the matrix, each technique takes the color of its verdict, with an icon for its **Vulnerability**, its **Prevention** and its **Detection**: a faint icon means no data, never a safe technique. A technique out of category has a dashed outline. The list sorts the techniques by verdict, the worst first, with their **Pertinence**, their **Vulnerability**, a CVE or **Susceptibility** with its score, or **No finding**, and their **Prevention** and **Detection**, such as **Prevented 2/3**, or **Never tested here**.
 3. Select a tile to keep the techniques of that verdict only, and select it again to show them all. The filter stays in the page's address.
 
@@ -148,6 +149,19 @@ Grand Meridian's risk manager opens night.audit, the shared front-desk account o
 Once the front desks' next phishing simulation is measured, she declares its rate under **Phishing simulations**, and the score of T1566 reads that rate.
 :::
 
+## Read the post-quantum TLS check of an asset
+
+When OpenAEV ran its post-quantum TLS check on an asset, the asset's **Overview** shows a **Post-quantum TLS check** card, which the [OpenAEV connector](/opencrq/use/sources/openaev/) updates at each synchronization. An asset that no such check reached has no card.
+
+- **Verdict**: **Passed** when the asset negotiates a hybrid post-quantum key exchange, **Failed** when it does not or the handshake failed, **Skipped** when the check did not test it. The other defects the check finds on the asset, such as a weak certificate, are findings: they never fail it.
+- **Checked on**: the date the test finished.
+- **Source**: "Reported by the check for this asset" when the check sent its own result for the asset. Otherwise "Deduced from the check's targets and findings": the latest check that targeted the asset says whether it was tested, and the key exchange findings that check reported on it give the verdict.
+- **Test**: **Open in OpenAEV** opens the test the verdict comes from. While the OpenAEV connector is not configured, the field reads "Test in OpenAEV, link unavailable", with the test's id in its tooltip. A test relaunched since no longer exists in OpenAEV: the field says so, and **Open the asset in OpenAEV** opens the asset there instead.
+
+Under **History**, the card lists the last 10 verdicts on the asset, the most recent first, each with its **Checked on**, its **Verdict**, whose question mark says where it comes from, and its **Test**.
+
+In a **Harvest Now, Decrypt Later** scenario, the latest verdict decides whether the asset counts as protected by **Post-Quantum Cryptography**: see [How a harvest now, decrypt later scenario is priced](/opencrq/concepts/how-risk-is-quantified/#how-a-harvest-now-decrypt-later-scenario-is-priced).
+
 ## Read access relations and events
 
 **Access relations** shows the relations that integrations observe between the asset and other assets of the inventory: people do not set them. The tab opens on a graph. Its list view, like the **Relations** card of the **Overview**, groups them by kind, each with the integration that reported it and the date it was last seen.
@@ -159,7 +173,7 @@ Without such an integration, the tab says that no access relation is known, and 
 
 Two other tabs say how the asset's findings moved and which controls cover it:
 
-- **Events** is the history of the asset's **OpenCRQ Posture**, the score out of 100 its findings give it: 75 and above is **Strong**, then **Moderate**, **Weak** and **Critical** below 25. Each line says what moved it, such as a new worst finding or a finding resolved. An asset without findings has no posture, and the tab reads **No history yet.** See [Review the findings on your assets](/opencrq/use/attack-surface/findings/).
+- **Events** is the history of the asset's **OpenCRQ Posture**, the score out of 100 its findings give it: 75 and above is **Strong**, then **Moderate**, **Weak** and **Critical** below 25. Each line says what moved it, such as a new worst finding or a finding resolved. An asset without findings has no posture, and the tab reads **No history yet.** The posture is the same for every member: when your clearance hides the finding that sets it, the **OpenCRQ Posture** of the **Overview** carries a crossed-out eye, **Worst finding hidden by your clearance**. See [Review the findings on your assets](/opencrq/use/attack-surface/findings/).
 - **Protected by** lists the controls that cover the asset's category, with the posture each one has in your risk scopes. Select a control to read its declared posture and how OpenAEV's tests held on this asset and in the fleet; **Open the control** leads to its page. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/).
 
 :::example[The booking web application of Grand Meridian France]

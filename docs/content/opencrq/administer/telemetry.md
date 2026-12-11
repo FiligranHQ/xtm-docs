@@ -38,8 +38,8 @@ The process that serves an event counts it as it happens, the `http` process for
 Every export carries the identity of the instance, as OpenTelemetry resource attributes:
 
 - `service.name`: always `opencrq-telemetry`.
-- `service.version`: the version of OpenCRQ, such as `0.261202.0`.
-- `service.instance.id`: a random identifier OpenCRQ creates at its first start and keeps in its database, across restarts and upgrades. It is not linked to your organization.
+- `service.version`: the version of OpenCRQ, such as `0.261210.0`.
+- `service.instance.id`: a random identifier OpenCRQ creates at its first start and keeps in its database, across restarts and upgrades. It is no name of your organization, but it is the identifier OpenCRQ also registers with XTM One as its `platform_id`, and the one an XTM license names when it covers this instance alone.
 - `service.instance.creation`: the time of that first start.
 - `filigran.telemetry.tags`: the tags of `TELEMETRY__USAGE__TAGS`, only when you set them (see [Tag your instance](#tag-your-instance)).
 

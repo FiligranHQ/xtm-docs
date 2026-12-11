@@ -30,19 +30,20 @@ Under **Suggested scenarios**, the step shows one card per attack outcome that r
 | **Espionage** | **Customer data**, **HR data**, **Intellectual property** |
 | **Service disruption** | **Customer data**, **HR data**, **Production and operations**, **Email and collaboration** |
 | **Destructive attack** | **Customer data**, **HR data**, **Production and operations**, **Email and collaboration** |
+| `Harvest Now, Decrypt Later` | **Customer data**, **HR data**, **Intellectual property** |
 
 An asset you added with your own business resources reaches the outcomes that pair with them. See [Attack outcomes](/reference/opencrq/attack-outcomes/).
 
-**Ransomware**, **Data theft extortion**, **Financial fraud and funds theft** and **Service disruption** are selected at first.
+**Ransomware**, **Data theft extortion**, **Financial fraud and funds theft** and **Service disruption** are selected at first. The `Harvest Now, Decrypt Later` card comes last, under the name your tenant gives the outcome. That scenario prices encrypted data an adversary records today, to read it once a quantum computer can break the key exchange that protects it. It counts the data as sensitive forever, unless every one of its primary assets sets a **Sensitivity lifetime (years)**: the longest one then applies. See [Choose what you protect and link the assets behind it](/opencrq/use/get-started/protect/#add-your-primary-assets).
 
-Without a primary asset, the step reads "Scenarios need a primary asset. Add one in the Protect step." When none of them can be reached, it reads "No scenario to suggest: none of your primary assets can be reached by an attack outcome. Add primary assets in the Protect step."
+Without a primary asset, the step reads "Scenarios need a primary asset. Add one in the Protect step." When none of them can be reached and the scope has no scenario yet, it reads "No scenario to suggest: none of your primary assets can be reached by an attack outcome. Add primary assets in the Protect step."
 
 ## Create your scenarios
 
 :::steps
 1. Under **Suggested scenarios**, select a card to add it to your choice, or to remove it.
 
-   ::screenshot{id=opencrq-get-started-scenarios alt="The Scenarios step of Get started for Grand Meridian Hotels: seven suggested scenarios, each naming the primary assets it reaches, with Ransomware, Data theft extortion, Financial fraud and funds theft, and Service disruption selected."}
+   ::screenshot{id=opencrq-get-started-scenarios alt="The Scenarios step of Get started for Grand Meridian Hotels: eight suggested scenarios, each naming the primary assets it reaches, with Ransomware, Data theft extortion, Financial fraud and funds theft, and Service disruption selected."}
 
 2. Select **Create and compute**. It is available once a card is selected. Each card you chose reads **Creating…**.
 :::
@@ -65,13 +66,13 @@ The other statuses, **Ready**, **Stale** and **Not simulated**, are the ones of 
 The step is done once a scenario of the scope has an expected annual loss.
 
 :::example[Price Grand Meridian's first scenarios]
-In the **Protect** step, Claire Morel added **Customer data**, **Payments and treasury** and **Production and operations**. The **Scenarios** step suggests all seven outcomes, four of them selected:
+In the **Protect** step, Claire Morel added **Customer data**, **Payments and treasury** and **Production and operations**. The **Scenarios** step suggests all eight outcomes, four of them selected:
 
 - **Ransomware** and **Service disruption**, on **Customer data** and **Production and operations**: the booking platform down in peak season.
 - **Data theft extortion**, on **Customer data**.
 - **Financial fraud and funds theft**, on **Payments and treasury**.
 
-She also selects **Data breach and resale**: the night-time export of guest records of 2026-01-09 is the incident her board asks about. She leaves **Espionage** and **Destructive attack** aside, and selects **Create and compute**.
+She also selects **Data breach and resale**: the night-time export of guest records of 2026-01-09 is the incident her board asks about. She leaves **Espionage**, **Destructive attack** and `Harvest Now, Decrypt Later` aside, and selects **Create and compute**.
 
 Five scenarios show under **Your scenarios**, such as `Data breach and resale · Customer data`. Each reads **Computing…**, then its **Expected annual loss**: the board's first figures in money.
 :::

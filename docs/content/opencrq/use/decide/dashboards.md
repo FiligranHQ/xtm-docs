@@ -7,7 +7,7 @@ products:
   - opencrq
 personas: [risk-manager, executive]
 owner: docs-opencrq
-last_reviewed: 2026-11-04
+last_reviewed: 2026-12-10
 ---
 
 OpenCRQ's dashboards put the cyber risk of your organization in money on one screen: the annual loss to expect, how likely a loss is this year, how far each scenario sits from your risk tolerance, and which control would remove the most. Every money figure comes from the latest simulation of each risk scenario, and the findings, threat and compliance figures from the findings, threats and assessments themselves, so the trends move when OpenCTI reports a new threat or a control changes. This page shows how to read them, how to narrow them to one risk scope, and how to choose the dashboard Home opens on.
@@ -18,6 +18,7 @@ OpenCRQ's dashboards put the cyber risk of your organization in money on one scr
 - Setting the home dashboard of the whole tenant needs the **Manage Security** capability.
 - The figures need priced risk scenarios. See [Build and price a risk scenario](/opencrq/use/quantify/risk-scenarios/).
 - OpenCRQ works in US dollars: it shows every amount in dollars.
+- A marking hides records, never the money figures. The simulations price every scenario on every asset and threat of the tenant, whatever its markings, so every member reads the same annual loss, likelihood and loss magnitude. The lists of threats show only the threats you may read. See [Limit what people see with markings](/opencrq/administer/users-and-roles/#limit-what-people-see-with-markings).
 
 ## The dashboards
 
@@ -41,7 +42,7 @@ The CISO dashboard reads from top to bottom like a board briefing.
 
 ::screenshot{id=opencrq-dashboards-aggregate-risk alt="The Aggregate risk group of the CISO dashboard: a Likelihood of 4%, up 3 points, a Loss magnitude of $12.6M, down $28.4M, and an Annual loss exposure of $512K, up $182K, each with its twelve-month curve."}
 
-- **Risk scope**: what the figures cover. On **All risk scopes**, the tenant with its count of risk scopes and of risk scenarios; on one scope, its name, country, sector and annual revenue.
+- **Risk scope**: what the figures cover. On **All risk scopes**, the tenant with its count of risk scopes and of risk scenarios; on one scope, its name, its **Countries**, sector and annual revenue.
 - **Aggregate risk**: three figures, each with a curve of the last twelve months and its change:
   - **Likelihood**: the probability of at least one loss event in the year, across the scope's scenarios.
   - **Loss magnitude**: the annual loss exposure divided by the loss event frequency. It also carries the response cost of the attacks evicted in time, which are not loss events. For the full cost of one loss event, read the **Loss magnitude (LM)** on a scenario's **Overview**.
@@ -49,7 +50,7 @@ The CISO dashboard reads from top to bottom like a board briefing.
 - **Risk treatment recommendations**: the **Top recommended controls**, the control moves that would remove the most annual loss, one per control, and the **Top recommended findings** to remediate first. Do not add up the **ALE reduction** column: each move is priced as if the others did not happen. **Create a risk treatment plan** starts a plan from here: see [Choose the treatment plan that removes the most loss](/opencrq/use/decide/treatment-plans/).
 - **Gap to tolerance**: how far the scenarios sit from the risk tolerance applied to them, their own or their scope's: first those that overrun it most, then those that keep the thinnest margin. It shows eight at most; a line under them counts the others and how many of them are still outside their tolerance, with **See all in Risk treatment**, which opens the **Risk treatment** dashboard. A bar to the right overruns the tolerance by that amount; to the left, it keeps that margin. Scenarios with no tolerance are counted below. When they all belong to one scope, a **Set its risk tolerance** button opens that scope's tolerance.
 - **Where the risk sits**: on **All risk scopes**, the **Riskiest risk scopes**, ranked by annual loss exposure (not shown on one scope); the **Top risks**, a flow from primary assets to scenarios, attack outcomes and loss categories with each one's share; and the **Worst performing risk scenarios** and **Best performing risk scenarios**, whose likelihood rose or fell most over the last month.
-- **Threats**, **Attack surface** and **Defenses and compliance**: the tenant's threats, from OpenCTI, **OpenCRQ Default Threats** or a STIX import, the estate and its findings, and how the controls and the compliance assessments stand. The threat figures count only the threats you may read. When OpenCTI keeps some from you, a warning mark beside the titles of **Threat catalog** and **Most active threats** says why, such as **Some threats are hidden because you have no OpenCTI account.**, and who can act on it: see [Which threats you see](/opencrq/use/threats/threat-center/#which-threats-you-see). In **Attack surface**, the **Findings** card counts the **Open findings** the way the findings list does, technique findings included, then how many of them are **Critical**, **Internet exposed**, **Actively exploited** and open for more than 90 days. Only the vulnerabilities carry a score and a KEV listing, so a technique finding counts in neither **Critical** nor **Actively exploited**.
+- **Threats**, **Attack surface** and **Defenses and compliance**: the tenant's threats, from OpenCTI, **OpenCRQ Default Threats** or a STIX import, the estate and its findings, and how the controls and the compliance assessments stand. The threat figures count only the threats you may read. When OpenCTI keeps some from you, a warning mark beside the titles of **Threat catalog** and **Most active threats** says why, such as **Some threats are hidden because you have no OpenCTI account.**, and who can act on it: see [Which threats you see](/opencrq/use/threats/threat-center/#which-threats-you-see). In **Attack surface**, the **Findings** card counts the **Open findings**, vulnerabilities and technique findings: the misconfigurations an OpenAEV check reports stay out of the dashboards. It then counts how many of them are **Critical**, **Internet exposed**, **Actively exploited** and open for more than 90 days. Only the vulnerabilities carry a score and a KEV listing, so a technique finding counts in neither **Critical** nor **Actively exploited**.
 
 The **What it means and how it is computed** button next to a figure or a group gives its definition, its computation and its limits.
 

@@ -9,7 +9,7 @@ owner: docs-opencrq
 last_reviewed: 2026-11-20
 ---
 
-**Defenses** is the fourth step of :menu[Get started]. Your controls decide how much of an attack is stopped, and a control left unassessed counts as absent: your losses are then overestimated. The step assesses the 51 controls of OpenCRQ's catalogue from three sources, which add up: Drata, OpenAEV, and the assessment you give yourself.
+**Defenses** is the fourth step of :menu[Get started]. Your controls decide how much of an attack is stopped, and a control left unassessed counts as absent: your losses are then overestimated. The step assesses the 52 controls of OpenCRQ's catalogue from three sources, which add up: Drata, OpenAEV, and the assessment you give yourself.
 
 ## Before you start
 
@@ -20,7 +20,7 @@ last_reviewed: 2026-11-20
 
 ## The defense sources
 
-Under **Defense sources**, the step reads "Use as many as you need, they add up." Beside it, how many controls of the catalogue the tenant has assessed, such as **12 of 51 capabilities assessed**, and **See all controls**, which opens the list of the controls.
+Under **Defense sources**, the step reads "Use as many as you need, they add up." Beside it, how many controls of the catalogue the tenant has assessed, such as **12 of 52 capabilities assessed**, and **See all controls**, which opens the list of the controls.
 
 ::screenshot{id=opencrq-get-started-defenses alt="The Defenses step of Get started for Grand Meridian Hotels: under Defense sources, three tiles side by side, Drata Unavailable, OpenAEV with the state of its connector and the line Assesses the controls its simulations test., and Assess yourself with its Assess button."}
 
@@ -32,17 +32,19 @@ Under **Defense sources**, the step reads "Use as many as you need, they add up.
 
 The **Drata** and **OpenAEV** tiles show no count: OpenCRQ does not tell which assessments a connector fed. A control with one axis set by hand counts on the **Assess yourself** tile, whatever set the other.
 
-What OpenAEV brings to your controls comes in two ways. The results of its simulations audit your controls technique by technique: where a control held less often than declared, the price of a scenario reads it weaker. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/). The recurring vulnerability scans OpenAEV runs on your assets assess one control of the catalogue, **PATCH**, **Patch Management**, when OpenAEV serves its snapshot export. Of the assets OpenAEV knows, the share a scan reached in the last 35 days sets its coverage: **Full** from 80%, **Broad** from 50%, **Partial** below. The scans read **Intermediate** strength when at least 4 in 5 of those assets came back clean, **Basic** otherwise. They weigh like Drata, and a coverage Drata measures comes first. Without a scan in 35 days, they assess nothing. See [Import OpenAEV results](/opencrq/use/sources/openaev/).
+What OpenAEV brings to your controls comes in three ways. The results of its simulations audit your controls technique by technique: where a control held less often than declared, the price of a scenario reads it weaker. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/). The recurring vulnerability scans OpenAEV runs on your assets assess one control of the catalogue, **PATCH**, **Patch Management**, when OpenAEV serves its snapshot export. Of the assets OpenAEV knows, the share a scan reached in the last 35 days sets its coverage: **Full** from 80%, **Broad** from 50%, **Partial** below. The scans read **Intermediate** strength when at least 4 in 5 of those assets came back clean, **Basic** otherwise. They weigh like Drata, and a coverage Drata measures comes first. Without a scan in 35 days, they assess nothing. See [Import OpenAEV results](/opencrq/use/sources/openaev/).
 
-The step is started once one control is assessed, and done once the 51 are. Any source counts: your own assessment, Drata, the OpenAEV scans, a published framework assessment, or a declaration the **Enterprise** risk scope makes on its own. A control assessed **Not deployed** counts too. A started step is enough for Get started to finish.
+OpenAEV's post-quantum TLS check, last, measures the coverage of **Post-Quantum Cryptography** asset by asset, in the scenarios where an attacker records your data today to decrypt it once a quantum computer can: an asset whose latest check passed counts as protected, and one that failed as unprotected, whatever you declared. It assesses no control, so the counts of the step do not move. See [How a harvest now, decrypt later scenario is priced](/opencrq/concepts/how-risk-is-quantified/#how-a-harvest-now-decrypt-later-scenario-is-priced).
+
+The step is started once one control is assessed, and done once the 52 are. Any source counts: your own assessment, Drata, the OpenAEV scans, a published framework assessment, or a declaration the **Enterprise** risk scope makes on its own. A control assessed **Not deployed**, or **Absent** for **Post-Quantum Cryptography**, counts too. A started step is enough for Get started to finish.
 
 ## Assess your controls yourself
 
-The panel writes the tenant's assessment of each control: it applies to every risk scope, except where a scope declares its own. It is the assessment the **Controls** page shows. The panel has no **Comment**, and a choice made in it clears the comment of that control. To declare a scope's own posture, see [Declare a control for a risk scope](/opencrq/use/defenses/controls/#declare-a-control-for-a-risk-scope).
+The panel writes the tenant's assessment of each control: it applies to every risk scope, except where a scope declares its own. It is the assessment the **Controls** page shows. The panel has no **Comment**, and a choice made in it keeps the comment the control holds. To declare a scope's own posture, see [Declare a control for a risk scope](/opencrq/use/defenses/controls/#declare-a-control-for-a-risk-scope).
 
 :::steps
 1. On the **Assess yourself** tile, select **Assess**. The panel opens on the controls grouped by domain, from **Endpoints and servers** to **AI**, with the first domain open. Each domain reads how many of its controls are assessed, such as **0 of 6 assessed**, and each control not yet assessed reads **Not assessed**.
-2. On the row of a control, answer **How is the control implemented?**: **Not deployed**, **Basic**, **Intermediate** or **Master**. The icon beside the question, **What each strength rung demands**, gives the criteria of each level for that control.
+2. On the row of a control, answer **How is the control implemented?**: **Not deployed**, **Basic**, **Intermediate** or **Master**. The icon beside the question, **What each strength rung demands**, gives the criteria of each level for that control. **PQC**, **Post-Quantum Cryptography**, under **Data**, names its own levels instead: **Absent**, **Hybrid offered**, **Hybrid offered, and exported backups protected** and **Hybrid enforced**.
 3. Answer **How widely is it deployed?**: **None**, **Partial**, **Broad** or **Full**. The icon beside it, **What coverage measures**, reminds you that coverage says how much of the concerned perimeter the control is deployed on, not how well it works there.
 
    ::screenshot{id=opencrq-get-started-defenses-assess alt="The Assess yourself panel of Get started for Grand Meridian Hotels: Endpoints and servers open at 0 of 6 assessed, Endpoint Detection and Response with Intermediate chosen and the note Answer both questions to assess this control, the other controls Not assessed."}
@@ -50,9 +52,9 @@ The panel writes the tenant's assessment of each control: it applies to every ri
 4. Go on with the other controls and domains, then close the panel.
 :::
 
-The first assessment of a control needs both answers. After the first one, the row reads "Answer both questions to assess this control." and nothing is saved until you give the other. Once the control is assessed, each choice saves at once, on its own. No message confirms it: the counts of the domain, of the tile and of the step move on.
+The first assessment of a control needs both answers. After the first one, the row reads "Answer both questions to assess this control." and nothing is saved until you give the other. Once the control is assessed, each choice saves at once, on its own, except the level you already declared by hand, which saves nothing. No message confirms it: the counts of the domain, of the tile and of the step move on.
 
-**Auto** beside a question marks an axis that Drata, the OpenAEV scans or a published framework assessment derives. Choosing a level declares that axis by hand instead, and no later sync changes it.
+**Auto** beside a question marks an axis that Drata, the OpenAEV scans or a published framework assessment derives. Choosing a level, even the one the axis reads, declares that axis by hand instead, and no later sync changes it.
 
 :::example[Assess Grand Meridian's endpoint controls]
 Grand Meridian Hotels has not connected Drata yet. Claire Morel, its cyber risk manager, selects **Assess** and starts with **Endpoints and servers**:
@@ -94,7 +96,7 @@ The tile shows the progress of the run once it is known. Where the EDR did not p
 
 - The count under **Defense sources** gives the controls the tenant assessed, and the **Assess yourself** tile those you assessed by hand.
 - **See all controls** lists the controls you assessed with their strength, coverage and effectiveness.
-- The stepper shows **Defenses** started, then a check once each of the 51 controls is assessed for the tenant or declared by the **Enterprise** scope.
+- The stepper shows **Defenses** started, then a check once each of the 52 controls is assessed for the tenant or declared by the **Enterprise** scope.
 
 ## What's next
 

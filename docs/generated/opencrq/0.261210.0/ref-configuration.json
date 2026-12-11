@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "0.261202.0",
-  "source": "OpenCRQ-Platform/opencrq@7a1d5fd (back/src/config-schema.ts)",
+  "version": "0.261210.0",
+  "source": "OpenCRQ-Platform/opencrq@f623a16 (back/src/config-schema.ts)",
   "intro": "Every key OpenCRQ reads at boot, from its configuration schema, grouped by block, by its environment variable: the key in upper case with `__` between the levels (`JOBS__MAX_CONCURRENT` is `jobs.max_concurrent` in a configuration file). A variable with `<tenant-uuid>` is set per tenant: `CONNECTORS__OPENCTI__<tenant-uuid>__URL`. **Required** says what a block needs when it is set; a whole block the platform does not use (file storage, a connector) can be left out. **When `<group>` is set** names an optional group inside a block (a connector of one tenant, the XTM One administrator of the platform seed): set all of its required keys, or none.",
   "filter": "Filter keys, variables, descriptions",
   "sections": [
@@ -22,7 +22,7 @@
             "number",
             "",
             "Yes",
-            "Internal listening port for healthchecks."
+            "Internal listening port for healthchecks, in plain HTTP. `/health/ready`, and every other path (`/health` included), answers readiness: `200` while every process of the platform runs and sent a heartbeat within `PROCESS_MANAGER__HEARTBEAT_TIMEOUT`, `503` otherwise. `/health/live` answers liveness: the same, but it also answers `200` while the platform waits to be stopped after a newer release took over its database, so that an orchestrator does not restart the older image."
           ]
         },
         {
@@ -303,6 +303,16 @@
             "`30000`",
             "No",
             "How many of those assets the closed risk scope is measured over. At least three, one per primary asset the profile writes, or the seed refuses the profile."
+          ]
+        },
+        {
+          "key": "platform_seed.hndl_demo.enabled",
+          "cells": [
+            "`PLATFORM_SEED__HNDL_DEMO__ENABLED`",
+            "boolean",
+            "`false`",
+            "No",
+            "Adds to the demo data of the Acme tenant a risk scope of its own, `Acme Bank Digital`, for harvest now, decrypt later scenarios: two primary assets with a sensitivity lifetime (25 and 8 years), the supporting assets that carry their data, what two runs of OpenAEV's post-quantum TLS check (`tls-pqc`) found on them, a declared **Post-Quantum Cryptography** control, the threat actors the intelligence describes, the supplier `Ledgerline Analytics` and three risk scenarios. Off by default (`false`). Read only when `PLATFORM_SEED__ENABLED` is `true`. For demonstration and test platforms only."
           ]
         },
         {
@@ -1095,7 +1105,7 @@
             "number",
             "`60000`",
             "No",
-            "Time, in ms, without a heartbeat from one of its processes after which the platform answers unhealthy on the healthcheck port."
+            "Time, in ms, without a heartbeat from one of its processes after which the platform answers `503` on the healthcheck port, on `/health/ready` and on `/health/live` alike (`/health/live` stays at `200` only while the platform waits to be stopped after a newer release took over its database)."
           ]
         },
         {

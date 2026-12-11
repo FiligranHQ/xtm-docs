@@ -1,7 +1,7 @@
 {
   "name": "connectors",
-  "version": "0.261202.0",
-  "source": "OpenCRQ-Platform/opencrq@7a1d5fd (module/src/modules/connectors/inventory.ts)",
+  "version": "0.261210.0",
+  "source": "OpenCRQ-Platform/opencrq@f623a16 (module/src/modules/connectors/inventory.ts)",
   "intro": "The connectors of OpenCRQ, as **Integrations** lists them: what each brings, how it reads (a pull on a schedule, or a live stream), the kinds of data it feeds (its **Scope**), the schedule it runs on until someone sets another, the shortest interval it accepts, the settings the platform reads for it, and what a tenant needs before it runs. A connector reads for one tenant at a time: its credentials are set per tenant, in the environment (the [configuration](/reference/opencrq/configuration/#connectors)). Credentials are not enough: every connector but **OpenCRQ Default Threats** runs only once a service account is bound to it in the tenant. For a tenant whose OpenAEV or OpenCTI credentials are set and that nobody configured, OpenCRQ binds the account of the deployment itself: OpenAEV at boot, OpenCTI with the job `opencti-deployment-stream`, which runs at boot and again every 5 minutes while the tenant is not connected, so an OpenCTI that starts after OpenCRQ is bound without a restart. Its schedule, and for OpenCTI the Live Stream and the **Threat visibility**, are set on its page with **Configure**.",
   "sections": [
     {

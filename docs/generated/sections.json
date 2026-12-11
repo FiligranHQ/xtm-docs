@@ -2248,8 +2248,8 @@
     ]
   },
   "opencrq": {
-    "done": 43,
-    "total": 43,
+    "done": 45,
+    "total": 45,
     "groups": [
       {
         "id": "concepts",
@@ -2388,6 +2388,32 @@
             "products": [
               "opencrq",
               "openaev"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "use"
+          },
+          {
+            "target": "/opencrq/use/attack-surface/supplier-exposure/",
+            "title": "Check how your suppliers protect the data you send them",
+            "doc_type": "how-to",
+            "products": [
+              "opencrq",
+              "openaev"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "use"
+          },
+          {
+            "target": "/opencrq/use/attack-surface/suppliers/",
+            "title": "Track the suppliers your data reaches",
+            "doc_type": "how-to",
+            "products": [
+              "opencrq",
+              "opencti"
             ],
             "status": "migrated",
             "more": 0,

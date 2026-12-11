@@ -1,8 +1,8 @@
 {
   "name": "controls",
-  "version": "0.261202.0",
-  "source": "OpenCRQ-Platform/opencrq@7a1d5fd (module/src/modules/controls/capability/data/capabilities.generated.ts)",
-  "intro": "The 51 controls of the defense catalogue 9.2.4, mapped to ATT&CK 20.0: what each one does, how many techniques it prevents and detects, and what it maps to in NIST SP 800-53, NIST CSF 2.0, MITRE ATT&CK Mitigations and MITRE D3FEND; then, by domain, what each strength level of a control means. A control you declare takes a strength (Not deployed, Basic, Intermediate, Master) and a coverage; OpenCRQ prices how it stops or reveals an attack from them.",
+  "version": "0.261210.0",
+  "source": "OpenCRQ-Platform/opencrq@f623a16 (module/src/modules/controls/capability/data/capabilities.generated.ts)",
+  "intro": "The 52 controls of the defense catalogue 9.2.5, mapped to ATT&CK 20.0: what each one does, how many techniques it prevents and detects, and what it maps to in NIST SP 800-53, NIST CSF 2.0, MITRE ATT&CK Mitigations and MITRE D3FEND; then, by domain, what each strength level of a control means. A technique a control renders unusable, letting the attack take the data but keeping it unreadable, counts in neither column of this table, such as Network Sniffing (T1040) for **Post-Quantum Cryptography**, **Internal Traffic Encryption** and **Wi-Fi Security**: the **Renders unusable** tab of the control's page lists them. In a scenario of **Harvest Now, Decrypt Later**, such a link does not stop the capture: a deployed control keeps unreadable, by its prevention efficacy, the share of the data its technique captured. The classical links of **Internal Traffic Encryption** and **Wi-Fi Security** hold only in the simulated worlds where the data stops being sensitive before a quantum computer can decrypt it; those of **Post-Quantum Cryptography** hold in every world. For every other outcome, a classical link counts as a block, and the control's **Prevention** tab lists it too; a link of **Post-Quantum Cryptography** weighs in no other outcome. A control you declare takes a strength (Not deployed, Basic, Intermediate, Master) and a coverage; OpenCRQ prices how it stops or reveals an attack from them. **Post-Quantum Cryptography** names its own levels on its page and in its assessment: **Absent**, **Hybrid offered**, **Hybrid offered, and exported backups protected** and **Hybrid enforced**, the four levels the strength table of the Data domain gives for it.",
   "filter": "Filter controls, techniques counts, mappings",
   "sections": [
     {
@@ -162,7 +162,7 @@
           "cells": [
             "**Wi-Fi Security** `WIFI`",
             "Enterprise authentication and encryption of wireless networks, detection of rogue access points. Coverage: enterprise Wi-Fi networks.",
-            "18 techniques",
+            "17 techniques",
             "108 techniques",
             "NIST SP 800-53: AC-18, AC-18(1), SC-40, SC-40(4), SC-7(22); NIST CSF 2.0: DE.CM-01, PR.AA-03, PR.IR-01; MITRE ATT&CK Mitigations: M1030, M1032, M1041; MITRE D3FEND: D3-BDI, D3-CBAN, D3-ET"
           ]
@@ -182,7 +182,7 @@
           "cells": [
             "**Internal Traffic Encryption** `TLS`",
             "Encryption and mutual authentication of internal communications (mTLS, IPsec, encrypted SMB, service mesh) that prevent traffic interception and replay. Coverage: encrypted internal flows.",
-            "14 techniques",
+            "10 techniques",
             "0 techniques",
             "NIST SP 800-53: AC-17(2), SC-23, SC-8, SC-8(1); NIST CSF 2.0: PR.DS-02; MITRE ATT&CK Mitigations: M1037, M1041; MITRE D3FEND: D3-BMA, D3-ET, D3-MENCR, D3-TAAN"
           ]
@@ -515,6 +515,16 @@
             "20 techniques",
             "5 techniques",
             "NIST SP 800-53: AC-3(2), AC-6(9), CA-7, CM-8, CP-9(8), SC-12, SC-12(1), SC-12(2), SC-12(3), SC-12(6), SC-13, SC-28, SC-28(1); NIST CSF 2.0: DE.CM-09, ID.AM-07, PR.AA-01, PR.DS-01; MITRE ATT&CK Mitigations: M1041, M1047; MITRE D3FEND: D3-DENCR, D3-FE"
+          ]
+        },
+        {
+          "key": "PQC",
+          "cells": [
+            "**Post-Quantum Cryptography** `PQC`",
+            "Key exchange and key protection that resist a quantum computer (ML-KEM, in hybrid mode with a classical algorithm), on network flows and on exported backups, so that encrypted data captured or stolen today stays unreadable beyond the quantum horizon. Coverage: flows and backups protected by a post-quantum mechanism.",
+            "0 techniques",
+            "0 techniques",
+            "NIST SP 800-53: SC-12, SC-13; NIST CSF 2.0: PR.DS-02, PR.DS-11; MITRE ATT&CK Mitigations: M1041; MITRE D3FEND: D3-DENCR, D3-ET, D3-FE, D3-MENCR"
           ]
         },
         {
@@ -2077,6 +2087,38 @@
             "Encryption at Rest and Key Management",
             "Master",
             "Adds non-exportable keys in an HSM or KMS with dual approval for deletion, separation between key and data administrators, alerts on mass decryption or key export, and application-level or client-side encryption for the most sensitive data. The storage operator cannot read the data and keys cannot be taken from a compromised host; a compromised application allowed to decrypt still reads what it can reach."
+          ]
+        },
+        {
+          "key": "PQC:L0",
+          "cells": [
+            "Post-Quantum Cryptography",
+            "Not deployed",
+            "Absent: flows negotiate their session keys by classical key exchange only, and the keys of exported backups rest on classical public-key cryptography. Traffic recorded today and copies stolen today become readable once a quantum computer breaks that exchange."
+          ]
+        },
+        {
+          "key": "PQC:L1",
+          "cells": [
+            "Post-Quantum Cryptography",
+            "Basic",
+            "Hybrid offered: servers propose a hybrid post-quantum key exchange on TLS, SSH and IKE (ML-KEM with a classical algorithm, such as X25519MLKEM768) and still accept a classical fallback. Partial protection: clients that cannot do the hybrid exchange, such as scripts, older libraries and devices, negotiate classical sessions that stay recordable and decryptable later."
+          ]
+        },
+        {
+          "key": "PQC:L2",
+          "cells": [
+            "Post-Quantum Cryptography",
+            "Intermediate",
+            "Hybrid offered, and exported backups protected: adds post-quantum protection of the keys of backups and archives that leave their store. A copy stolen today stays unreadable beyond the quantum horizon; sessions that fall back to classical key exchange still do not."
+          ]
+        },
+        {
+          "key": "PQC:L3",
+          "cells": [
+            "Post-Quantum Cryptography",
+            "Master",
+            "Hybrid enforced: servers also refuse classical key exchange, so every session uses the hybrid post-quantum exchange, at the cost of the clients that cannot do it. Traffic recorded today and backups stolen today stay unreadable beyond the quantum horizon."
           ]
         },
         {

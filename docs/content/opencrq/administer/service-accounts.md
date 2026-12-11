@@ -32,7 +32,7 @@ A service account is the identity an integration uses in a tenant of OpenCRQ: th
 
 1. Open :menu[Settings > Security > Service accounts] and click **Create**.
 2. In the **Create a new service account** panel, enter a **Name** that says which integration uses it, and a **Description**.
-3. Under **Groups**, keep **Connectors**, which is chosen for you. Add a group whose role grants **Manage Security** only if the integration must manage groups, roles, service accounts, markings or integrations, read the runs and logs of :menu[Settings > Jobs], or read or change the settings of :menu[Settings > Engine]: OpenCRQ refuses these calls to an account without it. Adding members to the tenant, and a few writes such as assessing a control, need a signed-in person, whatever the account's groups.
+3. Under **Groups**, keep **Connectors**, which is chosen for you. Add a group whose role grants **Manage Security** only if the integration must manage groups, roles, service accounts, markings or integrations, read the runs and logs of :menu[Settings > Jobs], or read or change the settings and the dependency rules of :menu[Settings > Engine]: OpenCRQ refuses these calls to an account without it. Adding members to the tenant, and a few writes such as assessing a control, need a signed-in person, whatever the account's groups.
 4. Click **Save**. The account appears in the list as **Active**.
 
    ::screenshot{id=opencrq-service-accounts-list alt="The Service accounts list of the Grand Meridian Hotels tenant, under its Search service accounts box and its Status filter: the OpenCTI connector account, Active, in the Connectors group."}

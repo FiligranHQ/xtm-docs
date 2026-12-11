@@ -7,7 +7,7 @@ products:
   - opencrq
 personas: [risk-manager, admin]
 owner: docs-opencrq
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-02
 ---
 
 Every price and score OpenCRQ gives rests on a few assumptions: which threat intelligence is reliable enough to read, how fast an actor's weight fades when it goes quiet, how a threat with no dated activity ranks, how many worlds a price draws, how much stacked controls add to a finding's score, and what an asset that declares nothing counts as. **Settings > Engine** holds them for the whole tenant, with the dependency rules that link supporting assets to primary assets. This page explains each assumption, its default and what moves when you change it, then how to write a rule. Read [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/) first if the attack run is new to you.
@@ -19,7 +19,7 @@ Every price and score OpenCRQ gives rests on a few assumptions: which threat int
 
 ## Choose which threats count
 
-**Threat Relevance** decides which intelligence about threat actors OpenCRQ reads and how much each actor weighs. OpenCRQ's internal model gives each threat a probability of leading to each attack outcome, from what its intelligence says of it: its description, motivations and goals, malware, techniques and reports. For each scenario, OpenCRQ admits the actors whose intelligence carries enough evidence for its model and whose probability for the scenario's attack outcome is above 50 %, weighs each one more when it targets the risk scope's country (×2.5), its sector (×4) or both (×10), then weighs the ATT&CK techniques of the scenario by the actors that use them. The confidence gate and the half-lives act on that mixture of attackers.
+**Threat Relevance** decides which intelligence about threat actors OpenCRQ reads and how much each actor weighs. OpenCRQ's internal model gives each threat a probability of leading to each attack outcome, from what its intelligence says of it: its description, motivations and goals, malware, techniques and reports. For each scenario, OpenCRQ admits the actors whose probability for the scenario's attack outcome is above 50 % and rests on enough evidence for its model, or comes from a judgment, which is its own evidence: a judgment of OpenCRQ's default threats or, for **Harvest Now, Decrypt Later** alone, the `harvest-now-decrypt-later` label an analyst puts on the threat or on a campaign attributed to it. It weighs each actor more when it targets one of the risk scope's countries (×2.5), its sector (×4) or both (×10), then weighs the ATT&CK techniques of the scenario by the actors that use them. The confidence gate and the half-lives act on that mixture of attackers.
 
 **Confidence gate.** Each relationship that OpenCTI streams, such as "Ember Tide targets the hospitality sector" or "Velvet Harbor uses Phishing", carries the confidence its producer gave it. OpenCRQ reads a relationship only when its confidence reaches the gate. A relationship whose producer states no confidence, such as every relationship of a MITRE ATT&CK bundle, counts as 60. A relationship below the gate is kept, not read: lowering the gate brings it back without importing anything again. The attack outcome probabilities of OpenCRQ's model do not depend on the gate.
 
@@ -64,7 +64,7 @@ An authored date says less about when the actor was active, so it decays more sl
 | --- | --- | --- |
 | **Monte Carlo** > **Iterations** | How many worlds each price draws, each a draw of the uncertain inputs, with ten simulated years in each. The CRQ tab of a scenario shows the count as **Worlds drawn**. More worlds make the figures steadier and each run slower | `1000`; a whole number up to 2,000, above which OpenCRQ refuses the value |
 | **Exposure Weights** > **Internet facing**, **Internal** | The multipliers the finding score applies by exposure, to how reachable a flaw is and how much an asset matters for each technique | `1` and `0.4`; any number above 0 |
-| **Unknown exposure** > **Counts as** | The exposure of an asset that declares none: on its TTP tab, in the finding score, and in the simulation at initial access and along the paths | **Internal**, or **Internet-facing** |
+| **Unknown exposure** > **Counts as** | The exposure of an asset that declares none: on its TTP tab, in the finding score, and in the simulation at initial access and along the paths. A harvest from outside the perimeter records the traffic of internet-facing assets only: an asset that carries the data and declares no exposure counts in it only at **Internet-facing** | **Internal**, or **Internet-facing** |
 | **Control aggregation** > **Diminishing returns factor (γ)** | How stacked controls weigh in each finding score. The strongest counts fully, the second is discounted by γ, the third by γ², and so on. At `1` every control counts fully; at `0` only the strongest counts. The price itself credits every control on a technique at its full efficacy | `0.7`, from 0 to 1 |
 | **Phishing simulations** > **People caught (%)**, **Campaign measured on** | The share of your people your last phishing simulation caught, which replaces the default rate for phishing at initial access | Empty: the engine reads 7 %, the share of recipients who enter credentials or enable a macro on a phishing email before any awareness training. Both fields are set together or cleared together with **Clear the declaration**; the date cannot be after today (UTC) |
 | **Validity of a test result** > **Result stays valid for (days)** | When a control's test result stops counting as a validation of the control, and when a declared phishing simulation gives way to the default rate | Empty: a result counts however old it is |
@@ -98,7 +98,7 @@ Every other field keeps its default. Wherever an attack starts with phishing, th
 
 A dependency rule links supporting assets to a primary asset by what they are, so that an inventory your integrations sync stays linked without a person making each link. The attack run aims at the supporting assets linked to a scenario's primary assets, so an unlinked asset is never a target. **Dependency Rules**, in :menu[Settings > Engine], lists the rules of the tenant: their **Name**, **Conditions**, **Primary asset**, **Role**, the **Links** each one holds now and their **Status**, **Enabled** or **Disabled**. **Search rules...** finds a rule by its name or by its primary asset's name, and the **Status** filter keeps the enabled or the disabled ones.
 
-A rule holds a **Primary asset**, shown with its risk scope, and the **Role** of the links it writes: one or more of the roles of a link made by hand, with the **Inherited criteria** they pass on. **Unknown** combines with no other role. Its **Conditions** decide which supporting assets it links. A supporting asset matches when it meets every condition set, and a rule needs at least one. The rule reads every supporting asset of the tenant, whatever its risk scope.
+A rule holds a **Primary asset**, shown with its risk scope, and the **Role** of the links it writes: one or more of the roles of a link made by hand, with the **Inherited criteria** they pass on. **Unknown** combines with no other role. The role counts in a **Harvest Now, Decrypt Later** scenario: only a link that **Transmits** or **Stores** the data makes a supporting asset a target of the harvest. The rule's **Conditions** decide which supporting assets it links. A supporting asset matches when it meets every condition set, and a rule needs at least one. The rule reads every supporting asset of the tenant, whatever its risk scope.
 
 | Condition | A supporting asset matches when |
 | --- | --- |
@@ -116,7 +116,7 @@ An enabled rule links the matching assets in the background as soon as you save 
 
 2. Enter a **Name**, unique in the tenant.
 3. Choose the **Primary asset**, then click one or more roles under **Role**.
-4. Set the **Conditions**. The **Preview** counts the supporting assets the rule links and lists the first 50. It also counts the matching assets it leaves alone because a person linked them by hand, or unlinked them.
+4. Set the **Conditions**. The **Preview** counts the supporting assets the rule links and lists the first 50. It also counts the matching assets it leaves alone because a person linked them by hand, or unlinked them. A matching asset whose markings your clearance does not cover is counted, not listed: the count says how many are "hidden by your clearance", and the rule links them all the same.
 5. Leave **Enabled: links matching assets now and at every sync** on to write the links. Turned off, the rule is saved and links nothing.
 6. Click **Create**. OpenCRQ confirms with **Rule created. Its links are written in the background.**
 :::

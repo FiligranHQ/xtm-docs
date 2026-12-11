@@ -1,7 +1,7 @@
 {
   "name": "loss-drivers",
-  "version": "0.261202.0",
-  "source": "OpenCRQ-Platform/opencrq@7a1d5fd (module/src/modules/loss-drivers/data/loss-drivers-data.ts)",
+  "version": "0.261210.0",
+  "source": "OpenCRQ-Platform/opencrq@f623a16 (module/src/modules/loss-drivers/data/loss-drivers-data.ts)",
   "intro": "The loss drivers a risk scenario prices, by loss category, the level that groups them. Each driver shows, as the interface does, how sensitive the catalog holds it to the attacker's dwell time (**Dwell sensitivity**) and the business quantity its amount grows with (**Scaling variable**): both describe the driver, and neither enters a computation. **Range** says whether OpenCRQ derives the driver's range from the risk scope's financial profile, for the drivers a scenario's outcome and assets recommend, or whether only a range entered by hand prices it. Every tenant gets this catalog at boot.",
   "sections": [
     {

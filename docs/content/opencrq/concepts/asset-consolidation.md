@@ -28,11 +28,22 @@ A record stays when its integration stops reporting the asset: the asset keeps w
 
 When an integration removes its record, an asset another integration still reports takes its values again from the records left. An asset that no integration reports any longer is deleted, unless a person put something into it:
 
-- a pinned value, a typed property, an owner, or a tag a person added;
+- a pinned value, a typed property, an owner, or a tag a person added or [XTM One pushed](#assets-xtm-one-pushes);
 - a link to a primary asset a person made, a link between two supporting assets, or a mapping into a risk scope;
 - a finding a person attached or changed, or a relation another integration reports.
 
 A link a [dependency rule](#what-a-dependency-rule-reads-on-a-merged-asset) made does not keep the asset. An asset kept this way keeps the last values its integrations reported.
+
+### Assets XTM One pushes
+
+OpenCRQ's API also takes assets pushed by XTM One, outside any integration of the tenant, up to 200 assets per call. A pushed asset is one more record, keyed by XTM One's own id for the asset, so a second push updates that record instead of adding one. OpenCRQ recognizes the asset with the rules of [How OpenCRQ recognizes one asset in two reports](#how-opencrq-recognizes-one-asset-in-two-reports), from the identifiers XTM One sends: a host XTM One pushes and Microsoft Defender already reports becomes one asset, not two.
+
+- In **Sources**, the record shows as a row **XTM One**, with the XTM One mark and no link to open the asset elsewhere.
+- XTM One's record stays until XTM One withdraws it. A withdrawal removes only that record: the asset takes its values again from the records left, and an asset no source reports any longer is deleted on the conditions of [One asset, one record per source](#one-asset-one-record-per-source).
+- The person XTM One names as the asset's owner fills the asset's **Person**, as a source reports it, never its **Owner**.
+- XTM One's tags and groups are its own, beside those of the integrations and of people.
+
+XTM One can push findings the same way: a CVE that XTM One, Microsoft Defender and OpenAEV all report on one asset is one finding with three sources. XTM One 1.261130.0, the version this documentation describes, pushes neither assets nor findings, so with it no asset shows an **XTM One** row.
 
 ## Which value wins
 
@@ -41,7 +52,7 @@ A value someone pinned by hand wins over every rule (see [Values you set by hand
 | Field | The value shown |
 | --- | --- |
 | **Name**, **Description**, **URL**, **Person** | The value of the source active most recently that reports one. A source's activity is the later of its last change and its last sighting of the asset, so a source that stopped seeing the asset loses to one still seeing it. On a tie, the higher-ranked source wins |
-| **Category** and **Subcategory** | Both from one source, so the pair never disagrees: the highest-ranked source, Microsoft Defender, then OpenAEV, then any other; on a tie, the one active most recently. A subcategory that does not belong to the category shown is dropped, even one set by hand |
+| **Category** and **Subcategory** | Both from one source, so the pair never disagrees: the highest-ranked source, Microsoft Defender, then OpenAEV, then a record [XTM One pushes](#assets-xtm-one-pushes), then any other; on a tie, the one active most recently. A subcategory that does not belong to the category shown is dropped, even one set by hand |
 | **Exposure** | The most severe any source reports: **Internet Facing**, then **Internal**, then **Unknown** |
 | **Criticality** | The highest band any source reports, from **Very High** down to **Low**, **Unknown** counting least, and at least the band the device's user gives it (below) |
 | **First seen**, **Last seen** | The earliest first sighting and the latest last sighting of every source |
@@ -83,7 +94,7 @@ For the three families that join, the last resort is the external reference, the
 - A shared MAC address also needs the host names to agree when both sides have one, compared on their first label: `bkdb01` and `bkdb01.grand-meridian.example` agree. A docking station or a recycled network card does not merge two machines.
 - A host name alone, an IP address alone, or a short host name without its domain never joins two machines.
 - Two accounts whose object IDs differ, or whose SIDs of the same kind differ, are never joined. The user principal name (UPN) is never a key: a mailbox handed from a leaver to a joiner keeps its UPN.
-- The external reference never joins two assets that an identifier of their family tells apart.
+- The external reference never joins two assets that a stronger identifier tells apart: the device ID, or a hardware, directory or cloud identifier of the same kind, for machines; the object ID or a SID of the same kind for accounts; the endpoint URL and model, both present, for AI targets. Different host names or MAC addresses do not stop it: two machines with different host names and one external reference become one asset.
 
 In this version, the identity rules join the accounts Microsoft Defender sees twice, such as an account first met in a sign-in event, known by its SID, and its directory record. OpenAEV reports no object ID or SID for its identities, so an identity it reports is never merged with one Defender reports. AI targets come from OpenAEV alone.
 
@@ -116,13 +127,13 @@ A dependency rule of :menu[Settings > Engine > Dependency Rules] links the suppo
 - **Name or hostname** matches the name the asset shows, a [deduced name](#the-name-of-an-asset-nobody-named) included, or any host name a record reports, a typed one included. Case does not count.
 - A wildcard pattern must match the whole name; a regular expression can match any part of it.
 - **Tag** matches a tag the asset carries, whichever source put it there.
-- **Reported by** matches any integration that reports the asset. The **Set by hand** record is not an integration.
+- **Reported by** matches any integration that reports the asset. Neither the **Set by hand** record nor a record XTM One pushes is an integration.
 
 When a sync or an edit changes what a rule reads, OpenCRQ links or unlinks the asset in the background. A pinned name or category can move an asset into a rule or out of it, and so can **Resync with connectors**. See [Links a dependency rule makes](/opencrq/concepts/risk-scopes-and-assets/#links-a-dependency-rule-makes).
 
 ## Tags and groups
 
-A tag is one tag of the tenant, whichever source reports it. When an integration such as OpenAEV reports a tag whose name already exists, it joins that tag: a `booking-platform` tag a person made and the `booking-platform` tag of OpenAEV are one. Each source keeps its own tags on an asset: a person's edit replaces only the person's tags, a sync only its integration's, and the asset shows each tag once.
+A tag is one tag of the tenant, whichever source reports it. When an integration such as OpenAEV reports a tag whose name already exists, it joins that tag: a `booking-platform` tag a person made and the `booking-platform` tag of OpenAEV are one. Each source keeps its own tags on an asset: a person's edit replaces only the person's tags, a sync only its integration's, an XTM One push only XTM One's, and the asset shows each tag once.
 
 When an integration renames a tag in its own tool, OpenCRQ follows:
 
@@ -132,7 +143,7 @@ When an integration renames a tag in its own tool, OpenCRQ follows:
 
 A tag a person renamed or merged in :menu[Settings > Taxonomies > Tags] stays as the person left it: an integration's rename never undoes it. A tag takes its colour from the source that began reporting it last, among those that give one. See [Manage the tags of your assets](/opencrq/configure/risk-taxonomies/#manage-the-tags-of-your-assets).
 
-Groups follow the same principle: each source keeps its own memberships, and a sync replaces only those of its integration. See [Find the assets of a group](/opencrq/use/attack-surface/assets/#find-the-assets-of-a-group).
+Groups follow the same principle: each source keeps its own memberships, and a sync replaces only those of its integration, an XTM One push only XTM One's. See [Find the assets of a group](/opencrq/use/attack-surface/assets/#find-the-assets-of-a-group).
 
 :::example[The booking database server of Grand Meridian Hotels]
 In January 2026, Grand Meridian's risk manager creates the Booking database server by hand: **Category** **Host**, **Subcategory** **Server**, **Criticality** **Very High**, and **Exposure** left on **Unknown**. She also types the **Hostname** `bkdb01.grand-meridian.example` and the **MAC addresses** `00:15:5D:4A:21:07`. Every value but the exposure is pinned.

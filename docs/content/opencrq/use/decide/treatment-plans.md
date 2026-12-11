@@ -73,7 +73,7 @@ From the list:
 A few things to know when you choose targets:
 
 - The rating is what one move is worth on its own, read on each scenario's latest simulation that priced that move alone, which can be older than the scenario's current ALE. It ranks the moves; it does not add up, because two controls covering the same technique remove less together.
-- A control that is **Not deployed** is priced on its first step, which raises its strength and its coverage at once: both of its rows show the same rating.
+- A control at **Not deployed** strength and **None** coverage is priced on its first step, which raises both at once: its two rows show the same rating. A control with only one of the two at the bottom is rated on that dimension alone, the only one whose move changes its price: its other row shows no rating.
 - A warning sign next to a target means the move buys nothing yet: a control needs both a strength and a coverage to protect anything. Its tooltip says which one is missing.
 
 ## Read what the plan buys
@@ -116,7 +116,7 @@ No counter adds up the ALE reductions, for the reason given in [How a plan is pr
 
 A plan is created as **Draft**. The list also knows the **Active**, **Completed** and **Abandoned** statuses, which the counters read; the plan's page and its edit drawer have no control yet to move a plan out of **Draft**.
 
-To delete a plan, open the menu of its card or row and click **Delete**. The plan and the control targets it holds are deleted for good; the scenarios and the controls are not touched. A link to a deleted plan, or to one you can no longer read, opens **Treatment plan unavailable**, with **See all treatment plans** back to the list.
+To delete a plan, open the menu of its card or row and click **Delete**. The plan and the control targets it holds are deleted for good; the scenarios and the controls are not touched. A link to a deleted plan, to one you can no longer read, or with a malformed plan identifier in its address, opens **Treatment plan unavailable**, with **See all treatment plans** back to the list.
 
 :::example[Price MFA for the front-desk accounts at Grand Meridian France]
 On 9 January 2026, a front-desk account without a second factor exported guest records from Grand Meridian's booking platform. On 26 January, the risk manager prices the fix for the risk scope Grand Meridian France.

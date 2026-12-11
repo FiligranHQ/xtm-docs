@@ -13,4 +13,4 @@ generator: reference:opencrq:capabilities
 
 ::diagram{id=reference-opencrq-capabilities}
 
-Every member of a tenant works on its data: risk scopes, scenarios, assets, plans. A capability adds what only some should do: manage who belongs to the tenant and what they may do (**Manage Security**, which also opens **Integrations**, :menu[Settings > Engine] and :menu[Settings > Jobs]), or administer the platform itself. **Platform Administration Access** also opens :menu[Settings > Security] and :menu[Settings > Jobs] in the tenants you open.
+Every member of a tenant works on its data: risk scopes, scenarios, assets, suppliers, plans. A capability adds what only some should do: manage who belongs to the tenant and what they may do (**Manage Security**, which also opens **Integrations**, :menu[Settings > Engine] and :menu[Settings > Jobs]), or administer the platform itself. The API refuses the three tabs of :menu[Settings > Engine] to a member without **Manage Security**: **Threat Relevance**, **CRQ Indicators** and **Dependency Rules**. **Platform Administration Access** also opens :menu[Settings > Security] and :menu[Settings > Jobs] in the tenants you open.

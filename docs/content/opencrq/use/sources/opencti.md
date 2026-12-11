@@ -24,6 +24,8 @@ The connector reads four kinds of object from the stream:
 
 When the stream carries them, the connector also reads the malware a threat `uses`, with its name and types, and the reports that cite a threat, with their title, labels, publication date and the start of their description. OpenCRQ reads them with the threat's own description, motivations and goals to give each threat a probability per attack outcome. A stream without them still delivers, and each threat is then assessed from less.
 
+The labels of a threat count too. An analyst who knows that a group records encrypted traffic to read it later puts the label `harvest-now-decrypt-later` on it in OpenCTI, in upper or lower case: OpenCRQ then gives the threat a probability of 90 % for the **Harvest Now, Decrypt Later** outcome. A campaign that carries the label passes it to the threats it is attributed to. When the label is added to or removed from a campaign, or the campaign is deleted, OpenCRQ assesses those threats again. See [How a harvest now, decrypt later scenario is priced](/opencrq/concepts/how-risk-is-quantified/#how-a-harvest-now-decrypt-later-scenario-is-priced).
+
 The connector asks OpenCTI for the relationships its rules engine inferred too. Whether a claim counts is decided by the confidence threshold of the tenant, in :menu[Settings > Engine > Threat Relevance]: see [Set how OpenCRQ weighs threats, controls and assets](/opencrq/configure/quantification-engine/).
 
 ## Before you start

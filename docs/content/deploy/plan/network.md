@@ -16,7 +16,7 @@ This page lists the network side of the XTM stack as [FiligranHQ/xtm-docker](htt
 
 ## Ports published on the host
 
-xtm-docker starts the whole stack: every service below runs. Its only profile, `opensandbox`, publishes no port.
+xtm-docker starts the whole stack: every service below runs. Its only profile, `opensandbox`, publishes no port for the OpenSandbox server itself, but each sandbox the server starts for XTM One publishes two or three host ports between 40000 and 60000, on every interface unless `publish_host` is set in `infra/opensandbox.toml`. See [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox).
 
 | Host port | Service | Container port | What it serves | Set in |
 | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ xtm-docker starts the whole stack: every service below runs. Its only profile, `
 | 6379 | `redis` | 6379 | Redis | `infra/redis.yml` |
 | 9000 | `rustfs` | 9000 | S3 API of RustFS | `infra/rustfs.yml` |
 | Not published | `pgsql` | 5432 | PostgreSQL | |
-| Not published | `opencrq` | 8444 | OpenCRQ health check, always over plain HTTP, which the healthcheck of the container calls | `HEALTHCHECK_HTTP_SERVER__PORT` in `modules/opencrq.yml` |
+| Not published | `opencrq` | 8444 | OpenCRQ health check, always over plain HTTP: readiness on `/health/ready` and on every other path, `/health` included, which the healthcheck of the container calls, and liveness on `/health/live`. See [Probe the health of OpenCRQ](/deploy/configure/opencrq/#probe-the-health-of-opencrq) | `HEALTHCHECK_HTTP_SERVER__PORT` in `modules/opencrq.yml` |
 | Not published | `opencrq` | 14269 | OpenCRQ Prometheus endpoint, off by default | The Prometheus variables of the `opencrq` service: see [Observability metrics](/deploy/operate/metrics/) |
 
 The host port of OpenAEV is written in `modules/openaev.yml` (`"8081:8080"`). To move it, replace the mapping in `docker-compose.override.yml`, as [Change the stack without editing docker-compose.yml](/deploy/install/docker-compose/#change-the-stack-without-editing-docker-compose-yml) describes, and set `OPENAEV_PORT` to the same value: `OPENAEV_PORT` builds the public URL of OpenAEV, not the port mapping. To publish OpenAEV on port 8083, and set `OPENAEV_PORT=8083` in `.env`:

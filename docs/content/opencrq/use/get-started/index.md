@@ -22,9 +22,9 @@ The steps fill the risk scope every new tenant gets, **Enterprise**, measured ov
 
 | Step | What it sets | Read more |
 | --- | --- | --- |
-| **Company** | The scope's name, sector, country and size, which set how often companies like yours are attacked | [Set your company's sector, country and size](/opencrq/use/get-started/company/) |
+| **Company** | The scope's name, sector, countries and size, which set how often companies like yours are attacked | [Set your company's sector, country and size](/opencrq/use/get-started/company/) |
 | **Assets** | The size of your estate and the assets an attacker can get in through | [Add your assets and declare the size of your estate](/opencrq/use/get-started/assets/) |
-| **Threats** | The sources of the threats that target your sector and your country | [Import the threats that target your company](/opencrq/use/get-started/threats/) |
+| **Threats** | The sources of the threats that target your sector and your countries | [Import the threats that target your company](/opencrq/use/get-started/threats/) |
 | **Defenses** | How strong your controls are: "A control left unassessed counts as absent, so your losses are overestimated." | [Set how strong your controls are in the Defenses step](/opencrq/use/get-started/defenses/) |
 | **Finances** | The financial profile, which gives each loss its amount | [Give your financial figures in the Finances step](/opencrq/use/get-started/finances/) |
 | **Tolerance** | The yearly loss you accept, and how likely you accept to exceed it | [Set the yearly loss your company accepts](/opencrq/use/get-started/tolerance/) |
@@ -62,11 +62,11 @@ Above the steps, the overview counts them: "2 of 8 steps done", followed by "· 
 | **To do** | Nothing is answered yet |
 | **Syncing** | An import runs behind the step: Microsoft Defender or OpenAEV for **Assets**, OpenCTI or OpenCRQ Default Threats for **Threats**. When two imports run behind one step, the row names only one of them: Microsoft Defender rather than OpenAEV, and OpenCTI rather than OpenCRQ Default Threats. The row names the source and what it imported so far, such as "OpenCTI · 42 threats imported" or "OpenAEV · 18 assets imported", with its progress in percent once the import can tell. The chip replaces the step's own status while the import runs, so the step may still be to do |
 
-No status is set by hand: each one reads what you can see of the tenant, wherever you set it. Threats and assets follow your markings, so two members can see **Assets** or **Threats** at a different status. The threats streamed from OpenCTI follow the **Threat visibility** of the [OpenCTI connector](/opencrq/use/sources/opencti/): your own access in OpenCTI with **By each member's rights in OpenCTI**, the default, or the connector's with **As the service account**. A risk tolerance set from the scope's **Details** checks **Tolerance** as well as the step does.
+No status is set by hand: each one reads what you can see of the tenant, wherever you set it. Threats, assets and risk scenarios follow your markings, so two members can see **Assets**, **Threats** or **Scenarios** at a different status. The threats streamed from OpenCTI follow the **Threat visibility** of the [OpenCTI connector](/opencrq/use/sources/opencti/): your own access in OpenCTI with **By each member's rights in OpenCTI**, the default, or the connector's with **As the service account**. A risk tolerance set from the scope's **Details** checks **Tolerance** as well as the step does.
 
 | Step | Started when | Done when |
 | --- | --- | --- |
-| **Company** | | The scope has a sector and a country |
+| **Company** | | The scope has a sector and at least one country |
 | **Assets** | A kind of asset is declared, or you can see an asset of the tenant | The 12 kinds of the declared estate are answered, **None** included |
 | **Threats** | | You can see a threat of the tenant, from any source |
 | **Defenses** | Some capabilities of the control catalogue are assessed | Every capability is assessed, for the tenant or for the scope |

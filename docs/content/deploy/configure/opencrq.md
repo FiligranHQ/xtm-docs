@@ -158,7 +158,9 @@ The migrations create the `unaccent` extension. The owner of the database can cr
 
 Count the connections against PostgreSQL's `max_connections`, shared with the other modules of the instance. With the default `split` profile, OpenCRQ runs two processes, each with its own pool of `POSTGRES__POOL_MAX` connections. Each process also keeps one connection per listener of database notifications: two in the HTTP server, four in the worker. The worker keeps 5 more connections for the job runtime. Plan about 50 connections with the defaults.
 
-A database serves one release of OpenCRQ at a time, among the releases from 0.261202.0 on, which name their database connections after themselves. A newer release that starts on the database ends the connections of older ones, logging `Terminated the database connections of older releases`, and records itself in the database once its migrations are done. From then on, an older release stops at its next connection to the database. One that still runs, as during a rolling update, logs `A newer release has taken over the database, stopping sibling processes and waiting to be stopped`, and its health check answers unhealthy until it is stopped. One that starts again on that database, such as an older image, exits at start with `The database belongs to release …, newer than this process's …`, and Docker restarts it again and again without it becoming healthy. To go back to an older release, restore the backup taken before the upgrade: see [Upgrade](/deploy/upgrade/).
+A database serves one release of OpenCRQ at a time, among the releases from 0.261202.0 on, which name their database connections after themselves. A newer release that starts on the database ends the connections of older ones, logging `Terminated the database connections of older releases`, and records itself in the database once its migrations are done. From then on, an older release stops at its next connection to the database. One that still runs, as during a rolling update, logs `A newer release has taken over the database, stopping sibling processes and waiting to be stopped`, and its readiness check answers unhealthy until it is stopped, while its liveness check stays healthy so that a supervisor does not restart it: see [Probe the health of OpenCRQ](#probe-the-health-of-opencrq). One that starts again on that database, such as an older image, exits at start with `The database belongs to release …, newer than this process's …`, and Docker restarts it again and again without it becoming healthy. To go back to an older release, restore the backup taken before the upgrade: see [Upgrade](/deploy/upgrade/).
+
+After an upgrade, a browser tab opened before it keeps the interface of the previous release. The tab asks OpenCRQ for its version every 5 seconds, and once the version differs, shows **A new version is available. This tab still runs the previous version. Reload it to use the new one.**, with **Reload**. Users who close the notice see it again only for a later version.
 
 Give PostgreSQL at least 1 GB of shared memory (`shm_size: 1gb` in Docker Compose, a memory `emptyDir` on Kubernetes). With the 64 MB a container gets by default, a large query fails with `could not resize shared memory segment`, and the background job that ran it fails with it.
 
@@ -283,7 +285,7 @@ The **Usage telemetry** card of a tenant's :menu[Settings > Parameters] shows th
 | --- | --- | --- |
 | `HTTP_SERVER__HOST`, `HTTP_SERVER__PORT` | None | Where the interface and the API listen in the container, such as `0.0.0.0` and `3002`. Required for the interface and the API: without them, OpenCRQ starts with no HTTP server |
 | `HTTP_SERVER__HTTPS_CERT__KEY`, `HTTP_SERVER__HTTPS_CERT__CRT` | None | The private key and the certificate OpenCRQ serves HTTPS with on `HTTP_SERVER__PORT`, each as PEM content or as the path of a PEM file in the container. Set both, or neither for plain HTTP |
-| `HEALTHCHECK_HTTP_SERVER__PORT` | Required | The port of the health check, such as `8444`. It answers `200` with `{"healthy":true,...}` while every process runs, and `503` otherwise |
+| `HEALTHCHECK_HTTP_SERVER__PORT` | Required | The port of the health check, such as `8444`, which serves the readiness and liveness checks of [Probe the health of OpenCRQ](#probe-the-health-of-opencrq) |
 | `HTTP_SERVER__PUBLIC_PORT`, `HEALTHCHECK_HTTP_SERVER__PUBLIC_PORT` | None | The ports published on the host, for the logs only |
 | `HTTP_SERVER__MAX_RESPONSE_ITEMS` | `20000` | The most items one API call returns. Above it, the call is refused with `PAYLOAD_TOO_LARGE` |
 | `PROCESS_MANAGER__PROFILE` | `split` | `split` runs the HTTP server and the background worker as two processes. `monolith` runs one process, for development only |
@@ -296,6 +298,19 @@ xtm-docker sets neither HTTPS variable: OpenCRQ serves plain HTTP inside the sta
 - **HTTPS only on that port.** A plain HTTP request on `HTTP_SERVER__PORT` gets a `308` redirection to the same host and path over `https://`, or a `400` with `This address requires HTTPS.` when it carries no usable `Host` header, and OpenCRQ logs a warning that holds `reached the HTTPS port`, at most once per address every 5 minutes. Every address that leads to this port must then start with `https://`, such as `XTM_ONE__PLATFORM_URL` and `OPENCRQ_API_URL` on XTM One, and a proxy or an ingress in front of OpenCRQ must reach it over HTTPS too. The health check stays plain HTTP on its own port.
 
 Each process of a profile takes its own settings under `PROCESS_MANAGER__<profile>__<process>__`. The worker of the `split` profile has a heap of 4,096 MB (`PROCESS_MANAGER__SPLIT__WORKER__MEMORY`) and the HTTP process 512 MB (`PROCESS_MANAGER__SPLIT__HTTP__MEMORY`): raise the worker's for a large estate, and the container's memory limit with it.
+
+### Probe the health of OpenCRQ
+
+The health check of OpenCRQ listens in plain HTTP on `HEALTHCHECK_HTTP_SERVER__PORT`, `8444` in xtm-docker, and answers a readiness check and a liveness check:
+
+| Path | Answers `200` when | Body |
+| --- | --- | --- |
+| `/health/ready`, and every other path, `/health` included | Every process of the profile runs and sent a heartbeat within `PROCESS_MANAGER__HEARTBEAT_TIMEOUT` | `{"healthy":true,"childrenHealthStates":[...]}` |
+| `/health/live` | The same, or the platform waits to be stopped after a newer release took over its database | `{"live":true,"waitingToBeStopped":false,"childrenHealthStates":[...]}` |
+
+Otherwise each answers `503`, with `healthy` or `live` set to `false`. Each entry of `childrenHealthStates` names a process, its status, such as `BOOTING` while it starts or `RUNNING`, and its last heartbeat. While the processes start, both checks answer `503`: the first start creates the tables and loads the reference catalogues, which takes a minute or two.
+
+xtm-docker probes `http://localhost:8444/health`, the readiness check, every 10 seconds, after a start period of 120 seconds. On an orchestrator that restarts a container whose liveness fails, such as Kubernetes, point the liveness probe at `/health/live` and the readiness probe at `/health/ready`, and give the liveness probe a delay longer than the first start. A liveness probe on `/health` would restart a platform that a newer release took the database from, and its older image then stops at start: see [Database](#database).
 
 :::warning
 Leave `PLATFORM_SEED__ENABLED` and `PLATFORM__RESET_ON_VERSION_CHANGE` unset in production. The first loads demonstration data; the second deletes the whole database when the version of OpenCRQ changes.
@@ -312,6 +327,7 @@ On a demonstration or test platform, `PLATFORM_SEED__ENABLED=true` loads demonst
 | `PLATFORM_SEED__LARGE_ESTATE__ASSETS` | How many supporting assets that estate has, `100000` by default |
 | `PLATFORM_SEED__LARGE_ESTATE__FINDINGS` | How many findings it puts on them, `300000` by default |
 | `PLATFORM_SEED__LARGE_ESTATE__MAPPED_ASSETS` | How many of those assets its risk scope covers, `30000` by default, 3 at least |
+| `PLATFORM_SEED__HNDL_DEMO__ENABLED` | `true` adds to the demonstration data a risk scope of its own for harvest now, decrypt later scenarios: assets that carry customer and research data, what two runs of the post-quantum TLS check of OpenAEV found on them, and a supplier. `false` by default |
 
 :::example[Connect Grand Meridian's tenant to OpenCTI and OpenAEV]
 Example CERT runs OpenCRQ for Grand Meridian Hotels, whose tenant identifier is `01a043da-ff47-72c2-aaa4-7da56d85c83e`: OpenCRQ created that tenant at its first start. Its platform engineer connects the tenant to the CERT's OpenCTI, to read the threats against the hospitality sector, to its OpenAEV, to read the simulation results of the hotels, and to the NVD with an API key. The tokens live in `.env`, as `GRAND_MERIDIAN_OPENCTI_TOKEN`, `GRAND_MERIDIAN_OPENAEV_TOKEN` and `NVD_API_KEY`. In `docker-compose.override.yml`, under the `opencrq` service, these variables replace the ones xtm-docker sets for the same tenant with the admin tokens:

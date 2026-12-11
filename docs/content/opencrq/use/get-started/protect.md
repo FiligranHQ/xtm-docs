@@ -40,7 +40,7 @@ The step is done once the scope has one primary asset.
 :::steps
 1. Under **1. Choose what you protect**, select a template card, such as **Customer data**. It reads **Adding…**, then **Added**: the scope has a primary asset of that name, with that business resource, and no owner or description yet.
 2. Select the other templates that apply to your company.
-3. For an asset no template fits, select **Add your own**. The **Create a new primary asset** panel opens: name the asset, pick its business resources, and save it.
+3. For an asset no template fits, select **Add your own**. The **Create a new primary asset** panel opens: name the asset, pick its business resources, and save it. Its other fields are optional, among them **Sensitivity lifetime (years)**, how many years the data stays worth protecting, from 1 to 100, which the Harvest now, decrypt later scenarios on the asset read.
 
    ::screenshot{id=opencrq-get-started-protect alt="The Protect step of Get started for Grand Meridian Hotels: Customer data, Payments and treasury, and Production and operations read Added, with Remove and Link assets, and the graph of the three primary assets below."}
 :::

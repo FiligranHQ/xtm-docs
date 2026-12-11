@@ -22,7 +22,7 @@ last_reviewed: 2026-12-02
 Open :menu[Settings > Parameters]. Its first two cards describe the tenant and the platform:
 
 - **Tenant**: its **Name**, its **Identifier**, its **Home dashboard** and its **Default language**.
-- **OpenCRQ platform**: the **Version** of OpenCRQ that serves the page. Give it with any support request. A platform administrator with **Manage Users** also sees the **Instance identifier**, the identifier this OpenCRQ registers with XTM One under.
+- **OpenCRQ platform**: the **Version** of OpenCRQ that serves the page. Give it with any support request. When the server runs another version than the one a browser tab loaded, as after an upgrade, the tab reads "A new version is available. This tab still runs the previous version. Reload it to use the new one.": click **Reload** to load the version the server runs. A platform administrator with **Manage Users** also sees the **Instance identifier**, the identifier this OpenCRQ registers with XTM One under.
 
 The **Usage telemetry**, **Filigran license** and **XTM One** cards under them say how the platform runs: see [Check the edition, XTM One and the usage telemetry](#check-the-edition-xtm-one-and-the-usage-telemetry).
 
@@ -83,8 +83,9 @@ What is sent, and how to stop it, is in [Check or stop the usage telemetry sent 
 **XTM One** shows the state of OpenCRQ's registration with XTM One, **Connected**, **Unreachable**, **Registration refused**, **Unreadable answer** or **Checking**, and the time of XTM One's last answer. When the registration fails, a warning says since when, if OpenCRQ knows it, and the address of XTM One. For a refused registration or an unreadable answer, it also says what to check, such as `XTM_ONE__TOKEN` against `PLATFORM_REGISTRATION_TOKEN` on XTM One. **Open XTM One** opens XTM One unless the registration fails. A platform administrator with **Manage Users** clicks **Check now** to register again at once, instead of waiting for the next registration, every 5 minutes. What a failing registration takes away is in [When XTM One is down](/deploy/configure/opencrq/#when-xtm-one-is-down).
 
 :::example[Check Grand Meridian's platform after an upgrade]
-Example CERT upgrades its OpenCRQ to 0.261202.0, and its administrator opens :menu[Settings > Parameters] in the Grand Meridian Hotels tenant to check that nothing was lost:
+Example CERT upgrades its OpenCRQ to 0.261210.0. The administrator's tab, opened before the upgrade, offers **Reload**: they click it, then open :menu[Settings > Parameters] in the Grand Meridian Hotels tenant to check that nothing was lost:
 
+- **Version** reads `0.261210.0`.
 - **Filigran license** reads **Enterprise Edition**, with the **Source** **Distributed by XTM One**: the license installed in XTM One still covers OpenCRQ, so the other tenants of the CERT's members stay open.
 - **XTM One** reads **Connected**, with a last answer a few minutes old.
 - **Usage telemetry** reads **Disabled**, as the CERT decided for its stack, whose `opencrq` service sets:

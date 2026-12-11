@@ -1,7 +1,7 @@
 {
   "name": "feature-flags",
-  "version": "0.261202.0",
-  "source": "OpenCRQ-Platform/opencrq@7a1d5fd (utils/src/feature-flags.ts)",
+  "version": "0.261210.0",
+  "source": "OpenCRQ-Platform/opencrq@f623a16 (utils/src/feature-flags.ts)",
   "intro": "The feature flags of this version: features still in development, off by default and reserved to development and testing. A guide never names a flag: it describes the platform without them. A flag disappears from the registry when its feature ships to everyone.",
   "sections": [
     {

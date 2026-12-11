@@ -38,6 +38,8 @@ The step is started once you answered one kind, or once you can see an asset of 
 
 The declaration belongs to the risk scope the steps fill, **Enterprise**: it is the same as the **Declared estate** tab of that scope. See [The declared estate](/opencrq/concepts/risk-scopes-and-assets/#the-declared-estate).
 
+Another risk scope declares its estate in its own panel. A scope measured over **Mapped assets only**, which maps no asset and declares no estate, has nothing to measure: its **Overview** says so, with **Manage assets** and **Declare the estate**, which opens the same questions for that scope.
+
 :::steps
 1. On the **Declared estate** tile, select **Declare**, or **Edit** once you declared a kind. The **Declared estate** panel opens on the 12 kinds of asset, such as **Host › Workstations and laptops**, **Identity › User accounts**, **Web application** or **AI target**. Each kind reads how many assets are measured, or **None measured**.
 2. For each kind you know, choose a band: **None**, **1 to 10**, **11 to 50**, **51 to 250**, **251 to 1,000**, **1,001 to 5,000** or **More than 5,000**. **More than 5,000** reads as 5,001 to 25,000. Selecting the chosen band again clears it.
@@ -86,7 +88,7 @@ The OpenAEV tile of the Assets step brings in the assets your OpenAEV instance k
 - Below the form, **Sync now** starts a run at once, once a service account is bound and no run is going. **Follow in Integrations** opens the connector in :menu[Integrations].
 - When it is set up but you lack **Manage Security**, the panel reads "An administrator configures this connector." While it is not set up, everyone sees the variables, as above.
 
-A run imports more than assets: the results of the simulations and the CVEs OpenAEV found land as findings on them. See [What the connector imports](/opencrq/use/sources/openaev/#what-the-connector-imports). While a run goes, the tile shows its progress, and the **Assets** step turns in the stepper, unless a Microsoft Defender run goes too: the stepper then follows that one.
+A run imports more than assets: the results of the simulations, the CVEs OpenAEV found and the misconfigurations its post-quantum TLS check found land as findings on them. See [What the connector imports](/opencrq/use/sources/openaev/#what-the-connector-imports). While a run goes, the tile shows its progress, and the **Assets** step turns in the stepper, unless a Microsoft Defender run goes too: the stepper then follows that one.
 
 :::example[Bring in the assets Grand Meridian's validation team tests]
 Grand Meridian's validation team runs OpenAEV, and the platform engineer has already set its URL and token for the tenant. After the restart, Claire Morel, who holds **Manage Security**, selects **Configure** on the OpenAEV tile:
