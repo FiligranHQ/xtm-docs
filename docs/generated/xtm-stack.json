@@ -1,0 +1,461 @@
+{
+  "source": "FiligranHQ/xtm-docker@81e87e5",
+  "modules": [
+    {
+      "id": "xtm-one",
+      "label": "XTM One",
+      "icon": "LogoXTMOne",
+      "summary": "The agentic AI orchestration layer at the center of the platform, its web application and its worker.",
+      "requires": [],
+      "services": [
+        "xtm-one",
+        "xtm-one-worker"
+      ],
+      "extras": [
+        {
+          "id": "opensandbox",
+          "label": "OpenSandbox",
+          "summary": "Runs the code of custom tools, of the code interpreter and of the checks of a repository workspace, one container per run.",
+          "profile": "opensandbox",
+          "services": [
+            "opensandbox"
+          ],
+          "needs": []
+        }
+      ],
+      "needs": [
+        "xtm-one-db-init",
+        "pgsql",
+        "redis",
+        "rustfs"
+      ],
+      "url": "http://localhost:8090",
+      "health": "http://localhost:8090/api/health"
+    },
+    {
+      "id": "opencti",
+      "label": "OpenCTI",
+      "icon": "LogoOpenCTI",
+      "summary": "The cyber threat intelligence platform and its worker.",
+      "requires": [],
+      "services": [
+        "opencti",
+        "worker"
+      ],
+      "extras": [
+        {
+          "id": "opencti-connectors",
+          "label": "Default connectors",
+          "summary": "File imports and exports, document analysis, the OpenCTI datasets and MITRE ATT&CK.",
+          "services": [
+            "connector-export-file-stix",
+            "connector-export-file-csv",
+            "connector-export-file-txt",
+            "connector-import-file-stix",
+            "connector-import-document",
+            "connector-import-file-yara",
+            "connector-analysis",
+            "connector-import-external-reference",
+            "connector-opencti",
+            "connector-mitre"
+          ],
+          "needs": []
+        },
+        {
+          "id": "composer",
+          "label": "XTM Composer",
+          "summary": "Deploys and runs integrations from the interface of OpenCTI and OpenAEV.",
+          "services": [
+            "xtm-composer"
+          ],
+          "needs": [
+            "rsa-key-generator",
+            "rabbitmq"
+          ]
+        }
+      ],
+      "needs": [
+        "redis",
+        "elasticsearch",
+        "rustfs",
+        "rabbitmq"
+      ],
+      "url": "http://localhost:8080",
+      "health": "http://localhost:8080/health?health_access_key=$OPENCTI_HEALTHCHECK_ACCESS_KEY"
+    },
+    {
+      "id": "openaev",
+      "label": "OpenAEV",
+      "icon": "LogoOpenAEV",
+      "summary": "The adversarial exposure validation platform.",
+      "requires": [],
+      "services": [
+        "openaev"
+      ],
+      "extras": [
+        {
+          "id": "openaev-integrations",
+          "label": "Default collectors and injectors",
+          "summary": "MITRE ATT&CK, the OpenAEV datasets, Atomic Red Team, NVD CVE, Nmap and Nuclei.",
+          "services": [
+            "collector-mitre-attack",
+            "collector-openaev",
+            "collector-atomic-red-team",
+            "collector-nvd-nist-cve",
+            "injector-nmap",
+            "injector-nuclei"
+          ],
+          "needs": []
+        },
+        {
+          "id": "composer",
+          "label": "XTM Composer",
+          "summary": "Deploys and runs integrations from the interface of OpenCTI and OpenAEV.",
+          "services": [
+            "xtm-composer"
+          ],
+          "needs": [
+            "rsa-key-generator",
+            "rabbitmq"
+          ]
+        }
+      ],
+      "needs": [
+        "openaev-db-init",
+        "pgsql",
+        "rustfs",
+        "rabbitmq",
+        "elasticsearch"
+      ],
+      "url": "http://localhost:8081",
+      "health": "http://localhost:8081/api/health?health_access_key=$OPENAEV_HEALTHCHECK_KEY"
+    },
+    {
+      "id": "opencrq",
+      "label": "OpenCRQ",
+      "icon": "LogoOpenCRQ",
+      "summary": "Cyber risk quantification, fed by OpenCTI and OpenAEV, registered with XTM One.",
+      "requires": [],
+      "services": [
+        "opencrq"
+      ],
+      "extras": [],
+      "needs": [
+        "opencrq-db-init",
+        "pgsql",
+        "opencrq-bucket-init",
+        "rustfs"
+      ],
+      "url": "http://localhost:8082"
+    }
+  ],
+  "shared": {
+    "elasticsearch": {
+      "label": "Elasticsearch",
+      "icon": "Server",
+      "role": "Stores and searches the knowledge of OpenCTI and OpenAEV",
+      "image": "docker.io/library/elasticsearch:9.5.7",
+      "ports": [
+        "9200:9200"
+      ]
+    },
+    "redis": {
+      "label": "Redis",
+      "icon": "Activity",
+      "role": "Cache, sessions and live events",
+      "image": "docker.io/library/redis:8.12.1",
+      "ports": [
+        "6379:6379"
+      ]
+    },
+    "rabbitmq": {
+      "label": "RabbitMQ",
+      "icon": "ArrowLeftRight",
+      "role": "Queues between platforms, workers and integrations",
+      "image": "docker.io/library/rabbitmq:4.4.1-management",
+      "ports": [
+        "5672:5672",
+        "15672:15672"
+      ]
+    },
+    "rustfs": {
+      "label": "S3 storage",
+      "icon": "Boxes",
+      "role": "Files, imports and exports (RustFS, S3 compatible)",
+      "image": "docker.io/rustfs/rustfs:1.0.7",
+      "ports": [
+        "9000:9000"
+      ]
+    },
+    "pgsql": {
+      "label": "PostgreSQL",
+      "icon": "Server",
+      "role": "Database of OpenAEV, OpenCRQ and XTM One (pgvector)",
+      "image": "docker.io/pgvector/pgvector:0.8.7-pg17",
+      "ports": []
+    }
+  },
+  "init": {
+    "openaev-db-init": "Creates the OpenAEV database and its role in PostgreSQL.",
+    "rsa-key-generator": "Generates the RSA key XTM Composer encrypts the integrations' configurations with.",
+    "xtm-one-db-init": "Creates the XTM One database and its role in PostgreSQL.",
+    "opencrq-db-init": "Creates the OpenCRQ database and its role in PostgreSQL.",
+    "opencrq-bucket-init": "Creates the OpenCRQ bucket in the S3 storage, which OpenCRQ does not create in production."
+  },
+  "services": {
+    "redis": {
+      "image": "docker.io/library/redis:8.12.1",
+      "ports": [
+        "6379:6379"
+      ],
+      "depends_on": []
+    },
+    "elasticsearch": {
+      "image": "docker.io/library/elasticsearch:9.5.7",
+      "ports": [
+        "9200:9200"
+      ],
+      "depends_on": []
+    },
+    "pgsql": {
+      "image": "docker.io/pgvector/pgvector:0.8.7-pg17",
+      "ports": [],
+      "depends_on": []
+    },
+    "rustfs": {
+      "image": "docker.io/rustfs/rustfs:1.0.7",
+      "ports": [
+        "9000:9000"
+      ],
+      "depends_on": []
+    },
+    "rabbitmq": {
+      "image": "docker.io/library/rabbitmq:4.4.1-management",
+      "ports": [
+        "5672:5672",
+        "15672:15672"
+      ],
+      "depends_on": []
+    },
+    "opensandbox": {
+      "image": "docker.io/opensandbox/server:release-1.3.0",
+      "ports": [],
+      "depends_on": []
+    },
+    "xtm-one-db-init": {
+      "image": "docker.io/pgvector/pgvector:0.8.7-pg17",
+      "ports": [],
+      "depends_on": [
+        "pgsql"
+      ]
+    },
+    "xtm-one": {
+      "image": "docker.io/xtmone/platform:1.261207.3",
+      "ports": [
+        "8090:4000"
+      ],
+      "depends_on": [
+        "xtm-one-db-init",
+        "redis",
+        "rustfs"
+      ]
+    },
+    "xtm-one-worker": {
+      "image": "docker.io/xtmone/worker:1.261207.3",
+      "ports": [],
+      "depends_on": [
+        "xtm-one"
+      ]
+    },
+    "opencti": {
+      "image": "docker.io/opencti/platform:7.261207.0",
+      "ports": [
+        "8080:8080"
+      ],
+      "depends_on": [
+        "redis",
+        "elasticsearch",
+        "rustfs",
+        "rabbitmq"
+      ]
+    },
+    "worker": {
+      "image": "docker.io/opencti/worker:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "connector-export-file-stix": {
+      "image": "docker.io/opencti/connector-export-file-stix:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "connector-export-file-csv": {
+      "image": "docker.io/opencti/connector-export-file-csv:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "connector-export-file-txt": {
+      "image": "docker.io/opencti/connector-export-file-txt:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "connector-import-file-stix": {
+      "image": "docker.io/opencti/connector-import-file-stix:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "connector-import-document": {
+      "image": "docker.io/opencti/connector-import-document:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "connector-import-file-yara": {
+      "image": "docker.io/opencti/connector-import-file-yara:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "connector-analysis": {
+      "image": "docker.io/opencti/connector-import-document:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "connector-import-external-reference": {
+      "image": "docker.io/opencti/connector-import-external-reference:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "connector-opencti": {
+      "image": "docker.io/opencti/connector-opencti:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "connector-mitre": {
+      "image": "docker.io/opencti/connector-mitre:7.261207.0",
+      "ports": [],
+      "depends_on": [
+        "opencti"
+      ]
+    },
+    "openaev-db-init": {
+      "image": "docker.io/pgvector/pgvector:0.8.7-pg17",
+      "ports": [],
+      "depends_on": [
+        "pgsql"
+      ]
+    },
+    "openaev": {
+      "image": "docker.io/openaev/platform:3.261207.1",
+      "ports": [
+        "8081:8080"
+      ],
+      "depends_on": [
+        "openaev-db-init",
+        "rustfs",
+        "rabbitmq",
+        "elasticsearch"
+      ]
+    },
+    "collector-mitre-attack": {
+      "image": "docker.io/openaev/collector-mitre-attack:3.261207.1",
+      "ports": [],
+      "depends_on": [
+        "openaev"
+      ]
+    },
+    "collector-openaev": {
+      "image": "docker.io/openaev/collector-openaev:3.261207.1",
+      "ports": [],
+      "depends_on": [
+        "openaev"
+      ]
+    },
+    "collector-atomic-red-team": {
+      "image": "docker.io/openaev/collector-atomic-red-team:3.261207.1",
+      "ports": [],
+      "depends_on": [
+        "openaev"
+      ]
+    },
+    "collector-nvd-nist-cve": {
+      "image": "docker.io/openaev/collector-nvd-nist-cve:3.261207.1",
+      "ports": [],
+      "depends_on": [
+        "openaev"
+      ]
+    },
+    "injector-nmap": {
+      "image": "docker.io/openaev/injector-nmap:3.261207.1",
+      "ports": [],
+      "depends_on": [
+        "openaev"
+      ]
+    },
+    "injector-nuclei": {
+      "image": "docker.io/openaev/injector-nuclei:3.261207.1",
+      "ports": [],
+      "depends_on": [
+        "openaev"
+      ]
+    },
+    "opencrq-db-init": {
+      "image": "docker.io/pgvector/pgvector:0.8.7-pg17",
+      "ports": [],
+      "depends_on": [
+        "pgsql"
+      ]
+    },
+    "opencrq-bucket-init": {
+      "image": "docker.io/amazon/aws-cli:2.43.3",
+      "ports": [],
+      "depends_on": [
+        "rustfs"
+      ]
+    },
+    "opencrq": {
+      "image": "docker.io/filigran/opencrq:0.261206.0",
+      "ports": [
+        "8082:3002"
+      ],
+      "depends_on": [
+        "opencrq-db-init",
+        "opencrq-bucket-init",
+        "xtm-one"
+      ]
+    },
+    "rsa-key-generator": {
+      "image": "docker.io/alpine/openssl:3.5.10",
+      "ports": [],
+      "depends_on": []
+    },
+    "xtm-composer": {
+      "image": "docker.io/filigran/xtm-composer:3.261127.0",
+      "ports": [],
+      "depends_on": [
+        "rsa-key-generator",
+        "opencti",
+        "openaev",
+        "rabbitmq"
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+title: CTEM work counts in units of work against the manual time it replaces, read per fleet and on the Value page
+lanes:
+  - label: You declare
+    tone: product
+    nodes:
+      - {id: unit, label: Unit of work, icon: ListChecks, note: "Manual and review minutes", href: /xtm-one/build/agents/#count-what-an-agent-produces}
+      - {id: defaults, label: Units and rates, icon: Wrench, note: "Customized or your own", href: /xtm-one/concepts/value-methodology/#how-to-change-a-default}
+  - label: XTM One measures
+    tone: core
+    nodes:
+      - {id: fleet, label: Fleet ROI tab, icon: Gauge, note: "Its own members' runs", href: /xtm-one/build/fleets/#read-a-fleet-s-page}
+      - {id: value, label: Value page, icon: Scale, note: "By fleet, agent or unit", href: /xtm-one/use/value/}
+edges:
+  - {from: defaults, to: unit, label: values}
+  - {from: unit, to: fleet, label: counted}
+  - {from: fleet, to: value, label: sums into}

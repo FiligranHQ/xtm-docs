@@ -1,0 +1,22 @@
+title: How OpenCRQ sends usage telemetry to Filigran
+lanes:
+  - label: Counting
+    tone: product
+    nodes:
+      - {id: http, label: HTTP process, icon: LogoOpenCRQ, note: "Counts sign-ins, pages, actions"}
+  - label: Storage
+    tone: store
+    nodes:
+      - {id: db, label: PostgreSQL, icon: Layers, note: "Daily counts, last export"}
+  - label: Sending
+    tone: product
+    nodes:
+      - {id: worker, label: Worker process, icon: Cpu, note: "Checks every 5 minutes"}
+  - label: Filigran
+    tone: external
+    nodes:
+      - {id: filigran, label: telemetry.ocrq.filigran.io, icon: LogoFiligran, note: OTLP over HTTPS}
+edges:
+  - {from: http, to: db, label: counts per day}
+  - {from: db, to: worker, label: counts and lease}
+  - {from: worker, to: filigran, label: every 6 hours}

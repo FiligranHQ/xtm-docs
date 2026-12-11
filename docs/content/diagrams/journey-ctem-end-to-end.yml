@@ -1,0 +1,28 @@
+title: CTEM end to end on XTM One, signals from OpenCTI, OpenAEV and OpenCRQ pass the gate into cases, the fleet works them under the gates people set, and the proof and the price close the loop
+lanes:
+  - label: The modules feed it
+    tone: product
+    nodes:
+      - {id: cti, label: OpenCTI, icon: LogoOpenCTI, note: "Knows the threat", href: /workflows/ctem-threat-informed-defense/}
+      - {id: aev, label: OpenAEV, icon: LogoOpenAEV, note: "Proves it reaches us", href: /workflows/ctem-outside-lens/}
+      - {id: crq, label: OpenCRQ, icon: LogoOpenCRQ, note: "Prices it", href: /workflows/ctem-true-risk-in-money/}
+  - label: XTM One runs the loop
+    tone: core
+    nodes:
+      - {id: signal, label: Signals, icon: LogoXTMOne, note: "Inside, outside, world", href: /workflows/ctem-loop/}
+      - {id: gate, label: Exposure gate, icon: Scale, note: "Rules, never a model", href: /workflows/ctem-exposure-gate/}
+      - {id: case, label: Cases, icon: ListChecks, note: "One per fix, with its deadline", href: /workflows/ctem-case/}
+      - {id: fleet, label: CTEM loop fleet, icon: Users, note: "Works the cases", href: /workflows/ctem-fleet-setup/}
+  - label: People decide
+    tone: external
+    nodes:
+      - {id: decide, label: Decisions, icon: Users, note: "At the autonomy you choose", href: /workflows/ctem-first-decisions/}
+edges:
+  - {from: cti, to: signal, label: threats}
+  - {from: aev, to: signal, label: surface and results}
+  - {from: crq, to: gate, label: primary assets and price}
+  - {from: signal, to: gate, label: reconciled}
+  - {from: gate, to: case, label: opens}
+  - {from: case, to: fleet, label: owned by}
+  - {from: fleet, to: decide, label: gate waits}
+  - {from: aev, to: case, label: proof, style: dashed}
