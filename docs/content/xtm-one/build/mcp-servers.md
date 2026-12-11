@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-03
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/mcp-servers/
@@ -118,6 +118,8 @@ In the **Discovered Tools** card of the **Configuration** tab, read what the ser
 
 The URL of a remote server is checked against the MCP server URL policy an administrator sets in :menu[Administration > Settings > Access and security > Security options] (`MCP_SERVER_URL_POLICY`, see the [Security section of the configuration reference](/reference/xtm-one/configuration/#security)). A server the policy refuses shows "This MCP server URL is not allowed": an administrator can list its origin as trusted, or you route it through a relay group.
 
+A remote server whose host an administrator lists in `OUTBOUND_HOST_PROXIES` is called through the proxy set for that host, and its OAuth token requests too. XTM One then leaves the name resolution to the proxy. A server routed through a relay group never uses that proxy. See the [Outbound proxy and certificate authorities section of the configuration reference](/reference/xtm-one/configuration/#outbound-proxy-and-certificate-authorities).
+
 ## Attach the server to an agent
 
 An agent uses only the MCP servers attached to it.
@@ -161,7 +163,7 @@ In :menu[Tools & Integrations > MCP Servers], **Add Server**, then **Custom Serv
 | --- | --- |
 | A command not found on the platform | The command of a local server is not installed in the XTM One images. Ask the platform team to add it, or use a remote server. |
 | **Authorization required** | Set the headers, or authorize the server. On a server you do not own, its owner (an administrator, for a company-managed server) authorizes it. On a server that uses each person's own account, click **Connect your account**. |
-| The OAuth status shows **Error** | The token could not be refreshed. Click **Re-authorize**, or **Connect again** in the **Your account** card. |
+| The OAuth status shows **Error** | The token could not be refreshed. Click **Authorize** in the **OAuth Connection** card, or **Connect again** in the **Your account** card. |
 | The server's tools fail for you, not for a colleague | The server uses each person's own account and yours is **Not connected**: click **Connect your account** in its **Configuration** tab. |
 | The server is not offered on the agent | You cannot see it, it is disabled, or the agent is company-managed and the server is not. |
 | The agent does not use a tool you expect | Check its tool scope, click **Refresh Tools** on the server, and look for another attached source with a tool of the same name. |

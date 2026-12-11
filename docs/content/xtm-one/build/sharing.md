@@ -24,17 +24,17 @@ Everything you build in XTM One starts private: an agent, a knowledge base, a pr
 | Shared, **Full access (incl. chats)** (agents only) | The same | The same, who also read the other users' chats with the agent and its traces | Whoever can configure it |
 | Company-managed | Every user, or only the people and groups named in **Restrict access** | Administrators only | An administrator |
 
-Agents, knowledge bases, prompts, skills, templates, MCP servers, integrations, custom tools and relay groups are shared this way. Variables have no sharing card: what a variable reaches is shown in its edit dialog. An administrator can also transfer the ownership of a resource to another user, from the same card. A company-managed agent accepts only company-managed integrations, knowledge bases, MCP servers and handover agents, so that what it does never depends on one person's private resources.
+Agents, knowledge bases, prompts, skills, templates, MCP servers, integrations, custom tools and relay groups are shared this way. Variables have no sharing card: what a variable reaches is shown in its edit dialog. An administrator can also transfer the ownership of a resource to another user, from the same card. The owner of a personal agent or fleet can give it away too, with **Transfer ownership** in its page menu, as can an administrator; a built-in agent never changes hands. A company-managed agent accepts only company-managed integrations, knowledge bases, MCP servers and handover agents. Custom tools are the exception: a personal custom tool can be added to it.
 
 ## Share a resource
 
 :::steps
-1. Open the resource. For an agent, open **Configuration** > **General**. For a knowledge base, a prompt, a skill, a template, an MCP server, an integration or a custom tool, open its **Configuration** and click **Edit**.
+1. Open the resource. For an agent, open **Configuration** > **General**. For a knowledge base, a prompt, a template, an MCP server, an integration or a custom tool, open its **Configuration** and click **Edit**; for a skill, the **Configuration** card is on its **Catalog** tab.
 2. Turn on **Share with people and groups**.
-3. Type at least two characters in **Search people or groups…**, and pick a group or a person with an account.
+3. Click **Search people or groups…**: the groups are listed at once; type at least two characters to find a person with an account. Pick one.
 4. Choose the level next to each one.
-5. For an agent, the change is saved at once. For the other resources, click **Save Changes**.
-6. If **Before you save** opens, read it and confirm, or click **Keep things as they are**.
+5. For an agent, the change is saved at once. For the other resources, click **Save changes**.
+6. If XTM One asks **Share a resource with other people?** (or **Stop sharing a resource?**), read it and confirm, or click **Keep things as they are** (**Keep sharing** when you take access away).
 :::
 
 ::screenshot{id=xtm-one-build-sharing-agent-card alt="The sharing card of the Velvet Harbor watcher: Share with people and groups on, visible to the people and groups below, with the CTI team group listed."}
@@ -59,18 +59,26 @@ The integrations that platform-managed authentication backs, such as the registe
 
 ## A shared agent and its integrations
 
-In a chat, a person who cannot see an integration bound to the agent, or whose owner did not share the connected account, does not use it, unless its owner uses it through the agent (below). Their own integration of the same service takes its place, or a company-wide one they may use. When there is none, a note under the answer says the integration was not used and why, and the agent is told too, so it can say what it cannot do. The agent's scheduled runs, its channels and its A2A partners keep acting with the bound integration.
+Sharing an agent lends the personal integrations of its owner that the agent is bound to. The people it is shared with, directly or through a group, use them everywhere the agent works for them: in their chats with it, in the assignments and flows they start, on its channels. They act with the owner's connected account, under the agent's persona, guardrails and tool scoping. The integration never shows in their own list, they cannot bind it to their own agents, and they never see the credential. Reaching the agent without a share, such as through a handover from someone else's agent, lends nothing. A company-managed agent lends nothing either: it is bound to company-managed integrations only.
 
-When you share an agent with groups and it is bound to personal integrations those groups do not get otherwise, its sharing settings show **Personal integrations on a shared agent**. Choose what the members get when they chat with the agent:
+The settings of a shared agent show what it lends. In **Configuration** > **General**, under the sharing card, **Lent to the people this agent is shared with** lists each personal integration of the owner that the people it is shared with do not get otherwise. An integration already shared with every person and group of the agent is theirs, and is not listed. Each row reads **lent**, **lent, no per-user form** for an integration connected from an OpenAPI document, or **withheld: they use their own**.
 
-- **Use my integrations through this agent**: the agent runs with your connected accounts in their chats too, under its persona, guardrails and tool scoping. The members never get these integrations in their own chats or agents, and never see the credential. Only the agent's owner can make this choice, for their own integrations. The warning then folds into one line, **Personal integrations used through this agent**, with who set it and when; **Review** reopens it, with **Stop using my integrations through this agent**.
-- **Switch to per-user**: in a chat, each member uses their own connected integration of the same service, and gets none of its tools without one. Your integration stays for the agent's assignments and flows.
+- Turn off the switch of an integration to withhold it. Anyone who can configure the agent can withhold one; only the agent's owner can lend it again.
+- **Switch to per-user** binds the agent to each person's own integration of the same service instead, on every path. A person with none gets none of its tools.
 
-Binding another personal integration brings the full warning back until you choose again. Integrations connected from an OpenAPI document have no per-user form: use them through the agent, or the members get none of their tools in their chats. You can still share an integration with the same groups from its own page, so that the members use it everywhere.
+::screenshot{id=xtm-one-build-sharing-lent-integrations alt="The card Lent to the people this agent is shared with, under the sharing of Escalation ticketer: Jira lent, its switch on, and Switch to per-user."}
+
+A withheld integration is no longer used for the people the agent is shared with. In a chat, a person who cannot see it uses their own integration of the same service instead, or a company-wide one they may use. The runs they start go without it, and the run says which integration it skipped and why. The owner's own runs keep it, and so do the callers no account names: the agent's public link, the people who message it on a channel without an account, and its A2A partners. An integration connected from an OpenAPI document has no per-user form: once withheld, the people get none of its tools.
+
+When none of their own takes its place, a note under the answer says the integration was not used and why, and the agent is told too, so it can say what it cannot do. An integration the owner holds only through someone else's share is never lent: in a chat, people who cannot see it use their own, while the agent's runs, public link and channels use it. To give the people an integration everywhere, not only through the agent, share the integration itself with them from its own page.
+
+:::note
+XTM One 1.261203.0 lends a shared agent's integrations unless they are withheld, where earlier versions used them in chats only once the owner chose to. On upgrade, each owner whose shared agents now lend integrations in chats gets one notification naming those agents and integrations, which opens the settings of the first agent.
+:::
 
 ## When XTM One asks
 
-Before a change that lends something to new people, or takes it from people who use it, **Before you save** lists each resource concerned: whose it is, who newly gets it or loses it, through what, and how to avoid it (a company-managed resource instead of a personal one, per-user integrations). Nothing is refused: one click goes ahead. It opens only when someone other than you and the resource's owner is concerned, when you:
+Before a change that lends something to new people, or takes it from people who use it, XTM One asks **Share a resource with other people?**, **Stop sharing a resource?** or **Delete a resource other people use?**, and lists each resource concerned: whose it is, who newly gets it or loses it, through what, and how to avoid it (a company-managed resource instead of a personal one, per-user integrations). Nothing is refused: one click goes ahead. When the change lends a personal integration through an agent to new people, its card has a **Don't lend it through this agent** switch: turned on before you confirm, the agent withholds that integration from the start. The dialog opens when someone other than you and the resource's owner is concerned, or when XTM One could not check everything the change reaches: it then says so, under **Before you save** when it lists nothing. It opens when you:
 
 - share a resource, or something that carries one: an agent, a flow, a knowledge base, a transfer of ownership;
 - bind a resource to something shared: an integration, an MCP server, a custom tool, a knowledge base, a prompt or a skill on a shared agent, a variable in its persona;
@@ -101,7 +109,9 @@ Sophie Laurent shares the agents she built:
 | **Night shift triage** | **SOC** | **Read only** | Paul Garnier uses it at night. Julien Bernard, the SOC manager, gets **Can configure** as a person, to adjust its persona. |
 | **Crisis briefer** | **Crisis cell** | **Read only** | Hélène Marchetti then makes it **Company-managed agent**, with **Restrict access** on the **Crisis cell** group. |
 
-**Night shift triage** is bound to **Jira SOC**, the Jira integration Julien Bernard connected with his account and shares with the **SOC** group and with Sophie, so sharing the agent with **SOC** lends nothing new and no warning shows. Its booking tools come from the **Hotel booking platform** MCP server, whose secret headers the **Before you save** dialog names when Sophie binds it: she confirms, since the SOC is the audience that server was set up for.
+The booking tools of **Night shift triage** come from the **Hotel booking platform** MCP server, whose secret headers XTM One names when Sophie binds it, under **Share a resource with other people?**: she confirms, since the SOC is the audience that server was set up for.
+
+Julien Bernard builds **Escalation ticketer**, bound to `Jira SOC`, the Jira integration connected with his own account, and shares it with **SOC**, **Read only**. Under the sharing card, **Lent to the people this agent is shared with** shows **Jira** as **lent**: Paul Garnier's escalations open tickets as Julien. When the SOC moves to personal Jira accounts, Julien turns the switch off: the row reads **withheld: they use their own**, and Paul's chats use his own Jira integration.
 :::
 
 :::xtm-one[Share from the chat]

@@ -13,7 +13,7 @@ migrated_from:
   - xtm-one:/deployment/security-headers/
 ---
 
-XTM One starts with the rest of the XTM stack, as [Install with Docker Compose](/deploy/install/docker-compose/) describes. This page first takes it from running to usable: the reverse proxy it trusts, the first sign-in, a language model and its edition. It then sets the configuration a deployment of XTM One decides on: its secrets, its public URL, the language models, its edition, its links to the other platforms, mail, the security headers of its pages, its sandbox and the package mirror of the sandbox, and the size of its processes. Every setting here is an environment variable of the `xtm-one` and `xtm-one-worker` containers, read when they start. Read the [XTM One configuration](/reference/xtm-one/configuration/) reference for every variable.
+XTM One starts with the rest of the XTM stack, as [Install with Docker Compose](/deploy/install/docker-compose/) describes. This page first takes it from running to usable: the reverse proxy it trusts, the first sign-in, a language model and its edition. It then sets the configuration a deployment of XTM One decides on: its secrets, its public URL, the language models, its edition, its links to the other platforms, the proxy of chosen hosts, mail, the security headers of its pages, its sandbox and the package mirror of the sandbox, and the size of its processes. Every setting here is an environment variable of the `xtm-one` and `xtm-one-worker` containers, read when they start. Read the [XTM One configuration](/reference/xtm-one/configuration/) reference for every variable.
 
 ::diagram{id=xtm-one-deploy-configure-sources}
 
@@ -115,7 +115,7 @@ Once the stack runs, with XTM One published on `127.0.0.1:8090` and a reverse pr
 3. Add the license: **Settings** > **Platform** > **Enterprise License**, or the certificate in `XTM_ONE_ENTERPRISE_LICENSE`, which then locks the field. Skip this step when a registered OpenCTI or OpenAEV has the Enterprise Edition.
 :::
 
-To keep the provider in the configuration of the deployment instead, set its key as a variable of the `xtm-one` service: `LLM_PROVIDER_<NAME>_API_KEY`, where `<NAME>` is `OPENAI`, `ANTHROPIC`, `GEMINI`, `MISTRAL`, `AZURE_OPENAI`, `BEDROCK`, `OPENROUTER`, `OLLAMA`, `LITELLM` or `CUSTOM_OPENAI`. XTM One applies it at each start, and **Models** shows the provider with an **Env** badge. [Language models](#language-models) lists the variables that go with it.
+To keep the provider in the configuration of the deployment instead, set its key as a variable of the `xtm-one` service: `LLM_PROVIDER_<NAME>_API_KEY`, where `<NAME>` is the provider, such as `OPENAI`, `ANTHROPIC`, `GEMINI`, `MISTRAL`, `AZURE_OPENAI`, `BEDROCK`, `OPENROUTER`, `OLLAMA`, `LITELLM`, `CUSTOM_OPENAI` or `FILIGRAN_GATEWAY`. XTM One applies it at each start, and **Models** shows the provider with an **Env** badge. [Language models](#language-models) lists the variables that go with it.
 
 ::screenshot{id=xtm-one-settings-ai-models alt="The Models section of Settings, tab AI and models: the provider set by the deployment carries its Env badge and is active, its model is the default of the agents, and the routing, fallback, embedding and decision models each have their own section."}
 
@@ -179,7 +179,7 @@ Because the administrator's password follows `.env` at every start, `.env` gives
 | Variable | Default | What to know |
 | --- | --- | --- |
 | `BASE_URL` | `http://localhost:4000` in the module | The public URL people open. It builds the links of emails and of single sign-on, and it is the issuer of every token XTM One signs for OpenCTI, OpenAEV and OpenCRQ: set the same value on both containers, as xtm-docker does |
-| `FRONTEND_URL` | Same as `BASE_URL` | Where the browser comes back after a single sign-on. Mail clients load the images of XTM One's emails from it, under `/email-assets/` |
+| `FRONTEND_URL` | `http://localhost:4000` in the module, whatever `BASE_URL` is | Where the browser comes back after a single sign-on. Set it to the value of `BASE_URL`, as xtm-docker does. Mail clients load the images of XTM One's emails from it, under `/email-assets/` |
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1` | The proxies XTM One trusts, on `xtm-one`: an address, a CIDR network or a comma-separated list. It reads the client address from `X-Forwarded-For` and the scheme from `X-Forwarded-Proto` only on requests from them |
 | `TRUST_PROXY_HEADERS` | `false` | Trusts the forwarded headers from any peer, and takes the leftmost `X-Forwarded-For` value, which a client can write. Leave it off and use `FORWARDED_ALLOW_IPS` |
 | `BASE_PATH`, `BASE_PATH_MODE` | None, `auto` | Serve XTM One under a path, such as `/xtm-one`. `BASE_URL` and `FRONTEND_URL` then end with the same path |
@@ -194,7 +194,7 @@ An administrator can add providers in **Settings** > **AI and models** > **Model
 
 | Variable | Default | What it sets |
 | --- | --- | --- |
-| `LLM_PROVIDER_<NAME>_API_KEY` | None | The key of a provider. `<NAME>` is `OPENAI`, `ANTHROPIC`, `GEMINI`, `MISTRAL`, `AZURE_OPENAI`, `BEDROCK`, `OPENROUTER`, `OLLAMA`, `LITELLM`, `CUSTOM_OPENAI` or `FILIGRAN_GATEWAY`. The provider shows an **Env** badge and cannot be deleted from the screen: remove the variable and restart to remove it |
+| `LLM_PROVIDER_<NAME>_API_KEY` | None | The key of a provider. For the chat, `<NAME>` is `OPENAI`, `ANTHROPIC`, `GEMINI`, `MISTRAL`, `XAI`, `AZURE_OPENAI`, `BEDROCK`, `OPENROUTER`, `OLLAMA`, `LITELLM`, `CUSTOM_OPENAI` or `FILIGRAN_GATEWAY`. The other providers XTM One knows take the same variable, such as `TEI` for embeddings and `ELEVENLABS` for speech; XTM One skips an unknown name and logs `unknown provider`. The provider shows an **Env** badge and cannot be deleted from the screen: remove the variable and restart to remove it |
 | `LLM_PROVIDER_<NAME>_MODELS` | None | The models offered, comma-separated. Unset, XTM One leaves the list stored for the provider as it is. A provider with no list chats on its built-in model only while no other provider lists one. `FILIGRAN_GATEWAY` is the exception: unset while no other provider offers a chat model, XTM One asks the gateway for its models at each start |
 | `LLM_PROVIDER_MODELS_EDITABLE` | `false` | `false`: the list of the variable is the catalog, rewritten at each start. `true`: it is a baseline that administrators can curate in **Models** |
 | `MODELS_ENV_PROVIDING_ONLY` | `false` | `true` refuses every change to providers from the screen and the API |
@@ -229,6 +229,32 @@ XTM One is in the Enterprise Edition with its own license, or when a registered 
 | `XTM_AUTH_ACCEPTED_AUDIENCES` | None | The URLs the platforms reach XTM One on when they differ from `BASE_URL`, comma-separated. A platform version that addresses its tokens to that URL is refused unless it is listed |
 
 `OPENGRC_API_URL`, the former name of `OPENCRQ_API_URL`, is read until 31 December 2026, with a warning in the logs.
+
+## Reach chosen hosts through their own proxy
+
+Some services an integration calls answer only through a forwarding proxy of their network, while the rest of XTM One's traffic must not use it. `OUTBOUND_HOST_PROXIES` sends the requests to the hosts it lists through their proxy, and only those: every other request keeps its usual path, direct or through `HTTPS_PROXY`. Set it on both containers.
+
+| Variable | Default | What it sets |
+| --- | --- | --- |
+| `OUTBOUND_HOST_PROXIES` | None | Comma-separated `host=proxy_url` pairs. The host is an exact name, without scheme, port, path or wildcard. The proxy is an `http` or `https` URL. For a listed host, it wins over `HTTPS_PROXY` and `NO_PROXY`. A malformed entry stops XTM One at start |
+
+XTM One does not resolve a listed host: the proxy does, so the name may be missing from the DNS the containers use. List only hosts whose proxy restricts where it connects. An `https` service stays encrypted end to end through the proxy, and XTM One still checks its certificate against the host name. An integration routed through a relay group goes through its relay, listed or not. Web pages that agents fetch (`web_fetch`) never go through these proxies. xtm-docker does not pass the variable: add it to `docker-compose.override.yml`. See [Outbound proxy and certificate authorities](/reference/xtm-one/configuration/#outbound-proxy-and-certificate-authorities) in the reference.
+
+:::example[Reach the SOC's TheHive through the partner network proxy]
+Grand Meridian Hotels runs its TheHive instance, `thehive.soc.grand-meridian.example`, on a network that XTM One reaches only through the proxy `proxy.soc.grand-meridian.example:3128`. The rest of XTM One's traffic leaves directly. Marc Dupuis, of IT operations, adds to `docker-compose.override.yml`:
+
+```yaml
+services:
+  xtm-one:
+    environment:
+      - OUTBOUND_HOST_PROXIES=thehive.soc.grand-meridian.example=http://proxy.soc.grand-meridian.example:3128
+  xtm-one-worker:
+    environment:
+      - OUTBOUND_HOST_PROXIES=thehive.soc.grand-meridian.example=http://proxy.soc.grand-meridian.example:3128
+```
+
+After `docker compose up -d`, the TheHive integration's calls leave through that proxy, and the calls to every other service keep leaving directly.
+:::
 
 ## Mail
 
@@ -297,19 +323,19 @@ Then run `docker compose up -d`: the `opensandbox` service starts, and `xtm-one`
 
 xtm-docker points XTM One to the server at `opensandbox:8090`. The containers the server starts publish their ports on the host, which XTM One reaches as `host.docker.internal`.
 
-The image of each language is XTM One's `OPENSANDBOX_IMAGES`, which xtm-docker does not set. XTM One 1.261207.3, the version xtm-docker runs, defaults to the published `docker.io/xtmone/sandbox-python:0.9` and `docker.io/xtmone/sandbox-nodejs:0.9`, published for `linux/amd64` only. XTM One 1.261130.0 defaults to `sandbox-python:0.9` and `sandbox-nodejs:0.9`, the names of images built locally: to run it with OpenSandbox, set `OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.9,nodejs:docker.io/xtmone/sandbox-nodejs:0.9` in the `environment` of `xtm-one` and `xtm-one-worker` in `docker-compose.override.yml`. See [OpenSandbox](/reference/xtm-one/configuration/#opensandbox) in the reference for the other settings.
+The image of each language is XTM One's `OPENSANDBOX_IMAGES`, as `language:image` pairs, which xtm-docker does not set. From 1.261203.0, XTM One defaults to the published `docker.io/xtmone/sandbox-python:0.9` and `docker.io/xtmone/sandbox-nodejs:0.9`, and so does 1.261207.3, the version xtm-docker runs. A value that names one language leaves the other on that default. The images are published for `linux/amd64` only: on an arm64 host, build them with `backend/sandbox/build-image.sh` of the XTM One repository, such as `build-image.sh docker.io/xtmone/sandbox-python:0.9`, and name the images you built in `OPENSANDBOX_IMAGES`. XTM One 1.261130.0 defaults to `sandbox-python:0.9` and `sandbox-nodejs:0.9`, the names of images built locally: to run it with OpenSandbox, set `OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.9,nodejs:docker.io/xtmone/sandbox-nodejs:0.9` in the `environment` of `xtm-one` and `xtm-one-worker` in `docker-compose.override.yml`. See [OpenSandbox](/reference/xtm-one/configuration/#opensandbox) in the reference for the other settings, among them those of Kubernetes. There, `OPENSANDBOX_DIRECT_FALLBACK_ENABLED`, `true` by default, lets a sandbox bound to a pool of pre-started pods (`OPENSANDBOX_K8S_POOL_NAMES`) start outside the pool when the pool has no pod to give or times out. `false` makes that sandbox fail to start instead, and no pod starts outside the pool. The variable changes nothing under Docker Compose.
 
 ## Install packages in the sandbox through a mirror
 
-When XTM One runs its sandbox on OpenSandbox, the checks and services an agent runs in a workspace (`sandbox_run_command`, `sandbox_start_service`) run in containers of their own. By default, npm, Yarn, pip and uv install there only the packages their images hold. To let them install others without opening the internet to those containers, run a read-only mirror of npm and PyPI and name it on both containers:
+When XTM One runs its sandbox on OpenSandbox, the checks and services an agent runs in a workspace (`sandbox_run_command`, `sandbox_start_service`) run in containers of their own. By default, npm, Yarn, pip, uv, Poetry and Maven install there only the packages their images hold. To let them install others without opening the internet to those containers, run a read-only mirror of npm, PyPI and Maven Central and name it on both containers:
 
 | Variable | Default | What it sets |
 | --- | --- | --- |
-| `SANDBOX_REGISTRY_MIRROR_URL` | None | The mirror, such as `http://registry-mirror:8080`. Its host joins the egress of the command and service containers, on top of `OPENSANDBOX_NETWORK_ALLOW`, and npm, Yarn, corepack, pip and uv install from its `/npm/` and `/pypi/simple/` paths. The code interpreter and custom tools never use it. An address that is not `http` or `https`, or that holds a user, a password, a query or a fragment, stops XTM One at start |
+| `SANDBOX_REGISTRY_MIRROR_URL` | None | The mirror, such as `http://registry-mirror:8080`. Its host joins the egress of the command and service containers, on top of `OPENSANDBOX_NETWORK_ALLOW`, and npm, Yarn, corepack, pip, uv, Poetry and Maven install from its `/npm/`, `/pypi/simple/` and `/maven/` paths. The code interpreter and custom tools never use it. An address that is not `http` or `https`, or that holds a user, a password, a query or a fragment, stops XTM One at start |
 
-The module ships a mirror, `backend/sandbox/registry-mirror/nginx.conf`, for an unprivileged nginx (`nginxinc/nginx-unprivileged`) with the file mounted as `/etc/nginx/nginx.conf`, on port 8080. It answers only `GET` and `HEAD` on the packages of npm and PyPI and refuses every other path with `403`, so no one can publish or sign in through it. It drops the `Authorization` and `Cookie` headers, holds no credential, and rewrites the download links of the registries to itself. Its container needs DNS and egress to `registry.npmjs.org`, `pypi.org` and `files.pythonhosted.org`. It resolves them through the Kubernetes DNS, `kube-dns.kube-system.svc.cluster.local`: elsewhere, change its `resolver` line to the resolver of your network.
+The module ships a mirror, `backend/sandbox/registry-mirror/nginx.conf`, for an unprivileged nginx (`nginxinc/nginx-unprivileged`) with the file mounted as `/etc/nginx/nginx.conf`, on port 8080. It answers only `GET` and `HEAD` on the packages of npm, PyPI and Maven Central and refuses every other path with `403`, so no one can publish or sign in through it. It drops the `Authorization` and `Cookie` headers, holds no credential, and rewrites the download links of the registries to itself. Its container needs DNS and egress to `registry.npmjs.org`, `pypi.org`, `files.pythonhosted.org` and `repo.maven.apache.org`. It resolves them through the Kubernetes DNS, `kube-dns.kube-system.svc.cluster.local`: elsewhere, change its `resolver` line to the resolver of your network.
 
-Keep the three registries out of `OPENSANDBOX_NETWORK_ALLOW`, so that the mirror stays the only way to them. With xtm-docker, add the variable to `docker-compose.override.yml`:
+Keep the four registry hosts out of `OPENSANDBOX_NETWORK_ALLOW`, so that the mirror stays the only way to them. With xtm-docker, add the variable to `docker-compose.override.yml`:
 
 ```yaml
 services:
@@ -335,7 +361,7 @@ Every process opens its own pools: `DB_POOL_SIZE` plus `DB_MAX_OVERFLOW` connect
 To add worker replicas, set `deploy.replicas` on `xtm-one-worker` in `docker-compose.override.yml`, and count each one in the connections.
 
 :::example[Send mail and serve the Grand Meridian intranet portal]
-Grand Meridian Hotels shows XTM One in its intranet portal, `https://portal.grand-meridian.example`, and wants invitations to reach new members of the SOC. Marc Dupuis, of IT operations, reuses the mail relay that `.env` already gives OpenAEV, gives the four-core host one more web process per core, and adds to `docker-compose.override.yml`:
+Grand Meridian Hotels shows XTM One in its intranet portal, `https://portal.grand-meridian.example`, and wants invitations to reach new members of the SOC. Marc Dupuis, of IT operations, reuses the mail relay that `.env` already gives OpenAEV, gives the four-core host one more web process per core, raises the connections of `pgsql` to match, and adds to `docker-compose.override.yml`:
 
 ```yaml
 services:
@@ -358,9 +384,11 @@ services:
       - SMTP_PASSWORD=${SMTP_PASSWORD}
       - SMTP_FROM=xtm-one@grand-meridian.example
       - SMTP_FROM_NAME=XTM One
+  pgsql:
+    command: ["postgres", "-c", "max_connections=300"]
 ```
 
-With 4 web processes and one worker, XTM One takes up to 175 connections, and OpenAEV 20: 195, under the `200` of `pgsql`. After `docker compose up -d`, Hélène Marchetti invites Paul Garnier from **Administration** > **Users and groups**, and his invitation arrives from `XTM One <xtm-one@grand-meridian.example>`.
+With 4 web processes and one worker, XTM One takes up to 175 connections, OpenAEV 20 and OpenCRQ about 50: 245, above the `200` xtm-docker sets, so `max_connections` goes to `300`; a lower `DB_POOL_SIZE` is the other way. After `docker compose up -d`, Hélène Marchetti invites Paul Garnier from **Administration** > **Users and groups**, and his invitation arrives from `XTM One <xtm-one@grand-meridian.example>`.
 :::
 
 ## Where the data is

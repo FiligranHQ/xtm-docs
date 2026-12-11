@@ -1,8 +1,8 @@
 {
   "name": "api",
-  "version": "1.261130.0",
-  "source": "XTM-One-Platform/xtm-one@50e6b8e: backend/app/main.py, backend/app/api",
-  "intro": "Every route of the XTM One REST API: 1195 in 72 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
+  "version": "1.261203.0",
+  "source": "XTM-One-Platform/xtm-one@23a787a: backend/app/main.py, backend/app/api",
+  "intro": "Every route of the XTM One REST API: 1211 in 73 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
   "filter": "Filter by path or by what a route does",
   "sections": [
     {
@@ -679,6 +679,14 @@
             "`GET`",
             "`/api/v1/agents/{agent_id}/persona/versions/diff`",
             "Compute line-by-line diff between two persona versions."
+          ]
+        },
+        {
+          "key": "POST /api/v1/agents/{agent_id}/transfer",
+          "cells": [
+            "`POST`",
+            "`/api/v1/agents/{agent_id}/transfer`",
+            "Give an agent to another user: its owner or an administrator."
           ]
         },
         {
@@ -2324,6 +2332,14 @@
           ]
         },
         {
+          "key": "POST /api/v1/ctem-cases/{case_id}/clone",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/{case_id}/clone`",
+            "Copy one case into a demo case, administrators only; the source is not changed."
+          ]
+        },
+        {
           "key": "POST /api/v1/ctem-cases/{case_id}/ticket/relink",
           "cells": [
             "`POST`",
@@ -2629,6 +2645,14 @@
             "`POST`",
             "`/api/v1/ctem-signals/attack-surface/reraise-baseline`",
             "Raise as a drift every undeclared, in-scope baseline host the latest pass saw."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/dependabot/rename",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/dependabot/rename`",
+            "Name the Dependabot signals recorded by package alone as advisory, package and repository."
           ]
         },
         {
@@ -2961,6 +2985,24 @@
             "`POST`",
             "`/api/v1/custom-tools/lint`",
             "Syntax-check a script WITHOUT executing it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Decision model",
+      "columns": [
+        "Method",
+        "Path",
+        "What it does"
+      ],
+      "rows": [
+        {
+          "key": "POST /api/v1/decision-model/decide",
+          "cells": [
+            "`POST`",
+            "`/api/v1/decision-model/decide`",
+            "Ask the questions; 422 for a request that cannot be asked, 502 when no decision came back."
           ]
         }
       ]
@@ -3532,6 +3574,14 @@
           ]
         },
         {
+          "key": "POST /api/v1/fleets/{fleet_id}/transfer",
+          "cells": [
+            "`POST`",
+            "`/api/v1/fleets/{fleet_id}/transfer`",
+            "Give a fleet to another user: its owner or an administrator (`app.services.fleet_transfer`)."
+          ]
+        },
+        {
           "key": "POST /api/v1/fleets/{fleet_id}/unset",
           "cells": [
             "`POST`",
@@ -3934,6 +3984,30 @@
           ]
         },
         {
+          "key": "POST /api/v1/integrations/{integration_id}/abliteration/llm-provider",
+          "cells": [
+            "`POST`",
+            "`/api/v1/integrations/{integration_id}/abliteration/llm-provider`",
+            "Create the platform Abliteration provider from this integration's Project API key, or adopt one."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/integrations/{integration_id}/abliteration/llm-provider/{config_id}",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/integrations/{integration_id}/abliteration/llm-provider/{config_id}`",
+            "Stop feeding the provider from this integration; it keeps its key and models."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/integrations/{integration_id}/abliteration/llm-provider/{config_id}/models",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/integrations/{integration_id}/abliteration/llm-provider/{config_id}/models`",
+            "The models the platform provider fed by this integration offers."
+          ]
+        },
+        {
           "key": "GET /api/v1/integrations/{integration_id}/abliteration/models",
           "cells": [
             "`GET`",
@@ -4187,6 +4261,54 @@
             "`GET`",
             "`/api/v1/integrations/{integration_id}/lmstudio/overview`",
             "How the server is reached, and the platform provider this integration feeds."
+          ]
+        },
+        {
+          "key": "POST /api/v1/integrations/{integration_id}/meragpt/llm-provider",
+          "cells": [
+            "`POST`",
+            "`/api/v1/integrations/{integration_id}/meragpt/llm-provider`",
+            "Create the platform MeraGPT provider from this integration's API key, or adopt one."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/integrations/{integration_id}/meragpt/llm-provider/{config_id}",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/integrations/{integration_id}/meragpt/llm-provider/{config_id}`",
+            "Stop feeding the provider from this integration; it keeps its key and models."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/integrations/{integration_id}/meragpt/llm-provider/{config_id}/models",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/integrations/{integration_id}/meragpt/llm-provider/{config_id}/models`",
+            "The models the platform provider fed by this integration offers."
+          ]
+        },
+        {
+          "key": "GET /api/v1/integrations/{integration_id}/meragpt/models",
+          "cells": [
+            "`GET`",
+            "`/api/v1/integrations/{integration_id}/meragpt/models`",
+            "MeraGPT's models: what each does, its kind (chat or decision), prices and context window."
+          ]
+        },
+        {
+          "key": "GET /api/v1/integrations/{integration_id}/meragpt/overview",
+          "cells": [
+            "`GET`",
+            "`/api/v1/integrations/{integration_id}/meragpt/overview`",
+            "Whether MeraGPT knows the API key (nothing spent), and the provider this integration feeds."
+          ]
+        },
+        {
+          "key": "GET /api/v1/integrations/{integration_id}/meragpt/requests/{request_id}",
+          "cells": [
+            "`GET`",
+            "`/api/v1/integrations/{integration_id}/meragpt/requests/{request_id}`",
+            "One request the integration's key made: model, status, latency, tokens and cost (never its text)."
           ]
         },
         {
@@ -8171,6 +8293,22 @@
             "`GET`",
             "`/api/v1/settings/file-retention/rules`",
             "The rules alone (days per category), for any signed-in person or agent: what a file's card says."
+          ]
+        },
+        {
+          "key": "POST /api/v1/settings/file-retention/storage-report",
+          "cells": [
+            "`POST`",
+            "`/api/v1/settings/file-retention/storage-report`",
+            "Start a report of the object store's bytes per category and prefix (administrators); answers its run id."
+          ]
+        },
+        {
+          "key": "GET /api/v1/settings/file-retention/storage-report/{run_id}",
+          "cells": [
+            "`GET`",
+            "`/api/v1/settings/file-retention/storage-report/{run_id}`",
+            "A storage report's state and, once done, its figures (kept one day)."
           ]
         },
         {

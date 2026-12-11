@@ -17,7 +17,7 @@ The **Value** tab of :menu[Work > Tasks] answers the question a committee asks a
 
 - **The Enterprise Edition**: on the Community Edition, the tab says "Value is part of Enterprise Edition." with the ways to upgrade. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - **Every user** opens it: from the **Value** tab of :menu[Work > Tasks], at `/tasks/value`, from **See the value** on the **Value** card of the [home dashboard](/xtm-one/use/dashboard/), or from **Open Value** in [Observability](/xtm-one/administer/observability/). It stays open when AI is switched off: reading it never starts a run nor calls a model.
-- **Only declared work counts**: an agent's runs count once it declares a unit of work, such as a threat report triaged, and the minutes a person would spend on it. A unit counted **Per run** counts nothing for a run its **Tool check** or **Gate prompt** skipped, since that run did no work: see [Skip the runs with nothing to do](/xtm-one/build/agents/#skip-the-runs-with-nothing-to-do). Decks, reports, videos and documents an agent finishes in a chat count on their own. See [Create an agent](/xtm-one/build/agents/) and [Run agents as a team with fleets](/xtm-one/build/fleets/).
+- **Only declared work counts**: an agent's runs count once it declares a unit of work, such as a threat report triaged, and the minutes a person would spend on it. A unit counted **Per run** counts nothing for a run its **Tool check** or **Gate prompt** skipped, since that run did no work: see [Skip the runs with nothing to do](/xtm-one/build/agents/#skip-the-runs-with-nothing-to-do). Decks, reports, videos and documents an agent finishes in a chat count on their own. The built-in CTEM loop fleet needs no declaration: it counts each CTEM case it takes to a decision, under the case's type, such as `Vulnerability case taken to a decision`. See [How XTM One computes the value of agents' work](/xtm-one/concepts/value-methodology/), [Create an agent](/xtm-one/build/agents/) and [Run agents as a team with fleets](/xtm-one/build/fleets/).
 
 ## Read the value of your agents
 
@@ -98,12 +98,12 @@ The **From chat, estimated** card counts the decks, reports, videos and document
 
 ## When costs are hidden
 
-When the deployment hides cost data, every view, for every reader including administrators, shows three cards: **Hours saved**, **Value** and **AI cost**. The tables read **Hidden** in **AI cost** and **Net value**, the exports too. The cost reads **Hidden**, captioned "Costs hidden on this deployment", never 0: the value is shown before the AI cost. An administrator hides costs at install, with `OBSERVABILITY_COST_DATA_ENABLED`: see the [configuration reference](/reference/xtm-one/configuration/#advanced-tuning).
+When the deployment hides cost data, every view, for every reader including administrators, shows three cards: **Hours saved**, **Value** and **AI cost**. The tables read **Hidden** in **AI cost** and **Net value**; the exports read "Hidden by your administrator" in the AI cost, net value, ROI and payback. The cost reads **Hidden**, captioned "Costs hidden on this deployment", never 0: the value is shown before the AI cost. An administrator hides costs at install, with `OBSERVABILITY_COST_DATA_ENABLED`: see the [configuration reference](/reference/xtm-one/configuration/#advanced-tuning).
 
 ## When the page is empty
 
 - **"Nothing was counted in this period."**: no run, no chat deliverable and no value in the period. **Widen the window** moves to the next longer period. A view that holds only chat deliverables is not empty: it shows its cards.
-- **"No agent is measured yet."**, on **All time**: no agent or fleet declares a unit of work yet. An administrator gets **Pick a unit on an agent**, which opens the agents. Anyone else reads "Your administrator or an agent's owner declares what an agent produces."
+- **"No agent is measured yet."**, on **All time**: nothing was ever counted, usually because no agent or fleet declares a unit of work yet. An administrator gets **Pick a unit on an agent**, which opens the agents. Anyone else reads "Your administrator or an agent's owner declares what an agent produces."
 - **"The value report could not be read."**: click **Retry**.
 
 ## Export the figures
@@ -121,7 +121,7 @@ On Monday 13 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels and X
 
 On **By agent**, **Velvet Harbor watcher** comes first. Its assignment **Weekly Velvet Harbor brief** ran 13 times, and each run counts one **Threat report triaged for relevance**: 13 units x (20 - 3) minutes at $88.73 an hour, about $327. On the **Value** card, **How this is computed** shows it on the **Automations** line. Its **Inputs** mark the 20 minutes as an **Assumption** and the analyst's rate as a **Published estimate**.
 
-The page also says "Estimated: some minutes or rates are catalog defaults." Hélène follows **Units and rates** to Settings and, in **Rates by role**, gives the CTI analyst Grand Meridian's own loaded rate. Every figure of the page follows. She clicks **Export PDF** and puts the value report in the committee pack, quoting **Hours saved** and **Net value** with the range under each.
+The page also says "Estimated: some minutes or rates are catalog defaults." Hélène follows **Units and rates** to Settings and, in **Rates by role**, gives the **analyst** role Grand Meridian's own loaded rate. Every figure of the page follows. She clicks **Export PDF** and puts the value report in the committee pack, quoting **Hours saved** and **Net value** with the range under each.
 :::
 
 ## What's next

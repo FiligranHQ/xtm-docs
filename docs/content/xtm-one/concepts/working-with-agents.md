@@ -16,7 +16,7 @@ XTM One AI agents work for you in two ways. You talk to them: ask a question in 
 
 | Step | What you do | Where | Read |
 | --- | --- | --- | --- |
-| 1. Start | Sign in, find your way and any object you can see with the top bar's search field, set your time zone, your default agent and your API keys | The sign-in page, :menu[Home], the top bar, **My Profile** | [Start with XTM One](/xtm-one/use/getting-started/), [Set up your profile and API keys](/xtm-one/use/profile/) |
+| 1. Start | Sign in, find your way and any object you can see with the top bar's search field, set the time zone every time is shown in, your default agent and your API keys | The sign-in page, :menu[Home], the top bar, **My Profile** | [Start with XTM One](/xtm-one/use/getting-started/), [Set up your profile and API keys](/xtm-one/use/profile/) |
 | 2. Get your agents | Use the agents shared with you, or add a ready-made one a colleague published | **AI Catalog** in the top bar, once an administrator turns the catalog on (off by default); otherwise :menu[Orchestration > Agents] | [Add ready-made agents from the AI Catalog](/xtm-one/use/ai-catalog/) |
 | 3. Ask | Ask an agent in plain language, with files, prompts and several agents in one message | :menu[Chat] | [Get answers from an agent in the chat](/xtm-one/use/chat/) |
 | 4. Keep a topic together | File the conversations of one investigation in a workspace, give it instructions and sources, share it with your team | :menu[Chat], the **Workspaces** tab of :menu[Work > Tasks] | [Share a workspace with your team](/xtm-one/use/workspaces/) |
@@ -28,19 +28,19 @@ XTM One AI agents work for you in two ways. You talk to them: ask a question in 
 
 Steps 1 and 2 are done once and kept up to date. Steps 3 to 5 are the daily work of asking. Step 6 turns a request you make again and again into work agents do without you, and steps 7 to 9 keep that work visible and in bounds.
 
-The exposure posture on :menu[Home] and the **CTEM** menu (**Cases**, **Signals**, **Inventory**) show in XTM One mode, to administrators and to members of a group with a CTEM right. Anyone else gets a home page without them. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/) and [How access works in XTM One](/xtm-one/concepts/access/).
+In XTM One mode, administrators and members of a group with a CTEM right see the exposure posture on :menu[Home] while AI is on. A person who chose another dashboard as their home sees that one instead. The **CTEM** menu (**Cases**, **Signals**, **Inventory**) shows to the same people, AI on or off. Anyone else gets neither. With AI switched off, :menu[Home] says so instead of showing a dashboard. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/) and [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Asking, and letting agents work alone
 
 The same agent serves both ways, with the same instructions and tools. What changes is who is there:
 
-- **In a conversation**, you are there. The agent answers as you, with your rights, and asks you before an action that needs approval. Each answer counts as one agentic execution of your quota.
+- **In a conversation**, you are there. The agent answers as you, with your rights, and asks you before an action that needs approval. Each answer counts as one agentic execution of your quota. An agent someone shared with you may also act with the personal integrations its owner lends through it, with the owner's account: see [A shared agent and its integrations](/xtm-one/build/sharing/#a-shared-agent-and-its-integrations).
 - **On its own**, nobody is watching as it works. A one-off action you scheduled runs as you, at its time. An assignment runs on a schedule, on a webhook or on an event, as the identity its owner chose. Each run is recorded in :menu[Work > Operations], where a run that needs a person shows the status **Awaiting input**. What waits for your own answer is listed by the **Waiting for me** filter of the **Work Items** tab, in :menu[Work > Tasks].
 
 A request you make every week is a good candidate for an assignment: ask the agent's builder, or build it yourself, as [Create an agent](/xtm-one/build/agents/) describes.
 
 ## What needs the Enterprise Edition
 
-The chat, the agents and everything they do need the Enterprise Edition and AI switched on. On the Community Edition, these areas stay in the navigation with a lock, and the dashboard still shows the exposure posture of the connected modules; :menu[Work > Tasks], :menu[Work > Operations] and :menu[Work > Files] stay readable. The **Value** tab of **Tasks** needs the Enterprise Edition: on the Community Edition, it shows the upgrade path instead of the figures. It stays open when AI is switched off. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
+The chat, the agents and everything they do need the Enterprise Edition and AI switched on. On the Community Edition, these areas stay in the navigation with a lock, and the dashboard still shows the exposure posture of the connected modules; :menu[Work > Tasks], :menu[Work > Operations] and :menu[Work > Files] stay readable. The **Value** tab of **Tasks** needs the Enterprise Edition while AI is on: on the Community Edition, it shows the upgrade path instead of the figures. With AI switched off, it stays open on both editions. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 
 XTM One agents also work inside the other modules of the XTM platform: see [XTM One in OpenCTI](/xtm-one/use/in-opencti/), [XTM One in OpenAEV](/xtm-one/use/in-openaev/) and [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).

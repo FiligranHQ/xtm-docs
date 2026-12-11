@@ -1,11 +1,11 @@
 ---
 title: Create an agent
-description: Build an XTM One AI agent end to end with the wizard - persona, guardrails, model, read-only OpenCTI tools, a knowledge base - then share it with a team and test it in the chat.
+description: Build an XTM One AI agent with the wizard - persona, guardrails, model, OpenCTI tools, knowledge - then share it, test it, make it a decision agent or transfer it.
 doc_type: how-to
 products: [xtm-one, opencti]
 personas: [ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-03
 edition: ee
 migrated_from:
   - xtm-one:/usage/agents/
@@ -109,11 +109,36 @@ A new agent is private. To let a group use it:
 4. If XTM One shows **Before you save**, read who newly gets what, and confirm.
 :::
 
-The members find the agent in their **Agents** list and can chat with it at once. Sharing lends what the agent carries: they run it with its integrations, MCP servers and custom tools, and with the knowledge bases, skills and prompts attached to it, even those not shared with them. **Before you save** lists them all. With a platform-managed integration such as the registered OpenCTI, each member still reads only what their own OpenCTI rights allow. Personal integrations on a shared agent, levels, company-managed agents and the confirmation are explained in [Share agents and resources](/xtm-one/build/sharing/).
+The members find the agent in their **Agents** list and can chat with it at once. Sharing lends what the agent carries: they run it with its integrations, MCP servers and custom tools, and with the knowledge bases, skills and prompts attached to it, even those not shared with them. **Before you save** lists them all. With a platform-managed integration such as the registered OpenCTI, each member still reads only what their own OpenCTI rights allow.
+
+Your personal integrations bound to the agent are lent too: the members act with your account wherever the agent runs, in chats, assignments, flows and channels. Under the sharing card, **Lent to the people this agent is shared with** has one switch per integration. Turn one off to withhold it: their chats then use their own integration of the same provider, and the runs they start go without it. **Before you save** offers the same choice with **Don't lend it through this agent**. Anyone who can edit the agent withholds an integration; only you lend it again. Levels, company-managed agents and the confirmation are explained in [Share agents and resources](/xtm-one/build/sharing/).
 
 On a company-managed agent, an administrator can also turn on **Hide activity from non-admins** in **Configuration** > **General**: the agent's runs, traces, work items and shared state are then visible only to administrators and to its owner. The other users still use the agent and see the runs made as them.
 
 When the agent's owner loses access to a bound integration, for example because its share was revoked, the sharing card warns that the owner no longer has access to it. The agent's runs then refuse that integration's tools until the owner gets access back. Whoever can edit the agent clicks **Remove binding** to unbind it, or opens the integration from its name.
+
+## Give it to another person
+
+When a colleague takes over the agent's work, transfer the agent to them: they become its owner, and its assignments follow it. The owner of a personal agent can transfer it, and an administrator can transfer any agent. Nobody transfers a built-in agent or an agent of Platform Health: duplicate it, then transfer the copy.
+
+:::steps
+1. On the agent's page, click **More actions**, then **Transfer ownership**.
+2. In **New owner**, type at least two letters of the person's name or email, then pick them. Only active accounts are listed.
+3. To keep editing the agent, turn on **Keep edit access**: you stay in its sharing with **Can configure**, without its chats. Turned off, you lose access unless the agent is shared with you another way, such as through a group.
+4. Click **Transfer**. If XTM One shows **Before you save**, read what the new owner gains use of, then click **Transfer**.
+:::
+
+::screenshot{id=xtm-one-build-agents-transfer alt="The Transfer agent dialog of the Velvet Harbor watcher: New owner, to search by name or email, Keep edit access turned off, and Cancel and Transfer, Transfer disabled until a person is picked."}
+
+**Agent transferred** names the new owner and says whether you keep edit access. The automatic runs of a private agent act as its owner, so its assignments now run as the new owner. Without edit access, you go back to the agents list, unless you are an administrator. When the person already owns the agent, XTM One shows **Nothing changed**.
+
+The dialog says why a transfer is refused: "You are not allowed to transfer this agent.", "That person was not found." or "That person's account is deactivated.". When AI is turned off on the platform, **Transfer ownership** is unavailable. An administrator can also pick another person in the **Owner** field of the sharing card, in **Configuration** > **General**. Through the API, the transfer is `POST /api/v1/agents/{id}/transfer`.
+
+:::example[Sophie Laurent hands the Velvet Harbor watcher over to Camille Roux]
+In December 2026, Sophie Laurent moves to the AI platform team, and Camille Roux takes over the monitoring of Velvet Harbor. Sophie opens the Velvet Harbor watcher, clicks **More actions**, then **Transfer ownership**. In **New owner**, she types `cam` and picks Camille Roux.
+
+She turns on **Keep edit access**, to tune the persona while Camille settles in, and clicks **Transfer**. **Agent transferred** reads "Camille Roux now owns "Velvet Harbor watcher". Its automations follow it." The watcher's assignments now run as Camille.
+:::
 
 ## Test it in the chat
 
@@ -130,6 +155,49 @@ When the agent's owner loses access to a bound integration, for example because 
 Every saved change of the persona is a version in **Versioning**, to compare and roll back. The general settings also hold the **Platform routing model** choice: a lightweight model your administrator sets, suited to an agent that takes a narrow, repeated decision such as classifying or routing.
 
 The **Model** field of **Configuration** > **General** warns when a provider is retiring a model. The model's row shows a warning icon and reads "Retires on" with the date, followed by "replaced by" and the replacement model when the provider names one; without a date, it reads "Being retired", or "Being retired by its provider" when the provider names no replacement either. Once picked, the field adds "retires on" and the date, or "being retired", after the model's name. Dates are in Coordinated Universal Time (UTC). Only the Filigran AI Gateway reports retirements, so a model of another provider never shows the warning, and the wizard's **Model** option does not show it either. Move the agent to the replacement, or to **Platform default**, before that date.
+
+## Make it answer with one decision
+
+A decision agent answers one closed question with one of the labels you declare, instead of writing a reply. Each turn hands its input to the **Decision Model** your administrator set in [Settings](/xtm-one/administer/settings/#ai-and-models), with the persona as the question. It calls no tools and runs no reasoning loop, so it answers fast and the same way every time. Use it as a gate in front of the agents that do the work: another agent consults it, a person asks it in the chat, or an OpenCTI playbook step calls it.
+
+:::steps
+1. On the agent's page, open **Configuration** > **General**, and click **Edit**.
+2. In **Model**, pick **Decision model**. **Temperature**, **Max Iterations** and **Reasoning Effort** leave the card: a decision agent does not use them.
+3. In **Decision labels**, give each answer a label and a description that tells the model when to pick it. A label is the value callers branch on, such as `still_malicious`: letters, digits, `_`, `-` or `.`, without spaces. Click **Add label** for more, up to 16; two at least.
+4. In **Confidence floor**, type a number from 0 to 1, such as `0.8`, or leave it empty to always get the best label. Under the floor, the agent answers `uncertain`, so the caller can hand the case to a person or another agent. No label can be named `uncertain`.
+5. Choose the **Answer format**:
+   - **Decision as JSON**, the default, answers the label, its confidence and the probability of each label.
+   - **Label on the STIX bundle** answers the STIX bundle of the input unchanged, with a label naming the decision on its objects, for the next filter of an OpenCTI playbook. **Label prefix** goes before the decision: `decay-` gives `decay-still_malicious`, and the field lists every label it can add. **Label these object types** names the STIX types to label, such as `indicator`; left empty, the first object of the bundle gets it, the base element of the playbook.
+6. In **Persona / System Prompt**, write the question, such as "Is this indicator still malicious?". Left empty, the agent asks "Pick the label that best describes the input."
+7. Click **Save**. It stays disabled while a field is wrong, such as a label declared twice, and the field says why.
+:::
+
+::screenshot{id=xtm-one-build-agents-decision alt="The General card of the decision agent Hotel sector relevance in edit mode: Decision model in Model, the labels hotel_sector and other with their descriptions, Add label, 0.8 in Confidence floor, Label on the STIX bundle in Answer format, and relevance- in Label prefix, which adds relevance-hotel_sector, relevance-other or relevance-uncertain."}
+
+A decision as JSON reads `{"decision": "still_malicious", "confidence": 0.93, "probabilities": {...}}`. Under the floor, `decision` is `uncertain` and `model_choice` keeps the label the model picked. An input too long for the model is cut, and the answer adds `"input_truncated": true`.
+
+Every way of reaching the agent gets this answer: the chat, another agent that consults it or hands it the conversation, an AI feature of a connected platform, an A2A partner, a messaging channel and the API. An assignment never runs it: its runs fail with "A decision agent answers one choice question per turn and runs no assignment: consult it from another agent, or call it from a playbook or a chat."
+
+A turn answers an error instead of a decision when the input is empty, when the call to the model fails, and when no **Decision Model** is set on the platform: that error says where an administrator sets it. With **Label on the STIX bundle**, an input without a STIX bundle answers "This decision agent labels a STIX bundle, and the input carries none.", and a bundle with no object to label errors too.
+
+Out of edit mode, the **Model** of the card reads **Decision model**, and **Decision labels** lists the labels, the floor and the answer format. The agent list and the **Overview** show **Decision model** as its model too. An agent that needs a quick judgement inside its own work keeps its model instead, and gets the built-in tool suite **Decision Model** in **Configuration** > **Tooling**: its `decide` tool asks the same model choice, score and yes-or-no questions.
+
+:::example[Sophie Laurent gates the triage playbook with a decision agent]
+Camille Roux's OpenCTI playbook asks the built-in **CTI STIX Transformer** to add the `hotel-sector` label to the new reports about hotels: a full agent run for each report. On 20 April 2026, Sophie Laurent replaces it with a decision agent. She creates **Hotel sector relevance** with the **Advanced** form, then sets in **Configuration** > **General**:
+
+| Field | Value |
+| --- | --- |
+| **Model** | **Decision model** |
+| **Decision labels** | `hotel_sector`: `The report names hotels, hotel booking systems, front desks or hotel guests as targets or victims.` |
+| | `other`: `The report is about another sector, or names hotels only in passing.` |
+| **Confidence floor** | `0.8` |
+| **Answer format** | **Label on the STIX bundle** |
+| **Label prefix** | `relevance-` |
+| **Label these object types** | Empty: the report, base element of the playbook |
+| **Persona / System Prompt** | `Is this report about the hotel sector?` |
+
+She shares it with the **CTI team** group, and Hélène Marchetti binds it to `cti.stix_transformer` (see [Choose which agent answers each AI feature](/xtm-one/administer/intents/)). Camille picks **Hotel sector relevance** as the **AI agent** of the **Transform with AI agent** step. Each report now leaves the step labelled `relevance-hotel_sector`, `relevance-other` or `relevance-uncertain`. A **Match knowledge** step sends the first to the triage and the last to Camille, who reads the report herself.
+:::
 
 ## Give it recurring work with an assignment
 
@@ -282,7 +350,7 @@ In XTM One mode, the other built-in agents keep a part that is your organization
 
 Access to a built-in agent cannot be changed: its sharing card is read-only.
 
-Deleting an agent, from the bin icon of the page header, removes it and all its assignments for good; its conversations are kept with their whole history. On a narrow screen, **Duplicate**, **Export** and **Delete agent** are under **More actions**. In **Continue its conversations with**, pick an enabled agent to take them over: the conversations of the people who can use it continue with that agent, which reads the earlier answers. With **No agent**, each owner can continue a conversation with an agent of theirs from its menu. Click **Delete**; for a shared agent, click **Continue**, then type its name in **Delete Shared Agent** to confirm.
+Deleting an agent, from the bin icon of the page header, removes it and all its assignments for good; its conversations are kept with their whole history. On a narrow screen, **Duplicate**, **Export** and **Delete agent** are under **More actions**, which holds [**Transfer ownership**](#give-it-to-another-person) at every width. In **Continue its conversations with**, pick an enabled agent to take them over: the conversations of the people who can use it continue with that agent, which reads the earlier answers. With **No agent**, each owner can continue a conversation with an agent of theirs from its menu. Click **Delete**; for a shared agent, click **Continue**, then type its name in **Delete Shared Agent** to confirm.
 
 ## Import or copy an agent
 

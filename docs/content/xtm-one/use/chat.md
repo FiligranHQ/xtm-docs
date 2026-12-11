@@ -37,6 +37,8 @@ The chat is where you talk to XTM One AI agents in plain language: ask for the c
 
 A new conversation starts with the default agent of your profile, when it is enabled and open to chat. Otherwise, it starts with the agent marked **Assistant**. On XTM One, without either, the **CTEM Assistant** answers and routes your request to the right specialist. When it is disabled or closed to chat, the first agent your company manages answers instead, and the **General Assistant** when there is none. Opening the chat from an agent's card or page selects that agent for you. The agent's name, at the top of the conversation, opens its page.
 
+A decision agent, built on the decision model, does not write a reply: it answers each message with a decision, one of the labels it decides between, and uses no tools. See [Make it answer with one decision](/xtm-one/build/agents/#make-it-answer-with-one-decision).
+
 A conversation keeps its context and its agent: open it again from the list to go on where you stopped. To have another agent answer it, [hand it over](#hand-the-conversation-to-another-agent).
 
 :menu[Chat] opens on the conversation you opened last, or on your most recent one, rather than on an empty page: click **New conversation** to start another. When you archive the conversation you have open, the page shows a new, empty conversation; the next time you open :menu[Chat], it opens your most recent remaining one. On a phone, or in a window narrower than 1,024 pixels, the list of conversations starts closed.
@@ -112,6 +114,7 @@ The wrench button, **Session tools**, opens the menu of the tools this conversat
 
 - With the **General Assistant**, you build a toolset for this conversation: built-in tools, custom tools, integrations, MCP servers and knowledge bases.
 - With an agent, the menu starts from the agent's own toolset, and you switch its built-in tools on or off for this conversation. Its integrations are the ones the agent is connected to.
+- With an agent someone shared with you, **Integrations** also lists the personal integrations its owner lends through it, named after the owner, such as **Julien Bernard's Jira, through this agent** on the agent **Escalation ticketer** he shares with the SOC. They are on when the conversation starts, and you act with the owner's account through them. Your own integrations of the same kind are listed beside them: switch one on, and the lent one off, to act with your own account instead. How an owner lends or withholds them is in [A shared agent and its integrations](/xtm-one/build/sharing/#a-shared-agent-and-its-integrations).
 
 The menu has one entry per kind of tool, **Built-in**, **Custom Tools**, **Integrations**, **MCP Servers** and **Knowledge Bases**, each with the number of its tools switched on. Point at a kind to list its tools, each with a switch: click a tool to switch it on or off. The menu stays open, so you can switch several in a row.
 
@@ -121,7 +124,7 @@ The menu has one entry per kind of tool, **Built-in**, **Custom Tools**, **Integ
 
 Your selection is saved with the conversation when you send a message, for the agent that answers it. Open the conversation again and the menu shows it as you left it. A tool you switched off stays off; a tool added to the agent since then is on. Its turns in Slack or Teams, and the replies the agent writes when background work ends, use the same selection. Once you [hand the conversation over](#hand-the-conversation-to-another-agent), the new agent starts from its own tools. What you pick before the first message of a new conversation stays with that conversation only.
 
-You can only add what you could connect to an agent of your own: a tool, MCP server, knowledge base or integration you cannot see is refused, with the kind named, and nothing is sent. An integration whose owner's account is not shared with you is never used for you: a note under the answer names it and says why, so connect your own. Your profile keeps your own defaults for the General Assistant: see [Set up your profile and API keys](/xtm-one/use/profile/).
+You can only add what you could connect to an agent of your own, or what a shared agent lends you: a tool, MCP server, knowledge base or integration you cannot see is refused, with the kind named, and nothing is sent. An integration whose owner's account is not shared with you, or that the owner of a shared agent withholds, is never used for you: a note under the answer, "Integrations not used in this reply", names it and says why, so connect your own. Your profile keeps your own defaults for the General Assistant: see [Set up your profile and API keys](/xtm-one/use/profile/).
 
 ## Organize your conversations
 

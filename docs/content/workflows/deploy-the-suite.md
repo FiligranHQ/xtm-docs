@@ -20,7 +20,7 @@ At the end of this journey, OpenCTI, OpenAEV, OpenCRQ and XTM One run on one hos
 
 ## Who takes part
 
-- **Platform engineers** plan the stack, prepare the host, install the modules, connect them, set the configuration of XTM One, monitor it and upgrade the stack (steps 1 to 9).
+- **Platform engineers** plan the stack, prepare the host, install the modules, connect them, set the configuration of XTM One, monitor it and upgrade the stack (steps 1 to 8).
 - **Administrators** sign in first with the admin accounts of `.env`, add the language model and the license in XTM One (step 4), sign in to OpenCRQ through XTM One as its super administrator (step 5), then hand access to the teams.
 
 ## Why it spans several modules
@@ -30,7 +30,7 @@ The modules are built to run as one stack, with XTM One at its center:
 - **Shared services.** OpenCTI, OpenAEV, XTM One and OpenCRQ keep their data in one set of backing services: Elasticsearch, RabbitMQ, Redis, S3 storage (RustFS) and PostgreSQL with pgvector. Each module keeps to its own index prefix, bucket and database, so one instance of each service is enough.
 - **Registration.** OpenCTI, OpenAEV and OpenCRQ register with XTM One with one shared secret, `PLATFORM_REGISTRATION_TOKEN`, then register again every 5 minutes as a heartbeat. Once registered, XTM One agents work with their data, and their users get **Ask Ariane**, which OpenCRQ offers in its Enterprise Edition only.
 - **Calls as a person.** XTM One calls each platform as the person who asks, and the platform applies that person's rights. The tokens of these calls name the public URL of their issuer, so the public URLs you set are also the identities of the modules.
-- **People matched across modules.** XTM One finds a person in OpenCTI and OpenAEV by email: the administrator's email must be the same in XTM One, OpenCTI and OpenAEV. OpenCRQ finds the account tied to the person's XTM One account at their sign-in through XTM One, never by email.
+- **People matched across modules.** XTM One finds a person in OpenCTI and OpenAEV by email: the administrator's email must be the same in XTM One, OpenCTI and OpenAEV. OpenCRQ ties a person to their XTM One account at their first sign-in through XTM One: an account an administrator added by email goes to the XTM One user who signs in with that email, then OpenCRQ finds it by that tie alone.
 - **One license.** A Filigran license installed in XTM One travels back, in the registration answer, to each platform it names as a sub-license. It decides the edition of OpenCRQ, which holds no license of its own. An OpenCTI or OpenAEV with an Enterprise Edition license of its own also gives XTM One its Enterprise Edition.
 
 Installed apart, each module needs its own services, OpenCTI and OpenAEV need a license each, OpenCRQ does not start without XTM One, and no assistant reads across the modules. What each part is and which service it uses is in [The XTM stack: modules and shared services](/deploy/plan/architecture/); how a request carries a person's identity is in [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
@@ -49,7 +49,7 @@ The story: Example CERT runs the XTM platform for the hotel chains it serves. It
 
 ### Plan the stack
 
-xtm-docker starts the whole stack, and no module is optional ([step 1](/deploy/plan/architecture/)). XTM One runs as `xtm-one`, the interface and its API, and `xtm-one-worker`, the background work. OpenCTI and OpenAEV run with their default integrations, and XTM Composer manages the integrations of both. Elasticsearch, RabbitMQ, Redis, S3 storage and PostgreSQL serve them all. OpenCRQ starts with them, with its own database in the same PostgreSQL and its own bucket in the same S3 storage.
+xtm-docker starts the whole stack, and no module is optional ([step 1](/deploy/plan/architecture/)). XTM One runs as `xtm-one`, the interface and its API, and `xtm-one-worker`, the background work. OpenCTI and OpenAEV run with their default integrations, and XTM Composer manages the integrations of both. Elasticsearch and RabbitMQ serve OpenCTI and OpenAEV, Redis serves OpenCTI and XTM One, PostgreSQL serves OpenAEV and XTM One, and the S3 storage serves all three. OpenCRQ starts with them, with its own database in the same PostgreSQL and its own bucket in the same S3 storage.
 
 ### Prepare the host
 
@@ -61,7 +61,7 @@ In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and 
 
 ### Make XTM One usable
 
-Behind the proxy, XTM One must know which address the proxy reaches it from: `FORWARDED_ALLOW_IPS=172.18.0.1`, the gateway of the stack's network, under `xtm-one` in the override file ([step 3](/deploy/configure/xtm-one/#finish-the-setup-after-the-install)). The proxy keeps requests open for 300 seconds, since an agent's answer can take minutes. `/api/health/ready` answers `"status":"ok"` once the start is complete. The administrator signs in, adds the language model in **Administration** > **Settings** > **AI and models** > **Models**, or the engineer sets it as `LLM_PROVIDER_ANTHROPIC_API_KEY`, and the license goes in **Administration** > **Settings** > **Platform**, with **Install License** on the **Enterprise License** card.
+Behind the proxy, XTM One must know which address the proxy reaches it from: `FORWARDED_ALLOW_IPS=172.18.0.1`, the gateway of the stack's network, under `xtm-one` in the override file ([step 4](/deploy/configure/xtm-one/#finish-the-setup-after-the-install)). The proxy keeps requests open for 300 seconds, since an agent's answer can take minutes. `/api/health/ready` answers `"status":"ok"` once the start is complete. The administrator signs in, adds the language model in **Administration** > **Settings** > **AI and models** > **Models**, or the engineer sets it as `LLM_PROVIDER_ANTHROPIC_API_KEY`, and the license goes in **Administration** > **Settings** > **Platform**, with **Install License** on the **Enterprise License** card.
 
 ### Add OpenCRQ
 
@@ -73,15 +73,15 @@ OpenCRQ starts with the stack, after two one-shot services ([its setup](/deploy/
 
 ### Finish the configuration of XTM One
 
-Neither xtm-docker nor the module's Compose file passes XTM One a mail server: until `SMTP_HOSTNAME` is set on both containers, XTM One sends no email ([step 7](/deploy/configure/xtm-one/)). It refuses an invitation or a password reset sent by email, and drops a user's own reset request with a warning in its log. An administrator still gets the link of an invitation or a reset from the API, with `send_email=false`. The same page sets the security headers of its pages and the size of its processes. `XTM_ONE_SECRET_KEY` never changes once XTM One has started: it encrypts the credentials XTM One stores.
+Neither xtm-docker nor the module's Compose file passes XTM One a mail server: until `SMTP_HOSTNAME` is set on both containers, XTM One sends no email ([step 4](/deploy/configure/xtm-one/)). It refuses an invitation or a password reset sent by email, and drops a user's own reset request with a warning in its log. An administrator still gets the link of an invitation or a reset from the API, with `send_email=false`. The same page sets the security headers of its pages and the size of its processes. `XTM_ONE_SECRET_KEY` never changes once XTM One has started: it encrypts the credentials XTM One stores.
 
 ### Watch it
 
-The engineer monitors `/api/health/ready` as well as `/api/health`: the healthcheck of xtm-docker asks `/api/health`, which answers as soon as the server listens ([step 8](/deploy/operate/xtm-one/)). Prometheus metrics, one JSON line per request in the logs, and the **Security audit** section of **Administration** > **Settings** > **Access and security** complete the picture: the audit flags a published registration token or a proxy XTM One does not trust.
+The engineer monitors `/api/health/ready` as well as `/api/health`: the healthcheck of xtm-docker asks `/api/health`, which answers as soon as the server listens ([step 7](/deploy/operate/xtm-one/)). Prometheus metrics, one JSON line per request in the logs, and the **Security audit** section of **Administration** > **Settings** > **Access and security** complete the picture: the audit flags a published registration token or a proxy XTM One does not trust.
 
 ### Upgrade
 
-Each upgrade starts with a snapshot of Elasticsearch and a copy of the other volumes, then `git pull`, which brings the new versions xtm-docker pins, and `docker compose up -d --remove-orphans` ([step 9](/deploy/upgrade/)). OpenCTI, OpenAEV, XTM One and OpenCRQ migrate their data as they start. Going back to an older OpenCRQ means restoring that copy: an OpenCRQ image of 0.261202.0 or later does not run on a database that a newer release has migrated. The [breaking changes](/deploy/upgrade/breaking-changes/) say what to do before and after, and the [compatibility matrix](/deploy/upgrade/compatibility/) which versions work together.
+Each upgrade starts with a snapshot of Elasticsearch and a copy of the other volumes, then `git pull`, which brings the new versions xtm-docker pins, and `docker compose up -d --remove-orphans` ([step 8](/deploy/upgrade/)). OpenCTI, OpenAEV, XTM One and OpenCRQ migrate their data as they start. Going back to an older OpenCRQ means restoring that copy: an OpenCRQ image of 0.261202.0 or later does not run on a database that a newer release has migrated. The [breaking changes](/deploy/upgrade/breaking-changes/) say what to do before and after, and the [compatibility matrix](/deploy/upgrade/compatibility/) which versions work together.
 
 ## The steps
 

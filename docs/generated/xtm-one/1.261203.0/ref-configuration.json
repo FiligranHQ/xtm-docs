@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "1.261130.0",
-  "source": "XTM-One-Platform/xtm-one@50e6b8e: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "version": "1.261203.0",
+  "source": "XTM-One-Platform/xtm-one@23a787a: backend/app/core/config.py, docs/docs/deployment/configuration.md",
   "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations**, and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [
@@ -806,7 +806,7 @@
             "`DEFAULT_DECISION_PROVIDER`",
             "",
             "",
-            "Provider type serving the decision model agents use to act on the host page of an embedded chat (`openai`, `openrouter`, `ollama`, `filigran_gateway`, `custom_openai`, and `lmstudio` once an LM Studio integration feeds it). Requires `DEFAULT_DECISION_MODEL`; locks **Settings → AI Models → Decision Model**. Without `DEFAULT_DECISION_MODEL`, or with another provider type, it is logged at startup and ignored, and the section stays editable. When unset, agents cannot act on the host page until an administrator picks a decision model."
+            "Provider type serving the decision model agents use to act on the host page of an embedded chat (`openai`, `openrouter`, `ollama`, `meragpt`, `filigran_gateway`, `custom_openai`, and `lmstudio` once an LM Studio integration feeds it). Requires `DEFAULT_DECISION_MODEL`; locks **Settings → AI Models → Decision Model**. Without `DEFAULT_DECISION_MODEL`, or with another provider type, it is logged at startup and ignored, and the section stays editable. When unset, agents cannot act on the host page until an administrator picks a decision model."
           ]
         },
         {
@@ -2220,8 +2220,8 @@
           "cells": [
             "`OPENSANDBOX_IMAGES`",
             "",
-            "`python:sandbox-python:0.4,nodejs:sandbox-nodejs:0.4`",
-            "Per-key container image, as comma-separated `key:image` pairs (split on the first `:` per entry, so a registry:port-qualified image survives intact). Overrides merge on top of the defaults, so overriding one key leaves the other on its default."
+            "`python:docker.io/xtmone/sandbox-python:<version>,nodejs:docker.io/xtmone/sandbox-nodejs:<version>`",
+            "The container image of each kind of sandbox, as comma-separated `key:image` pairs, split on the first `:` of each entry so that an image with a registry port stays whole. XTM One defaults to the sandbox images published with the release, `docker.io/xtmone/sandbox-python:0.9` and `docker.io/xtmone/sandbox-nodejs:0.9`, published for `linux/amd64` only; xtm-docker sets `XTM_ONE_OPENSANDBOX_IMAGES`, which defaults to the same images at `0.4`. An override merges on top of the defaults, so overriding one key leaves the other on its default."
           ]
         },
         {
@@ -2231,6 +2231,15 @@
             "",
             "",
             "Per-key Kubernetes `Pool` binding, as comma-separated `key:pool-name` pairs, e.g. `python:my-python-pool,nodejs:my-js-pool`. A `Pool`'s warm pods run one fixed image, so one name can't back both sandbox kinds — a key missing from the mapping (or the whole variable unset) cold-starts for that key."
+          ]
+        },
+        {
+          "key": "OPENSANDBOX_DIRECT_FALLBACK_ENABLED",
+          "cells": [
+            "`OPENSANDBOX_DIRECT_FALLBACK_ENABLED`",
+            "",
+            "``true` (k8s-only)`",
+            "Whether a create for a key bound to a `Pool` by `OPENSANDBOX_K8S_POOL_NAMES` may leave the `Pool` for one direct create when the `Pool` has no pod to give or its create times out (HTTP 504). A direct pod comes from the OpenSandbox server's own pod template, so it is not counted in the `Pool`'s `poolMax` and does not get its placement, `nodeSelector` or tolerations. `false` (Pool-only mode, the default of the helm-xtm-suite chart, `xtmone.opensandboxserver.directFallback`) keeps every `Pool`-bound key on its `Pool`, as the `toolchain-*` keys always are: a starved or slow `Pool` fails the create with an error that names the `Pool`, and no pod is started outside it. Keys with no `Pool` binding are unaffected."
           ]
         },
         {
@@ -2722,6 +2731,80 @@
             "",
             "",
             "How long an agent's `computer_use` call waits for a command's result. Unset: as long as the machine may take to report it, counted from the command's delivery - its execution limit (`RUNNER_COMMAND_DEFAULT_TIMEOUT_SECONDS` + 30 s, the wait for its turn on the machine included), then the 50 s it retries a result upload through a platform restart, plus 5 s. That is 205 s with the default limit, and it ends before the command's lease, so a command the wait gives up on is never sent to the machine again. A number: a fixed wait of that many seconds from dispatch. Either way a call never waits past the time the agent run allows one tool call (300 s at most): when that limit comes first, the tool stops 5 s before it and tells the agent the command may still finish, its output then landing in the machine's command history. **Upgrading:** the default used to be a fixed 180 s, which could end before a command near its limit whose upload rode out a restart had reported (see `UPGRADING.md`); set `180` to keep it."
+          ]
+        },
+        {
+          "key": "TRAINER_IMAGE",
+          "cells": [
+            "`TRAINER_IMAGE`",
+            "",
+            "`docker.io/xtmone/trainer`",
+            "Reserved to development: leave it unset."
+          ]
+        },
+        {
+          "key": "TRAINER_VERSION",
+          "cells": [
+            "`TRAINER_VERSION`",
+            "",
+            "",
+            "Reserved to development: leave it unset."
+          ]
+        },
+        {
+          "key": "TRAINER_IMAGE_DIGEST",
+          "cells": [
+            "`TRAINER_IMAGE_DIGEST`",
+            "",
+            "",
+            "Reserved to development: leave it unset."
+          ]
+        },
+        {
+          "key": "TRAINER_MIN_VERSION",
+          "cells": [
+            "`TRAINER_MIN_VERSION`",
+            "",
+            "",
+            "Reserved to development: leave it unset."
+          ]
+        },
+        {
+          "key": "TRAINER_AUTO_UPDATE",
+          "cells": [
+            "`TRAINER_AUTO_UPDATE`",
+            "",
+            "`true`",
+            "Reserved to development: leave it unset."
+          ]
+        },
+        {
+          "key": "TRAINING_STALE_AFTER_SECONDS",
+          "cells": [
+            "`TRAINING_STALE_AFTER_SECONDS`",
+            "",
+            "`900`",
+            "Reserved to development: leave it unset."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Outbound proxy and certificate authorities",
+      "columns": [
+        "Variable",
+        "Required",
+        "Default",
+        "Description"
+      ],
+      "rows": [
+        {
+          "key": "OUTBOUND_HOST_PROXIES",
+          "cells": [
+            "`OUTBOUND_HOST_PROXIES`",
+            "",
+            "",
+            "The hosts XTM One reaches through an HTTP proxy of their own, and only them, as comma-separated `host=proxy_url` pairs, such as `api.internal.example=http://proxy.internal.example:3128`. A request to a listed host goes through its proxy, whatever `HTTPS_PROXY` and `NO_PROXY` say; every other request keeps its usual path, and an integration routed through a relay group still goes through its relay. It applies to the outbound clients of integrations, their OAuth token requests included. The host is an exact name (no wildcard, scheme or port) and the proxy an `http` or `https` URL; TLS stays end to end and the certificate is verified against the host name. The platform does not resolve a listed name, the proxy does: list only hosts whose proxy restricts where it connects. The web page fetches (`web_fetch`, the knowledge base URL crawl) never go through it. A malformed entry stops the platform at startup. Empty by default; xtm-docker does not pass it, so add it to the environment of the `xtm-one` and `xtm-one-worker` services."
           ]
         }
       ]

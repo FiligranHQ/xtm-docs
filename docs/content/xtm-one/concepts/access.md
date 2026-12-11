@@ -124,7 +124,7 @@ A group gathers people to share resources with them at once, to give them a quot
 
 A group's page has four tabs:
 
-- **Overview**: its name, description and **Kind**, then the **AI access** card, the **CTEM access** card on a platform in its XTM One mode, and the **Auto join** card. **Kind** gives no access: it sorts the group in **Model usage** and in the **Kind** filter of the **Groups** tab. It is **Org unit**, **Access list**, **Distribution list** or **Not classified**.
+- **Overview**: its name, description and **Kind**, then the **AI access** card, the **CTEM access** card on a platform in its XTM One mode, and the **Auto join** card. **Kind** gives no access: it labels the group in the **Kind** filter of the **Groups** tab, offers the **Org unit** groups as departments in Settings, and lets an agent with the platform insights tools split AI usage by kind. It is **Org unit**, **Access list**, **Distribution list** or **Not classified**.
 - **Members**: a table of the members with their email, role, a **Manager** badge for the group's managers, and the date they were **Added**. Search it and filter it by **Role** and **Manager** (**Managers** or **Other members**); a row opens the person's page. **Add a member...**, above the table, picks a person who is not in the group yet. **Remove from group**, on a row, takes one out. Before you add or remove someone, XTM One lists what the group's shares lend them or take from them.
 - **Managers**: the people who follow the group's AI usage.
 - **Quotas**: an agentic limit for each member, which a member's own limit overrides. Requires the Enterprise Edition.
@@ -188,7 +188,9 @@ Every agent, knowledge base, prompt, skill, integration, MCP server, custom tool
 
 - **Shared with people and groups**: the owner picks each person or group and their access, **Read only** (view and use), **Can configure** (also edit the configuration) or **Full access (incl. chats)** (also the other users' chat history and the agent's traces). A person reached both directly and through a group gets the stronger access.
 - **Company-managed**: visible to every user, and edited by administrators only. **Restrict access** keeps a company-managed resource to the people and groups you list.
-- **Built-in**: the agents XTM One ships are company-managed and read-only, even for administrators.
+- **Built-in**: the agents XTM One ships are company-managed. Their persona, handovers, gates and assignments are locked by the product; an administrator changes only their integrations, MCP servers, knowledge bases, skills, custom tools, organization notes, model and tool approvals, and turns them off or on. The agents of Platform Health are read-only for everyone. See [The agent's page](/xtm-one/build/agents/#the-agent-s-page).
+
+An owner changes with **Transfer ownership**, in the page menu of an agent or a fleet. The owner of a personal one gives it to another active account, and an administrator transfers any one but the built-in agents and fleets and those of Platform Health. People with **Can configure** access manage an agent or a fleet without owning it, so they cannot transfer it. With **Keep edit access**, the former owner keeps editing it, without its chats. On every other resource, only an administrator changes the owner. See [Give it to another person](/xtm-one/build/agents/#give-it-to-another-person) and [Give a fleet to another person](/xtm-one/build/fleets/#give-a-fleet-to-another-person).
 
 Sharing a resource can lend what it carries, such as an integration's credential. XTM One says so before the change: see [Share agents and resources](/xtm-one/build/sharing/).
 

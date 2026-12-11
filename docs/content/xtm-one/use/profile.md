@@ -10,7 +10,7 @@ migrated_from:
   - xtm-one:/usage/my-profile/
 ---
 
-**My Profile** is where you shape XTM One for yourself, apart from the platform's shared **Settings**: your name and time zone, a second factor at sign-in, the AI agent that answers you by default, what agents remember about you, your quota, and the API keys and MCP endpoint that let your own scripts and AI clients work with XTM One as you. Open it from your user menu, at the top right: **My Profile**. The most useful first changes are your time zone, your default chat agent and the General Assistant's tools.
+**My Profile** is where you shape XTM One for yourself, apart from the platform's shared **Settings**: your name and time zone, a second factor at sign-in, the AI agent that answers you by default, what agents remember about you, your quota, and the API keys and MCP endpoint that let your own scripts and AI clients work with XTM One as you. Open it from your user menu, at the top right: **My Profile**. The most useful first changes are your time zone and your default chat agent.
 
 ::diagram{id=xtm-one-profile-tabs}
 
@@ -18,7 +18,8 @@ migrated_from:
 
 The **Profile** tab holds your name, title, email, time zone, theme, language and how you sign in.
 
-- **Time zone**: the agents and the schedule cards use it, so that "tomorrow at 9:00" means 9:00 where you are. Set it first.
+- **Timezone**: every time the platform shows you reads in it, and the agents and the schedule cards use it, so that "tomorrow at 9:00" means 9:00 where you are. Set it first: **Detect** fills in your browser's. While it is not set, times read in your browser's time zone, and agents use UTC.
+- **Converted times**: in lists, traces and runs, a time your time zone moves away from UTC shows in the accent color with a dotted underline, so you never take it for the stored one. Hover or focus it: its tooltip gives the stored instant ("UTC time: 2026-04-12 07:30:00 UTC") and the zone it is shown in, "the time zone of your profile" or "your browser's time zone: set yours in your profile".
 - **Email**: shown, never edited here. OpenCTI, OpenAEV and OpenCRQ find your account by this address, so only an administrator changes it; while you edit your profile, the field reads "Your email identifies you on the other platforms: an administrator changes it." See [Change the email of an account](/xtm-one/concepts/access/#change-the-email-of-an-account).
 - **Password**: shown with a local account. With single sign-on, your identity provider manages it.
 - **Work items waiting for you**: the notification bell lists each work item waiting for your decision until you answer it. Turn off **Notify me of work items waiting for me** to take them out of the bell only: the notice of the home dashboard and the **Waiting for me** view of :menu[Work > Tasks] still list them.
@@ -36,11 +37,11 @@ The **Profile** tab holds your name, title, email, time zone, theme, language an
 ::screenshot{id=xtm-one-profile-two-factor alt="The Two-factor area of the Profile tab: Not enabled, with the Set up button that starts it."}
 :::
 
-From then on, signing in asks for the code after your password, or after your identity provider: the second factor applies even when your company's provider does not enforce one. **Use a recovery code**, on the code screen, signs you in without your phone. **Generate new codes** replaces your recovery codes, and **Disable two-factor** asks for your password and a current code. If you lose both your phone and your codes, ask an administrator to reset your enrollment.
+From then on, signing in asks for the code after your password, or after your identity provider: the second factor applies even when your company's provider does not enforce one. **Use a recovery code**, on the code screen, signs you in without your phone. **Recovery codes**, then **Generate new codes**, replaces your recovery codes. **Disable**, then **Disable two-factor**, asks for a current code (or a recovery code), plus your password when you have a local account; with single sign-on, the code alone. If you lose both your phone and your codes, ask an administrator to reset your enrollment.
 
 ### The General Assistant's tools
 
-Under **General Assistant Tools**, override for yourself the built-in tools, integrations, MCP servers, custom tools and knowledge bases the General Assistant uses, or reset them to the platform default. You can add only what you could connect to an agent of your own.
+**General Assistant Tools** shows on the **Profile** tab only while the **General Assistant** answers you by default, with no other **Default Chat Agent** chosen. There, override for yourself the built-in tools, integrations, MCP servers, custom tools and knowledge bases it uses; **Reset to defaults** brings back the platform's. You can add only what you could connect to an agent of your own. On XTM One, your default agent starts as the **CTEM Assistant**, so the section stays hidden until you pick **General Assistant**: see [Choose the agent that answers you](#choose-the-agent-that-answers-you).
 
 ## Choose the agent that answers you
 
@@ -55,10 +56,10 @@ On **Channels & Bots**:
 
 The **Memory** tab shows what XTM One remembers about you, in two parts:
 
-- **Consolidated Memory**, your cross-agent profile: facts about you only, such as your name, role, time zone, language, writing preferences and key contacts. Every agent reads it.
+- **Cross-Agent Profile**: facts about you only, such as your name, role, time zone, language, writing preferences and key contacts. Every agent reads it.
 - **Per-Agent Memory**: what each agent noted while working for you, such as a pending review or a triage rule. No other agent reads it. A note about something that can change is shown to its agent as unverified, with its date, and dropped after 72 hours.
 
-**Purge Profile** clears the cross-agent profile; clearing an agent's memory also removes the notes its work left in your profile; **Purge All** resets everything. Check this tab when an agent remembers something you no longer want it to.
+**Clear**, on the **Cross-Agent Profile** card, clears it once you confirm with **Purge Profile**. **Clear** on an agent's card clears what it remembers, and the notes its work left in your profile. **Purge All** resets everything. Check this tab when an agent remembers something you no longer want it to.
 
 ### Opt out of Platform Health
 
@@ -99,15 +100,15 @@ An API key lets a script or a tool call XTM One as you. It can never do more tha
 ::screenshot{id=xtm-one-profile-api-key alt="The top of the New API key dialog: the Name, and the two Surfaces, Platform API (the REST API under /api/v1) and MCP endpoints, both on."}
 :::
 
-Each key in the list shows its prefix, what it reaches (**Full access**, or its surfaces and agents), its expiry, its use of its own quota and its last use. The pencil edits it; deleting it stops everything that uses it at once. You are notified 7 days and 1 day before a key expires. A key created before a maximum lifetime was set and outliving it shows **Beyond the maximum lifetime**: give it an expiry within the limit. A key can create other keys through the API, never one that reaches further than itself.
+Each key in the list shows its prefix, what it reaches (**Full access**, or its surfaces and agents), its expiry, its use of its own quota and its last use. The pencil edits it; deleting it stops everything that uses it at once. You are notified 7 days and 1 day before a key expires. A key created before a maximum lifetime was set and outliving it shows **Beyond the maximum lifetime**: give it an expiry within the limit. A key with no rate limit or quota of its own can create other keys through the API, never one that reaches further than itself; a key with its own limits creates none.
 
 ## Connect your AI client to XTM One
 
 The **MCP Endpoint** tab connects an external MCP client, such as Cursor or Claude Desktop, to XTM One:
 
 - **Endpoint URL**, at `/mcp/user`, exposes your agents as tools. Choose which agents; with none chosen, every agent you can see is exposed.
-- **Platform MCP Servers** gives the MCP server of each connected OpenCTI, OpenAEV or OpenCRQ platform, with its address, status and client configuration. A platform not registered yet shows **Not connected**.
-- **Platform Tools MCP Server**, when an administrator enabled it, exposes XTM One's own tools (agents, assignments, runs, traces, knowledge bases) to read and fix an agent from your client.
+- **Platform MCP Servers** gives the MCP server of each connected OpenCTI, OpenAEV or OpenCRQ platform, with its address, status and client configuration. A platform not registered yet shows **Not connected**. While the Platform Tools MCP Server is off, this card holds **Install in your client**, as soon as one platform is connected.
+- **Platform Tools MCP Server**, when an administrator enabled it, exposes XTM One's own tools (agents, assignments, runs, traces, knowledge bases) to read and fix an agent from your client. Its **Install in your client** block downloads a package that installs one live server in **Claude Code**, **Claude Desktop** or an **Agent Plugins** client.
 
 The client authenticates with one of your API keys. See [Use XTM One's own MCP servers from other clients](/xtm-one/build/platform-mcp-servers/).
 
@@ -120,10 +121,12 @@ On 12 April 2026, Camille Roux, CTI analyst at Grand Meridian Hotels, opens **My
 
 | Where | Value |
 | --- | --- |
-| **Profile**, time zone | `Europe/Paris` |
+| **Profile**, **Timezone** | `Europe/Paris` |
 | **Profile**, two-factor | **Set up** with her authenticator app, recovery codes saved in the company password manager |
 | **Channels & Bots**, **Default Chat Agent** | **Velvet Harbor watcher** |
 | **Channels & Bots**, agent for Slack | **Velvet Harbor watcher** |
+
+From then on, a run of the watcher that started at 07:30 UTC shows 09:30 in her lists, with a dotted underline: Paris is at UTC+02:00 in April, and the tooltip gives the UTC time.
 
 She then creates a key for her analysis notebook, which reads her conversations with **Velvet Harbor watcher**:
 

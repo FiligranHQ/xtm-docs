@@ -10,7 +10,7 @@ migrated_from:
   - xtm-one:/usage/resources/runners/
 ---
 
-A runner lets an AI agent act on a real computer: take a genuine full-desktop screenshot as audit evidence, run a command, read and write files, or drive a browser you already signed in to. The runner comes inside XTM One Desktop, the native XTM One app for Windows, macOS and Linux, which also gives you your chats in a window of their own. On servers and virtual machines, the headless runner does the same work without a window. This page enrolls a machine, sets what agents may do on it, and gives an agent the machines it may reach.
+A runner lets an AI agent act on a real computer: take a genuine full-desktop screenshot as audit evidence, run a command, read and write files, or drive a real browser that keeps your sign-ins. The runner comes inside XTM One Desktop, the native XTM One app for Windows, macOS and Linux, which also gives you your chats in a window of their own. On servers and virtual machines, the headless runner does the same work without a window. This page enrolls a machine, sets what agents may do on it, and gives an agent the machines it may reach.
 
 ::diagram{id=xtm-one-build-runners-machine}
 
@@ -50,7 +50,7 @@ Each machine has its own permissions, on its card of the XTM One Desktop page (*
 <!-- shot: xtm-one-build-runners-permissions -->
 
 - **Permission mode**:
-  - **Restricted**, the default: only the capabilities you enable run, **Screenshots**, **Mouse & Keyboard**, **Shell Commands**, **File Operations** and **Browser Control**. Enabling a capability is the consent: it then runs without asking, except shell commands while **Require approval for shell commands** is on.
+  - **Restricted**, the default: only the capabilities you enable run, **Screenshots**, **Mouse & Keyboard**, **Shell Commands**, **File Operations**, **Browser Control** and **Fine-tuning** (fine-tuning jobs run in the XTM One trainer image, on the machine's GPUs through Docker). Enabling a capability is the consent: it then runs without asking, except shell commands while **Require approval for shell commands** is on.
   - **Full control**: every capability and every command, with no lists and no approval. Keep it for machines you fully trust for automation.
 - For shell commands, in **Restricted** mode:
   - **Allowed shell commands**: a command that matches one of them runs at once. With approval off, only these commands run; left empty, every command runs.
@@ -73,7 +73,27 @@ An assignment of the agent can narrow that selection, never widen it. When more 
 
 Each command shows in the conversation as a card: a shell command with its exit code and output, a file with a preview, a screenshot you can enlarge. Screenshots and files come back as files of the conversation, ready for an evidence workflow.
 
-To let an agent drive a browser you signed in to, start Chrome or Edge with remote debugging on port 9222 and a profile of its own (`--remote-debugging-port=9222 --user-data-dir=...`), and sign in there once. The address the runner connects to is in the app's settings.
+## Let an agent drive a browser on the machine
+
+With **Browser Control**, the agent drives a real browser window on the machine: it opens pages, clicks, types, and takes screenshots that show the browser and the signed-in account. The runner opens that browser itself: the program the `CHROME` environment variable names, otherwise the first Chrome, Edge or Chromium installed whose policy allows remote debugging (`RemoteDebuggingAllowed`).
+
+The browser runs on a profile of the runner's own for each person, never on your everyday profile, and opens no DevTools port that another program could reach. Its window says that automated software controls it. The first time a task needs a session, sign in to the application in that window: the profile keeps your sign-ins from one launch to the next, so your later chats and scheduled tasks find you signed in. On a shared or company-managed machine, another person's agents get a profile of their own and never drive yours.
+
+The browser closes after 10 minutes unused, when you close its window, or when the runner stops, and the next page an agent opens starts it again, still signed in. A machine runs up to three of these browsers at once, one per person: a fourth person's command closes the one used least recently, whose profile stays. Unenrolling the machine deletes the profiles.
+
+XTM One Desktop does not open the browser when it runs as root. The headless runner opens it without a window, so it starts signed out: to give a server a browser you keep signed in, enroll the headless runner with `--cdp-url` and that browser's DevTools URL.
+
+To let agents drive a browser you started yourself instead:
+
+:::steps
+1. Start Chrome or Edge with remote debugging and a profile of its own (`--remote-debugging-port=9222 --user-data-dir=...`), and sign in there. Recent Chrome and Edge ignore the port on your default profile.
+2. In XTM One Desktop, open **Settings** and turn on **Use a browser I started**.
+3. In **Browser CDP endpoint**, enter the browser's DevTools URL, such as `http://127.0.0.1:9222`, and click **Save**.
+:::
+
+Any program on the machine can drive that browser through its port while it runs, which is why the setting is off by default. The runner never closes a browser you started. On a headless runner, the setting is `attach_browser` in its `config.json`.
+
+A runner set up before the setting existed keeps attaching to its browser on a server, on a machine with no display, or when it runs as root. Elsewhere, it moves to its own browser when it updates: sign in once in the new window, or turn on **Use a browser I started** to keep yours.
 
 ## Follow and stop long commands
 

@@ -62,11 +62,11 @@ Leave a field empty rather than typing the platform's value to be explicit: a ty
 
 A field above the platform budget is flagged before you save, with the platform's value: **Above the platform budget of {value}. Only an administrator can set this.** Ask an administrator to set it. Once they have, the value stays: you can keep editing the rest of the agent, without being able to raise it further.
 
-A budget you did not type yourself follows the same rule. Duplicating an agent, importing one, adding one from the AI Catalog or restoring an older version brings any limit above the platform budget down to it. An administrator's copy keeps its values.
+A budget you did not type yourself follows the same rule. Duplicating an agent or a fleet, importing an agent or adding one from the AI Catalog brings any limit above the platform budget down to it. Duplicating, importing or restoring an older version of a flow does the same to its **Budget** nodes. Restoring an older version of an agent leaves its run budget as it is. An administrator's copy keeps its values.
 
 ## Keep enough for the answer
 
-A run that spends its whole budget on work would have nothing left for the call that writes the answer, and would return a raw digest of what its tools returned. The **Final-answer reserve** holds back a share of the cost and token ceilings for that closing call: work stops at the rest, and the answer may spend the full budget. The platform default is 10 %. Leave it empty to inherit.
+A run that spends its whole budget on work would have nothing left for the call that writes the answer, and would return a raw digest of what its tools returned. The **Final-answer reserve** holds back a share of the cost and token ceilings for that closing call: work stops at the rest, and the answer may spend the full budget. The platform default is 10 %, and the slider goes up to 50 %. Leave the slider untouched to inherit, or click **Inherit** next to it to hand it back to the platform.
 
 ## Finish on a cheaper model instead of stopping
 
@@ -82,6 +82,8 @@ The reserve, the failsafe and the fallback model need no administrator: none of 
 ## What happens when a budget runs out
 
 The run stops calling the model and writes its answer from the work it completed, using the reserve. The answer says which limit was reached, so you get a shorter result rather than a failure.
+
+When that closing call itself times out or fails, the answer says so, such as "The agent ran out of time while composing the final answer after using its tools.", followed by the partial results. The page of an assignment run that ends this way shows the badge **Partial result**, not a finished answer.
 
 :::warning
 A limit lower than the cost or tokens of a single model call makes every run stop at once and return a summary of tool output, unless the failsafe can start it on the cheaper model. The platform logs a warning at the start of each run. Raise the budget.

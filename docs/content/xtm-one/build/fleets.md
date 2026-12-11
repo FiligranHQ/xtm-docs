@@ -1,17 +1,17 @@
 ---
 title: Run agents as a team with fleets
-description: Group XTM One agents into a fleet that works in one workspace, read what it does on its page, switch its automations on or pause them, and choose which of its actions wait for a person.
+description: Group XTM One agents into a fleet that works in one workspace, read its page, switch its automations on or pause them, choose what waits for a person, transfer, export or import it.
 doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-03
 edition: ee
 ---
 
 A fleet is a team of agents. Its agents hand work to each other, and it works in one workspace, which keeps everything they produce. This page creates a fleet from agents you built, reads what its page shows, switches its automations on, and chooses which of its actions wait for a person's approval. The platform also ships ready-made fleets: you turn them on the same way.
 
-::screenshot{id=xtm-one-build-fleets-list alt="The Fleets page of Sophie Laurent on All: Create with a prompt and New fleet at the top right, the search, the Mine, Company, Shared and All segments, filters and sort above the cards, and one card per fleet: the built-in CTEM loop and Platform Health, and her Velvet Harbor response."}
+::screenshot{id=xtm-one-build-fleets-list alt="The Fleets page of Sophie Laurent on All: Create with a prompt, Import and New fleet at the top right, the search, the Mine, Company, Shared and All segments, filters and sort above the cards, and one card per fleet: the built-in CTEM loop and Platform Health, and her Velvet Harbor response."}
 
 ## Before you start
 
@@ -73,11 +73,11 @@ Under the fleet's name, the header shows its orchestrator, its workspace, and a 
 
 ### Read Platform Health's fleet
 
-**Platform Health** is the fleet of the platform's built-in supervisor: its orchestrator, also named Platform Health, and the Memory Steward, Quality Analyst, Flow Lab and Experimenter, working in a company-managed workspace also named Platform Health. Every user sees it, and nobody changes it, administrators included. Its header shows **Read-only**, whose tooltip reads "Platform Health is built in and read-only.", and **Settings** is its only action: no **Modify with AI**, no **Duplicate**, no **Enable fleet** and no **ROI** tab. **Fleet settings** open with every field locked, and **About** lists the fleet's prerequisites without a fix or a **Set up**, except while Platform Health is off in Settings: an administrator's **Fix it** then opens Settings. The platform writes the fleet's whole definition again at every start, so a change would not last anyway.
+**Platform Health** is the fleet of the platform's built-in supervisor: its orchestrator, also named Platform Health, and the Memory Steward, Quality Analyst, Flow Lab and Experimenter, working in a company-managed workspace also named Platform Health. Every user sees it, and nobody changes it, administrators included. Its header shows **Read-only**, whose tooltip reads "Platform Health is built in and read-only.", and **Settings** is its only action, besides **Export** under **More actions**: no **Modify with AI**, no **Duplicate**, no **Enable fleet** and no **ROI** tab. **Fleet settings** open with every field locked, and **About** lists the fleet's prerequisites without a fix or a **Set up**, except while Platform Health is off in Settings: an administrator's **Fix it** then opens Settings. The platform writes the fleet's whole definition again at every start, so a change would not last anyway.
 
 Its automations start from Platform Health's own cycles, never from this page: an administrator turns on **Platform Health for XTM One**, off by default, in the **Status** block at the top of :menu[Administration > Settings > Agents and automations > Platform Health], and sets its schedules and budget below it. See [Set up the platform in Settings](/xtm-one/administer/settings/#agents-and-automations).
 
-::screenshot{id=xtm-one-build-fleets-platform-health alt="The page of Platform Health's built-in fleet, as an administrator sees it: the Built-in and Read-only badges under its name, Settings as the only action at the top right, no Duplicate, Modify with AI or Enable fleet, and the tabs up to Operations, without ROI."}
+::screenshot{id=xtm-one-build-fleets-platform-health alt="The page of Platform Health's built-in fleet, as an administrator sees it: the Built-in and Read-only badges under its name, Settings as the only action at the top right, besides Export under More actions, no Duplicate, Modify with AI or Enable fleet, and the tabs up to Operations, without ROI."}
 
 ## Switch its automations on
 
@@ -98,7 +98,7 @@ The setup shows these choices one screen at a time, in this order:
 4. Who XTM One acts as in each module, and which automations to switch on.
 5. **Review and enable**: what switches on, and what is still missing.
 
-Opening the setup switches nothing on: only its last confirmation does. The end screen says what runs and what is missing. The fleet's automations are not switched on while a module they act in has nobody chosen: **Review and enable** then reads **Nobody chosen for** that module, and **Choose who XTM One acts as** goes back to the field. An automation that acts in no module runs as the person who enables the fleet. When the chosen user is deactivated or loses the module's connection, the automations that act as them stop until you pick another user.
+Opening the setup switches nothing on: only its last confirmation does. The end screen says what runs and what is missing. The fleet's automations are not switched on while a module they act in has nobody chosen: **Review and enable** then reads **Nobody chosen for** that module, and **Choose who XTM One acts as** goes back to the field. On a built-in fleet, an automation it ships that acts in no module runs as the person who enables the fleet. The automations of your own agents keep running as the user they were set up with; the [weekly health check](#let-the-orchestrator-check-the-fleet-s-health-every-week) and its listeners take the person who enables the fleet only when they run as nobody yet. When the chosen user is deactivated or loses the module's connection, the automations that act as them stop until you pick another user.
 
 **Pause all** switches off every automation of the fleet that is on; the runs already started finish. **Resume** switches back on exactly those. On the Fleets page, select several fleets you manage to pause or resume them at once.
 
@@ -173,6 +173,8 @@ On **Approval**, **Human approval** sets which of the fleet's actions wait for a
 | **Low** | Only destructive actions and actions on production assets wait. |
 | **Full autonomous** | Nothing waits for approval. Every action is still logged and reported in **Operations**. |
 
+Each action the tab lists is on **Follows the level** until you change its setting. Set to **Always waits**, it waits at every level, **Full autonomous** included; set to **Always runs alone**, it never waits, whatever the level.
+
 Whoever manages the fleet can make it more supervised; only an administrator makes it more autonomous. To set the level of several fleets at once, select them on the Fleets page and click **Human approval...**.
 
 Under **Waiting for approval now**, the tab lists the runs of the fleet's members paused until a person decides. Click a row, or its **Review**, to decide there; **Open run** in the decision panel opens the whole run.
@@ -185,9 +187,9 @@ Whoever manages the fleet sees, in the hero of **About**, a chip that counts its
 | --- | --- |
 | **Member cannot consult the orchestrator** | A member has no Consult handover to the orchestrator, for a route, scope or context question. |
 | **Member open to chat** | A member other than the orchestrator takes chats: people usually reach a fleet through its orchestrator. |
-| **Work items without an inbox** | A member owns open work items, and none of its automations is triggered by its work items. |
-| **Orchestrator without listeners** | The orchestrator has no automation started when a work item completes, or a run fails or is orphaned. |
-| **No working knowledge base** | No knowledge base is written by the orchestrator and read by every member. |
+| **Work items without an inbox** | A member owns open work items, and none of its automations that are on is triggered by its work items. |
+| **Orchestrator without listeners** | The orchestrator has no automation on that starts when a work item completes, or a run fails or is orphaned. |
+| **No working knowledge base** | No knowledge base is read by the orchestrator and every member, and none the orchestrator writes is read by any member. A fleet whose only member is its orchestrator never gets it. |
 | **Orchestrator cannot write the knowledge base** | The whole fleet reads a knowledge base the orchestrator cannot write. |
 | **Member without the working knowledge base** | A member does not read the knowledge base the orchestrator writes for the fleet. |
 | **Knowledge base with several writers** | Members write the fleet's knowledge base besides the orchestrator. |
@@ -205,7 +207,7 @@ A dismissal holds for 90 days at most, while the part of the member it is about 
 
 ### Let the orchestrator check the fleet's health every week
 
-Every fleet orchestrator, except Platform Health's, gets an automation named "Weekly fleet health check", unless the fleet does without it, switched off until you enable the fleet: **Enable fleet** lists it with the others. It runs on Mondays at 07:00 UTC, and only when the fleet has a health finding, so a healthy fleet costs no model call. The findings include a member whose latest run failed, a schedule that let one of its times pass by more than an hour with nothing recorded, an overdue work item, a decision a person answered at least 15 minutes ago that no automation of its owner applied, a shared state entry over its size limit, a member that used, in the last day, at least 200,000 tokens and more than three times its daily average of the week before, and a member shared with people who run it without its owner's personal integrations, because the owner did not choose [**Use my integrations through this agent**](/xtm-one/build/sharing/). A schedule counts only the times it was on for, so a monthly schedule between two runs, or one switched back on after its time, is not reported.
+Every fleet orchestrator, except Platform Health's, gets an automation named "Weekly fleet health check", unless the fleet does without it, switched off until you enable the fleet: **Enable fleet** lists it with the others. It runs on Mondays at 07:00 UTC, and only when the fleet has a health finding, so a healthy fleet costs no model call. The findings include a member whose latest run failed, a schedule that let one of its times pass by more than an hour with nothing recorded, an overdue work item, a decision a person answered at least 15 minutes ago that no automation of its owner applied, a shared state entry over its size limit, a member that used, in the last day, at least 200,000 tokens and more than three times its daily average of the week before, and a member shared with people who run it without its owner's personal integrations, because the owner withholds them under **Lent to the people this agent is shared with** (see [Share it with a team](/xtm-one/build/agents/#share-it-with-a-team)). A schedule counts only the times it was on for, so a monthly schedule between two runs, or one switched back on after its time, is not reported.
 
 The orchestrator releases the work items still claimed by runs that ended, on its own. For everything else, it sends the fleet's owner one advisory, through the channel its automation names or else as a work item, and does not repeat a finding already sent. A decision overdue for a person is named in the advisory with a link to its card: the platform has already reminded that person, and the orchestrator files no second decision about it. When a finding needs nothing, such as a cost spike you accept, tell the assistant of **Modify with AI**, with your reason: it dismisses the finding, and the weekly check no longer counts it. A finding dismissed alone comes back when its evidence changes.
 
@@ -250,6 +252,52 @@ In :menu[Orchestration > Fleets] she clicks **New fleet** and names it **Velvet 
 The fleet stays at **Full human gates**: whatever its agents would write outside XTM One waits for a person. Its **Operations** tab now gathers the runs of the three agents, and the CTI team's Monday brief keeps running as before.
 
 Once XTM One has written the documentation, **About** shows a suggestions chip. **Member cannot consult the orchestrator** says that Crisis briefer cannot consult Night shift triage: she clicks **Apply**, reads that Crisis briefer gets a Consult handover, and confirms. **Member open to chat** says that Velvet Harbor watcher takes chats: the CTI analysts ask it questions directly, so she clicks **Dismiss** with the reason **Standing decision**.
+:::
+
+## Give a fleet to another person
+
+When a colleague takes over the fleet's work, transfer the fleet to them: they become its owner. Its workspace is not moved. The owner of a personal fleet can transfer it, and an administrator can transfer any fleet. Nobody transfers a built-in fleet or Platform Health's: duplicate it, then transfer the copy.
+
+:::steps
+1. On the fleet's page, click **More actions** at the top right, then **Transfer ownership**.
+2. In **New owner**, type at least two letters of the person's name or email, then pick them. Only active accounts are listed.
+3. Keep **Transfer its agents too** on to move with it every member agent its owner owns, with their automations. Turned off, the agents stay with their owner, and the new owner may not be able to edit them. A member someone else owns always stays with them.
+4. To keep editing the fleet, turn on **Keep edit access**. Turned off, you lose access unless the fleet is shared with you another way, such as through a group.
+5. Click **Transfer**. If XTM One shows **Before you save**, read what the new owner gains use of through the moving agents, then click **Transfer**.
+:::
+
+::screenshot{id=xtm-one-build-fleets-transfer alt="The Transfer fleet dialog of Velvet Harbor response: New owner, to search by name or email, Transfer its agents too turned on, Keep edit access turned off, and Cancel and Transfer."}
+
+**Fleet transferred** names the new owner and how many agents moved with the fleet. It lists the members that stay with their owner, and says whether you keep edit access. Without edit access, you go back to the Fleets page, unless you are an administrator. The dialog says why a transfer is refused, such as "You are not allowed to transfer this fleet.".
+
+:::example[Sophie Laurent hands Velvet Harbor response over to Camille Roux]
+In December 2026, Camille Roux takes over the Velvet Harbor work from Sophie Laurent. Sophie opens **Velvet Harbor response**, clicks **More actions**, then **Transfer ownership**, and picks Camille Roux in **New owner**. She keeps **Transfer its agents too** on and turns on **Keep edit access**.
+
+She clicks **Transfer**, reads in **Before you save** which integrations Camille gains use of, and confirms. **Fleet transferred** says that the three agents moved with the fleet: their automations now run as Camille.
+:::
+
+## Move a fleet to another platform
+
+**Export**, under **More actions** on the fleet's page, downloads the fleet and its agents as one file, without any secret. Anyone who sees the fleet exports it, Platform Health's included. **Fleet exported** names the file.
+
+To create a fleet from that file, on this platform or another one:
+
+:::steps
+1. In :menu[Orchestration > Fleets], click **Import**.
+2. Click **Pick a fleet file, or drop one here**, and choose the `.json` or `.yaml` file, of 2 MB at most. XTM One checks it and writes nothing yet.
+3. Read the plan: each fleet, workspace, member and agent the import creates, adds, updates or leaves unchanged.
+4. If XTM One lists what **This platform cannot resolve:**, turn on **Import the rest** to import the fleet without those references, and add them later. Turned off, nothing is imported while one is unresolved.
+5. Click **Import**. The fleet's page opens.
+:::
+
+::screenshot{id=xtm-one-build-fleets-import alt="The Import fleet dialog: Pick a fleet file, or drop one here, for a .json or .yaml file exported from a fleet page, with Cancel and Import, Import disabled until a file is checked."}
+
+The fleet and its agents become yours. Every imported automation is switched off until you turn it on. Secrets are never in the file: connect the integrations again on this platform. **Fleet imported** says how many changes were applied and, after "Left out:", what was not imported. When AI is turned off on the platform, the import is unavailable.
+
+:::example[Camille Roux brings Velvet Harbor response to the staging platform]
+Grand Meridian Hotels tests its changes on a staging XTM One platform. Camille Roux opens **Velvet Harbor response**, clicks **More actions**, then **Export**, and gets the fleet's file.
+
+On the staging platform, she clicks **Import** in :menu[Orchestration > Fleets] and drops the file. The plan creates the fleet, its workspace and its three agents. She clicks **Import**, binds the OpenCTI integration again on each agent, then enables the fleet.
 :::
 
 ## What's next

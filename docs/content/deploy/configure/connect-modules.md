@@ -172,7 +172,7 @@ xtm-docker also sets `XTM__OPENAEV_API_URL=http://openaev:8080` and `XTM__OPENAE
 OpenCTI 7.261204.0 removes `xtm:openaev_token` from its configuration: `XTM__OPENAEV_TOKEN` matches no setting and changes nothing.
 :::
 
-xtm-docker also sets `APP__GRAPHQL__PLAYGROUND__FORCE_DISABLED_INTROSPECTION=false` on `opencti`. OpenAEV up to 3.261118.0 sent a GraphQL `__type` query before it registered its coverage connector, which OpenCTI 7.261109.0 to 7.261119.0 refuse by default. From 3.261126.1, OpenAEV sends no such query, and the setting no longer matters to the connector of the other tab. See [Query OpenCTI with GraphQL](/develop/apis/graphql/).
+xtm-docker also sets `APP__GRAPHQL__PLAYGROUND__FORCE_DISABLED_INTROSPECTION=false` on `opencti`. OpenAEV up to 3.261118.0 sent a GraphQL `__type` query before it registered its coverage connector, which OpenCTI 7.261109.0 to 7.261119.0 refuse by default. Without this setting, the connector of the other tab did not register with those versions. From 3.261126.1, OpenAEV sends no such query: its connector registers whatever the values of this setting and of `APP__GRAPHQL__SECURE_BY_DEFAULT`, and the setting no longer matters to it. See [Query OpenCTI with GraphQL](/develop/apis/graphql/).
 :::
 ::::
 
