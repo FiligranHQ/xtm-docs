@@ -23,7 +23,7 @@ An injector is the integration that delivers an inject: it sends the email to th
 | From the catalog, in the platform | Inside the platform, once deployed | OpenCTI, OVHCloud SMS Platform | Deploy it from :menu[Integrations], with its settings. It requires an Enterprise Edition license |
 | External | As its own container or Python program | Nmap, Nuclei, HTTP query, Shodan, NetExec | Run it with XTM Composer from :menu[Integrations], which requires an Enterprise Edition license, or run it yourself |
 
-The catalog, in :menu[Integrations], **Available** tab, lists the external injectors the platform knows: reconnaissance (Censys, DNS Enumeration, Nmap, Shodan), vulnerability scanning (Nuclei), attack simulation (HTTP query, Amazon Web Service, NetExec, Stratus Red Team), cloud security assessment (Prowler), communication (Microsoft Teams, Slack, email through Microsoft 365, Google Workspace or SMTP) and AI security (AI Red Team).
+The catalog, in :menu[Integrations], **Available** tab, lists the external injectors the platform knows: reconnaissance (Censys, DNS Enumeration, Nmap, Shodan), vulnerability scanning (Nuclei), TLS posture (TLS and post-quantum readiness), attack simulation (HTTP query, Amazon Web Service, NetExec, Stratus Red Team), cloud security assessment (Prowler), communication (Microsoft Teams, Slack, email through Microsoft 365, Google Workspace or SMTP) and AI security (AI Red Team).
 
 ## How an injector gets its injects
 
@@ -33,6 +33,8 @@ The platform decides when each inject runs. Then:
 - An **external** injector registers with the platform when it starts, with its URL, token and identifier. The platform answers with the connection details of RabbitMQ, and puts each inject in the injector's own queue. So the injector must reach RabbitMQ under the host name and port the platform gives it. Deployed from the catalog with XTM Composer, it registers with the token of the tenant's **Catalog connectors** service account, which every integration of the catalog shares: see [Run a collector](/openaev/use/collectors/#run-a-collector). How an external integration reaches its platform, with XTM Composer or without it, is in [How integrations run](/deploy/integrations/how-they-run/).
 
 An external injector sends its contracts each time it registers again. When they changed since its last registration, the platform applies them at once. Unchanged, they are applied again at the first registration after 15 to 20 minutes, which links a technique the platform did not know the time before. Each time, a contract's name, content, platforms and attack patterns come back to what the injector declares, and a contract it no longer declares is deleted, with the injects built on it. The actions you made from its contracts are kept: see [Create your own actions from an injector's contracts](#create-your-own-actions-from-an-injector-s-contracts).
+
+A contract can also declare a default execution threshold: how many minutes its injects wait for their result before they time out, from 1 to 1440. The platform records it when the registration creates the contract; a later registration does not change it. Without one, the injects follow the platform's **Inject execution threshold**, unless an inject sets its own: see [Set how long an inject waits for its result](/openaev/use/injects/#set-how-long-an-inject-waits-for-its-result).
 
 The inject picker of scenarios, simulations and atomic tests offers only the contracts of an injector registered in the tenant. A contract whose injector has not registered would fail at launch, so it stays hidden until its injector registers.
 
@@ -46,7 +48,7 @@ Open :menu[Integrations], **Active** tab. Each injector card shows its status an
 
 - **Running**: the injector runs inside the platform and is started, or it is external and the platform heard from it in the last two minutes. An injector that runs inside the platform shows **Always on** under **Last Seen**.
 - **Not responding**: XTM Composer started the external injector, but the platform has not heard from it for more than two minutes. Check its container and its **Logs** tab.
-- **Stopped**: the injector was stopped from its page, whether XTM Composer or the platform runs it, or the external injector you run yourself has not called the platform for more than two minutes. An injector that runs inside the platform and was stopped shows **Stopped**, with no date under **Last Seen**.
+- **Stopped**: the injector was stopped from its page, whether XTM Composer or the platform runs it, or the external injector you run yourself has not called the platform for more than two minutes. A stopped injector, whether it runs inside the platform or not, shows **Never updated** under **Last Seen**, even when it ran before.
 
 Open an injector to see its contracts, with their **Kill chains**, **Domains** and **Attack patterns**. On the page of a built-in injector, the health dot reads **Runs inside the platform** when you hover it. An injector from the catalog also shows, in its **Overview**, the **Commit hash** of the build it reported when it registered and, when XTM Composer runs it, the **Image digest** of its container: the digest tells which build runs behind a moving tag such as `latest`. An injector deployed by XTM Composer also has a **Logs** tab, with the last lines of its container and the lines XTM Composer adds, which start with `[XTM Composer]`: how the previous container ended after a crash or a restart, the last lines of the previous container after a redeployment, and `[XTM Composer] Image updated:` with the old and the new image digests when XTM Composer redeploys the injector on a new image of its `rolling` tag.
 
@@ -74,12 +76,13 @@ Some injectors, the built-in **Manual** injector among them, accept contracts of
 1. Open :menu[Integrations], **Active** tab, then the injector.
 2. Click **Create**. The **Create a new action** panel opens on **Select the template**: click the contract to start from.
 3. In **Create the action**, enter the **Name** and pick at least one of the **Domains**. Add **Attack patterns** if the action plays a technique.
-4. Each field of the template shows its **Type**. Set its **Default value**, the value an inject of this action starts with, and turn on **Read only** to keep it from being changed in the inject.
-5. Click **Create**.
+4. Optionally, set **Default execution threshold (minutes)**, from 1 to 1440: how long the injects of this action wait for their result before they time out. An inject that sets its own **Execution threshold (minutes)** overrides it. Left on **Default**, the injects follow the platform's **Inject execution threshold**, 10 minutes by default. A value out of range shows **The value must be between 1 and 1440**.
+5. Each field of the template shows its **Type**. Set its **Default value**, the value an inject of this action starts with, and turn on **Read only** to keep it from being changed in the inject.
+6. Click **Create**.
 
 :::
 
-The action shows in the injector's list of contracts. Its menu, on the right of the line, has **Update**, which opens **Update the action** with the same fields, and **Delete**, which asks **Do you want to delete this action?**. Deleting an action also deletes the injects built on it, in every scenario, simulation and atomic test. On a contract the injector brings, **Delete** is greyed out, and **Update** changes only its **Attack patterns**, **Domains** and **Tags**.
+The action shows in the injector's list of contracts. Its menu, on the right of the line, has **Update**, which opens **Update the action** with the same fields, its **Default execution threshold (minutes)** included, and **Delete**, which asks **Do you want to delete this action?**. Deleting an action also deletes the injects built on it, in every scenario, simulation and atomic test. On a contract the injector brings, **Delete** is greyed out, and **Update** changes only its **Attack patterns**, **Domains** and **Tags**.
 
 ::screenshot{id=openaev-injector-manual-create-action alt="The Create a new action panel of the Manual injector, on its first step, Select the template, with the Manual contract to start from."}
 

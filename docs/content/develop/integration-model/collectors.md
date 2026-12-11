@@ -1,6 +1,6 @@
 ---
 title: Collectors
-description: How an OpenAEV collector registers with its security platform, reads the expectations it has not answered, and writes verdicts and alert traces, as of OpenAEV 3.261204.0.
+description: How an OpenAEV collector registers with its security platform, reads the expectations it has not answered, and writes verdicts and alert traces, as of OpenAEV 3.261207.1.
 doc_type: explanation
 products:
   - openaev
@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/integrations/collectors/collectors/
 ---
 
-A collector is the OpenAEV integration that reads another system for the platform. Most collectors read a security tool, such as an endpoint detection and response (EDR) tool or a security information and event management (SIEM) system, to tell whether each attack of a simulation was detected or prevented. A collector is a program of its own, in any language, that only calls the REST API of the platform. This page explains that protocol as OpenAEV 3.261204.0 implements it: the registration and the security platform, the expectations a collector reads, the signatures it matches, and the verdicts it writes. To write one step by step, follow [Build an OpenAEV collector](/develop/build/collector/); to choose among the existing collectors, read [How collectors measure what your security tools saw](/openaev/use/collectors/).
+A collector is the OpenAEV integration that reads another system for the platform. Most collectors read a security tool, such as an endpoint detection and response (EDR) tool or a security information and event management (SIEM) system, to tell whether each attack of a simulation was detected or prevented. A collector is a program of its own, in any language, that only calls the REST API of the platform. This page explains that protocol as OpenAEV 3.261207.1 implements it: the registration and the security platform, the expectations a collector reads, the signatures it matches, and the verdicts it writes. To write one step by step, follow [Build an OpenAEV collector](/develop/build/collector/); to choose among the existing collectors, read [How collectors measure what your security tools saw](/openaev/use/collectors/).
 
 ::diagram{id=develop-integration-model-collectors}
 
@@ -31,11 +31,11 @@ Other collectors import reference data instead, such as MITRE ATT&CK, Atomic Red
 
 ## The security platform
 
-A verdict carries the name of a security platform, the tool that saw the attack, listed in :menu[Security platforms]. A collector creates or finds its own with `POST /api/tenants/<tenant id>/security_platforms/upsert`:
+A verdict carries the name of the collector that wrote it, and the security platform it speaks for, listed in :menu[Security platforms], gives the result its logo and its link. A collector creates or finds its platform with `POST /api/tenants/<tenant id>/security_platforms/upsert`:
 
 | Field | What it does |
 | --- | --- |
-| `asset_name` | The name results show, such as `Meridian SOC` |
+| `asset_name` | The name of the platform in :menu[Security platforms], such as `Meridian SOC`. The results show the collector's `collector_name` |
 | `security_platform_type` | `EDR`, `XDR`, `SIEM`, `SOAR`, `NDR`, `ISPM`, `EMAIL_SECURITY`, `LLM_FIREWALL`, `AI_GATEWAY` or `VULNERABILITY_SCANNER` |
 | `asset_external_reference` | The collector's identifier, by convention: the upsert finds the platform by this reference first |
 | `asset_description`, `asset_tags` | Optional |
@@ -130,6 +130,8 @@ Give each collector a user of its own; the capabilities are in the [OpenAEV capa
 ## How collectors are deployed
 
 A collector runs as a container or a Python process, next to the tool it reads if needed: it only opens outbound connections, to OpenAEV and to the tool. Deploy it with [XTM Composer](/deploy/integrations/composer/) from :menu[Integrations], from a Docker image and an entry in the catalog, or [by hand](/deploy/integrations/manual/). The Filigran collectors take `OPENAEV_URL`, `OPENAEV_TOKEN`, `OPENAEV_TENANT_ID`, `COLLECTOR_ID`, `COLLECTOR_NAME`, `COLLECTOR_PLATFORM` (the type of security platform), `COLLECTOR_PERIOD` (an ISO 8601 duration such as `PT1M`) and `COLLECTOR_LOG_LEVEL`, plus the settings of the tool.
+
+A collector deployed with XTM Composer is linked to its instance when it registers: the platform finds the instance whose configuration holds its `COLLECTOR_ID`, and keeps the link until the instance is deleted. While that instance is stopped, or asked to stop, the injects that run do not wait for the collector: their detection and prevention expectations get no pending result from it, and its period no longer raises their expiration time. A collector you run by hand has no instance, and counts as long as it registered with a security platform.
 
 ## What's next
 

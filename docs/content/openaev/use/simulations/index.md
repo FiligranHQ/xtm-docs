@@ -28,7 +28,7 @@ A simulation without a start date is a **Draft**; with one, it is **Scheduled** 
 
 Its header names who started it: **Scheduled by** while it waits for its start date, then **Launched by**. That is the user who clicked **Start now**, set its start date in **Scheduling**, or clicked **Launch** on the scenario. When a scenario's schedule creates the simulation, it is the user who set that schedule.
 
-Before you start it, you can still change it without touching the scenario: its injects on the **Injects** tab, and its teams, variables and media pressure articles in **Configuration**. The teams of the platform and the documents are shared with the scenario: a change to one of them applies to both. A team created only for the scenario is a copy in the simulation.
+Before you start it, you can still change it without touching the scenario: its injects on the **Injects** tab, and its teams, variables and media pressure articles in **Configuration**. Each inject keeps the **Execution threshold (minutes)** it had in the scenario; see [Follow it while it runs](#follow-it-while-it-runs). The teams of the platform and the documents are shared with the scenario: a change to one of them applies to both. A team created only for the scenario is a copy in the simulation.
 
 ## Follow it while it runs
 
@@ -45,6 +45,8 @@ Before you start it, you can still change it without touching the scenario: its 
 ::screenshot{id=openaev-simulations-execution alt="The simulation Velvet Harbor crisis night On-going, with the user who launched it, Pause and Stop in its header, its three injects, one team, three persons, a media pressure and a challenge, and under Results the human response still at 0 % with one validation needed."}
 
 Every action asks for a confirmation. A simulation does not finish when its last inject is sent: it stays **On-going** until each expectation is answered, or expires. By default, a detection, prevention or vulnerability expectation expires 1 hour after its inject runs, and an expectation of people after 24 hours, set by `openaev.expectation.technical.expiration-time` and `openaev.expectation.human.expiration-time`. A prevention or a detection never expires before two polls of the collectors it expects: with the default hour, a collector that polls less often than every 30 minutes pushes its expiry back. See [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires) and the [configuration reference](/reference/openaev/configuration/#openaev-expectation).
+
+An inject sent to its agents, or to an injector without agents, waits for its result for a limited time, then ends with **Timeout** traces. That wait is the **Execution threshold (minutes)** of the inject, set in the **Execution** section of its form. Left empty, it is the **Default execution threshold (minutes)** of its injector contract, else the **Inject execution threshold** of :menu[Settings > Parameters], 10 minutes by default. Give a long action, such as a network scan of a hundred hosts, a longer wait on its inject. The actions of a chained simulation do not time out this way while its run goes on. See [Time limits](/openaev/use/injects/status/#time-limits).
 
 The **Execution** tab follows the run, with a menu on the right:
 
@@ -90,7 +92,7 @@ A vulnerability expectation that expires reads **Not vulnerable** only when the 
 The other tabs complete the picture:
 
 - **Injects**, in its **Distribution view**: charts of the injects and their expectations by type and by team. **Distribution of expected total score by inject type** draws one line per inject type, such as **Send individual mails**, with the score its results add up over time, technical injects included, each result counted once. Two charts score each team as a percentage: the bars of **Distribution of expectations by inject type (%)** give its **Percent of reached score**, and **Distribution of expected total score by team** draws that percentage over time. Both add up the scores of the team's expectations, into which the answers of its players roll up, and divide them by the expected score of all of them, answered or not.
-- **Findings**: what the injects found, such as open ports, credentials or vulnerabilities. See [Findings](/openaev/use/findings/).
+- **Findings**: what the injects found, such as open ports, credentials, vulnerabilities or weaknesses. See [Findings](/openaev/use/findings/).
 - **Lessons learned**: the players' answers, when enabled. See [Lessons learned](/openaev/use/components/lessons/).
 - **Statistics**: the simulation's own dashboard, else the tenant's **Default simulation dashboard**. **Change dashboard** chooses another one; it shows when you can change the simulation and your role has **Access dashboards**. See [Choose where a dashboard opens](/openaev/use/dashboards/#choose-where-a-dashboard-opens).
 

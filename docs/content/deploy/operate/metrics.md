@@ -281,7 +281,7 @@ OpenCTI also exports the standard Node.js metrics of its process: CPU, memory, h
 
 | Metric | Type | What it measures |
 | --- | --- | --- |
-| `openaev_dependency_up` | Gauge | `1` when the last check of a dependency succeeded, `0` when it failed. Attribute `dependency`: `postgresql`, `rabbitmq`, `s3` or `engine` (Elasticsearch) |
+| `openaev_dependency_up` | Gauge | `1` when the last check of a dependency succeeded, `0` when it failed, `NaN` until its first check. Attribute `dependency`: `postgresql`, `rabbitmq`, `s3` or `engine` (Elasticsearch or OpenSearch) |
 | `openaev_dependency_probe_duration_seconds` | Gauge | Duration of the last check of each dependency |
 | `openaev_storage_used_bytes` | Gauge | Size used in each store. Attribute `storage`: `postgresql`, `engine` or `s3` |
 

@@ -50,7 +50,7 @@ When a scenario targets a team you belong to, injects use the contact details of
 
 - **Phone number (mobile)** receives SMS injects.
 - **Phone number (landline)** is kept with your details.
-- **PGP public key** encrypts the email injects whose **Encrypted** box is ticked. Without a key, such an inject cannot reach you.
+- **PGP public key** encrypts the email injects whose **Encrypt this email** switch is on. Without a key, such an inject cannot reach you.
 
 Each phone number has a **Dial code** list next to it. Type a country's name or its code in the list to find it: it shows each country with its code, such as `France (+33)`. Then type the number without the dial code, in digits. OpenAEV saves the two together, such as `+33612345678`. An empty number takes the dial code of your **Country**. When you change the **Country**, a number that has the previous country's code takes the new one. A number typed without a dial code is refused with **Pick a dial code and use digits only**. A number saved before, in another format, stays valid as long as you do not change it.
 

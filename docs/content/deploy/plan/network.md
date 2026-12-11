@@ -84,13 +84,14 @@ The containers XTM Composer starts join the same network: xtm-docker sets `OPENC
 | XTM One | OpenAEV | `OPENAEV_API_URL=http://openaev:8080` | |
 | OpenCRQ | XTM One | `XTM_ONE__URL` | `PLATFORM_REGISTRATION_TOKEN` |
 | XTM One | OpenCRQ | `OPENCRQ_API_URL=http://opencrq:3002` | |
+| OpenAEV | OpenCRQ | `openaev.xtm.opencrq.api-url`, `http://opencrq:3002/trpc` | `OPENCRQ_ADMIN_TOKEN` |
 | OpenAEV | OpenCTI | `openaev.xtm.opencti.api-url`, `http://opencti:8080/graphql` | `OPENCTI_ADMIN_TOKEN` |
 | OpenAEV | OpenCRQ | `openaev.xtm.opencrq.api-url`, `http://opencrq:3002/trpc` | `OPENCRQ_ADMIN_TOKEN` |
 | OpenCRQ | OpenCTI, for one tenant | `CONNECTORS__OPENCTI__<tenant>__URL`, such as `http://opencti:8080` | `CONNECTORS__OPENCTI__<tenant>__TOKEN` |
 | OpenCRQ | OpenAEV, for one tenant | `CONNECTORS__OPENAEV__<tenant>__URL`, such as `http://openaev:8080` | `CONNECTORS__OPENAEV__<tenant>__TOKEN` |
 | XTM Composer | OpenCTI and OpenAEV | `http://opencti:8080`, `http://openaev:8080` | `OPENCTI_ADMIN_TOKEN`, `OPENAEV_ADMIN_TOKEN` |
 | XTM Composer | The container engine of the host, Docker or Podman | The socket of `CONTAINER_ENGINE_SOCKET`, such as `/var/run/docker.sock`, mounted in the container as `/var/run/docker.sock` | |
-| Worker and connectors | OpenCTI | `OPENCTI_URL=http://opencti:8080` | `OPENCTI_ADMIN_TOKEN` |
+| Worker and connectors | OpenCTI | `OPENCTI_URL=http://opencti:8080` | `OPENCTI_ADMIN_TOKEN`; the export connectors take `CONNECTOR_EXPORT_FILE_STIX_TOKEN`, `_CSV_TOKEN` and `_TXT_TOKEN` when set |
 | Collectors and injectors | OpenAEV | `OPENAEV_URL=http://openaev:8080` | `OPENAEV_ADMIN_TOKEN` |
 
 By default, OpenCTI makes no call to OpenAEV: the OpenAEV entry of its product switcher is a link to `XTM__OPENAEV_URL`, the public URL of OpenAEV. xtm-docker also sets `XTM__OPENAEV_API_URL=http://openaev:8080` and `XTM__OPENAEV_TOKEN` on `opencti`, which OpenCTI does not read. See [Link OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencti-and-openaev).

@@ -1,8 +1,8 @@
 {
   "name": "filter-keys",
-  "version": "3.261204.0",
-  "source": "OpenAEV-Platform/openaev@70e694f (openaev-model/src/main/java/io/openaev/database/model, openaev-model/src/main/java/io/openaev/engine/model, @Queryable)",
-  "intro": "The 438 filter keys OpenAEV 3.261204.0 accepts: in the filter menus of its lists and in the `filterGroup` of its search endpoints (one section per object), and in the filters of the dashboard widgets (one section per kind of document). A filter is `{\"key\", \"operator\", \"mode\", \"values\"}`; the 14 operators are `eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`. **Operators** lists those the interface offers for the key; **Also** says whether the key sorts a list (sort) and whether `textSearch` searches it (text search). [Filters](/develop/apis/filters/#openaev-filters) explains the format.",
+  "version": "3.261207.1",
+  "source": "OpenAEV-Platform/openaev@362ea76 (openaev-model/src/main/java/io/openaev/database/model, openaev-model/src/main/java/io/openaev/engine/model, @Queryable)",
+  "intro": "The 438 filter keys OpenAEV 3.261207.1 accepts: in the filter menus of its lists and in the `filterGroup` of its search endpoints (one section per object), and in the filters of the dashboard widgets (one section per kind of document). A filter is `{\"key\", \"operator\", \"mode\", \"values\"}`; the 14 operators are `eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`. **Operators** lists those the interface offers for the key; **Also** says whether the key sorts a list (sort) and whether `textSearch` searches it (text search). [Filters](/develop/apis/filters/#openaev-filters) explains the format.",
   "filter": "Filter keys, objects, values",
   "sections": [
     {
@@ -1358,7 +1358,7 @@
           "cells": [
             "`finding_type`",
             "Type",
-            "One of `Text`, `ActionOutput`, `Number`, `Port`, `PortsScan`, `IPv4`, `IPv6`, `Credentials`, `CVE`, `Username`, `Email`, `Share`, `File`, `AdminUsername`, `Group`, `Computer`, `PasswordPolicy`, `Delegation`, `Sid`, `Vulnerability`, `AccountWithPasswordNotRequired`, `AsreproastableAccount`, `KerberoastableAccount`, `ExpectationSignature`",
+            "One of `Text`, `ActionOutput`, `Number`, `Port`, `PortsScan`, `IPv4`, `IPv6`, `Credentials`, `CVE`, `Username`, `Email`, `Share`, `File`, `AdminUsername`, `Group`, `Computer`, `PasswordPolicy`, `Delegation`, `Sid`, `Vulnerability`, `Weakness`, `AccountWithPasswordNotRequired`, `AsreproastableAccount`, `KerberoastableAccount`, `ExpectationSignature`",
             "`eq`, `not_eq`, `empty`, `not_empty`",
             "sort"
           ]
@@ -1773,7 +1773,7 @@
           "cells": [
             "`injector_contract_providing`",
             "",
-            "One of `Text`, `ActionOutput`, `Number`, `Port`, `PortsScan`, `IPv4`, `IPv6`, `Credentials`, `CVE`, `Username`, `Email`, `Share`, `File`, `AdminUsername`, `Group`, `Computer`, `PasswordPolicy`, `Delegation`, `Sid`, `Vulnerability`, `AccountWithPasswordNotRequired`, `AsreproastableAccount`, `KerberoastableAccount`, `ExpectationSignature`",
+            "One of `Text`, `ActionOutput`, `Number`, `Port`, `PortsScan`, `IPv4`, `IPv6`, `Credentials`, `CVE`, `Username`, `Email`, `Share`, `File`, `AdminUsername`, `Group`, `Computer`, `PasswordPolicy`, `Delegation`, `Sid`, `Vulnerability`, `Weakness`, `AccountWithPasswordNotRequired`, `AsreproastableAccount`, `KerberoastableAccount`, `ExpectationSignature`",
             "`eq`, `not_eq`, `empty`, `not_empty`",
             ""
           ]
@@ -3941,7 +3941,7 @@
           "cells": [
             "`finding_type`",
             "finding type",
-            "One of `Text`, `ActionOutput`, `Number`, `Port`, `PortsScan`, `IPv4`, `IPv6`, `Credentials`, `CVE`, `Username`, `Email`, `Share`, `File`, `AdminUsername`, `Group`, `Computer`, `PasswordPolicy`, `Delegation`, `Sid`, `Vulnerability`, `AccountWithPasswordNotRequired`, `AsreproastableAccount`, `KerberoastableAccount`, `ExpectationSignature`",
+            "One of `Text`, `ActionOutput`, `Number`, `Port`, `PortsScan`, `IPv4`, `IPv6`, `Credentials`, `CVE`, `Username`, `Email`, `Share`, `File`, `AdminUsername`, `Group`, `Computer`, `PasswordPolicy`, `Delegation`, `Sid`, `Vulnerability`, `Weakness`, `AccountWithPasswordNotRequired`, `AsreproastableAccount`, `KerberoastableAccount`, `ExpectationSignature`",
             "`eq`, `not_eq`, `empty`, `not_empty`",
             ""
           ]
@@ -4935,7 +4935,7 @@
           "cells": [
             "`finding_type`",
             "finding type",
-            "One of `Text`, `ActionOutput`, `Number`, `Port`, `PortsScan`, `IPv4`, `IPv6`, `Credentials`, `CVE`, `Username`, `Email`, `Share`, `File`, `AdminUsername`, `Group`, `Computer`, `PasswordPolicy`, `Delegation`, `Sid`, `Vulnerability`, `AccountWithPasswordNotRequired`, `AsreproastableAccount`, `KerberoastableAccount`, `ExpectationSignature`",
+            "One of `Text`, `ActionOutput`, `Number`, `Port`, `PortsScan`, `IPv4`, `IPv6`, `Credentials`, `CVE`, `Username`, `Email`, `Share`, `File`, `AdminUsername`, `Group`, `Computer`, `PasswordPolicy`, `Delegation`, `Sid`, `Vulnerability`, `Weakness`, `AccountWithPasswordNotRequired`, `AsreproastableAccount`, `KerberoastableAccount`, `ExpectationSignature`",
             "`eq`, `not_eq`, `empty`, `not_empty`",
             ""
           ]

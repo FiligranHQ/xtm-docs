@@ -35,12 +35,12 @@ migrated_from:
 
    | Field | What it sets | Default |
    | --- | --- | --- |
-   | **Platform name** | The name in the browser tab and the navigation. Required | `OpenAEV - Open Adversarial Exposure Validation Platform` |
+   | **Platform name** | The name in the browser tab, and the subject of the [reports](/openaev/use/simulations/reports/) on the **Platform**. Required | `OpenAEV - Open Adversarial Exposure Validation Platform` |
    | **Default theme** | The theme of users who chose none: **Default**, **Dark** or **Light** | Dark |
    | **Default language** | The language of users who chose none: **Automatic** follows the browser, or one of the nine languages | **Automatic** |
    | **Home dashboard** | The custom dashboard of the home page | **Platform default**, the home page of OpenAEV |
-   | **Default scenario dashboard** | The custom dashboard of the **Statistics** tab of every scenario | **Technical scenario**, from the starter pack |
-   | **Default simulation dashboard** | The custom dashboard of the **Statistics** tab of every simulation | **Technical simulation**, from the starter pack |
+   | **Default scenario dashboard** | The custom dashboard of the **Statistics** tab of every scenario that has no dashboard of its own | **Technical scenario**, from the starter pack |
+   | **Default simulation dashboard** | The custom dashboard of the **Statistics** tab of every simulation that has no dashboard of its own | **Technical simulation**, from the starter pack |
 
 3. Click **Update**.
 :::
@@ -69,7 +69,7 @@ The **Execution and agents** card sets how long injects wait for their result an
 
    | Field | What it sets | Values | Default |
    | --- | --- | --- | --- |
-   | **Inject execution threshold** | The minutes an inject waits for the result of its agents before they time out | 1 to 1440 | 10 |
+   | **Inject execution threshold** | The minutes an inject waits for the result of its agents before they time out, when neither the inject nor its injector contract sets its own | 1 to 1440 | 10 |
    | **Jobs per agent poll** | The most jobs an agent receives each time it asks the platform for work | 1 to 100 | 5 |
    | **Agent queue threshold** | The pending jobs from which an agent counts as overloaded: new injects skip it. `0` turns the check off | 0 to 10000 | 0 |
    | **Agent auto-update** | Whether agents upgrade when a new version of the platform is deployed | On or off | On |
@@ -79,7 +79,7 @@ The **Execution and agents** card sets how long injects wait for their result an
 
 ::screenshot{id=openaev-parameters-runtime alt="The Execution and agents card on its defaults: Inject execution threshold 10 minutes, Jobs per agent poll 5 jobs and Agent queue threshold 0 jobs, each marked Default value, and Agent auto-update on."}
 
-Raise **Inject execution threshold** when injects need more time, such as an Nmap scan of a large network: past it, they end in **Timeout** (see [Agents that do not report](/openaev/use/injects/status/#agents-that-do-not-report)). The injects already waiting follow the new value. The OpenAEV implant, which agents run for each inject, gets its own time limit when the platform starts: in the existing tenants, it follows a change after the next restart.
+Raise **Inject execution threshold** when injects need more time, such as an Nmap scan of a large network: past it, they end in **Timeout** (see [Agents that do not report](/openaev/use/injects/status/#agents-that-do-not-report)). An inject's own **Execution threshold (minutes)**, or the default of its injector contract, comes first (see [Set how long an inject waits for its result](/openaev/use/injects/#set-how-long-an-inject-waits-for-its-result)). The injects already waiting that set no threshold of their own follow the new value. The OpenAEV implant, which agents run for each inject, gets its own time limit when the platform starts: in the existing tenants, it follows a change after the next restart.
 
 **Inject execution threshold** also bounds how long the EDR executors, such as CrowdStrike or SentinelOne, try to send the payload to a busy endpoint. They stop one minute before it, or at half of it when it is under two minutes: the agent then ends in error with `The payload could not be sent before the inject execution threshold` (see [How EDR executors send the payload](/deploy/integrations/how-they-run/#how-edr-executors-send-the-payload)). This send limit is fixed when the executor receives the inject: a later change of the threshold does not move it.
 
@@ -107,7 +107,7 @@ The **Themes** card customizes the dark and the light theme separately, each in 
 :::steps
 1. In the **Themes** card, choose the **Dark theme** or **Light theme** tab. An edit you did not save stays when you switch tabs, but each tab saves with its own **Update**.
 2. Under **Colors**, enter the colors as `#RRGGBB`, such as `#4CAF50`: **Background color**, **Paper color** (cards and dialogs), **Navigation color**, **Primary color** (buttons and links), **Secondary color**, **Accent color** and **Text color**.
-3. Under **Logos**, enter the addresses of your logos: **Logo URL** for the open menu, **Logo URL (collapsed)** for the folded menu, **Logo URL (login)** for the login page.
+3. Under **Logos**, enter the addresses of your logos: **Logo URL** for the open menu and **Logo URL (collapsed)** for the folded menu. **Logo URL (login)** has no effect in a tenant's theme: the login page keeps the platform's logo.
 4. Click **Update**. **Reset** empties the tab again, until you click **Update**.
 :::
 
@@ -129,7 +129,7 @@ The **OpenAEV platform** card describes the deployment:
 | **Platform identifier** | The identifier of the platform |
 | **Version** | The version of the platform. When the image was built with a commit (`OPENAEV_COMMIT`), hover it to see the **Commit hash**, and click it to copy both |
 | **Edition** | **Enterprise** or **Community** |
-| **AI Powered** | The AI provider of the platform, or **Disabled**. The row is hidden when OpenAEV is registered with XTM One |
+| **AI Powered** | The AI provider of the platform, or **Disabled**. The row is hidden when `openaev.xtm.one.url` and `openaev.xtm.one.token` are both set, whether or not the registration with XTM One succeeds |
 | **Remove Filigran logos** | Hides the Filigran logos of the interface, for the whole platform |
 
 The **Tools** card lists the **JAVA Virtual Machine**, **PostgreSQL**, **RabbitMQ** and search engine versions, and whether the **Telemetry manager**, **SMTP** and **IMAP** are on. Only the bootstrap admin, set by `OPENAEV_ADMIN_EMAIL`, sees the versions: it alone carries the [administrator flag](/openaev/concepts/access/). Every other user, a member of an **Admin** group or an administrator mapped by single sign-on included, reads **Not applicable** for **JAVA Virtual Machine**, **PostgreSQL** and **RabbitMQ**, and sees no search engine row. **SMTP** reads **Disabled** when the platform cannot connect to its outgoing mail server (the [spring.mail block](/reference/openaev/configuration/#spring-mail)), and **IMAP** when incoming mail is off or unreachable (the [openaev.mail block](/reference/openaev/configuration/#openaev-mail)).

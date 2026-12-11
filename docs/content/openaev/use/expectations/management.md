@@ -29,7 +29,7 @@ The expectations of an inject decide what its result measures: whether Meridian 
 3. Click **Add expectations**. The **Add expectation in this inject** dialog opens. The button is missing when the action allows no other expectation: each type can be added once, unless the action allows more.
 4. Choose the **Type**. Only the types the action allows are offered, and the dialog fills in the action's defaults for that type. When the action proposes several expectations of one type, each is offered on its own, as its type and its name, until the inject carries it again: a phishing action offers its removed steps as **Manual - Email not opened**, **Manual - Link not clicked** or **Manual - Credentials not submitted**, and a step added back keeps its place in the order of the attack.
 5. Give it a **Name**, and a **Description** if the result needs explaining. A manual expectation is known by its name in [logical chains](/openaev/use/injects/chaining/).
-6. Set the **Expiration time** in **Days**, **Hours** and **Minutes**: how long OpenAEV waits for answers before it fails the expectation. A vulnerability expectation has no expiration time to set.
+6. Set the **Expiration time** in **Days**, **Hours** and **Minutes**: how long OpenAEV waits for answers before it fails the expectation. A vulnerability expectation has no expiration time to set. The expiration time is not the inject's **Execution threshold (minutes)**, which bounds how long the inject waits for its agents to report: see [Agents that do not report](/openaev/use/injects/status/#agents-that-do-not-report).
 7. Set the **Success score**, a whole number from 1 to 100. An answer at or above it is a success. It starts at the score the action proposes, 100 for the built-in actions; a manual expectation whose action proposes none starts at 50.
 8. For prevention, detection and vulnerability, choose the **Expected security platforms**: EDR, XDR, SIEM, SOAR, NDR, EMAIL SECURITY and others. Leave it empty for **Any security platform**.
 9. Choose the **Validation mode**: **All assets (per group) must validate the expectation** or **At least one asset (per group) must validate the expectation**; for persons, **All persons (per team) must validate the expectation** or **At least one person (per team) must validate the expectation**. A vulnerability expectation has no validation mode.
@@ -48,15 +48,15 @@ To change an expectation, open the menu at the end of its line and click **Updat
 | Choice | Effect | When it is wrong |
 | --- | --- | --- |
 | **Expected security platforms** | Only collectors of these kinds answer, and a manual result can be added for these platforms only | With no collector of these kinds, not stopped, that answers this type of expectation, the expectation fails as soon as the inject runs, with **No automated security platform detected** |
-| **Expiration time** | How long the expectation waits. OpenAEV extends a prevention or a detection to twice the polling period of its collectors | Too short, and the expectation fails before the SOC or the collector answers; too long, and the simulation stays open |
-| **Success score** | The score an answer must reach to count as a success | Above what your collectors report, and every answer counts as a failure |
+| **Expiration time** | How long the expectation waits. A prevention or a detection never expires before its collectors have polled twice: OpenAEV raises a shorter time to twice the longest polling period of the collectors expected to answer it | Too short, and the expectation fails before the SOC or the collector answers; too long, and the simulation stays open |
+| **Success score** | The score an answer must reach to count as a success. A collector reports a success or a failure, scored at the success score or 0 | Above the scores you give by hand, and every result you add counts as a failure |
 | **Validation mode** | How the agents of an asset, the assets of a group and the persons of a team add up | "All" fails a group for one missing alert; "at least one" hides a workstation that saw nothing |
 
 The defaults of the platform, when an action sets none, come from its configuration: 1 hour for technical expectations (6 hours when the key is unset), 24 hours for human ones, a success score of 50 for manual ones. An administrator changes them with the keys of the [`openaev.expectation` block](/reference/openaev/configuration/#openaev-expectation).
 
 ## Realign expectations with their action
 
-An inject copies the expectations of its action when you create it, and keeps them when the action changes later. When the action of at least one inject now asks for different expectations, the header of the scenario, simulation or atomic test shows **Review expectations**. Only the type, the validation mode and the expected security platforms count as a change: a different name, score, description or expiration time does not.
+An inject copies the expectations of its action when you create it, and keeps them when the action changes later. When the expectations of at least one inject no longer match those its action proposes, because the action changed in the Threat Arsenal or because you changed them, the header of the scenario, simulation or atomic test shows **Review expectations**. Only the type, the validation mode and the expected security platforms count as a change: a different name, score, description or expiration time does not.
 
 :::steps
 
@@ -82,7 +82,7 @@ The `PowerShell loader` inject of the **Velvet Harbor replay** scenario targets 
 | **Expected security platforms** | EDR |
 | **Validation mode** | **At least one asset (per group) must validate the expectation** |
 
-Since the validation mode and the expected security platforms changed, the scenario's header now shows **Review expectations**: 2 of its 4 injects drifted, the loader and **Fake summit booking request**, whose manual expectation **Reported to the SOC** its email action does not propose. Both changes are deliberate: the engineer clicks **Dismiss**. On the next simulation, the detection succeeds as soon as Meridian EDR's collector reports one alert, and fails after 2 hours without any.
+Since the validation mode and the expected security platforms changed, the scenario's header now shows **Review expectations**: 2 of its 4 injects drifted, the loader and **Fake summit booking request**, whose manual expectation **Reported to the SOC** its email action does not propose. Both changes are deliberate: the engineer clicks **Dismiss**. On the next simulation, the detection succeeds as soon as Meridian EDR's collector reports one alert, and fails after 2 hours without any, or after two polls of the collector if it polls less often than every hour.
 :::
 
 ## What's next

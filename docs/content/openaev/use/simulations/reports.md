@@ -90,7 +90,7 @@ On the **Schedules** tab, click **Add schedule**:
 
 ::screenshot{id=openaev-reports-schedules alt="The Schedules tab of the report: the schedule Monthly, Every month at 1 07:00, in PDF to 1 email, enabled, with the Add schedule button."}
 
-Each run is a generation of its own, listed on **Generations**, and the recipients receive the file attached to an email titled with the platform's name in brackets, `[OpenAEV]` unless your platform has another name, then `Scheduled report:` and the report's name. Recipients outside the platform read everything the report shows: check the subject and the modules before you add them.
+Each run is a generation of its own, listed on **Generations**, and the recipients receive the file attached to an email titled with the application name in brackets, `[OpenAEV API]` unless the `OPENAEV_NAME` variable sets another, whatever the **Platform name** of **Parameters**, then `Scheduled report:` and the report's name. Recipients outside the platform read everything the report shows: check the subject and the modules before you add them.
 
 :::example[Send the CISO the Velvet Harbor posture every month]
 Hélène Marchetti, CISO of Grand Meridian Hotels, wants each month the posture of the chain against Velvet Harbor, without opening OpenAEV. The validation engineer creates:

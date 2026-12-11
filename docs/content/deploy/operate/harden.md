@@ -392,10 +392,14 @@ Set it to `false` if your users do not need it. Without the playground, the [Gra
 `app:graphql:playground:force_disabled_introspection` is `true` by default, but xtm-docker sets it to `false`: signed-in users can then introspect the API, which returns the whole schema.
 
 :::only{opencti=">=7.261127"}
-OpenAEV's Coverage connector needs this key at `false` only with the [secure GraphQL defaults](#secure-graphql-defaults), together with `app:graphql:playground:enabled` at `true`. Otherwise, set it to `true` to refuse the whole schema, `__schema`, even with the playground on. With this key at `true`, without the playground, or with the interface turned off, OpenCTI still answers the `__type` queries of signed-in users unless `app:graphql:secure_by_default` is `true`. A `__type` query reads one type.
+OpenAEV up to 3.261118.0 sent a `__type` query before it registered its Coverage connector: with those releases, keep this key at `false` when the [secure GraphQL defaults](#secure-graphql-defaults) and the playground are on. From 3.261126.1, OpenAEV sends no such query: set the key to `true` to refuse the whole schema, `__schema`, even with the playground on. With this key at `true`, without the playground, or with the interface turned off, OpenCTI still answers the `__type` queries of signed-in users unless `app:graphql:secure_by_default` is `true`. A `__type` query reads one type.
 :::
 
-:::only{opencti="<7.261127"}
+:::only{opencti=">=7.261109 <7.261127"}
+OpenCTI treats `__type` queries, which read one type, like the whole schema, `__schema`: set the key to `true` to refuse every introspection query even with the playground on. Keep it at `false`, and the playground on, while an OpenAEV up to 3.261118.0 registers its Coverage connector: that release sends a `__type` query first.
+:::
+
+:::only{opencti="<7.261109"}
 Set it to `true` to refuse introspection even with the playground on. This key, the playground and the interface only decide on the whole schema, `__schema`: OpenCTI still answers `__type` queries, which read one type, such as the one OpenAEV sends before it registers its Coverage connector.
 :::
 

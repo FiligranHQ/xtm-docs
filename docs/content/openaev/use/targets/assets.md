@@ -24,6 +24,8 @@ An asset is a system an inject acts on: a workstation, a server, a web applicati
 
 When an OpenAEV agent starts on an endpoint, the endpoint appears in :menu[Assets] as a **Host**, named after its hostname, with its **Platform**. The agent then keeps its **Hostname**, **IP Addresses**, **MAC Addresses**, **Architecture** and **Seen IP address** up to date. An agent that reports a MAC address OpenAEV already knows updates that asset instead of creating another one. Addresses you add by hand stay; the agent only adds its own.
 
+An inject can add hosts too: when its injector reports the hosts it found, OpenAEV creates each one it does not know yet as an asset of the tenant. A host is known when its external reference matches, or its hostname with one of its IP or MAC addresses. Two injects that report the same host at the same time, such as two discovery scans of one simulation, create it once.
+
 The **Status** column tells whether the asset can run injects that need an agent:
 
 | Status | Meaning |
@@ -115,7 +117,7 @@ An asset group is what most injects target: one inject on a group runs on each o
 5. To add assets by hand, open the menu at the end of the group's line, choose **Manage assets**, and add them.
 :::
 
-Open the group to check its members: the list shows both kinds. The rule is evaluated each time the group is read, so a host that registers tomorrow and matches it joins the group, and the scenarios that target the group, without anyone editing them. A rule only selects assets of the tenant the group belongs to.
+Open the group to check its members: the list shows both kinds. The rule is evaluated each time the group is read, so a host that registers tomorrow and matches it joins the group, and the scenarios that target the group, without anyone editing them. A rule selects the hosts of the group's own tenant. Read from a view that covers several tenants, the group can also show the matching assets of the other tenants, so keep a rule's tags and names specific to its tenant.
 
 A rule on **Tags** follows the way your team already labels its assets: tag a server `velvet-harbor`, and every group whose rule selects that tag gets it, whatever its category.
 
@@ -128,6 +130,8 @@ A new tenant already holds asset groups by platform and architecture, such as **
 ## Read an asset
 
 Click an asset to open its page. Its header counts its **Agents**, **Findings**, **Injects played** and **Expectations tested**. The **Overview** tab gives its **Asset Information**, its network details, the **Asset groups** it belongs to, its agents, and the findings, expectations and injects that concern it. The **Statistics** tab draws its **Posture score over time** and **Injects played over time**: the asset that keeps failing is the one to look at.
+
+A script reads the same addresses through the API: the asset and endpoint searches, `POST /api/assets/search` and `POST /api/endpoints/search`, return the `asset_ips`, `asset_seen_ip` and `asset_mac_addresses` of each asset.
 
 :::example[Prepare the assets of the Velvet Harbor replay]
 At Grand Meridian Hotels, the OpenAEV agent runs on the front-desk workstations of its hotels in France and Spain, from `fd-paris-01` to `fd-barcelona-03`, and on the booking servers `booking-db-01` and `booking-web-01`, tagged `velvet-harbor`: they appear as **Host** assets, **Active**. The validation engineer then adds by hand:
@@ -150,6 +154,18 @@ Last, the asset group **Velvet Harbor targets**, with the **Rule** **Tags** cont
 :::
 
 ::screenshot{id=openaev-asset-detail alt="The page of fd-barcelona-03: one agent, no injects played yet, its description, criticality Medium and tag front-desk, its network details, the asset groups it falls in, Front desk workstations among them, and its Active OpenAEV agent."}
+
+## Read the results of an asset group
+
+An asset group's page shows how the group held up against the injects that targeted it, in simulations and atomic tests. Open :menu[Asset groups] and click the group. Its header counts its **Assets**, **Findings**, **Injects played** and **Expectations tested**. The **Overview** tab gives its **Rules**, its **Assets**, then the **Findings**, **Expectations** and **Injects played** that concern it; the **Statistics** tab draws its **Posture score over time** and **Injects played over time**.
+
+The **Expectations** list gives each run of an inject one row per member asset, and one highlighted row whose **Target** reads **Asset group (overall)**: the result of the group as a whole, computed from the rows of its assets. The **Target** column tells them apart; then come the **Inject**, the **Security platforms** whose results scored the row, the **Type**, the **Result**, the **Score** out of the expected score, and the **Date**. On the **Asset group (overall)** row, **Security platforms** gathers the platforms that reported on its assets, agentless assets included. Click a row to open the result of its inject on that target.
+
+::screenshot{id=openaev-asset-group-expectations alt="The Expectations of the asset group Booking servers after the booking database export: a highlighted Asset group (overall) row and a row for booking-db-01 for each of prevention and detection, with Meridian EDR in their Security platforms."}
+
+:::example[Check the booking servers after the export test]
+The validation engineer of Grand Meridian Hotels runs the atomic test `Booking database export on Booking servers` on the asset group **Booking servers**, which holds `booking-db-01`. Once Meridian EDR has answered, the group's **Expectations** show, for **Prevention** and for **Detection**, a row whose **Target** is `booking-db-01` and a highlighted **Asset group (overall)** row, all with Meridian EDR under **Security platforms**. When `booking-web-01` joins the group, the next run adds its own rows, so a server the EDR missed is named on its row, not hidden in the group's result.
+:::
 
 ## What's next
 

@@ -75,7 +75,7 @@ A proxy that decrypts HTTPS presents certificates signed by its own authority. G
 
    On Docker Swarm with several nodes, or with Portainer on another host, the file must also exist at that path on the host of each integration: share the folder, or keep the integrations on the host of XTM Composer.
 
-   On Kubernetes, nothing to add: XTM Composer puts the bundle in a Secret named after the integration's Deployment, `<deployment>-proxy-ca` cut to 63 characters, and mounts it from there. From XTM Composer 3.261121.0, when the integration's name is not a valid Kubernetes name, such as one longer than 63 characters, the Deployment name ends with 8 characters of a hash. The Secret stays `<deployment>-proxy-ca` cut to 63 characters: for a name longer than 63 characters, it has the name of the Deployment. See the naming rule in [XTM Composer architecture](/deploy/integrations/architecture/).
+   On Kubernetes, nothing to add: XTM Composer puts the bundle in a Secret named after the integration's Deployment, `<deployment>-proxy-ca` cut to 63 characters, and mounts it from there. From XTM Composer 3.261121.0, when the integration's name is not a valid Kubernetes name, such as one longer than 63 characters, the Deployment name ends with 8 characters of a hash. The Secret stays `<deployment>-proxy-ca` cut to 63 characters: for a name longer than 63 characters, it usually has the name of the Deployment, or that name followed by `-p` when the cut fell on two separators, such as ` (`. See the naming rule in [XTM Composer architecture](/deploy/integrations/architecture/).
 
 3. Restart XTM Composer, then recreate the integrations as in the previous procedure.
 :::

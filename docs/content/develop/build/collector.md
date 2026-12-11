@@ -17,7 +17,7 @@ This page builds a collector for a security tool OpenAEV has no collector for: t
 
 ## Before you start
 
-- An OpenAEV 3.261204.0 platform, here at `https://openaev.example.com`, and the identifier of the tenant the collector serves: the address of the interface shows it after the host, and a platform with one tenant has the default tenant, `2cffad3a-0001-4078-b0e2-ef74274022c3`.
+- An OpenAEV 3.261207.1 platform, here at `https://openaev.example.com`, and the identifier of the tenant the collector serves: the address of the interface shows it after the host, and a platform with one tenant has the default tenant, `2cffad3a-0001-4078-b0e2-ef74274022c3`.
 - A user for the collector, with a role that grants **Manage tenant settings**, **Manage security platforms** and **Manage assessment**, and its API token from its profile.
 - Injects that run through an implant, with the OpenAEV agent or an executor of your EDR, and that carry **Detection** or **Prevention** expectations: the collector matches the name of the implant's process.
 - The API of your tool. Here, `https://alerts.example.com/api/alerts?parent_process=<name>` returns the alerts whose process tree holds that name, each with `id`, `title`, `action` (`blocked` or `detected`), `created_at` and `url`.
@@ -41,7 +41,7 @@ requests~=2.33
 
 ## Register with a security platform
 
-The verdicts carry the name of a security platform. The collector creates its own once, keyed on the collector's identifier, then registers with it at every run: each registration is also its heartbeat, and the interface shows it as stopped after two minutes without one.
+The verdicts carry the collector's name, and its security platform gives them their logo and link. The collector creates its own once, keyed on the collector's identifier, then registers with it at every run: each registration is also its heartbeat, and the interface shows it as stopped after two minutes without one.
 
 `src/main.py`, first part:
 
@@ -202,9 +202,9 @@ if __name__ == "__main__":
 :::steps
 1. Generate the collector's identifier once, and keep it: `python3 -c 'import uuid; print(uuid.uuid4())'`.
 2. Set the variables and start the collector, as in the example below. It prints the number of verdicts at each run.
-3. In OpenAEV, open :menu[Integrations], **Deployed** tab. The collector shows under its name, **Started**, with the time of its last run.
+3. In OpenAEV, open :menu[Integrations], **Active** tab. The collector shows under its name, **Running**, with the time the platform last heard from it.
 
-   ::screenshot{id=openaev-integrations-collectors-deployed alt="The Deployed tab of Integrations filtered on collectors lists each collector with its status and the time the platform last heard from it, next to the built-in expectation managers."}
+   ::screenshot{id=openaev-integrations-collectors-deployed alt="The Active tab of Integrations filtered on collectors lists each collector with its status and the time the platform last heard from it, next to the built-in expectation managers."}
 
 4. Open :menu[Security platforms]: **Meridian SOC** is there, of type SIEM.
 :::

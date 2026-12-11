@@ -1,6 +1,6 @@
 ---
 title: Review what your injects discovered
-description: Find the vulnerabilities, open ports, accounts and credentials your injects extracted, see which asset carries each one and every time an inject found it, and read a CVE's context.
+description: Find the vulnerabilities, weaknesses, open ports, accounts and credentials your injects extracted, see which asset carries each one and every time an inject found it, and read a CVE's context.
 doc_type: how-to
 products:
   - openaev
@@ -24,30 +24,32 @@ A finding is one fact an inject discovered on your environment: a CVE on a serve
 
 When an inject's output arrives, its parser turns each value it recognizes into a finding, with a type. A finding is one value of one type in one place: an asset, a person for what a phishing captures, or no known place when the output names no asset the platform knows. Such a finding, like a person's, has no asset on its line. When an inject finds it again in that place, the same inject or another one, in a simulation or an atomic test, OpenAEV records a new occurrence of the finding and moves its last-seen date, instead of creating a second one. The :menu[Findings] list shows each finding on its own line: the same value found on two assets reads as two lines, one per asset.
 
-Deleting the inject, the simulation or the atomic test that found a finding keeps the finding, its dates and its occurrences. The occurrence then reads **No longer linked to an inject**, and so does an occurrence of a simulation you reset, until a new run finds the value again.
+Deleting the inject, the simulation or the atomic test that found a finding keeps the finding, its dates and its occurrences. The occurrence then reads **No longer linked to an inject**. Resetting a simulation or launching an atomic test again unlinks its occurrences the same way. When the next run finds the value again, it adds a new occurrence.
 
 | Kind | Types |
 | --- | --- |
-| Vulnerabilities | CVE, enriched with the CVSS score and the CISA catalog; Vulnerability, a named vulnerability with its status |
+| Vulnerabilities | CVE, enriched with the CVSS score and the CISA catalog; Vulnerability, a named vulnerability with its status; Weakness, a weakness that is not a CVE, such as a weak certificate or a weak configuration |
 | Network | IPv4, IPv6, Port, PortsScan |
 | Accounts and secrets | Credentials, Username, AdminUsername, Email, Sid, Group, Computer |
 | Active Directory | Delegation, PasswordPolicy, KerberoastableAccount, AsreproastableAccount, AccountWithPasswordNotRequired |
 | Files | File, Share |
 | Free values | Text, Number, Action output (the raw output of the action) |
 
+A **Weakness** finding is known by its name, whatever its letter case. The action reports a severity with it, but the same weakness found again on the same asset with another severity is a new occurrence, not a second finding. A **Text** value an injector sends with the identifier of the asset it was found on is attached to that asset; without one, it has no known place.
+
 ## List the findings
 
 :::steps
 
 1. Open :menu[Findings]. Each line is one value of one type in one place, with the **Asset** it was found on, **First seen** and **Last seen**. A finding about a person, such as a password a phishing captured, has no asset on its line. The list starts with the most recently seen.
-2. Narrow it: type part of a value in the search bar, or filter on **Type**, the first or last seen date, **Assets** or **Asset groups**. The list keeps your filters.
+2. Narrow it: type part of a value in the search bar, or of the inject, simulation or scenario that found it, or filter on **Type**, the first or last seen date, **Assets** or **Asset groups**. The list keeps your filters.
 3. Click a line to open the finding.
 
 :::
 
-A filter on **Asset groups** finds the findings of the assets in the group, whether you added the asset to the group or it matches the filter of a dynamic group, and whatever the inject targeted. **Empty** and **Not empty** only count the groups an asset was added to.
+A filter on **Asset groups** finds the findings of the assets in the group, whether you added the asset to the group or it matches the filter of a dynamic group, and whatever the inject targeted. **Empty** and **Not empty** only count the groups an asset was added to. In :menu[Findings], the filter offers every asset group of your tenant, even one with no finding yet; in the **Findings** tab of a simulation, a scenario or an inject's result, it offers the groups their injects target.
 
-::screenshot{id=openaev-findings-list alt="The Findings list, one line per value and asset: the credential ni****** the phishing exercise captured, with no asset, two Ports scan findings, 10.20.8.21:443 (https) and 10.20.8.15:5432 (postgresql), the CVE CVE-2021-42013 and the masked credential booking_app:Su******, the last four on the asset booking-web-01, with their first and last seen dates."}
+::screenshot{id=openaev-findings-list alt="The Findings list, one line per value and asset: the credential ni****** the phishing exercise captured, with no asset, two Ports scan findings, 10.20.8.21:443 (https) and 10.20.8.15:5432 (postgresql), the CVE CVE-2021-42013, the Weakness TLS certificate signed with SHA-1 and the masked credential booking_app:Su******, the last five on the asset booking-web-01, with their first and last seen dates."}
 
 The same list, limited to its scope, is in the **Findings** tab of a simulation, of a scenario (every simulation of the scenario together) and of an inject's result, and on the page of an endpoint.
 
@@ -68,7 +70,7 @@ The vulnerability data comes from the CVE taxonomy of the platform: a CVE it doe
 
 A finding whose type holds a password, a hash or a key is sensitive. OpenAEV masks its secret part wherever it shows it: the lists, the finding's page, the results of injects, dashboards, widgets and the reports made from them.
 
-- Only the secret part is masked: a credential `booking_app:Summit2026!` reads `booking_app:Su******`. The account stays visible, because it tells you which account is exposed.
+- Only the secret part of a credential an action reports as account and secret is masked: `booking_app:Summit2026!` reads `booking_app:Su******`. The account stays visible, because it tells you which account is exposed. A credential a phishing captured is masked whole, account included, such as `ni******`.
 - The mask keeps the first two characters, so you recognize a secret you already know, and has a fixed width, so it does not give away the length. A secret shorter than five characters is masked entirely.
 - **PasswordPolicy** values are never masked: they name a policy setting, not a secret. Kerberoastable and ASREPRoastable accounts show the account name only.
 
@@ -77,7 +79,7 @@ Search, filters, sorting, notification triggers and dashboards work on the maske
 The platform keeps the full value in its database, for deduplication and attack paths. Protect the database and its backups like any store of credentials.
 
 :::example[Find out what the booking web front gives away]
-On 12 April 2026, the validation engineer of Grand Meridian Hotels runs the atomic test **Booking web front discovery on booking-web-01**. Its action replays what Velvet Harbor learned on the web front of the booking system, and its output parser turns what it prints into findings. The engineer opens :menu[Findings]: four of its lines come from this test, all on the asset `booking-web-01`; the fifth, `ni******`, is the account the phishing exercise of the front desks captured. Two **Ports scan** findings show that the web front reaches the booking database, `10.20.8.15:5432 (postgresql)`, and a **Credentials** finding reads `booking_app:Su******`: the database account of the booking application, found in a configuration file.
+On 12 April 2026, the validation engineer of Grand Meridian Hotels runs the atomic test **Booking web front discovery on booking-web-01**. Its action replays what Velvet Harbor learned on the web front of the booking system, and its output parser turns what it prints into findings. The engineer opens :menu[Findings]: five of its lines come from this test, all on the asset `booking-web-01`; the sixth, `ni******`, is the account the phishing exercise of the front desks captured. Two **Ports scan** findings show that the web front reaches the booking database, `10.20.8.15:5432 (postgresql)`, and a **Credentials** finding reads `booking_app:Su******`: the database account of the booking application, found in a configuration file. A **Weakness** finding, `TLS certificate signed with SHA-1`, is no CVE but a debt of the web front's configuration, which the next run of the test finds again as an occurrence of the same finding.
 
 The engineer opens the **CVE** finding `CVE-2021-42013`. Its **Vulnerability** panel gives a **CVSS Version 3.1** score of 9.8, shows it in **CISA's Known Exploited Vulnerabilities Catalog** with its **Required Action**, and its remediation asks for Apache HTTP Server 2.4.51 or later. Its **Target** is `booking-web-01`, and **Also detected on :** shows the atomic test that found it, with the date it was seen. The engineer sends the three findings to Hélène Marchetti, the CISO: from the web front, an attacker reaches the booking database with a valid account.
 :::

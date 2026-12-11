@@ -97,10 +97,12 @@ Without that proof, the expiration closes the expectation as untested instead of
 - a result line of the **Expectations Expiration Manager** says why: `Untested: never ran`, `Untested: execution error` or `Untested: timed out`;
 - the score of its asset or asset group counts only the tested targets. When no target was tested, the group carries `Untested: no target tested` and no score.
 
+`Untested: timed out` follows a **Timeout** trace, such as the one an inject gets when it stays pending past its execution threshold. That threshold is the inject's own **Execution threshold (minutes)**, else the default of its injector contract, else the platform's **Inject execution threshold**: see [Agents that do not report](/openaev/use/injects/status/#agents-that-do-not-report).
+
 A vulnerability expectation does not expire while its inject is still queuing, pending or executing, unless the OpenAEV agent of its target has already sent the trace that completes its run. Untested is never final: a successful execution trace that arrives later scores the expectation again.
 
 :::example[Score the PowerShell loader on the front-desk group]
-The `PowerShell loader` inject of Grand Meridian Hotels runs on the asset group **Front desk workstations**, five endpoints with one agent each. It expects a **Prevention** with **At least one asset (per group) must validate the expectation**, and a **Detection** with **All assets (per group) must validate the expectation**, both from an **EDR**, success score 100.
+The `PowerShell loader` inject of Grand Meridian Hotels runs on the asset group **Front desk workstations**, four endpoints with one agent each. It expects a **Prevention** with **At least one asset (per group) must validate the expectation**, and a **Detection** with **All assets (per group) must validate the expectation**, both from an **EDR**, success score 100.
 
 The Nice workstation is off that night: its agent is inactive, so it gets no expectation. Meridian EDR's collector reports a block on `fd-madrid-02` and alerts on Madrid and Paris; Barcelona sends nothing. The group's prevention is **Prevented** at once: one asset is enough. Its detection stays **Pending** until the hour runs out, then Barcelona expires as **Not Detected**, and the group reads **Not Detected**. The SOC manager learns that one front desk raised no alert at all.
 :::

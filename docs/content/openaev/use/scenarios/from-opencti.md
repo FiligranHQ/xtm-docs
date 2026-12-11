@@ -12,7 +12,7 @@ migrated_from:
   - openaev:/usage/scenario/security-coverage/
 ---
 
-When the SOC creates an automated security coverage on a threat in OpenCTI, OpenAEV receives it and builds a scenario on its own: one inject per technique of the threat, run on the assets of the platforms the coverage names, at the recurrence it sets. After each simulation, the scores go back to the coverage in OpenCTI. This page explains what OpenAEV builds, how to aim it at the right endpoints, how to fill the techniques it cannot test, and where the results go. The coverage itself is created in OpenCTI: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
+When the SOC creates an automated security coverage on a threat in OpenCTI, OpenAEV receives it and builds a scenario on its own: injects for each technique of the threat, run on the assets of the platforms the coverage names, at the recurrence it sets. After each simulation, the scores go back to the coverage in OpenCTI. This page explains what OpenAEV builds, how to aim it at the right endpoints, how to fill the techniques it cannot test, and where the results go. The coverage itself is created in OpenCTI: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
 
 ## Before you start
 
@@ -40,7 +40,7 @@ The injects come from the entities the threat holds:
 
 | In the coverage | Inject OpenAEV creates |
 | --- | --- |
-| An attack pattern that OpenAEV knows, with a payload for the platforms to test | One inject per technique, named `[T1059.001] PowerShell - ` followed by the payload |
+| An attack pattern that OpenAEV knows, with a payload for the platforms to test | One inject per payload the asset groups need, named `[T1059.001] PowerShell - ` followed by the payload: a technique tested on a Windows group and on a Linux group with two different payloads gets two injects |
 | An attack pattern with no payload for a platform and architecture to test | A placeholder, disabled: `[T1566.001] Placeholder - Windows x86_64` |
 | An attack pattern OpenAEV does not know | A placeholder, disabled: `[T1566.001] Placeholder` |
 | A domain name indicator | `Resolve DNS` followed by the domain, run on the endpoints |
@@ -89,9 +89,9 @@ Each simulation of the scenario runs like any other: see [Run a simulation and r
 - a score per metric, prevention, detection, vulnerability and human response: the share of expectations met, from 0 to 100;
 - a score for each attack pattern, domain name and file the injects tested, linked to the coverage by a **has covered** relationship;
 - a score per security platform that reported, such as your EDR, so OpenCTI shows which tool caught what;
-- the validity dates: from the start of the simulation to the expiry of its last expectation.
+- the validity dates: from the start of the simulation to the start of the next simulation of the scenario, or to the next run its schedule plans.
 
-A technique with no score in OpenCTI had no inject that ran: a placeholder, or an inject disabled by hand. The link in OpenCTI opens the scenario in OpenAEV.
+A technique with no score in OpenCTI had no inject that ran under its own ID: a placeholder, an inject disabled by hand, or a parent technique tested only through the payload of one of its sub-techniques. The link in OpenCTI opens the scenario in OpenAEV.
 
 When the **Duration** of the coverage ends, the scenario stops running. A refresh of the coverage in OpenCTI schedules it again.
 

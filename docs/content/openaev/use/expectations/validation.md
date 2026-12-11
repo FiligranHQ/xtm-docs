@@ -32,7 +32,7 @@ An exercise planner follows the human side of a simulation from one screen, the 
 3. Click the expectation under the team. Its chip says **Pending validation**, or the result already recorded with its score. A drawer opens, with the validation mode of the expectation.
 4. Under **Team**, set the **Score**, or choose **Success** or **Failed** in **Status**. The expected score shows under the field. The score of the team is copied to every person of the team.
 5. To score a person differently, set their own **Score** under **Persons**. The team's result is then computed from its persons, with the validation mode.
-6. Click **Validate** under the score you set: the team and each person have their own button, and each saves only its own score.
+6. Click **Validate** under the score you set: the team and each person have their own button. Validate the team first: its score replaces the score of every person. Then validate each person you score differently.
 
 :::
 

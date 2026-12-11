@@ -15,8 +15,8 @@ OpenAEV tells you when something you follow happens, so you do not have to check
 
 ## Before you start
 
-- Triggers are personal: every user creates their own, and they notify only them. To watch scenarios, simulations, injects, teams, players or vulnerabilities, no capability is needed; to watch findings, assets, payloads or the other types, your role must let you list them. A trigger only tells you about what you can read: see [Who gets notified](#who-gets-notified).
-- To subscribe from a scenario's page, your role has **Manage assessment**, or your group holds the scenario's **Manage+Delete** grant.
+- In the interface, triggers are personal: every user creates their own, and they notify only them. Through the API, an administrator can also send a trigger to other users or to groups. To watch scenarios, simulations, injects, teams, players or vulnerabilities, no capability is needed; to watch findings, assets, payloads or the other types, your role must let you list them. A trigger only tells you about what you can read: see [Who gets notified](#who-gets-notified).
+- To subscribe from a scenario's page, your role has **Manage assessment**, or your group holds the scenario's **Manage+Delete** or **Launch** grant.
 - The notifiers you can choose are set by an administrator, with **Manage tenant settings**: see [Set the notifiers](#set-the-notifiers). Every tenant has two built-in notifiers: **User interface** and **Default mailer**.
 
 ## How a notification is made

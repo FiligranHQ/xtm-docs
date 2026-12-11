@@ -32,15 +32,36 @@ A scenario is the plan, and each simulation launched from it takes a copy of its
 3. Click the action's card. Its configuration form opens.
 4. Under **General**, give the inject a **Title**, and optionally a **Description** and **Tags**.
 5. Under **Scheduling**, set the **Days**, **Hours** and **Minutes** after the start of the simulation when the inject runs. The total of the three cannot be negative: OpenAEV refuses the inject with the message `inject_depends_duration: The value must be positive`, and does not save it.
-6. Choose the targets. For an action on people, under **Targeted teams**, click **Modify target teams** and pick the teams, or turn on **All teams**. For an action on endpoints, pick the **Assets** or **Asset groups** under **Inject data**. A field marked as required must be filled.
-7. Under **Inject data**, fill in what the action needs: the subject and body of an email, the arguments of a command. Click **Available variables**, then click a variable, such as the first name of each person, to copy it, and paste it in the field. The email editor may turn a pasted variable such as `${user.email}` into a link: OpenAEV removes the link inside the variable and replaces the variable as usual when it sends the email. An argument that takes a file is a list of the platform's [documents](/openaev/use/components/documents/): pick the file there. Some actions ask for asset groups or tags as an argument: pick them in their list. Asset groups picked there are a value passed to the action, not targets: OpenAEV computes no expectation on their assets. The reset button puts back the action's defaults. For a command that runs in `cmd`, an argument value cannot hold a double quote (`"`): see [When a command is refused](#when-a-command-is-refused).
-8. Under **Inject expectations**, check the expectations the action proposes, and change or add some. See [Set the expectations of an inject](/openaev/use/expectations/management/).
-9. Under **Inject documents**, attach files when the action sends them.
-10. Click **Create**.
+6. Under **Execution**, leave **Execution threshold (minutes)** on **Default**, or set how long this inject waits for its result: see [Set how long an inject waits for its result](#set-how-long-an-inject-waits-for-its-result).
+7. Choose the targets. For an action on people, under **Targeted teams**, click **Modify target teams** and pick the teams, or turn on **All teams**. For an action on endpoints, pick the **Assets** or **Asset groups** under **Inject data**. A field marked as required must be filled.
+8. Under **Inject data**, fill in what the action needs: the subject and body of an email, the arguments of a command. Click **Available variables**, then click a variable, such as the first name of each person, to copy it, and paste it in the field. The email editor may turn a pasted variable such as `${user.email}` into a link: OpenAEV removes the link inside the variable and replaces the variable as usual when it sends the email. An argument that takes a file is a list of the platform's [documents](/openaev/use/components/documents/): pick the file there. Some actions ask for asset groups or tags as an argument: pick them in their list. Asset groups picked there are a value passed to the action, not targets: OpenAEV computes no expectation on their assets. The reset button puts back the action's defaults. For a command that runs in `cmd`, an argument value cannot hold a double quote (`"`): see [When a command is refused](#when-a-command-is-refused).
+9. Under **Inject expectations**, check the expectations the action proposes, and change or add some. See [Set the expectations of an inject](/openaev/use/expectations/management/).
+10. Under **Inject documents**, attach files when the action sends them.
+11. Click **Create**.
 
 :::
 
 The inject appears in the list with the status **Enabled**. To add several actions at once, tick their cards in the picker and click **Add 2 injects**, or the number you selected: they are created with the action's defaults and show **Missing content** until you fill in their mandatory fields.
+
+## Set how long an inject waits for its result
+
+An inject of a scenario or a simulation waits a limited time for its result once it is sent: its execution threshold. Past it, each agent that did not report gets a **Timeout** trace, so does an inject without agents such as a network scan, and OpenAEV computes the status of the inject. See [Agents that do not report](/openaev/use/injects/status/#agents-that-do-not-report). OpenAEV takes the first value set among:
+
+1. The inject's own **Execution threshold (minutes)**, under **Execution** in its form.
+2. The **Default execution threshold (minutes)** of its action's injector contract: see [Create your own actions from an injector's contracts](/openaev/use/injectors/#create-your-own-actions-from-an-injector-s-contracts).
+3. The platform's **Inject execution threshold**, 10 minutes by default: see [Tune inject execution and agents](/openaev/administer/parameters/#tune-inject-execution-and-agents).
+
+**Execution threshold (minutes)** takes a whole number from 1 to 1440. Out of that range, the form shows **The value must be between 1 and 1440**. Empty the field to come back to **Default**. A simulation launched from the scenario takes the value of each inject, and **Duplicate** copies it. An [atomic test](/openaev/use/atomic-testing/) has no such field: it follows its contract's default, then the platform's value.
+
+Raise the value for an inject whose injector takes long to answer, such as an Nmap scan of a large network. It gives no more time to the OpenAEV implant that runs an action on an endpoint: the implant stops at the platform's **Inject execution threshold**, and an EDR executor stops trying to send it before that value. For a long action on endpoints, raise the platform's value instead. Lower the value when you want a quicker verdict: an agent that does not report gets its **Timeout** sooner.
+
+:::example[An hour for the network scan, five minutes for the beacon]
+Example CERT's platform keeps the **Inject execution threshold** of 10 minutes. In **Velvet Harbor replay**, the validation engineer adds a scan of the 300 hosts of Grand Meridian's front-desk network, from the Nmap injector. Under **Execution**, they set **Execution threshold (minutes)** to `60`: the scan gets an hour, and the other injects keep 10 minutes.
+
+The **HTTPS beacon** calls the look-alike booking domain and gives up after 5 seconds. The engineer opens it with **Update** and sets `5`: a front-desk workstation that has not reported after 5 minutes gets its **Timeout** then, not after 10.
+:::
+
+::screenshot{id=openaev-injects-execution-threshold alt="The Execution section of the HTTPS beacon inject, between Scheduling and the targets: Execution threshold (minutes) set to 5, with the helper that says an empty field uses the injector contract default, then the platform setting."}
 
 ## Manage the injects
 

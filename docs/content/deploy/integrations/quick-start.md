@@ -77,7 +77,7 @@ The catalog no longer says that deploying requires the installation of the Integ
 1. In the catalog, click **Deploy** on an integration whose settings you have, for example one that needs no API key.
 2. Fill the form and click **Create**. The instance opens, stopped.
    - In OpenCTI: a **Display name**, from which OpenCTI derives the **Instance name**, and the account the connector writes as, with **Automatically create a service account** or an existing **Service account responsible for data creation**.
-   - In OpenAEV: a **Display name**; the **Instance name** shows the integration's catalog name and cannot be changed.
+   - In OpenAEV: a **Display name**; the **Instance name** shows the integration's slug in the catalog and cannot be changed.
 3. Click **Start**.
 
    :::verify

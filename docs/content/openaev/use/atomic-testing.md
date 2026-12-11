@@ -58,6 +58,8 @@ The agents no longer receive the jobs still waiting for them, and the test ends 
 
 The **Overview** tab scores the test like a simulation: a gauge per axis, and each target with its results. The test is done when every expectation is answered or has expired: 1 hour by default for detection and prevention, as [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires) explains. See [Read the results](/openaev/use/simulations/#read-the-results).
 
+An atomic test waits a limited time for its agents to report, its execution threshold. The atomic test form has no field for it, unlike an inject of a scenario. The test follows the **Default execution threshold (minutes)** of its action's injector contract, when the contract sets one, else the platform's **Inject execution threshold**, 10 minutes by default. Past it, each agent that did not report gets a **Timeout** trace, and the test takes its final status. To give a long action more time, such as an Nmap scan of a large network, run it as an inject of a scenario and set its **Execution threshold (minutes)**. See [Time limits](/openaev/use/injects/status/#time-limits).
+
 The header of the test names who ran it, **Launched by**, next to the start date, the end date and the duration of the run.
 
 ::screenshot{id=openaev-atomic-testing-booking-db alt="The atomic test Booking database export on booking-db-01: Prevented and Detected by Meridian EDR, its status Error because the EDR killed the payload as it ran, with who launched it, its start and end dates and its duration."}
@@ -76,7 +78,7 @@ A network scan such as Nmap or Nuclei can aim at addresses typed by hand instead
 ## Relaunch it or run it on a schedule
 
 - **Relaunch now** runs it again. The new run replaces the previous one: its results are deleted, but the findings it produced are kept, no longer linked to the test, and the **Findings** tab lists only what the new run finds. When the action changed in the Threat Arsenal since the test was created, and you can manage the test, the dialog shows **Realign expectations to the current action before relaunching**, ticked by default. Untick it to keep the expectations you customized.
-- **Scheduling** opens the same dialog as for a scenario: **Once**, **Hourly**, **Daily**, **Weekly** or **Monthly**, a **Start date** and an **End date (optional)**. The header then reads **Scheduled**, and **Stop** removes the schedule. **Scheduled by** names who saved the schedule, and each scheduled run is **Launched by** them. OpenAEV launches the test a minute before each time, unless the previous run is still waiting to start.
+- **Scheduling** opens the same dialog as for a scenario: **Once**, **Hourly**, **Daily**, **Weekly** or **Monthly**, a **Start date** and an **End date (optional)**. The header then reads **Scheduled**, and **Stop** removes the schedule. **Scheduled by** names who saved the schedule, and each scheduled run is **Launched by** them. OpenAEV launches the test a minute before each time, unless the previous run is still **Queued** or **Pending**: waiting to start, or waiting for the reports of its agents.
 
 To schedule a test through the API, give its recurrence as a Spring cron of six fields, seconds first, read in UTC, such as `0 0 2 * * *`, or as an ISO 8601 period such as `P1D`. OpenAEV refuses another expression, such as a five-field Unix cron, with an error that names these two forms.
 

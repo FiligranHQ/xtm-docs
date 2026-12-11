@@ -30,7 +30,7 @@ Taxonomies are the reference data a tenant classifies its work with: tags on sce
 | **Kill chain phases** | The attack patterns, by stage of the attack, such as Initial Access or Execution | The MITRE ATT&CK collector, and your own entries |
 | **Vulnerabilities** | Threat arsenal actions, by Common Vulnerabilities and Exposures (CVE) identifier, with their score, their entry in the CISA catalog and the products they affect | The NVD CVE collector, and your own entries |
 
-Collectors fill the tenant they work for. In xtm-docker, the MITRE ATT&CK and NVD CVE collectors fill the default tenant: a new tenant starts with seven sample vulnerabilities and no attack pattern until a collector runs for it. See [Connect the integrations of a tenant](/openaev/administer/multi-tenancy/#connect-the-integrations-of-a-tenant).
+Collectors fill the tenant they work for. In xtm-docker, the MITRE ATT&CK and NVD CVE collectors fill the default tenant: a new tenant starts with seven sample vulnerabilities. Its attack patterns come from the MITRE ATT&CK collector once it runs for the tenant. Before that, the tenant holds only the techniques you add and those its content uses: the starter scenarios OpenAEV imports when it creates the tenant, the scenarios and payloads you import, and the payloads you install from the catalog. A payload from the catalog names a technique it adds by its identifier, until the collector completes it. See [Connect the integrations of a tenant](/openaev/administer/multi-tenancy/#connect-the-integrations-of-a-tenant).
 
 ## Add a tag
 

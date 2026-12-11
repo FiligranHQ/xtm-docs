@@ -53,7 +53,7 @@ The scenario opens, on the scenario assistant when you selected it. A time-based
 
 Each inject is one action of the attack: a payload run on endpoints, an email, an SMS, a media article, a manual step. Three ways fill a scenario:
 
-- **By hand**: on the **Injects** tab, click **Create** and pick an action from the Threat Arsenal. See [Injects](/openaev/use/injects/).
+- **By hand**: on the **Injects** tab, click **Create** and pick an action from the Threat Arsenal. See [Injects](/openaev/use/injects/). Under **Execution**, an inject can wait longer, or less, than the platform's time limit for its result, such as a scan of a large network: see [Set how long an inject waits for its result](/openaev/use/injects/#set-how-long-an-inject-waits-for-its-result).
 - **With the scenario assistant**, from techniques: below.
 - **From a spreadsheet**: see [Import a timeline of injects from a spreadsheet](/openaev/use/scenarios/import/).
 
@@ -90,7 +90,7 @@ For injects that reach people, click **Configuration** in the header. The **Scen
 
 A scheduled scenario reads **Scheduled** in its header and in the list. Its header also names the last user who set its schedule, **Scheduled by** and their name: the simulations of the schedule are launched in their name. A scenario that OpenCTI schedules from a security coverage names the account that sent the coverage, until someone sets its schedule by hand. OpenAEV creates each simulation a minute before its time, never before the **Start date**. **Stop** removes the schedule; **Launch now** runs it once more without changing it.
 
-Each simulation is a copy: changing its injects does not change the scenario, and changing the scenario changes only the simulations to come. The teams of the platform and the documents are shared; a team created only for this scenario is copied into each simulation. See [Run a simulation and read its results](/openaev/use/simulations/).
+Each simulation is a copy: changing its injects does not change the scenario, and changing the scenario changes only the simulations to come. Each inject keeps its schedule and its **Execution threshold (minutes)**. The teams of the platform and the documents are shared; a team created only for this scenario is copied into each simulation. See [Run a simulation and read its results](/openaev/use/simulations/).
 
 Without the Enterprise Edition, a launch fails when an inject would run through an executor that requires it, such as a third-party EDR.
 
@@ -120,7 +120,7 @@ To find a scenario:
 - Search by name, or filter on **Category**, **Severity**, **Recurrence**, **Kill chain phase**, **Tags** or **Updated at**. The list keeps your filters for your next visit.
 - With the cards, choose **Name** or **Updated** under **Sort by**. With the table, click the **Name** column to sort.
 - **Export this list** downloads the scenarios shown as a CSV file.
-- In the table, tick scenarios, or the box of the header for all of them, then **Delete** to delete them at once. It needs **Delete assessment**.
+- In the table, tick scenarios, or the box of the header for all of them, then **Delete** to delete them at once. The boxes show with **Manage assessment**, and the delete needs **Delete assessment**.
 
 ::screenshot{id=openaev-scenarios-list alt="The Scenarios page as cards: the Velvet Harbor scenarios and the front-desk phishing, with their domains, their last run and their platforms, and the facets on the left."}
 
