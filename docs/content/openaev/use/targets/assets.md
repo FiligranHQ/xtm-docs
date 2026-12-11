@@ -1,12 +1,12 @@
 ---
 title: Add the assets your simulations target
-description: Let OpenAEV agents register your endpoints, describe your other assets by category, reclassify them in bulk, import them from a CSV file, and gather assets in asset groups by hand or by rule.
+description: Register your endpoints with agents, describe your other assets by category, import them, gather them in asset groups by hand or by rule, link them to each other and explore them in the graph.
 doc_type: how-to
 products:
   - openaev
 personas: [validation-engineer]
 owner: docs-openaev
-last_reviewed: 2026-11-18
+last_reviewed: 2026-12-01
 migrated_from:
   - openaev:/usage/assets/
 ---
@@ -17,7 +17,7 @@ An asset is a system an inject acts on: a workstation, a server, a web applicati
 
 ## Before you start
 
-- Your role has **Access assets** to see :menu[Assets] and :menu[Asset groups], **Manage assets** to create, import and change assets and groups, and **Delete assets** to delete them.
+- Your role has **Access assets** to see :menu[Assets] and :menu[Asset groups], **Manage assets** to create, import and change assets and groups and to link assets to each other, and **Delete assets** to delete them.
 - To register endpoints with an agent, the agent is installed on them: see [Install the OpenAEV agent on your endpoints](/openaev/use/agents/). **Install simulation agents** in the top bar shows the commands to the roles that have **Install agent**.
 
 ## Let agents register your endpoints
@@ -66,7 +66,7 @@ Describe the assets no agent registers: a web application to scan, a cloud resou
    | **Source code** | A code repository, pipeline or package your teams build and ship | **URL**, **Internet-facing** |
    | **Generic asset** | Anything that fits no other category yet | **Hostname**, **URL**, **IP Addresses**, **Internet-facing** |
 
-3. Enter the **Name**, and optionally a **Description** and a **Subcategory** (required for a cloud resource), such as **Server** or **Workstation** for a host, or **Code repository**, **CI/CD pipeline**, **Package registry** or **Software package** for source code.
+3. Enter the **Name**, and optionally a **Description** and a **Subcategory** (required for a cloud resource; an AI target and a generic asset have none), such as **Server** or **Workstation** for a host, or **Code repository**, **CI/CD pipeline**, **Package registry** or **Software package** for source code.
 4. Fill in the fields of the category. On a host, **Platform** starts at Linux and **Architecture** at x86_64: set them to the real ones, because injects that run commands pick their command by platform and architecture. Turn on **End of Life** for a host its vendor no longer supports: it changes nothing in how injects run, but a dashboard list widget can show it as a column, to find the hosts to replace among those a simulation got through. The endpoint pickers of injects can filter on it; the list of assets cannot.
 5. Set the **Criticality**: **Very High**, **High**, **Medium**, **Low** or **Unknown**, the default. It ranks the assets in lists and filters, and asset groups can select by it.
 6. Add **Tags**, then click **Create**.
@@ -76,7 +76,7 @@ The asset appears in the list with its **Category**, its **Criticality** and, on
 
 To change or delete an asset, open the menu at the end of its line and choose **Update** or **Delete**. Select several lines to delete them together.
 
-When you update an asset, its **Category** field moves it to another category. The form then shows the fields of the new category, required ones included, and clears a **Subcategory** of the old one. An AI target keeps its category, and no other asset can become one.
+When you update an asset, its **Category** field moves it to another category. The form then shows the fields of the new category, required ones included, and clears a **Subcategory** of the old one. The update form of an AI target has no **Category** field, and no other asset can become one. **Edit classification** does move an AI target to the category you choose when the selection includes it: leave AI targets out of the selection.
 
 ### Reclassify several assets at once
 
@@ -129,7 +129,7 @@ A new tenant already holds asset groups by platform and architecture, such as **
 
 ## Read an asset
 
-Click an asset to open its page. Its header counts its **Agents**, **Findings**, **Injects played** and **Expectations tested**. The **Overview** tab gives its **Asset Information**, its network details, the **Asset groups** it belongs to, its agents, and the findings, expectations and injects that concern it. The **Statistics** tab draws its **Posture score over time** and **Injects played over time**: the asset that keeps failing is the one to look at.
+Click an asset to open its page. Its header counts its **Agents** (on a host, a mobile device or an asset an agent runs on), **Findings**, **Injects played** and **Expectations tested**. The **Overview** tab gives its **Asset Information**, its network details, the **Asset groups** it belongs to, its **Relationships** with other assets (see [Link assets to each other](#link-assets-to-each-other)), its agents, and the findings, expectations and injects that concern it. The **Graph** tab draws the asset among what is linked to it: see [Explore an asset or an asset group in the graph](#explore-an-asset-or-an-asset-group-in-the-graph). The **Statistics** tab draws its **Posture score over time** and **Injects played over time**: the asset that keeps failing is the one to look at.
 
 A script reads the same addresses through the API: the asset and endpoint searches, `POST /api/assets/search` and `POST /api/endpoints/search`, return the `asset_ips`, `asset_seen_ip` and `asset_mac_addresses` of each asset.
 
@@ -153,11 +153,42 @@ Then the asset group **Front desk workstations**, with the **Rule** hostname sta
 Last, the asset group **Velvet Harbor targets**, with the **Rule** **Tags** contains `velvet-harbor`. It gathers the booking servers `booking-db-01` and `booking-web-01`, the **Booking portal** and the `night.audit` account: the hosts and the assets described by hand, in one group, from the tag alone.
 :::
 
-::screenshot{id=openaev-asset-detail alt="The page of fd-barcelona-03: one agent, no injects played yet, its description, criticality Medium and tag front-desk, its network details, the asset groups it falls in, Front desk workstations among them, and its Active OpenAEV agent."}
+::screenshot{id=openaev-asset-detail alt="The page of fd-barcelona-03 on its Overview tab, beside the Graph and Statistics tabs: one agent, no injects played yet, its description, criticality Medium and tag front-desk, its network details, the asset groups it falls in, Front desk workstations among them, no linked asset under Relationships, and its Active OpenAEV agent."}
+
+## Link assets to each other
+
+A link records how two assets relate: the booking web front reaches the database server, an account has a session open on a workstation. OpenAEV shows it on the page of both assets and draws it in the graph, where **Find a path from here** can follow it from one asset to the other.
+
+:::steps
+1. Open the asset and, on its **Overview** tab, click **Manage links** in the **Relationships** section. The **Manage links** panel opens.
+2. Choose the **Link type**, read from this asset to the one you pick next. The asset at the other end reads the link the other way round:
+
+   | **Link type** | This asset | The other asset reads |
+   | --- | --- | --- |
+   | **Connects to** | Reaches the linked asset over the network | **Connected from** |
+   | **Depends on** | Needs the linked asset to work | **Depended on by** |
+   | **Hosts** | Runs the linked asset on its own hardware or hypervisor | **Hosted by** |
+   | **Logged on** | Has a user session open on the linked asset | **Has a session from** |
+   | **Runs on** | Is installed and executed on the linked asset | **Runs** |
+   | **Uses** | Calls a service the linked asset provides | **Used by** |
+
+3. In **Linked asset**, type the beginning of a name and pick the asset. Every asset of the tenant but the security platforms can be linked, whatever its category. The list leaves out the asset itself and the assets it already has a link of this type to.
+4. Click **Add link**.
+:::
+
+The link joins **Linked assets** in the panel. On the **Overview** of each asset, **Relationships** lists the links by type and direction, outgoing first, with the other asset as a chip that opens its page; a line shows five assets, and a button shows the others. To remove a link, click **Remove link**, the trash icon at the end of its line in **Manage links**, from either asset. Deleting an asset deletes its links. Without **Manage assets**, **Relationships** is read-only.
+
+In the graph, a link is a **Linked to** arrow from the asset you added it from. Several links between the same two assets draw one arrow; their types are on the asset pages.
+
+::screenshot{id=openaev-asset-links alt="The Manage links panel of booking-web-01: the Link type Connects to, the Linked asset booking-db-01 picked, the Add link button, and no linked asset yet."}
+
+:::example[Record how the booking web front reaches the database]
+The discovery of the Velvet Harbor path found that `booking-web-01` reaches the PostgreSQL port of `booking-db-01`, `10.20.8.15:5432`. The validation engineer of Grand Meridian Hotels opens `booking-web-01`, clicks **Manage links**, keeps the **Link type** **Connects to**, picks `booking-db-01` in **Linked asset** and clicks **Add link**. They then open the `night.audit` account and add a **Logged on** link to `fd-paris-01`, the workstation where the night auditor's session stays open. The **Relationships** of `booking-db-01` now read **Connected from** `booking-web-01`, and those of `fd-paris-01` **Has a session from** `night.audit`.
+:::
 
 ## Read the results of an asset group
 
-An asset group's page shows how the group held up against the injects that targeted it, in simulations and atomic tests. Open :menu[Asset groups] and click the group. Its header counts its **Assets**, **Findings**, **Injects played** and **Expectations tested**. The **Overview** tab gives its **Rules**, its **Assets**, then the **Findings**, **Expectations** and **Injects played** that concern it; the **Statistics** tab draws its **Posture score over time** and **Injects played over time**.
+An asset group's page shows how the group held up against the injects that targeted it, in simulations and atomic tests. Open :menu[Asset groups] and click the group. Its header counts its **Assets**, **Findings**, **Injects played** and **Expectations tested**. The **Overview** tab gives its **Rules**, its **Assets**, then the **Findings**, **Expectations** and **Injects played** that concern it; the **Graph** tab draws the group among its assets and the injects that targeted it, as in [Explore an asset or an asset group in the graph](#explore-an-asset-or-an-asset-group-in-the-graph); the **Statistics** tab draws its **Posture score over time** and **Injects played over time**.
 
 The **Expectations** list gives each run of an inject one row per member asset, and one highlighted row whose **Target** reads **Asset group (overall)**: the result of the group as a whole, computed from the rows of its assets. The **Target** column tells them apart; then come the **Inject**, the **Security platforms** whose results scored the row, the **Type**, the **Result**, the **Score** out of the expected score, and the **Date**. On the **Asset group (overall)** row, **Security platforms** gathers the platforms that reported on its assets, agentless assets included. Click a row to open the result of its inject on that target.
 
@@ -165,6 +196,27 @@ The **Expectations** list gives each run of an inject one row per member asset, 
 
 :::example[Check the booking servers after the export test]
 The validation engineer of Grand Meridian Hotels runs the atomic test `Booking database export on Booking servers` on the asset group **Booking servers**, which holds `booking-db-01`. Once Meridian EDR has answered, the group's **Expectations** show, for **Prevention** and for **Detection**, a row whose **Target** is `booking-db-01` and a highlighted **Asset group (overall)** row, all with Meridian EDR under **Security platforms**. When `booking-web-01` joins the group, the next run adds its own rows, so a server the EDR missed is named on its row, not hidden in the group's result.
+:::
+
+## Explore an asset or an asset group in the graph
+
+The **Graph** tab of an asset or an asset group draws it in the center of what is linked to it, so that you see at once where it stands and what hit it. The tab and the **Explore in graph** button of the header show when your role has **Access assets**.
+
+| Page | What the graph draws around it |
+| --- | --- |
+| Asset | The asset groups it belongs to, by hand or by rule (**Member of**), the person of an identity (**Identity of**), the assets it's linked to (**Linked to**), the steps of attack paths that reach it (**Attack step**), the findings found on it (**Found on**), and the injects that targeted it (**Targets**) |
+| Asset group | Its assets, added by hand or selected by its rule, and the injects that targeted it |
+
+An inject is colored by the worst result of its expectations on that target, so the injects that got through stand out.
+
+::screenshot{id=openaev-asset-graph alt="The Graph tab of booking-web-01: the server in the center, linked to the asset groups it belongs to, Velvet Harbor targets among them, to the inject Discover the booking web front that targeted it, and to the findings found on it."}
+
+- Select a node to open its panel: its type, its **Failed expectations** and **Findings** counts, **Open** to go to its page, and **Expand** to add what is linked to it. Double-click a node to expand it too.
+- **Expand by relation** adds one kind of neighbor only, and **Find a path from here** links two nodes, through the links between assets among others.
+- **Open in full screen**, at the top right of the tab, and **Explore in graph**, the graph icon of the header, open the same asset or group on the full :menu[Graph] page.
+
+:::example[See what surrounds the booking web front]
+After the chained run `Velvet Harbor path - booking web front to database`, the validation engineer of Grand Meridian Hotels opens `booking-web-01` and its **Graph** tab. Around the server are the asset groups it belongs to, among them **Velvet Harbor targets**, which takes it through its tag, the inject **Discover the booking web front**, which targeted it, and the findings found on it. The **Connects to** link recorded earlier draws `booking-db-01` beside it. The engineer selects `booking-db-01` and clicks **Expand**: the database server brings its own groups, findings and injects, and the engineer sees whether the run went past the web front.
 :::
 
 ## What's next

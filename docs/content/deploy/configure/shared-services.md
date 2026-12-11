@@ -118,6 +118,16 @@ The bundled `elasticsearch` service is one node, with security turned off (`xpac
 
    With `ENGINE_ENGINE_AWS_MODE`, OpenAEV signs its requests with the AWS credentials of its environment, such as the IAM role of the node or the pod it runs on. In the security settings of OpenSearch, map that IAM role as a backend role of a role allowed to manage the `openaev*` indices.
 
+   Three settings bound the client OpenAEV talks to the cluster with, whichever it chose, the AWS mode included. xtm-docker leaves them at the defaults of OpenAEV:
+
+   | Variable | Default | Effect |
+   | --- | --- | --- |
+   | `ENGINE_CONNECT-TIMEOUT-MS` | `5000` (ms) | Time OpenAEV waits to open a connection to the cluster |
+   | `ENGINE_SOCKET-TIMEOUT-MS` | `60000` (ms) | Time OpenAEV waits for the answer of a request before it fails |
+   | `ENGINE_MAX-CONNECTIONS` | `40` | Connections OpenAEV opens to the cluster at once |
+
+   Raise the two timeouts for a distant or busy cluster whose requests fail on them.
+
    OpenAEV rebuilds its indices from PostgreSQL by itself: pointed to a new, empty cluster, it creates each index at start and fills it again, so nothing needs to be copied. To rebuild the indices of the current cluster, stop OpenAEV, empty the `indexing_status` table of the `openaev` database, and start it again. The search screens fill up again while it reindexes. `engine.engine-selector`, which older versions used to choose the engine, is ignored now: set `ENGINE_CLIENT` instead.
    ::::
    :::::
@@ -463,6 +473,8 @@ The `SMTP_*` and `IMAP_*` variables of `.env` do not reach every platform:
 | OpenCTI | `SMTP_HOST` only: `modules/opencti.yml` sets the port to 25, without authentication |
 
 OpenAEV sends the email injects of simulations through SMTP. On port 587, as with Gmail or Microsoft 365, set `SMTP_STARTTLS_ENABLE=true` and `SMTP_SSL_ENABLE=false`; on port 465, the reverse. A mailbox protected by two-factor authentication needs an app password, created in the account of the mailbox, in `SMTP_PASSWORD`. With IMAP on, OpenAEV reads the same mailbox every 10 seconds, to show the players' replies in the simulation: it reads the folders of `OPENAEV_MAIL_IMAP_INBOX` (`INBOX`, several separated by commas) and files what it sends in `OPENAEV_MAIL_IMAP_SENT` (`Sent`), which it creates when missing. Gmail names that folder `[Gmail]/Sent Mail`. The keys are in the [spring.mail](/reference/openaev/configuration/#spring-mail) and [openaev.mail](/reference/openaev/configuration/#openaev-mail) blocks of the configuration reference.
+
+OpenAEV tests its SMTP server right after it starts, then every 10 seconds, and, with IMAP on, connects to the mailbox on the same schedule whenever the connection is down. Both run in the background: an unreachable mail server does not delay the start of OpenAEV. Until a test succeeds, **SMTP** or **IMAP** reads **Disabled** in the **Tools** card of :menu[Settings > Parameters]. A connection attempt to the SMTP server fails after `SPRING_MAIL_PROPERTIES_MAIL_SMTP_CONNECTIONTIMEOUT` milliseconds, `5000` by default, and a connection that waits longer than `SPRING_MAIL_PROPERTIES_MAIL_SMTP_TIMEOUT`, `60000`, for the server fails too. xtm-docker leaves both at these values: raise them for a slow relay. The IMAP connection has the same limits, which no setting changes.
 
 To send OpenCTI mail through a relay that needs authentication, add these variables to the `opencti` service in `docker-compose.override.yml`. `SMTP__PORT` replaces the port 25 that `modules/opencti.yml` sets:
 

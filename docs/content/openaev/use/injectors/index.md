@@ -36,6 +36,8 @@ An external injector sends its contracts each time it registers again. When they
 
 A contract can also declare a default execution threshold: how many minutes its injects wait for their result before they time out, from 1 to 1440. The platform records it when the registration creates the contract; a later registration does not change it. Without one, the injects follow the platform's **Inject execution threshold**, unless an inject sets its own: see [Set how long an inject waits for its result](/openaev/use/injects/#set-how-long-an-inject-waits-for-its-result).
 
+An external injector runs its injects in its own process, so a restart loses the injects it had taken and not finished. Each time it registers, it can give the time its process started. When that time is later than the one the platform recorded, those injects, still **Pending**, end in **Error** at once, with the trace `The injector <name> restarted at <time> while executing this inject: the execution was lost. Relaunch the inject.` The first time an injector gives its start time, the platform only records it. An injector that gives none leaves those injects to their execution threshold, past which they end with a **Timeout** trace. See [Inject execution statuses](/openaev/use/injects/status/).
+
 The inject picker of scenarios, simulations and atomic tests offers only the contracts of an injector registered in the tenant. A contract whose injector has not registered would fail at launch, so it stays hidden until its injector registers.
 
 ## Injectors that act on endpoints
@@ -69,7 +71,7 @@ Only Nmap needs a container: the platform engineer deploys it from the **Availab
 
 ## Create your own actions from an injector's contracts
 
-Some injectors, the built-in **Manual** injector among them, accept contracts of your own, built from one of theirs: an action with its own name, attack patterns and domains, whose fields start with the values you set. Their contract list then has a **Create** button. Your role needs **Manage tenant settings** to create and update an action, and **Delete tenant settings** to delete one.
+Some injectors, the built-in **Manual** injector among them, accept contracts of your own, built from one of theirs: an action with its own name, attack patterns and domains, whose fields start with the values you set. Their contract list then has a **Create** button. Your role needs **Manage threat arsenal** to create and update an action, and **Delete threat arsenal** to delete one. The menu on the line of an action shows only when your role also has **Manage tenant settings**.
 
 :::steps
 

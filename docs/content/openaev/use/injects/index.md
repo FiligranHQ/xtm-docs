@@ -55,6 +55,8 @@ An inject of a scenario or a simulation waits a limited time for its result once
 
 Raise the value for an inject whose injector takes long to answer, such as an Nmap scan of a large network. It gives no more time to the OpenAEV implant that runs an action on an endpoint: the implant stops at the platform's **Inject execution threshold**, and an EDR executor stops trying to send it before that value. For a long action on endpoints, raise the platform's value instead. Lower the value when you want a quicker verdict: an agent that does not report gets its **Timeout** sooner.
 
+An inject does not wait for its threshold when the external injector that runs it, such as Nmap, restarts meanwhile: as soon as the injector registers again with its new start time, the inject ends in **Error**, with the trace `The injector <name> restarted at <time> while executing this inject: the execution was lost. Relaunch the inject.` An injector that does not send its start time leaves the inject to its threshold. See [How an injector gets its injects](/openaev/use/injectors/#how-an-injector-gets-its-injects).
+
 :::example[An hour for the network scan, five minutes for the beacon]
 Example CERT's platform keeps the **Inject execution threshold** of 10 minutes. In **Velvet Harbor replay**, the validation engineer adds a scan of the 300 hosts of Grand Meridian's front-desk network, from the Nmap injector. Under **Execution**, they set **Execution threshold (minutes)** to `60`: the scan gets an hour, and the other injects keep 10 minutes.
 

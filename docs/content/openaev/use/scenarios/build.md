@@ -45,7 +45,7 @@ A scenario is the attack you want to replay, written once: its injects, the tech
 
 :::
 
-The scenario opens, on the scenario assistant when you selected it. A time-based scenario has the tabs **Overview**, **Injects**, **Tests**, **Execution**, **Findings** and **Statistics**, and **Lessons learned** when it is enabled.
+The scenario opens, on the scenario assistant when you selected it. A time-based scenario has the tabs **Overview**, **Injects**, **Tests**, **Execution**, **Findings** and **Statistics**, **Lessons learned** when it is enabled, and **Graph** when your role has **Access assets**.
 
 ::screenshot{id=openaev-scenarios-create alt="The Create a new scenario panel over the scenarios list, where the three Velvet Harbor scenarios show: the choice between a chained scenario and a time-based scenario."}
 
@@ -71,7 +71,7 @@ The scenario assistant creates one or more injects per MITRE ATT&CK technique yo
 
 :::
 
-For each technique, the assistant first looks for an action that runs on every platform, and gives it all your targets. Otherwise, it groups the targets by platform and architecture, and looks for an action that covers them all, then group by group. A technique also matches the actions of its sub-techniques. An endpoint whose platform and architecture has no action gets a placeholder; for an asset group, only its most common platform and architecture is tried. The placeholder is disabled, named `[T1078] Placeholder - Windows x86_64`: its description says which payload is missing. Create the payload in the [Threat Arsenal](/openaev/use/threat-arsenal/), then delete the placeholder and generate again.
+For each technique, the assistant first looks for an action that runs on every platform, and gives it all your targets. Otherwise, it groups the targets by platform and architecture, and looks for an action that covers them all, then group by group. A technique also matches the actions of its sub-techniques. An endpoint whose platform and architecture has no action gets a placeholder. An asset group gets an action that covers every platform and architecture of its endpoints. When none does, the group gets no inject: at most a placeholder for its most common platform and architecture. Keep one platform and architecture per asset group. The placeholder is disabled, named `[T1078] Placeholder - Windows x86_64`: its description says which payload is missing. Create the payload in the [Threat Arsenal](/openaev/use/threat-arsenal/), then delete the placeholder and generate again.
 
 Each inject the assistant creates keeps the expectations of its action, with the platform's default expiration time for their type rather than the action's own: see [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires).
 
@@ -105,6 +105,20 @@ The **Overview** shows the results of the latest simulation. Before the first ru
 - **Information**: the scenario's fields, and **Open in OpenCTI** when the scenario comes from an OpenCTI security coverage.
 
 The **Statistics** tab shows a custom dashboard of the scenario: **Select a dashboard** to choose it, **Change dashboard** to replace it. Choosing one takes the right to change the scenario, such as **Manage assessment**, and **Access dashboards**.
+
+## Trace the runs of a scenario in the graph
+
+The **Graph** tab of a scenario, time-based or chained, draws the scenario linked to the simulations run from it, the latest 50 first. For a scenario with more, **Expand** its node, then **Load more**, to show up to 200. A scenario never launched reads **Nothing to show in the graph yet**. The tab, and the **Explore in graph** button of the header, show when your role has **Access assets**.
+
+::screenshot{id=openaev-scenarios-graph alt="The Graph tab of the scenario Velvet Harbor path - booking web front to database: the scenario linked by Run of to the simulation it launched."}
+
+- Select a node to open its panel: its **Failed expectations** and **Findings** counts, **Open** to go to its page, and **Expand** to add what is linked to it. Double-click a node to expand it too.
+- A simulation expands to its injects, and, for a chained run, the steps of its attack path from one asset to the next. An inject expands to the assets and asset groups it targeted, each link colored by the worst result of its expectations there, the findings it produced, and its simulation. Teams and persons are not targets in the graph.
+- **Explore in graph**, the graph icon of the header, opens the scenario on the full :menu[Graph] page.
+
+:::example[Follow a run of the booking path to the database server]
+After the run of `Velvet Harbor path - booking web front to database`, the validation engineer opens the scenario's **Graph** tab: the scenario sits beside the simulation it launched. They double-click the simulation, then the inject `Export the booking database`: `booking-db-01` joins the graph as its target, its link colored by the result of the prevention and detection expectations, so the engineer sees whether Meridian EDR stopped the export without leaving the scenario.
+:::
 
 ## Find a scenario in the list
 

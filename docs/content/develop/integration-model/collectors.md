@@ -1,6 +1,6 @@
 ---
 title: Collectors
-description: How an OpenAEV collector registers with its security platform, reads the expectations it has not answered, and writes verdicts and alert traces, as of OpenAEV 3.261207.1.
+description: How an OpenAEV collector registers with its security platform, reads the expectations it has not answered, and writes verdicts and alert traces, as of OpenAEV 3.261210.0.
 doc_type: explanation
 products:
   - openaev
@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/integrations/collectors/collectors/
 ---
 
-A collector is the OpenAEV integration that reads another system for the platform. Most collectors read a security tool, such as an endpoint detection and response (EDR) tool or a security information and event management (SIEM) system, to tell whether each attack of a simulation was detected or prevented. A collector is a program of its own, in any language, that only calls the REST API of the platform. This page explains that protocol as OpenAEV 3.261207.1 implements it: the registration and the security platform, the expectations a collector reads, the signatures it matches, and the verdicts it writes. To write one step by step, follow [Build an OpenAEV collector](/develop/build/collector/); to choose among the existing collectors, read [How collectors measure what your security tools saw](/openaev/use/collectors/).
+A collector is the OpenAEV integration that reads another system for the platform. Most collectors read a security tool, such as an endpoint detection and response (EDR) tool or a security information and event management (SIEM) system, to tell whether each attack of a simulation was detected or prevented. A collector is a program of its own, in any language, that only calls the REST API of the platform. This page explains that protocol as OpenAEV 3.261210.0 implements it: the registration and the security platform, the expectations a collector reads, the signatures it matches, and the verdicts it writes. To write one step by step, follow [Build an OpenAEV collector](/develop/build/collector/); to choose among the existing collectors, read [How collectors measure what your security tools saw](/openaev/use/collectors/).
 
 ::diagram{id=develop-integration-model-collectors}
 
@@ -107,7 +107,7 @@ One verdict, with `PUT .../injects/expectations/<expectation id>`, or many at on
 
 The platform turns `is_success` into the result the interface shows and into a score against the expected score, writes it on the agent's expectation, then recomputes the endpoint's and the asset group's. Only technical expectations, detection, prevention, vulnerability and logging, accept a collector's verdict; the bulk route skips the others and the identifiers it does not know, including those of an inject outside the tenants of the call. When it finds none of the identifiers, it answers 404.
 
-The alerts go to `POST .../inject-expectations-traces/bulk`, as `{"expectation_traces": [...]}`, each with `inject_expectation_trace_expectation`, `inject_expectation_trace_source_id` (the collector), `inject_expectation_trace_alert_name`, `inject_expectation_trace_alert_link` and `inject_expectation_trace_date`. The link lets an analyst open the alert in the tool from the inject's result.
+The alerts go to `POST .../inject-expectations-traces/bulk`, as `{"expectation_traces": [...]}`, each with `inject_expectation_trace_expectation`, `inject_expectation_trace_source_id` (the collector), `inject_expectation_trace_alert_name`, `inject_expectation_trace_alert_link` and `inject_expectation_trace_date`. The link lets an analyst open the alert in the tool from the inject's result. Unlike the verdicts, the traces are all or nothing: when one of their expectations is unknown, or belongs to an inject outside the tenants of the call, the platform writes none of the batch and answers 404 `Inject expectation not found`. Send only the traces of expectations the collector read from the tenant in the path.
 
 Last, `PUT /api/tenants/<tenant id>/collectors/<collector id>` with `{"collector_last_execution": "<ISO 8601 date>"}` stamps the run.
 
@@ -131,7 +131,7 @@ Give each collector a user of its own; the capabilities are in the [OpenAEV capa
 
 A collector runs as a container or a Python process, next to the tool it reads if needed: it only opens outbound connections, to OpenAEV and to the tool. Deploy it with [XTM Composer](/deploy/integrations/composer/) from :menu[Integrations], from a Docker image and an entry in the catalog, or [by hand](/deploy/integrations/manual/). The Filigran collectors take `OPENAEV_URL`, `OPENAEV_TOKEN`, `OPENAEV_TENANT_ID`, `COLLECTOR_ID`, `COLLECTOR_NAME`, `COLLECTOR_PLATFORM` (the type of security platform), `COLLECTOR_PERIOD` (an ISO 8601 duration such as `PT1M`) and `COLLECTOR_LOG_LEVEL`, plus the settings of the tool.
 
-A collector deployed with XTM Composer is linked to its instance when it registers: the platform finds the instance whose configuration holds its `COLLECTOR_ID`, and keeps the link until the instance is deleted. While that instance is stopped, or asked to stop, the injects that run do not wait for the collector: their detection and prevention expectations get no pending result from it, and its period no longer raises their expiration time. A collector you run by hand has no instance, and counts as long as it registered with a security platform.
+A collector deployed with XTM Composer is linked to its instance when it registers: the platform finds the instance whose configuration holds its `COLLECTOR_ID`, and keeps the link until the instance is deleted. While that instance is stopped, or asked to stop, the injects that run do not wait for the collector: their detection and prevention expectations get no pending result from it, and its period no longer raises their expiration time. When no other collector can answer them, OpenAEV creates these expectations already failed, with a score of 0, and their card reads **No automated security platform detected**. A collector you run by hand has no instance, and counts as long as it registered with a security platform.
 
 ## What's next
 

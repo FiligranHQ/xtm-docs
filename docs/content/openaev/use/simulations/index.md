@@ -58,7 +58,7 @@ The **Execution** tab follows the run, with a menu on the right:
 ::screenshot{id=openaev-simulations-mails alt="The Mails menu of the Execution tab: the inject Call the crisis cell to the bridge, sent to three persons, with its five mails, the three sent and the two replies of the crisis cell."}
 
 :::warning
-**Reset** deletes the results of the simulation: inject statuses, expectations, lessons learned answers, and its files. Its findings stay in :menu[Findings] with their dates, but leave its **Findings** tab until a new run finds them again. **Stop** keeps everything. To keep a run's results and run it again, launch a new simulation from the scenario instead.
+**Reset** deletes the results of the simulation: inject statuses, expectations, lessons learned answers, and its files. Its findings stay in :menu[Findings] with their dates, but leave its **Findings** tab until a new run finds them again. **Stop** keeps the results collected so far; on an [autonomous run](/openaev/use/attack-chaining/autonomous/), it also removes the injects that never started. To keep a run's results and run it again, launch a new simulation from the scenario instead.
 :::
 
 ### Count the mails of a simulation
@@ -94,6 +94,7 @@ The other tabs complete the picture:
 - **Injects**, in its **Distribution view**: charts of the injects and their expectations by type and by team. **Distribution of expected total score by inject type** draws one line per inject type, such as **Send individual mails**, with the score its results add up over time, technical injects included, each result counted once. Two charts score each team as a percentage: the bars of **Distribution of expectations by inject type (%)** give its **Percent of reached score**, and **Distribution of expected total score by team** draws that percentage over time. Both add up the scores of the team's expectations, into which the answers of its players roll up, and divide them by the expected score of all of them, answered or not.
 - **Findings**: what the injects found, such as open ports, credentials, vulnerabilities or weaknesses. See [Findings](/openaev/use/findings/).
 - **Lessons learned**: the players' answers, when enabled. See [Lessons learned](/openaev/use/components/lessons/).
+- **Graph**: the simulation as a graph, with its injects, the scenario it ran from and, for a chained simulation, the steps of its attack path from one asset to the next. See [Trace a simulation in the graph](#trace-a-simulation-in-the-graph).
 - **Statistics**: the simulation's own dashboard, else the tenant's **Default simulation dashboard**. **Change dashboard** chooses another one; it shows when you can change the simulation and your role has **Access dashboards**. See [Choose where a dashboard opens](/openaev/use/dashboards/#choose-where-a-dashboard-opens).
 
 **View in scenario** opens the scenario, whose overview compares the runs.
@@ -112,6 +113,20 @@ The **Results** gauges read **Prevention** 67 and **Detection** 100. The validat
 
 :::xtm-one[Explain a run with XTM One]
 With XTM One connected and the Enterprise Edition, **Ask Ariane** in the top bar reads the simulation you are on, as you. Ask it which techniques were not prevented and why, or to turn the run into a readout or a slide deck for the CISO, which you download as PDF or PowerPoint. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
+:::
+
+## Trace a simulation in the graph
+
+The **Graph** tab of a simulation draws the run as a graph: the simulation in the center, its injects around it, the scenario it ran from, and, for a chained simulation, an arrow from one asset to the next for each step of its attack path. The tab and the **Explore in graph** button show when your role has **Access assets**.
+
+::screenshot{id=openaev-simulations-graph alt="The Graph tab of the chained simulation Velvet Harbor path - booking web front to database: the simulation linked to the scenario it ran from and to its actions, among them Discover the booking web front."}
+
+- Select a node to open its panel: its type, its **Failed expectations** and **Findings** counts, **Open** to go to its page, and **Expand** to add what is linked to it. An inject expands to the assets and asset groups it targeted, the findings it produced and its simulation.
+- **Expand by relation** adds one kind of neighbor only, and **Find a path from here** links two nodes.
+- **Explore in graph**, the graph icon of the header, opens the same simulation on the full :menu[Graph] page. The header of the **Attack Path** tab has it too.
+
+:::example[Follow the Velvet Harbor path from the web front to the database]
+After the chained run `Velvet Harbor path - booking web front to database`, the validation engineer opens its **Graph** tab. The simulation sits between its scenario and its actions. The engineer selects the inject **Discover the booking web front** and clicks **Expand**: `booking-web-01`, its target, joins the graph with the findings the discovery produced, among them `10.20.8.15:5432`, the PostgreSQL port of `booking-db-01`. The panel of each node counts its **Failed expectations** and **Findings**, so the engineer sees where to look before opening the inject.
 :::
 
 ## Find a simulation in the list

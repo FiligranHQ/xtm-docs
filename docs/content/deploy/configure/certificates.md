@@ -53,7 +53,7 @@ The connections to the shared services have their own settings. Each takes the p
 Write a list as JSON, for example `'REDIS__CA=["/opt/opencti/certs/internal-ca.pem"]'`. The RabbitMQ and mail server checks are off by default: set them to `true` once the CA is in place.
 :::
 :::tab[OpenAEV]
-OpenAEV adds to the CAs of Java the certificates it finds in the folder named by `OPENAEV_EXTRA-TRUSTED-CERTS-DIR`. Most of its outgoing HTTPS clients use them: the integrations, the calls to OpenCTI and XTM One, RabbitMQ and the Elasticsearch 9 client. The Elasticsearch 8 client (the one the Elasticsearch 8.19 of xtm-docker gets), the OpenSearch client, the webhook notifiers and the calls to the AI provider trust only the CAs of Java: for those, add your CA to the trust store of Java in the image.
+OpenAEV adds to the CAs of Java the certificates it finds in the folder named by `OPENAEV_EXTRA-TRUSTED-CERTS-DIR`. Most of its outgoing HTTPS clients use them: the integrations, the calls to OpenCTI and XTM One, RabbitMQ and the Elasticsearch 9 client. The Elasticsearch 8 client (for an Elasticsearch 8.x server: the Elasticsearch 9.5.7 of xtm-docker gets the Elasticsearch 9 client, which uses the folder), the OpenSearch client, the webhook notifiers and the calls to the AI provider trust only the CAs of Java: for those, add your CA to the trust store of Java in the image.
 
 xtm-docker already sets `OPENAEV_EXTRA-TRUSTED-CERTS-DIR=/opt/openaev/additional_certs` but mounts nothing there. Add the folder to the `openaev` service in `docker-compose.override.yml`, then run `docker compose up -d`:
 
@@ -65,7 +65,7 @@ services:
 ```
 
 - OpenAEV reads only the files whose name ends with `.pem`, and only the first X.509 certificate of each, PEM-armoured or DER-encoded: split a chain into one file per CA.
-- It skips an expired certificate, or a file it cannot read as a certificate, and keeps the others.
+- It skips an expired certificate, or a file whose content is not a certificate, and keeps the others. A `.pem` file it cannot open, such as one only root can read, stops OpenAEV at start: make the files readable by the user of the container.
 - It reads the folder at start: restart OpenAEV after you add a certificate.
 
 :::verify

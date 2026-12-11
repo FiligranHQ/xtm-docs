@@ -33,7 +33,7 @@ The human side of a simulation needs people to reach: the front-desk employees w
 
 To keep the persons in step with your directory instead of typing them, run a collector that imports them, such as Microsoft Entra or Google Workspace: see [How collectors measure what your security tools saw](/openaev/use/collectors/).
 
-A person is a user of OpenAEV without a password: they receive injects, and sign in only if an administrator gives them access. When the email address already belongs to a user, **Create** adds that user to your persons and keeps their own details. To change or delete a person, open the menu at the end of their line. When an update fails, the **Update the player** panel stays open with the error, so you can correct the value. A platform administrator account can be updated only by an administrator and never deleted, and you cannot delete your own account. **Export this list** saves the persons as a CSV file.
+A person is a user of OpenAEV without a password: they receive injects, and sign in only if an administrator gives them access. When the email address already belongs to a user, **Create** adds that user to your persons and keeps their own details. To change or delete a person, open the menu at the end of their line. When an update fails, the **Update the player** panel stays open with the error, so you can correct the value. A platform administrator account, the bootstrap admin's or that of a user with **Bypass (user has all rights)** in a platform role, can be updated only by a platform administrator and never deleted, and you cannot delete your own account. **Export this list** saves the persons of the page shown as a CSV file, with their email address, first and last names, mobile phone number and tags; move through the pages, or show up to 100 persons per page, to export them all.
 
 ::screenshot{id=openaev-person-create alt="The Create a new person panel: email address, first and last name, organization, country, phone numbers, PGP public key and tags."}
 
@@ -49,7 +49,7 @@ A person is a user of OpenAEV without a password: they receive injects, and sign
 
 In **Manage persons**, the **Options** column shows three icons for each member: an email address, a PGP key and a phone number, green when the person has one and orange when not. Check it before a simulation: a person without a phone number cannot receive SMS injects, and one without a PGP key cannot receive encrypted emails. The members are sorted by **Email address**; click the **Organization** header to sort them by the name of their organization instead, for example to review one subsidiary's front desk at a time.
 
-The list shows each team with the number of its **Persons**. Open a team to see its persons, how many scenarios and simulations it takes part in, its expectations and score, its findings and the injects it played.
+The list shows each team with the number of its **Persons**. Open a team to see, on its **Overview** tab, its persons, how many scenarios and simulations it takes part in, its expectations and score, its findings and the injects it played. Its **Graph** tab draws it with its members and its organization: see [See who belongs where in the graph](#see-who-belongs-where-in-the-graph).
 
 A team created from inside a scenario or a simulation, with **Only in this context** checked, exists there only: it does not appear in :menu[Teams], and its name only has to be unique in that scenario. Use it for a role that makes sense in one exercise, such as the fake journalists of a crisis scenario.
 
@@ -65,7 +65,30 @@ An organization groups the persons and teams of one company or subsidiary, such 
 3. Set the organization in the **Organization** field of its persons and teams.
 :::
 
-The organization's page lists its **Members**, the findings of its teams and the injects that concern it, and counts its **Teams**. An organization belongs to one tenant, and a person who belongs to several tenants has one organization in each: setting it in one tenant leaves their organization in the others unchanged. An organization sorts and filters; it does not hide anything. To keep the people, scenarios and results of two subsidiaries apart, give each its own tenant: see [Give each organization its own tenant](/openaev/administer/multi-tenancy/).
+The organization's page lists, on its **Overview** tab, its **Members**, the findings of its teams and the injects that concern it, and counts its **Teams**. An organization belongs to one tenant, and a person who belongs to several tenants has one organization in each: setting it in one tenant leaves their organization in the others unchanged. An organization sorts and filters; it does not hide anything. To keep the people, scenarios and results of two subsidiaries apart, give each its own tenant: see [Give each organization its own tenant](/openaev/administer/multi-tenancy/).
+
+## See who belongs where in the graph
+
+The **Graph** tab of a person, a team or an organization draws it among the people it is linked to. It sits beside the **Overview** tab of its page, and shows, with the **Explore in graph** icon of the page's header, when your role has **Access assets**.
+
+| Page | What the graph draws around it |
+| --- | --- |
+| Person | The teams the person is **In team** of, the organization the person **Works for**, and the assets of category **Identity** whose **Person** is them, linked by **Identity of** |
+| Team | Its members (**In team**) and its organization (**Team of**) |
+| Organization | Its persons (**Works for**) and its teams (**Team of**) |
+
+The graph shows up to 50 neighbours of each kind. Persons, teams and organizations appear in it only when your role can read them.
+
+::screenshot{id=openaev-team-graph alt="The Graph tab of the team Front desk France: the team in the center, linked by In team to Paul Garnier, Camille Roux and Julien Bernard, and by Team of to Grand Meridian Hotels."}
+
+- Select a node to open its panel: **Open** goes to its page, and **Expand** or **Expand by relation** adds what is linked to it. Double-click a node to expand it too.
+- **Explore in graph**, the graph icon of the header, opens the same person, team or organization on the full :menu[Graph] page.
+
+The graph links people to their teams, organizations and identity assets only, not to the injects that reached them: the **Injects played** section of the **Overview** tab lists those.
+
+:::example[Check who a front-desk team reaches before a phishing exercise]
+Before the phishing exercise of Grand Meridian Hotels, the exercise planner opens the team `Front desk France` and its **Graph** tab: Paul Garnier, Camille Roux and Julien Bernard are linked to the team by **In team**, and the team to `Grand Meridian Hotels` by **Team of**. The planner double-clicks Paul Garnier: the graph adds his organization and any other team he belongs to, so the planner checks that the team holds the front-desk staff of the French hotels and no one else before adding it to the scenario.
+:::
 
 ## Add a team to a scenario
 

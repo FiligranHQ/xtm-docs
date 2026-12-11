@@ -127,6 +127,9 @@ A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Graph and news feed always on, their flags ignored](#openaev-3-261210-0) | | 3.261210.0 |
+| [SMTP calls time out](#openaev-3-261210-0) | | 3.261210.0 |
+| [Atomic testings refuse the contracts not made for them](#openaev-3-261210-0) | | 3.261210.0 |
 | [Database connections released after 20 minutes stuck](#openaev-3-261204-0) | | 3.261204.0 |
 | [SSO return address on the platform's origin only](#openaev-3-261204-0) | | 3.261204.0 |
 | [Administrators moved to admin groups, signed out once](#openaev-3-261201-0) | | 3.261201.0 |
@@ -142,6 +145,24 @@ A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the
 - **2.2.0**: OpenAEV 2.2.0 works only with OpenCTI 7, and OpenCTI 7 only with OpenAEV 2.2.0 or later. OpenAEV 2.2.1 works with older OpenCTI versions again.
 - **2.1.0**: two settings become mandatory, `openaev.admin.encryption_key` and `openaev.admin.encryption_salt`, to encrypt the secrets of the integrations stored in the database.
 - **2.0.0**: OpenBAS becomes OpenAEV. Images, configuration variables, the default bucket, queues and indices are renamed.
+
+### OpenAEV 3.261210.0
+
+**Graph and news feed always on, their flags ignored.** No migration. The exploration graph and the XTM Hub news feed no longer wait for a preview flag: every user sees the **News feed** button of the top bar, users with **Access assets** see the **Graph** entry of the left menu, and nothing turns them off. `EXPLORATION_GRAPH` or `XTM_HUB_NEWS_FEED` left in `openaev.enabled-dev-features` (`OPENAEV_ENABLED-DEV-FEATURES`) does nothing, and the instance still starts. OpenAEV logs `Ignoring unknown feature flag in openaev.enabled-dev-features:` with the name, once per name after each start, at `warn` level: the `error` level the shipped `application.properties` sets for `io.openaev` hides it, unless you set `LOGGING_LEVEL_IO_OPENAEV=warn`. Remove the two names from the variable. See [Raise the log level](/deploy/operate/troubleshoot/#raise-the-log-level).
+
+**SMTP calls time out.** No migration. The `application.properties` that OpenAEV ships now bounds the calls to the SMTP server: 5 seconds to connect (`spring.mail.properties.mail.smtp.connectiontimeout`, `5000` milliseconds) and 60 seconds for each read of its answer (`spring.mail.properties.mail.smtp.timeout`, `60000` milliseconds). Before, a call to a server that did not answer waited for the timeout of the operating system, about 2 minutes. xtm-docker sets neither key, so these defaults apply. An email sent through a server slower than these bounds now fails: raise them, in milliseconds, on the `openaev` service:
+
+```yaml
+services:
+  openaev:
+    environment:
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_CONNECTIONTIMEOUT=15000
+      - SPRING_MAIL_PROPERTIES_MAIL_SMTP_TIMEOUT=120000
+```
+
+The check of the SMTP server no longer runs while the platform starts: it runs right after, then every 10 seconds, so an unreachable server no longer delays the API. See the [spring.mail block](/reference/openaev/configuration/#spring-mail) of the configuration reference.
+
+**Atomic testings refuse the contracts not made for them.** No migration. An injector contract carries whether it can be used for an atomic testing. Creating, updating or launching an atomic testing with a contract that cannot now answers `400`, with `This injector contract cannot be used for an atomic testing`. An atomic testing created before the upgrade with such a contract, such as through the API, can no longer be launched: use that contract in a scenario or a simulation instead.
 
 ### OpenAEV 3.261204.0
 

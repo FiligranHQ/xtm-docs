@@ -1,8 +1,8 @@
 {
   "name": "filter-keys",
-  "version": "3.261207.1",
-  "source": "OpenAEV-Platform/openaev@362ea76 (openaev-model/src/main/java/io/openaev/database/model, openaev-model/src/main/java/io/openaev/engine/model, @Queryable)",
-  "intro": "The 438 filter keys OpenAEV 3.261207.1 accepts: in the filter menus of its lists and in the `filterGroup` of its search endpoints (one section per object), and in the filters of the dashboard widgets (one section per kind of document). A filter is `{\"key\", \"operator\", \"mode\", \"values\"}`; the 14 operators are `eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`. **Operators** lists those the interface offers for the key; **Also** says whether the key sorts a list (sort) and whether `textSearch` searches it (text search). [Filters](/develop/apis/filters/#openaev-filters) explains the format.",
+  "version": "3.261210.0",
+  "source": "OpenAEV-Platform/openaev@136019e (openaev-model/src/main/java/io/openaev/database/model, openaev-model/src/main/java/io/openaev/engine/model, @Queryable)",
+  "intro": "The 441 filter keys OpenAEV 3.261210.0 accepts: in the filter menus of its lists and in the `filterGroup` of its search endpoints (one section per object), and in the filters of the dashboard widgets (one section per kind of document). A filter is `{\"key\", \"operator\", \"mode\", \"values\"}`; the 14 operators are `eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`. **Operators** lists those the interface offers for the key; **Also** says whether the key sorts a list (sort) and whether `textSearch` searches it (text search). [Filters](/develop/apis/filters/#openaev-filters) explains the format.",
   "filter": "Filter keys, objects, values",
   "sections": [
     {
@@ -1224,20 +1224,20 @@
       ],
       "rows": [
         {
-          "key": "jpa:Finding:finding_asset_groups",
+          "key": "jpa:Finding:finding_asset",
           "cells": [
-            "`finding_asset_groups`",
-            "Asset groups",
+            "`finding_asset`",
+            "Asset",
             "An identifier, listed by the platform",
             "`eq`, `not_eq`, `empty`, `not_empty`",
             ""
           ]
         },
         {
-          "key": "jpa:Finding:finding_assets",
+          "key": "jpa:Finding:finding_asset_groups",
           "cells": [
-            "`finding_assets`",
-            "Assets",
+            "`finding_asset_groups`",
+            "Asset groups",
             "An identifier, listed by the platform",
             "`eq`, `not_eq`, `empty`, `not_empty`",
             ""
@@ -1301,6 +1301,16 @@
             "Text",
             "`eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`",
             "sort, text search"
+          ]
+        },
+        {
+          "key": "jpa:Finding:finding_observation",
+          "cells": [
+            "`finding_observation`",
+            "observation",
+            "One of `ACTIVE`, `PASSIVE`",
+            "`eq`, `not_eq`, `empty`, `not_empty`",
+            "sort"
           ]
         },
         {
@@ -1374,10 +1384,10 @@
           ]
         },
         {
-          "key": "jpa:Finding:finding_users",
+          "key": "jpa:Finding:finding_user",
           "cells": [
-            "`finding_users`",
-            "Users",
+            "`finding_user`",
+            "User",
             "An identifier, listed by the platform",
             "`eq`, `not_eq`, `empty`, `not_empty`",
             ""
@@ -1411,6 +1421,26 @@
           "cells": [
             "`finding_occurrence_date`",
             "date",
+            "Date",
+            "`gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`",
+            "sort"
+          ]
+        },
+        {
+          "key": "jpa:FindingOccurrence:finding_occurrence_observation",
+          "cells": [
+            "`finding_occurrence_observation`",
+            "observation",
+            "One of `ACTIVE`, `PASSIVE`",
+            "`eq`, `not_eq`, `empty`, `not_empty`",
+            ""
+          ]
+        },
+        {
+          "key": "jpa:FindingOccurrence:finding_occurrence_observed_at",
+          "cells": [
+            "`finding_occurrence_observed_at`",
+            "observed at",
             "Date",
             "`gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`",
             "sort"
@@ -1884,7 +1914,7 @@
             "Color",
             "Text",
             "`eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`",
-            "sort"
+            "sort, text search"
           ]
         },
         {

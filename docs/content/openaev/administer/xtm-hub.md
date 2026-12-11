@@ -12,7 +12,7 @@ migrated_from:
   - openaev:/administration/hub/
 ---
 
-XTM Hub is Filigran's place for ready-made content, trials and resources of the XTM platform. Once a tenant of OpenAEV is connected to your organization in XTM Hub, you deploy its scenarios into that tenant in one click. This page connects a tenant, checks the connection and disconnects it. Each tenant connects on its own, to the XTM Hub organization you choose.
+XTM Hub is Filigran's place for ready-made content, trials and resources of the XTM platform. Once a tenant of OpenAEV is connected to your organization in XTM Hub, you deploy its scenarios into that tenant in one click, and its users get the news of XTM Hub in OpenAEV. This page connects a tenant, checks the connection and disconnects it. Each tenant connects on its own, to the XTM Hub organization you choose.
 
 ## Before you start
 
@@ -56,6 +56,34 @@ When the connection stays lost for more than 24 hours after the last successful 
 
 If the connection does not come back by itself, connect the tenant again. While the card reads **Connectivity lost**, its **Disconnect XTM Hub** button opens the connection steps of [Connect the tenant](#connect-the-tenant): choosing the organization in XTM Hub connects the tenant anew.
 
+## Deploy a scenario from XTM Hub
+
+A scenario you deploy from XTM Hub opens OpenAEV in the tenant you work in, which imports it once and then shows :menu[Scenarios], where the new scenario is listed. When the import leaves out part of the file, a message says so. When XTM Hub cannot hand the file over, OpenAEV shows :menu[Scenarios] with an error message.
+
+When the tenant you work in is not connected, or its card reads **Connectivity lost**, a **Connectivity lost** dialog opens instead of the import, **XTM Hub Connection Unavailable**. A user with **Access tenant settings** reads **Please reconnect platform**. **Reconnect** opens :menu[Settings > Filigran Experience] for a user with **Manage tenant settings**, who connects the tenant there, as in [Connect the tenant](#connect-the-tenant). A user without it lands on the home page instead, where a **Permission required** dialog says they cannot connect the product. Other users read **Please contact OpenAEV platform admin**. **Cancel** goes back to :menu[Scenarios].
+
+## Follow XTM Hub news in OpenAEV
+
+XTM Hub publishes news for OpenAEV users: new scenarios in its library, blog posts and OpenAEV releases. OpenAEV fetches them only while the background check of [Keep the connection alive](#keep-the-connection-alive) is on, `openaev.xtm.hub.collector.enable`. It then fetches them every hour, `openaev.xtm.hub.collector.news-feed-interval` in seconds, with the token of a connected tenant, and gives each item to the users of the connected tenants who receive its kind of news. A user reads them while working in a connected tenant; the users of a tenant that is not connected receive none.
+
+Every user reads the news from the **News feed** button of the top bar, a megaphone with the count of unread items. It opens the **XTM Hub News Feed** page:
+
+| Tab | What it shows |
+| --- | --- |
+| **Blogpost** | The latest six blog posts of Filigran, as cards; **See all** opens the blog. The tab shows when XTM Hub provides blog posts |
+| **Last releases** | The OpenAEV releases on GitHub, with their **Version** and **Release date**; **See all releases** opens the list on GitHub. The tab shows when XTM Hub provides releases |
+| **Settings** | **Enable News Feed notifications** turns every kind of news on or off, and a switch per kind, such as **Blogpost** or **GitHub release**, chooses which ones you receive. The switches stay greyed out while the tenant is not connected |
+
+Opening **Blogpost** or **Last releases** marks its items as read. A new item also pops up at the top right of the screen, with a button to open it in XTM Hub, on the Filigran blog or on GitHub; **Dismiss all** closes them. A new scenario of the XTM Hub library shows only that way, as **New scenario**. When you log in, your unread items pop up the same way.
+
+While the tenant is not connected, or its card reads **Connectivity lost**, the page says **XTM Hub is disconnected**. Users with **Manage tenant settings** get the **Connect product to XTM Hub** button there, and a banner at the top of every screen: **New feeds are available.** **Connect your product to access and deploy these feeds in one click.** Its **Connect Product** button opens :menu[Settings > Filigran Experience] to connect the tenant. The banner shows only while both your browser and the platform reach XTM Hub. Once you close it, it stays hidden for this tenant in this browser. When the platform cannot reach XTM Hub, connected tenant or not, the line under **XTM Hub is disconnected** reads **XTM Hub is unreachable and connection can't be established**, without the button.
+
+## Check the public key of a tenant
+
+OpenAEV holds an Ed25519 key pair for each tenant, for XTM Hub. It derives the key from `openaev.admin.encryption_key` and the tenant's identifier, and stores nothing: every node of a cluster derives the same key, and a restart keeps it. Changing `openaev.admin.encryption_key` gives every tenant another key. In this version, OpenAEV signs nothing with it yet.
+
+The public key is served, without authentication, as a JSON Web Key Set (JWKS) at `/api/tenants/{tenantId}/xtmhub/jwks` on the platform's URL. An unknown or deleted tenant gets a `404`. The key needs an `openaev.admin.encryption_key` of at least 32 characters: with a shorter one, the endpoint answers an error. See the [openaev.admin block](/reference/openaev/configuration/#openaev-admin) of the configuration reference.
+
 ## See the plan and usage of a cloud platform
 
 When Filigran runs your platform in its cloud (SaaS), each connection check tells OpenAEV so. The **XTM Hub** card of a connected tenant then adds a block, **Your OpenAEV, by the numbers**, that points to the figures XTM Hub keeps for the platform:
@@ -83,6 +111,8 @@ services:
     environment:
       OPENAEV_XTM_HUB_COLLECTOR_ENABLE: "true"
 ```
+
+The same setting brings the XTM Hub news: every hour, the users of the Grand Meridian Hotels tenant find the new blog posts, releases and scenarios behind the **News feed** button of the top bar.
 :::
 
 ## What's next

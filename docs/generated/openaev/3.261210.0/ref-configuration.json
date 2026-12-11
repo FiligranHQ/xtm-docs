@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "3.261207.1",
-  "source": "OpenAEV-Platform/openaev@362ea76 (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
+  "version": "3.261210.0",
+  "source": "OpenAEV-Platform/openaev@136019e (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
   "intro": "Every key OpenAEV reads at startup, from `application.properties` and from its code, grouped by block, with its environment variable: the key in upper case with each dot replaced by an underscore (`openaev.base-url` is `OPENAEV_BASE-URL`). **Shipped** says whether `application.properties` sets the key, shows it commented out, or leaves it to the code. A key also read under the former name `openbas.*` keeps that name working.",
   "filter": "Filter keys, variables, descriptions",
   "sections": [
@@ -168,7 +168,7 @@
             "`ENGINE_CONNECT-TIMEOUT-MS`",
             "",
             "Commented out",
-            "Connect timeout of the Elasticsearch clients and the engine auto-detection probe, in milliseconds. Does not configure the OpenSearch transport."
+            "How long, in milliseconds, the search engine client waits to open a connection to the engine, for Elasticsearch 8 and 9, OpenSearch and the AWS mode, and the engine detection at startup; default `5000`."
           ]
         },
         {
@@ -366,7 +366,7 @@
             "`ENGINE_SOCKET-TIMEOUT-MS`",
             "",
             "Commented out",
-            "How long, in milliseconds, the search engine client waits for a response (and for a free connection in its pool) before failing the request; default `60000`."
+            "How long, in milliseconds, the search engine client waits for a response (and, except in the AWS mode, for a free connection in its pool) before failing the request; default `60000`."
           ]
         },
         {
@@ -2025,7 +2025,7 @@
             "`OPENAEV_ADMIN_ENCRYPTION_KEY`",
             "",
             "Commented out",
-            "Key used with the salt to derive the 256-bit key that encrypts sensitive data in the database"
+            "Key used with the salt to derive the 256-bit key that encrypts sensitive data in the database. At least 32 characters to derive the XTM Hub keys"
           ]
         },
         {
@@ -2778,7 +2778,7 @@
             "`OPENAEV_LISTENER_SMTP_ENABLED`",
             "`true`",
             "Code only",
-            "SMTP connection monitoring, enabled by default. Allow you to monitor service state from healthchecks and settings page"
+            "Whether OpenAEV checks its SMTP server, right after startup and then every 10 seconds, and records the result: the **SMTP** line of **Tools** in :menu[Settings > Parameters] and the health checks of the injects that send email read it. Default `true`, and xtm-docker leaves it as is. The check runs in the background, so a mail server that does not answer no longer delays the start; it waits at most `spring.mail.properties.mail.smtp.connectiontimeout` to connect. Set to `false`, nothing is checked, and those injects report an SMTP error in their health checks."
           ]
         }
       ]
@@ -4588,6 +4588,15 @@
           ]
         },
         {
+          "key": "spring.mail.properties.mail.smtp.connectiontimeout",
+          "cells": [
+            "`SPRING_MAIL_PROPERTIES_MAIL_SMTP_CONNECTIONTIMEOUT`",
+            "`5000`",
+            "Set",
+            "Milliseconds OpenAEV waits to open a connection to the SMTP server before the send or the connection check fails; the platform ships `5000` (five seconds), and xtm-docker leaves it as is. Unset, the mail library sets no limit, and a server that does not answer keeps the check waiting until the operating system gives up the connection. Raise it only for a mail server known to be slow to accept connections."
+          ]
+        },
+        {
           "key": "spring.mail.properties.mail.smtp.ssl.enable",
           "cells": [
             "`SPRING_MAIL_PROPERTIES_MAIL_SMTP_SSL_ENABLE`",
@@ -4612,6 +4621,15 @@
             "`true`",
             "Set",
             "Turn on SMTP STARTTLS"
+          ]
+        },
+        {
+          "key": "spring.mail.properties.mail.smtp.timeout",
+          "cells": [
+            "`SPRING_MAIL_PROPERTIES_MAIL_SMTP_TIMEOUT`",
+            "`60000`",
+            "Set",
+            "Milliseconds OpenAEV waits for an answer of the SMTP server, once connected, before the send or the connection check fails; the platform ships `60000` (one minute). Unset, the mail library waits without limit. How long OpenAEV waits to connect is `spring.mail.properties.mail.smtp.connectiontimeout`, `5000` as shipped."
           ]
         },
         {

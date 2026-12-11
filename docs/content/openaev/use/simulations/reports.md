@@ -18,13 +18,14 @@ A report turns the results of OpenAEV into a document for people who never open 
 ## Before you start
 
 - Your role has **Access reportings** to read and download reports, **Manage reportings** to create, generate and schedule them, and **Delete reportings** to delete one.
+- Reports are on the **Reporting** tab of :menu[Dashboards], next to **Custom dashboards**. When your role has **Access reportings** but not **Access dashboards**, :menu[Dashboards] opens on the reports, without tabs.
 - To email a report, the platform can send email.
 
 ## Create a report
 
 :::steps
 
-1. Open :menu[Reporting] and click **Create report**. The **Create a report** panel opens on its first step, **Report subject**.
+1. Open :menu[Dashboards], then the **Reporting** tab, and click **Create report**. The **Create a report** panel opens on its first step, **Report subject**.
 2. Give a **Name** and a **Description**, then choose the **Subject type** and the subject itself:
 
    | **Subject type** | What the report covers |
@@ -63,7 +64,7 @@ A report turns the results of OpenAEV into a document for people who never open 
 
 :::
 
-The report opens on its **Preview** tab: the report as it will print, page by page, with the data of today. It follows every change of the report.
+The report opens on its **Preview** tab: the report as it will print, page by page, with the data of today. It follows every change of the report. The banners shown at the top of OpenAEV, such as the safe mode or license messages, appear neither in the preview nor in the generated files.
 
 ::screenshot{id=openaev-reports-preview alt="The Preview tab of the report Monthly validation posture, on the Platform, in PDF over the last 30 days: its cover in the colors of Grand Meridian, then its table of contents, Executive summary, Kill chain coverage, Results breakdown, Failed expectations and Findings."}
 

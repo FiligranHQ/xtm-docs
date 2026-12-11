@@ -17,13 +17,13 @@ The home dashboard shows your whole platform. A custom dashboard shows what matt
 
 ## Before you start
 
-- Your role has **Access dashboards** to see :menu[Dashboards], **Manage dashboards** to create dashboards, change them and add widgets, and **Delete dashboards** to delete them.
+- Your role has **Access dashboards** to see the **Custom dashboards** of :menu[Dashboards], **Manage dashboards** to create dashboards, change them and add widgets, and **Delete dashboards** to delete them.
 - To choose the dashboards every user gets by default, your role also needs **Manage tenant settings**.
 
 ## Create a dashboard
 
 :::steps
-1. Open :menu[Dashboards] and click **Create**. The **Create a custom dashboard** panel opens on its **General** tab.
+1. Open :menu[Dashboards], on its **Custom dashboards** tab, and click **Create**. The **Create a custom dashboard** panel opens on its **General** tab.
 2. Enter the **Name** and a **Description** that says who the dashboard is for.
 3. To make the dashboard follow a scenario or a simulation, open the **Parameters** tab, click **Add**, and choose the **Parameter Type**: **scenario** or **simulation**. Give it a **Parameter Name**, the label the selector will show above the widgets.
 4. Click **Create**. The dashboard opens, empty.
@@ -47,7 +47,7 @@ Click a bar, a slice, a cell or a number to open the list of what it counts, suc
 
 ## Read the resilience gauges
 
-A **Resilience Gauge** widget, such as the **Prevention**, **Detection**, **Vulnerability** and **Human Response** gauges of the **Platform default** home dashboard, sorts the expectations of its series by result. Its ring shows one arc per result: **Success** in green, **Failed** in red, **Pending** in grey, and **Partial** in an arc of its own. The legend under the ring lists **Partial** and **Pending** only when there are some.
+A **Resilience Gauge** widget, such as the **Prevention**, **Detection** and **Vulnerability** gauges of the **Platform default** home dashboard (and **Human Response** when the period holds human expectations), sorts the expectations of its series by result. Its ring shows one arc per result: **Success** in green, **Failed** in red, **Pending** in grey, and **Partial** in an arc of its own. The legend under the ring lists **Partial** and **Pending** only when there are some.
 
 - The number in the middle, **Resilience**, is the share of successes among every expectation of the gauge, pending ones included. It matches the green arc.
 - Its color goes from red below 25 to green from 75. While no expectation has a result yet, every one still pending, the gauge stays grey instead of red.
@@ -73,9 +73,13 @@ A simulation created from a scenario starts with the tenant's **Default simulati
 
 ## Share and manage dashboards
 
-:menu[Dashboards] lists every dashboard of the tenant, as cards or as a list. The starter pack, which OpenAEV loads into each new tenant, brings six of them: **Technical home**, **Technical scenario** and **Technical simulation** for technical validation, and their **Tabletop Exercice** counterparts for table-top exercises.
+The **Custom dashboards** tab of :menu[Dashboards] lists every dashboard of the tenant, as cards or as a list. The starter pack, which OpenAEV loads into each new tenant, brings six of them: **Technical home**, **Technical scenario** and **Technical simulation** for technical validation, and their **Tabletop Exercice** counterparts for table-top exercises.
 
-::screenshot{id=openaev-dashboards-list alt="The Custom dashboards of the tenant as cards: Tabletop Exercice home, scenario and simulation, and Technical home, scenario and simulation, with the Import a custom dashboard and Create buttons."}
+:menu[Dashboards] gathers two tabs: **Custom dashboards** and **Reporting**, the reports of your simulations (see [Simulation reports](/openaev/use/simulations/reports/)). The menu entry shows when your role has **Access dashboards** or **Access reportings**, and opens the first tab you can open. With only one of the two capabilities, the page shows no tabs.
+
+::screenshot{id=openaev-dashboards-list alt="The Custom dashboards tab of Dashboards, next to the Reporting tab: the dashboards of the tenant as cards, Tabletop Exercice home, scenario and simulation, and Technical home, scenario and simulation, with the Import a custom dashboard and Create buttons."}
+
+The widgets of the **Technical** starter pack dashboards count assets. A widget that still names endpoints, the type assets replaced, is refused: it shows an error instead of a count. The upgrade to 3.261210.0 rewrites every widget that names endpoints, those of the starter pack dashboards and of the dashboards imported from an older export, so that they count assets.
 
 The menu of a dashboard holds:
 

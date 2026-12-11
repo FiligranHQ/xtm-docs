@@ -53,7 +53,7 @@ The service connects to `http://opencti:8080` and `http://openaev:8080` with the
 
 ## Deploy an integration from the interface
 
-Once XTM Composer is running, the catalog no longer warns that deployment requires the Integration Manager.
+Once XTM Composer is running, the catalog no longer warns that deployment requires the Integration Manager. In OpenAEV, the warning shows above both tabs of **Integrations** when the platform has a valid Enterprise Edition license and cannot reach XTM Composer. Its **Integration Manager** link opens this page, and **Dismiss** hides the warning in your browser.
 
 :::::tabs
 ::::tab[OpenCTI]

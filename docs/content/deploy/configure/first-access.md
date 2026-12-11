@@ -44,7 +44,7 @@ At every start, OpenCTI also checks the value of `APP__ADMIN__PASSWORD` twice, u
 
 | Check | Fails when | Warning in the logs | Setting that stops the start instead |
 | --- | --- | --- | --- |
-| Default value | The password is `changeme`, ignoring case, as in `.env.sample` | `Default credentials are configured, change them`, which names `app:admin:password` | `APP__CREDENTIALS__SECURE_BY_DEFAULT=true` |
+| Default value | The password is `changeme`, ignoring case, such as `CHANGEME`. The exact `ChangeMe` of `.env.sample` stops OpenCTI anyway: see the table above | `Default credentials are configured, change them`, which names `app:admin:password` | `APP__CREDENTIALS__SECURE_BY_DEFAULT=true` |
 | Password policy | The password fails the **Local password policies** of the **Local** strategy, in :menu[Settings > Security > Authentications] | `The admin password (app:admin:password) does not match the local password policy`, with the rules it fails | `APP__ADMIN__SECURE_BY_DEFAULT=true` |
 
 Both settings are `false` by default: OpenCTI starts and logs the warning, never the password. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides warnings. A later version turns both settings on by default. The default policy has no rule, so it accepts any password until an administrator sets one.

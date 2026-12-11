@@ -62,7 +62,7 @@ RabbitMQ (5672, and 15672 for its management interface) and S3 storage (9000) ar
 The health endpoints of OpenCTI and OpenAEV answer only with their key; those of XTM One and OpenCRQ need none. See [Check that the platforms are healthy](/deploy/operate/health-probes/).
 
 - OpenCTI refuses every call while its key is empty or `ChangeMe`. Keep a random `OPENCTI_HEALTHCHECK_ACCESS_KEY`, and do not set it to `public` on a network you do not trust.
-- OpenAEV accepts its default key, `ChangeMe`, which `.env.sample` holds: set a random value, as the `init` command of [Install with Docker Compose](/deploy/install/docker-compose/) does. Without `OPENAEV_HEALTHCHECK_KEY` in `.env`, OpenAEV gets an empty key and refuses every health call.
+- OpenAEV accepts its default key, `ChangeMe`, which is also the value of `OPENAEV_HEALTHCHECK_KEY` in the `.env.sample` of xtm-docker: a `.env` copied from it by hand keeps it. Keep the random value that the `init` command of [Install with Docker Compose](/deploy/install/docker-compose/) draws, or set your own. Without `OPENAEV_HEALTHCHECK_KEY` in `.env`, OpenAEV gets an empty key, and an empty key refuses every call, the healthcheck of xtm-docker included.
 
 ## Limit who gets an OpenCRQ account
 

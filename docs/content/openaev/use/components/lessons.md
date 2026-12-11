@@ -86,7 +86,7 @@ When the simulation is over:
 
 Each player of the targeted teams receives one email, with a link that opens their questionnaire without signing in. A player sees only the categories that target one of their teams.
 
-Signed in, the questionnaire opens only for the players of the simulation, the members of a group with a grant on it, from **Access** up, and the bootstrap admin, set by `OPENAEV_ADMIN_EMAIL`, the only account with the [administrator flag](/openaev/concepts/access/). A user with such a grant, or the bootstrap admin, sees every category: that is what you read when you click **Switch to person mode** on the preview.
+Signed in, the questionnaire opens only for the players of the simulation and for the users who can read the simulation in its tenant: a role with **Access assessment** or **Bypass (user has all rights)**, a group with a grant on the simulation from **Access** up, or the bootstrap admin, set by `OPENAEV_ADMIN_EMAIL`, the only account with the [administrator flag](/openaev/concepts/access/). A user who can read the simulation sees every category: that is what you read when you click **Switch to person mode** on the preview. The link of the email, opened without signing in, works only for a player who is still in one of the simulation's teams.
 
 **Reset**, next to **Answers**, deletes every answer received, for example after a dry run with your control team.
 

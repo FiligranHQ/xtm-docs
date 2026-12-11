@@ -46,11 +46,11 @@ Once the stack runs, with XTM One published on `127.0.0.1:8090` and a reverse pr
 1. Check that `.env` holds your own values, not those of `.env.sample`.
 
    ```bash
-   grep -E '^(XTM_ONE_(HOST|PORT|EXTERNAL_SCHEME|ADMIN_EMAIL|SECRET_KEY)|PLATFORM_REGISTRATION_TOKEN)=' .env
+   grep -E '^(XTM_ONE_(HOST|PORT|EXTERNAL_SCHEME|SECRET_KEY)|XTM_ADMIN_EMAIL|PLATFORM_REGISTRATION_TOKEN)=' .env
    ```
 
    :::verify
-   `XTM_ONE_EXTERNAL_SCHEME=https`, `XTM_ONE_HOST=xtm-one.example.com`, `XTM_ONE_PORT=443`, your administrator's email, and long random values for the secret and the token, not `ChangeMeWithGeneratedRandomString`.
+   `XTM_ONE_EXTERNAL_SCHEME=https`, `XTM_ONE_HOST=xtm-one.example.com`, `XTM_ONE_PORT=443`, your administrator's email, and long random values for the secret and the token, not `ChangeMe`.
    :::
 
 2. Let the reverse proxy keep long requests open and stream the chat. An agent's answer can take minutes, and Nginx closes a request after 60 seconds without data by default. Add these lines to the `location /` block of `xtm-one.example.com` in your proxy configuration, then reload it:

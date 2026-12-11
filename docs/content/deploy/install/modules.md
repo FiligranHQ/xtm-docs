@@ -52,7 +52,7 @@ XTM Composer always manages both OpenCTI and OpenAEV.
    sh upgrade/gen-0-to-1.sh
    ```
 
-   The script keeps every value of `.env`, adds the variables of the modules you did not run with fresh secrets, and drops the lines that no longer do anything: `XTM_COMPOSER_OPENCTI_ENABLE` and `XTM_COMPOSER_OPENAEV_ENABLE`, which turned XTM Composer off for one platform, and `COMPOSE_PROFILES`, which listed the modules to start. The only profile left is `opensandbox`, which starts the OpenSandbox server of XTM One: if you run it, add `COMPOSE_PROFILES=opensandbox` to `.env` again.
+   The script rebuilds `.env` from `.env.sample`, and keeps the previous one in `.env.<date>.bak`. It keeps your value of every variable `.env.sample` lists, and renames the variables that changed name, such as `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` to `S3_ACCESS_KEY` and `S3_SECRET_KEY`. It draws fresh secrets for the variables it adds, those of the modules you did not run. It drops every other line: `XTM_COMPOSER_OPENCTI_ENABLE` and `XTM_COMPOSER_OPENAEV_ENABLE`, which turned XTM Composer off for one platform, `COMPOSE_PROFILES`, which listed the modules to start, and any variable of your own that `docker-compose.override.yml` reads: copy those back from the `.bak` file. The only profile left is `opensandbox`, which starts the OpenSandbox server of XTM One: if you run it, add `COMPOSE_PROFILES=opensandbox` to `.env` again.
 
 3. Check that the modules you did not run have your own secrets, not the values of `.env.sample`, and that `.env` has every variable of the current `.env.sample`.
 
@@ -84,7 +84,7 @@ XTM Composer always manages both OpenCTI and OpenAEV.
    :::
 :::
 
-Then register the new platforms with XTM One and check the links between the modules, as [Connect the modules to each other](/deploy/configure/connect-modules/) describes.
+The new platforms then register with XTM One on their own when they start, with `PLATFORM_REGISTRATION_TOKEN`. Check their registration and the links between the modules, as [Connect the modules to each other](/deploy/configure/connect-modules/) describes.
 
 ## What happens to the data
 

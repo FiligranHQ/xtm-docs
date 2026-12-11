@@ -45,11 +45,11 @@ The injects come from the entities the threat holds:
 | An attack pattern OpenAEV does not know | A placeholder, disabled: `[T1566.001] Placeholder` |
 | A domain name indicator | `Resolve DNS` followed by the domain, run on the endpoints |
 | A file (artifact) | An inject that drops the file on the endpoints; a placeholder when OpenAEV cannot download it from OpenCTI |
-| A vulnerability | An inject from the actions OpenAEV has for that CVE. Without one, a read-only installed-version check per platform, such as `Installed version check - Windows`, when OpenAEV knows the products the CVE affects; a placeholder otherwise |
+| A vulnerability | One inject per action OpenAEV has for that CVE, named `[CVE-2024-7971]`, then the CVE's name in CISA's Known Exploited Vulnerabilities catalog, then the action. Without an action, a read-only installed-version check per platform, named the same way with `Installed version check - Windows`, `- Linux` or `- MacOS` as its action, when OpenAEV knows the products the CVE affects; a placeholder otherwise |
 
 OpenAEV matches an attack pattern by its MITRE ATT&CK ID only: an attack pattern without one becomes a placeholder named after it, such as `[Spearphishing Attachment] Placeholder`. A parent technique, such as T1059, also matches the payloads of its sub-techniques.
 
-An installed-version check reads the installed versions of the products the CVE affects, changes nothing on the endpoints, and prints a verdict per endpoint in its output instead of a score. See [When OpenAEV has no test for a vulnerability](/opencti/use/analyze/security-coverage/#when-openaev-has-no-test-for-a-vulnerability).
+A CVE outside the CISA catalog has no name there: its injects show the CVE ID and the action only, and its checks name the products it affects instead, the first two as `vendor:product` and the others counted, such as `oracle:jdk, oracle:jre +3`. An installed-version check reads the installed versions of the products the CVE affects, changes nothing on the endpoints, and prints a verdict per endpoint in its output instead of a score. See [When OpenAEV has no test for a vulnerability](/opencti/use/analyze/security-coverage/#when-openaev-has-no-test-for-a-vulnerability).
 
 ### Which endpoints are tested
 

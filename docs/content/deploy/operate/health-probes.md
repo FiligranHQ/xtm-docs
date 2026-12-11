@@ -82,7 +82,7 @@ OpenAEV checks its dependencies in the background, every `openaev.healthcheck.co
 When its start fails, OpenAEV exits with status `1` instead of staying up without its web server. Its container stops, and the `restart: always` policy of xtm-docker, or the restart policy of your pod, starts it again. Its logs give the cause: see [The stack does not start](/deploy/operate/troubleshoot/#the-stack-does-not-start).
 
 :::warning[Change the default key]
-The default key of OpenAEV is `ChangeMe`, and OpenAEV accepts it. In xtm-docker, the platform falls back to it when `OPENAEV_HEALTHCHECK_KEY` is not set in `.env`. Set your own value.
+The default key of OpenAEV is `ChangeMe`, and OpenAEV accepts it. The `.env.sample` of xtm-docker sets `OPENAEV_HEALTHCHECK_KEY` to it too, so a `.env` copied from it by hand keeps it, while `init-env.sh` draws a random key. Set your own value. With `OPENAEV_HEALTHCHECK_KEY` empty in `.env`, OpenAEV refuses every call with `401`, and its container never turns healthy.
 :::
 :::
 :::tab[XTM One]

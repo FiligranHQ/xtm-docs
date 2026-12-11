@@ -23,13 +23,13 @@ A challenge is a question your players answer during the exercise, in the manner
 
 ::diagram{id=openaev-challenges-flow}
 
-A challenge belongs to the platform, not to a scenario: several scenarios can publish the same one. In :menu[Components > Challenges], the **Simulations** column shows up to three simulations whose injects publish the challenge, each a link to the simulation. The inject that publishes it sends each player an email with their own link to the challenges page. There, the player opens the challenge's card, reads it, downloads its documents and submits a flag.
+A challenge belongs to its tenant, not to a scenario: several scenarios of the tenant can publish the same one. In :menu[Components > Challenges], the **Simulations** column shows up to three simulations whose injects publish the challenge, each a link to the simulation. The inject that publishes it sends each player an email with their own link to the challenges page. There, the player opens the challenge's card, reads it, downloads its documents and submits a flag.
 
 ## Create a challenge
 
 :::steps
 
-1. Open :menu[Components > Challenges] and click **Create a new challenge**.
+1. Open :menu[Components > Challenges] and click **Create**: the **Create a new challenge** panel opens.
 2. Fill in the **Name**, which the players read on the card.
 3. Optionally, fill in the **Category**: the players' page groups the challenges by category, such as Investigation or Communication.
 4. Write the **Content**: the situation and the question, as the players read it.
@@ -46,9 +46,9 @@ The **Flag type** decides how an answer is compared with the **Value**:
 | --- | --- | --- |
 | **Text** | It is the value, whatever its case | `night.audit` accepts `Night.Audit` |
 | **Text (case-sensitive)** | It is the value, letter for letter | `T1566.001` |
-| **Regular expression** | The whole answer matches the expression | `(?i)(meridian\\)?night\.audit` accepts `MERIDIAN\night.audit` |
+| **Regular expression** | The whole answer matches the expression | `(MERIDIAN\\)?night\.audit` accepts `MERIDIAN\night.audit` |
 
-An answer is correct as soon as it matches one flag. Spaces count: `night.audit ` with a trailing space does not match a **Text** flag.
+An answer is correct as soon as it matches one flag. The form checks a regular expression in your browser: an inline flag such as `(?i)` is refused as **Invalid regular expression**, so write the case you accept. Spaces count: `night.audit ` with a trailing space does not match a **Text** flag.
 
 ::screenshot{id=openaev-challenges-create alt="The Create a new challenge panel: name, category, content, score, maximum attempts, documents, tags and the flags that check an answer."}
 
@@ -70,7 +70,7 @@ Once an inject uses a challenge, the header of the scenario or simulation counts
 
 ## What the players see, and how they score
 
-The link of the email opens the player's challenges page, grouped by **Category**. Each card shows the challenge's **Score**, its documents, and the attempts used out of the maximum. The player opens a card, types the answer in **Flag** and clicks **Submit**:
+The link of the email opens the player's challenges page, grouped by **Category**. OpenAEV opens the challenges page, and takes an answer, only for a player of one of the simulation's teams or for a user who can read the simulation; anyone else is refused. Each card shows the challenge's **Score**, its documents, and the attempts used out of the maximum. The player opens a card, types the answer in **Flag** and clicks **Submit**:
 
 - **Flag is correct! It has been successfully submitted.** The player's expectation is met, with the full score of the expectation, 100 by default.
 - **Flag is not correct! Try again...** The attempt counts.
@@ -89,7 +89,7 @@ During the crisis exercise of Grand Meridian Hotels, on the night of 9 January 2
 | **Score** | 50 |
 | **Max number of attempts** | 3 |
 | **Documents** | `edr-alert-front-desk.pdf` |
-| **Flags** | **Text** `night.audit`, and **Regular expression** `(?i)(meridian\\)?night\.audit` |
+| **Flags** | **Text** `night.audit`, and **Regular expression** `(MERIDIAN\\)?night\.audit` |
 
 The inject `Which account was used?`, of type **Publish challenges**, 50 minutes after the start, targets the team **Crisis cell**. Hélène Marchetti first answers `paul.garnier`, the night auditor on shift, then reads the alert again and submits `MERIDIAN\night.audit`: correct at the second attempt. The shared front-desk account becomes the first decision of the debrief.
 :::
