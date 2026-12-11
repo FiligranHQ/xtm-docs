@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-analyst, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-10
 ---
 
 The page of a software tells you where it runs: each of its versions, the assets it is installed on, and the software it depends on. When a vulnerability names a software, open its page to see which versions and assets it reaches.
@@ -15,7 +15,7 @@ The page of a software tells you where it runs: each of its versions, the assets
 ## Before you start
 
 - You read the pages of the software as an administrator or as a member of a group with **View signals and cases** or **View and decide**. Every new account joins the `CTEM Viewers` group, which grants the first. Anyone else who opens one lands on the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
-- Only administrators delete a software entered by hand.
+- Only administrators add a software by hand on an asset, remove it from an asset, and delete it.
 
 ## Open a software
 
@@ -28,7 +28,7 @@ The page of a software tells you where it runs: each of its versions, the assets
 
 **Back to Software** returns to the tab. If a link opens **Software not found**, no source reports the software since the last sync, or someone deleted it.
 
-The **CPE** fact gives the Common Platform Enumeration (CPE) name of the software, which XTM One matches against the software that OpenCTI relates to a vulnerability. Without a name, it says how far the name is resolved, such as **Not resolved**. A CPE set by an administrator, **Set by hand**, wins over the CPE that a source reports. The **Origin** is **Synced** or **Entered by hand**.
+The **CPE** fact gives the Common Platform Enumeration (CPE) name of the software, which XTM One matches against the software that OpenCTI relates to a vulnerability. Without a name, it says how far the name is resolved, such as **Not resolved**. A CPE set by an administrator, **Set by hand**, wins over the CPE that a source reports. The **Origin** is **Synced** or **Entered by hand**. The **Sources** name, with their logos, the integrations and the imports that report the software, such as Microsoft Intune or **SBOM**. A software no source reports reads **Entered by hand** there too.
 
 ## Read its versions and installs
 
@@ -69,8 +69,11 @@ Without an SBOM, these sections say "No dependency reported. An SBOM with a depe
 
 ## Synced software and software entered by hand
 
-- A synced software is one entry per vendor and product, whatever the number of sources that report it. It leaves the inventory when no asset runs it any more.
-- A software entered by hand stays until an administrator deletes it. It follows the assets it is attached to when they merge.
+- A synced software is one entry per product, whatever the number of sources that report it and however they spell its vendor: `Google LLC` and `Google, LLC` make one software. Two packages of the same name in two language ecosystems, told apart by their Package URL, stay two software. It leaves the inventory when no asset runs it any more.
+- A Microsoft Store app synced from Intune reads with its product name, such as Microsoft Edge for `Microsoft.MicrosoftEdge.Stable`, and joins the software of the same product installed as a classic app.
+- A software entered by hand is one that administrators add on an asset page with **Add software**, when no source reports it: see [Add software by hand](/xtm-one/use/ctem-asset/#add-software-by-hand). It stays on the asset across syncs, until an administrator removes it from the asset with **Remove from this asset**. It follows the assets it is attached to when they merge, and stays in the inventory until an administrator deletes it.
+
+The cryptographic components of a CycloneDX CBOM imported on an asset, its algorithms, certificates and protocols, are not software: they go to the cryptographic inventory of the asset, never to this page. See [Its cryptographic components](/xtm-one/use/ctem-asset/#its-cryptographic-components).
 
 To delete a software entered by hand, click **Delete** next to its name, then confirm. It leaves the assets it was attached to, and XTM One confirms with "Software deleted". A synced software has no **Delete**: it leaves the inventory when no asset runs it.
 

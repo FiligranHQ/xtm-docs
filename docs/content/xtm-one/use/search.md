@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, soc-analyst, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-10
 ---
 
 The **Search the platform** field, at the top of every page, finds any object you can see by its name: an agent, a fleet, an assignment, a conversation, a work item, a document, a prompt, a file, and about twenty types in all. You open the brief an agent wrote last week, or the agent behind it, without knowing which menu it lives in. The **Search** page lists every match, narrows it to one type, and keeps the search in its address, to bookmark or send to a colleague.
@@ -49,7 +49,7 @@ A result opens where you work on it:
 | Result | Opens |
 | --- | --- |
 | A conversation | The conversation, in :menu[Chat] |
-| A work item | The **Work Items** tab of :menu[Work > Tasks], with the item open |
+| A work item | Its own page, `/tasks/work-items/<id>` |
 | A document | Its knowledge base |
 | A file | :menu[Work > Files] |
 | A flow | Its builder |
@@ -63,6 +63,7 @@ The **Search** page lists every match you can see. **About search**, next to its
 - At the left, **All** counts every match, and each type that holds one follows with its count. Click a type to list only its matches; the browser's back button returns to the previous choice.
 - The table shows the **Name** of each match with its type's icon, its **Type**, its **Context**, the start of its description (hover it for the whole text), and when it was **Updated**. On a narrow screen, **Context** and **Updated** give way first. **Columns** hides or shows **Type**, **Context** and **Updated**.
 - The matches come by relevance: a name equal to your search first, then the names that start with it, then the others, the most recently changed first within each. Click the **Name** or **Updated** header to sort by it instead; **Updated** starts with the most recent.
+- Click a row to open the match. `Ctrl`+click (`Cmd`+click on a Mac), `Shift`+click or a middle click opens it in a new tab and keeps the results open.
 - The field above the table changes the search without leaving the page. Show 10, 25, 50 or 100 matches per page: the page remembers your choice.
 - **All** goes through the first 200 matches. Beyond, choose a type: its list goes to the last match.
 

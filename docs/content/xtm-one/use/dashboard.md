@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [executive, soc-manager, cti-lead]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-10
 migrated_from:
   - xtm-one:/usage/home-dashboard/
 ---
@@ -79,7 +79,7 @@ When some widgets keep a period of their own, a chip says how many: hover it to 
 
 ## Read the stages
 
-**Exposure lifecycle**, under the overview, gives one column per stage, **Scoping**, **Discovery**, **Prioritization**, **Validation** and **Remediation**, and says how many stages are covered. Each column shows:
+**Exposure lifecycle**, under the number tiles, gives one column per stage, **Scoping**, **Discovery**, **Prioritization**, **Validation** and **Remediation**, and says how many stages are covered. Each column shows:
 
 - two rings, the outer one for the **Measured** score and the inner one for the score **In your context**, each with its figure;
 - the band, and the change over 30 days, such as "+4 / 30 d";
@@ -131,7 +131,29 @@ While none of these rows is tailored to the organization profile, **These action
 
 ## Follow the funnel and the cases
 
-**Prioritization funnel** narrows the vulnerabilities OpenCTI knows down to the cases open on them, one layer at a time. The layers go from the known vulnerabilities to those relevant to you, exploitable, exposed, with a business impact, and left after your policy. Each layer gives its count: click it to open its list in OpenCTI, or the cases. **Exposed** keeps the vulnerabilities found on an asset not proven unreachable, by an OpenAEV finding or by the software the asset runs, when that software is listed in the **Software** tab of :menu[CTEM > Inventory]. Hover it to read what each source found, such as "Found by: OpenAEV findings: 3, Software inventory: 10". A layer not configured yet is left out of the widget and counted under it, such as "2 layers not configured". On the **Prioritization** stage, it says **Not configured**, and its link opens :menu[CTEM > Inventory] on the tab and card that set it:
+**Exposure funnel**, right under the overview, follows the signals of the CTEM loop that you can see down to the cases open on them. Its four stages each hold part of the one before:
+
+| Stage | What it counts |
+| --- | --- |
+| **Signals** | Every signal the loop received |
+| **In scope** | The signals the scope gate kept for your organization: unmatched, on the watchlist, confirmed or in a case. The new and discarded signals drop, as "new or out of scope" |
+| **Validated** | The signals confirmed as a real exposure, confirmed or in a case. The others drop, as "to validate or on the watchlist" |
+| **In an open case** | The signals of a case still worked. The confirmed signals with no case yet and those of a closed case drop, as "confirmed, no open case" |
+
+The "i" beside the title, **How the exposure funnel is counted**, gives these definitions. **By source**, the default, **By lens** and **By signal type** split the band of the funnel by the source, the lens or the signal type of the signals: hover a band to read its count. Click a stage to open :menu[CTEM > Signals] on the signals it counts. The funnel ends on the **Open cases**, split into those **Waiting for decision** and those in work, with the closed cases beside: these count cases, not signals, since several signals share one case. Click one to open the list of cases. With no signal yet, the widget reads "No signal yet: connect a signal source and the funnel fills as signals come in.", with **Signal sources**, which opens the integrations of **Signals configuration**. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/).
+
+**Number tiles**, under the briefing, gives four figures, each with its context and its change against the period before. Click a tile to open the list it counts:
+
+| Tile | What it counts |
+| --- | --- |
+| **Waiting for your decision** | The open cases waiting for a decision |
+| **Cases past their SLA** | The open cases past their SLA, out of every open case |
+| **New signals in scope (72 h)** | The signals recorded in the last 72 hours and kept in scope, out of every signal received in 72 hours. It opens **Signals** on these signals |
+| **Cases resolved since yesterday** | The cases resolved since yesterday, with the count of the last days |
+
+The figures come from the cases and from the signal counts. Through the API, `GET /api/v1/ctem-signals/counts` counts the signals you can see, grouped by the dimensions you name in `group_by`, from the time you set in `recorded_since`.
+
+**Prioritization funnel**, which **Add a widget** offers, narrows the vulnerabilities OpenCTI knows down to the cases open on them, one layer at a time. The layers go from the known vulnerabilities to those relevant to you, exploitable, exposed, with a business impact, and left after your policy. Each layer gives its count: click it to open its list in OpenCTI, or the cases. **Exposed** keeps the vulnerabilities found on an asset not proven unreachable, by an OpenAEV finding or by the software the asset runs, when that software is listed in the **Software** tab of :menu[CTEM > Inventory]. Hover it to read what each source found, such as "Found by: OpenAEV findings: 3, Software inventory: 10". A layer not configured yet is left out of the widget and counted under it, such as "2 layers not configured". On the **Prioritization** stage, it says **Not configured**, and its link opens :menu[CTEM > Inventory] on the tab and card that set it:
 
 | Link | Opens, in :menu[CTEM > Inventory] |
 | --- | --- |
@@ -192,13 +214,14 @@ The switcher at the top right moves the whole dashboard between three verticals:
 4. To give **Posture overview**, **Stats and coverage**, **Exposure stats** or **Value band** a period of its own, click its gear. Choose its **Period**, then **Save**. The widget then shows **Overridden**.
 5. Click **Done**. While you customize, the widgets open nothing.
 
-::screenshot{id=xtm-one-dashboard-command-center alt="The CTEM Command Center of the Cyber vertical greeting Hélène. Above it, the Context row with the period, then Customize and the Cyber and FIMI switcher. The overview gives an exposure posture of 0 out of 100 across 5 CTEM stages, 69 agents watching, Start chatting, the Exposure posture, Organization and Top risk figures, and OpenCTI, OpenAEV and OpenCRQ with their versions. The Exposure lifecycle starts below."}
+::screenshot{id=xtm-one-dashboard-command-center alt="The CTEM Command Center of the Cyber vertical greeting Hélène. Above it, the Context row with the period, then Customize and the Cyber and FIMI switcher. The overview gives an exposure posture of 0 out of 100 across 5 CTEM stages, 69 agents watching, Start chatting, the Exposure posture, Organization and Top risk figures, and OpenCTI, OpenAEV and OpenCRQ with their versions. The Exposure funnel starts below."}
 :::
 
-Each change is saved to your profile at once, so the dashboard looks the same on every device. Each vertical keeps its own layout, and your layout changes nobody else's. **Reset to default** puts the default layout back. In a narrow window, the widgets stack in the order of your layout. A layout you saved before **Prioritization funnel** and **Cases** existed stays as it is: **Add a widget** offers them.
+Each change is saved to your profile at once, so the dashboard looks the same on every device. Each vertical keeps its own layout, and your layout changes nobody else's. **Reset to default** puts the default layout back. In a narrow window, the widgets stack in the order of your layout. A layout you saved before a widget existed stays as it is: **Add a widget** offers the new ones, such as **Exposure funnel** and **Number tiles**.
 
-While you customize, each widget shows its name. Two differ from their title: the stage columns are **Lifecycle band**, and the fleets are **Fleets row**. **Add a widget** also offers the widgets the default layout leaves out:
+While you customize, each widget shows its name. Three differ from their title: the stage columns are **Lifecycle band**, the four figures are **Number tiles**, and the fleets are **Fleets row**. **Add a widget** also offers the widgets the default layout leaves out:
 
+- the widgets the exposure funnel replaced on the default layout: **Prioritization funnel**, **Stats and coverage**, **Done for you** and **Fleets row**;
 - the single figures: **Exposure posture**, the three headline figures of the vertical, **Agents**, **Agentic executions** and **Value band**;
 - the stage cards: **Exposure lifecycle**, one card per stage and **Governance & Risk**, each stage card with its **AI assessment**;
 - the lists: **Recommended actions**, **Live Activity**, **Latest Results & Digests**, **Fleet activity** and **Fleet timeline**;
@@ -213,9 +236,9 @@ On Monday 13 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels, open
 | **Exposure lifecycle** | The **Validation** column: whether the weekly Velvet Harbor replay in OpenAEV scores better than 30 days ago |
 | **Exposure briefing** | **Recommended focus**: the PowerShell loader still undetected on two front-desk workstations |
 | **Act now** | The **Do first** row, which she sends to Julien Bernard's SOC |
-| **Done for you** | On the **Automations** lane, the **Weekly Velvet Harbor brief** run of 08:00 |
+| **Exposure funnel** | **By source**, how many OpenCTI signals reached **In an open case**, and the **Open cases** waiting for a decision |
 
-She clicks **Customize**, moves **Act now** above **Exposure briefing** and removes **Fleets row**: her dashboard now opens on what to do, on her laptop and her phone.
+She clicks **Customize**, moves **Act now** above **Exposure funnel**, and adds **Done for you** with **Add a widget**: her dashboard now opens on what to do, then on the cases, on her laptop and her phone.
 :::
 
 ## What's next

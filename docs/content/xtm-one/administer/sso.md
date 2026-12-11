@@ -1,6 +1,6 @@
 ---
 title: Configure single sign-on
-description: Sign people in to XTM One through OpenID Connect or SAML, decide who gets an account and which role, map SAML groups, and keep local sign-in, two-factor and sessions safe.
+description: Sign people in to XTM One through OpenID Connect or SAML, decide who gets an account, map SAML groups, secure local sign-in and sessions, and show people their recent sign-ins.
 doc_type: how-to
 products:
   - xtm-one
@@ -11,13 +11,14 @@ migrated_from:
   - xtm-one:/deployment/authentication/
 ---
 
-XTM One signs people in with a local password, through OpenID Connect (OIDC) with the Authorization Code flow, or through SAML 2.0 as a service provider. Everything is set in :menu[Administration > Settings > Access and security > Authentication], stored in the database, and applied without a restart. This page connects an identity provider, decides who gets an account and with which role, and keeps the sign-in safe: local fallback, two-factor authentication and session lifetime. How roles and groups decide what people reach is in [How access works in XTM One](/xtm-one/concepts/access/).
+XTM One signs people in with a local password, through OpenID Connect (OIDC) with the Authorization Code flow, or through SAML 2.0 as a service provider. Everything is set in :menu[Administration > Settings > Access and security > Authentication], stored in the database, and applied without a restart. This page connects an identity provider, decides who gets an account and with which role, and keeps the sign-in safe: local fallback, two-factor authentication, session lifetime and login history. Single sign-on and the login history require the Enterprise Edition; local sign-in, two-factor authentication and sessions do not. How roles and groups decide what people reach is in [How access works in XTM One](/xtm-one/concepts/access/).
 
 ::diagram{id=xtm-one-administer-sso-flow}
 
 ## Before you start
 
 - Your account is an administrator.
+- XTM One is in Enterprise Edition, from a connected instance in Enterprise Edition or an XTM One license: see [Activate the Enterprise Edition](/xtm-one/administer/editions/#activate-the-enterprise-edition). Without it, the **Single Sign-On (SSO)** card reads "Single sign-on requires Enterprise Edition. Without a license no provider is offered and password sign-in stays on.", and the **OpenID Connect (OIDC)** and **SAML 2.0** switches cannot be turned on. See [Single sign-on without the Enterprise Edition](#single-sign-on-without-the-enterprise-edition).
 - `BASE_URL` is the address people open XTM One at, `https://xtm-one.grand-meridian.example` for example: the addresses you register in the identity provider are built from it.
 - For OIDC, an application registered in your identity provider, with its client ID and client secret. For SAML, the metadata URL of your identity provider.
 - The client secret can be read from a vault instead of being stored: see [Keep secrets in your vault](/xtm-one/administer/secret-vaults/).
@@ -47,7 +48,7 @@ A method switched on is saved only with its required fields, marked with an aste
 
 ::screenshot{id=xtm-one-administer-sso-authentication alt="The OpenID Connect section in edit mode, filled for Grand Meridian: the Display Name, the Entra ID discovery URL with Test connection, the client fields, the redirect URI to register, and On-the-fly user creation on with Automatically admin users off."}
 
-The identity provider must return an email claim: a sign-in without one is refused. The name and job title are updated from the provider's claims at each sign-in.
+XTM One takes the email from the email claim or, when the provider sends none, from `preferred_username` (OIDC) or the NameID (SAML). Make sure that value is the person's real address: it matches and creates accounts. A sign-in with none of them is refused. The name and job title are updated from the provider's claims at each sign-in.
 
 ## Connect SAML 2.0
 
@@ -88,26 +89,39 @@ A disabled account is refused before anything changes on it: no profile update, 
 
 ### Map SAML groups
 
-**Automatic Groups Mapping** (on by default; the summary of the section then reads **Auto-sync groups from IdP**) synchronizes the person's groups at each SAML sign-in: they join the XTM One groups named in the assertion and leave those it no longer names. **Auto-create Groups** (on by default, available while the mapping is on) creates a group of the assertion that does not exist yet; off, the groups that do not exist in XTM One are ignored. XTM One reads the group claims of Microsoft Entra ID, Okta, ADFS and generic SAML providers. OIDC has no group mapping.
+**Automatic Groups Mapping** (on by default; the summary of the section then reads **Auto-sync groups from IdP**) synchronizes the person's groups at each SAML sign-in: they join the XTM One groups named in the assertion and leave the groups the mapping put them in that it no longer names. A group an administrator added them to by hand stays until the assertion names it; the mapping then manages it. **Auto join** groups always stay. **Auto-create Groups** (on by default, available while the mapping is on) creates a group of the assertion that does not exist yet; off, the groups that do not exist in XTM One are ignored. XTM One reads the group claims of Microsoft Entra ID, Okta, ADFS and generic SAML providers. OIDC has no group mapping.
 
 A group that keeps people off a model provider (an exclusion on its **Access**) follows your directory this way. See [Set up the platform in Settings](/xtm-one/administer/settings/#ai-and-models).
 
 ### Let the XTM Hub decide
 
-When people reach XTM One through the XTM Hub, the XTM Hub can decide who may sign in through OIDC and who is an administrator. Set `XTM_HUB_ADMIN_GROUP` to the role that means administrator in the XTM Hub claim, and set `PLATFORM_ID`. It then wins over **Automatically admin users**: the XTM Hub also demotes. The bootstrap account of `ADMIN_EMAIL` (`admin@filigran.io` when unset) is never demoted, and local sign-in stays available if the gate is wrong. The gate does not depend on the registration of the platform on the XTM Hub, a separate step: see [Connect XTM One to the XTM Hub](/xtm-one/administer/xtm-hub/). See [XTM Hub sign-in gate](/reference/xtm-one/configuration/#xtm-hub-sign-in-gate).
+When people reach XTM One through the XTM Hub, the XTM Hub can decide who may sign in through OIDC and who is an administrator. Set `XTM_HUB_ADMIN_GROUP` to the role that means administrator in the XTM Hub claim, and set `PLATFORM_ID`. It then wins over **Automatically admin users**: the XTM Hub also demotes. The bootstrap account of `ADMIN_EMAIL` (`admin@filigran.io` when unset) is never demoted, and while **Local Authentication** is on, local sign-in stays available if the gate is wrong. Like OIDC, the gate requires the Enterprise Edition. It does not depend on the registration of the platform on the XTM Hub, a separate step: see [Connect XTM One to the XTM Hub](/xtm-one/administer/xtm-hub/). See [XTM Hub sign-in gate](/reference/xtm-one/configuration/#xtm-hub-sign-in-gate).
 
 ## Keep local sign-in as a fallback
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| **Local Authentication** (**Allow email & password login**) | On | Off, everyone signs in through single sign-on, administrators included. The very first account can always be created. |
+| **Local Authentication** (**Allow email & password login**) | On | Off, everyone signs in through single sign-on, administrators included. The very first account can always be created. Turning it off requires the Enterprise Edition, like single sign-on itself. |
 | **Local Registration** (**Allow local registration**) | Off | On, anyone can create an account from the sign-in page, within the allowed domains. |
 
 Before turning **Local Authentication** off, make sure an administrator signs in through single sign-on: an identity provider outage then locks everyone out. Accounts also come from an administrator or an invitation: see [How access works in XTM One](/xtm-one/concepts/access/#create-an-account).
 
+## Single sign-on without the Enterprise Edition
+
+Single sign-on, OIDC and SAML alike, is in force only while XTM One is in Enterprise Edition. The XTM Hub sign-in gate goes through OIDC, so it stops with it. On a deployment without the Enterprise Edition, or once it ends, XTM One keeps the stored configuration but signs people in with these rules:
+
+- The sign-in page offers no provider, and password sign-in is on, even where **Local Authentication** was turned off.
+- **Local Registration** stays on only where **Local Authentication** and **Local Registration** were both on. **Allowed email domains** still apply.
+- The overview of the **Single Sign-On (SSO)** card shows the rules in force, not the stored ones. You can still edit and save the stored configuration, but the **OpenID Connect (OIDC)** and **SAML 2.0** switches cannot be turned on, nor **Local Authentication** turned off.
+- An account that signs in only through single sign-on has no password. Give it one with **Set** on its page in :menu[Administration > Users and groups], or let the person use **Forgot password?** on the sign-in page. That password stops working when the Enterprise Edition is back: the person signs in through the identity provider again.
+
+The configuration applies again as it was stored as soon as the Enterprise Edition is back, with no restart.
+
+When an XTM One license alone keeps the Enterprise Edition and single sign-on or SCIM depends on it (a provider on, **Local Authentication** off, or an active SCIM token), administrators see a banner on every page during the last 30 days before it ends, grace period included: "The license ends on {date}.". It adds "Single sign-on then stops: users sign in with a password." while a provider is on or **Local Authentication** is off, and "SCIM provisioning then only deactivates and deletes accounts." while a SCIM token is active. **Renew the license** opens :menu[Administration > Settings > Platform]. A connected instance in Enterprise Edition also keeps XTM One in Enterprise Edition: the banner then does not show. See [When the Enterprise Edition ends](/xtm-one/administer/editions/#when-the-enterprise-edition-ends).
+
 ## When a sign-in fails
 
-The person returns to the sign-in page with a short message and a marker in the address. The details go to the server log, never to the page.
+After an OIDC failure, or when XTM One refuses the account, the person returns to the sign-in page with a short message and a marker in the address. The details go to the server log, never to the page. A SAML response XTM One cannot validate (signature, audience, expiry) or that carries no email stops instead on a bare error message of the server in the browser, such as `SAML IdP did not return an email`.
 
 | `?sso_error=` | When |
 | --- | --- |
@@ -135,9 +149,21 @@ A sign-in opens a web session. Two settings of :menu[Administration > Settings >
 
 The variable wins over the field. A day or less for the lifetime and 5 to 30 minutes of idle time are what the **Security audit** counts as enforced. After a session ends, people using single sign-on choose their provider again on the sign-in page: XTM One never opens it on its own.
 
+## Show people their recent sign-ins
+
+The login history lets each person check their own last successful sign-ins, in the **Recent sign-ins** card of **My Profile**, and report one they did not make. It requires the Enterprise Edition. The **Login history** card, under the single sign-on card of :menu[Administration > Settings > Access and security > Authentication], sets how many are shown, for everyone:
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| **Sign-ins shown** | `5` | From `0` to `50`, saved with **Save**. `0` hides the **Recent sign-ins** card. |
+
+::screenshot{id=xtm-one-administer-sso-login-history alt="The Login history card under the single sign-on settings of Authentication, with Sign-ins shown set to 5 and its Save button."}
+
+A sign-in is listed with its date and its method: **Password**, **SSO (OpenID Connect)**, **SSO (SAML)**, **XTM One Desktop** or **Password (MCP authorization)**. The history is read from :menu[Administration > Audit logs]: the purge of old audit entries keeps, for each person, as many listed sign-ins as the history shows, and at least the last one. What each person sees is described in [Set up your profile and API keys](/xtm-one/use/profile/).
+
 ## Terms of Use
 
-Where AI is licensed, everyone accepts Filigran's Terms of Use after their first sign-in, and again when `TERMS_OF_USE_VERSION` changes. `TERMS_OF_USE_ENABLED=false` removes the screen, for a company that collects that acceptance elsewhere.
+Where AI is licensed, an administrator accepts Filigran's Terms of Use once for the whole platform, after signing in, and again when `TERMS_OF_USE_VERSION` changes. Until then, the web sessions of the other people stop on a screen asking them to contact their administrator. API keys, channel bots and the accounts of `TERMS_OF_USE_EXEMPT_EMAILS` are never gated. `TERMS_OF_USE_ENABLED=false` removes the screen, for a company that collects that acceptance elsewhere.
 
 :::example[Sign the Grand Meridian staff in with Microsoft Entra ID]
 Hélène Marchetti connects Microsoft Entra ID to `https://xtm-one.grand-meridian.example`. In Entra ID, she registers an application "XTM One" with the redirect URI `https://xtm-one.grand-meridian.example/api/auth/oidc/callback`, and puts its client secret in the company vault.
@@ -157,6 +183,8 @@ In :menu[Administration > Settings > Access and security > Authentication], **Co
 | **Local Authentication** | On, for the bootstrap account |
 
 **Test connection** answers **The Discovery URL is usable.** Camille Roux signs in with **Grand Meridian** the next morning: her account is created with the **User** role, and Hélène adds her to **CTI team**. A contractor with an address outside `grand-meridian.example` is sent back with `?sso_error=not_provisioned`.
+
+In the **Login history** card below, Hélène sets **Sign-ins shown** to `10`: Camille's **Recent sign-ins** then lists up to her last ten sign-ins, each marked **SSO (OpenID Connect)**.
 
 Marc Dupuis sets the session bounds in the deployment:
 

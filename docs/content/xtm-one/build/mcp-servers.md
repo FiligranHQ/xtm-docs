@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-10
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/mcp-servers/
@@ -20,7 +20,8 @@ An MCP server gives your AI agents the tools of another system, through the Mode
 ## Before you start
 
 - Adding or importing a server requires AI to be switched on and the Enterprise Edition. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
-- Any user can add a server for themselves. Only an administrator can create a company-managed server, which every user can see and use and only administrators can edit.
+- Adding or importing a server takes the **Create integrations and tools** capability, from a role of one of your groups. Until an administrator narrows the roles, everyone holds it. See [Control who can do what](/xtm-one/concepts/access/).
+- Any user who holds it can add a server for themselves. Only an administrator can create a company-managed server, which every user can see and use and only administrators can edit.
 - From the provider of the server: its endpoint URL and an API key or an OAuth sign-in, for a remote server; the package or binary to run and the environment variables it reads, for a local one.
 
 ## Choose the transport
@@ -34,6 +35,13 @@ The **Transport** decides where the server runs and how XTM One talks to it.
 | **Subprocess (stdio)** | The server is a package or binary you run yourself (`npx ...`, `uvx ...`). | Starts the command on the XTM One platform, as a child process of its backend and worker, without a sandbox. |
 
 A local server runs with the permissions of the platform: run only servers you trust, and prefer a remote transport for anything from a third party. A local server cannot go through a relay group.
+
+XTM One turns local servers off by default. Until the platform team sets `DISABLE_STDIO_MCP_SERVERS` to `false` on the platform and the worker, XTM One refuses to:
+
+- create a **Subprocess (stdio)** server, by the form, an import or a copy, or switch a server to it.
+- start a saved one: **Test connection**, **Refresh Tools** and its tools fail with "stdio MCP servers are disabled on this platform. Use a Streamable HTTP or SSE server instead."
+
+An agent that has such a server attached runs without its tools, and is told the server is disabled on this platform. **Streamable HTTP** and **SSE (legacy)** servers are not affected. See [Keep stdio MCP servers off in XTM One](/deploy/operate/harden/#keep-stdio-mcp-servers-off-in-xtm-one) and the [Security switches section of the configuration reference](/reference/xtm-one/configuration/#security-switches).
 
 ## Add the server
 
@@ -54,7 +62,11 @@ A local server runs with the permissions of the platform: run only servers you t
    <!-- shot: xtm-one-build-mcp-servers-new -->
 :::
 
+XTM One refuses a header it could not send, when you create or save the server. Under the headers, "This header cannot be sent." names the header and the cause, never its value. A header name takes letters, digits and hyphens, with no colon or space. A value cannot hold a line break or a non-ASCII character, nor start or end with a space or a tab. A common cause is the whole line `Authorization: Bearer ...` pasted into **Header Name**.
+
 A server that authenticates with OAuth needs one more step: open its **Configuration** tab and click **Authorize** in the **OAuth Connection** card, sign in at the provider, and come back to the server page, which shows **OAuth connected**.
+
+If the sign-in does not complete, the server page opens with **OAuth failed**. When access was declined or cancelled at the provider, the message says so: if your organization requires an administrator to approve the application, ask them to grant consent, then authorize again. Any other failure asks you to check the OAuth configuration.
 
 :::warning
 By default, the OAuth token belongs to the server, not to each user. Everyone who uses the server calls it with the account that authorized it, as they would share its API key. Authorize with a service account that has only the rights your agents need, or let each person use their own account: see [Let each person use their own account](#let-each-person-use-their-own-account). On a company-managed server with one shared account, only an administrator can authorize.
@@ -110,7 +122,7 @@ On the server page, click **Test connection** first, after any change of transpo
 
 - **Connection successful**, with the number of tools discovered: the server is ready.
 - **Authorization required**: the server needs a credential. Set its headers, or switch **Authentication** to **OAuth 2.0** and authorize it.
-- An error message, which names the cause: a command not found on the platform, a URL refused by the platform's address policy, a server that redirects elsewhere.
+- **Connection failed**, with the cause when local servers are turned off, a header XTM One cannot send, or a server that redirects elsewhere. Any other failure, such as a command not found on the platform or a URL the address policy refuses, reads "Connection test failed. Check the server configuration.": click **Refresh Tools** (**Discover Tools** before any tool was found) in the **Discovered Tools** card to read its cause.
 
 In the **Discovered Tools** card of the **Configuration** tab, read what the server offers, click **Refresh Tools** after a change, and click **Test** on a tool to run it once with arguments you give. Reading the tool list matters more than the server's name: it is what your agent will see.
 
@@ -118,7 +130,7 @@ In the **Discovered Tools** card of the **Configuration** tab, read what the ser
 
 The URL of a remote server is checked against the MCP server URL policy an administrator sets in :menu[Administration > Settings > Access and security > Security options] (`MCP_SERVER_URL_POLICY`, see the [Security section of the configuration reference](/reference/xtm-one/configuration/#security)). A server the policy refuses shows "This MCP server URL is not allowed": an administrator can list its origin as trusted, or you route it through a relay group.
 
-A remote server whose host an administrator lists in `OUTBOUND_HOST_PROXIES` is called through the proxy set for that host, and its OAuth token requests too. XTM One then leaves the name resolution to the proxy. A server routed through a relay group never uses that proxy. See the [Outbound proxy and certificate authorities section of the configuration reference](/reference/xtm-one/configuration/#outbound-proxy-and-certificate-authorities).
+A remote server whose host an administrator lists in `OUTBOUND_HOST_PROXIES` is called through the proxy set for that host. Its OAuth token requests go through a proxy only when the host of its **Token URL** is listed too. XTM One then leaves the name resolution to the proxy. A server routed through a relay group never uses that proxy. See the [Outbound proxy and certificate authorities section of the configuration reference](/reference/xtm-one/configuration/#outbound-proxy-and-certificate-authorities).
 
 ## Attach the server to an agent
 
@@ -133,7 +145,9 @@ An agent uses only the MCP servers attached to it.
 
 Only enabled servers you can see are offered. A company-managed agent can use only company-managed servers. The agent's assignments use its servers and its tool scope. In the chat, a server's **Hide from chat** switch keeps it out of the chat's tool picker while agents can still use it.
 
-If two attached sources publish a tool with the same name, only one of them is offered: narrow the tool scope, or do not attach both.
+A server tool that has the name of one of XTM One's own tools (built-in, integration or custom) never replaces it. XTM One's tool keeps the name. The server's tool is offered with the server's name as a suffix, in lower case, and its description names the server. For example, `list_agents` of a server named `XTM One Paris` is offered as `list_agents__xtm_one_paris`. This holds whatever order the tools load in.
+
+If two attached servers publish a tool with the same name, only one of them is offered: narrow the tool scope, or do not attach both.
 
 To see what agents do with the server, open its **Activity** tab. It lists the runs of the agents the server is attached to, with their **Status**, **Type**, **Agent**, **Started** and **Duration**. Pick statuses in the toolbar's status filter (**Running**, **Awaiting input**, **Completed**, **Failed**, **Cancelled**) to find the runs that failed, and click a run to open it.
 
@@ -161,12 +175,15 @@ In :menu[Tools & Integrations > MCP Servers], **Add Server**, then **Custom Serv
 
 | What you see | What to do |
 | --- | --- |
+| "stdio MCP servers are disabled on this platform" | Local servers are off on this platform. Use a **Streamable HTTP** or **SSE (legacy)** server, or ask the platform team to set `DISABLE_STDIO_MCP_SERVERS` to `false` on the platform and the worker. |
 | A command not found on the platform | The command of a local server is not installed in the XTM One images. Ask the platform team to add it, or use a remote server. |
+| "This header cannot be sent." under the headers | Fix the header it names: a name with letters, digits and hyphens only, a value without line break, non-ASCII character or surrounding space. |
+| **OAuth failed** after the sign-in | Access was declined or cancelled at the provider: ask an administrator of your organization to grant consent, then authorize again. Otherwise, check the OAuth configuration. |
 | **Authorization required** | Set the headers, or authorize the server. On a server you do not own, its owner (an administrator, for a company-managed server) authorizes it. On a server that uses each person's own account, click **Connect your account**. |
 | The OAuth status shows **Error** | The token could not be refreshed. Click **Authorize** in the **OAuth Connection** card, or **Connect again** in the **Your account** card. |
 | The server's tools fail for you, not for a colleague | The server uses each person's own account and yours is **Not connected**: click **Connect your account** in its **Configuration** tab. |
 | The server is not offered on the agent | You cannot see it, it is disabled, or the agent is company-managed and the server is not. |
-| The agent does not use a tool you expect | Check its tool scope, click **Refresh Tools** on the server, and look for another attached source with a tool of the same name. |
+| The agent does not use a tool you expect | Check its tool scope, click **Refresh Tools** on the server, and look for another attached server with a tool of the same name. A tool with the name of one of XTM One's own tools is offered with the server's name as a suffix. |
 
 Automatic client registration can be turned off by an administrator (`MCP_OUTBOUND_DCR_ENABLED`, see the [MCP OAuth section of the configuration reference](/reference/xtm-one/configuration/#mcp-oauth)): every OAuth server then needs a client ID.
 

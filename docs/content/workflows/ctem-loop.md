@@ -34,7 +34,7 @@ Each part of the loop lives where its data is:
 - **Microsoft Defender XDR**, or another integration bound to the fleet, receives the change the loop applies in production: a custom detection rule, with the way to roll it back.
 - **OpenCRQ** prices the risk: the expected loss each remediation option starts from and ends at, and the treatment plan the decision records.
 
-Every module also feeds the loop from its own side: OpenCTI pushes what changes in the threat landscape, OpenAEV what its tests prove, and OpenCRQ what the risk costs. The tools the organization already runs feed it too, through their integrations: Wiz, Tenable, GitHub and Aikido among them, each listed with its trigger paths on the **Signal sources** page.
+Every module also feeds the loop from its own side: OpenCTI pushes what changes in the threat landscape, OpenAEV what its tests prove, and OpenCRQ what the risk costs. The tools the organization already runs feed it too, through their integrations: Wiz, Tenable, GitHub and Aikido among them. The **Configuration** button of the **Signals** list opens **Signals configuration**: its **Sources** tab shows an administrator each integration with the findings it produces and its intake switch, and its **Paths** tab lists the trigger paths with the sources each one routes.
 
 A list of vulnerabilities alone does not say which one to fix first, who fixes it, or whether the fix worked. In the loop, the scope gate keeps what lands on your primary assets, the case keeps the fix and its proof together, and each step that writes outside XTM One waits for the person who owns it.
 
@@ -51,11 +51,11 @@ The story: on 13 April 2026, OpenCTI reports CVE-2024-3400 on Example Edge Gatew
 
 ### A signal reaches the scope gate
 
-A signal is a change in your exposure, recorded on a trigger path by its source: **New vulnerability on a running version** from OpenCTI, **Relevant new threat or actor**, **Attack-surface drift**, **Stale or orphaned asset**, **Control or evidence decay**, and the other paths of the **Signal sources** page. The scope gate then decides each signal: a signal whose subject your inventory does not hold stays **Unmatched**, to validate; one below the scope threshold of the prioritization policy, **High** by default, goes to the **Watchlist**; one at or above it opens or joins its case, **Case opened**. The CVE-2024-3400 signal lands on the Paris gateway, of criticality **Very high**: its state reads **Case opened** ([step 1](/xtm-one/use/ctem-signals/)).
+A signal is a change in your exposure, recorded on a trigger path by its source: **New vulnerability on a running version** from OpenCTI, **Relevant new threat or actor**, **Attack-surface drift**, **Stale or orphaned asset**, **Control or evidence decay**, and the other trigger paths of the **Paths** tab of **Signals configuration**. The scope gate then decides each signal. A signal whose subject your inventory does not hold stays **Unmatched**, to validate. One that a test verdict or another signal contradicts, or that the policy excludes, is **Discarded**. One the prioritization policy holds back goes to the **Watchlist**: below its scope threshold, **High** by default, under its severity, CVSS or EPSS floors, without the internet exposure it requires, or under an accepted risk. The others open or join their case, **Case opened**. The CVE-2024-3400 signal lands on the Paris gateway, of criticality **Very high**: its state reads **Case opened** ([step 1](/xtm-one/use/ctem-signals/)).
 
 ### One case per fix, worked in order
 
-A case gathers every issue one fix closes: here, "Upgrade Example Networks Example Edge Gateway to a fixed version". The scope gate gives the case its loop severity, P1 to P3, from the criticality of what it reaches and the number of lenses that saw it, and the prioritization policy gives each severity its SLA: by default 24 hours for P1, 72 hours for P2 and 30 days for P3. When the loop catches up the open cases nobody works yet, it takes them P1 first, then the soonest SLA ([step 2](/xtm-one/use/ctem-cases/)).
+A case gathers every issue one fix closes: here, "Upgrade Example Networks Example Edge Gateway to a fixed version". The scope gate gives the case its loop severity, P1 to P3, from the criticality of what it reaches and how sure the exposure is: proven by a test, listed as known exploited, or seen by three lenses counts most, then two lenses, then one. The prioritization policy gives each severity its SLA: by default 24 hours for P1, 72 hours for P2 and 30 days for P3. When the loop catches up the open cases nobody works yet, it takes them P1 first, then the soonest SLA ([step 2](/xtm-one/use/ctem-cases/)).
 
 ### Set up the loop and choose what waits
 
@@ -74,7 +74,7 @@ The human approval level of the fleet decides which gates wait for a person. The
 | Accept a residual risk beyond the policy cap | Waits | Waits |
 | Close a case without a passing re-test | Waits | Waits |
 
-At **Medium**, only the low-impact gates run alone, and the case history marks each such step validated by policy. Whoever manages the fleet lowers the level; only an administrator raises it.
+At **Medium**, the low-impact gates run alone and the others wait, and the case history marks each step that ran alone validated by policy. A gate set to **Always waits** or **Always runs alone** keeps that setting at every level. Only an administrator reduces human approval, from **Full human gates** to **Medium**; whoever manages the fleet can add approval back.
 
 ### A person decides
 

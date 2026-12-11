@@ -28,10 +28,10 @@ Platform Health's checks run on their own, every few minutes, and fill **Overvie
 
 ## Before you start
 
-- XTM One runs the Enterprise Edition with AI switched on. Otherwise the menu entry is marked unavailable: the page still opens on past work, but no new cycle starts. The checks of **Overview** call no model: they run in every edition, AI switched off included.
+- XTM One runs the Enterprise Edition with AI switched on. Otherwise the menu entry is marked unavailable: the page still opens on past work, but no new cycle starts. The checks of **Overview** call no model: they run in every edition, AI switched off included. Only the checks of the **Agents** card pause while AI is off: they read nothing, and their findings stay as they were.
 - Your account is an administrator. The page lists every finding, proposal, cycle and signal of the platform. A person who manages an agent decides its proposals from the agent's page: see [let Platform Health improve an agent](/xtm-one/build/agents/#let-platform-health-improve-it).
 - **Platform Health for XTM One** is on, in **Status**, at the top of the [Platform Health settings](/xtm-one/administer/settings/#agents-and-automations). It is off by default; the **Platform Health settings** button, at the top right of the page, leads there, and **Open Platform Health** in the settings leads back. The checks of **Overview** run even while it is off. **Status** holds every switch of Platform Health, each with a line that says why it cannot run when something is missing, such as "Cannot run: no run-as user is set below."
-- The agents and flows to supervise are opted in by their managers, and inside the **Supervision scope** of the settings. Until then, **Improvements**, **Cycles** and **Signals** stay empty. The checks of the **Agents** and **Fleets** cards also read only the agents and fleets opted in.
+- The agents and flows to supervise are opted in by their managers, and inside the **Supervision scope** of the settings. Until then, **Improvements**, **Cycles** and **Signals** stay empty. The checks of the **Agents** card also read only the agents opted in, one by one or as members of an opted-in fleet. The **Fleets** card has no check of its own in this version.
 
 An administrator who turns on **Show the companion** in their [profile](/xtm-one/use/profile/) also sees the open findings of Platform Health in the companion's bubble, where **Open Platform Health** leads to this page.
 
@@ -53,14 +53,14 @@ Click a row to open its detail:
 
 - **Recommendation**: what to do, such as "Add OpenCTI workers or slow the connectors that fill the queue."
 - **Evidence**: the values the check read, and the **Threshold** they crossed. A date that never happened reads **Never**, such as the **Last triggered** of a schedule that never fired.
-- The identifier of the check, such as `opencti.queue_depth`, and **Documentation**, which opens its documentation.
+- The identifier of the check, such as `opencti.queue_depth`, and **Documentation**, which opens this page.
 - **Dismiss finding** on an open finding, **Restore** on a dismissed one. A dismissed finding also says who set it aside, and why.
 
 How a finding opens and closes:
 
 - The checks of XTM One and of the modules run every 5 minutes; the version and the certificate checks run once a day, the ticketing project check once an hour. The checks of agents run every 15 minutes.
 - A finding opens after two failing reads in a row, and resolves after two passing reads.
-- For 10 minutes after XTM One or a module restarts, a service that does not answer opens nothing.
+- For 10 minutes after XTM One or a module restarts, a service that does not answer opens nothing. A module reads as restarted when it reports a new build, or sends a heartbeat after more than 8 minutes of silence. During a rolling upgrade, its processes may report two builds at once: a build another process reported in the last 10 minutes is not a restart.
 - The checks of OpenCTI, OpenAEV and OpenCRQ read what each registered instance sends XTM One with its heartbeat. An instance that stops sending raises only its heartbeat finding.
 - An OpenAEV or an OpenCRQ with several tenants reports per tenant. **OpenAEV agents offline** and **OpenCRQ job failing** then open one finding per tenant. Their **Evidence**, and that of **OpenAEV integration silent**, names the **Tenant**. Once the list holds such a finding, a **Tenant** filter joins the others. A renamed tenant keeps its findings.
 
@@ -116,7 +116,7 @@ The rounds run as the **User** chosen in **Run agentic checks as**, right below 
 
 The rounds run only while **Platform Health for XTM One** and **Platform Health for the modules** are both on, in **Status**. **Platform Health for the modules** is on by default. Turning it off stops the rounds; the checks that read what the modules send with their heartbeat still run.
 
-When **Analyse the findings** is on, in **Status** in the settings, a module with open findings also gets an **AI summary**: once a day at most, when its findings changed, on the routing model. **Analyse now**, in the card's menu, runs it at once, and **Show more** reads it whole. An analysis that could not run says why, such as "No routing model is configured." While the switch is off, the card's menu offers **Turn on the analysis** instead, which opens it in the settings.
+When **Analyse the findings** is on, in **Status** in the settings, a module with open findings also gets an **AI summary**: once a day at most, when its findings changed. It runs on the **Routing Model** set in the [AI and models settings](/xtm-one/administer/settings/#ai-and-models); without one, on the **Fallback Model** of **Models**, else on the platform's default model. **Analyse now**, in the card's menu, runs it at once, and **Show more** reads it whole, with the model it ran on, such as "Model gpt-4.1-mini". An analysis that could not run says why, such as "No model is available for the analysis: set a routing or default model in Settings > AI and models." While no model is available, the card's menu also offers **Open the model settings**. A model without a price is named, so that you know which price to add: "gpt-4.1-mini has no price, so its cost cannot be held under the ceiling." While the switch is off, the card's menu offers **Turn on the analysis** instead, which opens it in the settings.
 
 ## Decide a proposal
 
@@ -176,29 +176,25 @@ Click a row to read its digest: **Findings**, **Experiments**, **Proposals** ("1
 
 ## Read the signals
 
-**Signals** lists the signals crossed now, with the columns **Signal**, **Target**, **Reading**, **Cycle** and **Fired**. **Reading** gives the baseline, then the value now; a feedback score reads on 100, such as 82 → 64. For a **Failure spike**, it gives the threshold, then the failure rate now, such as 5 → 15. **Cycle** says **Started**, or why no cycle started. **Search...**, the **Signal**, **Target** and **Cycle** filters, and **Export CSV** work as on **Improvements**. Click a row to open the target.
+**Signals** lists the crossed signals that took a cycle: one started, or its start was refused for a reason a retry would not change. A **Model change** starts its cycle and is not listed. The columns are **Signal**, **Target**, **Reading**, **Cycle** and **Fired**. **Reading** gives the baseline, then the value now; a feedback score reads on 100, such as 82 → 64. For a **Failure spike**, it gives the threshold, then the failure rate now, such as 5 → 15. **Cycle** says **Started**, or why no cycle started. **Search...**, the **Signal**, **Target** and **Cycle** filters, and **Export CSV** work as on **Improvements**. Click a row to open the target.
 
 | Signal | Crosses when | Checked |
 | --- | --- | --- |
 | **Feedback drop** | The rating falls by 10 points over the last 3 days against the 3 days before, with at least 10 ratings | Every 15 minutes |
 | **Failure spike** | More than 5 % of the last 20 runs failed | Every 15 minutes |
-| **Cost drift** | The cost rose by 20 % or more over 7 days against the 7 before, with at least 10 runs | Every hour |
+| **Cost drift** | The cost per run rose by 20 % or more over the last 7 days against the 7 before, with at least 10 runs in each | Every hour |
 | **Model change** | The model of the target changed | Every hour |
 
-These are the default thresholds: an administrator changes them, or turns a signal off, in the [Platform Health settings](/xtm-one/administer/settings/#agents-and-automations). Signals come from figures only, with no call to a model. A signal starts one cycle when it crosses: staying crossed starts nothing more, and clearing it re-arms it. A start refused for the budget, the license, or because Platform Health is off is tried again at the next pass. A start refused because a cycle is already open is not.
+These are the default thresholds: an administrator changes them, or turns a signal off, in the [Platform Health settings](/xtm-one/administer/settings/#agents-and-automations). Signals come from figures only, with no call to a model. A signal starts one cycle when it crosses: staying crossed starts nothing more, and clearing it re-arms it. A start refused for the budget, the license, or because Platform Health is off is tried again at the next pass that reads the target: for a **Failure spike**, once another of its runs ends. A start refused because a cycle is already open is not.
 
 The reasons **Cycle** may give:
 
-- "Platform Health is not enabled."
-- "Platform Health's fleet is not set up yet."
-- "Platform Health's assignment for this work is paused."
-- "This target is outside Platform Health's supervision scope."
 - "Platform Health is already working on this target."
-- "Platform Health's budget per cycle is reached." or "Platform Health's monthly budget is reached."
+- "This target is outside Platform Health's supervision scope."
 - "Platform Health could not start this work."
-- "Platform Health could not check its budget. Try again shortly."
-- `Agentic AI is turned off on this platform.` or `Agentic AI needs a licence on this platform.`
 - "Target not found."
+
+A start refused for a reason that may pass, such as the budget, the license or Platform Health being off, shows no row until a later pass starts its cycle.
 
 The **Name** setting renames Platform Health in these messages and in the page's content. The menu entry and the page's title keep Platform Health.
 

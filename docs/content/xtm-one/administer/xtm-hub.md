@@ -19,7 +19,7 @@ XTM Hub is Filigran's place for the platforms of your organization, its trials a
 - You are an administrator of XTM One. Registering, checking and forgetting the registration are reserved to administrators; every user sees its status.
 - You have an account on the XTM Hub, in the organization to register the platform with.
 - Your browser allows pop-ups for XTM One: the XTM Hub opens in a window of its own.
-- Both your browser and the platform reach the XTM Hub: the browser opens its page, and the platform confirms the registration with it, then checks it every hour. The XTM Hub is `https://hub.filigran.io` unless the platform engineer sets another in `XTM_HUB_DEFAULT_URL` (see the [XTM One configuration](/reference/xtm-one/configuration/#xtm-hub-registration)).
+- Both your browser and the platform reach the XTM Hub: the browser opens its page, and the platform confirms the registration with it, then checks it every hour. The XTM Hub is `https://hub.filigran.io` unless the platform engineer sets another in `XTM_HUB_DEFAULT_URL` (see the [XTM One configuration](/reference/xtm-one/configuration/#xtm-hub-registration)). When the platform reaches the XTM Hub on another address than your browser, see [Reach the XTM Hub on an internal address](#reach-the-xtm-hub-on-an-internal-address).
 - The Community and the Enterprise Edition both register.
 
 ## Register the platform
@@ -37,7 +37,7 @@ XTM Hub is Filigran's place for the platforms of your organization, its trials a
 
 XTM One sends the XTM Hub the platform's identifier, address, name, version and edition. The XTM Hub answers with a platform token, which XTM One keeps only once the XTM Hub confirms it, encrypted and bound to that XTM Hub and to the platform's identifier. XTM One never shows, logs nor audits the token.
 
-When the browser blocks the window, XTM One says **The browser blocked the XTM Hub window. Allow pop-ups for this site and try again.** When the XTM Hub cannot send the token back to the page, it shows it instead: unfold **The XTM Hub showed a platform token instead**, paste it in **Platform token** and click **Save**. Closing the XTM Hub's window, or **Cancel**, registers nothing.
+When the browser blocks the window, XTM One says **The browser blocked the XTM Hub window. Allow pop-ups for this site and try again.** When the XTM Hub cannot send the token back to the page, it shows it instead: copy it, close the XTM Hub's window or click **Cancel**, then unfold **The XTM Hub showed a platform token instead**, paste it in **Platform token** and click **Save**. Closing the window or **Cancel** alone registers nothing.
 
 ## What the registration brings
 
@@ -57,9 +57,33 @@ Every hour, XTM One asks the XTM Hub whether it still knows the platform, and se
 | Status | When | What to do |
 | --- | --- | --- |
 | **Registered** | The XTM Hub confirmed the registration at the last check. | Nothing. |
-| **Connectivity lost** | The XTM Hub did not confirm it, or could not be reached. The registration is kept and checked again every hour. | Check that the platform reaches the XTM Hub, then **Check now**. |
-| **Register again** | The platform's identifier changed since the registration: `PLATFORM_ID` set afterwards, or a database restored or copied to another platform. XTM One sends the XTM Hub nothing until it is registered again. | **Register on the XTM Hub**, as above. |
+| **Connectivity lost** | The XTM Hub did not confirm it, or could not be reached. The registration is kept and checked again every hour. | Check that the platform reaches the XTM Hub, on `XTM_HUB_API_URL` when it is set, then **Check now**. |
+| **Register again** | The platform's identifier changed since the registration: `PLATFORM_ID` set or changed afterwards, for example on the platform a database was restored or copied to. XTM One sends the XTM Hub nothing while the identifiers differ. | **Register on the XTM Hub**, as above, or set `PLATFORM_ID` back to the identifier the platform was registered with. |
 | **Not registered** | Never registered, or the registration was removed on the XTM Hub: XTM One then forgets it at the next check. | Register the platform. |
+
+## Reach the XTM Hub on an internal address
+
+Your browser and the platform may reach the XTM Hub on different addresses: an XTM Hub of your own network can answer the platform on an internal name, and people on its public one. The platform engineer then gives the platform the internal address in `XTM_HUB_API_URL`, on `xtm-one` and `xtm-one-worker`. xtm-docker does not pass the variable: add it to `docker-compose.override.yml`, above the `# Pinned versions` line, as [Change the stack without editing docker-compose.yml](/deploy/install/docker-compose/#change-the-stack-without-editing-docker-compose-yml) describes, then run `docker compose up -d`.
+
+```yaml
+services:
+  xtm-one:
+    environment:
+      - XTM_HUB_API_URL=https://hub.internal.example
+  xtm-one-worker:
+    environment:
+      - XTM_HUB_API_URL=https://hub.internal.example
+```
+
+The platform then calls that address for what it asks the XTM Hub itself: whether the XTM Hub answers, the confirmation of the platform token when you register, the hourly check and **Check now**, and the registration of a trial's platform. What people open keeps the XTM Hub URL: the XTM Hub's window, the address on the card, the product switcher and the home dashboard. XTM One never shows the internal address, nor returns it through its API.
+
+| `XTM_HUB_API_URL` | What the platform calls |
+| --- | --- |
+| Empty, by default | The XTM Hub URL of the registration, or the default XTM Hub. |
+| An `https` address, `http` only for an XTM Hub on the same machine, with no user name, password, query or fragment | That address, whatever XTM Hub URL the platform registered with. |
+| Any other value | Nothing, and not the XTM Hub URL either. Registering fails with **XTM Hub registration failed**, a registered platform reads **Connectivity lost** at the next check, and XTM One logs `XTM_HUB_API_URL is not an https URL (http only for an XTM Hub on this machine): not used.` at most once an hour. A trial's platform is not registered. |
+
+The variable is described with the other XTM Hub variables in [XTM Hub registration](/reference/xtm-one/configuration/#xtm-hub-registration).
 
 ## Unregister the platform
 

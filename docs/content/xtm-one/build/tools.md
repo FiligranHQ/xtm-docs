@@ -46,7 +46,7 @@ Give an agent only the tools its job needs: every tool is something it can act t
 
 **User Administration** disables an account through the same steps as **Disable** on the person's page: see [What disabling an account does](/xtm-one/concepts/access/#what-disabling-an-account-does). It previews what a deactivation would do, and acts only when the agent explicitly asks it to. It refuses your own account, the bootstrap account, the last active administrator, and an account protected as a break-glass or service account. No screen sets that protection. A group your identity provider manages through SCIM stays read-only. Each change is recorded in **Audit logs** as the administrator's, with the agent and the run.
 
-When an MCP server bound to the agent offers a tool with the same name as a built-in, integration or custom tool, the agent keeps the platform's tool and the server's is left out. A server that is another XTM One, for example, offers its own agent and skill tools: they never take the place of this platform's.
+When an MCP server bound to the agent offers a tool with the same name as a built-in, integration or custom tool, the platform's tool keeps the name. The server's tool is offered under its name followed by `__` and the server's name in lower case, such as `get_agent__xtm_one_paris`, and its description says which server it belongs to. A server that is another XTM One, for example, offers its own agent and skill tools: they never take the place of this platform's, and the agent can still reach them under their longer names.
 
 ### Keep only some functions of a tool
 
@@ -76,6 +76,7 @@ A list of functions that XTM One wrote itself, and no person chose, is not held 
 ## Before you write a custom tool
 
 - Creating a custom tool requires the Enterprise Edition. Custom tools are not an AI feature: authoring them keeps working with AI switched off.
+- Creating, importing or syncing a custom tool requires the **Create integrations and tools** capability, which one of your groups' roles grants: see [Choose what each person may create](/xtm-one/concepts/access/#choose-what-each-person-may-create). The built-in **Default** role holds it, and administrators hold every capability.
 - Custom tools are off by default on XTM One. An administrator turns off **Disable custom tools** in :menu[Administration > Settings > Access and security > Security options], or sets `DISABLE_CUSTOM_TOOLS` to `false`. While they are off, the **Custom Tools** and **Repositories** tabs and **Add Tool** are hidden, and an agent never calls one.
 - Tools run in a sandbox that a platform engineer chooses with `CUSTOM_TOOL_SANDBOX`. With `auto`, the default, a tool runs in a hardened Docker container with no network when the platform can start one, otherwise in a restricted process that reaches the network. With `opensandbox`, each run gets a container of its own, which reaches only the domains `OPENSANDBOX_NETWORK_ALLOW` lists. The Docker Compose deployment runs tools in a restricted process until OpenSandbox is set up: see [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox).
 
@@ -99,11 +100,12 @@ A list of functions that XTM One wrote itself, and no person chose, is not held 
 
 ::screenshot{id=xtm-one-build-tools-create alt="The booking_lookup tool in edit mode, with the same fields as the creation page: its description for the model, the required reference parameter, the JavaScript function that reads $reference and sends the BOOKING_API_TOKEN variable by its reference, and a 30-second timeout."}
 
-The tool's page has four tabs:
+The tool's page has five tabs:
 
 - **Overview**: its description, language, timeout, parameters and **Agents Using**.
-- **Configuration**: everything above, plus the sharing and **Hide from chat**, which keeps the tool out of the chat's tool picker while agents can still use it.
+- **Configuration**: everything above, plus the sharing and **Hide from chat**, which keeps the tool out of the chat's tool picker while agents can still use it. In edit mode, **Commit message (optional)** names the version your change records.
 - **Tests**: the tests the tool declares, and their last run (see [Declare the tests a tool must pass](#declare-the-tests-a-tool-must-pass)).
+- **Versioning**: every version of the tool, to compare and roll back (see [Compare and restore versions of a tool](#compare-and-restore-versions-of-a-tool)).
 - **Activity**: the runs of the agents that use it, in a table (**Run**, **Status**, **Type**, **Agent**, **Started**, **Duration**). Filter them by status on the toolbar or search them, and click a row to open the run.
 
 ### Declare the tests a tool must pass
@@ -141,6 +143,37 @@ Both return what the tool printed, and raise or throw `ToolError` when the tool 
 Every run of a tool receives `dry_run` (`$dry_run` in JavaScript): false when an agent calls it, true for a dry-run case or a **Test Tool** run with **Dry run** on. A tool that writes, for example one that disables an account or opens a ticket, must check it and skip its changes: the sandbox cannot do it for the tool. **Dry run only** skips the cases that are not dry runs, and sets `dry_run` on every call of the test code.
 
 The **Custom Tools** tab lists the tools you can see, as cards or as a table with their **Language**, **Parameters**, **Timeout**, **Calls**, **Tags** and **Updated** date. Search them, narrow them with **Mine**, **Company**, **Shared** or **All**, and filter them by tag; **Clear all filters** resets the search and the tags. **Columns** hides the columns you do not need, and your browser keeps that choice and the page size for your next visit.
+
+### Compare and restore versions of a tool
+
+XTM One keeps every version of a custom tool, so a change that breaks an agent can be compared with the version before and undone. A version records what the tool does: its description, parameters, language, code, timeout and declared tests. A change of its name, icon, tags or sharing records none.
+
+- Creating the tool records version 1, **Initial version**. Importing one records **Imported**, and each sync of a [repository](#sync-tools-from-a-github-or-gitlab-repository) records "Synced from" the repository's name and the commit read.
+- Each save that changes a recorded field adds a version, with your **Commit message (optional)**, up to 500 characters, and you as its author.
+- A tool created before versions existed gets its history at its first change: what the change replaces is kept as a version with no author.
+
+The **Versioning** tab lists the versions, newest first, with their **Commit message**, **Author** and **Created** date. The newest one reads **Active**: it is the tool agents call. Anyone who sees the tool reads its history, and the search covers the number, the message and the author.
+
+:::steps
+1. On the tool's page, open the **Versioning** tab.
+2. To see what changed, tick two versions and click **Compare**. The **Tool diff** dialog shows the lines that differ, **Side by side** or **Unified**. Ticking a third version drops the first one you ticked.
+3. To go back, click the rollback button of a version (**Rollback to v2**, for example). The **Rollback tool** dialog reads "Restore the tool to v2. The current state stays in the history."
+4. Optionally, write a **Commit message (optional)**, then click **Rollback**. Without one, the new version reads "Rollback to version 2".
+:::
+
+::screenshot{id=xtm-one-build-tools-versioning alt="The Versioning tab of the booking_lookup tool: three versions by Sophie Laurent, the newest marked Active, the first one Locked and read Initial version, each with its commit message and date, under Select up to 2 versions to compare."}
+
+A rollback never erases anything: it copies the earlier version into a new one, which becomes active. The tool's last test report is cleared, because it was about the replaced code: run the tests again. As when you save a shared tool, a confirmation may first list the credentials the restored code would lend to the people the tool is shared with.
+
+The rollback button shows to the people who can edit the tool, on any version but the active one. A tool synced from a repository or installed by a skill package has none: its content changes where it comes from.
+
+An administrator also sees, on each version, **Lock version** (or **Unlock version**) and **Delete version**. A locked version cannot be deleted, and the active version never can. By default XTM One keeps every version. A platform engineer bounds the history with `PROMPT_VERSION_RETENTION_COUNT`, the same limit as for prompts, personas and skills: past that number of versions per tool, the oldest unlocked ones are deleted.
+
+:::example[Undo a change that broke the booking lookup]
+On a Monday morning, the **Night shift triage** agent answers that every booking named in an alert is unknown. Sophie Laurent opens `booking_lookup`, then **Versioning**. Version 3, saved on Friday by a colleague with the message `Read the new bookings endpoint`, is **Active**. She ticks versions 2 and 3 and clicks **Compare**: the **Tool diff** shows that the address of the booking API changed to one that does not exist.
+
+She clicks **Rollback to v2**, types `Back to the bookings endpoint that answers` in **Commit message (optional)**, and clicks **Rollback**. Version 4, a copy of version 2, becomes **Active**, and version 3 stays in the history for the colleague to fix. She clicks **Run tests**: **Tests passed**, and the next alert gets its booking back.
+:::
 
 ## Give it to an agent
 
@@ -222,6 +255,7 @@ Each sync reads the latest commit of the branch, tag or commit you set:
 - A new or changed tool runs its tests first. It is activated when they pass, or when it declares none, and then reads **No tests**.
 - A version whose tests fail is rejected: the active version stays, and a new tool is not created.
 - A tool gone from the repository is disabled, never deleted. It is enabled again when it comes back.
+- A created or updated tool gets a version in its **Versioning** tab, which names the repository and the commit.
 
 Each repository's card shows its status, **Never synced**, **Synced**, **Partly synced** (a tool was rejected or could not be read) or **Sync failed** with the error. It shows the reference, the sub-directory, the interval, the number of tools and the last commit read. **Sync now** syncs it at once. **Last sync report** counts what the sync did, for example "1 created · 2 updated · 4 unchanged · 1 rejected by their tests · 0 disabled", and lists the tools of each kind, with the tests a rejected one failed.
 

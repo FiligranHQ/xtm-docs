@@ -1,16 +1,16 @@
 ---
 title: Set up your profile and API keys
-description: Set your XTM One profile and two-factor authentication, choose the agent that answers you, review what agents remember or keep it from Platform Health, and create API keys and your MCP endpoint.
+description: Set your XTM One profile and two-factor authentication, check your recent sign-ins, choose the agent that answers you, review what agents remember, and create API keys and your MCP endpoint.
 doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, developer, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-10
 migrated_from:
   - xtm-one:/usage/my-profile/
 ---
 
-**My Profile** is where you shape XTM One for yourself, apart from the platform's shared **Settings**: your name and time zone, a second factor at sign-in, the AI agent that answers you by default, what agents remember about you, your quota, and the API keys and MCP endpoint that let your own scripts and AI clients work with XTM One as you. Open it from your user menu, at the top right: **My Profile**. The most useful first changes are your time zone and your default chat agent.
+**My Profile** is where you shape XTM One for yourself, apart from the platform's shared **Settings**: your name and time zone, a second factor at sign-in, your recent sign-ins, the AI agent that answers you by default, what agents remember about you, your quota, and the API keys and MCP endpoint that let your own scripts and AI clients work with XTM One as you. Open it from your user menu, at the top right: **My Profile**. The most useful first changes are your time zone and your default chat agent.
 
 ::diagram{id=xtm-one-profile-tabs}
 
@@ -39,6 +39,23 @@ The **Profile** tab holds your name, title, email, time zone, theme, language an
 
 From then on, signing in asks for the code after your password, or after your identity provider: the second factor applies even when your company's provider does not enforce one. **Use a recovery code**, on the code screen, signs you in without your phone. **Recovery codes**, then **Generate new codes**, replaces your recovery codes. **Disable**, then **Disable two-factor**, asks for a current code (or a recovery code), plus your password when you have a local account; with single sign-on, the code alone. If you lose both your phone and your codes, ask an administrator to reset your enrollment.
 
+### Check your recent sign-ins
+
+The **Recent sign-ins** card of the **Profile** tab lists your last successful sign-ins to XTM One, the most recent first, so that you can spot one you did not make. It requires the Enterprise Edition. Each line gives the date and time, in your time zone, and how you signed in:
+
+- **Password**: with your email and password, or right after you set your password from a reset link.
+- **SSO (OpenID Connect)** or **SSO (SAML)**: through your company's identity provider, or through the XTM Hub (listed as OpenID Connect).
+- **XTM One Desktop**: you confirmed the sign-in of the desktop app on a machine. The browser sign-in it followed shows too.
+- **Password (MCP authorization)**: you signed in to let an MCP client, such as Claude Desktop, use XTM One as you.
+
+With two-factor authentication on, a sign-in is listed only once you typed the code. The card shows your last 5 sign-ins, unless your administrator set another number, up to 50; it disappears when they set 0 (see [Show people their recent sign-ins](/xtm-one/administer/sso/#show-people-their-recent-sign-ins)). When you do not recognize a sign-in, tell your administrator, who finds it in :menu[Administration > Audit logs]; with a local account, change your password too.
+
+::screenshot{id=xtm-one-profile-recent-sign-ins alt="The Recent sign-ins card of Camille Roux's Profile tab: her last sign-ins, each with its date and time and the method Password, under the line asking to contact the administrator about one she does not recognize."}
+
+:::example[Spot a sign-in Camille did not make]
+On Monday 13 April 2026, Camille Roux, CTI analyst at Grand Meridian Hotels, opens **My Profile** after the weekend. Her **Recent sign-ins** card lists a **Password** sign-in on Saturday 11 April at 03:12, when she was not working. She changes her password on the **Profile** tab, then sends the date and time to Hélène Marchetti, who reads the matching entry in :menu[Administration > Audit logs].
+:::
+
 ### The General Assistant's tools
 
 **General Assistant Tools** shows on the **Profile** tab only while the **General Assistant** answers you by default, with no other **Default Chat Agent** chosen. There, override for yourself the built-in tools, integrations, MCP servers, custom tools and knowledge bases it uses; **Reset to defaults** brings back the platform's. You can add only what you could connect to an agent of your own. On XTM One, your default agent starts as the **CTEM Assistant**, so the section stays hidden until you pick **General Assistant**: see [Choose the agent that answers you](#choose-the-agent-that-answers-you).
@@ -47,7 +64,7 @@ From then on, signing in asks for the code after your password, or after your id
 
 On **Channels & Bots**:
 
-- **Default Chat Agent**: the agent that answers your web chat conversations by default. On XTM One, it starts as the **CTEM Assistant**.
+- **Default Chat Agent**: the agent that answers your web chat conversations by default. On XTM One, it starts as the **CTEM Assistant**. When the agent you chose is no longer one you can chat with (deleted, disabled, closed to chat or no longer shared with you), the field reads **Unavailable agent**: pick another one.
 - **External Channels**: for each messaging bot your administrator connected, the agent that answers your private conversations with it, or **Default routing**. Group channels follow the routing an administrator set: see [Talk to agents from your messaging apps](/xtm-one/administer/channels/).
 
 **Agent Accounts** lists the accounts that let agents act in a channel under their own name: see [Give an agent its own account in a channel](/xtm-one/administer/channels/agent-accounts/). **Tool approvals** appears when tool approvals apply to you: it lists the choices you made, so you can take one back.
@@ -83,9 +100,11 @@ In May 2026, Sophie Laurent opts the **Velvet Harbor watcher** in to Platform He
 
 The **Quotas** tab shows your agentic executions against your limit for the period, and where the limit comes from: a rule for you, a rule of your group, or the platform default. When your limit is the platform's shared pool, the gauge shows the whole platform's usage, including requests with no account behind them.
 
+Your quota also pays for the agents you own and shared: when a colleague chats with one of them, or a run of it works for them, the run counts against your quota, not theirs. An agent the company publishes is the exception: the person who uses it pays. How much one run may spend is a separate limit: see [Set what one agent run may spend](/xtm-one/use/run-budgets/).
+
 ## Create an API key
 
-An API key lets a script or a tool call XTM One as you. It can never do more than your account, and loses what your account loses.
+An API key lets a script or a tool call XTM One as you. It can never do more than your account, and loses what your account loses. Creating one takes the **Create API keys** capability, which everyone holds until an administrator narrows the roles; without it, XTM One refuses the key and names the missing capability. See [Choose what each person may create](/xtm-one/concepts/access/#choose-what-each-person-may-create).
 
 :::steps
 1. Open the **API Keys** tab and click **Create Key**. The **New API key** dialog opens.

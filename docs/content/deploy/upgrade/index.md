@@ -277,7 +277,7 @@ An LTS release needs an LTS license key: see [Versioning and LTS](/deploy/upgrad
 
 | OpenCTI line | Release documented | Supported until |
 | --- | --- | --- |
-| Latest | 7.261207.0 | Replaced by each new release |
+| Latest | 7.261210.0 | Replaced by each new release |
 | 7.260811-lts | 7.260811.0-lts.1 | September 2027 |
 | 7.260309-lts | 7.260309.0-lts.8 | April 2027 |
 

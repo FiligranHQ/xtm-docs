@@ -1,33 +1,34 @@
 ---
 title: How access works in XTM One
-description: The two roles of XTM One, how accounts are created, changed and disabled, what groups and group managers do, who reads and acts on CTEM, and how sharing decides who reaches each agent and resource.
+description: Administrators, users and the roles that decide what each person may create, how accounts are created and disabled, what groups do, who acts on CTEM, and how sharing decides who reaches what.
 doc_type: explanation
 products:
   - xtm-one
 personas: [admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-10
 migrated_from:
   - xtm-one:/administration/introduction/
 ---
 
-XTM One has two roles, **Administrator** and **User**, and no finer permission set: what a user reaches is decided by who owns a resource and with whom it is shared, and, for the CTEM signals and cases, by the right their groups grant. As an administrator, you create the accounts, organize them in groups, choose who follows a team's AI usage and who acts on exposures, and decide what the whole company may use. This page explains that model, the **Users and groups** screen of the **Administration** menu, and what to check after a change.
+Each XTM One account is an **Administrator** or a **User**, and the roles of a person's groups decide what they may create. What a person reaches is decided by who owns a resource and with whom it is shared, and, for the CTEM signals and cases, by the right their groups grant. As an administrator, you create the accounts, organize them in groups and choose what each group may create. You also choose who follows a team's AI usage and who acts on exposures, and decide what the whole company may use. This page explains that model, the **Users and groups** screen of the **Administration** menu, and what to check after a change.
 
 ::diagram{id=xtm-one-administer-access}
 
-## Two roles
+## Administrators and users
 
-| Role | What it gives |
+Each XTM One account is a user or an administrator:
+
+| Account | What it gives |
 | --- | --- |
-| **User** | Chats with the agents they may reach, builds their own agents, knowledge bases, prompts and tools, and shares them. Sees no administration menu. |
-| **Administrator** | Everything a user does, plus the **Administration** menu (**Observability**, with **Model usage**, **Outcomes**, **Traces** and **Sessions**, then **AI Adoption**, **Platform Health**, **Users and groups**, **Objects**, **Audit logs** and **Settings**) and, on a platform in its XTM One mode, **Intents** in the **Orchestration** menu. Only an administrator edits a company-managed resource. |
+| **User** | Chats with the agents they may reach, builds their own agents, knowledge bases, prompts and tools, and shares them, within the capabilities of their groups' roles. Sees no administration menu. |
+| **Administrator** | Everything a user does, with every capability whatever their groups, plus the **Administration** menu (**Observability**, with **Model usage**, **Outcomes**, **Traces** and **Sessions**, then **AI Adoption**, **Platform Health**, **Users and groups**, **Objects**, **Audit logs** and **Settings**) and, on a platform in its XTM One mode, **Intents** in the **Orchestration** menu. Only an administrator edits a company-managed resource. |
 
-The role is the only switch. **Promote** and **Demote**, on a user's page, change it, and every change is recorded in **Audit logs**.
+This switch alone opens the **Administration** menu. The roles of the groups decide what a user may create, never the menu: see [Choose what each person may create](#choose-what-each-person-may-create). **Promote** and **Demote**, on a user's page, change it, and every change is recorded in **Audit logs**.
 
-Four ways give the administrator role without an administrator choosing it:
+Three ways make an account an administrator without an administrator choosing it:
 
-- **The bootstrap account.** The account of `ADMIN_EMAIL` (`admin@filigran.io` when unset) is created at the first start and reset at every start: its password goes back to `ADMIN_PASSWORD`, its role to administrator, and the account is enabled again. It shows a **Platform Admin** badge, and nobody can demote, disable or delete it. Change its password in the deployment, never on the screen.
-- **The first account.** Whichever way the first account of the platform is created, it is an administrator.
+- **The bootstrap account.** The account of `ADMIN_EMAIL` (`admin@filigran.io` when unset) is the platform's first account: XTM One creates it at its first start, before anyone can register or sign in. It is reset at every start: its password goes back to `ADMIN_PASSWORD`, its role to administrator, and the account is enabled again. It shows a **Platform Admin** badge, and nobody can demote, disable or delete it. Change its password in the deployment, never on the screen.
 - **Single sign-on, when you ask for it.** With **Automatically admin users** on, everyone who signs in through that method becomes an administrator at each sign-in. See [Configure single sign-on](/xtm-one/administer/sso/).
 - **The XTM Hub, when it decides.** With `XTM_HUB_ADMIN_GROUP` set, each OIDC sign-in takes its role from the XTM Hub, which demotes too, and **Audit logs** records each change. See [Let the XTM Hub decide](/xtm-one/administer/sso/#let-the-xtm-hub-decide).
 
@@ -39,7 +40,7 @@ The bootstrap account keeps working when the identity provider is down, as long 
 
 :menu[Administration > Users and groups] opens on the **Users** tab, a table of every account with its email, its role (**Admin** or **User**, and **Platform Admin** for the bootstrap account) and its creation date, then, on a wide screen, its **Status** (**Active** or **Disabled**) and **Sign-in method**. **Columns** brings in how many integrations, MCP servers, agents and knowledge bases the person owns, and the columns a narrow screen hides. Search by name or email, filter by **Role**, **Status**, **Created** (the last 24 hours, 7, 30 or 90 days) and **Groups**, and download the list with **Export CSV**. With a filter on, the total shows how many accounts match out of all of them. Clicking a row opens the person's page.
 
-The screen lives at `/users-and-groups`, with the **Groups** tab at `/users-and-groups/groups` and a person's page at `/users-and-groups/users/` followed by their id. A link saved under a former address, such as `/users` or `/groups`, opens **Page not found**: open the page again from the menu.
+The screen lives at `/users-and-groups`, with the **Groups** tab at `/users-and-groups/groups`, the **Roles** tab at `/users-and-groups/roles`, and a person's page at `/users-and-groups/users/` followed by their id. A link saved under a former address, such as `/users` or `/groups`, opens **Page not found**: open the page again from the menu.
 
 ::screenshot{id=xtm-one-administer-users alt="The Users tab of Users and groups: the accounts in a table with their email, role and creation date, Hélène Marchetti with the admin shield and the Admin badge."}
 
@@ -47,10 +48,10 @@ The screen lives at `/users-and-groups`, with the **Groups** tab at `/users-and-
 
 Four ways bring a person in:
 
-- **New User** creates the account now, from a form at `/users-and-groups/users/new`. Under **Account Type**, choose **Local Account** to set an email and a password yourself, or **SSO Pre-provision** to create it without a password: the person's first single sign-on links to it by email, with the role you set. **SSO Pre-provision** is offered once OpenID Connect or SAML is on. Fill in **Email** and **Full Name**, and the **Password** of a local account. Turn on **Administrator** to create an administrator. **Create User** opens the new person's page. XTM One refuses an email another account already has, whatever its capitals.
+- **New User** creates the account now, from a form at `/users-and-groups/users/new`. Under **Account Type**, choose **Local Account** to set an email and a password yourself, or **SSO Pre-provision** to create it without a password: the person's first single sign-on links to it by email, with the role you set. **SSO Pre-provision** is offered once OpenID Connect or SAML is on, which requires the Enterprise Edition. Fill in **Email** and **Full Name**, and the **Password** of a local account. Turn on **Administrator** to create an administrator. **Create User** opens the new person's page. XTM One refuses an email another account already has, whatever its capitals.
 - **Invite user** emails a single-use link bound to one address and one role. The invitee sets their own password, and you never see it. The link lasts 7 days by default (`INVITATION_EXPIRE_HOURS`, at most 30 days). An invitation works even while **Local Registration** is off or the email domain is not allowed. **Pending invitations**, in the same dialog, lists the links not used yet, and revokes one.
-- **Single sign-on** creates the account at the first sign-in, unless you turned on-the-fly creation off. See [Configure single sign-on](/xtm-one/administer/sso/).
-- **SCIM provisioning** lets an identity provider such as Microsoft Entra create, update and deactivate accounts through System for Cross-domain Identity Management (SCIM), from a token you generate in :menu[Administration > Settings > Access and security > Provisioning]. It creates a **User** without a password, and links an account that already has the same email instead of creating a second one. See [Set up the platform in Settings](/xtm-one/administer/settings/#access-and-security).
+- **Single sign-on** creates the account at the first sign-in, unless you turned on-the-fly creation off. It requires the Enterprise Edition: without it, people sign in with a password. See [Single sign-on without the Enterprise Edition](/xtm-one/administer/sso/#single-sign-on-without-the-enterprise-edition).
+- **SCIM provisioning** lets an identity provider such as Microsoft Entra create, update and deactivate accounts through System for Cross-domain Identity Management (SCIM), from a token you generate in :menu[Administration > Settings > Access and security > Provisioning]. It creates a **User** without a password, and links an account that already has the same email instead of creating a second one. It requires the Enterprise Edition: without it, the identity provider only reads, deactivates and deletes accounts, and no token can be generated. See [Provision accounts from Microsoft Entra](/xtm-one/administer/settings/#provision-accounts-from-microsoft-entra).
 
 A local password has at least 8 characters by default (`MIN_PASSWORD_LENGTH`), with a letter and a digit. Invitations and password reset emails need an SMTP server: when it refuses the message, the dialog says so and the link stays pending.
 
@@ -85,7 +86,7 @@ A script signed in as an administrator does the same with `PUT /api/v1/users/{us
 - **Disable** stops the person from signing in and stops everything that runs as them. It first opens **Disable {name}?**, which lists under **What happens** what the account will lose, then **Disable account** does it. See [What disabling an account does](#what-disabling-an-account-does).
 - **Enable** gives the account back its sign-in, its private agents, its paused assignments and the objects moved away from it. See [Enable an account again](#enable-an-account-again).
 - **Impersonate** signs you in as the person, to see what they see. A banner shows it the whole time, and the impersonation ends with your own session. What you do meanwhile is recorded in [Audit logs](/xtm-one/administer/audit-logs/) under the person's email: only the **Impersonate** entry that starts it is yours. A disabled account cannot be impersonated.
-- **Delete** removes the account and everything it owns privately: agents, assignments, runs, conversations, integrations, knowledge bases, MCP servers, custom tools, API keys and audit entries. Its company-managed resources pass to you, the administrator who deletes it. It cannot be undone. Transfer what the team still needs first.
+- **Delete** removes the account and everything it owns that is not company-managed, the items it shared with others included: agents, assignments, runs, conversations, integrations, knowledge bases, MCP servers, custom tools, API keys and audit entries. Its company-managed resources pass to you, the administrator who deletes it. It cannot be undone. Transfer what the team still needs first.
 
 You cannot disable or delete your own account, nor the bootstrap account. Disable rather than delete when someone leaves: the account, its history and its shares stay, and nothing runs as the person any more.
 
@@ -129,7 +130,7 @@ A group's page has four tabs:
 - **Managers**: the people who follow the group's AI usage.
 - **Quotas**: an agentic limit for each member, which a member's own limit overrides. Requires the Enterprise Edition.
 
-With SAML, groups can follow your directory: the groups of the assertion are synchronized at each sign-in, and created when missing. See [Configure single sign-on](/xtm-one/administer/sso/#map-saml-groups).
+With SAML, groups can follow your directory: while **Automatic Groups Mapping** is on, the default, the groups of the assertion are synchronized at each sign-in, and created when missing unless you turned **Auto-create Groups** off. See [Configure single sign-on](/xtm-one/administer/sso/#map-saml-groups).
 
 ### Group managers
 
@@ -182,6 +183,37 @@ The **Auto join** card of a group's **Overview** has one switch, **Single sign-o
 
 See [Configure single sign-on](/xtm-one/administer/sso/).
 
+## Choose what each person may create
+
+An XTM One role lists the capabilities its groups' members get, each opening one kind of creation:
+
+| Capability | What the members may do |
+| --- | --- |
+| **Create agents** | Create an agent from scratch, a template, an import or a copy. |
+| **Create fleets** | Create a fleet and add members to it. |
+| **Create automations** | Create assignments, flows, triggers and webhooks. |
+| **Create integrations and tools** | Create integrations, MCP servers and custom tools. |
+| **Create knowledge bases** | Create knowledge bases. |
+| **Share with groups and people** | Share an object with a group or with people. |
+| **Chat with agents** | Chat with the agents shared with them. |
+| **Create API keys** | Create personal API keys. |
+
+The **Roles** tab of :menu[Administration > Users and groups] lists the roles with their **Capabilities** and the **Groups** that carry them. Search it, filter it by **Kind** (**Built-in** or **Custom**), and download it with **Export CSV**.
+
+::screenshot{id=xtm-one-administer-roles alt="The Roles tab of Users and groups: the built-in Administrator and Default roles with every capability, Default marked Platform default, and the Auditor role with no capability, carried by Outside auditors."}
+
+- **The roles of a person's groups add up.** A person gets every capability of the roles of their groups. A person in no group that carries a role gets the platform default role, marked **Platform default**.
+- **Two roles come built in.** `Administrator` always carries every capability: nobody changes its capabilities or deletes it. `Default` starts with every capability, as the platform default role, so everyone creates as before until you narrow a role. You may narrow `Default`, never delete it.
+- **Administrators hold every capability**, whatever their groups. Giving the `Administrator` role to a group gives its members every capability, not the **Administration** menu.
+- **The server checks each creation.** Without the capability, XTM One refuses the request and names the capability: "Your roles do not include it: ask an administrator to grant it to one of your groups." The check covers what an agent creates for the person too, in chat, through MCP or A2A. **Audit logs** records each refused creation.
+- **The screens hide only two kinds of button.** Without **Create agents**, the buttons that create an agent are hidden, and without **Create fleets**, those that create a fleet. The other actions stay on screen, and XTM One refuses them.
+- **Sharing keeps the grants already made.** **Share with groups and people** is needed to add a person or a group to a resource. The people and groups already on its list keep their access, and can still be changed or removed.
+- **Chatting needs a capability too.** Without **Chat with agents**, XTM One refuses each message, from any chat.
+
+**New role** opens a dialog: type a **Name**, unique, and a **Description (optional)** saying who the role is for. Under **Capabilities**, check what the members may do: a new role starts with **Chat with agents** alone. Under **Groups**, pick the groups whose members get the role, then click **Create role**. A click on a row opens **Edit role**, where you change the same fields and click **Save**. A change applies within about 5 seconds.
+
+**Make default**, the star on a row, makes the role the platform default role. **Delete**, the trash icon, removes a role after a confirmation: the members of its groups lose its capabilities. The built-in roles and the platform default role cannot be deleted: make another role the default first. **Audit logs** records each creation, change, new default, change of groups and deletion of a role.
+
 ## Sharing decides what a user reaches
 
 Every agent, knowledge base, prompt, skill, integration, MCP server, custom tool and variable has an owner, and is private to them until it is shared. Each list of the platform shows three tiers, administrators included: your own items, the items shared with you, and the items the company publishes.
@@ -194,11 +226,12 @@ An owner changes with **Transfer ownership**, in the page menu of an agent or a 
 
 Sharing a resource can lend what it carries, such as an integration's credential. XTM One says so before the change: see [Share agents and resources](/xtm-one/build/sharing/).
 
-Administrators find any item, whoever owns it, fleets included, in :menu[Administration > Objects]. Search its table and filter it by **Type**, **Owner**, **Status** and **Scope** (**Company-managed** or **Personal**); a row opens the item. Opening another person's agent shows it whole, with what it is bound to. Reading the delegations of another user's agent, or the command history of another person's machine, is recorded in **Audit logs** as a `break_glass` entry.
+Administrators find any item, whoever owns it, fleets included, in :menu[Administration > Objects]. Search its table and filter it by **Type**, **Owner**, **Status** and **Scope** (**Company-managed** or **Personal**). A click on a row opens the item; Ctrl+click (Cmd+click on macOS), Shift+click or a middle click opens it in a new tab and keeps the list. Opening another person's agent shows it whole, with what it is bound to. Reading the delegations of another user's agent, or the command history of another person's machine, is recorded in **Audit logs** as a `break_glass` entry.
 
 ## Check after a change
 
-- **Audit logs** records every role change, email change, account toggle, impersonation, group change, the AI access of a group included, and sharing change, with who did it.
+- **Audit logs** records every promotion and demotion, email change, account toggle, impersonation, group change, the AI access of a group included, role change and sharing change, with who did it.
+- **Audit logs** also records each creation a missing capability refused, as a `capability_refused` entry naming the capability: it shows who needs a role you have not given them.
 - A user's **Objects** tab shows what they own before you disable or delete them, and **Disable {name}?** counts what disabling will stop and move.
 - The **Deactivation review** card of :menu[Administration > Settings > Access and security > Provisioning] lists what each deactivation moved, paused, disconnected or kept, until you mark it.
 - The **Security audit** of Settings lists the active accounts nobody signed in to for 30 days that still own an automation. See [Set up the platform in Settings](/xtm-one/administer/settings/#access-and-security).
@@ -213,6 +246,7 @@ Hélène Marchetti, the CISO, administers XTM One at `https://xtm-one.grand-meri
 5. Sophie shares her agent "Night shift triage" with **SOC**, **Read only**, and "Velvet Harbor watcher" with **CTI team**, **Read only**. Paul and Camille chat with them; neither can change their instructions.
 6. Hélène makes "Crisis briefer" company-managed, with **Restrict access** and **Crisis cell** as its only audience.
 7. For the firm that reviews the hotels' access controls each quarter, she creates **Outside auditors** and turns on **AI disabled for this group** in its **AI access** card: the auditors read what is shared with them, and no model runs on their behalf.
+8. On the **Roles** tab, she clicks **New role**, names it `Auditor`, unchecks **Chat with agents**, picks **Outside auditors** under **Groups**, and clicks **Create role**. The auditors create nothing, not even an API key. Everyone else keeps the `Default` role and creates as before.
 
 When Paul leaves the night shift, Hélène removes him from **SOC**: XTM One first lists what the group's shares stop lending him, "Night shift triage" included.
 

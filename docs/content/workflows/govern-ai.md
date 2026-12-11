@@ -10,7 +10,7 @@ last_reviewed: 2026-11-09
 sidebar_position: 71
 ---
 
-At the end of this journey, AI in your platform is under control: only your people sign in, each team reaches only the agents and secrets meant for it, prompts are screened for injection, a tool that changes something waits for a person, each AI feature of OpenCTI, OpenAEV and OpenCRQ is answered by the agent you chose, one switch stops every agent, and you can show what AI costs and who did what. An XTM One administrator drives it; the CISO and the auditors read the result. Every setting lives in XTM One, and applies to the AI of every registered module. The steps below are the pages to follow, in order.
+At the end of this journey, AI in your platform is under control: only your people sign in, each team reaches only the agents and secrets meant for it, prompts are screened for injection, a tool that changes something waits for a person, each AI feature of OpenCTI, OpenAEV and OpenCRQ is answered by the agent you chose, one switch stops every agent, and you can show what AI costs and who did what. An XTM One administrator drives it; the CISO and the auditors read the result. Every setting lives in XTM One and applies to the AI of every registered module, except the acceptance of the Filigran AI Terms, which OpenCTI and OpenAEV each keep. The steps below are the pages to follow, in order.
 
 ::diagram{id=journey-govern-ai}
 
@@ -34,10 +34,10 @@ Set in each module alone, the same rules would drift apart, and none of them cou
 
 ## What you need
 
-- **XTM One, and which part is Enterprise Edition.** Sign-in, single sign-on, users and groups, secret vaults, :menu[Administration > Settings], :menu[Administration > Audit logs] and the security audit work in the Community Edition, and the emergency stop works in every case, AI off included. The rest is Enterprise Edition with AI switched on: intents, the agents whose tool calls approvals gate, connecting the Nova prompt guard (a new integration), the quotas of users and groups, and Platform Insights, a tool an agent answers with. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
+- **XTM One, and which part is Enterprise Edition.** Password sign-in, users, groups and roles, secret vaults, :menu[Administration > Settings], :menu[Administration > Audit logs] and the security audit work in the Community Edition, and the emergency stop works in every case, AI off included. Single sign-on and SCIM provisioning require the Enterprise Edition: without it, password sign-in stays on for everyone, and SCIM only deactivates and deletes accounts. The rest is Enterprise Edition with AI switched on: intents, the agents whose tool calls approvals gate, connecting the Nova prompt guard (a new integration), the quotas of users and groups, and Platform Insights, a tool an agent answers with. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - **OpenCTI, OpenAEV and OpenCRQ registered with XTM One.** See [Connect the modules to each other](/deploy/configure/connect-modules/#register-the-platforms-with-xtm-one).
 - **An identity provider** with an application for XTM One (OpenID Connect) or its SAML metadata, and **a vault** (HashiCorp Vault, AWS Secrets Manager, Google Cloud Secret Manager, Azure Key Vault or 1Password) with an identity for XTM One.
-- **In XTM One**, the **Administrator** role for every setting of this journey. Whoever manages an agent sets its own **Ask before running tools**. A group manager reads the AI usage of their group's members in **Model usage**, and nothing more.
+- **In XTM One**, an administrator account for every setting of this journey: a role of the **Roles** tab grants what its groups may create, never the administration. Whoever manages an agent sets its own **Ask before running tools**. A group manager reads the AI usage of their group's members in **Model usage**, and nothing more.
 - **In OpenCTI**, the **Manage parameters** capability to accept the Filigran AI Terms. **In OpenAEV**, **Manage platform settings** for the same.
 
 ## How it unfolds
@@ -50,9 +50,9 @@ XTM One went into Enterprise Edition as soon as Grand Meridian's OpenCTI, in Ent
 
 ### Let only your people in, each with their team
 
-Hélène connects Microsoft Entra ID through OpenID Connect, with **Allowed email domains** set to `grand-meridian.example`, **Automatically admin users** off, and **Local Authentication** kept on for the bootstrap account. A contractor outside the domain is refused. Marc bounds the sessions to a day, with 30 minutes of idle time. See [Sign in with your identity provider](/xtm-one/administer/sso/).
+Single sign-on requires the Enterprise Edition, which the registered OpenCTI already gives. Hélène connects Microsoft Entra ID through OpenID Connect, with **Allowed email domains** set to `grand-meridian.example`, **Automatically admin users** off, and **Local Authentication** kept on for the bootstrap account. A contractor outside the domain is refused. Marc bounds the sessions to a day, with 30 minutes of idle time. See [Sign in with your identity provider](/xtm-one/administer/sso/).
 
-XTM One has two roles and no finer permissions: sharing decides what a person reaches. Hélène creates the groups **CTI team**, **SOC** and **Crisis cell**, makes Julien Bernard, the SOC manager, a manager of **SOC** so he follows its AI costs, and keeps **Crisis briefer** company-managed with **Restrict access** on **Crisis cell**. See [Give access with groups](/xtm-one/concepts/access/).
+In XTM One, sharing decides what a person reaches, and the roles of the **Roles** tab of :menu[Administration > Users and groups] decide what the members of each group may create: agents, fleets, automations, integrations and tools, knowledge bases, shares, chats and API keys. Whoever is in no group with a role gets the platform default role: the built-in **Default**, which holds every capability until you narrow it. Hélène creates the groups **CTI team**, **SOC** and **Crisis cell**, makes Julien Bernard, the SOC manager, a manager of **SOC** so he follows its AI costs, and keeps **Crisis briefer** company-managed with **Restrict access** on **Crisis cell**. See [Give access with groups](/xtm-one/concepts/access/).
 
 ### Make risky tools wait for a person
 

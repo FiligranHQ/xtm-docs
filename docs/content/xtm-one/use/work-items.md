@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-10
 edition: ee
 migrated_from:
   - xtm-one:/usage/scheduled-work-items/
@@ -50,9 +50,9 @@ XTM One checks every minute for actions that are due, and runs each one once:
 2. It runs the action, as you: with your rights on the agent and the integrations the agent uses for you.
 3. It records the outcome. **Done** keeps what the tool or the agent returned as proof, such as the link of the posted message. **Blocked** keeps the reason: a check that failed, or the error of the tool.
 
-The outcome is posted back in the conversation the action came from, and you receive a notification. The run shows in :menu[Work > Operations] under the action's title, and its page links back to the action with **View the scheduled work item**.
+The outcome is posted back in the conversation the action came from, and you receive a notification. The run shows in :menu[Work > Operations] under the action's title, and its page links back to the action with **View the scheduled work item**, which opens the work item's own page; **Back to Work Items** goes from there to the list.
 
-An action is never sent again blindly. A failure is retried, at most a few times, only when the action provably did not reach its target (the model provider could not be reached, the target answered "too many requests"). If XTM One restarts while running an action, the action goes on by itself: an instruction resumes where it stopped, and an exact call that may have reached its target goes to the agent, which checks the target first and makes the call only if it was not done. Such an action cannot be rescheduled: schedule a new one if needed. An action stopped by the emergency stop, or whose run was cancelled, is **Blocked** as interrupted.
+An action is never sent again blindly. A failure is retried, at most a few times, only when the action provably did not reach its target (the model provider could not be reached, the target answered "too many requests"). If XTM One restarts while running an action, or its run moves to another worker of the platform, the action goes on by itself: an instruction resumes where it stopped, and an exact call that may have reached its target goes to the agent, which checks the target first and makes the call only if it was not done. Such an action cannot be rescheduled: schedule a new one if needed. Only an action stopped by the emergency stop, or whose run was cancelled or deleted, is **Blocked** as interrupted.
 
 An action runs up to 15 minutes late, when the platform is busy. Past that, it is **Missed**: it is not run at a time nobody chose, and you are notified. Reschedule it to run it, or cancel it.
 
@@ -78,7 +78,7 @@ A scheduled action shows only to the person who asked for it, whatever the agent
 | --- | --- |
 | The conversation | The card, then the outcome. Ask the agent "what did you schedule for me?" to list them |
 | :menu[Orchestration > Agentic Flow], **Schedule** view of the **Agent-to-agent map** | Every action waiting, marked **One-off**, on the same timeline as the assignments, which are **Recurring**: see [Follow how agents hand work to each other](/xtm-one/use/agentic-flow/) |
-| :menu[Work > Tasks], **Work Items** tab | Each action as a work item with a calendar badge naming its state (**Scheduled**, then **Done**, **Blocked** or **Missed**), its time, its tool and target, and **View the run** once it ran; click it for the preview and the outcome. The **Scheduled** filter shows them alone |
+| :menu[Work > Tasks], **Work Items** tab | Each action as a work item with a calendar badge naming its state (**Scheduled**, then **Done**, **Blocked** or **Missed**), its time, its tool and target, and **View the run** once it ran. Click it to open its own page, with the preview and the outcome; `Ctrl` + click (`Cmd` + click on a Mac), `Shift` + click or a middle click opens it in a new tab. The **Scheduled** filter shows them alone |
 | The agent's **Overview** | The **Coming up** card: your actions on that agent and its next assignment runs |
 
 **Cancel** and **Reschedule** work everywhere the action shows, and from the chat ("move it to 08:00"). Cancelling before the time runs nothing. A running action can no longer be moved, nor one that is **Done** or cancelled: schedule a new one. A **Blocked** or **Missed** action can be rescheduled, unless platform restarts cut its run.

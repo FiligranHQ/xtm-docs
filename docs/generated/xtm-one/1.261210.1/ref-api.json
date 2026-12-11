@@ -1,8 +1,8 @@
 {
   "name": "api",
-  "version": "1.261203.0",
-  "source": "XTM-One-Platform/xtm-one@23a787a: backend/app/main.py, backend/app/api",
-  "intro": "Every route of the XTM One REST API: 1211 in 73 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
+  "version": "1.261210.1",
+  "source": "XTM-One-Platform/xtm-one@25fd6b7: backend/app/main.py, backend/app/api",
+  "intro": "Every route of the XTM One REST API: 1266 in 76 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
   "filter": "Filter by path or by what a route does",
   "sections": [
     {
@@ -367,6 +367,14 @@
             "`DELETE`",
             "`/api/v1/agents/{agent_id}`",
             ""
+          ]
+        },
+        {
+          "key": "GET /api/v1/agents/{agent_id}/adoption",
+          "cells": [
+            "`GET`",
+            "`/api/v1/agents/{agent_id}/adoption`",
+            "Who uses the agent over `period`: users, messages, feedback and agentic executions."
           ]
         },
         {
@@ -2332,11 +2340,43 @@
           ]
         },
         {
+          "key": "GET /api/v1/ctem-cases/{case_id}/chat",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-cases/{case_id}/chat`",
+            "Who a chat about the case opens with: the owning fleet's orchestrator, or why none can."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-cases/{case_id}/chat",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/{case_id}/chat`",
+            "Start a conversation about the case with the agent that runs it."
+          ]
+        },
+        {
           "key": "POST /api/v1/ctem-cases/{case_id}/clone",
           "cells": [
             "`POST`",
             "`/api/v1/ctem-cases/{case_id}/clone`",
             "Copy one case into a demo case, administrators only; the source is not changed."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-cases/{case_id}/data-context/confirm",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/{case_id}/data-context/confirm`",
+            "The owner confirms the data context; only then is it written to the OpenCRQ scenario."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-cases/{case_id}/data-context/suggest",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/{case_id}/data-context/suggest`",
+            "Read the data-security platforms the caller sees and record the suggestion per asset group."
           ]
         },
         {
@@ -2420,11 +2460,35 @@
           ]
         },
         {
+          "key": "GET /api/v1/ctem-cases/pqc-compliance",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-cases/pqc-compliance`",
+            "Post-quantum compliance: each dated requirement (CNSA 2.0, NIST IR 8547, NIST SP 800-52, Chrome's P-256 authorities) with its status, the open endpoints it covers and the readiness groups and cases behind them, read from the readiness sign…"
+          ]
+        },
+        {
+          "key": "GET /api/v1/ctem-cases/pqc-compliance/evidence",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-cases/pqc-compliance/evidence`",
+            "The audit export of the post-quantum compliance view, as a JSON download: the view, the listed endpoint verdicts of every readiness group, the measured `tls-pqc` verdicts and the history of every covering case."
+          ]
+        },
+        {
           "key": "POST /api/v1/ctem-cases/recompute",
           "cells": [
             "`POST`",
             "`/api/v1/ctem-cases/recompute`",
             "Merge the open issues the caller sees into the shared cases now (one per minute per user)."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-cases/rescope",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/rescope`",
+            "Decide again the members of open cases against today's profile and inventory."
           ]
         },
         {
@@ -2624,11 +2688,67 @@
           ]
         },
         {
+          "key": "GET /api/v1/ctem-signals/added-sources",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-signals/added-sources`",
+            "One page of the signal sources a person added, searched on the server, with the paths each feeds."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/added-sources",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/added-sources`",
+            "Add signal sources: each must be an integration of a provider that produces signals; one refused source writes nothing (422)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/ctem-signals/added-sources/catalog",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-signals/added-sources/catalog`",
+            "The providers that produce signals: their sources and the paths each can feed, the suggested ones."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/added-sources/pause",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/added-sources/pause`",
+            "Pause signal sources: intake off, their routes and destinations kept."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/added-sources/remove",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/added-sources/remove`",
+            "Remove signal sources and the routes that name them; a source not added is not an error."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/added-sources/resume",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/added-sources/resume`",
+            "Resume paused signal sources."
+          ]
+        },
+        {
           "key": "GET /api/v1/ctem-signals/attack-surface/passes",
           "cells": [
             "`GET`",
             "`/api/v1/ctem-signals/attack-surface/passes`",
             "The latest attack surface passes of the outside lens, newest first (administrators)."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/attack-surface/release-pass-held",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/attack-surface/release-pass-held`",
+            "Send the drift and new-exposure signals the per-pass cap held to the gate."
           ]
         },
         {
@@ -2640,11 +2760,35 @@
           ]
         },
         {
+          "key": "POST /api/v1/ctem-signals/attack-surface/repair-rolled-back-case-opened",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/attack-surface/repair-rolled-back-case-opened`",
+            "Discard the rolled-back signals still `case_opened` on a closed case."
+          ]
+        },
+        {
           "key": "POST /api/v1/ctem-signals/attack-surface/reraise-baseline",
           "cells": [
             "`POST`",
             "`/api/v1/ctem-signals/attack-surface/reraise-baseline`",
             "Raise as a drift every undeclared, in-scope baseline host the latest pass saw."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/attack-surface/rollback-provider-added",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/attack-surface/rollback-provider-added`",
+            "Roll back the drift and new-exposure signals of a pass that added a provider."
+          ]
+        },
+        {
+          "key": "GET /api/v1/ctem-signals/counts",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-signals/counts`",
+            "The signals the caller sees, counted by one or more `COUNT_DIMENSIONS`, no signal rows."
           ]
         },
         {
@@ -2661,6 +2805,22 @@
             "`POST`",
             "`/api/v1/ctem-signals/evaluate`",
             "Run the reconcile and scope gate again on the open signals (after a policy change), one page per call."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/openaev/asset-created/redecide",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/openaev/asset-created/redecide`",
+            "Decide the stored OpenAEV `asset_created` signals again under the exposure rule."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/openaev/finding-labels",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/openaev/finding-labels`",
+            "Read again the OpenAEV finding signals labelled with OpenAEV's line and decide them again."
           ]
         },
         {
@@ -2704,11 +2864,59 @@
           ]
         },
         {
+          "key": "POST /api/v1/ctem-signals/repair-repository-scope",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/repair-repository-scope`",
+            "Decide again the waiting GitHub signals of fork and archived repositories."
+          ]
+        },
+        {
           "key": "POST /api/v1/ctem-signals/resync",
           "cells": [
             "`POST`",
             "`/api/v1/ctem-signals/resync`",
             "Replay chosen routes now, deleting nothing, administrators only."
+          ]
+        },
+        {
+          "key": "GET /api/v1/ctem-signals/routes",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-signals/routes`",
+            "The explicit signal routes of the organization, who wrote each and when."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/routes",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/routes`",
+            "Add routes: each source must be able to feed its path; one refused route writes nothing (422)."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/routes/remove",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/routes/remove`",
+            "Remove routes; a route that does not exist is not an error."
+          ]
+        },
+        {
+          "key": "GET /api/v1/ctem-signals/signal-inbox/dead-letters",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-signals/signal-inbox/dead-letters`",
+            "The signal source deliveries past an attempt cap, newest first, and their count."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/signal-inbox/dead-letters/replay",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/signal-inbox/dead-letters/replay`",
+            "Put dead-lettered deliveries back in the signal inbox drain, attempts at zero."
           ]
         },
         {
@@ -2749,6 +2957,22 @@
             "`POST`",
             "`/api/v1/ctem-signals/triage`",
             "Dismiss, restore or re-check the signals the caller may read, one page per call."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/vulnerability-policy/apply",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/vulnerability-policy/apply`",
+            "#4444: the write side of the preview: re-decide the open vulnerability cases opened before #4125."
+          ]
+        },
+        {
+          "key": "GET /api/v1/ctem-signals/vulnerability-policy/preview",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-signals/vulnerability-policy/preview`",
+            "#4125: what the vulnerability policy of the gate would do to the open vulnerability cases, written nothing."
           ]
         },
         {
@@ -2964,6 +3188,62 @@
           ]
         },
         {
+          "key": "GET /api/v1/custom-tools/{tool_id}/versions",
+          "cells": [
+            "`GET`",
+            "`/api/v1/custom-tools/{tool_id}/versions`",
+            "The tool's versions, newest first."
+          ]
+        },
+        {
+          "key": "GET /api/v1/custom-tools/{tool_id}/versions/{version_number}",
+          "cells": [
+            "`GET`",
+            "`/api/v1/custom-tools/{tool_id}/versions/{version_number}`",
+            "One version of the tool, as a text document."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/custom-tools/{tool_id}/versions/{version_number}",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/custom-tools/{tool_id}/versions/{version_number}`",
+            "Delete a version."
+          ]
+        },
+        {
+          "key": "POST /api/v1/custom-tools/{tool_id}/versions/{version_number}/lock",
+          "cells": [
+            "`POST`",
+            "`/api/v1/custom-tools/{tool_id}/versions/{version_number}/lock`",
+            "Protect a version from deletion and retention."
+          ]
+        },
+        {
+          "key": "POST /api/v1/custom-tools/{tool_id}/versions/{version_number}/rollback",
+          "cells": [
+            "`POST`",
+            "`/api/v1/custom-tools/{tool_id}/versions/{version_number}/rollback`",
+            "Restore a previous version of the tool, recorded as a new head version."
+          ]
+        },
+        {
+          "key": "POST /api/v1/custom-tools/{tool_id}/versions/{version_number}/unlock",
+          "cells": [
+            "`POST`",
+            "`/api/v1/custom-tools/{tool_id}/versions/{version_number}/unlock`",
+            "Lift a version's lock."
+          ]
+        },
+        {
+          "key": "GET /api/v1/custom-tools/{tool_id}/versions/diff",
+          "cells": [
+            "`GET`",
+            "`/api/v1/custom-tools/{tool_id}/versions/diff`",
+            "Line-by-line difference between two versions of the tool."
+          ]
+        },
+        {
           "key": "POST /api/v1/custom-tools/generate-code",
           "cells": [
             "`POST`",
@@ -3077,6 +3357,40 @@
             "`GET`",
             "`/api/v1/decisions/waiting`",
             "The \"Waiting for you\" inbox (S5): the caller's open decisions across every source."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Exposure findings",
+      "columns": [
+        "Method",
+        "Path",
+        "What it does"
+      ],
+      "rows": [
+        {
+          "key": "GET /api/v1/exposure-findings",
+          "cells": [
+            "`GET`",
+            "`/api/v1/exposure-findings`",
+            "One page of the organization's exposure findings, newest sighting first, with the total and next cursor."
+          ]
+        },
+        {
+          "key": "GET /api/v1/exposure-findings/intake",
+          "cells": [
+            "`GET`",
+            "`/api/v1/exposure-findings/intake`",
+            "Each integration of a finding source: its intake switch (on without a stored row), its status, the kinds of finding and the trigger paths its provider feeds, its open findings seen in 30 days and its last sighting."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/exposure-findings/intake/{integration_id}",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/exposure-findings/intake/{integration_id}`",
+            "Switch one integration's intake: off, it is never read and its deliveries keep nothing."
           ]
         }
       ]
@@ -3936,6 +4250,22 @@
           ]
         },
         {
+          "key": "PUT /api/v1/integrations",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/integrations`",
+            "The models the platform provider fed by this integration offers."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/integrations",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/integrations`",
+            "Stop feeding the provider from this integration; it keeps its key and models."
+          ]
+        },
+        {
           "key": "GET /api/v1/integrations/{integration_id}",
           "cells": [
             "`GET`",
@@ -4309,6 +4639,14 @@
             "`GET`",
             "`/api/v1/integrations/{integration_id}/meragpt/requests/{request_id}`",
             "One request the integration's key made: model, status, latency, tokens and cost (never its text)."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/integrations/{integration_id}/my-credential",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/integrations/{integration_id}/my-credential`",
+            "Save the caller's own API key on a `per_user` API key integration."
           ]
         },
         {
@@ -5154,6 +5492,40 @@
       ]
     },
     {
+      "title": "Login history",
+      "columns": [
+        "Method",
+        "Path",
+        "What it does"
+      ],
+      "rows": [
+        {
+          "key": "GET /api/v1/login-history",
+          "cells": [
+            "`GET`",
+            "`/api/v1/login-history`",
+            "The caller's own last successful sign-ins; never anyone else's."
+          ]
+        },
+        {
+          "key": "GET /api/v1/login-history/settings",
+          "cells": [
+            "`GET`",
+            "`/api/v1/login-history/settings`",
+            ""
+          ]
+        },
+        {
+          "key": "PUT /api/v1/login-history/settings",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/login-history/settings`",
+            ""
+          ]
+        }
+      ]
+    },
+    {
       "title": "MCP servers",
       "columns": [
         "Method",
@@ -5562,6 +5934,14 @@
           ]
         },
         {
+          "key": "POST /api/v1/organization-context/assets/bulk-update",
+          "cells": [
+            "`POST`",
+            "`/api/v1/organization-context/assets/bulk-update`",
+            "Set the same fields on up to 1,000 asset records in one write (administrators, audited, #4129)."
+          ]
+        },
+        {
           "key": "GET /api/v1/organization-context/assets/by-software",
           "cells": [
             "`GET`",
@@ -5711,14 +6091,6 @@
             "`GET`",
             "`/api/v1/organization-context/import/options`",
             "The values each import filter offers in that platform, so the dialog picks instead of typing."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/import/preview",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/import/preview`",
-            "What importing one section from one platform would do, before anything is written."
           ]
         },
         {
@@ -5994,14 +6366,6 @@
           ]
         },
         {
-          "key": "POST /api/v1/organization-context/syncs/{sync_id}/preview",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/syncs/{sync_id}/preview`",
-            "What the next run of a sync would do with new filters, before they are saved."
-          ]
-        },
-        {
           "key": "GET /api/v1/organization-context/syncs/{sync_id}/rows-preview",
           "cells": [
             "`GET`",
@@ -6023,14 +6387,6 @@
             "`GET`",
             "`/api/v1/organization-context/syncs/directions`",
             "Per section and platform, the directions a sync may take and why outbound is not offered."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/syncs/outbound-preview",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/syncs/outbound-preview`",
-            "What the first run of a new outbound sync would write, before it is saved."
           ]
         },
         {
@@ -7136,6 +7492,14 @@
           ]
         },
         {
+          "key": "GET /api/v1/relays/dist/{asset}",
+          "cells": [
+            "`GET`",
+            "`/api/v1/relays/dist/{asset}`",
+            "Serve one embedded relay artifact by its stable name."
+          ]
+        },
+        {
           "key": "DELETE /api/v1/relays/enrollment-keys/{key_id}",
           "cells": [
             "`DELETE`",
@@ -7566,6 +7930,64 @@
       ]
     },
     {
+      "title": "Roles",
+      "columns": [
+        "Method",
+        "Path",
+        "What it does"
+      ],
+      "rows": [
+        {
+          "key": "GET /api/v1/roles",
+          "cells": [
+            "`GET`",
+            "`/api/v1/roles`",
+            ""
+          ]
+        },
+        {
+          "key": "POST /api/v1/roles",
+          "cells": [
+            "`POST`",
+            "`/api/v1/roles`",
+            ""
+          ]
+        },
+        {
+          "key": "PUT /api/v1/roles/{role_id}",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/roles/{role_id}`",
+            ""
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/roles/{role_id}",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/roles/{role_id}`",
+            ""
+          ]
+        },
+        {
+          "key": "PUT /api/v1/roles/{role_id}/groups",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/roles/{role_id}/groups`",
+            ""
+          ]
+        },
+        {
+          "key": "PUT /api/v1/roles/default",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/roles/default`",
+            ""
+          ]
+        }
+      ]
+    },
+    {
       "title": "Runners",
       "columns": [
         "Method",
@@ -7715,6 +8137,30 @@
             "`POST`",
             "`/api/v1/runners/commands/{command_id}/stop`",
             "Stop a shell command running on its machine (the Stop on its chat card)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/runners/dist/{asset}",
+          "cells": [
+            "`GET`",
+            "`/api/v1/runners/dist/{asset}`",
+            "Serve one embedded distribution artifact by its stable name."
+          ]
+        },
+        {
+          "key": "GET /api/v1/runners/download/{platform}",
+          "cells": [
+            "`GET`",
+            "`/api/v1/runners/download/{platform}`",
+            "Redirect to the default one-click installer for a platform."
+          ]
+        },
+        {
+          "key": "GET /api/v1/runners/download/{platform}/{fmt}",
+          "cells": [
+            "`GET`",
+            "`/api/v1/runners/download/{platform}/{fmt}`",
+            "A specific artifact form."
           ]
         },
         {
@@ -8500,7 +8946,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/settings/media-models-in-use`",
-            "The image, speech and fallback models in use for the caller, saved or resolved."
+            "The image, speech and fallback models in use for the caller, saved or resolved, and the AI Gateway's marked image and speech fallbacks while none is set."
           ]
         },
         {
@@ -8557,6 +9003,14 @@
             "`GET`",
             "`/api/v1/settings/model-pricing`",
             "Describe active model-pricing seed source and available example files."
+          ]
+        },
+        {
+          "key": "POST /api/v1/settings/model-pricing/catalog-source/sync",
+          "cells": [
+            "`POST`",
+            "`/api/v1/settings/model-pricing/catalog-source/sync`",
+            "Read LiteLLM's model map from its GitHub file, keep it, and sync its prices."
           ]
         },
         {
@@ -8661,6 +9115,14 @@
             "`PUT`",
             "`/api/v1/settings/observability`",
             "Update observability configuration (admin only)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/settings/observability/storage",
+          "cells": [
+            "`GET`",
+            "`/api/v1/settings/observability/storage`",
+            "Trace store rows, bytes and steady-state estimate (admin only, #1535)."
           ]
         },
         {
@@ -8789,6 +9251,14 @@
             "`PUT`",
             "`/api/v1/settings/sso`",
             "Create or update the SSO configuration (admin only)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/settings/sso/license-notice",
+          "cells": [
+            "`GET`",
+            "`/api/v1/settings/sso/license-notice`",
+            "What stops when the license ends, while that is near (admin only): the banner every page shows administrators."
           ]
         },
         {

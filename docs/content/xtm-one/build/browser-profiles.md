@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-10
 migrated_from:
   - xtm-one:/usage/resources/browser-profiles/
 ---
@@ -43,7 +43,7 @@ Credentials are typed on this page only, never in a conversation.
 Click **Sign in** on the profile's card. The sign-in runs in XTM One's own browser, in the profile's session: signing in to the application in a tab of your browser does not sign the profile in.
 
 - **Single sign-on**: an application that sends you to an identity provider (SAML or OpenID Connect) signs in like a form. The sign-in follows the whole way back and succeeds only when the start URL shows the signed-in application.
-- **Multi-factor authentication**: with the account's TOTP secret, the sign-in answers the code prompt by itself. Without it, the sign-in pauses on the prompt for 5 minutes: type the code on the card. For a push approval, approve it in your authenticator app: when the site asks you to match a number, the card shows it. The sign-in continues once you approve.
+- **Multi-factor authentication**: with the account's TOTP secret, the sign-in answers the code prompt by itself. Without it, the sign-in pauses on the prompt for 5 minutes by default, from 60 to 900 seconds with **MFA window (s)** under **Sign-in selectors and timeouts (unusual sign-ins only)**: type the code on the card. For a push approval, approve it in your authenticator app: when the site asks you to match a number, the card shows it. The sign-in continues once you approve.
 - **Passkeys and security keys** cannot be used by a server's browser: the sign-in chooses another method, an authenticator code when the profile has the TOTP secret.
 
 <!-- shot: xtm-one-build-browser-profiles-card -->

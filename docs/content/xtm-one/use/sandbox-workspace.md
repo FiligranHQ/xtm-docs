@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, developer, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-10
 edition: ee
 migrated_from:
   - xtm-one:/usage/sandbox-workspace/
@@ -47,7 +47,7 @@ Reading a whole repository through the conversation costs every file twice: once
 | --- | --- |
 | `to_workspace_path` | An option of the tools that fetch a file or text (reading a file, web fetch, the GitHub file tools, the download tools of integrations, the read operations of an integration connected from an OpenAPI document): the content is written to the workspace on the server, and the agent gets back its path, size and SHA-256 instead of the content. No copy is left among the conversation's files, except a file the conversation already held |
 | `sandbox_put_file` | Copies a file of the conversation (an upload, a download, a generated file) into the workspace |
-| `materialize_repository` | Checks a repository out into the workspace through a connected integration (GitHub), with that integration's credential and repository scope: a branch, a tag or a commit, and optionally some paths (`sub_paths`). The files are written without a `.git` directory or any credential; see [Work on a checkout](#work-on-a-checkout) |
+| `materialize_repository` | Checks a repository out into the workspace through a connected integration (GitHub), with that integration's credential and repository scope: a branch, a tag or a commit, and optionally some paths (`sub_paths`). The files are written without any credential, and without a `.git` directory unless the agent asks for the history; see [Work on a checkout](#work-on-a-checkout) |
 | `sandbox_get_file` | Turns a workspace file into a file of the conversation, which the agent hands to you or to another tool |
 | `workspace_path` | An option of the tools that send a file elsewhere, in place of a file of the conversation: the GitHub commit tools, `upload_google_drive_file`, `upload_microsoft_drive_file` (OneDrive or SharePoint), `send_microsoft_chat_file` and `send_microsoft_channel_file` (Microsoft Teams). The file is read from the workspace on the server and sent, without creating a file of the conversation |
 | `sandbox_list_files`, `sandbox_move_files`, `sandbox_remove_files` | List, move and rename, and clean the workspace |
@@ -75,13 +75,21 @@ The code interpreter can do anything with a file, but a script that prints a fil
 
 ## Work on a checkout
 
-`materialize_repository` writes a record, `.xtm-checkout`, in the checkout's directory: the repository, the ref, the commit and the hash of every file. From it, the agent works on the checkout as on a clone, with no `.git` directory:
+`materialize_repository` writes a record, `.xtm-checkout`, in the checkout's directory: the repository, the ref, the commit and the hash of every file. From it, the agent works on the checkout as on a clone, even with no `.git` directory:
 
 - `sandbox_checkout_status` lists the files changed, added or removed since the checkout, like `git status`. The agent reads it before a commit, and first after a resumed run.
 - `sandbox_checkout_diff` shows those changes as a unified diff, like `git diff`.
 - `sandbox_checkout_rebase` moves the checkout onto a new ref, for instance when `main` moved or a pull request conflicts, without losing its edits: lines changed on both sides are written between conflict markers, and the answer lists the files in conflict.
 - `materialize_repository` with `add_paths` grows a narrow checkout with more paths of the same commit, and keeps the edits already made.
 - `create_github_commit` with `from_checkout` commits exactly what changed in the checkout, the same set `sandbox_checkout_status` lists.
+
+### Give a checkout its git history
+
+A checkout carries no git history by default, so `git log` or `git merge-base` finds nothing. With `history=true`, `materialize_repository` also writes the repository's history into the checkout, as one file, `.xtm-history.bundle`: every branch as `origin/<branch>`, every tag, and the checked-out commit. The server fetches it with the integration's credential; the sandbox stays offline, and no credential is written.
+
+Every command `sandbox_run_command` runs under that checkout, in an image that has `git`, then sees a git repository: `HEAD` on the checked-out branch, or on the commit for a tag or a commit, with `origin/HEAD` on the default branch. The agent can run `git log`, `git merge-base origin/main HEAD`, `git show <ref>:<path>` or `git switch -c`. The `.git` directory exists in the command's container only: it never becomes a file of the workspace, and the bundle is never a change of the checkout, so `sandbox_checkout_status` and `create_github_commit` ignore both.
+
+The GitHub integration adds the history. The checkout is written without it, and the answer says why, when the integration cannot add it, when it goes through a relay group, when the fetch fails, or when the bundle would exceed 512 MB. A later checkout at the same path without `history=true` removes the bundle an earlier one left.
 
 ## Run the repository's checks
 
@@ -102,6 +110,27 @@ report_path = ".xtm/pytest.xml"
 `image` names a key of `OPENSANDBOX_IMAGES`, such as `python` or `nodejs`; `report` is `junit`, `sarif` or `lines`, read from `report_path`, relative to `cwd`. An agent runs only the checks listed this way, declared or read from the repository, and the built-in `script` check, which runs one workspace file (`.py`, `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`) with the interpreter its extension names. A command of its own is refused unless an administrator allowed it with `CODE_INTERPRETER_COMMAND_ALLOW_ARGV`.
 
 The same file declares the services the repository can start, under `[service.<name>]`, such as a development server. `sandbox_start_service` starts one, waits until it is ready, and answers a `preview_url` the agent opens with the browser tool or `web_fetch`; `sandbox_service_status`, `sandbox_service_logs` and `sandbox_stop_service` follow it. A service stops an hour after the agent last followed it, by default: each `sandbox_service_status` or `sandbox_service_logs` call renews that lifetime, and a service can ask for at most 4 hours.
+
+## Run the repository's hooks on every edit
+
+A repository can run its own checks around every edit an agent makes to a checkout: a formatter, a linter, a rule that refuses changes to a generated file. These edit hooks run when XTM One runs its sandbox on OpenSandbox, around the writes of `sandbox_write_file`, `sandbox_edit_file`, `sandbox_replace_in_files` and `sandbox_apply_patch`:
+
+- A `pre_edit` hook runs before the write. When it refuses, nothing is written, and the answer gives the hook's reason.
+- A `post_edit` hook runs after the write. What it reports comes back in the tool's answer, so the agent fixes it at the next call.
+
+A repository declares its hooks in `.xtm-one/checks.toml`, under `[hook.<name>]`: `event` (`pre_edit` or `post_edit`), `argv`, and optionally `cwd`, `image`, `timeout`, `globs` (the repository paths it applies to), `matcher` (a regular expression on the edit's kind, `Write` or `Edit`) and `env`. `image` names a key of `OPENSANDBOX_IMAGES`, `python` by default. For example, a hook that refuses edits to generated files:
+
+```toml
+[hook.protect-generated]
+event = "pre_edit"
+argv = ["python", "tools/refuse_generated.py"]
+globs = ["frontend/src/generated/*"]
+timeout = 30
+```
+
+XTM One also reads the Claude Code hooks a repository carries: the `PreToolUse` and `PostToolUse` command hooks of `.claude/settings.json`, and those of the local plugins its `.claude-plugin/marketplace.json` names and the settings enable. `[hooks]` with `claude = false` in `.xtm-one/checks.toml` turns that reading off. A hook follows the Claude Code protocol: it reads the edit as JSON on its standard input; an exit code of 2, or a `deny` or `block` decision, refuses a `pre_edit` edit or reports the findings of a `post_edit` one.
+
+A hook takes 60 seconds unless it sets its own `timeout`, at most 300 seconds, and never more than `CODE_INTERPRETER_COMMAND_MAX_SECONDS`. `.xtm-one/checks.toml` declares at most 16 hooks, and one call runs hooks on 20 of its files at most: the answer names the files left unchecked. A hook that cannot decide (it fails to start, runs past its timeout, exits with another code, or names an image the platform does not have) never stops the edit: the edit goes on, and the answer says which hook did not decide.
 
 ## Keep variables between calls
 

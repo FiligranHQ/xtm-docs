@@ -1,7 +1,7 @@
 {
   "name": "mcp-tools",
-  "version": "1.261203.0",
-  "source": "XTM-One-Platform/xtm-one@23a787a: backend/app/api/v1/mcp_platform.py, backend/app/integrations/providers",
+  "version": "1.261210.1",
+  "source": "XTM-One-Platform/xtm-one@25fd6b7: backend/app/api/v1/mcp_platform.py, backend/app/integrations/providers",
   "intro": "Every tool of the Model Context Protocol (MCP) servers XTM One exposes for OpenCTI, OpenAEV and OpenCRQ: 177 tools. An assistant or an agent of your own calls them with a user's personal API key or an OAuth access token, and works with that user's rights in each product: see [MCP servers](/develop/apis/mcp/) for the endpoints, the protocol and the authentication. A tool marked Write changes data, or mixes reads and writes as the `manage_` tools do; a read-only key cannot call it.",
   "filter": "Filter by tool or by what it does",
   "sections": [
@@ -75,7 +75,7 @@
             "`list_opencti_relationships`",
             "Read / search",
             "Read",
-            "List STIX core relationships of a specific entity."
+            "List or count STIX core relationships, of one entity or platform-wide by filters (e.g. 'indicates', 'uses', 'targets')."
           ]
         },
         {
@@ -801,7 +801,7 @@
             "`get_opencrq_organization`",
             "Tenancy / catalog",
             "Read",
-            "Read one OpenCRQ organization's stored fields: sector, country, domain, revenue band, employee count, estate mode, reaction times, mapped asset count."
+            "Read one OpenCRQ organization's stored fields: sector, countries, domain, revenue band, employee count, estate mode, reaction times, mapped asset count."
           ]
         },
         {

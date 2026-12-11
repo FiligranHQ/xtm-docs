@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-10
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/integrations/
@@ -18,7 +18,7 @@ An integration connects XTM One to a service your team works in, such as Jira, S
 ## Before you start
 
 - Creating an integration requires the Enterprise Edition. Integrations keep working when an administrator switches AI off, for the flows and syncs that use no model. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
-- Any user can create an integration for themselves. Only an administrator creates a company-managed one, which every user can use and only administrators edit.
+- Creating an integration takes the **Create integrations and tools** capability, which the roles of your groups give: see [How access works in XTM One](/xtm-one/concepts/access/). Until an administrator narrows the roles, everyone holds it. You create an integration for yourself. Only an administrator creates a company-managed one, which every user can use and only administrators edit.
 - For an OAuth service, an administrator may already have registered the OAuth app of your organization in :menu[Administration > Settings > Integrations > OAuth Defaults]: you then only sign in. Otherwise, you need the client ID and secret of your own OAuth app, or an API key.
 - Talking to an agent from Slack or Microsoft Teams is a different connection, a channel bot set up by an administrator: see [Talk to agents from your messaging apps](/xtm-one/administer/channels/). An integration gives an agent the tools of the service.
 
@@ -43,6 +43,10 @@ What XTM One does in each module is in [XTM One in OpenCTI](/xtm-one/use/in-open
 
 When the deployment sets a Brave Search or a Google Search API key, XTM One creates one company-managed integration that searches the web, named Brave Search or Google Search. It is read-only, and the built-in assistants, such as the OpenCTI, OpenAEV and OpenCRQ assistants, are bound to it. With both keys set, Brave Search wins. When Brave answers that the key's plan does not include an endpoint, such as news, images or answers, agents stop being offered that tool for 24 hours; the web search itself is never withheld. Google stops its Custom Search on 1 January 2027: see [Built-in web search on Brave Search](/deploy/upgrade/breaking-changes/#xtm-one-1-261116-0), and the keys in the [configuration reference](/reference/xtm-one/configuration/).
 
+## The integrations the deployment declares
+
+A deployment can declare integrations in its configuration, so that XTM One starts with them ready, as [Declare integrations in the deployment](/deploy/configure/xtm-one/#declare-integrations-in-the-deployment) shows. On the list and on its page, such an integration carries the badge **Managed by the deployment**. Nobody edits or deletes it in XTM One, administrators included: the declaration changes it at the next start. Once the deployment no longer declares it, the badge goes, and administrators can edit or delete it.
+
 ## Connect a service
 
 :::steps
@@ -59,6 +63,10 @@ When the deployment sets a Brave Search or a Google Search API key, XTM One crea
 7. Click **Test connection**. A **Connection successful** answer means the credentials work.
 :::
 
+When the account declines at the consent screen, or your organization makes an administrator approve the app first, you come back to XTM One with **OAuth failed**. Its message says that access was declined or cancelled at the provider: ask an administrator to grant consent, then authorize again. Any other refusal asks you to check the OAuth configuration and try again.
+
+Filigran Flow signs people in with a code, and asks for no client ID or secret. Its **Authorize** opens **Sign in with a code**: click **Open the sign-in page**, enter the code shown, and approve the access there. The window reads **Signed in: the integration is connected.** once you have, and the **Connection status** card names the method **Sign-in with a code**. The token acts as the person who signed in: to share it, turn on **Don't share my connected account**, so that each person signs in for themselves.
+
 The status badge of each card on the list page tells you at a glance whether a connection is **Connected**, **Not tested**, **Pre-configured** but not authorized yet, **Not connected**, or in **Error**. An API key or a bot token entered at creation, replaced later, or entered when you switch the **Authentication mode** from OAuth, reads **Not tested** until someone clicks **Test connection**: the badge follows the credentials stored now, never the former mode's. A successful test turns it **Connected**, a failed one **Error**. Testing your own account of an integration whose members each connect theirs leaves the badge as it is. A provider's card shows the worst status of its integrations. **Re-authorization required** means its permissions changed, the service refused its token, or the account that signed in declined a permission on the consent screen. In that last case, the **Overview** tab lists the missing ones under **Requested scopes not granted**: the calls that need them fail until someone clicks **Re-authorize** and accepts all of them. An OAuth integration that holds no token reads **Not connected**, whatever was stored before.
 
 ::screenshot{id=xtm-one-build-integrations-list alt="The Installed section of the Integrations page: Filigran AI marked Preview, and OpenAEV, OpenCRQ and OpenCTI marked Certified, all four Connected, OpenCTI with its Events badge."}
@@ -67,11 +75,11 @@ The status badge of each card on the list page tells you at a glance whether a c
 
 Open the integration's **Configuration** tab. The **Available Tools** card splits its tools into **Read Tools**, which retrieve information, and **Write Tools**, which change something in the service. That split is how you judge the risk of binding it. Hover a tool and click **Test** to try it with the real credentials before any agent does.
 
-Some write tools reach far. The Microsoft Intune integration creates and updates configuration policies and remediation scripts, runs a remediation on a device, and assigns a policy, script or app to groups, to every device or to every user. The Microsoft integration posts in Teams chats as the signed-in account, renames a group or meeting chat, which takes the Chat.ReadWrite permission, and adds or removes an emoji reaction on any message of a chat that account belongs to. It also renames and moves OneDrive and SharePoint files and folders, sends them to the recycle bin, and converts a Word, PowerPoint or Excel file to PDF, kept in the conversation or also saved beside the original. It writes the metadata columns of a file in a SharePoint document library. It adds people to a team, or to a private or shared channel, as members or owners, and removes them. The permissions these tools need, TeamMember.ReadWrite.All and ChannelMember.ReadWrite.All, take an administrator's consent in most tenants. The OpenAEV integration reads and changes OpenAEV's runtime settings, such as the inject execution threshold, except a setting its environment variable pins. The Microsoft Defender XDR integration offboards a device from Defender for Endpoint, with a reason: its sensor stops, and only the device's local onboarding package brings it back. That tool needs the Machine.Offboard permission, which takes an administrator's consent. The OVHcloud integration reboots, starts and stops bare metal servers, Public Cloud instances, VPS and Hosted Private Cloud virtual machines. The Grafana integration creates, updates and deletes Grafana-managed alert rules; it queries data sources by their UID, which Grafana 13 requires. The GitHub integration submits a pull request review with its line comments in one step, and reads one code scanning alert by its number. When the Drata integration updates a personnel record, its answer names each field Drata applied, and any field Drata accepted but did not apply. Marking a record as a service account or out of scope takes a reason. Keep such tools for the agents whose task needs them.
+Some write tools reach far. The Microsoft Intune integration creates and updates configuration policies and remediation scripts, runs a remediation on a device, and assigns a policy, script or app to groups, to every device or to every user. The Microsoft integration posts in Teams chats as the signed-in account, renames a group or meeting chat, which takes the Chat.ReadWrite permission, and adds or removes an emoji reaction on any message of a chat that account belongs to. It also renames and moves OneDrive and SharePoint files and folders, sends them to the recycle bin, and converts a Word, PowerPoint or Excel file to PDF, kept in the conversation or also saved beside the original. It writes the metadata columns of a file in a SharePoint document library. It adds people to a team, or to a private or shared channel, as members or owners, and removes them. The permissions these tools need, TeamMember.ReadWrite.All and ChannelMember.ReadWrite.All, take an administrator's consent in most tenants. The OpenAEV integration reads and changes OpenAEV's runtime settings, such as the inject execution threshold, except a setting its environment variable pins. The Microsoft Defender XDR integration offboards a device from Defender for Endpoint, with a reason: its sensor stops, and only the device's local onboarding package brings it back. That tool needs the Machine.Offboard permission, which takes an administrator's consent. The Microsoft Purview integration purges the results of an eDiscovery search from mailboxes, and from Teams messages when asked. The purge runs only after an estimate that succeeded, with the counts it read, and only as a soft delete recoverable for 14 days. Purview also blocks a sender or a whole domain on the Tenant Allow/Block List of Defender for Office 365, for 30 days by default. That tool needs the Exchange.ManageAsApp permission and the Exchange role Tenant AllowBlockList Manager. The OVHcloud integration reboots, starts and stops bare metal servers, Public Cloud instances, VPS and Hosted Private Cloud virtual machines. The Grafana integration creates, updates and deletes Grafana-managed alert rules; it queries data sources by their UID, which Grafana 13 requires. The GitHub integration submits a pull request review with its line comments in one step, and reads one code scanning alert by its number. When the Drata integration updates a personnel record, its answer names each field Drata applied, and any field Drata accepted but did not apply. Marking a record as a service account or out of scope takes a reason. Keep such tools for the agents whose task needs them.
 
 The XTM Hub integration gives one tool per operation of the XTM Hub API, each acting with the personal API token the integration holds. The tools of its queries read and those of its mutations write, so a read-only binding keeps the reads.
 
-The GIPHY integration, connected with an API key from the GIPHY Developers dashboard, gives four read-only tools: search GIFs and stickers, the best GIF for a phrase, a random GIF for a tag, and the trending ones. The agent puts the GIF in its answer: the web chat shows it, and Teams, Slack and the other messaging channels receive it as an image. Every call asks for a content rating, G by default and never above PG-13. Say in the agent's instructions when a GIF fits, such as a resolved incident.
+The GIPHY integration, connected with an API key from the GIPHY Developers dashboard, gives four read-only tools: search GIFs and stickers, the best GIF for a phrase, a random GIF for a tag, and the trending ones. The agent puts the GIF in its answer: the web chat shows it, and Teams, Slack and the other messaging channels receive it as an image. Every call asks for a content rating, G by default and never above PG-13. In a Teams message the agent posts with a Microsoft Teams message tool, the GIF comes as a card with GIPHY's attribution and a link to its page. Say in the agent's instructions when a GIF fits, such as a resolved incident.
 
 ::screenshot{id=xtm-one-build-integrations-tools alt="The Available Tools card of the OpenCTI integration: the Read Tools group first, each tool with its description and its Read badge."}
 
@@ -149,7 +157,7 @@ Two more settings narrow what the agent does with an integration:
 
 ## Share it
 
-A shared integration lends its credentials. Everyone it is shared with, and every agent, assignment, knowledge base source or skill that carries it, acts with the account that authorized it: in Jira or Slack, their actions appear as that account. Before a change lets new people act with your credentials, XTM One names the credential and who will use it, and asks you to confirm.
+A shared integration lends its credentials. Everyone it is shared with, and every agent, assignment, knowledge base source or skill that carries it, acts with the account that authorized it: in Jira or Slack, their actions appear as that account. Before a change lets new people act with your credentials, XTM One names the credential and who will use it, and asks you to confirm. Sharing with a group or with people takes the **Share with groups and people** capability.
 
 For an OAuth integration, the owner (or an administrator) can turn on **Don't share my connected account**. The integration stays shared, but everyone it is shared with connects their own account in the **Your account** card of its page (**Connect your account**), and each chat or run acts with the account of the person it works for. Someone who has not connected theirs gets no tools from it, and a note under the agent's answer says so.
 
@@ -233,7 +241,7 @@ The **Platform email** integration lets agents send email from the platform's ow
 
 The agent writes a subject and a body in Markdown, which XTM One sends as HTML in the platform's email layout. One email reaches 50 recipients at most, copies and blind copies included, and can attach files of the conversation, up to 20 MB together. Each recipient's domain must be an allowed domain itself, not a subdomain of one: a single address outside them refuses the whole email. A message identical to one the agent just sent to the same recipients is held back.
 
-Every send, delivered or refused by the mail server, writes an entry in the [audit logs](/xtm-one/administer/audit-logs/) with the agent, the recipients and the subject. The daily limit counts these entries for each agent, and starts again at 00:00 UTC. For an agent set to ask before running tools, every email waits for a person's decision, whatever standing approval it has. See [Protect your data and approve what agents do](/xtm-one/administer/ai-governance/).
+Every send, delivered or refused by the mail server, writes an entry in the [audit logs](/xtm-one/administer/audit-logs/) with the agent, the recipients and the subject. The daily limit counts these entries for each agent, and starts again at 00:00 UTC. For an agent set to ask before running tools, every email waits for a person's decision, whatever standing approval it has, unless an administrator clicked **Suspend all approvals** for the whole platform. See [Protect your data and approve what agents do](/xtm-one/administer/ai-governance/).
 
 :::example[Let the crisis briefer email the on-call team]
 Grand Meridian Hotels gave XTM One a mail server. Hélène Marchetti wants **Crisis briefer** to send its situation reports to the SOC on-call mailbox, and to nobody outside the company. She opens :menu[Tools & Integrations > Integrations], **New Integration**, **Platform email**:
@@ -279,9 +287,24 @@ MeraGPT sells small models that each do one job: typed decisions, field extracti
 
 MeraGPT is prepaid and publishes no balance or usage listing: top up, and follow the spend per day, model and key, in the MeraGPT dashboard. When MeraGPT refuses the integration's API key, both tabs say so: replace the key on the integration's **Configuration** tab.
 
+## Run on the open models of OVHcloud AI Endpoints
+
+OVHcloud AI Endpoints serves open models, such as gpt-oss, Qwen, Mistral, Llama and DeepSeek, and embedding models, from its European data centers. An **OVHcloud AI Endpoints** integration, connected with an AI Endpoints API key, gives agents one read-only tool, `ovhcloud_ai_endpoints_list_models`: the catalog with each model's vendor, kind, context window and prices. It also adds a **Models** tab to the integration's page, which only the people who manage the integration see, and only while AI is switched on.
+
+:::steps
+1. In the OVHcloud Control Panel, open a Public Cloud project that has a payment method: a project in Discovery mode cannot use AI Endpoints.
+2. Open AI > AI Endpoints > API keys, create a key, and copy it: it is shown once.
+3. Open :menu[Tools & Integrations > Integrations], click **New Integration**, pick **OVHcloud AI Endpoints**, and paste the key as the API key.
+4. Click **Create integration**, then **Test connection**. It checks that OVHcloud knows the key, and spends nothing.
+:::
+
+**Models** lists the catalog with each model's **Vendor**, **Kind**, **Context**, **Max output**, prices per million input and output tokens, and **Date added**. Only a **Chat model** can be offered to the platform. An **Embedding model** reads **Embeddings only** in the **Offered** column: the platform's settings pick it as the embedding model instead. A speech or image model reads **Not for chat**. The **Platform LLM provider** card and the **Offered** column feed the platform's OVHcloud AI Endpoints provider, as [Feed a platform LLM provider from an integration](#feed-a-platform-llm-provider-from-an-integration) shows.
+
+OVHcloud publishes no usage or key API for AI Endpoints: read the calls and tokens per model in the project's AI Endpoints > Metrics tab, and create or revoke keys there. A key allows 400 requests per minute for each model.
+
 ## Feed a platform LLM provider from an integration
 
-An OpenRouter, Abliteration or MeraGPT integration can feed the platform's LLM provider of the same name. The chat and the agents then run on the account the integration holds, with the models you pick in its catalog. Every user shares that provider, so only an administrator feeds it, and only from a company-managed integration. Anyone else reads "Only an administrator can feed the platform LLM provider from" followed by the integration's name.
+An OpenRouter, Abliteration, MeraGPT or OVHcloud AI Endpoints integration can feed the platform's LLM provider of the same name. The chat and the agents then run on the account the integration holds, with the models you pick in its catalog. Every user shares that provider, so only an administrator feeds it, and only from a company-managed integration. Anyone else reads "Only an administrator can feed the platform LLM provider from" followed by the integration's name.
 
 :::steps
 1. Open the integration's **Models** tab. On Abliteration, paste a Project API key on the integration first: Abliteration refuses the Admin API key for running models.

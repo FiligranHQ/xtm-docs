@@ -165,7 +165,7 @@ The secrets, addresses, mail and memory settings, the admin email, the published
    An integration that runs on another host, outside XTM Composer, needs to reach some of these services. See [Run an integration without XTM Composer](/deploy/integrations/manual/) before you close them.
    :::
 
-7. Check the versions. xtm-docker pins every image of the stack to the version it tests the stack with, so a version changes only when you `git pull` or check out another commit or tag of xtm-docker. On its `main` branch today: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0` and XTM Composer `3.261127.0`. The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. To run other releases, such as OpenCTI `7.261210.0` or an LTS line of OpenCTI, follow [Pin the image versions](#pin-the-image-versions). Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
+7. Check the versions. xtm-docker pins every image of the stack to the version it tests the stack with, so a version changes only when you `git pull` or check out another commit or tag of xtm-docker. On its `main` branch today: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0` and XTM Composer `3.261127.0`. The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. To run other releases, such as OpenCTI `7.261210.0`, XTM One `1.261210.1` or an LTS line of OpenCTI, follow [Pin the image versions](#pin-the-image-versions). Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
 
 8. Size the OpenCTI workers. The worker writes the data that connectors send to OpenCTI; `modules/opencti.yml` starts 3 of them. For more throughput, set `replicas` of the `worker` service in `docker-compose.override.yml`: add the `worker` lines below under the `services:` key of the file, above the `# Pinned versions` line.
 
@@ -280,7 +280,7 @@ xtm-docker pins every image to a tested version. These commands replace the vers
 ```bash
 OPENCTI_VERSION=7.261210.0
 OPENAEV_VERSION=3.261207.1
-XTM_ONE_VERSION=1.261207.3
+XTM_ONE_VERSION=1.261210.1
 OPENCRQ_VERSION=0.261206.0
 touch docker-compose.override.yml
 sed -i.bak '/^# Pinned versions/,$d' docker-compose.override.yml

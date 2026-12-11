@@ -1,40 +1,40 @@
 ---
 title: Follow the signals that start the CTEM loop
-description: Read the CTEM signals of XTM One and why the loop opened a case or stopped each one, triage them, and choose the sources that record each signal type.
+description: Read the CTEM signals of XTM One and why the loop opened a case or stopped each one, triage them, and choose the integrations and sources that feed each signal type.
 doc_type: how-to
 products: [xtm-one]
 personas: [soc-manager, soc-analyst, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-10
 ---
 
-A signal is a change in your exposure: a new vulnerability on a software you run, a leaked credential, a host newly seen from the internet. The **Signals** page lists every signal your sources recorded, where it came from, and what the CTEM loop decided for it. You see which signals opened a case, which wait and why, and you triage the ones the loop set aside. Administrators choose the sources that record each kind of signal.
+A signal is a change in your exposure: a new vulnerability on a software you run, a leaked credential, a host newly seen from the internet. The **Signals** page lists every signal your sources recorded, where it came from, and what the CTEM loop decided for it. You see which signals opened a case, which wait and why, and you triage the ones the loop set aside. Administrators choose the integrations XTM One reads findings from, and the sources that record each kind of signal.
 
-XTM One sees your exposure through three lenses: **Inside**, what your own tools see in your environment; **Outside**, what an attacker sees of you from the internet; and **World**, what happens in the threat landscape that may concern you. Each signal has one of twelve signal types, or trigger paths, spread across the three lenses. A source delivers its signals live, as a **Live listener**, a **PIR playbook** or a **Signed webhook**, or on a schedule, as a **Scheduled pass** or a **Cases recompute**. Some live sources are objects XTM One installs inside a module, such as the OpenCTI live trigger and the OpenCTI PIR playbooks.
+XTM One sees your exposure through three lenses: **Inside**, what your own tools see in your environment; **Outside**, what an attacker sees of you from the internet; and **World**, what happens in the threat landscape that may concern you. Each signal has one of twelve signal types, or trigger paths, spread across the three lenses. A source delivers its signals live, as a **Live listener**, a **PIR playbook** or a **Signed webhook**, on a schedule, as a **Scheduled pass** or a **Cases recompute**, or with the syncs of an integration, as an **Asset sync**. Some live sources are objects XTM One installs inside a module, such as the OpenCTI live trigger and the OpenCTI PIR playbooks.
 
 :::warning
-Two controls of these pages change data, not only the view: the **Case opening** switch of **Signal sources** decides whether confirmed signals open cases, and the trash icon **Purge all signals** of **Signals** deletes every signal and the cases they opened. To show the pages to someone, read them; turn the switch or open the purge only when you mean it.
+Three controls of these pages change data, not only the view: the **Case opening** switch of **Signals configuration** decides whether confirmed signals open cases, the **Intake** switch of an integration decides whether XTM One reads its findings at all, and the trash icon **Purge all signals** of **Signals** deletes every signal and the cases they opened. To show the pages to someone, read them; turn a switch or open the purge only when you mean it.
 :::
 
-::screenshot{id=xtm-one-ctem-signals-list alt="The Signals page of Hélène Marchetti: Sources and the purge icon at the top right, the four summary cards, the state filter from All to Case opened, then the table with the signal CVE-2024-3400 from OpenCTI on the signal type New vulnerability on a running version, Case opened, with its case Upgrade Example Networks Example Edge Gateway to a fixed version."}
+::screenshot{id=xtm-one-ctem-signals-list alt="The Signals page of Hélène Marchetti: Configuration and the purge icon at the top right, the four summary cards, the state filter from All to Case closed, then the table with the signal CVE-2024-3400 from OpenCTI on the signal type New vulnerability on a running version, Case opened, with its case Upgrade Example Networks Example Edge Gateway to a fixed version."}
 
 ## Before you start
 
 - The **CTEM** menu shows in XTM One mode, to administrators and to members of a group with **View signals and cases** or **View and decide**. Anyone else who opens `/ctem/signals` lands on the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - Any CTEM right reads every signal. To dismiss, restore or check signals again, you need **View and decide** or the admin role.
-- Only administrators add signals to the inventory, purge the signals, turn case opening on or off, and change the sources.
+- Only administrators add signals to the inventory, purge the signals, turn case opening on or off, switch the intake of an integration, and change the sources.
 - Most signal types need a source: [connect OpenCTI, OpenAEV or OpenCRQ](/xtm-one/build/integrations/) to XTM One first.
 
 ## Read the signals
 
-Open :menu[CTEM > Signals]. Each signal has a signal type, also called a trigger path: the kind of change it records, such as **New vulnerability on a running version**. The **Sources** button, at the top right, counts the signal types with a source on, such as 4/12. Four cards sum up the signals. The first three open the list on their signals:
+Open :menu[CTEM > Signals]. Each signal has a signal type, also called a trigger path: the kind of change it records, such as **New vulnerability on a running version**. The **Configuration** button, at the top right, opens **Signals configuration**. A red dot on it reads "A source or a trigger path is in error", and an amber dot "A webhook waits for its secret". Four cards sum up the signals. The first three open the list on their signals:
 
 | Card | What it counts |
 | --- | --- |
 | **Signals in 30 days** | The signals of the last 30 days. Below, the count of all signals |
 | **Unmatched** | The signals your inventory does not hold. Below, the count of new signals |
-| **Signals with a case** | The signals that opened or joined a case. Below, the count of open cases |
-| **Signal types connected** | The signal types with a source on, such as "4 of 12 signal types connected", with the logos of their sources. **Sources** opens their page |
+| **Signals with a case** | The signals that opened or joined a case still open. Below, the count of open cases |
+| **Signal types connected** | The signal types with a source on, such as "4 of 12 signal types connected", with the logos of their sources. **Sources** opens the trigger paths of **Signals configuration** |
 
 Above the table, the state filter gives each state with its count:
 
@@ -45,11 +45,20 @@ Above the table, the state filter gives each state with its count:
 | **Unmatched** | The signal names nothing your inventory holds: "Not in your inventory". Or it matched a software by name only, with no running version proven: "Version not verified" |
 | **Discarded** | Someone dismissed it, its source or other signals contradicted it, its account is disabled, or the policy excludes it |
 | **Watchlist** | The policy holds the signal: below a threshold such as the scope minimum or a CVSS minimum, an accepted risk, a third party none of your primary assets depends on, a missing score the policy holds, no internet exposure where the policy requires it, no risk scenario, or an unknown criticality |
-| **Case opened** | The signal opened or joined a case |
+| **Case opened** | The signal opened or joined a case that is still open |
+| **Case closed** | The signal opened or joined a case that is now closed: its **Case** reads "Case closed" |
 
-Each row gives the **Signal**, its **Signal type**, its **Source**, its state with the reason under **State and why**, when it was **First seen**, and its **Case**. On a narrow screen, the **Case** column is hidden. The rows are sorted by **First seen**, newest first: click a column header to sort them by that column. Choose 10, 25, 50 or 100 **Rows per page**, 25 by default: your browser keeps your choice. Type in **Search signal, type or source** to find a signal by its subject, its source or its signal type. Filter the **Signal type** and the **Source**. **Export CSV** downloads every signal the state, the filters and the search keep, not only the page.
+**All** counts every signal, the signals of closed cases with them.
 
-The counts of the filters cover every signal, not only the page. Each option of the **Signal type** and **Source** filters shows its icon and how many signals it keeps under the other filters and the search. An option that keeps none is dimmed, and the **Source** options list the most frequent first. A source you picked stays listed even when it keeps none, so you can clear it. The counts of the state filter leave out the signal type, the source and the search. Beside the logos of your integrations, the **Source** column reads **Manual** for the provider `manual`, a signal a person recorded, and **API** for the provider `api`. A signal posted through the API shows the provider its caller named.
+Each row gives the **Signal**, its **Signal type**, its **Lens**, its **Source**, its state with the reason under **State and why**, when it was **First seen**, and its **Case**. On a narrow screen, the **Lens**, **First seen** and **Case** columns are hidden, and the lens shows as an icon in the **Signal** cell.
+
+A CVE gives one World signal, the vulnerability published, and one Inside signal for each product family that runs it. The **Signal** cell of an Inside signal reads the CVE, a dot, then the product family, so the two rows never read the same. The World signal reads "New vulnerability published" under **Signal type**. The Inside signal reads **New vulnerability on a running version** once the loop matched an asset of your inventory, "Vulnerability on a known product, not yet reconciled" before the loop decides, "Vulnerability on a known product, version not verified" when your assets run the product with no vulnerable version proven, and "Vulnerability on a product not found in inventory" when no asset runs it.
+
+The rows are sorted by **First seen**, newest first: click a column header to sort them by that column. Choose 10, 25, 50 or 100 **Rows per page**, 25 by default: your browser keeps your choice. Type in **Search signal, type or source** to find a signal by its subject, its source or its signal type. Filter the **Signal type** and the **Source**. **Export CSV** downloads every signal the state, the filters and the search keep, not only the page.
+
+The counts of the filters cover every signal, not only the page. Each option of the **Signal type** and **Source** filters shows its icon and how many signals it keeps under the other filters and the search. An option that keeps none is dimmed, and the **Source** options list the most frequent first. A source you picked stays listed even when it keeps none, so you can clear it. The counts of the state filter leave out the signal type, the source and the search. Beside the logos of your integrations, the **Source** column reads **Manual** for the provider `manual`, a signal a person recorded, and **API** for the provider `api`. A signal posted through the API shows the provider its caller named. A signal that several providers saw in one attack surface pass names each of them with its logo, such as "Shodan, Censys", and the **Source** filter keeps it under each provider.
+
+A link from the exposure funnel of the [dashboard](/xtm-one/use/dashboard/) opens the list on a stage of the funnel, with a line above the table such as "Exposure funnel stage: In scope", "Exposure funnel stage: Validated" or "Recorded since" and a time. **In scope** keeps the **Unmatched**, **Watchlist**, **Confirmed**, **Case opened** and **Case closed** signals, and **Validated** the last three. No state of the filter is selected then. **Clear** lifts the stage and the time, and keeps your other filters.
 
 The reason says why the loop stopped the signal, such as "Criticality Medium below the scope threshold High", or "Dismissed by" with a name. A signal matched on a software name only gives the number of assets it matched, and waits: "Becomes a case once an asset reports the affected product with its version". The thresholds come from the [prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy). With no source connected, the table reads "No signal yet: no source is connected."
 
@@ -58,8 +67,8 @@ The reason says why the loop stopped the signal, such as "Criticality Medium bel
 Click a row to open **Loop trace**, the path of the signal through the loop. Its address ends with `?signal=` and the signal's identifier, so you can share it. The panel gives:
 
 - **Initial event**: the signal type and its lens, the subject, the state with its reason, the **CVSS**, **EPSS**, **Criticality** and **Confidence**, how many times it was **Seen**, and the evidence of its source.
-- **Loop progress**: each gate with its **Decision**, its **Reason** and its **Next step**, such as "Deleted if not seen for 30 days, decided again at its next sighting" or "Becomes a case if criticality rises to High". A signal with a case offers **Open case**.
-- **Policy funnel**: each rule of the policy the signal passed or failed.
+- **Loop progress**: each gate with its **Decision**, its **Reason** and its **Next step**, such as "Becomes a case if criticality rises to High". A signal with a case offers **Open case**, and the stages after **Case opened** follow the case: each stage it passed with its time, **Skipped** for a stage the case skipped, and **Waiting** for the stage it is at. The last stage says how a closed case closed.
+- **Policy funnel**: each rule of the policy the signal passed or failed, such as **Vulnerability severity minimum**, **Development dependency** or **OpenAEV finding type**. A rule the loop could not check reads **Not checked**.
 - **Scope and criticality**: the **Matched assets**, the **Criticality** and the **Scope threshold**, with the risk scenarios read.
 - **Primary assets reached**: the primary assets the signal touches.
 
@@ -73,7 +82,11 @@ A GitHub Dependabot alert names its signal by its advisory, its package and its 
 
 An OpenAEV signal about a new asset, on **Attack-surface drift**, is matched to your inventory by the asset's name, its hostname, its MAC addresses and its external reference in OpenAEV. Its IP addresses are never used: an address is shared and reused. An asset matched by its MAC address or its external reference is in your inventory, whatever its name. When an inventory sync brings in the assets of a source, the signals of that source left **Unmatched** with "Not in your inventory" are decided again.
 
-The discarded, watchlist and unmatched signals that no source reports again are deleted after a while, 30, 90 and 30 days by default. A signal in a case, or one a person dismissed, stays. Administrators set these windows under **Coordination retention**, in the [settings](/xtm-one/administer/settings/).
+One attack surface pass sends at most 100 drift and new exposure signals to the scope gate, so that a burst, such as a provider added, does not open one case per host. The others go to **Watchlist**, held for review, and open no case. `CTEM_SURFACE_PASS_SIGNAL_CAP` sets the cap, and 0 removes it: see the [configuration reference](/reference/xtm-one/configuration/). Administrators send the held signals to the gate with `POST /api/v1/ctem-signals/attack-surface/release-pass-held` and `dry_run` set to `false`: the default dry run only counts them.
+
+A delivery of a source that XTM One cannot record within its retries is kept apart, never deleted. Administrators list these deliveries with `GET /api/v1/ctem-signals/signal-inbox/dead-letters`, and record them again with `POST /api/v1/ctem-signals/signal-inbox/dead-letters/replay`, with `dry_run` set to `false` and the `ids` to replay, or none for all of them.
+
+The discarded and watchlist signals that no source reports again are deleted after a while, 30 and 90 days by default. Administrators set these windows under **Coordination retention**, in the [settings](/xtm-one/administer/settings/). A signal in a case, or one a person dismissed, stays. An **Unmatched** signal stays too, whatever its age: each change of your organization profile decides it again, so it can open its case once your inventory holds what it names.
 
 ## Triage the signals
 
@@ -90,13 +103,47 @@ A signal in **Case opened** cannot be selected: "This signal opened a case: the 
 
 When a member with only **View signals and cases** tries, XTM One answers "The signals could not be updated".
 
+## Choose the integrations XTM One reads findings from
+
+The **Signals configuration** page sets where the findings come from, which trigger paths route them to the CTEM loop, and which modules they are pushed to. Click **Configuration**, at the top right of **Signals**, to open it at `/ctem/signals/configuration`. **Back to Signals** returns to the list. The page has three tabs: **Sources**, **Paths** and **Destinations**.
+
+A finding is what an integration reports on your environment, such as a vulnerability on a device or a leaked secret. XTM One keeps the findings of each integration it reads, and each trigger path that uses its source records them as signals. The **Sources** tab, open first, lists each integration whose provider feeds a trigger path:
+
+::screenshot{id=xtm-one-ctem-signals-configuration-sources alt="The Sources tab of Signals configuration for Hélène Marchetti: Back to Signals, the title, the Sources, Paths and Destinations tabs, then the table of the integrations, each with its Intake switch, what it produces, its findings of the last 30 days and its state."}
+
+| Column | What it gives |
+| --- | --- |
+| **Integration** | The name of the integration and its provider |
+| **Intake** | Its switch: on, XTM One reads its findings |
+| **Produces** | The kinds of finding its provider reports: **Vulnerabilities**, **Code flaws**, **Secrets**, **Exposures** or **Misconfigurations** |
+| **Findings (30 days)** | Its open findings seen in the last 30 days |
+| **Last finding** | When it last reported a finding. Hidden on a narrow screen |
+| **Trigger paths** | The trigger paths its provider feeds. Hidden by default: add it from the columns menu |
+| **State** | **Reading findings**, **Intake off**, **Error** or **Not connected** |
+
+Type in **Search integration** to find an integration by its name, its provider or what it produces, and filter the rows by **Produces** and **State**. With no integration of a finding source connected, the tab reads "No integration of a finding source is connected", with **Connect an integration**. Only administrators see the integrations: the others read "Only an administrator sees the integrations of each source and switches their intake."
+
+The intake of every integration is on by default. Hover **Intake** to read what off means: "Off: the integration is never read and its deliveries keep nothing". XTM One then records no finding and no signal from it, on any trigger path. To stop one trigger path only, take the source off that path with **Use on this path**: see [Turn a source on or off](#turn-a-source-on-or-off). The source then keeps recording its findings, but no signal on that path.
+
+To stop reading an integration:
+
+:::steps
+1. Click **Configuration**, at the top right of **Signals**. The **Sources** tab opens.
+2. Type the name of the integration in **Search integration**.
+3. Turn its **Intake** switch off. XTM One confirms with "Intake off". Turn it back on to read the integration again: "Intake on".
+:::
+
+A finding that no trigger path and no destination used for 30 days, and that no integration reported for 30 days, is deleted. `EXPOSURE_FINDINGS_UNUSED_RETENTION_DAYS` sets these days, and 0 keeps every finding: see the [configuration reference](/reference/xtm-one/configuration/). Through the API, administrators page the findings with `GET /api/v1/exposure-findings`, read the intake of each integration with `GET /api/v1/exposure-findings/intake`, and switch one with `PUT /api/v1/exposure-findings/intake/{integration_id}`.
+
+The **Destinations** tab lists the modules of the XTM Platform to push the findings of your sources to: OpenCRQ, OpenCTI and OpenAEV. Every destination reads **Coming** and **Off**, and its switch cannot be turned on: "This destination ships in a coming release".
+
 ## Choose the sources of each signal type
 
-A signal type, or trigger path, is a kind of change that starts the loop, such as **New vulnerability on a running version** or **Credential or secret leak**. Click **Sources** to open the **Signal sources** page, `/ctem/signals/sources`. **Back to Signals** returns to the list.
+A signal type, or trigger path, is a kind of change that starts the loop, such as **New vulnerability on a running version** or **Credential or secret leak**. The **Paths** tab of **Signals configuration**, `/ctem/signals/configuration/paths`, lists the sources of each one. **Sources**, on the **Signal types connected** card of **Signals**, opens it too, and so does an older link to `/ctem/signals/sources`.
 
-::screenshot{id=xtm-one-ctem-signal-sources alt="The Signal sources page of Hélène Marchetti: Back to Signals, the title with the Case opening switch at the top right, then the signal types of the Inside lens, What your own tools see in your environment, each with its sources, how many are on, its status, its signals of the last 30 days and its actions."}
+::screenshot{id=xtm-one-ctem-signal-sources alt="The Paths tab of Signals configuration for Hélène Marchetti: Back to Signals, the title with the Case opening switch at the top right, the Sources, Paths and Destinations tabs, then the signal types of the Inside lens, What your own tools see in your environment, each with its sources, how many are on, its status, its signals of the last 30 days and its actions."}
 
-The page groups the 12 signal types by lens:
+The tab groups the 12 signal types by lens:
 
 | Lens | What it sees | Signal types |
 | --- | --- | --- |
@@ -104,9 +151,9 @@ The page groups the 12 signal types by lens:
 | **Outside** | "What an attacker sees of you from the internet" | **New exposure**, **Stale or orphaned asset**, **Attack-surface drift** |
 | **World** | "What happens in the threat landscape that may concern you" | **New vulnerability on a running version**, **Relevant new threat or actor**, **Credential or secret leak**, **Third-party or sub-processor event** |
 
-Each row gives the **Signal type** and its description, then its **Sources**. Every source of the path shows as a chip with its state icon, its logo and a short name, such as "GitHub Dependabot": the sources on first, then those you could turn on, then those not connected. Hover a chip for its kind, its state and its integrations. On a wide screen, a legend above the table names the icons: **On**, **Waiting for webhook**, **Off, not set up or not used here**, **Error** and **Not connected**.
+Each row gives the **Signal type** and its description, then its **Sources**. Every source of the path shows as a chip with its state icon, its logo and a short name, such as "GitHub Dependabot": the sources on first, then those you could turn on, then those not connected. A path with more than four sources, such as **New vulnerability on a running version**, shows up to three chips of the sources on, waiting or in error on its first line, and every other source by its short name on a second line. Hover a chip for its kind, its state and its integrations. On a wide screen, a legend above the table names the icons: **On**, **Waiting for webhook**, **Off, not set up or not used here**, **Error** and **Not connected**.
 
-A source is a **Live listener**, a **Scheduled pass**, a **PIR playbook**, a **Cases recompute** or a **Signed webhook**. **Sources on** counts the sources that are on out of every source of the path, such as "1 of 3". Hover it to read the sources not connected, such as "2 not connected", with their names.
+A source is a **Live listener**, a **Scheduled pass**, a **PIR playbook**, a **Cases recompute**, a **Signed webhook** or an **Asset sync**. An asset sync reads the findings of an integration at each of its syncs, such as the Defender asset sync or the Tenable scanner sync. **Sources on** counts the sources that are on out of every source of the path, such as "1 of 3". Hover it to read the sources not connected, such as "2 not connected", with their names.
 
 The row also gives the **Status**, the **Signals (30 days)** with the **New**, **Unmatched**, **Watchlist** and **Case opened** counts on hover, and the **Last signal**. Filter the rows by **Status** and **Lens**.
 
@@ -129,6 +176,8 @@ A path that is on but recorded no signal in 30 days shows an info mark beside **
 ### Turn a source on or off
 
 Click a row to open **Sources of this trigger path**. Its header gives the status of the path and sums up what is missing, such as "1 source waiting for its webhook, 1 not connected". Administrators get a **Start with {source}** link, which names the first source still waiting for its webhook or its first delivery and opens its settings. The table lists each **Source** with the event it records, its **Integrations**, who it runs as (**Run as**), its **Status**, its **Signals (30 days)** and its **Last signal**. **Kind** is hidden by default: add it from the columns menu. Search the sources and filter them by **Provider** and **Status**. A source not connected offers **Connect** in its **Status**.
+
+**Integrations** names the integrations a scheduled pass or an asset sync runs on, such as the Shodan and Censys integrations of the attack surface pass. An empty cell reads "Pass not set up" for a connected pass that runs on no integration yet, "Its own receiver" for a signed webhook, and "No integration" otherwise.
 
 Other users read the table, with "Only an administrator can change the sources of a trigger path." Administrators click a source, or its **Configure** icon, to open its settings in place. They say what the source does, then give its **Integrations**, the objects it owns in its platform and the **Paths** it feeds:
 
@@ -187,7 +236,7 @@ Any tool that posts JSON can record signals on a path through a signed webhook:
 
 ### Pause case opening
 
-The **Case opening** switch, at the top right of **Signal sources**, is on by default: "Open a case for each confirmed signal". While it is off, the confirmed signals wait, and the switch counts them, such as "Off: 3 confirmed signals are waiting". When you turn it on with signals waiting, confirm with **Turn on** in **Turn case opening on?**: the signals open or join their cases at once, up to 10 new cases a minute by default: the others open theirs in the next minutes. The same switch sits on the [Cases](/xtm-one/use/ctem-cases/#pause-case-opening-or-delete-cases) page.
+The **Case opening** switch, at the top right of the **Paths** tab of **Signals configuration**, is on by default: "Open a case for each confirmed signal". While it is off, the confirmed signals wait, and the switch counts them, such as "Off: 3 confirmed signals are waiting". When you turn it on with signals waiting, confirm with **Turn on** in **Turn case opening on?**: the signals open or join their cases at once, up to 10 new cases a minute by default: the others open theirs in the next minutes. The same switch sits on the [Cases](/xtm-one/use/ctem-cases/#pause-case-opening-or-delete-cases) page.
 
 ## Purge all signals
 
@@ -222,14 +271,14 @@ A purge whose process stopped, for example when the platform restarted, reads **
 
 Administrators read chosen sources again through the API, without a purge: nothing is deleted. `GET /api/v1/ctem-signals/purge` lists the routes under `resync_routes`. Post them to `POST /api/v1/ctem-signals/resync` as `routes`, with `confirm` set to `RESYNC`, and a window per route in `sources` if you want one. Each item read counts as one more sighting of its signal: its evidence merges and its label is refreshed. The **Unmatched** and **Watchlist** signals are decided again. Agents start the same resync with the `resume_ctem_signal_resync` tool and its `routes`. A resync is refused while a purge or another resync runs.
 
-When the resync step of a purge failed before its end, `POST /api/v1/ctem-signals/purge/resume-resync` reads the routes it did not finish. It takes the `job_id` of the purge and `confirm` set to `RESYNC`.
+When the resync step of a purge failed before its end, `POST /api/v1/ctem-signals/purge/resume-resync` reads the routes it did not finish. It takes the `job_id` of the purge and `confirm` set to `RESYNC`. A resync of chosen routes that a restart stopped resumes the same way: only its chosen routes not finished are read again, with the windows you gave. A route that read nothing by design, such as one you left out or whose listener is off, counts as skipped, not as done.
 
 A purge stopped by a restart can leave signal intake paused. `POST /api/v1/ctem-signals/purge/clear-lock`, with `confirm` set to `UNLOCK`, lifts the pause and frees the purge. The purge then reads interrupted. The API refuses while a running purge holds it.
 
 :::example[Hélène follows the edge gateway signal]
 Grand Meridian Hotels runs Example Edge Gateway on its Paris data center edge gateway. Hélène Marchetti, its CISO, opens :menu[CTEM > Signals]. OpenCTI recorded CVE-2024-3400 on **New vulnerability on a running version**, and its state is **Case opened**.
 
-She clicks the row. **Loop trace** shows that the signal reached the Paris data center edge gateway, of criticality **Very high**, above the scope threshold **High**. **Open case** leads her to "Upgrade Example Networks Example Edge Gateway to a fixed version". On **Signal sources**, she checks the **Status** of each path of the World lens, and opens the sources of the paths that record nothing yet.
+She clicks the row. **Loop trace** shows that the signal reached the Paris data center edge gateway, of criticality **Very high**, above the scope threshold **High**. **Open case** leads her to "Upgrade Example Networks Example Edge Gateway to a fixed version". She clicks **Configuration**: on the **Sources** tab, she checks that the OpenCTI integration reads **Reading findings**. On the **Paths** tab, she checks the **Status** of each path of the World lens, and opens the sources of the paths that record nothing yet.
 :::
 
 ## What's next

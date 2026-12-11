@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-10
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -224,6 +224,12 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [stdio MCP servers off by default](#xtm-one-1-261210-1) | | 1.261210.1 |
+| [Single sign-on and SCIM require the Enterprise Edition](#xtm-one-1-261210-0) | | 1.261210.0 |
+| [Unmatched CTEM signals kept](#xtm-one-1-261209-0) | | 1.261209.0 |
+| [A shared agent's runs charged to its owner](#xtm-one-1-261207-0) | | 1.261207.0 |
+| [Model catalog read from GitHub](#xtm-one-1-261204-0) | | 1.261204.0 |
+| [Filigran XTM One instead of Filigran Copilot](#xtm-one-1-261204-0) | | 1.261204.0 |
 | [A shared agent lends its owner's integrations in chats too](#xtm-one-1-261203-0) | | 1.261203.0 |
 | [OpenSandbox images under their published names](#xtm-one-1-261203-0) | | 1.261203.0 |
 | [Evaluations run only the agents their owner sees](#xtm-one-1-261130-0) | | 1.261130.0 |
@@ -246,6 +252,53 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
 
+### XTM One 1.261210.1
+
+**stdio MCP servers off by default.** No migration. A stdio MCP server is a command, such as an `npx` or `uvx` package, that XTM One starts as a process in its own container. Now XTM One starts none, the saved ones included, unless `DISABLE_STDIO_MCP_SERVERS` is `false` on the platform and the worker:
+
+- Testing a saved stdio server or one of its tools, or refreshing its tools, fails with `Cannot start MCP server: stdio MCP servers are disabled on this platform. Use a Streamable HTTP or SSE server instead.`
+- In a chat or a run, XTM One leaves the server out: the agent runs without its tools, and is told the server is disabled on this platform.
+- XTM One refuses a new stdio server, and a switch to stdio, from the form, an import, the catalog or the agent builder.
+- The agent builder now creates Streamable HTTP servers by default.
+- XTM One logs each refused start at the `WARNING` level, with `Refused to start stdio MCP server` and the server's name and id.
+
+Streamable HTTP and SSE servers are not affected. Before you upgrade, check whether your agents use a **Subprocess (stdio)** server, and move it to Streamable HTTP or SSE where you can. Otherwise, set `DISABLE_STDIO_MCP_SERVERS=false` on both services of XTM One. xtm-docker does not set it: put it in `docker-compose.override.yml`, as [Keep stdio MCP servers off in XTM One](/deploy/operate/harden/#keep-stdio-mcp-servers-off-in-xtm-one) shows. No field of **Settings** changes it.
+
+The same release no longer reads `CHAT_TURN_HANDOFF_TOOL_CALLS` and `CHAT_TURN_HANDOFF_MINUTES`, added in 1.261210.0: it withdraws the hand-off of long chat turns to the agent's work-item inbox. Remove them if you set them.
+
+After the upgrade, the worker writes once the CTEM signal sources and routes that match the current profile of the primary organization. The log line `CTEM #4686 signal sources and routes at upgrade` gives their counts. The profile's exclusions still apply, so no source records more than before. No action is needed.
+
+### XTM One 1.261210.0
+
+**Single sign-on and SCIM require the Enterprise Edition.** No migration. OpenID Connect, SAML and the XTM Hub sign-in now work only while XTM One is in Enterprise Edition. It gets it from an XTM One license, or from a connected platform in Enterprise Edition. Without it, XTM One keeps the stored configuration, but:
+
+- The sign-in page offers no provider, and password sign-in is on, even where **Local Authentication** was turned off.
+- An account created through single sign-on has no password. An administrator gives it one on the account's page, or the person uses **Forgot password?** on the sign-in page.
+- That password stops working once the Enterprise Edition is back: the person signs in through the identity provider again.
+- SCIM only reads, deactivates and deletes accounts. Its other calls answer `403`, and you cannot generate a new SCIM token.
+
+The stored configuration applies again as soon as the Enterprise Edition is back, with no restart. Before you upgrade a deployment without the Enterprise Edition that uses single sign-on or SCIM, activate it: see [Activate the Enterprise Edition](/xtm-one/administer/editions/#activate-the-enterprise-edition). Otherwise, check that you can sign in as the account of `ADMIN_EMAIL`, with `ADMIN_PASSWORD`. In xtm-docker, they come from `XTM_ADMIN_EMAIL` and `XTM_ONE_ADMIN_PASSWORD` in `.env`. See [Single sign-on without the Enterprise Edition](/xtm-one/administer/sso/#single-sign-on-without-the-enterprise-edition).
+
+The same release moves more trace payloads to S3. Unset, `TRACE_PAYLOAD_OFFLOAD_THRESHOLD_BYTES` is now 64 KiB when `S3_SECRET_KEY` or `S3_USE_AWS_ROLE` is set, and stays 1 MiB otherwise. A payload larger than this threshold goes to the S3 bucket instead of the database. xtm-docker gives XTM One its S3 keys, so 64 KiB applies there. To keep 1 MiB, set `TRACE_PAYLOAD_OFFLOAD_THRESHOLD_BYTES=1048576` on the platform and the worker. Archiving the expired traces to S3 stays off until an administrator turns on **Archive expired traces**, in **Settings** > **Usage and quotas** > **Observability**.
+
+### XTM One 1.261209.0
+
+**Unmatched CTEM signals kept.** No migration. From 1.261129.0 to 1.261207.4, the hourly retention pass deleted an unmatched CTEM signal 30 days after its last sighting. Now it never deletes one: an unmatched signal stays until the scope gate places it. When your inventory changes, every unmatched signal is decided again, whatever its age. The **Unmatched CTEM signals (days)** field and `CTEM_SIGNAL_UNMATCHED_RETENTION_DAYS` still exist, but change nothing. The pass still deletes the discarded and watchlist signals past their window. No action is needed. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/).
+
+The same release runs the CTEM background passes and the scheduled syncs of the organization context in the worker, off the processes that answer people. The web processes take them over only while no worker signals that it is alive. `BACKGROUND_WORK_IN_WORKER=false` keeps them in the web processes. No action is needed: see [Size the platform and the worker](/deploy/configure/xtm-one/#size-the-platform-and-the-worker).
+
+### XTM One 1.261207.0
+
+**A shared agent's runs charged to its owner.** No migration. Before, a run counted against the quota of the person who started it. Now a run of a personal agent shared with others counts against its owner's quota. This holds on every path: chat, assignment, delegated task, channel, extension and Agent-to-Agent. The owner's group limits apply, and the counters of the person who uses the agent do not move. A company-managed agent still charges the person who uses it. Before you upgrade, check the quotas of the people whose agents others use, in **Settings** > **Usage and quotas** > **Quotas**. See [Usage and quotas](/xtm-one/administer/settings/#usage-and-quotas).
+
+The same release adds roles, in **Administration** > **Users and groups** > **Roles**. A group carries roles, and a role carries capabilities, such as chatting. The migration `r4093roles01` creates two built-in roles, Administrator and Default. A person whose groups carry no role gets Default, the platform's default role, which keeps what they could do before. No action is needed. A chat request for an account without the chat capability answers `403`, with `"code": "capability_missing"` and `"capability": "chat.use"`.
+
+### XTM One 1.261204.0
+
+**Model catalog read from GitHub.** No migration. XTM One no longer ships LiteLLM's catalog of models, `model_prices_and_context_window.json`, which gives each model's type and context window. The scheduler of `xtm-one` reads it from `raw.githubusercontent.com` once started, then every `MODEL_PRICES_GIT_SYNC_INTERVAL_MINUTES` (`360`). Before you upgrade, let `xtm-one` reach that host, directly or through `HTTPS_PROXY`. Until it reads a catalog, XTM One treats every model as able to chat, and takes the context windows from its own tables by model family. `MODEL_PRICES_GIT_SYNC_TARGET_PATH` is removed: the catalog is stored in the database. The default file is now on LiteLLM's `main` branch. See [Language models](/deploy/configure/xtm-one/#language-models).
+
+**Filigran XTM One instead of Filigran Copilot.** No migration. A platform started with `PLATFORM_MODE=copilot` and no name, in **Settings** or in `PLATFORM_NAME`, is now called Filigran XTM One, with its logos, instead of Filigran Copilot. Unset, `SMTP_FROM_NAME` now signs the emails `Filigran XTM One` instead of `Filigran Copilot`, in every mode. xtm-docker does not set it. To keep the previous name, set `PLATFORM_NAME` or `SMTP_FROM_NAME` on the platform and the worker. See [Mail](/deploy/configure/xtm-one/#mail).
+
 ### XTM One 1.261203.0
 
 **A shared agent lends its owner's integrations in chats too.** No backfill. Before, the people a personal agent is shared with used its owner's personal integrations in the agent's runs, but in their chats only once the owner lent them. Now a shared agent lends every personal integration of its owner that it binds, on every path, chats included, unless it is withheld: the people it is shared with act with the owner's account. A company-managed agent lends nothing, and a per-user integration keeps each person on their own account.
@@ -254,7 +307,7 @@ At the upgrade, each owner of a shared agent that now lends what it did not gets
 
 **OpenSandbox images under their published names.** No migration. By default, XTM One now asks the OpenSandbox server for `docker.io/xtmone/sandbox-python:0.9` and `docker.io/xtmone/sandbox-nodejs:0.9`, instead of `sandbox-python:0.9` and `sandbox-nodejs:0.9`. The images are the same. The server pulls an image only when its container engine does not have it, so an amd64 host no longer needs to build or retag them. A deployment that sets `OPENSANDBOX_IMAGES` to these published images can remove it, and then follows each release.
 
-The published images run on `linux/amd64` only. On an arm64 host, build them under the new names, such as `backend/sandbox/build-image.sh docker.io/xtmone/sandbox-python:0.9`, or set `OPENSANDBOX_IMAGES` to the names you build on the platform and the worker. Otherwise, the server pulls the amd64 image, and sandbox creation fails. On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`: nothing changes there. XTM Docker is not concerned: it sets its own images, `docker.io/xtmone/sandbox-python:0.4` and `docker.io/xtmone/sandbox-nodejs:0.4`, which `XTM_ONE_OPENSANDBOX_IMAGES` in `.env` changes.
+The published images run on `linux/amd64` only. On an arm64 host, build them under the new names, such as `backend/sandbox/build-image.sh docker.io/xtmone/sandbox-python:0.9`, or set `OPENSANDBOX_IMAGES` to the names you build on the platform and the worker. Otherwise, the server pulls the amd64 image, and sandbox creation fails. On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`: nothing changes there. XTM Docker sets no images: XTM One's defaults apply there too, so the server pulls the published images on an amd64 host, and an arm64 host needs them built under the new names.
 
 ### XTM One 1.261130.0
 
@@ -279,7 +332,7 @@ The same release measures the **Execution Timeout** of an evaluation on idle tim
 | **Watchlist** | 90 days | `CTEM_SIGNAL_WATCHLIST_RETENTION_DAYS` |
 | **Unmatched** | 30 days | `CTEM_SIGNAL_UNMATCHED_RETENTION_DAYS` |
 
-The pass never deletes a signal linked to a case, or one a person dismissed, and waits while a purge of every signal runs. It deletes in batches, and records one entry in the audit log for each pass that deleted signals, with the count per state. A later sighting records a deleted signal again, and the policy decides it anew. When your inventory changes, only the unmatched signals seen within their window are decided again. The older ones wait for their next sighting.
+The pass never deletes a signal linked to a case, or one a person dismissed, and waits while a purge of every signal runs. It deletes in batches, and records one entry in the audit log for each pass that deleted signals, with the count per state. A later sighting records a deleted signal again, and the policy decides it anew. When your inventory changes, only the unmatched signals seen within their window are decided again. The older ones wait for their next sighting. From 1.261209.0, the pass keeps every unmatched signal, and a change of the inventory decides all of them again: see [1.261209.0](#xtm-one-1-261209-0).
 
 The first passes after the upgrade delete the signals already past their window. To keep signals longer, set the variables on the platform and the worker before you upgrade, `0` keeping them. In xtm-docker, put them in `docker-compose.override.yml`, as `ASSIGNMENT_RUN_RETENTION_DAYS` in [1.261126.0](#xtm-one-1-261126-0). After the upgrade, **Discarded CTEM signals (days)**, **Watchlist CTEM signals (days)** and **Unmatched CTEM signals (days)** set the windows. They sit in the **Coordination retention** card of **Settings** > **Usage and quotas** > **Observability**, and a value saved there wins over the variable. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/).
 
@@ -351,7 +404,7 @@ SHARED_STATE_ARCHIVE_RETENTION_DAYS=30
 
 See [Review what agents did](/xtm-one/use/work-history/) for what shared state holds.
 
-**OpenSandbox images 0.6.** By default, XTM One 1.261114.0 asks the OpenSandbox server for `sandbox-python:0.6` and `sandbox-nodejs:0.6`, instead of `sandbox-python:0.5` and `sandbox-nodejs:0.4`; XTM One 1.261119.1 asks for `sandbox-python:0.8` and `sandbox-nodejs:0.8`. xtm-docker sets `OPENSANDBOX_IMAGES` to the 0.4 images, so there the default does not apply. `sandbox-python:0.6` adds PyAV, which decodes the frames of a video in the code interpreter. Before you upgrade, check that the server can pull or find them: they are published as `xtmone/sandbox-python` and `xtmone/sandbox-nodejs`, or built with `backend/sandbox/build-image.sh`. Otherwise, sandbox creation fails. To keep the previous images, set `OPENSANDBOX_IMAGES=python:sandbox-python:0.5,nodejs:sandbox-nodejs:0.4` on the platform and the worker: both stay published. On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`: move it to the new image with the default.
+**OpenSandbox images 0.6.** By default, XTM One 1.261114.0 asks the OpenSandbox server for `sandbox-python:0.6` and `sandbox-nodejs:0.6`, instead of `sandbox-python:0.5` and `sandbox-nodejs:0.4`; XTM One 1.261119.1 asks for `sandbox-python:0.8` and `sandbox-nodejs:0.8`. xtm-docker up to its generation 0 set `OPENSANDBOX_IMAGES` to the 0.4 images, so there the default did not apply; its generation 1 sets none. `sandbox-python:0.6` adds PyAV, which decodes the frames of a video in the code interpreter. Before you upgrade, check that the server can pull or find them: they are published as `xtmone/sandbox-python` and `xtmone/sandbox-nodejs`, or built with `backend/sandbox/build-image.sh`. Otherwise, sandbox creation fails. To keep the previous images, set `OPENSANDBOX_IMAGES=python:sandbox-python:0.5,nodejs:sandbox-nodejs:0.4` on the platform and the worker: both stay published. On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`: move it to the new image with the default.
 
 ### XTM One 1.261112.0
 

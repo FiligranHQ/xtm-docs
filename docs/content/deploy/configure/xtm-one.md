@@ -1,6 +1,6 @@
 ---
 title: Configure XTM One
-description: Finish the setup of XTM One after the install, then set its secrets, public URL and proxy trust, language models, edition, platform links, mail, security headers and sizing.
+description: Finish the setup of XTM One after the install, then set its secrets, public URL and proxy trust, language models, edition, platform links, declared integrations, mail, security headers and sizing.
 doc_type: how-to
 products:
   - xtm-one
@@ -13,7 +13,7 @@ migrated_from:
   - xtm-one:/deployment/security-headers/
 ---
 
-XTM One starts with the rest of the XTM stack, as [Install with Docker Compose](/deploy/install/docker-compose/) describes. This page first takes it from running to usable: the reverse proxy it trusts, the first sign-in, a language model and its edition. It then sets the configuration a deployment of XTM One decides on: its secrets, its public URL, the language models, its edition, its links to the other platforms, the proxy of chosen hosts, mail, the security headers of its pages, its sandbox and the package mirror of the sandbox, and the size of its processes. Every setting here is an environment variable of the `xtm-one` and `xtm-one-worker` containers, read when they start. Read the [XTM One configuration](/reference/xtm-one/configuration/) reference for every variable.
+XTM One starts with the rest of the XTM stack, as [Install with Docker Compose](/deploy/install/docker-compose/) describes. This page first takes it from running to usable: the reverse proxy it trusts, the first sign-in, a language model and its edition. It then sets the configuration a deployment of XTM One decides on: its secrets, its public URL, the language models, its edition, its links to the other platforms, the integrations it declares, the proxy of chosen hosts, mail, the security headers of its pages, its sandbox and the package mirror of the sandbox, and the size of its processes. Every setting here is an environment variable of the `xtm-one` and `xtm-one-worker` containers, read when they start. Read the [XTM One configuration](/reference/xtm-one/configuration/) reference for every variable.
 
 ::diagram{id=xtm-one-deploy-configure-sources}
 
@@ -23,7 +23,7 @@ XTM One starts with the rest of the XTM stack, as [Install with Docker Compose](
 
 | Component | What XTM One needs | In xtm-docker |
 | --- | --- | --- |
-| Images | `xtmone/platform`, the interface, the API and the chat on port 4000, and `xtmone/worker`, which runs the background work: assignments, schedules, knowledge base indexing. Both at the same version. They are published for `linux/amd64` only | The `xtm-one` and `xtm-one-worker` services, always started |
+| Images | `xtmone/platform`, the interface, the API and the chat on port 4000, and `xtmone/worker`, which runs the background work: assignments, schedules, knowledge base indexing, the CTEM passes and the scheduled syncs of the organization context. Both at the same version. They are published for `linux/amd64` only | The `xtm-one` and `xtm-one-worker` services, always started |
 | PostgreSQL | PostgreSQL 17 with the `vector` extension (pgvector) in its database. The extension needs a superuser to create it | The shared `pgsql` service: the `xtm-one-db-init` job creates the `xtm_one` database, its role `XTM_ONE_POSTGRES_USER` and the extension at each start |
 | Redis | The queue of background jobs, the live chat, locks, rate limits and quota counters. It holds working state, not your data | The shared `redis` service |
 | S3 storage | A bucket for uploaded documents, chat attachments, generated files and large trace payloads. XTM One creates it when it does not exist | The shared `rustfs` service, bucket `XTM_ONE_S3_BUCKET` (`xtm-one-files`) |
@@ -159,7 +159,7 @@ xtm-docker passes XTM One a fixed list of variables, built from `.env`:
 | `XTM_ONE_LOG_LEVEL`, `XTM_ONE_LOG_FORMAT` | `LOG_LEVEL`, `LOG_FORMAT` | Both |
 | Fixed | `PLATFORM_MODE=xtm_one`, `REDIS_URL=redis://redis:6379`, `S3_ENDPOINT=rustfs:9000`, `S3_USE_SSL=false` | Both |
 | Fixed | `OPENCTI_API_URL=http://opencti:8080`, `OPENAEV_API_URL=http://openaev:8080`, `OPENCRQ_API_URL=http://opencrq:3002`, `XTM_AUTH_ACCEPTED_AUDIENCES=http://xtm-one:4000` | `xtm-one` |
-| `XTM_ONE_CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_API_KEY`, `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` | `CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_API_KEY`, `OPENSANDBOX_NETWORK_ALLOW`, with `OPENSANDBOX_DOMAIN=opensandbox:8090`: see [Run code in OpenSandbox](#run-code-in-opensandbox) | Both |
+| `XTM_ONE_CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_API_KEY`, `XTM_ONE_OPENSANDBOX_NETWORK_ALLOW` | `CUSTOM_TOOL_SANDBOX`, `OPENSANDBOX_API_KEY`, `OPENSANDBOX_NETWORK_ALLOW`, with `OPENSANDBOX_DOMAIN=opensandbox:8090` and `OPENSANDBOX_PROTOCOL=http`: see [Run code in OpenSandbox](#run-code-in-opensandbox) | Both |
 
 Any other variable goes in `docker-compose.override.yml`, under the `environment` of the service, above the `# Pinned versions` line: see [Change the stack without editing docker-compose.yml](/deploy/install/docker-compose/#change-the-stack-without-editing-docker-compose-yml).
 
@@ -167,9 +167,9 @@ Any other variable goes in `docker-compose.override.yml`, under the `environment
 
 | Variable | Default | What to know |
 | --- | --- | --- |
-| `SECRET_KEY` | Required | Signs the sessions and the tokens XTM One sends, and encrypts the credentials it stores: provider keys, integration secrets, OAuth tokens. Never change it once XTM One has started. Changed or lost, every stored credential becomes unreadable and every session ends, with no way back but the old value |
+| `SECRET_KEY` | None | XTM One starts without one, and the **Security audit** reports an empty or short key as critical: set a random value of 32 characters or more, as `init-env.sh` of xtm-docker does. It signs the sessions and the tokens XTM One sends, and encrypts the credentials it stores: provider keys, integration secrets, OAuth tokens. Never change it once XTM One has started. Changed or lost, every stored credential becomes unreadable and every session ends, with no way back but the old value |
 | `ADMIN_EMAIL` | `admin@filigran.io` in the module | The administrator account. At every start, XTM One creates it or makes it an active administrator again |
-| `ADMIN_PASSWORD` | Required | The password of that account, applied again at every start. At most 72 bytes: a longer value stops the platform |
+| `ADMIN_PASSWORD` | None, `change-me-in-production` in the module | The password of that account, applied again at every start. XTM One refuses neither a missing nor a weak one: always set your own. At most 72 bytes: a longer value stops the platform |
 | `ADMIN_TOKEN` | None | An API key for that account, for automation: it starts with `fcp-` and has 32 characters or more |
 
 Because the administrator's password follows `.env` at every start, `.env` gives control of XTM One: keep it readable by its owner only (`chmod 600 .env`), out of version control, with a copy in your secret store. Change the password in `.env`, then restart.
@@ -194,7 +194,7 @@ An administrator can add providers in **Settings** > **AI and models** > **Model
 
 | Variable | Default | What it sets |
 | --- | --- | --- |
-| `LLM_PROVIDER_<NAME>_API_KEY` | None | The key of a provider. For the chat, `<NAME>` is `OPENAI`, `ANTHROPIC`, `GEMINI`, `MISTRAL`, `XAI`, `AZURE_OPENAI`, `BEDROCK`, `OPENROUTER`, `OLLAMA`, `LITELLM`, `CUSTOM_OPENAI` or `FILIGRAN_GATEWAY`. The other providers XTM One knows take the same variable, such as `TEI` for embeddings and `ELEVENLABS` for speech; XTM One skips an unknown name and logs `unknown provider`. The provider shows an **Env** badge and cannot be deleted from the screen: remove the variable and restart to remove it |
+| `LLM_PROVIDER_<NAME>_API_KEY` | None | The key of a provider. For the chat, `<NAME>` is `OPENAI`, `ANTHROPIC`, `GEMINI`, `MISTRAL`, `XAI`, `AZURE_OPENAI`, `BEDROCK`, `OPENROUTER`, `OLLAMA`, `LITELLM`, `CUSTOM_OPENAI`, `FILIGRAN_GATEWAY`, `MERAGPT`, `OVHCLOUD_AI_ENDPOINTS` or `ABLITERATION`. The other providers XTM One knows take the same variable, such as `TEI` for embeddings and `ELEVENLABS` for speech; XTM One skips an unknown name and logs `unknown provider`. The provider shows an **Env** badge and cannot be deleted from the screen: remove the variable and restart to remove it |
 | `LLM_PROVIDER_<NAME>_MODELS` | None | The models offered, comma-separated. Unset, XTM One leaves the list stored for the provider as it is. A provider with no list chats on its built-in model only while no other provider lists one. `FILIGRAN_GATEWAY` is the exception: unset while no other provider offers a chat model, XTM One asks the gateway for its models at each start |
 | `LLM_PROVIDER_MODELS_EDITABLE` | `false` | `false`: the list of the variable is the catalog, rewritten at each start. `true`: it is a baseline that administrators can curate in **Models** |
 | `MODELS_ENV_PROVIDING_ONLY` | `false` | `true` refuses every change to providers from the screen and the API |
@@ -206,6 +206,8 @@ For `CUSTOM_OPENAI`, an endpoint that speaks the OpenAI API, the value is the ke
 When `LLM_PROVIDER_FILIGRAN_GATEWAY_MODELS` is unset and no other provider offers a chat model, XTM One asks the gateway for its chat models at start and uses them as its list. It refreshes that list at every start, even once another provider offers chat models, until an administrator edits it in **Models**, which `LLM_PROVIDER_MODELS_EDITABLE=true` or `BYOLLM_ACTIVATED=true` allows. With either of these, the first listing also needs the gateway to have no list yet. A model the gateway stops listing leaves the list, but the agents and people that chose it keep their choice. If the gateway does not answer within 5 seconds, XTM One keeps the stored list and logs `could not list the filigran_gateway models`.
 
 When every provider that chats lists no model, **Models** says so: "The configured LLM providers offer no model. Agentic and LLM-powered platform features are unavailable until one does." For a provider set by its variable, whose models administrators cannot edit, an administrator also reads the variable to set, such as "Set LLM_PROVIDER_OPENAI_MODELS and restart, or set LLM_PROVIDER_MODELS_EDITABLE=true to select its models here."
+
+XTM One does not ship the catalog of models it reads their type and context window from: the scheduler of `xtm-one` reads LiteLLM's catalog from GitHub, at `raw.githubusercontent.com`, once started and then every `MODEL_PRICES_GIT_SYNC_INTERVAL_MINUTES` (`360`). It stores it in the database, where every process loads it. Let `xtm-one` reach that host, directly or through `HTTPS_PROXY`. `MODEL_PRICES_GIT_SYNC_URL` names another GitHub file, such as a copy in your organization's repository; a file an administrator names in **Settings** > **Usage and quotas** > **Model pricing** wins over it. XTM One reads no host but GitHub. Until it has read a catalog, it logs `Model catalog could not be read:` with the cause, treats every model as able to chat, and takes the context windows from its own tables by model family. Once read, it logs `Model catalog read from` the file, with the number of models.
 
 On a host without internet access, use a model served on your network, through `OLLAMA`, `LITELLM` or `CUSTOM_OPENAI`. The rest of the AI settings, such as image and speech models, are in [AI providers](/reference/xtm-one/configuration/#ai-providers).
 
@@ -227,8 +229,69 @@ XTM One is in the Enterprise Edition with its own license, or when a registered 
 | `PLATFORM_REGISTRATION_TOKEN` | None | The secret every platform registers with. Unset, XTM One refuses every registration. The published default of the module's Compose file, `xtm-default-registration-token`, keeps registered platforms connected but registers no new one, and XTM One then sends the platforms no license certificate. After 10 failed attempts in a minute, a client is refused with HTTP 429 until the minute ends |
 | `OPENCTI_API_URL`, `OPENAEV_API_URL`, `OPENCRQ_API_URL` | The URL each platform registers with | Where XTM One calls each platform, fetches its signing keys and, for OpenAEV, sends its callbacks. Every link people get stays on the registered public URL. A change applies at the platform's next registration, within 5 minutes |
 | `XTM_AUTH_ACCEPTED_AUDIENCES` | None | The URLs the platforms reach XTM One on when they differ from `BASE_URL`, comma-separated. A platform version that addresses its tokens to that URL is refused unless it is listed |
+| `XTM_HUB_API_URL` | None: the XTM Hub URL | The address XTM One's server calls the XTM Hub on, when it differs from the address people open, on both containers. An `https` address, `http` only for an XTM Hub on the same machine: XTM One calls nothing on any other value, and the XTM Hub then reads unreachable. See [Reach the XTM Hub on an internal address](/xtm-one/administer/xtm-hub/#reach-the-xtm-hub-on-an-internal-address) |
 
 `OPENGRC_API_URL`, the former name of `OPENCRQ_API_URL`, is read until 31 December 2026, with a warning in the logs.
+
+## Declare integrations in the deployment
+
+An administrator creates the integrations of XTM One in **Tools & Integrations** > **Integrations**. A deployment that must start ready, such as a lab or a new instance, declares them in its configuration instead: XTM One creates them at each start of `xtm-one`, before anything reads them, with AI switched off too. Set the variables on `xtm-one`:
+
+| Variable | Default | What it sets |
+| --- | --- | --- |
+| `XTM_INTEGRATIONS` | None | The integrations, as a JSON list of entries |
+| `XTM_INTEGRATIONS_FILE` | None | The path, in the container, of a JSON file that holds the list. When both are set, the file wins |
+
+Each entry is a JSON object with these keys, and no other:
+
+| Key | What it holds |
+| --- | --- |
+| `provider` | The provider of the catalog, such as `shodan` or `censys`. A custom integration, an A2A partner and the integrations that the registration of a platform creates cannot be declared |
+| `name` | The name of the integration, 255 characters at most. With `provider`, it identifies the integration from one start to the next |
+| `company_managed` | `true` by default: the integration is the company's, as an administrator's own is |
+| `description` | Optional |
+| `auth_type` | Optional: the provider's default |
+| `config` | The provider's extra fields, such as `organization_id` for Censys |
+| `secrets` | `api_key`, `client_id`, `client_secret`, or an extra field to keep encrypted. Each is a value, `{"file": "<path>"}` for a mounted secret file, or `{"env": "<VARIABLE>"}` for a variable of `xtm-one` |
+
+At each start, XTM One compares the list with what it created before:
+
+- **A new entry** becomes an integration of the administrator, connected as soon as its key is stored. **Integrations** shows it with the badge **Managed by the deployment**, and nobody can edit or delete it there: change the declaration and restart instead.
+- **A changed entry** updates its integration, and what the integration feeds follows the new key. An unchanged entry is left as it is.
+- **An entry no longer declared** keeps its integration, which administrators can then edit or delete. Remove both variables and every declared integration stays, in their hands.
+- **An integration a person created** under the same provider and name is never touched.
+- **An entry XTM One refuses**, such as an unknown provider, a missing key or a secret file it cannot read, is skipped, and the other entries apply. A list it cannot read applies nothing.
+
+XTM One logs each start's pass on `xtm-one`, and never a secret: `Declared integrations: 1 created (censys/Censys), 0 updated (), 0 unchanged`, `Declared integration refused: entry 2: …` for a refused entry, `Declared integrations not applied: …` for an unreadable list. xtm-docker passes neither variable: add them to `docker-compose.override.yml`.
+
+:::example[Give a new XTM One its Censys integration from the deployment]
+Grand Meridian Hotels starts a second XTM One for its lab, which must feed the CTEM outside lens from Censys without anyone signing in first. Marc Dupuis, of IT operations, writes `integrations/integrations.json` next to `.env`:
+
+```json
+[
+  {
+    "provider": "censys",
+    "name": "Censys",
+    "config": {"organization_id": "4f2c9a71-8e0b-4d55-9a6e-1c3b7d2e5f80"},
+    "secrets": {"api_key": {"file": "/run/secrets/censys-api-key"}}
+  }
+]
+```
+
+He saves the personal access token of Censys in `integrations/censys-api-key`, readable by its owner only, and adds to `docker-compose.override.yml`:
+
+```yaml
+services:
+  xtm-one:
+    volumes:
+      - ./integrations/integrations.json:/etc/xtm-one/integrations.json:ro
+      - ./integrations/censys-api-key:/run/secrets/censys-api-key:ro
+    environment:
+      - XTM_INTEGRATIONS_FILE=/etc/xtm-one/integrations.json
+```
+
+After `docker compose up -d`, the log of `xtm-one` reads `Declared integrations: 1 created (censys/Censys), 0 updated (), 0 unchanged`, and **Integrations** shows Censys, connected, with **Managed by the deployment**. When the token rotates, he replaces the file and restarts `xtm-one`.
+:::
 
 ## Reach chosen hosts through their own proxy
 
@@ -258,16 +321,17 @@ After `docker compose up -d`, the TheHive integration's calls leave through that
 
 ## Mail
 
-XTM One sends invitations, password resets and announcements of model changes by email. Neither xtm-docker nor the module's Compose file passes it a mail server: until you set `SMTP_HOSTNAME`, XTM One sends nothing, and writes the link of a password reset in its log instead.
+XTM One sends invitations, password resets and announcements of model changes by email. Neither xtm-docker nor the module's Compose file passes it a mail server: until you set `SMTP_HOSTNAME`, XTM One sends nothing. It drops a person's own password reset request with a warning in its log, and refuses an administrator's invitation or password reset with HTTP 503. Through the API, `send_email=false` returns the link to copy instead.
 
 | Variable | Default | What it sets |
 | --- | --- | --- |
 | `SMTP_HOSTNAME`, `SMTP_PORT` | None, `587` | The mail relay |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | None | The account, when the relay asks for one |
 | `SMTP_FROM` | `SMTP_USERNAME` | The sender address |
+| `SMTP_FROM_NAME` | `Filigran XTM One` | The name people see as the sender. Empty, the emails show the sender address alone |
 | `SMTP_STARTTLS` | `true` | Upgrades the connection with STARTTLS, as port 587 expects. For a relay with TLS from the start, on port 465, set `SMTP_USE_TLS=true` |
 
-Set them on both containers, and set `SMTP_FROM_NAME`, the name people see as the sender, to the name of your platform. The example at the end of this page reuses the mail settings of the stack.
+Set them on both containers. Unset, `SMTP_FROM_NAME` signs every email `Filigran XTM One`, whatever name the platform shows: set it to the name of your platform. The example at the end of this page reuses the mail settings of the stack.
 
 ## Security headers
 
@@ -355,6 +419,7 @@ services:
 | `WORKER_CONCURRENCY` | `20` | The background jobs each worker container runs at once. Add worker replicas when jobs queue |
 | `MAX_CONCURRENT_RUNS` | `10` | The assignment runs in parallel |
 | `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | `15`, `10` | The PostgreSQL connections of each process |
+| `BACKGROUND_WORK_IN_WORKER` | `true` | Where the CTEM passes and the scheduled syncs of the organization context run, on both containers. `true`: in the worker, off the processes that answer people; the web processes take them over only while no worker has signalled it is alive for 3 minutes. `false` keeps them in the web processes |
 
 Every process opens its own pools: `DB_POOL_SIZE` plus `DB_MAX_OVERFLOW` connections, and up to 10 more for the traces of agent runs, so 35 with the defaults. Count every web process and every worker replica against `max_connections` of PostgreSQL, which xtm-docker sets to `200` for XTM One, OpenAEV and OpenCRQ together, OpenAEV taking up to 20 and OpenCRQ about 50 at peak. With the defaults, XTM One takes up to 105: 35 for each of its 2 web processes and its worker.
 

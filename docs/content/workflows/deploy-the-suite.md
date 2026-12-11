@@ -57,11 +57,11 @@ The engineer checks the versions of Docker and Docker Compose, the processor and
 
 ### Install the stack on one host
 
-In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and token, and a copy goes to the team's secret store ([step 3](/deploy/install/docker-compose/)). `XTM_ADMIN_EMAIL`, the admin email of XTM One, OpenCTI and OpenAEV, reads `admin@example.com`. Each platform's public URL is built from its `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT`, here `https`, its host name and `443`. `docker-compose.override.yml` publishes OpenCTI on `127.0.0.1:8080`, OpenAEV on `127.0.0.1:8081`, XTM One on `127.0.0.1:8090` and OpenCRQ on `127.0.0.1:8082` for the proxy, keeps Elasticsearch and Redis on the host itself, and pins OpenCTI `7.261210.0`, newer than the `7.261207.0` of xtm-docker. The other versions are those xtm-docker pins: OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0`.
+In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and token, and a copy goes to the team's secret store ([step 3](/deploy/install/docker-compose/)). `XTM_ADMIN_EMAIL`, the admin email of XTM One, OpenCTI and OpenAEV, reads `admin@example.com`. Each platform's public URL is built from its `*_EXTERNAL_SCHEME`, `*_HOST` and `*_PORT`, here `https`, its host name and `443`. `docker-compose.override.yml` publishes OpenCTI on `127.0.0.1:8080`, OpenAEV on `127.0.0.1:8081`, XTM One on `127.0.0.1:8090` and OpenCRQ on `127.0.0.1:8082` for the proxy, keeps Elasticsearch and Redis on the host itself, and pins OpenCTI `7.261210.0` and XTM One `1.261210.1`, newer than the `7.261207.0` and `1.261207.3` of xtm-docker. The other versions are those xtm-docker pins: OpenAEV `3.261207.1`, OpenCRQ `0.261206.0`.
 
 ### Make XTM One usable
 
-Behind the proxy, XTM One must know which address the proxy reaches it from: `FORWARDED_ALLOW_IPS=172.18.0.1`, the gateway of the stack's network, under `xtm-one` in the override file ([step 4](/deploy/configure/xtm-one/#finish-the-setup-after-the-install)). The proxy keeps requests open for 300 seconds, since an agent's answer can take minutes. `/api/health/ready` answers `"status":"ok"` once the start is complete. The administrator signs in, adds the language model in **Administration** > **Settings** > **AI and models** > **Models**, or the engineer sets it as `LLM_PROVIDER_ANTHROPIC_API_KEY`, and the license goes in **Administration** > **Settings** > **Platform**, with **Install License** on the **Enterprise License** card.
+Behind the proxy, XTM One must know which address the proxy reaches it from: `FORWARDED_ALLOW_IPS=172.18.0.1`, the gateway of the stack's network, under `xtm-one` in the override file ([step 4](/deploy/configure/xtm-one/#finish-the-setup-after-the-install)). The proxy keeps requests open for 300 seconds, since an agent's answer can take minutes. `/api/health/ready` answers `"status":"ok"` once the start is complete and PostgreSQL, Redis and the S3 bucket answer. The administrator signs in, adds the language model in **Administration** > **Settings** > **AI and models** > **Models**, or the engineer sets it as `LLM_PROVIDER_ANTHROPIC_API_KEY`, and the license goes in **Administration** > **Settings** > **Platform**, with **Install License** on the **Enterprise License** card.
 
 ### Add OpenCRQ
 
@@ -91,7 +91,7 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ## Where to go next
 
-- [Sign in the first time and keep an emergency account](/deploy/configure/first-access/), before you turn on single sign-on.
+- [Sign in the first time and keep an emergency account](/deploy/configure/first-access/), before you turn on single sign-on, which XTM One offers in its Enterprise Edition only.
 - [Configure OpenCRQ](/deploy/configure/opencrq/), to connect another tenant to OpenCTI and OpenAEV.
 - [Back up and restore](/deploy/operate/backup/), to keep the volumes and `.env` together.
 - [Deploy integrations across the platform with XTM Composer](/workflows/composer-rollout/), to run the integrations of OpenCTI and OpenAEV from their interface.

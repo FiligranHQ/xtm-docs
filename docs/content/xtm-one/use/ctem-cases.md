@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [soc-manager, soc-analyst, executive]
 owner: docs-xtm-one
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-10
 ---
 
 In continuous threat exposure management (CTEM), a case is one fix and the open issues it closes. XTM One opens a case when a signal about your organization passes the scope gate, then keeps it up to date on its own. You follow each fix from **New** through the CTEM loop to **Resolved** or **Accepted risk**. Cases are shared across your organization, and each one keeps the history of who changed what.
@@ -75,21 +75,25 @@ When every issue of a case is closed, **System** resolves the case, unless its r
 ::screenshot{id=xtm-one-ctem-cases-list alt="The Cases list of Hélène Marchetti on the Open scope: one Critical case, Upgrade Example Networks Example Edge Gateway to a fixed version, Unassigned, with the time of the last update and Group by at the top."}
 :::
 
-Each row gives the **Priority**, the **Fix**, the **Primary assets** it touches, whether an issue is in **KEV**, and the **Assets**. It also gives the **Owner**, the **Due** date, the date **Created**, the **Last change**, the **Status** and who the case **Waits on**. **To validate**, next to the priority of an open case, means the running version is not verified yet. The **Issues**, **Signals** and **Age** columns are hidden by default. The rows are sorted by priority, 25 per page, and you can export them as CSV.
+Each row gives the **Priority**, the **Fix**, the **Primary assets** it touches, whether an issue is in **KEV**, and the **Assets**. It also gives the **Owner**, the **Due** date, the date **Created**, the **Last change**, the **Status** and who the case **Waits on**. **To validate**, next to the priority of an open case, means the running version is not verified yet. The **Issues**, **Signals** and **Age** columns are hidden by default, and **Due** is hidden on a narrow screen. The rows are sorted by **Last change**, newest first, 25 per page, and you can export them as CSV. Click the **Priority** header to sort by priority instead. A saved view or a link that sets no sort also opens on **Last change**.
 
 A primary asset is proven when a person or OpenCRQ linked it to the asset. It is inferred when an inventory rule, a name match or the evidence ties it. When a case reaches inferred primary assets only, **Primary assets** reads their count, such as "2 inferred".
 
 For a **New** case that the CTEM loop has not asked to work yet, **Waits on** gives its place in the queue of the loop, such as "CTEM loop: queued 3/12". On hover, it says when the loop asks, such as "Asked by the next pass.": the most urgent first, by severity, then SLA. Each pass asks at most 100 cases, and asks again after 15 minutes when no run takes the case. After 3 asks, **Waits on** reads **Not queued: asks spent**: start the case by hand. The queue needs an active CTEM loop fleet.
 
+When the CTEM loop puts off a case to a later check, **Waits on** reads "Next check" and the day, so the case never looks abandoned. On hover, it gives the time and the step the loop then takes. A check that falls after the SLA due date shows in a warning tone, with "(after the SLA due date)" on hover. The case page and the Kanban cards give the same line with a clock icon, followed by "after SLA" when it applies.
+
+While the scoping of the CTEM loop finds the exposure unproven, the SLA of the case is indicative only. The case page and the Kanban cards read "Indicative SLA:" and the date, without a countdown. Such a case is never overdue, escalated or kept by **Overdue**. The SLA runs once the scoping proves the case affected. A case proven not affected never breaches its SLA either.
+
 **Closed** holds the resolved cases and the accepted risks. The cases in **Mitigated, watching** show in **All** only.
 
-The filters narrow the rows further: **Status**, **CTEM phase**, **Priority**, **Opened by**, **Signal type**, **Owner**, **Due**, **Waits on**, **Primary assets**, **KEV** and **Created**. In **Due**, **Overdue** keeps the open cases past their due date. **Accepted risk expiring** keeps the accepted risks that expire within 14 days. **Opened by** tells **A signal** from **A split**, and from the **Legacy** cases opened before signals. **Signal type** keeps the cases with a signal of that type, such as **New exposure**. Its **No signal** keeps the split and legacy cases. **Clear all filters** removes the search, the column filters and the **Mine**, **Unassigned**, **Overdue** and **Critical and high** toggles at once: the scope and the sort stay.
+The filters narrow the rows further: **Status**, **CTEM phase**, **Priority**, **Opened by**, **Signal type**, **Owner**, **Due**, **Waits on**, **Primary assets**, **KEV** and **Created**. In **Due**, **Overdue** keeps the open cases past their due date. **Accepted risk expiring** keeps the accepted risks that expire within 14 days. In **Waits on**, **A person** keeps the cases waiting on a decision, **Time (a scheduled check)** the cases put off to a next check, and **Stalled** the cases that nothing moves. **Opened by** tells **A signal** from **A split**, and from the **Legacy** cases opened before signals. **Signal type** keeps the cases with a signal of that type, such as **New exposure**. Its **No signal** keeps the split and legacy cases. **Clear all filters** removes the search, the column filters and the **Mine**, **Unassigned**, **Overdue** and **Critical and high** toggles at once: the scope and the sort stay.
 
 When no issue of your software is open, the list says **No open exposure on your software**. When an admin turned case opening off, it says **Case opening is off**. If OpenCTI or OpenAEV could not be read, the list says so, because open exposures there may be missing.
 
 ### Group, save and switch views
 
-- **Group by** gathers the rows by **Owner**, **Status**, **CTEM phase**, **Priority** or **Fix family**. **No grouping** goes back to one list.
+- **Group by** gathers the rows by **Owner**, **Status**, **CTEM phase**, **Priority** or **Fix family**, such as **Migrate cryptography** for the post-quantum cases. **No grouping** goes back to one list.
 - **Views** keeps the current list under a **Name of the view** when you click **Save view**. Views are saved in this browser only.
 - **Kanban view** shows every case as a card, in one column per status, or per CTEM phase when you group by phase. **List view** goes back to the rows.
 
@@ -121,7 +125,7 @@ An owner written as an email gives the case to the active account of that email.
 
 On the case page, the info button next to the owner opens **Why this owner**. It gives the reason, such as "Owner of the asset group Paris data center, which holds 3 of the 4 affected assets.", and the **Also involved** owners. "Set by a person." means that someone chose the owner. When no asset group or primary asset has an owner, it asks you to set an owner on the asset groups in :menu[CTEM > Inventory].
 
-An owner that a person sets or clears is kept: XTM One never routes that case again. Setting a person as owner also removes the team. The sweep of the cases gives an owner to the open cases that have none, and routes again the open cases whose owner XTM One chose.
+An owner that a person sets or clears is kept: XTM One never routes that case again. Setting a person as owner also removes the team. The sweep of the cases gives an owner to the open cases that have none, and routes again the open cases whose owner XTM One chose. A case that went to the default owner, a CTEM decider or nobody is routed again only when the owners of the asset groups or primary assets change. The **History** records an owner only when the sweep changes it.
 
 ### Follow the CTEM loop
 
@@ -216,18 +220,26 @@ Before the board meeting of Grand Meridian, the XTM One admin asks the Loop Orch
 
 ## Read a case
 
-The case page shows the fix as its title, with its status, its priority, **To validate** when it applies, and its owner. **Why this case needs attention now** opens the page.
+The case page shows the fix as its title, with its status, its priority, **To validate** when it applies, and its owner. **Why this case needs attention now** opens the page. Besides the reasons that raise its score, it names the highest severity of the case, **Development dependency only** when every issue comes from a development dependency, and the decision the case waits on. While the SLA is indicative, its **Due date** gives the due date of the case, not the SLA.
 
 The cards count the **Open issues** and the **KEV** ones, the **Max CVSS** and the **Assets**:
 
 - On a closed case, the first card reads **Open at source**, with how the case closed, such as "Case closed as fixed" or "Case closed, risk accepted".
-- **Max CVSS** is the score of the case, or else the highest of the open issues you can see. Without a score, it reads "-" with **Not scored**, or "Unknown: CVE facts not readable for you".
+- **Max CVSS** is the score of the case, or else the highest of the open issues you can see. XTM One reads the CVSS v4 score of an issue first, then v3, then v2. The card names the version and the source of the score, such as "CVSS v4 (OpenCTI), EPSS 94%", with the highest EPSS score of the case. Without a score but with an advisory severity, it reads that severity, such as "Severity: high (advisory)". Otherwise, it reads "-" with **Not scored**, or "Unknown: CVE facts not readable for you". The **Max CVSS** cells of the tables also give the version, such as "8.4 (v4)".
 - **Assets** counts the proven and the inferred primary assets, such as "1 proven primary asset, 2 inferred". When no asset matched, it gives what the case opened on, such as "No asset matched; opened on: Asset group".
 
-An upgrade case lists its **Running versions** and its **Affected assets**, side by side on a wide screen. **Running versions** gives each version of the product with its asset count and its **Sources**, and compares it with the fixed version when one is known:
+An upgrade case lists its **Running versions** and its **Affected assets**, side by side on a wide screen. **Running versions** gives each version of the product with its asset count and its **Sources**, and compares it with the fixed version when one is known. Its status reads **Below fix**, **Fixed or later** or **Not comparable**:
 
-- A dependency upgrade case, opened by a dependency alert on a repository, reads the package the alert names as its product. Its running versions include the language packages of the inventory, such as an npm or PyPI package of a repository. A server or operating system case leaves those packages out.
+- A dependency upgrade case, opened by a dependency alert on a repository, reads the package the alert names as its product. Its running versions include the language packages of the inventory, such as an npm or PyPI package of a repository. A server or operating system case leaves those packages out. Its **Manifest** column names the manifest files that declare each vulnerable version, with their dependency scope.
+- When the advisories of a package case name vulnerable ranges, each version is read against them. A version outside every range reads **Not affected**, and hovering the status names the advisories. The card reads "Upgrade target:" with the version to reach, and counts the assets that still run a version inside a vulnerable range, and those that run the fix of their range or later.
 - A version that a conclusive validation read on the hosts has the source **Validation**. When no inventory source reports the product, the card reads, for example, "A conclusive validation read Example Edge Gateway on 2 assets in 1 version.", and these versions are not compared with the fixed version.
+
+**Affected assets** gives each asset with its **Open issues**, **KEV**, **Max CVSS** and **Running version**, read from the asset inventory. An asset known under other names reads "Also named" with them, and **Search asset** finds it by any of its names. On a patch case, the list holds the assets still exposed, so it shrinks as the assets are patched:
+
+- **Show fixed assets** adds the assets that the inventory reads on the fixed version or later.
+- An asset of the case that runs none of the affected products reads **Not affected: product not seen**. It is set apart, behind **Show assets not affected**, and left out of the count and of the ticket.
+- **Version synced** gives the date of the newest inventory reading. On hover, it names its source, and an older reading that disagrees. Without a reading of the product, it gives when each source last saw the asset.
+- The running version reads "Product not seen on this asset", "Not in the inventory", or "Several matches" when several inventory assets carry the name.
 
 **Named in evidence, not in inventory** lists the assets that host a source named in the evidence of a signal, but that the asset inventory does not hold. Type in **Search asset** to find one. These assets do not count in **Assets**, and the card is hidden when there are none. A signal that names a machine by its MAC address or by an external reference, as an OpenAEV asset does, ties it to the inventory asset with that MAC address or external ID, whatever its name: that signal lists no asset here.
 
@@ -248,6 +260,30 @@ The sections of the CTEM loop follow, in its order: **Scoping**, **How it would 
 - **Expected loss** gives what OpenCRQ prices for the risk scenarios of the case: **Before the fix**, **After the plan (simulated)**, and the **Loss avoided** between the two. Once the re-test passes and the scenarios are priced again, **After the re-test** replaces the simulation, with "Re-priced on" and the date. **Open the scenario in OpenCRQ** opens it. The CTEM loop agents record these figures. Without access to OpenCRQ, the section reads "Expected loss figures exist in OpenCRQ: restricted to OpenCRQ readers".
 - **Re-test and closure** holds the decisions to close a case without a re-test, or to accept a residual risk beyond the cap of the policy.
 
+**Remediation decision** shows the options of the decision as cards, except while you can answer it, when the decision card lists them. Each card has the option as its title, then its facts, such as **Residual risk**, **Time to apply**, **Pre-approved runbook**, **Not priced** or **Before applying**. A chip warns when an option **Applies beyond this case** or is **Not undone by reopening the case**. Once the decision is answered, the chosen card reads **Chosen** and the others are dimmed. A free-text answer dims them all: its record reads **Answered in free text** in **Option chosen**, and quotes the **Answer given**. Every decision of the case then reads **Being applied** while a run applies it, or **Not applied** when that run failed.
+
+### Chat with the fleet about a case
+
+When an active fleet runs the case, **Chat**, on the case page, opens a new conversation with the orchestrator of that fleet. The conversation is bound to the case, so each of your questions carries it, and nothing is sent until you write. Hover **Chat** to read the name of the agent, such as "Chat about this case with Loop Orchestrator".
+
+The button is hidden when no fleet runs the case. It is disabled, with the reason on hover, when AI is turned off, when the fleet has no orchestrator, or when you cannot chat with its agent. An agent built for automations only cannot chat either. See [Ask the agents](/xtm-one/use/chat/).
+
+### Read a post-quantum case
+
+XTM One opens one post-quantum readiness case per asset group whose endpoints a quantum computer would break. The attack surface reading finds them: a classical-only key exchange, a protocol below TLS 1.2, or certificate debt such as an RSA key below 3072 bits. The case reads, for example, "Post-quantum readiness of Paris data center: migrate 3 endpoints", and its fix family is **Migrate cryptography**.
+
+**Cryptographic components** lists the components that the discovery sources found on the assets of the case, the quantum-vulnerable first. Each one gives its **Asset**, whether a quantum computer breaks it in **Quantum**, its **Kind** and its **Source**. The card counts the components a quantum computer would break, or reads "No component on these assets is known to be quantum-vulnerable."
+
+**Data context** sets how long the data behind each asset group must stay confidential, which prices the case in OpenCRQ:
+
+:::steps
+1. Click **Suggest from data labels**. XTM One reads the labels that Microsoft Purview puts on the data stores of the assets, and suggests a value per asset group.
+2. Check or change the **Sensitivity lifetime (years)** and the **Decryption horizon (years)** of each group, from 0 to 100. The horizon is 8 years by default. A group with an empty lifetime is left out. Under a group, the link to the data stores behind it lists their labels.
+3. Click **Confirm and price in OpenCRQ**. XTM One writes the longest lifetime and the shortest horizon to the harvest-now, decrypt-later risk scenario of the case in OpenCRQ.
+:::
+
+Nothing reaches OpenCRQ before you confirm. When the case links no single harvest-now, decrypt-later scenario, link one in OpenCRQ, then confirm again. **Read the labels again** refreshes the suggestion, and the card lists the data stores that map to no asset. Without a data-security platform, the card says so, and the lifetime stays as entered in OpenCRQ. The **History** records "Recorded the data context".
+
 ### Check the version match before you decide
 
 On an upgrade case, the remediation decision and the mobilization decision start with a version match line, such as "Version match: running 10.2.1 on 3 asset(s); affected unknown: OpenCTI holds no affected versions; fixed 10.2.9." The line gives the versions your assets run, the affected range OpenCTI holds, and the fixed version. When no inventory source reports the product, XTM One reads the version that the signals of the case report, else the versions that a conclusive validation read on the hosts.
@@ -263,7 +299,11 @@ When an upgrade case moves to a higher fixed version, for example on an alert of
 
 The **Issues** table gives each issue with its **Source**, **CVSS**, **EPSS**, **KEV**, **Assets**, **Re-test**, **Fixed version** and **State**. Type in **Search CVE** to find one, and filter the **Source**. Its CSV export gives the **Signal type** of each signal.
 
-The **History** groups every change by CTEM phase, with its actor: **System**, a person, or **Agent**. It records the creation, the signals and issues, the changes of status, owner and due date, the splits, the merges, the expected loss and the notes.
+The **History** groups every change by CTEM phase, with its actor: **System**, a person, or **Agent**. It records the creation, the signals and issues, the changes of status, owner and due date, the splits, the merges, the expected loss and the notes. An event about an issue or a signal names it, such as by its CVE. A note reads as formatted text, and its **References** list names the runs, work items, decisions and cases it cites. Other events include:
+
+- "Asked the loop to run again", when a person or a supervising run asks the CTEM loop to work the case again, such as after an approved re-scope.
+- "Asked for evidence", "Evidence received" and "Evidence request closed", with "Case closed by the platform" when the case closing ended the request. The **Evidence requests** of **Scoping** read the same.
+- On a post-quantum case, "Compliance deadline at risk" or "Compliance deadline overdue", with the requirement, its deadline and the endpoints that still owe it.
 
 If a link opens **Case not found**, the case does not exist, or none of its issues or signals is visible to you.
 

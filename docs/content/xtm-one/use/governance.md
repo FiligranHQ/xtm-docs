@@ -8,9 +8,9 @@ owner: docs-xtm-one
 last_reviewed: 2026-11-26
 ---
 
-The **Governance & Risk** page of XTM One answers the questions a CISO gets from the board: are we where we said we would be, which risks did we accept, and how fast do we close exposures? It draws your exposure posture over the last 90 days against the posture target your organization set, and shades the gap. It lists the CTEM cases waiting for a decision and counts those whose risk was accepted. It places the accepted risks of the prioritization policy by the days left before they expire, the expired ones in red. Last, it measures how long the steps of the CTEM loop take. The page reads the posture history, the organization profile and the history of the cases, and never calls a model. The posture itself is explained in [Read the home dashboard](/xtm-one/use/dashboard/#read-the-exposure-posture).
+The **Governance & Risk** page of XTM One answers the questions a CISO gets from the board: are we where we said we would be, which risks did we accept, and how fast do we close exposures? It draws your exposure posture over the last 90 days against the posture target your organization set, and shades the gap. It lists the CTEM cases waiting for a decision and counts those whose risk was accepted. It holds your TLS endpoints against the dated post-quantum cryptography requirements, with an evidence file for an audit. It places the accepted risks of the prioritization policy by the days left before they expire, the expired ones in red. Last, it measures how long the steps of the CTEM loop take. The page reads the posture history, the organization profile, the signals and the history of the cases, and never calls a model. The posture itself is explained in [Read the home dashboard](/xtm-one/use/dashboard/#read-the-exposure-posture).
 
-::screenshot{id=xtm-one-governance-posture-target alt="The Governance & Risk page of Hélène Marchetti: above the title, the red badge 46 points below the target of 75; the exposure posture of 29, Critical, and the posture target of 75; the Posture against target chart on the five band zones with the dashed Target 75 line and a single day, Trend after 2 days of history; the Decisions and accepted risks card with no case yet; then the titles of the Accepted risks and SLA adherence cards."}
+::screenshot{id=xtm-one-governance-posture-target alt="The Governance & Risk page of Hélène Marchetti: above the title, the red badge 46 points below the target of 75; the exposure posture of 29, Critical, and the posture target of 75; the Posture against target chart on the five band zones with the dashed Target 75 line and a single day, Trend after 2 days of history; the Decisions and accepted risks card with no case yet; the Post-quantum compliance card, waiting for the first post-quantum readiness pass; then the titles of the Accepted risks and SLA adherence cards."}
 
 ## Before you start
 
@@ -57,6 +57,46 @@ Before any day is recorded, the card says "No posture recorded yet: the first da
 - **Open the decisions waiting** opens the **Cases** list on **Waiting for decision**.
 
 With no decision waiting and no accepted risk, the card says "No decision waiting and no accepted risk." Before any case exists, it says that cases appear when a signal matches your scope or when open issues on your software share a fix. To decide on a case or accept its risk, see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+
+## Check the post-quantum compliance deadlines
+
+The **Post-quantum compliance** card, under **Decisions and accepted risks**, tells an auditor or the board where your TLS endpoints stand against five dated cryptography requirements. It reads what XTM One already stored: the post-quantum readiness of each asset group, found by the attack surface pass, and the TLS probes that OpenAEV measured. It computes nothing new and never calls a model. The info button next to its title sums it up: a requirement is at risk when open debt remains within a year of its deadline.
+
+| Requirement | Authority | Deadline | What the endpoints owe |
+| --- | --- | --- | --- |
+| TLS 1.2 minimum and TLS 1.3 support on every server | NIST SP 800-52 Rev. 2 (US federal) | 1 January 2024 | A protocol below TLS 1.2 |
+| No ECDSA P-256 certificate authority in a presented chain | Google Chrome root program | 15 March 2027 | An ECDSA P-256 authority in the certificate chain |
+| Quantum-vulnerable key establishment and signatures deprecated | NIST IR 8547 (US federal) | 31 December 2030 | A classical-only key exchange, or certificate debt |
+| Quantum-resistant key exchange used exclusively by web servers and cloud services | NSA CNSA 2.0 | 31 December 2033 | A classical-only key exchange |
+| Quantum-vulnerable key establishment and signatures disallowed | NIST IR 8547 (US federal) | 31 December 2035 | A classical-only key exchange, or certificate debt |
+
+Certificate debt is an RSA key below 3072 bits, or an ECDSA P-256 authority in the chain. An endpoint owes a requirement while the readiness case of its asset group is open, or while no case holds its group yet. A resolved case clears the group. A group whose case is an accepted risk is counted apart.
+
+Each row gives:
+
+- **Requirement**: its title, with its authority under it.
+- **Deadline**: the date, and under it the days left, "Due today" or the days past the deadline, such as "337 days left" or "12 days past the deadline". A requirement that is ready, or not read yet, shows the date alone.
+- **Status**, the most urgent first:
+
+  | Status | Meaning |
+  | --- | --- |
+  | **Overdue** | Endpoints still owe the requirement, and its deadline has passed |
+  | **At risk** | Endpoints still owe it, and its deadline is 365 days away or less |
+  | **Migrating** | Endpoints still owe it, and its deadline is more than 365 days away |
+  | **Ready** | No endpoint owes it |
+  | **Not read yet** | No TLS endpoint was read yet |
+
+  "Partial: read again on the next pass" under the status of the Chrome requirement means that a group was read before XTM One counted the P-256 authorities apart: its next pass completes the count.
+- **Open endpoints**: how many endpoints still owe it, with "2 accepted" under the count when accepted risks cover some.
+- **Cases**: the asset groups whose readiness case is still open, and "3 open cases", or "None open".
+
+Click a row to open the first open case it lists. Type in **Search requirement** to find a requirement, an authority or an asset group, and filter on **Status**.
+
+When a requirement turns **At risk** or **Overdue**, each open readiness case that covers it records "Compliance deadline at risk" or "Compliance deadline overdue" in its **History**, once per requirement and status. XTM One also raises an event, so that the fleet that runs the case files a decision on it: see [Read a post-quantum case](/xtm-one/use/ctem-cases/#read-a-post-quantum-case).
+
+**Export evidence**, next to the title, downloads a JSON file for an audit, such as `pqc-compliance-evidence-20260412-0900.json`, and "Evidence exported" names it. The file holds the view, the endpoints listed for each asset group, the probes that OpenAEV measured, and the history of every case behind it.
+
+Before the first readiness pass, the card says "No TLS endpoint read yet: the requirements are judged after the first post-quantum readiness pass", with no export. The pass runs when the attack surface pass is on in the [organization profile](/xtm-one/administer/organization-profile/), on an attack surface integration such as Shodan or Censys.
 
 ## Check the accepted risks
 

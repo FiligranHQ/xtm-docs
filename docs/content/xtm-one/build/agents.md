@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti]
 personas: [ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-10
 edition: ee
 migrated_from:
   - xtm-one:/usage/agents/
@@ -18,7 +18,8 @@ An AI agent is an assistant focused on one job: its persona says what it does an
 ## Before you start
 
 - AI is switched on and the platform runs the Enterprise Edition. Otherwise **Create New Agent** shows why it is unavailable.
-- Any user can create an agent: it is private to its creator until shared. Only an administrator can make an agent **Company-managed agent** (open to every user, editable by administrators only).
+- You hold the **Create agents** capability. Without it, the buttons that create an agent are hidden, such as **New Agent** and **Import**, and XTM One refuses to create, copy or import one. You get the capabilities of your groups' roles, else those of the platform default role, which holds them all until an administrator narrows it. Administrators hold every capability. See [How access works in XTM One](/xtm-one/concepts/access/).
+- A new agent is private to its creator until shared. Only an administrator can make an agent **Company-managed agent** (open to every user, editable by administrators only).
 - The integrations the agent acts through are connected. An OpenCTI registered with XTM One is already an integration, named after the platform, for example **OpenCTI - Cyber Threat Intelligence Platform**: see [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
 - The knowledge bases it searches exist and hold their documents: see [Give agents your documents with knowledge bases](/xtm-one/build/knowledge-bases/).
 
@@ -80,6 +81,8 @@ By default, an agent that may write to OpenCTI does not change the knowledge dir
 
 Out of edit mode, the card reads **Writes: Live** or **Writes: Draft only** under the integration when the agent does not inherit. A read-only integration never writes, whatever **Writes** says.
 
+Out of edit mode too, the icon at the end of each bound integration gives its state, and its tip says why it is not connected. When the integration cannot serve the agent, a line under it says why, such as "You have not connected your own account on this integration yet.", or adds "Ask an administrator to authorize it." when you cannot. Its button signs in from the card when you may: **Authorize**, **Re-authorize**, or, for your own account, **Connect your account with** followed by the provider. Otherwise, **Open the integration** opens its page.
+
 An agent that works in a draft stays in it when it consults another agent, hands it a background task or passes it the conversation: that agent reads and writes in the same draft. A draft holds knowledge only, not the platform's settings: while the agent works in one, its tools refuse to change the entity type settings, vocabularies, status templates, decay and retention rules or exclusion lists of OpenCTI, and write nothing. Reading them stays open.
 
 Knowledge bases start read-only too: under **Configuration** > **Knowledge**, each bound knowledge base reads **Read-only (search only)** until you turn on writing for it.
@@ -109,9 +112,13 @@ A new agent is private. To let a group use it:
 4. If XTM One shows **Before you save**, read who newly gets what, and confirm.
 :::
 
-The members find the agent in their **Agents** list and can chat with it at once. Sharing lends what the agent carries: they run it with its integrations, MCP servers and custom tools, and with the knowledge bases, skills and prompts attached to it, even those not shared with them. **Before you save** lists them all. With a platform-managed integration such as the registered OpenCTI, each member still reads only what their own OpenCTI rights allow.
+Adding a group or a person needs the **Share with groups and people** capability; the grants already saved stay, whatever your roles.
 
-Your personal integrations bound to the agent are lent too: the members act with your account wherever the agent runs, in chats, assignments, flows and channels. Under the sharing card, **Lent to the people this agent is shared with** has one switch per integration. Turn one off to withhold it: their chats then use their own integration of the same provider, and the runs they start go without it. **Before you save** offers the same choice with **Don't lend it through this agent**. Anyone who can edit the agent withholds an integration; only you lend it again. Levels, company-managed agents and the confirmation are explained in [Share agents and resources](/xtm-one/build/sharing/).
+The members find the agent in their **Agents** list and can chat with it at once, when their roles hold **Chat with agents**. Sharing lends what the agent carries: they run it with its integrations, MCP servers and custom tools, and with the knowledge bases, skills and prompts attached to it, even those not shared with them. **Before you save** lists them all. With a platform-managed integration such as the registered OpenCTI, each member still reads only what their own OpenCTI rights allow.
+
+A private agent spends its owner's agentic quota, whoever uses it: the chats and runs of the people you share it with count against your quota and your groups' limits, never theirs. A company-managed agent spends the quota of each person who uses it. Administrators set the quotas in [Settings](/xtm-one/administer/settings/#usage-and-quotas).
+
+Your personal integrations bound to the agent are lent too: the members act with your account wherever the agent runs, in chats, assignments, flows and channels. Under the sharing card, **Lent to the people this agent is shared with** has one switch per integration. Turn one off to withhold it: the agent then runs without it for them, in their chats and in the runs they start, and nothing takes its place. **Before you save** offers the same choice with **Don't lend it through this agent**. Anyone who can edit the agent withholds an integration; only you lend it again. Levels, company-managed agents and the confirmation are explained in [Share agents and resources](/xtm-one/build/sharing/).
 
 On a company-managed agent, an administrator can also turn on **Hide activity from non-admins** in **Configuration** > **General**: the agent's runs, traces, work items and shared state are then visible only to administrators and to its owner. The other users still use the agent and see the runs made as them.
 
@@ -119,7 +126,7 @@ When the agent's owner loses access to a bound integration, for example because 
 
 ## Give it to another person
 
-When a colleague takes over the agent's work, transfer the agent to them: they become its owner, and its assignments follow it. The owner of a personal agent can transfer it, and an administrator can transfer any agent. Nobody transfers a built-in agent or an agent of Platform Health: duplicate it, then transfer the copy.
+When a colleague takes over the agent's work, transfer the agent to them: they become its owner, and its assignments follow it. The owner of a personal agent can transfer it, and an administrator can transfer any agent. Nobody transfers a built-in agent: duplicate it, then transfer the copy. An agent of Platform Health can be neither transferred nor duplicated.
 
 :::steps
 1. On the agent's page, click **More actions**, then **Transfer ownership**.
@@ -201,7 +208,7 @@ She shares it with the **CTI team** group, and Hélène Marchetti binds it to `c
 
 ## Give it recurring work with an assignment
 
-An assignment is a task the agent runs on its own: a prompt, and a trigger that says when. An agent can carry several, each with its own history of runs.
+An assignment is a task the agent runs on its own: a prompt, and a trigger that says when. An agent can carry several, each with its own history of runs. Creating one needs the **Create automations** capability.
 
 :::steps
 1. On the agent's **Overview**, click **Add Assignment**. The **New Assignment** panel opens.
@@ -209,7 +216,7 @@ An assignment is a task the agent runs on its own: a prompt, and a trigger that 
 3. Choose the trigger:
    - **schedule**: on a cron expression. Pick a preset, such as **Monday at 9 AM**, or type it in **Custom cron**. The expression is read in Coordinated Universal Time (UTC), not in your time zone: Monday 08:00 in Paris is `0 6 * * 1` in summer and `0 7 * * 1` in winter.
    - **webhook**: when another tool calls the assignment's own URL, generated after creation. See [Start an agent from another tool with a webhook](/xtm-one/use/webhook-triggers/).
-   - **Event**: when a bound integration reports an event, such as a new email, a Slack message, or a Jira issue created, assigned or moved to another status. Offered only when one of the agent's integrations sends events: pick it in **Integration**, then the event in **Event Type**. XTM One reads Jira every minute, from the moment the assignment exists, and runs once per change. Jira can also call XTM One as soon as an issue changes: see [Advanced tuning](/reference/xtm-one/configuration/#advanced-tuning) in the configuration reference.
+   - **Event**: when a bound integration reports an event, such as a new email, a Slack message, or a Jira issue created, assigned or moved to another status. Offered only when one of the agent's integrations sends events: pick it in **Integration**, then the event in **Event Type**. XTM One reads Jira every minute, from the moment the assignment exists, and runs once per change. Jira can also call XTM One as soon as an issue changes: see [Advanced tuning](/reference/xtm-one/configuration/#advanced-tuning) in the configuration reference. Once its calls arrive, XTM One reads Jira every 15 minutes only, as a safety net.
    - **manual**: only when someone clicks **Run Now**. Manual input fields, shown in a form at each run, are added later under **Input Parameters**. A **Select** field lists its choices in **Options**: press Enter after each one. Its **Default value** is one of them, or **No default**.
    - **Work item**: the agent's inbox, which picks up the work items due for this agent. See [Give agents recurring work](/xtm-one/use/work-items/).
    - **CTEM signal**: when the CTEM loop records a signal or its scope gate changes the signal's verdict. In **Starts a run when a signal is**, pick **Recorded**, **Triaged** or **Recorded or triaged**. The optional **Trigger path**, **Verdict**, **Lens**, **Subject kind** and **Source** narrow the signals; left empty, each takes **Every signal**. The agent reads the signal with `list_ctem_signals`, within the permissions of the identity it runs as. A signal recorded by an integration reaches only an assignment that runs as an administrator. Offered only when the platform runs in its XTM One mode.
@@ -290,6 +297,40 @@ To show what the brief is worth, Sophie opens **Configuration** > **Outcomes**, 
 The General Assistant builds agents too. Describe the agent in the chat: it creates it with its model, tools, read-only integrations and knowledge bases in one step, lists the integrations it bound, and runs it once on a prompt so you see an answer before anything is scheduled. To try an agent that sends or writes, ask for a dry run: its reads run live, and each write is logged and answered as not executed. It can also share an agent with a group or with named colleagues who have an account. It acts as you, with the same checks as the screens.
 :::
 
+## See who uses it
+
+The **Adoption** view of an agent's **Observability** tab says who uses the agent, how much, and who has access but does not use it. Check it once you have shared the agent, before you change its persona or its sharing. It reads what is already recorded: it starts no run and calls no model.
+
+:::steps
+1. On the agent's page, open **Observability**, then **Adoption**. The tab is there for the agent's owner, the administrators and the people it is shared with in **Full access (incl. chats)**.
+2. Pick the window: **7D**, **30D** (the default), **90D**, **6M** or **1Y**.
+3. Read the cards, then who is behind them in the lists.
+:::
+
+::screenshot{id=xtm-one-build-agents-adoption alt="The Adoption view of the Velvet Harbor watcher's Observability tab on 30D: one active user of the two people with access, her messages and conversations, no rating yet, the cost per request and the agentic executions, then the daily activity, and Camille Roux in Top users."}
+
+The people with access are the agent's owner, the people and the members of the groups it is shared with, active accounts only. On a company-managed agent open to every user, they are every active account, and **Active users** reads **Every user may use it**.
+
+| Card | What it counts over the window |
+| --- | --- |
+| **Active users** | The people who sent the agent at least one message, out of the people with access, and the change against the previous window. |
+| **Adoption rate** | The share of the people with access who were active. |
+| **New users** | The people whose first message to the agent falls in the window. Under it, how many used it before and not since. |
+| **Not using it** | The people with access who sent it no message. |
+| **Messages** | The messages people sent to the agent, their conversations, and the change against the previous window. |
+| **Avg messages / user** | The messages per active user. Messages of a conversation with no account behind it are counted apart, such as "Plus 3 anonymous messages". |
+| **Satisfaction** | The share of positive ratings among the agent's rated answers, with how many ratings and comments. |
+| **Avg cost / request** | The model cost of the agent's traces, divided by their number. Hidden when the deployment hides costs. |
+| **Agentic executions** | What the agent counted against the agentic quotas. Quotas count by period, monthly by default, so the card adds whole periods, "Since" the first day of the first one. |
+
+**Daily activity** draws the messages and the active users of each day, in Coordinated Universal Time (UTC). **Top users** and **Least active users** rank the five most and least active people by messages. On a private or shared agent, **Not using it** names up to 50 people with access, each with "Last used" and the date, or "Never used"; on a company-managed agent open to every user, it gives only their number. **Channels** splits the messages by where they were sent, such as the chat or a messaging app, and **Users** lists the active people, up to 500, with their messages, conversations, ratings, last and first use. Through the API, the view is `GET /api/v1/agents/{id}/adoption?period=30d`.
+
+:::example[Sophie Laurent checks that the CTI team uses the watcher]
+On 12 April 2026, Sophie Laurent shares the Velvet Harbor watcher with the **CTI team** group. In the afternoon, she wants to know whether the analysts use it: she opens the watcher, then **Observability** > **Adoption**, and keeps **30D**.
+
+**Top users** puts Camille Roux first, with her two conversations of the morning: whether 203.0.113.10 is known, and what changed in Velvet Harbor's infrastructure. **Satisfaction** reads "0 ratings, 0 comments": nobody has rated an answer yet. Sophie asks the CTI team to rate each answer with **Helpful response** or **Not helpful**, which tells her what to change in the persona. A month later, she opens **Adoption** again to read the ratings, and **Not using it** for the analysts who never asked it anything.
+:::
+
 ## Let Platform Health improve it
 
 Platform Health is the platform's built-in supervisor. Its own agents read the agents you opt in: they diagnose them from their conversations, ratings and costs, consolidate their memories, and measure a better persona, skill or assignment prompt on copies before proposing it. Nothing changes on your agent until one of its managers approves a proposal.
@@ -331,6 +372,7 @@ A few days later, the row reads "1 proposal awaits approval". In **Proposals and
 | **Value** | What the agent returns, then what one run may spend. Its **ROI** comes first ([Count what an agent produces](#count-what-an-agent-produces)), then the caps on a run's spend. Lowering a limit is open to whoever edits the agent; raising one above the platform's own is an administrator's. See [Limit what an agent run may spend](/xtm-one/use/run-budgets/). |
 | **Versioning** | Every version of the persona and the tracked settings, to compare and roll back. |
 | **Memory** | What the agent learned, for the people who can manage it. |
+| **Observability** | For the people who can read its chats. **Performance**, the default view, gives the agent's traces, cost, latency, error rate and feedback over the last 7 days, its recent traces and its cost by model. **Adoption** says who uses it: see [See who uses it](#see-who-uses-it). |
 | **Chats**, **Delegations** | Its conversations, and the work it sent to or received from other agents. A conversation opens read-only, drawn as in the chat, with **Back to Chats** above it. |
 | **Feedback** | Every rating and comment given on its answers and runs, for the people who can manage it. |
 | **Activity** | Its run history, to spot failures. |

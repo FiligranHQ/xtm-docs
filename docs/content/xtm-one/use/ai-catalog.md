@@ -18,13 +18,14 @@ The **AI Catalog** is the library of AI resources published on your XTM One plat
 
 - An administrator has turned the catalog on with `AI_CATALOG_ENABLED=true`: see the **Advanced tuning** section of the [configuration reference](/reference/xtm-one/configuration/). Until then, the catalog is not offered.
 - Adding a resource to your account needs AI switched on.
+- Adding an agent takes the **Create agents** capability; adding an MCP server or a custom tool takes **Create integrations and tools**. The roles of your groups give them, and the built-in `Default` role holds them all until an administrator narrows it. The catalog still shows **Add to my account** without them: XTM One refuses the copy and names the missing capability. See [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Browse and review
 
 :::steps
 1. Click **AI Catalog** in the top bar. The catalog opens in a new tab.
 2. Choose **All**, or one category: **Agents**, **Skills**, **Prompts**, **MCP Servers** or **Tools**.
-3. Search by name or description. Each card shows the resource's name, a short description, its tags and who shared it.
+3. Search by name or description. Each card shows the resource's name, a short description (an MCP server's transport), up to three of its tags and the last person who changed it.
 4. Open a resource to review it before you add it:
 
    | Resource | What its page shows |
@@ -33,7 +34,7 @@ The **AI Catalog** is the library of AI resources published on your XTM One plat
    | Skill | Its content |
    | Prompt | Its full text |
    | MCP server | Its transport, its command or URL with its arguments, and the tools it exposes |
-   | Custom tool | Its input parameters, its JavaScript code, its size and its timeout |
+   | Custom tool | Its input parameters, its code and runtime (JavaScript or Python), its number of lines and its timeout |
 
 :::
 
@@ -46,8 +47,8 @@ The **AI Catalog** is the library of AI resources published on your XTM One plat
 :::steps
 1. On the resource's page, click **Add to my account**. For an agent, the button opens **Install Agent**.
 2. For an agent, give your copy a **Name**, then pick, for each integration it uses, one of your connected integrations. Company-managed integrations are connected for you. You can skip and connect one later.
-3. Click **Install**. **Installed successfully** confirms it, and lists what your copy does not carry or carries only in part, with the reason.
-4. Click **Open agent** to finish its setup, or **Set values in Variables** when it names variables to fill.
+3. Click **Install**. When your copy carries everything, XTM One confirms with **Installed successfully** and opens it. Otherwise, the **Installed successfully** window counts, kind by kind, the parts your copy does not carry or carries only in part, with the reason, and names the variables that need a value.
+4. In that window, click **Open agent** to finish its setup, or **Set values in Variables** when it names variables to fill.
 :::
 
 What is copied depends on the kind of resource:
@@ -55,22 +56,24 @@ What is copied depends on the kind of resource:
 | Resource | What your account gets |
 | --- | --- |
 | Agent | A usable agent. Its assignments are installed disabled: turn on the ones you want |
-| Skill, prompt | A copy of your own |
-| MCP server | A copy without its secrets: configure its environment values and credentials, which the catalog shows masked |
-| Custom tool | A copy, which may need setup |
+| Skill, prompt | A copy of your own. A skill's copy that has content starts its version history with an `Initial version` |
+| MCP server | A copy without its secrets: configure its environment values and credentials, which the catalog shows masked. A stdio server is refused while the platform turns stdio servers off, which it does by default: see [Connect an MCP server](/xtm-one/build/mcp-servers/) |
+| Custom tool | A copy, which may need setup. Its version history starts with `Installed from the catalog`: see [Compare and restore versions of a tool](/xtm-one/build/tools/#compare-and-restore-versions-of-a-tool) |
+
+An agent that uses one of its publisher's own stdio MCP servers cannot be added while stdio servers are off: the installation stops and names the server.
 
 Company-managed resources you can use are bound as they are, not copied. A resource restricted to a group you are not in is left out (an MCP server, a custom tool, a skill, a prompt), recreated empty (a knowledge base), or replaced by your own (an integration).
 
 ## What an agent's copy never carries
 
-Nothing is left out silently: the end of the installation names each part, and the agent's page shows a notice until its variables have values.
+At the end of an agent's installation, XTM One counts, kind by kind, the integrations, knowledge bases, MCP servers, custom tools, skills, prompts, handovers and channel settings left out or copied in part. It never names them. The agent's page shows a notice until its variables have values. The sharing, run-as identity, **Writes** choices and run budget in the list below are not reported there.
 
 - The publisher's own integrations, channel bots, sharing, run-as identity and handovers. Connect your own integrations; set handovers on your copy.
 - The publisher's **Writes** choice on each OpenCTI binding: your copy follows the **Live writes** setting of the OpenCTI integration it uses. That setting is off by default: writes then go to a draft for review. See [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
 - Knowledge bases not shared with you, recreated empty: add their documents.
 - The values of secret variables: the variables are created in your account, and you fill them.
 - A run budget above what applies to you: it is lowered to your limits. See [Set what one agent run may spend](/xtm-one/use/run-budgets/).
-- The code of the publisher's personal custom tools, unless they chose to include it.
+- The publisher's personal custom tools: only the company-managed tools you may use are bound. The publisher's choice to include their code affects only **Download JSON**.
 
 To publish your own agent, switch on **Include in AI Catalog** on its configuration: see [Share agents and resources](/xtm-one/build/sharing/). Only an administrator publishes a company-managed agent.
 
@@ -83,7 +86,7 @@ On 12 April 2026, Julien Bernard, SOC manager at Grand Meridian Hotels, wants an
 | Slack integration | His own Slack integration, connected to the Grand Meridian workspace |
 | Microsoft Teams integration | Skipped, to connect later |
 
-**Installed successfully** lists the handovers his copy does not carry, and the variable `SOC_ESCALATION_EMAIL`, which needs a value. He clicks **Set values in Variables**, fills it, opens the agent and turns on its assignment, which was installed disabled.
+**Installed successfully** says that one integration was not connected and how many handover agents his copy does not carry, and lists the variable `SOC_ESCALATION_EMAIL`, which needs a value. He clicks **Set values in Variables**, fills it, opens the agent and turns on its assignment, which was installed disabled.
 :::
 
 ## What's next

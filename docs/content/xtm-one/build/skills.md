@@ -27,13 +27,14 @@ A platform engineer can cap how much one load returns and how many skills one ru
 
 - Skills are an AI area: the platform runs the Enterprise Edition and AI is switched on. Without the Enterprise Edition, **Add Skill** opens the Enterprise Edition notice; with AI switched off, it is disabled.
 - Any user can create a private skill. Only an administrator can make it **Company-managed skill** (shared with all users, editable by administrators only).
+- Sharing a skill with a group or with people takes the **Share with groups and people** capability, from a role of one of your groups; see [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Add a skill
 
 :::steps
 1. Open :menu[Agent Studio > Skills] and click **Add Skill**. The **Create Skill** page opens.
 2. Choose the **Source Type**:
-   - **From URL**: paste the **Skill URL** of a `SKILL.md` file. XTM One keeps the skill in sync with it (see [Keep a skill up to date](#keep-a-skill-up-to-date)). For a file in a private GitHub repository, pick a connected GitHub integration under **Private repository access (optional)**, and optionally a **Tracked branch (optional)**: empty follows the default branch, a branch name follows that branch, a commit SHA pins one version.
+   - **From URL**: paste the **Skill URL** of a `SKILL.md` file. XTM One fetches it again while the skill is enabled (see [Keep a skill up to date](#keep-a-skill-up-to-date)). Editing its content in **Instructions** detaches the skill from the URL: it is no longer fetched. For a file in a private GitHub repository, pick a connected GitHub integration under **Private repository access (optional)**, and optionally a **Tracked branch (optional)**: empty follows the default branch, a branch name follows that branch, a commit SHA pins one version.
    - **Paste Content**: paste the instructions in **Skill Content (markdown)**.
    - **Upload File**: a `.md` or `.txt` file.
 
@@ -44,7 +45,7 @@ A platform engineer can cap how much one load returns and how many skills one ru
 
 ::screenshot{id=xtm-one-build-skills-catalog alt="The Instructions tab of the skill write-a-sigma-rule: its frontmatter with the name and the description agents choose it by, above the four steps of the procedure, with Edit to change the SKILL.md content."}
 
-To bring several skills at once, **Import Package** on the list takes a `.zip`. XTM One reads it first and shows the skills it found, the files it ignored and why, and a checkbox per skill. For a skill whose name you already have, choose **Skip** (the default), **Replace** or **Import as new**. Each skill is imported on its own, so one that fails does not undo the others. **Import Package** also takes a single `SKILL.md`: it is imported at once, without this review, and refused when you already have a skill of that name.
+To bring several skills at once, **Import Package** on the list takes a `.zip`. XTM One reads it first and shows the skills it found, the files it ignored and why, and a switch per skill. For a skill whose name you already have, choose **Skip** (the default), **Replace** or **Import as new**. **Replace** keeps your skill's history in **Versioning** and adds the imported content as one new version; a skill the import creates starts with the history the package carries, which a package from **Export** includes. Each skill is imported on its own, so one that fails does not undo the others. **Import Package** also takes a single `SKILL.md` (or another `.md`, `.markdown` or `.txt` file): it is imported at once, without this review, and refused when a skill of that name is already visible to you, yours, shared with you or company-managed (any skill, for an administrator).
 
 ## What a package brings with it
 
@@ -69,15 +70,15 @@ A skill's page has five tabs:
 
 | Tab | What it is for |
 | --- | --- |
-| **Catalog** | Name, description, compatibility, tags, the URL and its credential, the **License**, and two switches. **Enabled** off: the skill is no longer given to any agent, at once, even in a running conversation. **Hide from chat**: the skill stays out of chat contexts but remains available to agents. |
+| **Catalog** | Name, description, compatibility, tags, the URL and its credential, the **License**, and two switches. **Enabled** off: the skill is no longer given to any agent, at once, even in a running conversation. **Hide from chat**: stored with the skill, it changes nothing in this version; the skill is given to its agents in chats as elsewhere. |
 | **Instructions** | The `SKILL.md`, rendered, and **Edit** to change it. |
 | **Resources** | The custom tools the package created. |
-| **Versioning** | Every saved version of the content. Select two and click **Compare** to see what changed, **Side by side** or **Unified**. |
+| **Versioning** | Every version of the skill, numbered. A version is written each time the content, the description or the compatibility changes, whoever changes it: an edit, a refresh from the URL, a package import, or an agent such as the General Assistant. Select two and click **Compare** to see what changed, **Side by side** or **Unified**, **Rollback** to an earlier one (the current content is kept as a version), or, as an administrator, **Lock version** to protect a version from deletion. |
 | **Activity** | The runs of the agents the skill is attached to, in a table (**Run**, **Status**, **Type**, **Agent**, **Started**, **Duration**), newest first. Filter them by status on the toolbar (**Running**, **Awaiting input**, **Completed**, **Failed**, **Cancelled**) or search them; click a row to open the run. |
 
-A skill made from a URL is fetched again when its copy is more than a day old (the check runs every hour). **Refresh** in the header fetches it now, for example right after a change is merged. When the GitHub credential of a private repository stops working, the skill shows **Credential rejected**: agents keep using the last content fetched, and the next refresh after you re-authorize the integration in :menu[Tools & Integrations > Integrations] clears the badge.
+An enabled skill made from a URL is fetched again when its copy is more than a day old (the check runs every hour). After three permanent failures in a row (the page is missing or refused, a credential problem aside), it is no longer fetched until you change the URL, turn **Enabled** off and on, or a **Refresh** succeeds. Editing the skill in **Instructions** detaches it from its URL. **Refresh** in the header fetches it now, for example right after a change is merged. When the GitHub credential of a private repository stops working, the skill shows **Credential rejected**: agents keep using the last content fetched, and the next refresh after you re-authorize the integration in :menu[Tools & Integrations > Integrations] clears the badge.
 
-**Export** downloads the skill as a package or as JSON, to move it to another platform. Sharing a skill with a group or with people is described in [Share agents and resources](/xtm-one/build/sharing/).
+**Export** downloads the skill as a package, to move it to another platform; when its `SKILL.md` frontmatter does not allow a package, it offers **Export as JSON** instead. Sharing a skill with a group or with people is described in [Share agents and resources](/xtm-one/build/sharing/).
 
 :::example[Teach the SOC agent the team's Sigma conventions]
 The SOC of Grand Meridian Hotels writes detection rules for what the CTI team learns about Velvet Harbor. Sophie Laurent, the AI engineer, pastes the team's method as a skill:

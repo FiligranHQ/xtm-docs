@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, executive]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-10
 edition: ee
 migrated_from:
   - xtm-one:/usage/presentations/
@@ -176,7 +176,7 @@ Click **Name**, **Size**, **Updated** or **Created** to sort, again to reverse; 
 
 ::screenshot{id=xtm-one-presentations-library alt="The Presentations library as a table: the Velvet Harbor crisis briefing and the crisis cell's vote deck with their size, template, comments, sharing and last update, under the search, the Kind filter and the Mine, Shared and Company segments."}
 
-**Templates**, at the top, opens the templates the decks are dressed with. On a card or a row, **Present** (**Open** for a page) shows the deck, **Edit with my assistant** opens the studio, and **Presentation actions** holds the other actions. Deleting a deck removes it for everyone it was shared with.
+**Templates**, at the top, opens the templates the decks are dressed with. On a card or a row, **Present** (**Open** for a page) shows the deck, **Edit with my assistant** opens the studio, and **Presentation actions** holds the other actions. `Ctrl` + click on a card or a row (`Cmd` + click on a Mac), `Shift` + click or a middle click opens the deck in a new tab and leaves the library where it was. Deleting a deck removes it for everyone it was shared with.
 
 :::example[Brief the crisis cell on Velvet Harbor]
 On 12 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels, needs a deck for the crisis cell's meeting the next morning. She opens a conversation with **Crisis briefer**, which carries **Presentation Generation**, and writes:

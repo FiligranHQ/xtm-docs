@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, cti-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-10
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/knowledge-bases/
@@ -18,7 +18,7 @@ A knowledge base is a collection of your documents that XTM One splits into pass
 ## Before you start
 
 - Knowledge bases are an AI area: AI is switched on and the platform runs the Enterprise Edition.
-- Any user can create a private knowledge base. Only an administrator can create a **Company-managed knowledge base**, open to every user and editable by administrators only.
+- Creating or importing a knowledge base takes the **Create knowledge bases** capability, which the roles of your groups give: see [How access works in XTM One](/xtm-one/concepts/access/). Until an administrator narrows the roles, everyone holds it. Only an administrator can create a **Company-managed knowledge base**, open to every user and editable by administrators only.
 - Search the list first: a collection that already exists can be shared with you instead of copied.
 
 ## Create it and add documents
@@ -34,7 +34,7 @@ A knowledge base is a collection of your documents that XTM One splits into pass
 
 ::screenshot{id=xtm-one-build-knowledge-bases-documents alt="The knowledge base Grand Meridian security policies open on its Documents tab, with Upload Files and Paste Text, and Export, Test Search and Re-embed at the top."}
 
-To follow the documents of every knowledge base you can see at once, click **View Documents** on the list of knowledge bases. Each row gives the document, its knowledge base, its status and when it was added, and opens the documents of its knowledge base. The time is shown in the time zone of your profile, else your browser's; hover it to read the UTC time. Search by file or knowledge base name, filter with **Status**, and sort by any of these columns: the total then says how many of all your documents match. Hover an **Error** badge to read why the document failed, and click **Retry embedding** to send it again. **View Docs** on a warning under the list of knowledge bases opens this view on the knowledge bases concerned.
+To follow the documents of every knowledge base you can see at once, click **View Documents** on the list of knowledge bases. Each row gives the document, its knowledge base, its status and when it was added, and opens the documents of its knowledge base. The time is shown in the time zone of your profile, else your browser's; hover it to read the UTC time. Search by file or knowledge base name, filter with **Status**, and sort by any of these columns: the total then says how many of all your documents match. Hover an **Error** badge to read why the document failed, and click **Retry embedding** to send it again. A document that failed on its content, with no text that can ever be embedded, offers a bin icon instead, since a retry would fail the same way: confirm with **Delete** to clear the error. **View Docs** on a warning under the list of knowledge bases opens this view on the knowledge bases concerned. The warning counts such documents apart, and asks you to delete them rather than re-embed them.
 
 XTM One keeps each document whole, not only its passages: downloading it returns the file you added, and an agent that needs the full text reads the original. Keep very large documents out of a knowledge base agents should read whole. Above about 200,000 characters, a document is never loaded whole into an agent's context: the agent is steered to search it for passages instead. Splitting it into meaningful documents works better.
 
@@ -104,6 +104,8 @@ In **Test Search**, she asks `When must a guest data breach be escalated to the 
 
 :::xtm-one[Agents can file what they learn]
 An agent with write access to a knowledge base stores documents in it and revises them, for example a running list of the indicators seen in Velvet Harbor reports. A revised document is re-indexed and shows **pending** for a moment, and **Activity** records the revision as an agent's update, without naming the agent. A document an agent stores may not show there.
+
+Content with no text to index, under 10 characters once the spaces around it are trimmed, is refused: nothing is stored, and a revision keeps the previous version. The agent can also delete a document, with its passages, such as a placeholder or a document that can never be indexed. **Activity** records it as **Document deleted**. A knowledge base with **Read-only content** on refuses all three.
 :::
 
 ## Read the page

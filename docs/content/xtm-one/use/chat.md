@@ -19,7 +19,7 @@ The chat is where you talk to XTM One AI agents in plain language: ask for the c
 
 - The chat needs the Enterprise Edition and AI switched on. On the Community Edition, or when an administrator has switched AI off, :menu[Chat] stays in the menu with a lock: see [Run XTM One with AI switched off](/xtm-one/administer/running-without-ai/).
 - The agent you want is shared with you and open to chat. An agent built for automations still shows, marked as not recommended for chat.
-- Each answer counts as one agentic execution against your quota. Your profile's **Quotas** tab shows what is left: see [Set up your profile and API keys](/xtm-one/use/profile/).
+- Each answer counts as one agentic execution against your quota. The answers of an agent a colleague owns and shared with you count against the owner's quota instead; a company-managed agent's answers still count against yours. Your profile's **Quotas** tab shows what is left: see [Set up your profile and API keys](/xtm-one/use/profile/).
 
 ## Start a conversation
 
@@ -36,6 +36,8 @@ The chat is where you talk to XTM One AI agents in plain language: ask for the c
 :::
 
 A new conversation starts with the default agent of your profile, when it is enabled and open to chat. Otherwise, it starts with the agent marked **Assistant**. On XTM One, without either, the **CTEM Assistant** answers and routes your request to the right specialist. When it is disabled or closed to chat, the first agent your company manages answers instead, and the **General Assistant** when there is none. Opening the chat from an agent's card or page selects that agent for you. The agent's name, at the top of the conversation, opens its page.
+
+When the default agent of your profile can no longer answer you, because it was deleted, disabled, closed to chat or is no longer shared with you, a new conversation says so: **Your default chat agent is not available**, with "New chats open with" and the agent that answers instead. **Change default agent** opens **Channels & Bots** in your profile to pick another: see [Choose the agent that answers you](/xtm-one/use/profile/#choose-the-agent-that-answers-you).
 
 A decision agent, built on the decision model, does not write a reply: it answers each message with a decision, one of the labels it decides between, and uses no tools. See [Make it answer with one decision](/xtm-one/build/agents/#make-it-answer-with-one-decision).
 
@@ -69,7 +71,7 @@ Type `@` and pick an agent to mention it. Mention several, up to five besides th
 - In a new conversation, the first agent you mention becomes the conversation's agent. The conversation's agent answers first, then each mentioned agent in the order you named them, each in its own message labelled with its name.
 - Every agent receives your whole message and its attachments, and reads the answers given before its own.
 - A mention of an agent you cannot chat with (not shared with you, disabled, not open to chat) is ignored; the others still answer. An agent you mention twice answers once.
-- Each answering agent counts as one agentic execution. When your quota runs out, the agent that could not be charged says so, and the agents after it are not asked.
+- Each answering agent counts as one agentic execution, against your quota or, for an agent a colleague owns and shared with you, against the owner's. When the quota an agent is charged to runs out, that agent says so, and the agents after it are not asked.
 - Past five, a note takes the place of each extra agent.
 - The mentioned agents share one time limit: when it runs out, a note names the agents that were not asked.
 - **Stop** ends the turn: the agents that have not answered yet are not asked.
@@ -98,6 +100,17 @@ Every file of your conversations is also listed in :menu[Work > Files]: see [Fin
 XTM One does not keep every file for good: an administrator sets how long each kind of file is kept. By default, the files an agent hands you and its working files go after 60 days without use; downloading a file, or an agent reading it, counts as a use. The files you attach are kept unless an administrator sets a limit. A file that an open work item, a presentation or a report still uses is kept.
 
 When a file's content is deleted, its conversation keeps a card where the file was: its name and size, greyed, with when and why it went, such as `Deleted on Jun 12, 2026 by the retention policy`. A working file shows struck through. The card no longer downloads, and a link to the file in an answer shows **Download failed**, with `"indicators-to-block.csv" was deleted by the retention policy.` The agent reads the same notice instead of the file: ask it to produce the file again. **Conversation options** > **Conversation files** lists a deleted file with the same notice, without **Download** or **Add to the workspace's sources**. Download the files you want to keep. How long each kind of file is kept is set in [Settings](/xtm-one/administer/settings/).
+
+## Answer a decision in your conversation with its agent
+
+A work item that waits for your decision can be answered in the chat, not only on its card. Open a conversation with the agent that owns the item, and give your answer in your own words, such as "go for the patch tonight". The agent records it on the item: your words quoted, the option you chose when you named one. The item then goes back to its owner's queue, as an answer sent from its card does.
+
+- Only the agent that owns the item records the answer, and only in your own conversation with it, when the agent works with work items. A consulted agent, an evaluation or a shared conversation cannot.
+- Only the person the decision waits for answers it: you, or a member of the group it waits for.
+- The quote must be words you wrote among your 20 latest messages of that conversation, so the recorded answer is yours, as you wrote it.
+- The item's description then gets a dated note, `ANSWERED in chat by` your name, with your answer and a link to the conversation.
+
+Answering on the card is in [Read a work item](/xtm-one/use/work-history/#read-a-work-item).
 
 ## Rate an answer
 
@@ -148,6 +161,7 @@ The agent you choose in the agent switcher answers new conversations: an open co
 The agent you picked answers from your next message and reads the earlier answers as the previous agent's. A line across the transcript marks the change: which agent continued, and when.
 
 - Only the owner hands a conversation over, and only a conversation held in XTM One: a Slack or Teams thread stays with the app's bot. The option is unavailable while an answer is being written.
+- When the agent of one of your conversations is no longer open to you, for example because its owner stopped sharing it, the conversation reads **The agent of this conversation is not available to you**. Its history is kept: the banner's **Continue with another agent** opens the same dialog.
 - When an agent is deleted, its conversations are kept with their history. If whoever deleted it named a successor, the successor answers them, and the line says the agent was deleted and who continued. Otherwise, the dialog tells you the conversation's agent was deleted: pick the one to continue with.
 
 ## Continue in Slack or Teams
@@ -192,7 +206,7 @@ At 02:40 on 12 April 2026, Paul Garnier, SOC analyst on the night shift at Grand
 
 > Does this match what Velvet Harbor did in January? @velvet-harbor-watcher add what the CTI team knows about their loader.
 
-**Night shift triage** answers first: it reads the alert, finds in OpenCTI the January intrusion and its PowerShell loader, and sets out the matching steps. **Velvet Harbor watcher** answers next, in its own message, with the indicators of the last report on Velvet Harbor. Paul asks for "a CSV of the indicators to block, one per line": the CSV arrives as a card under the answer. The rest of the night is about Velvet Harbor, so he opens **Conversation options** > **Continue with another agent** and picks **Velvet Harbor watcher**, which answers his next questions with the whole exchange in view. He then opens **Conversation options** > **Continue in Slack or Teams** to follow up in a direct message with the Grand Meridian Slack bot from his phone. The first two answers counted as two agentic executions.
+**Night shift triage** answers first: it reads the alert, finds in OpenCTI the January intrusion and its PowerShell loader, and sets out the matching steps. **Velvet Harbor watcher** answers next, in its own message, with the indicators of the last report on Velvet Harbor. Paul asks for "a CSV of the indicators to block, one per line": the CSV arrives as a card under the answer. The rest of the night is about Velvet Harbor, so he opens **Conversation options** > **Continue with another agent** and picks **Velvet Harbor watcher**, which answers his next questions with the whole exchange in view. He then opens **Conversation options** > **Continue in Slack or Teams** to follow up in a direct message with the Grand Meridian Slack bot from his phone. The first two answers counted as two agentic executions, against the quota of Sophie Laurent, who owns both agents and shares them with the SOC.
 :::
 
 ## What's next

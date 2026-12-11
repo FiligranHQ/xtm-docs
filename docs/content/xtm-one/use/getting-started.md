@@ -5,7 +5,7 @@ doc_type: tutorial
 products: [xtm-one]
 personas: [cti-analyst, soc-analyst, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-10
 migrated_from:
   - xtm-one:/usage/getting-started/
 no_screenshot: "The tour ends on a first conversation with an agent, which needs a recorded chat; its screens are captured in a next version."
@@ -17,9 +17,10 @@ XTM One is the AI layer of the XTM platform: AI agents that read what OpenCTI kn
 
 ## What you need
 
-- The address of your XTM One platform, such as `https://xtm-one.grand-meridian.example`, and an account on it. An administrator creates accounts, or lets you sign in with your company account: see [Configure single sign-on](/xtm-one/administer/sso/).
+- The address of your XTM One platform, such as `https://xtm-one.grand-meridian.example`, and an account on it. An administrator creates accounts or, on the Enterprise Edition, lets you sign in with your company account: see [Configure single sign-on](/xtm-one/administer/sso/).
 - For the chat and the agents: the Enterprise Edition, with AI switched on. Without it, the AI areas of the navigation carry a lock, and the dashboard says how to activate it. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - At least one AI agent shared with you. Every platform comes with ready-made assistants, such as the **CTEM Assistant**, which answers as the **General Assistant**.
+- The capabilities your groups' roles give you, such as **Chat with agents** to chat and **Create agents** to create one. When none of your groups carries a role, the platform default role applies. On a new platform, it is the built-in **Default** role, which holds every capability. See [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Step 1: Sign in
 
@@ -46,7 +47,9 @@ The left navigation reads from top to bottom like a sentence: the agents you tal
 | :menu[Agent Studio] | What agents know and say: knowledge, prompts, templates, skills | [What agents are made of](/xtm-one/concepts/agents/) |
 | :menu[Tools & Integrations] | What agents act through: MCP servers, tools, integrations, and **Connections** (browser profiles, variables, relays) | [Connect agents to your tools with integrations](/xtm-one/build/integrations/) |
 
-To create an agent, click **New Agent** on the :menu[Orchestration > Agents] list, or **Create an agent** on the page that :menu[Orchestration] opens. Typing `create` in the search field of the top bar finds **Create an agent** too, under **Pages**.
+To create an agent, click **New Agent** on the :menu[Orchestration > Agents] list, or **Create an agent** on the page that :menu[Orchestration] opens. Typing `create` in the search field of the top bar finds **Create an agent** too, under **Pages**. The two buttons show only when your roles give you **Create agents**; without it, the server refuses the creation whatever path you take.
+
+A row of a list that opens a page, such as a run in :menu[Work > Operations], opens it in a new tab on `Ctrl` + click (`Cmd` + click on a Mac), `Shift` + click or a middle click: the list stays where it was.
 
 Administrators also see the **Administration** section at the bottom, which folds open: **Observability** (model usage, outcomes, traces and sessions), **AI Adoption**, **Platform Health**, **Users and groups**, **Objects**, **Audit logs** and **Settings**. A group manager sees only **Model usage** there, the AI usage of their team. An entry you do not see is not open to your account. An entry with a lock needs the Enterprise Edition or AI switched on; hover it to read why. **Fleets** locks only on the Community Edition: it stays open when AI is switched off. **Tasks** never locks; on the Community Edition, its **Value** tab shows the ways to upgrade.
 
@@ -63,7 +66,7 @@ Press `Ctrl K` (`Cmd K` on a Mac), or `/` outside a text field, to place the cur
 4. Read the answer as the agent writes it. When it used tools (a search in OpenCTI, a knowledge base), the answer says what it found where.
 :::
 
-Each answer counts as one agentic execution of your quota: the lightning icon of the composer counts them.
+Each answer counts as one agentic execution of your quota: the lightning icon of the composer counts them. An answer of a private agent that another person shared with you counts in its owner's quota instead; a company-managed agent, such as the ready-made assistants, counts in yours.
 
 ## Step 4: See where the work is recorded
 

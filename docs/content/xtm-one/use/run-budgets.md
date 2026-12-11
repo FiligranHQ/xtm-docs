@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-10
 edition: ee
 migrated_from:
   - xtm-one:/usage/agent-budgets/
@@ -73,7 +73,7 @@ A run that spends its whole budget on work would have nothing left for the call 
 A cost ceiling usually means "do not spend more than this at this quality", not "abandon the task". With **Finish on a cheaper model** on (**Enable the failsafe**), a run that reaches its cost ceiling switches to a cheaper model, once, and carries on. The rest of the run, its answer included, is charged at that model's prices, so the ceiling still holds. The agent is told of the switch, and the run's trace records it.
 
 - **Fallback model** chooses the model. **Platform fallback model** uses the **Fallback Model** an administrator sets in :menu[Administration > Settings > AI and models > Models]: see [Set up the platform in Settings](/xtm-one/administer/settings/#ai-and-models).
-- With no **Fallback Model** set, **Platform fallback model** uses the fallback model that the Filigran AI Gateway marks, on a gateway the run's user may use. The **Fallback Model** card shows that model with the badge **Automatic**, and the option reads it in parentheses, such as **Platform fallback model ({value})**. With no gateway marking one, the run stops at its ceiling.
+- With no **Fallback Model** set, **Platform fallback model** uses the fallback model that the Filigran AI Gateway marks, on a gateway the run's user may use. The **Fallback Model** card shows that model with the badge **Automatic**, and the option reads it in parentheses, such as **Platform fallback model ({value})**. With no gateway marking one, the run stops at its ceiling; on a gateway that marks none, the card reads **No fallback model**.
 - It acts on cost only: a cheaper model buys no extra tokens, tool calls or time.
 - The switch is refused, and the run stops at its ceiling, when the fallback has no known price, is the model the run already uses, cannot hold the agent's instructions in its context window, accepts fewer tools than the run offers, or is on another provider while the run depends on a structured output.
 
@@ -103,6 +103,10 @@ On **Night shift triage**, **Value** tab, **Run budget**:
 
 On **Velvet Harbor watcher**, Sophie wants $8.00: the field shows **Above the platform budget of $5. Only an administrator can set this.** Hélène Marchetti, administrator, sets it. A long night alert now ends on the cheaper model instead of stopping at $0.25, and the Monday brief can spend up to $8.00.
 :::
+
+## Whose quota a run counts against
+
+A run budget caps one run; the agentic quota counts the runs of a period. The quota a run counts against is its agent owner's, whoever the run works for. When a colleague reaches an agent you own and shared with them, in a chat, an assignment, a channel, the browser extension or through another agent, the run counts against your quota and your groups' limits, not theirs. An agent the company publishes is the exception: the person it works for pays. See [Check your quota](/xtm-one/use/profile/#check-your-quota).
 
 ## What's next
 

@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, soc-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-10
 edition: ee
 migrated_from:
   - xtm-one:/usage/workspaces/
@@ -41,7 +41,7 @@ The list also holds **Platform Health**, a company-managed workspace every platf
 
 ## Give the workspace its knowledge
 
-Click the workspace's card or row, or **Open workspace** in its actions menu. Its page opens on the **Overview** tab, the knowledge its agents receive. **New conversation**, at the top right, starts a conversation already filed in it (not while AI is switched off). In a conversation of the workspace, **Conversation options** > **Workspace knowledge** opens the same knowledge, with **Open workspace** to reach the page.
+Click the workspace's card or row, or **Open workspace** in its actions menu; `Ctrl` + click (`Cmd` + click on a Mac), `Shift` + click or a middle click on the card or row opens it in a new tab and keeps the list. Its page opens on the **Overview** tab, the knowledge its agents receive. **New conversation**, at the top right, starts a conversation already filed in it (not while AI is switched off). In a conversation of the workspace, **Conversation options** > **Workspace knowledge** opens the same knowledge, with **Open workspace** to reach the page.
 
 ::screenshot{id=xtm-one-workspaces-page alt="The page of the Velvet Harbor investigation workspace: its description and the Shared badge under its name, New conversation at the top right, the Overview, Operations and Conversations tabs, and on Overview the instructions for the CTI team and the bound knowledge base Grand Meridian security policies."}
 
@@ -92,6 +92,8 @@ A fleet, a team of AI agents, works in one workspace, which keeps everything its
    - **Can configure**: they can also file their own conversations into it, change its knowledge, rename it, share it, archive it and delete it.
 5. Click **Save**. **Who can see this workspace** says in words who the settings let in.
 :::
+
+Adding a person or a group takes the **Share with groups and people** capability, from a role of one of your groups; see [How access works in XTM One](/xtm-one/concepts/access/). Without it, XTM One refuses the save and names the missing capability. The people and groups already on the list stay, and you can still change their level or remove them.
 
 The owner keeps the workspace whatever a member does; only an administrator can transfer it. Removing a person's access leaves their conversations filed, but their agents no longer read or write that workspace's work items and shared state.
 

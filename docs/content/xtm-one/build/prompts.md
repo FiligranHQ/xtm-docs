@@ -17,8 +17,9 @@ A prompt is a piece of instruction text you write once and reuse: a person inser
 
 ## Before you start
 
-- Prompts are an AI area: the platform runs the Enterprise Edition and AI is switched on. Otherwise :menu[Agent Studio > Prompts] stays listed but marked unavailable, and **Add Prompt** opens the Enterprise Edition notice.
+- Prompts are an AI area: the platform runs the Enterprise Edition and AI is switched on. Otherwise :menu[Agent Studio > Prompts] stays listed but marked unavailable. Without the Enterprise Edition, **Add Prompt** opens the Enterprise Edition notice; with AI switched off, it is disabled.
 - Any user can create a private prompt. Only an administrator can make it **Company-managed prompt** (shared with all users, editable by administrators only).
+- Sharing a prompt with a group or with people takes the **Share with groups and people** capability, from a role of one of your groups. The built-in `Default` role holds every capability; see [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Create a prompt
 
@@ -27,7 +28,7 @@ A prompt is a piece of instruction text you write once and reuse: a person inser
 2. Fill **Prompt Name** and, optionally, **Tags**. The name is what people pick in the chat and on an agent, so say what the prompt does.
 3. In **Description**, say when to use the prompt. It shows under the name in the chat picker.
 4. Write **Prompt Content**. To reuse a stored value, such as an email address, click **Variable** above the field and pick it: the editor inserts a reference that is replaced by its value when the prompt is used (see [Store values agents reuse in variables](/xtm-one/build/variables/)).
-5. As an administrator, turn on **Company-managed prompt** to offer the prompt to everyone. A confirmation lists who gains access to what the prompt references, such as variables.
+5. As an administrator, turn on **Company-managed prompt** to offer the prompt to everyone. When the prompt references variables that would reach new people, a confirmation lists them first.
 6. Click **Create Prompt**. The prompt's page opens on **Overview**.
 :::
 
@@ -35,7 +36,7 @@ A prompt is a piece of instruction text you write once and reuse: a person inser
 
 ## Use it in a chat
 
-In the chat, the prompt button of the message box lists the prompts you can use: yours, the ones shared with you and the company-managed ones, newest first, each with its description. Picking one puts its content in the message you are writing, so you can add the report or the question it applies to before sending.
+In the chat, the prompt button of the message box lists the prompts you can use (up to 200): yours, the ones shared with you and the company-managed ones, each with its description. Picking one puts its content in the message you are writing, so you can add the report or the question it applies to before sending.
 
 A prompt with **Hide from chat** on is not listed there. Use it for prompts written only for agents, which would confuse someone chatting.
 
@@ -45,7 +46,7 @@ On an agent's page, open **Configuration**, then the **Knowledge** section. The 
 
 An attached prompt stays linked: when someone edits it, every agent that carries it uses the new wording at its next message or run. A copied persona does not change.
 
-A company-managed agent accepts only company-managed prompts, so that what it says does not depend on one person's private library. The card then says **Only company-managed prompts are shown.**
+On a company-managed agent, the **Prompts** card offers only company-managed prompts, so that what it says does not depend on one person's private library. The card then says **Only company-managed prompts are shown.**
 
 ## Change a prompt safely
 
@@ -53,7 +54,7 @@ A prompt's page has four tabs:
 
 | Tab | What it is for |
 | --- | --- |
-| **Overview** | The **Agents Using** count, the description, the tags and a **Content Preview**. Read the count before an edit: it is the number of agents whose behavior changes with it. |
+| **Overview** | The **Agents Using** count, the description, the tags and a **Content Preview**. Read the count before an edit: for an administrator, it is the number of agents whose behavior changes with it; anyone else counts only the agents they can see. |
 | **Configuration** | Edit the name, description, tags and content, **Hide from chat**, and the sharing. **Commit message for content change (optional)** records why the wording changed. |
 | **Versioning** | Every saved content as a numbered version. Select two to **Compare** them, **Side by side** or **Unified** in one column, **Rollback** to an earlier one (the current content is kept as a version), or **Lock version** to protect a version from deletion. |
 | **Activity** | The runs of the agents that carry the prompt, with their **Status**, **Agent**, **Started** and **Duration**. Filter them by status in the toolbar, and click a run to open it: after an edit, check that the next runs completed. |

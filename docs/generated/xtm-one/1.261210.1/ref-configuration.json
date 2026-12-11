@@ -1,8 +1,8 @@
 {
   "name": "configuration",
-  "version": "1.261203.0",
-  "source": "XTM-One-Platform/xtm-one@23a787a: backend/app/core/config.py, docs/docs/deployment/configuration.md",
-  "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations**, and both are stored in the database.",
+  "version": "1.261210.1",
+  "source": "XTM-One-Platform/xtm-one@25fd6b7: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations** (or declared by the deployment in `XTM_INTEGRATIONS`), and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [
     {
@@ -1574,7 +1574,7 @@
           "cells": [
             "`SMTP_FROM_NAME`",
             "",
-            "",
+            "`Filigran XTM One`",
             "The sender name of the emails XTM One sends (invitations, password resets, notifications). Set it to your own, such as \"Grand Meridian XTM One\"."
           ]
         },
@@ -1819,6 +1819,15 @@
           ]
         },
         {
+          "key": "DISABLE_STDIO_MCP_SERVERS",
+          "cells": [
+            "`DISABLE_STDIO_MCP_SERVERS`",
+            "",
+            "`true`",
+            "Refuse to start any stdio MCP server, the saved ones included. Testing, refreshing or using such a server fails with a message saying stdio servers are disabled, and creating one (or switching a server to stdio) is refused; Streamable HTTP and SSE servers are not affected. Set `false` on the platform and the worker to run stdio servers. Environment only, not in **Settings > Access and security**."
+          ]
+        },
+        {
           "key": "CUSTOM_TOOL_SANDBOX",
           "cells": [
             "`CUSTOM_TOOL_SANDBOX`",
@@ -1970,7 +1979,16 @@
             "`XTM_HUB_DEFAULT_URL`",
             "",
             "`https://hub.filigran.io`",
-            "The XTM Hub this platform registers with by default, like OpenCTI's `XTM__XTMHUB_URL` and OpenAEV's `OPENAEV_XTM_HUB_URL`. It is the XTM Hub URL proposed in Settings > Parameters, the one automatic registration uses, the XTM Hub the product switcher and the home dashboard link to, and the address of an XTM Hub integration that names none. An absolute http(s) URL without credentials, query or fragment; anything else refuses to start. A registration token is only sent to it over `https`, or to an XTM Hub on this machine."
+            "The XTM Hub this platform registers with by default, like OpenCTI's `XTM__XTMHUB_URL` and OpenAEV's `OPENAEV_XTM_HUB_URL`. It is the XTM Hub URL proposed on the XTM Hub registration card (`Settings > Parameters`, and `Administration > Filigran Experience` when that page is on), the one automatic registration uses, the XTM Hub the product switcher and the home dashboard link to, and the address of an XTM Hub integration that names none. An absolute http(s) URL without credentials, query or fragment; anything else refuses to start. A registration token is only sent to it over `https`, or to an XTM Hub on this machine."
+          ]
+        },
+        {
+          "key": "XTM_HUB_API_URL",
+          "cells": [
+            "`XTM_HUB_API_URL`",
+            "",
+            "`empty (the XTM Hub URL)`",
+            "The address XTM One's backend reaches the XTM Hub on, when it differs from the XTM Hub URL (an internal address), like `OPENCTI_API_URL` for OpenCTI. It replaces the XTM Hub URL for the calls XTM One makes itself: the reachability check (`HEAD /health`), the registration check and the verification of the platform token, including the automatic registration. The registration keeps the XTM Hub URL it was made with, which stays the address people and the product switcher use. It must be an absolute `https` URL, or an `http` one for an XTM Hub on this machine, without credentials, query or fragment, like a registration's XTM Hub URL: any other value is not called (the XTM Hub then reads as unreachable), does not fall back to the XTM Hub URL, and is logged as one fixed line, never its value. Never shown in the interface or returned by the API. The reachability check does not read the environment's proxy variables; the platform's outbound proxy rules apply to it as to the other outbound calls."
           ]
         }
       ]
@@ -2230,7 +2248,7 @@
             "`OPENSANDBOX_K8S_POOL_NAMES`",
             "",
             "",
-            "Per-key Kubernetes `Pool` binding, as comma-separated `key:pool-name` pairs, e.g. `python:my-python-pool,nodejs:my-js-pool`. A `Pool`'s warm pods run one fixed image, so one name can't back both sandbox kinds — a key missing from the mapping (or the whole variable unset) cold-starts for that key."
+            "Per-key Kubernetes `Pool` binding, as comma-separated `key:pool-name` pairs, e.g. `python:my-python-pool,nodejs:my-js-pool`. A `Pool`'s warm pods run one fixed image, so one name can't back both sandbox kinds — a key missing from the mapping (or the whole variable unset) cold-starts for that key. A `Pool`'s pods are created before any request, so a pooled sandbox carries no per-sandbox network policy: `OPENSANDBOX_NETWORK_ALLOW`, `CODE_INTERPRETER_OPEN_EGRESS` and `SANDBOX_REGISTRY_MIRROR_URL` do not apply to it, and its egress is whatever the cluster's network policy on the `Pool`'s pods allows. The platform logs this once at startup."
           ]
         },
         {
@@ -2239,7 +2257,7 @@
             "`OPENSANDBOX_DIRECT_FALLBACK_ENABLED`",
             "",
             "``true` (k8s-only)`",
-            "Whether a create for a key bound to a `Pool` by `OPENSANDBOX_K8S_POOL_NAMES` may leave the `Pool` for one direct create when the `Pool` has no pod to give or its create times out (HTTP 504). A direct pod comes from the OpenSandbox server's own pod template, so it is not counted in the `Pool`'s `poolMax` and does not get its placement, `nodeSelector` or tolerations. `false` (Pool-only mode, the default of the helm-xtm-suite chart, `xtmone.opensandboxserver.directFallback`) keeps every `Pool`-bound key on its `Pool`, as the `toolchain-*` keys always are: a starved or slow `Pool` fails the create with an error that names the `Pool`, and no pod is started outside it. Keys with no `Pool` binding are unaffected."
+            "Whether a create for a key bound to a `Pool` by `OPENSANDBOX_K8S_POOL_NAMES` may leave the `Pool` for one direct create when the `Pool` has no pod to give or its create times out (HTTP 504). A direct pod comes from the OpenSandbox server's own pod template, so it is not counted in the `Pool`'s `poolMax` and does not get its placement, `nodeSelector` or tolerations, nor a cluster network policy that selects the `Pool`'s pods (it gets the per-sandbox policy instead; the fallback's log line says so when the sandbox wanted egress). `false` (Pool-only mode, the default of the helm-xtm-suite chart, `xtmone.opensandboxserver.directFallback`) keeps every `Pool`-bound key on its `Pool`, as the `toolchain-*` keys always are: a starved or slow `Pool` fails the create with an error that names the `Pool`, and no pod is started outside it. Keys with no `Pool` binding are unaffected."
           ]
         },
         {
@@ -2266,7 +2284,7 @@
             "`OPENSANDBOX_NETWORK_ALLOW`",
             "",
             "",
-            "Comma-separated list of domains/IPs to allow as egress from every OpenSandbox container. Empty means all egress is denied. In a JavaScript custom tool, a `fetch` to a host outside the list is refused at once with the egress-policy message, and a `fetch` to a listed host fails after 10 s when the host does not accept the connection."
+            "Comma-separated list of domains/IPs to allow as egress from every OpenSandbox container. Empty means all egress is denied. In a JavaScript custom tool, a `fetch` to a host outside the list is refused at once with the egress-policy message, and a `fetch` to a listed host fails after 10 s when the host does not accept the connection. Not applied to a sandbox from a `Pool` (see `OPENSANDBOX_K8S_POOL_NAMES`)."
           ]
         },
         {
@@ -2275,7 +2293,7 @@
             "`CODE_INTERPRETER_OPEN_EGRESS`",
             "",
             "`false`",
-            "Outbound internet for the OpenSandbox code interpreter only (one-shot runs and the session kernel): its container gets a default-allow egress policy that still denies the cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`), the cluster's internal names (`*.svc`, `*.cluster.local`, `*.internal`, `*.local`) and every loopback, private, CGNAT and link-local range, and `socket`, `http`, `urllib`, `requests`, `httpx` and `aiohttp` become importable; the escape modules stay blocked. Outbound only: no credential is ever put in the sandbox. The local code interpreter shares the backend's network and is never opened. A deployment network policy on the code interpreter's Pool stays the packet-level floor and must let it out too. `false` turns it back off."
+            "Outbound internet for the OpenSandbox code interpreter only (one-shot runs and the session kernel): its container gets a default-allow egress policy that still denies the cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`), the cluster's internal names (`*.svc`, `*.cluster.local`, `*.internal`, `*.local`) and every loopback, private, CGNAT and link-local range, and `socket`, `http`, `urllib`, `requests`, `httpx` and `aiohttp` become importable; the escape modules stay blocked. Outbound only: no credential is ever put in the sandbox. The local code interpreter shares the backend's network and is never opened. On a key bound to a `Pool` only the import hook changes: the pod's egress is the cluster's network policy on that `Pool` (see `OPENSANDBOX_K8S_POOL_NAMES`), which must let it out. `false` turns it back off."
           ]
         },
         {
@@ -2580,6 +2598,15 @@
             "`(empty)`",
             "Email of the account a new case is assigned to when no affected asset or asset group names an owner with an account. Empty: the case opens without an owner."
           ]
+        },
+        {
+          "key": "CTEM_PASSIVE_EXPOSURE_MAX_AGE_DAYS",
+          "cells": [
+            "`CTEM_PASSIVE_EXPOSURE_MAX_AGE_DAYS`",
+            "",
+            "`7`",
+            "Age bound, in days, of a passive exposure read (a third-party lookup such as a cached Shodan or Censys banner) recorded on a case as validation evidence. A passive read observed longer ago than this, or with no observation date, is recorded as not conclusive, so it never re-confirms an exposure on its own. Active scans are not bounded. `0`: no passive exposure read is conclusive."
+          ]
         }
       ]
     },
@@ -2637,6 +2664,35 @@
             "",
             "`empty`",
             "The Google Custom Search credentials of the built-in **Google Search** integration, as `search_engine_id\\|\\|api_key`. Read only when `BUILTIN_BRAVE_SEARCH_API_KEY` is empty. Google's Custom Search JSON API is closed to new customers and stops on 1 January 2027: set `BUILTIN_BRAVE_SEARCH_API_KEY` instead before then. Empty by default."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Integrations declared by the deployment",
+      "columns": [
+        "Variable",
+        "Required",
+        "Default",
+        "Description"
+      ],
+      "rows": [
+        {
+          "key": "XTM_INTEGRATIONS",
+          "cells": [
+            "`XTM_INTEGRATIONS`",
+            "",
+            "`empty`",
+            "A JSON list of integrations (shape below). Empty: nothing declared."
+          ]
+        },
+        {
+          "key": "XTM_INTEGRATIONS_FILE",
+          "cells": [
+            "`XTM_INTEGRATIONS_FILE`",
+            "",
+            "`empty`",
+            "The path of a mounted JSON file holding the same list (a ConfigMap or a secret). Wins over `XTM_INTEGRATIONS` when both are set."
           ]
         }
       ]
@@ -3507,6 +3563,15 @@
           ]
         },
         {
+          "key": "BACKGROUND_WORK_IN_WORKER",
+          "cells": [
+            "`BACKGROUND_WORK_IN_WORKER`",
+            "",
+            "`true`",
+            "Runs the CTEM background passes and the scheduled organization syncs in the worker (`xtm-one-worker`), which serves no web request, instead of the platform process that answers the interface (`true` by default). While a live worker holds that work, the platform processes skip it; without a live worker (none deployed, stopped, silent for 3 minutes, or Redis unreadable), they run it themselves. Set it to `false` to keep that work in the platform processes."
+          ]
+        },
+        {
           "key": "DEFAULT_THREAD_POOL_MAX_WORKERS",
           "cells": [
             "`DEFAULT_THREAD_POOL_MAX_WORKERS`",
@@ -3540,6 +3605,42 @@
             "",
             "`2.0`",
             "How long, in seconds, a platform or worker process may stay blocked before the watchdog logs a WARNING with the code that blocks it (2 by default). Values are clamped between 0.5 and 60; `EVENT_LOOP_WATCHDOG_ENABLED=false` turns the watchdog off."
+          ]
+        },
+        {
+          "key": "GC_POLICY_ENABLED",
+          "cells": [
+            "`GC_POLICY_ENABLED`",
+            "",
+            "`true`",
+            "Bounds the pauses of Python's garbage collector in the platform and worker processes (`true` by default). The process freezes its startup memory, then the objects a slow collection kept, so later collections walk only what is new; the frozen memory is collected whole again every `GC_THAW_INTERVAL_SECONDS`. Set it to `false` to keep Python's own collector, which on a large inventory can stop a process for seconds."
+          ]
+        },
+        {
+          "key": "GC_YOUNG_THRESHOLD",
+          "cells": [
+            "`GC_YOUNG_THRESHOLD`",
+            "",
+            "`10000`",
+            "The first threshold of Python's garbage collector in the platform and worker processes, while `GC_POLICY_ENABLED` is on (10000 by default, Python's own is 2000; clamped between 0 and 1000000, and `0` keeps Python's). A higher value makes full collections, which stop the process while they walk its memory, rarer on a large inventory."
+          ]
+        },
+        {
+          "key": "GC_FREEZE_AFTER_SECONDS",
+          "cells": [
+            "`GC_FREEZE_AFTER_SECONDS`",
+            "",
+            "`0.1`",
+            "The CPU time, in seconds, past which a garbage collection freezes the objects it kept, so the next collections walk only what is new (0.1 by default, clamped between 0.01 and 10). Read while `GC_POLICY_ENABLED` is on."
+          ]
+        },
+        {
+          "key": "GC_THAW_INTERVAL_SECONDS",
+          "cells": [
+            "`GC_THAW_INTERVAL_SECONDS`",
+            "",
+            "`1800`",
+            "How often, in seconds, at most, the frozen memory is collected whole again, to free what became garbage after it was frozen (1800, 30 minutes, by default, clamped between 0 and 86400); sooner when the container nears its memory limit. `0` does it under memory pressure only. It is the one long pause left, and the log reports what it reclaimed. Read while `GC_POLICY_ENABLED` is on."
           ]
         },
         {
@@ -3759,6 +3860,15 @@
           ]
         },
         {
+          "key": "CTEM_SIGNAL_SOURCE_WEBHOOK_CONCURRENCY",
+          "cells": [
+            "`CTEM_SIGNAL_SOURCE_WEBHOOK_CONCURRENCY`",
+            "",
+            "`8`",
+            "How many deliveries of signal source webhooks, such as an OpenCTI notifier's, one process handles at once (8 by default). A delivery past it waits for a slot before it is read; it is never refused, since OpenCTI does not retry a webhook. Values are clamped between 1 and 64, and to half of `DB_POOL_SIZE` plus `DB_MAX_OVERFLOW` (12 with their defaults), so a burst never exhausts the platform's database connections."
+          ]
+        },
+        {
           "key": "CTEM_SIGNAL_RESYNC_CONCURRENCY",
           "cells": [
             "`CTEM_SIGNAL_RESYNC_CONCURRENCY`",
@@ -3908,7 +4018,7 @@
             "`MODEL_PRICES_SOURCE_PATH`",
             "",
             "",
-            "Optional override for the model-prices source file used by `services.tracing.price_loader`."
+            "Optional override for the native model-prices seed file used by `services.tracing.price_loader` at boot."
           ]
         },
         {
@@ -3917,7 +4027,7 @@
             "`MODEL_PRICES_GIT_SYNC_ENABLED`",
             "",
             "`false`",
-            "Enable periodic pull of LiteLLM's model pricing/context map from the configured URL into a local JSON file."
+            "LiteLLM's model map (model_prices_and_context_window.json) is not shipped: the scheduler reads it from a GitHub file on its first tick and every interval (`app.llm.model_catalog`)."
           ]
         },
         {
@@ -3926,16 +4036,7 @@
             "`MODEL_PRICES_GIT_SYNC_URL`",
             "",
             "",
-            "Raw JSON URL to pull."
-          ]
-        },
-        {
-          "key": "MODEL_PRICES_GIT_SYNC_TARGET_PATH",
-          "cells": [
-            "`MODEL_PRICES_GIT_SYNC_TARGET_PATH`",
-            "",
-            "",
-            "Local file path receiving pulled JSON payloads."
+            "The GitHub file read when the administrator names none in Settings (`https://github.com/<owner>/<repo>/blob/<ref>/<path>` or its raw URL)."
           ]
         },
         {
@@ -3944,7 +4045,7 @@
             "`MODEL_PRICES_GIT_SYNC_INTERVAL_MINUTES`",
             "",
             "`360`",
-            "Pull cadence in minutes (autonomous tick runs every 60s)."
+            "Read cadence in minutes (autonomous tick runs every 60s)."
           ]
         },
         {
@@ -3953,7 +4054,7 @@
             "`MODEL_PRICES_GIT_SYNC_TIMEOUT_SECS`",
             "",
             "`30`",
-            "HTTP timeout for each pull attempt."
+            "HTTP timeout for each read."
           ]
         },
         {
@@ -4142,7 +4243,7 @@
             "`TERMS_OF_USE_VERSION`",
             "",
             "`2026-07-14`",
-            "The version of the Terms of Use every user accepts on a blocking screen after signing in (`2026-07-14` by default). Changing it shows the screen again to every user on their next request; left empty, the screen is not shown and a warning is logged at startup."
+            "The version of the Terms of Use an administrator accepts once for the whole platform, on a blocking screen after signing in (`2026-07-14` by default); until then, the web sessions of everyone else are blocked. Changing it blocks them again until an administrator accepts the new version; left empty, the screen is not shown and a warning is logged at startup."
           ]
         },
         {
@@ -4160,7 +4261,7 @@
             "`TERMS_OF_USE_EXEMPT_EMAILS`",
             "",
             "",
-            "A comma-separated list of email addresses the Terms of Use screen never gates, such as `ops@example.com,support@example.com`: the operator accounts that run a hosted platform, so they can sign in from the first day without accepting the terms on the customer's behalf. Matched exactly, ignoring case, against the signed-in user's email; every other user still accepts the terms. Empty by default."
+            "A comma-separated list of email addresses the Terms of Use screen never gates, such as `ops@example.com,support@example.com`: the operator accounts that run a hosted platform, so they can sign in from the first day without accepting the terms on the customer's behalf. Matched exactly, ignoring case, against the signed-in user's email; every other user's web session stays blocked until an administrator accepts the terms. Empty by default."
           ]
         },
         {
@@ -4520,7 +4621,7 @@
             "`PROMPT_VERSION_RETENTION_COUNT`",
             "",
             "`0`",
-            "Retention applies uniformly to ALL versioned snapshot types: - `prompt_versions` (per prompt_id) - `prompt_versions` rows that snapshot agent personas (per agent_id, where `prompt_id is NULL`) - `agent_config_versions` (per (agent_id, field_name) — covers temperature / max_iterations / reasoning_effort / etc.) - `skill_versions` (per skill_id) All four pathways call `_enforce_retention` with this value, so a single knob keeps history bounded across the whole versioning surface."
+            "Retention applies uniformly to ALL versioned snapshot types: - `prompt_versions` (per prompt_id) - `prompt_versions` rows that snapshot agent personas (per agent_id, where `prompt_id is NULL`) - `agent_config_versions` (per (agent_id, field_name) — covers temperature / max_iterations / reasoning_effort / etc.) - `skill_versions` (per skill_id) - `custom_tool_versions` (per tool_id) All five pathways call `_enforce_retention` with this value, so a single knob keeps history bounded across the whole versioning surface."
           ]
         },
         {
@@ -4629,6 +4730,15 @@
             "",
             "`90`",
             "How long, in days, a watchlist CTEM signal is kept after it was last seen (90 by default). The hourly sweep of `CTEM_SIGNAL_DISCARDED_RETENTION_DAYS` deletes the older ones, except a signal linked to a case. `0` keeps them. Also in Settings > Usage and quotas > Observability, under **Coordination retention**, as **Watchlist CTEM signals (days)**: a value saved there, from 0 to 3650, wins over the variable."
+          ]
+        },
+        {
+          "key": "EXPOSURE_FINDINGS_UNUSED_RETENTION_DAYS",
+          "cells": [
+            "`EXPOSURE_FINDINGS_UNUSED_RETENTION_DAYS`",
+            "",
+            "`30`",
+            "How long, in days, an exposure finding XTM One read from an integration (a vulnerability, an exposure, a secret, a misconfiguration) is kept when it is no longer seen and no CTEM path used it (30 by default). An hourly pass deletes a finding neither seen nor used for that long. `0` keeps them."
           ]
         },
         {
@@ -4893,6 +5003,15 @@
           ]
         },
         {
+          "key": "TRAINER_RELEASE_VERSION",
+          "cells": [
+            "`TRAINER_RELEASE_VERSION`",
+            "",
+            "",
+            "Reserved to development: leave it unset."
+          ]
+        },
+        {
           "key": "RELAY_OFFLINE_AFTER_SECONDS",
           "cells": [
             "`RELAY_OFFLINE_AFTER_SECONDS`",
@@ -5130,6 +5249,15 @@
           ]
         },
         {
+          "key": "CTEM_SURFACE_PASS_SIGNAL_CAP",
+          "cells": [
+            "`CTEM_SURFACE_PASS_SIGNAL_CAP`",
+            "",
+            "",
+            "The most drift and new exposure signals one attack surface pass sends to the scope gate (100 when unset). Past it, the rest are recorded on the watchlist, held for review, and open no case: a burst, such as a provider added or a scope read for the first time, does not open one case per host. New exposures of declared assets go first, then new hosts. An administrator releases the held signals to the gate through `POST /api/v1/ctem-signals/attack-surface/release-pass-held` with `dry_run` set to `false`; the default dry run only counts them. `0` or a negative value removes the cap; a value that is not a whole number reads as 100."
+          ]
+        },
+        {
           "key": "CTEM_CASE_SWEEP_SECONDS",
           "cells": [
             "`CTEM_CASE_SWEEP_SECONDS`",
@@ -5163,6 +5291,15 @@
             "",
             "",
             "How often, in seconds, the worker syncs the CTEM cases with the tickets of the case management system the organization declares, Jira or ServiceNow (300, 5 minutes, by default; a value under 60 is raised to 60). Each pass takes the 200 most recently updated cases of the primary organization, reads the status of their tickets (ServiceNow does not push its changes), writes the case's state to a ticket that disagrees, and asks for the re-test of a case whose ticket is done (`ctem_case.retest_requested`). It never opens a ticket: a case gets one only once its Mobilize decision is taken. With no ticketing declared, the pass does nothing."
+          ]
+        },
+        {
+          "key": "PATH",
+          "cells": [
+            "`PATH`",
+            "",
+            "`/usr/bin:/bin`",
+            "The system search path of the platform and worker processes, which their image sets. XTM One passes it to the `git` it runs to fetch a repository's history for an agent's sandbox workspace (`/usr/bin:/bin` when unset). Leave the image's value: it is not a setting of XTM One."
           ]
         },
         {

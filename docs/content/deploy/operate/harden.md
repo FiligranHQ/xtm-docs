@@ -14,7 +14,7 @@ migrated_from:
   - opencti:/deployment/advanced/security-configuration/
 ---
 
-The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, and the security settings of OpenCTI, each with its key, its default and the value to choose.
+The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, the stdio MCP servers XTM One may start, and the security settings of OpenCTI, each with its key, its default and the value to choose.
 
 ::diagram{id=deploy-operate-harden}
 
@@ -69,6 +69,28 @@ The health endpoints of OpenCTI and OpenAEV answer only with their key; those of
 OpenCRQ signs its users in through XTM One. At their first sign-in, an XTM One user takes the account an administrator already added with their email, or gets a new one. Only an account tied to another XTM One user with the same email refuses them. A user who is a member of no tenant and of no platform group gets an account too, and reads **You don't have access to OpenCRQ yet** until an administrator adds them. Only XTM One's platform administrator, OpenCRQ's super administrator, gets in while a member of nothing. While nobody is a member of any tenant or platform group, such a user reads **Nobody has access to OpenCRQ yet** instead, which tells them to sign in with XTM One's platform administrator account and add the team from :menu[Settings > Security > Users] with **Add members**: see [Sign in to OpenCRQ](/deploy/configure/opencrq/#sign-in-to-opencrq). Who can sign in to OpenCRQ is therefore who can get an XTM One account.
 
 In XTM One, keep **Local Registration** off, or limit new accounts to your domains with **Allowed email domains**, and do the same for the **On-the-fly user creation** of each single sign-on method. See [Decide who gets an account](/xtm-one/administer/sso/#decide-who-gets-an-account) in XTM One.
+
+Single sign-on requires the Enterprise Edition of XTM One. Without it, XTM One offers no identity provider and turns password sign-in on, and **Local Registration** stays on only where password sign-in and **Local Registration** were both on. **Allowed email domains** still apply: they then limit who gets an account. See [Single sign-on without the Enterprise Edition](/xtm-one/administer/sso/#single-sign-on-without-the-enterprise-edition).
+
+## Keep stdio MCP servers off in XTM One
+
+A stdio MCP server is a command that XTM One starts as a process inside its own container, the platform's or the worker's, to give an AI agent its tools. `DISABLE_STDIO_MCP_SERVERS`, `true` by default and not set by xtm-docker, keeps XTM One from starting any of them, the saved ones included. Streamable HTTP and SSE servers, which XTM One reaches over the network, are not affected.
+
+While it is `true`, creating a stdio server, or switching a server to stdio, is refused. Testing a saved one, or refreshing its tools, fails with the message `stdio MCP servers are disabled on this platform. Use a Streamable HTTP or SSE server instead.`, and XTM One logs it at the `WARNING` level with `Refused to start stdio MCP server` and the server's name and id. In a chat or a run, XTM One leaves a saved stdio server out without starting it: the agent works without its tools and is told the server is disabled on this platform, and the log shows only an `INFO` line, `left out: stdio MCP servers are disabled`.
+
+The variable is read from the environment only: no field of **Settings** changes it. Keep it unset. If your agents need a stdio server, set it to `false` on both services of XTM One in `docker-compose.override.yml`:
+
+```yaml
+services:
+  xtm-one:
+    environment:
+      - DISABLE_STDIO_MCP_SERVERS=false
+  xtm-one-worker:
+    environment:
+      - DISABLE_STDIO_MCP_SERVERS=false
+```
+
+See [Security switches](/reference/xtm-one/configuration/#security-switches) for the other switches of XTM One.
 
 ## Tighten OpenCTI
 

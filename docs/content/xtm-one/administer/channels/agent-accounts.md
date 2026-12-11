@@ -12,7 +12,7 @@ migrated_from:
   - xtm-one:/administration/channels/agent-accounts/
 ---
 
-A channel bot is an app people talk to. An agent account is different: the agent operates a real user account, through that account's own Microsoft sign-in, and answers what the account hears in Microsoft Teams chats and channels or in an Outlook mailbox. You choose whose account it is, which messages it answers, what it may use for each audience, and whether a person approves each reply. This page creates an agent account, sets its rules and replies, and follows what it does. For bots, see [Talk to agents from your messaging apps](/xtm-one/administer/channels/).
+A channel bot is an app people talk to. An agent account is different: the agent operates a real user account, through that account's own Microsoft sign-in, and answers what the account hears in Microsoft Teams chats and channels or in an Outlook mailbox. You choose whose account it is, which messages it answers, what it may use for each audience, and whether a person approves each reply. Agent accounts also run a Gmail mailbox, through a Google integration, and a WhatsApp number, through a WhatsApp integration. This page, written for the Microsoft platforms, creates an agent account, sets its rules and replies, and follows what it does. For bots, see [Talk to agents from your messaging apps](/xtm-one/administer/channels/).
 
 ::diagram{id=xtm-one-channels-agent-accounts-rules}
 
@@ -31,7 +31,7 @@ Agent accounts are in **My Profile**, from your user menu at the top right, on t
 - **A work or school Microsoft account.** Microsoft Graph does not offer these APIs for personal accounts.
 - **An agent you trust to run for other people.** Messages come from others, who can write anything: prefer an agent with read-only tools and no destructive ones, and keep approval on for a delegate until you trust it. See [Create an agent](/xtm-one/build/agents/).
 - **A public HTTPS address for real time.** Microsoft notifies only an HTTPS address built from `BASE_URL`. Without one, chats and the inbox are checked every minute, and channels cannot be heard.
-- The Enterprise Edition with AI switched on: otherwise the account hears messages and records each one as `AI unavailable`.
+- The Enterprise Edition with AI switched on: otherwise the account still hears messages, and records each one a rule would answer as `AI unavailable`.
 
 One platform account is operated by one enabled agent account at a time. A Microsoft integration can therefore run a Teams account and an Outlook mailbox together, but not two Teams accounts: saving a second one is refused. Put the extra behavior in the rules of the first one.
 
@@ -40,7 +40,7 @@ One platform account is operated by one enabled agent account at a time. A Micro
 :::steps
 1. Open **My Profile** from your user menu, at the top right, then the **Agent Accounts** tab, and click **New account**.
 2. Choose **Personal delegate** or **AI user**.
-3. In **General**, set **Name**, pick the **Platform** (**Microsoft Teams** or **Microsoft Outlook**; it cannot change later), the **Account (integration)** signed in as the account, and the **Agent** that answers. Under the integration, the editor shows who it is signed in as, and warns when another agent account already operates that account.
+3. In **General**, set **Name**, pick the **Platform** (**Microsoft Teams**, **Microsoft Outlook**, **Gmail** or **WhatsApp**; it cannot change later), the **Account (integration)** signed in as the account, and the **Agent** that answers. Under the integration, the editor shows who it is signed in as, and warns when another agent account already operates that account.
 4. Review **Rules**, **Replies** and, if needed, **Schedule**, as [Rules](#rules) and [Replies](#replies) describe.
 5. In **Test**, type a message and a sender to see what the account would do with it. Nothing is sent.
 6. Click **Create**.
@@ -49,6 +49,8 @@ One platform account is operated by one enabled agent account at a time. A Micro
 :::
 
 The account then reads who it is, subscribes to the conversations its rules reach, and starts listening. Its card shows **Setting up**, then how it listens: **Real time** or **Polling every minute**. Microsoft confirms each subscription by calling XTM One back, which can take a few seconds per conversation.
+
+An enabled **AI user** account on **Microsoft Teams** shows as available in Teams, inside its **Schedule** when it has one, even with no Teams client signed in. A **Personal delegate** leaves your own presence as Teams sets it. Showing the account available needs the delegated permission `Presence.ReadWrite`, which the Microsoft integration asks for as optional: without it, the account card says that Microsoft Teams refused to show the account available, and the account still answers.
 
 ## Operate a service account
 
@@ -64,7 +66,7 @@ Every reply still counts against your agentic quota, and its tools run with your
 
 ## Rules
 
-Rules are read top to bottom, and **the first rule that matches a message decides**. A message no rule matches is left alone. A new account starts with two rules: direct messages, always answered, and mentions in groups and channels.
+Rules are read top to bottom, and **the first rule that matches a message decides**. A message no rule matches is left alone. A new Teams account starts with two rules: direct messages, always answered, and mentions in groups and channels. A mailbox starts with emails to the account alone and emails where the account is in To, the agent deciding whether to reply.
 
 | Setting | What it decides |
 | --- | --- |
@@ -74,7 +76,7 @@ Rules are read top to bottom, and **the first rule that matches a message decide
 | **Members of these groups** | XTM One groups: the rule also covers a sender whose Microsoft address is the email of an active member. With no people and no group, the rule covers anyone |
 | **Except these people** | People this rule never answers |
 | **Trigger** | **Only when the account is mentioned** or **Every message (full monitoring)**. A direct message always counts as addressed. In a channel, a rule waiting for a mention hears only the mentions, unless another rule answers every message there |
-| **Action** | **Answer**, or **Ignore (stop here)**: an ignore rule placed first excludes a conversation or a person entirely |
+| **Action** | **Answer**, or **Ignore (stop here)**: an ignore rule placed first, with the trigger **Every message (full monitoring)**, excludes a conversation or a person entirely. Waiting for a mention, it excludes only the mentions |
 | **Reply** | **Always reply**, or **AI decides whether to reply**: the agent reads the message and speaks only when its persona says it should |
 | **Follow the thread** | Once the agent answered in a thread, later messages there count as addressed and the agent decides. In a channel heard for mentions only, the thread is checked every minute for a day, so a follow-up can take up to a minute to be seen |
 
@@ -89,6 +91,27 @@ An agent with deep reach should not answer everyone with everything. In **Access
 - **Guardrails.** Words that govern what the agent says to that audience. The model follows them; access limits are enforced by the platform. Put what must not leak behind an access limit, and use guardrails for tone and what to decline.
 
 Because the first matching rule decides, **order is the policy**: put channel rules first. Someone asking in a public channel then gets that channel's access, whoever they are, because everyone in the channel reads the answer. In **Test**, type an email as the sender to see which rule applies, whether it limits access, and which of the rule's groups the sender belongs to.
+
+## Instruct the agent with @me
+
+On a **Microsoft Teams** account, a rule can keep the agent silent and let you instruct it from the account itself. With the trigger **Only when I instruct it with @me**, the agent reads the conversations of the rule without ever answering anyone. It acts when you, signed in to Teams as the account, write the marker in a message with an instruction: "@me draft an answer to Julien with what we know of Velvet Harbor". The agent reads the conversation, does what you asked, and by default gives the result to you alone.
+
+To add such a rule, click **Listen and act on my @me instructions** under the rules, or set a rule's **Trigger** to **Only when I instruct it with @me**. The rule then has:
+
+| Setting | What it decides |
+| --- | --- |
+| **Where the result goes** | **Where my instruction asks (the agent judges)**, the default: the result goes to you alone, unless your instruction asks for it in the conversation, "reply here" for instance. **To me only, never posted**: always to you alone. **Always in the conversation**: always posted, in a channel in the thread of your instruction, with the rule's **Response mode** and AI label |
+| **Instruction marker** | `@me` by default. One word without spaces, up to 40 characters, found in any case as a word of its own: `@me` counts in "sum it up @me." but not in `@meeting` or `x@me.com`. Teams does not let an account mention itself, so the marker is plain text |
+
+A result for you alone reaches your notification bell and the **Messages sent** tab, with the status **Sent to you only**. Open it there to read or edit it, then click **Post in the conversation** to post it as the account. A result meant for the conversation also goes to you alone once the conversation reached its **Replies per conversation and hour**. In Teams, a result posted in the conversation is written in green.
+
+Messages from other people in these conversations are heard for context, never answered: **Decisions** records them as `Heard only: the rule waits for your @me instruction`. Such a rule does not stop the rules below it, which still answer the messages they cover. An instruction is answered at once: the **Schedule**, the grace period and **Step back after the owner writes (minutes)** do not hold it, and it does not start the step-back. Once the account reached its **Agent turns per hour, whole account**, an instruction is left like any other message.
+
+Teams cannot hide your own message: the other participants see the marker and the instruction. In a channel, the agent hears your instruction only where another rule answers every message. In **Test**, switch on **You wrote it, from the account (with the marker: an @me instruction)** to see whether a message of yours would be an instruction.
+
+:::example[Sophie asks her delegate for a draft in a supplier chat]
+Sophie Laurent runs a **Personal delegate** on her own Teams account. She clicks **Listen and act on my @me instructions** and keeps **Where the result goes** at **Where my instruction asks (the agent judges)** and the marker `@me`. In a group chat with the Grand Meridian booking supplier, she writes: "@me summarize what this thread says about the 203.0.113.10 logins". Her bell then shows the summary, with the status **Sent to you only** in **Messages sent**; nobody else in the chat sees it. Had she written "@me reply here with the summary", the agent would have posted it in the chat after her approval, as her delegate starts in **Ask me first**.
+:::
 
 ## Mailboxes
 
@@ -106,20 +129,20 @@ Change these in **Replies** > **Mailbox triage**. With **Always reply**, the age
 
 One email gets one answer from an agent: when an assignment of the same agent that runs on incoming emails already took it, the account leaves it, as **Handled elsewhere**.
 
-The account leaves alone its own emails, drafts, meeting invitations, emails from any agent account, and automated mail: newsletters, mailing lists, notifications, auto-replies and out-of-office messages.
+The account leaves alone its own emails, drafts, meeting invitations, emails from any agent account, and automated mail: newsletters, mailing lists, notifications, auto-replies and out-of-office messages, unless a rule set from a chat asks to hear the automated mail of the people or groups it names.
 
 ## Replies
 
 | Setting | What it does |
 | --- | --- |
 | **Response mode** | **Send automatically**; **Ask me first**: replies wait for your approval; **Shadow (record only)**: nothing is posted, so you see what the agent would say while you tune the rules |
-| **AI label** | A line added before or after every reply, by XTM One, never by the model. `{name}` stands for the account's name |
+| **AI label** | A line added before or after every reply, by XTM One, never by the model. `{name}` stands for the name the platform shows for the operated account (its Microsoft display name), not the **Name** you give the agent account. In Teams, XTM One also writes a delegate's replies in blue; an AI user's replies keep the default color |
 | **Grace period (seconds)** | Wait before answering; if the account's human answers meanwhile, the agent stays silent |
 | **Step back after the owner writes (minutes)** | Once the human writes in a conversation, the agent stays out of it this long. `0`: never |
 | **Replies per conversation and hour** | A safety limit against loops, for instance between two AI accounts. `0`: no limit |
 | **Agent turns per hour, whole account** | Every message the agent takes up costs a turn, answered or not, in any conversation. Past the limit, the account leaves the next messages until the hour ends, with the reason `Hourly limit of the account reached`. `0`, the default of a Teams account: no limit |
 | **People a reply may reach** | Outlook only. How many people a reply may reach besides the sender (10 by default). A reply that would reach more, a reply-all to a long list, is handed to you instead of sent. `0`: no limit |
-| **Context messages** | How many earlier messages of the thread the agent reads before answering (20 by default) |
+| **Context messages** | How many earlier messages of the thread the agent reads before answering (20 by default on Teams, 10 on a mailbox) |
 | **Instructions** | Added to the agent's persona for every reply of this account |
 | **Reactions as feedback** | On by default: a reaction on an answer rates it in the agent's **Feedback** tab (thumbs up positive, thumbs down negative), for 14 days after the answer. Only a keyed fingerprint of who reacted is kept |
 | **Notify me when a reply is sent** | On by default: each reply the account posts on its own reaches your notification bell, with where and what was said |
@@ -138,7 +161,7 @@ The account's name, or its **Activity** button, opens its page, with what it hea
 
 - **Overview**: over 24 hours, 7 days or 30 days, how many messages it heard, what it did with them, the share it answered, the time to answer and to approve, and the ratings of its answers. A **Handled elsewhere** card appears when another path of the same agent took some of them. The **Rules**, **Conversations** and **People** tables can be searched, sorted and exported; a conversation or a person opens **Decisions** on it.
 - **Decisions**: every message, newest first, with why it was handled that way (`No rule covers it`, `The account is not mentioned`, `The account owner took over`, `Hourly reply limit reached`, `Hourly limit of the account reached`...), the rule, and the reply. Filter on one or more **Outcome** and **Kind of conversation**, or search.
-- **Messages sent**: every message the AI sent in the account's name. **Kind** separates **Replies to a message** from **Proactive sends**; **Status** keeps **Sent**, **Waiting for approval**, **Recorded (shadow)**, **Failed**, **Rejected** or **Expired** messages. Click a row to read the whole message, and send or drop a draft waiting for you there.
+- **Messages sent**: every message the AI sent in the account's name. **Kind** separates **Replies to a message** from **Proactive sends**; **Status** keeps **Sent**, **Waiting for approval**, **Recorded (shadow)**, **Failed**, **Rejected**, **Expired** or **Sent to you only** messages, the last for the results of your [@me instructions](#instruct-the-agent-with-me). Click a row to read the whole message, and send or drop a draft waiting for you there.
 
 In the tables of these three tabs, **Columns** hides the columns you do not need. Your browser keeps the hidden columns and the page size you choose for each table.
 
@@ -146,7 +169,7 @@ In the tables of these three tabs, **Columns** hides the columns you do not need
 
 The agent can also write through the account's Microsoft sign-in outside its rules: a chat where you ask it to post in a channel, an assignment that emails a summary, a tool call. XTM One logs each of these in the enabled accounts on that integration, so you see everything the AI sent in the account's name. In **Messages sent** and **Decisions**, such a message carries **Proactive send**. Opened, it says "Sent by the agent on its own, not in answer to a message.", lists its recipients after **To:**, and links to what produced it: **Agent**, **Conversation**, **Run** and **Assignment**, when known. A proactive send that failed shows **Failed**.
 
-You can also manage your accounts from a chat: ask the General Assistant, or an agent with the agent builder built-in tool, to "pause my Teams delegate until Monday" or "why didn't you answer Julien yesterday?". An agent that operates one of your accounts can change that account the same way. These tools are never offered while the agent answers someone writing to the account. To keep an agent from changing its accounts, add `update_agent_account`, `edit_agent_account_rule` and `delete_agent_account` to its tool deny list.
+You can also manage your accounts from a chat: ask the General Assistant, or an agent with the agent builder built-in tool, to "pause my Teams delegate until Monday" or "why didn't you answer Julien yesterday?". An agent that operates one of your accounts can change that account the same way. These tools are never offered while the agent answers someone else writing to the account. They stay available when you write to it yourself on Teams, which tells XTM One who writes; an email's sender is never taken as you. To keep an agent from changing its accounts, add `update_agent_account`, `edit_agent_account_rule` and `delete_agent_account` to its tool deny list.
 
 ## When the account does not hear a conversation
 
@@ -163,6 +186,7 @@ The account card says how many conversations it cannot hear (**Not listening to 
 | The conversation no longer exists, or the account left it | Remove it from the rules, or add the account back |
 | The rules cover it, but the account does not listen to it | A rule answering in every channel follows the first 50 channels of the account, and none in a team whose channels Microsoft Teams does not list to the account. Name the channel in a rule, or pick it again in the rule if the rule names it without its team |
 | Microsoft Teams asked the platform to slow down, or did not answer | Nothing: the next synchronization tries again |
+| Microsoft Teams refused to show the account available | Grant the delegated permission `Presence.ReadWrite` to the integration's application and sign the integration in again. The account keeps answering meanwhile |
 
 ## Keep it safe
 

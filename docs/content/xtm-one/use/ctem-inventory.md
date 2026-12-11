@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-10
 ---
 
 The inventory lists what your organization runs: one asset per real thing, even when several of your platforms know it. XTM One merges the records of several sources into one asset when they share an identifier, such as a serial number or a hostname, and you merge the others by hand. The CTEM loop reads the inventory: the [scope gate](/xtm-one/use/ctem-cases/#how-cases-are-built) weighs each signal by the criticality of the assets it touches, and the cases name the assets that run the affected software. Agents query the inventory to tie what they find to your assets.
@@ -61,6 +61,8 @@ Each row gives the **Software**, its **Type**, the **Assets** that run it, its *
 
 The **CPE** column gives the Common Platform Enumeration (CPE) name of the software, or how far it is resolved: **Set by hand**, **Reported by a source**, **High confidence**, **Medium confidence**, **Low confidence** or **Not resolved**. OpenCTI matches a software to its vulnerabilities by this CPE name, or by its product and vendor.
 
+One product is one software, whatever the vendor spelling of its sources, such as `Google LLC` and `Google, LLC`. Intune reports a Microsoft Store app by its package identity and the certificate that signs it. The inventory reads a readable name and vendor from them: `Microsoft.MicrosoftEdge.Stable` reads Microsoft Edge. A Store app and the classic install of the same product thus make one software.
+
 Type in **Search software by name or vendor** to find one. Filter the rows by **Type**, by **Origin**, **Synced** or **Entered by hand**, and by **CPE**. Administrators select rows and click **Delete** to remove software entered by hand: the synced software is skipped. With no software yet, the tab says "No software yet. It fills from the software your sources report and the software you add."
 
 ### Business and exposure policy
@@ -69,8 +71,8 @@ The **Business** tab holds **Primary assets and business services**, **Shipped p
 
 The **Exposure policy** tab holds the rules of the CTEM loop. Every user with a CTEM right reads its cards, and administrators change each one with its own **Edit**:
 
-- **Owned domains and outside lens**: the **Owned domains** of your organization, also the scope of the leaked credentials at the scope gate, and its **Owned address ranges**, as IP addresses or CIDR ranges. The **Outside lens** watches them with an attack surface provider. Its **Pass cadence (hours)** is 24 by default. A host unseen for **Stale after (days)**, 14 by default, is a stale asset.
-- **Prioritization policy**: the thresholds, the scope minimum, the **Threat relevance minimum**, whether to **Hold signals with no score**, and the accepted risks. See [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
+- **Owned domains and outside lens**: the **Owned domains** of your organization, also the scope of the leaked credentials at the scope gate, and its **Owned address ranges**, as IP addresses or CIDR ranges. The **Outside lens** watches them with an attack surface provider. Its **Pass cadence (hours)** is 24 by default. A host unseen for **Stale after (days)**, 14 by default, is a stale asset. When you change it, the scope gate decides again the stale asset signals that have no case.
+- **Prioritization policy**: the thresholds, the scope minimum, the **Threat relevance minimum**, the **Vulnerability severity minimum**, how to weigh **Development dependencies**, whether to **Hold signals with no score**, and the accepted risks. See [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
 - **Intelligence policy**: the priority intelligence requirements (PIRs) of every OpenCTI integration your company manages, refreshed every hour. An OpenCTI connected with a personal account gives none. Each PIR has a **Minimum score**, from 0 to 100, and an **Enabled in signals** switch. Click a PIR to read its **Question**, **Owner**, **Review cadence** and **Primary assets served**. Administrators click **Refresh now** to read the PIRs at once.
 - **Evidence health**: the OpenCRQ pass that finds decayed evidence and blind spots. **Evidence health pass** records them as signals. It is on by default when one OpenCRQ is connected. **Run as** gives the user the pass reads OpenCRQ as: by default, the owner of the integration. Administrators pick another one in **Act in OpenCRQ as**. **Re-test delay (days)** is 30 by default, and **Pass cadence (hours)** 24.
 
@@ -92,7 +94,7 @@ To add an asset by hand:
 
 To add a group, click **Add an asset group** on the **Asset groups** tab. Its **Name** must be unique. Give its **Description** and its **Criticality**: at the scope gate, an asset with no criticality of its own takes it when it names the group or matches its rule. Then give its **Exposure**, **Environment** and **Owner**. In **Membership rule**, an asset that carries one of the **Tags**, is of one of the **Categories** or holds the **Name contains** text, case ignored, counts in the group at the scope gate; the page of the group does not list it. Without a rule, the group holds the assets that name it and, for a synced group, the members its source names.
 
-The menu of a row offers **Update** and **Delete**. To change several assets at once, select them and click **Update**: in "Update the selected assets", the fields left on **Keep as is** do not change. On the page of a group, **Update** changes it and **Delete** removes a group entered by hand: its assets stay in the inventory.
+The menu of a row offers **Update** and **Delete**. To change several assets at once, select them and click **Update**: in "Update the selected assets", the fields left on **Keep as is** do not change. One update writes 1,000 assets at most, all at once. On the page of a group, **Update** changes it and **Delete** removes a group entered by hand: its assets stay in the inventory.
 
 A source owns the fields it syncs: they are locked, with "Set by the source that syncs this row." A synced row cannot be deleted: exclude it from its sync instead. **Delete** asks "Delete these entries?" first.
 
@@ -108,26 +110,44 @@ Administrators click **Sources**, at the top right of :menu[CTEM > Inventory], t
 
 For a sync of OpenCTI, OpenAEV or OpenCRQ, **Runs as** names the user it reads the platform as, or shows **Not set**. If that user is deactivated or loses the connection, the sync stops until you choose another one.
 
-Some runs change what the scope gate reads: the links of the primary assets from OpenCRQ, or the software that Intune, Defender, Tanium, GitHub or GitLab reports. After such a run, the scope gate decides again the signals it held on the watchlist for their scope. If this step fails, the rows still land, and the sync shows **Warning**: point at its last run to read why.
+Some runs change what the scope gate reads: the links of the primary assets from OpenCRQ, or the software that Intune, Defender, Tanium, GitHub or GitLab reports. After such a run, the scope gate decides again the signals it held on the watchlist for their scope. If this step fails, the rows still land, and the sync shows **Warning**: point at its last run to read why. A run that leaves held signals for later also shows **Warning**, with their count, such as "12 signals left for the next run".
 
 A run of an **Assets** sync that writes rows also decides again the [signals](/xtm-one/use/ctem-signals/#how-signals-are-recorded) of the same source left **Unmatched** with "Not in your inventory". An OpenAEV signal about an asset that OpenAEV has just created thus meets that asset once the next OpenAEV sync brings it in. The signals of other sources are not read. If this step fails, the rows still land, and the next run of the sync takes those signals again.
 
 When a scheduled run fails on a timeout, a busy platform or a dropped connection, the sync tries again after 5, 15, then 30 minutes. It never waits past its next scheduled run.
 
-The menu of a sync offers **Run now**, **Edit**, **Disable** or **Enable**, **View history** and **Delete**. In **Edit**, the field such as **Act in OpenCTI as** changes the user a sync runs as, from its next run. Deleting a sync keeps its rows, makes them editable or removes them. The rows that another source also feeds stay. A source without a sync offers **Set up a sync** and **Remove or hand over the rows**.
+The menu of a sync offers **Run now**, **Edit**, **Disable** or **Enable**, **View history** and **Delete**. In **Edit**, the field such as **Act in OpenCTI as** changes the user a sync runs as, from its next run. New filters are saved as they are, with **Save**: the next run applies them. Deleting a sync keeps its rows, makes them editable or removes them. The rows that another source also feeds stay. A source without a sync offers **Set up a sync** and **Remove or hand over the rows**.
 
 To import one section from a platform:
 
 :::steps
-1. Click **Add a sync**. "Import from a platform" opens: it saves nothing before you import, and keeps the rows typed by hand.
+1. Click **Add a sync**. "Import from a platform" opens: it saves nothing before **Import**, and keeps the rows typed by hand.
 2. In **What to import**, choose the section: **Assets**, **Asset groups**, **Software** or **Primary assets**. When the platform takes pushes, the **Direction** can also be **Push to a platform**.
-3. Choose the **Source**: OpenCTI, OpenAEV, OpenCRQ, Intune, Defender, Tanium, CrowdStrike, ServiceNow, GitHub or GitLab. A platform you cannot read is disabled, with the reason.
-4. Narrow the rows with the **Filters** of the platform. For the assets of OpenCTI, **Type when OpenCTI gives none** sets the category of the rows without one.
-5. Check the **Mapping**: each field of the inventory, the field of the platform that fills it, and an example.
-6. Read the **Preview**: the new, updated, unchanged and skipped rows. A row of **Asset groups**, **Software** or **Primary assets** is skipped when another entry has its name, typed by hand or from any source: that entry stays as it is. An **Assets** row is skipped only when another row of the same source has its name. A synced asset named like one typed by hand is added beside it, and the two merge into one asset when they share an identifier. The rows no longer in the platform stay, unless you remove them.
+3. In **Source**, pick the platform. Type in **Search platforms by name or category**, such as `edr` or `cmdb`, or show only the **Connected** or **Not connected** ones. The platforms you cannot read sit under "Not connected (3)", each with its reason and **Connect** or **Authorize again**.
+4. Narrow the rows with the **Filters** of the platform. A filter whose values the platform does not list, such as AWS regions or Kubernetes namespaces, takes one value at a time: press Enter after each one. For the assets of OpenCTI, **Type when OpenCTI gives none** sets the category of the rows without one.
+5. Check the **Mapping**: each field of the inventory, and the field of the platform that fills it.
+6. On the **Import** step, XTM One reads the whole platform, page by page, whatever its size. The rows no longer in the platform stay, unless you turn on "Remove the rows OpenCTI no longer returns". It removes only the rows a previous import from that platform wrote.
 7. To sync the section on a schedule, turn on **Keep in sync** and set the schedule. A sync of OpenCTI, OpenAEV or OpenCRQ also asks who it acts as, such as **Act in OpenCTI as**: you by default. XTM One then uses the connection, markings and rights of that user in the platform. Only a user with the platform connected can be picked.
-8. Click the button that imports the rows, such as "Import 12 rows and keep in sync".
+8. Click **Import**, or **Import and keep in sync**. XTM One confirms with "Organization profile saved", or "Nothing new to import" when the platform brings nothing new.
 :::
+
+The catalog of step 3 groups the platforms by kind:
+
+| Kind | Platforms |
+| --- | --- |
+| **Filigran platforms** | OpenCTI, OpenAEV, OpenCRQ |
+| **Endpoint, EDR and MDM** | Intune, Defender, Tanium, CrowdStrike, SentinelOne |
+| **Cloud and CNAPP** | Wiz, AWS, Microsoft Azure, Google Cloud, Kubernetes, Prisma Cloud |
+| **Vulnerability scanners** | Tenable, Qualys, Rapid7 InsightVM |
+| **Identity** | Microsoft Entra ID, Okta |
+| **CMDB and IT asset management** | ServiceNow, runZero |
+| **Code** | GitHub, GitLab, Snyk |
+
+Each section lists only the platforms that fill it. Every platform fills **Assets**. OpenAEV, ServiceNow, runZero and most endpoint, cloud and scanner platforms also fill **Asset groups**, such as the Wiz projects or the Kubernetes namespaces. **Software** comes from OpenAEV, **Primary assets** from OpenCRQ. Under the catalog, a line names what the picked platform fills and its last sync. Once you have read the **Shared organization context** notice, **Fold this notice** keeps it folded on this browser.
+
+The import keeps every entry typed by hand. A row of **Asset groups**, **Software** or **Primary assets** is skipped when another entry has its name, typed by hand or from any source: that entry stays as it is. An **Assets** row is skipped only when another row of the same source has its name. A synced asset named like one typed by hand is added beside it, and the two merge into one asset when they share an identifier.
+
+To push a section, choose **Push to a platform** in step 2. The steps become **What to push**, **Target platform**, **Filters** and **Schedule**, and **Save the sync** saves it. Each run writes the selected rows, whatever their number. Later runs update and remove only what the sync created. An **Assets** sync pushes to OpenCTI or OpenCRQ, and only its AI systems to OpenAEV. OpenCRQ receives them as supporting assets and matches the ones it already knows instead of adding them twice.
 
 ### Choose how records merge
 

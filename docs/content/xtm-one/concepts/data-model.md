@@ -11,7 +11,7 @@ migrated_from:
   - xtm-one:/usage/foundations/data-model/
 ---
 
-XTM One keeps a small set of connected objects, and every screen is a view of them. An **agent** is the assistant that works. It is made of **resources** it links to, such as knowledge bases, prompts, skills, integrations and MCP servers, and it holds its own **assignments**, the rules that start its work. Each piece of work leaves a record: a **conversation** when someone chats with it, a **run** when an assignment or a delegation starts it. Knowing which object a screen shows tells you what a change there affects. This page describes each object, where it lives in the menu, and how they point to each other.
+XTM One keeps a small set of connected objects, and every screen is a view of them. An **agent** is the assistant that works. It is made of **resources** it links to, such as knowledge bases, prompts, skills, integrations and MCP servers, and it holds its own **assignments**, the rules that start its work. Each piece of work leaves a record: a **conversation** when someone chats with it, a **run** when anything else starts its work, such as an assignment, a handover or an outside agent. Knowing which object a screen shows tells you what a change there affects. This page describes each object, where it lives in the menu, and how they point to each other.
 
 ::diagram{id=xtm-one-data-model-objects}
 
@@ -29,9 +29,9 @@ An agent bundles everything it needs to do one job. Its page, under :menu[Orches
 | Assignments | The rules that start its work on its own: a trigger (**Scheduled**, **Webhook**, **Integration event**, **Manual**, **Work item**, **Platform event** or **CTEM signal**) and the task to do | In the agent: an assignment belongs to one agent |
 | Memory | What it learned from past conversations and runs | In the agent, in the **Memory** tab |
 | Budget | How much one run may spend | In the agent, in the **Value** tab, under what the agent's work returns ([how XTM One computes it](/xtm-one/concepts/value-methodology/)) |
-| Versions | Every saved configuration, to compare or restore | In the agent, in the **Versioning** tab |
+| Versions | The successive versions of its persona, guardrails, temperature, reasoning effort and limit of tool-calling rounds, to compare or restore | In the agent, in the **Versioning** tab |
 
-An assignment is not a second assistant: it is the agent's own automation, and it runs with the agent's instructions and tools. The **General Assistant**, which answers in :menu[Chat] when you pick no agent, is configured apart, in :menu[Administration > Settings > AI and models > General Assistant].
+An assignment is not a second assistant: it is the agent's own automation, and it runs with the agent's instructions, and with the agent's integrations and MCP servers unless the assignment names its own. The **General Assistant** answers a new chat in :menu[Chat] only when no other agent comes first: your default agent, or the agent an administrator links in its place. On XTM One, a new account's default agent is the **CTEM Assistant** ([which agent answers a new chat](/xtm-one/use/chat/)). The General Assistant is configured apart, in :menu[Administration > Settings > AI and models > General Assistant].
 
 ## Resources: what agents are made of
 
@@ -50,9 +50,9 @@ How to build each one is in [What agents are made of](/xtm-one/concepts/agents/)
 | --- | --- | --- |
 | Conversation | Someone chats with an agent, in XTM One, in a messaging app or from another module | :menu[Chat], and the agent's **Chats** tab |
 | Workspace | Someone groups conversations on one topic, with the work items and shared state their agents build there | :menu[Work > Tasks], tab **Workspaces** |
-| Run | An assignment fires, a person starts one, or a run hands work to another agent | :menu[Work > Operations], tab **Executions**; each run has its own page |
+| Run | An assignment fires, a person starts one, a one-off action you scheduled comes due, an outside agent calls over agent-to-agent (A2A), or a conversation or a run hands work to another agent | :menu[Work > Operations], tab **Executions**; each run has its own page |
 | Background task | An agent delegates a task to another agent during a conversation or a run | :menu[Work > Operations], tab **Background Tasks** |
-| Work item | An agent records a piece of work to track across runs, such as a ticket to follow up | :menu[Work > Tasks], tab **Work Items** |
+| Work item | An agent records a piece of work to track across runs, such as a ticket to follow up | :menu[Work > Tasks], tab **Work Items**; each work item has its own page |
 | Files and presentations | An agent generates or receives a file, or builds a deck | :menu[Work > Files] and :menu[Work > Presentations] |
 | Trace | Any call to a model: prompts, tool calls, tokens, timing | :menu[Administration > Observability], tab **Traces**, for administrators |
 
@@ -65,7 +65,7 @@ Two kinds of relationships hold the model together, and they decide how far an e
 - **Linked**: the agent points to a resource that lives elsewhere. A picker or a card for a knowledge base, a prompt, a skill, an integration or an MCP server is a link. Changing the resource changes every agent that links it.
 - **Nested**: the configuration is stored inside the object you edit. An assignment, an agent's instructions, its channel settings, your profile's preferences are nested. Changing them changes that object only.
 
-Some values are inherited rather than set: an agent's temperature left empty uses the provider's default, an agent's limit of tool-calling rounds left empty uses the platform's. An empty field usually means "inherit", not "off". Who may see and change each object is the subject of [Who sees what: containers, scopes and nesting](/xtm-one/concepts/scopes/).
+Some values are inherited rather than set: an agent's temperature left empty runs at 0.7, the platform's default (a model that accepts no temperature gets none), and an agent's limit of tool-calling rounds left empty uses its fleet's, else the platform's. An empty field usually means "inherit", not "off". Who may see and change each object is the subject of [Who sees what: containers, scopes and nesting](/xtm-one/concepts/scopes/).
 
 :::example[One agent, seen from four screens]
 Sophie Laurent builds the agent `Velvet Harbor watcher` for the CTI team of Grand Meridian Hotels.

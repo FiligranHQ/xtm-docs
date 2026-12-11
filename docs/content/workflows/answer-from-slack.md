@@ -54,7 +54,7 @@ In the Grand Meridian Slack workspace, Hélène creates the app **XTM One** with
 
 ### Choose between a bot and an account
 
-A bot speaks as itself: people mention **XTM One**. An agent account instead lets the agent answer from a real user account, but only on Microsoft Teams and Outlook, not on Slack. Grand Meridian keeps the bot in Slack, and gives the same agent a Teams account, **SOC Night Assistant**, for the SOC team's **Night shift** channel in Teams. See [Give the agent its own account](/xtm-one/administer/channels/agent-accounts/).
+A bot speaks as itself: people mention **XTM One**. An agent account instead lets the agent answer from a real user account, but only on Microsoft Teams, Outlook, Gmail and WhatsApp, not on Slack. Grand Meridian keeps the bot in Slack, and gives the same agent a Teams account, **SOC Night Assistant**, for the SOC team's **Night shift** channel in Teams. See [Give the agent its own account](/xtm-one/administer/channels/agent-accounts/).
 
 ### Decide which tools run from Slack
 

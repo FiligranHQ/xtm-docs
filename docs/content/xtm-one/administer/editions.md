@@ -10,7 +10,7 @@ migrated_from:
   - xtm-one:/administration/editions-and-licensing/
 ---
 
-XTM One is one platform with two editions, and every deployment contains all of it. The edition decides one thing: whether AI is licensed. In the **Community Edition**, the platform runs without AI: sign-in, users, settings, the connections to OpenCTI, OpenAEV and OpenCRQ and their MCP servers work, while agents, chat and automations are listed but locked. In the **Enterprise Edition**, every capability is available. A deployment is in Enterprise Edition as soon as an OpenCTI or OpenAEV instance in Enterprise Edition is connected to it, or an XTM One license is installed; no redeployment is needed. OpenCRQ is never a source: it takes its own edition from the XTM One license. Whether AI actually runs is a separate switch an administrator holds: see [Run XTM One with AI switched off](/xtm-one/administer/running-without-ai/).
+XTM One is one platform with two editions, and every deployment contains all of it. The edition decides whether AI is licensed, and three administration features besides: single sign-on, SCIM provisioning and the login history. In the **Community Edition**, the platform runs without AI: password sign-in, users, settings, the connections to OpenCTI, OpenAEV and OpenCRQ and their MCP servers work, while agents, chat and automations are listed but locked. In the **Enterprise Edition**, every capability is available. A deployment is in Enterprise Edition as soon as an OpenCTI or OpenAEV instance in Enterprise Edition is connected to it, or an XTM One license is installed; no redeployment is needed. OpenCRQ is never a source: it takes its own edition from the XTM One license. Whether AI actually runs is a separate switch an administrator holds: see [Run XTM One with AI switched off](/xtm-one/administer/running-without-ai/).
 
 ::diagram{id=xtm-one-editions-activation}
 
@@ -18,8 +18,10 @@ XTM One is one platform with two editions, and every deployment contains all of 
 
 | Area | Community Edition | Enterprise Edition |
 | --- | --- | --- |
-| Sign-in, users, groups, invitations, API keys | Yes | Yes |
-| Single sign-on | No | Yes |
+| Password sign-in, two-factor authentication, users, groups, invitations, API keys | Yes | Yes |
+| [Single sign-on](/xtm-one/administer/sso/) through OpenID Connect or SAML, and the XTM Hub sign-in gate that goes through it | No | Yes |
+| [SCIM provisioning](/xtm-one/administer/settings/#provision-accounts-from-microsoft-entra) from an identity provider | Deactivating and deleting accounts only | Yes |
+| The login history: the **Recent sign-ins** card of each profile | No | Yes |
 | :menu[Administration > Settings], branding, :menu[Administration > Audit logs], the security audit, secret vaults | Yes | Yes |
 | Registering OpenCTI, OpenAEV and OpenCRQ, and the exposure figures of the CTEM dashboards | Yes | Yes |
 | The MCP servers of the connected platforms, such as `/mcp/opencti`, for AI clients | Yes | Yes |
@@ -38,7 +40,7 @@ XTM One is one platform with two editions, and every deployment contains all of 
 
 There is nothing in between: the Enterprise Edition from a connected platform and the Enterprise Edition from a license unlock the same capabilities. They differ only in their capacity, described in [What a license carries](#what-a-license-carries) and [The included allowance](#the-included-allowance).
 
-In the Community Edition, the locked areas stay in the menu with a lock, and hovering one says why. A creation button opens **Activate Enterprise Edition to unlock AI**, which lists the two ways to activate it with **Start free trial** and **Contact sales**. **Fleets** opens on a notice that fleets need the agentic AI license: the fleets are kept, and listed again once the Enterprise Edition is back. **Value** opens on "Value is part of Enterprise Edition." with the same two buttons. Both stay open when the Enterprise Edition is active and an administrator switches AI off. Everything else that exists stays readable, and nothing you prepare, such as users, groups, AI providers or platform connections, is lost when the edition changes.
+In the Community Edition, the locked areas stay in the menu with a lock, and hovering one says why. A creation button opens **Activate Enterprise Edition to unlock AI**, which lists the two ways to activate it with **Start free trial** and **Contact sales**. **Fleets** opens on a notice that fleets need the agentic AI license: the fleets are kept, and listed again once the Enterprise Edition is back. **Value** opens on "Value is part of Enterprise Edition." with the same two buttons. Both stay open when the Enterprise Edition is active and an administrator switches AI off. In :menu[Administration > Settings > Access and security], the **Single Sign-On (SSO)**, **Login history** and **SCIM provisioning** cards say that they require the Enterprise Edition; the administrator's AI switch has no effect on these three. Everything else that exists stays readable, and nothing you prepare, such as users, groups, AI providers or platform connections, is lost when the edition changes.
 
 ## Activate the Enterprise Edition
 
@@ -73,6 +75,14 @@ A deployment returns to the Community Edition when its last source goes: the con
 - Nothing is deleted, paused or charged. When the Enterprise Edition is back, everything resumes on its own; a schedule that missed several occurrences runs once, not once per occurrence.
 
 Work already running finishes under its own time limit.
+
+Sign-in and provisioning change at the same moment. Their configuration is kept, and applies again as it was once the Enterprise Edition is back:
+
+- The sign-in page offers no identity provider, and password sign-in is on, even where it was turned off. An account that signs in only through single sign-on can be given a password, which stops working when the Enterprise Edition is back. See [Single sign-on without the Enterprise Edition](/xtm-one/administer/sso/#single-sign-on-without-the-enterprise-edition).
+- SCIM provisioning only deprovisions: the identity provider can still read, deactivate and delete accounts, so people who leave still lose their access, and every other call is refused with a `403`. No new token can be generated; the existing ones can still be listed and revoked.
+- The **Recent sign-ins** card leaves the profiles. The sign-ins stay in :menu[Administration > Audit logs].
+
+When an XTM One license alone keeps the Enterprise Edition, and single sign-on or SCIM provisioning is in use, administrators see a banner on every page during the last 30 days before the license ends, grace period included, with **Renew the license**. A connected instance in Enterprise Edition also keeps the Enterprise Edition: the banner then does not show.
 
 :::example[From a connected OpenCTI to a license of its own]
 Grand Meridian Hotels runs OpenCTI in Enterprise Edition. Marc Dupuis installs XTM One at https://xtm-one.grand-meridian.example, and Hélène Marchetti registers OpenCTI with it.

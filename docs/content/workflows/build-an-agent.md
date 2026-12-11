@@ -17,7 +17,7 @@ At the end of this journey, your team has an AI agent it can rely on: it quotes 
 ## Who takes part
 
 - **The AI agent builder** (Sophie Laurent, the AI engineer of Grand Meridian Hotels) drives every step: the knowledge base, the skill, the agent, its test, its sharing, its triggers and its budget.
-- **The CTI analysts** (Camille Roux and the CTI team) use the agent once it is shared, read the weekly brief in the work history, and rate its answers.
+- **The CTI analysts** (Camille Roux and the CTI team) use the agent once it is shared and rate its answers; they read the weekly brief in the work history once an administrator makes the agent company-managed.
 - **The administrator** (Hélène Marchetti, the CISO, administrator of XTM One) registered OpenCTI with XTM One, and sets the one budget the builder cannot: a limit above the platform's.
 
 ## Why it spans several modules
@@ -34,7 +34,7 @@ What passes between them: OpenCTI's reports go to the agent, read with the tools
 - **XTM One in Enterprise Edition, with AI switched on.** Agents, the chat, knowledge bases, skills, assignments and webhook triggers are AI areas, and connecting a new integration requires the Enterprise Edition. Sharing and the work history are not: **Operations** stays readable with AI off. The Enterprise Edition comes from a registered OpenCTI in Enterprise Edition or from an XTM One license; the included allowance of a connected platform, 30 agentic executions a day, is sized for trying the agent, not for a team. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - **OpenCTI registered with XTM One.** A platform engineer sets the registration: see [Connect the modules to each other](/deploy/configure/connect-modules/#register-the-platforms-with-xtm-one).
 - **The same email in both modules** for everyone the agent works for. An XTM One account with no match in OpenCTI gets no knowledge.
-- **In XTM One**, the **User** role is enough to build, test and share your own agent, knowledge base and skill. The **Administrator** role makes a resource company-managed, and raises a run budget above the platform's. The platform budget itself is set by a platform engineer in the deployment.
+- **In XTM One**, an account that is not an administrator builds, tests and shares its own agent, knowledge base and skill with the capabilities of its groups' roles: **Create agents**, **Create knowledge bases**, **Create automations** (the assignments and the webhook trigger), **Share with groups and people** and **Chat with agents**. The built-in **Default** role, the platform default, holds every capability until an administrator narrows it. An administrator holds every capability, makes a resource company-managed, and raises a run budget above the platform's. The platform budget itself is set by a platform engineer in the deployment.
 - **In OpenCTI**, the **Access knowledge** capability for each analyst who chats with the agent, and for the builder: the agent's scheduled runs act as its owner.
 
 ## How it unfolds
@@ -51,7 +51,7 @@ Sophie creates the knowledge base **Grand Meridian security policies** with the 
 
 She then checks the integrations: the registered OpenCTI is there already, **Managed by the platform**, with its read tools and its write tools listed apart. See [Connect it to OpenCTI](/xtm-one/build/integrations/).
 
-A procedure the agent follows only for some tasks goes in a skill rather than in the persona: the skill's description is all the agent sees until a task calls for it. Sophie packages the SOC's Sigma conventions this way, as **Write a Sigma rule**. See [Teach it a procedure](/xtm-one/build/skills/).
+A procedure the agent follows only for some tasks goes in a skill rather than in the persona: unless the agent keeps the skill always loaded, the agent sees only its name and description until a task calls for it. Sophie packages the SOC's Sigma conventions this way, as **Write a Sigma rule**. See [Teach it a procedure](/xtm-one/build/skills/).
 
 ### Build it and try it
 
@@ -67,9 +67,9 @@ Then the agent gets its work. The assignment **Weekly Velvet Harbor brief** runs
 
 ### Bound it and review it
 
-The platform budget, $5.00 and 1,000,000 tokens per run, applies to every run. The Monday brief reads every new report and needs $8.00: Sophie's field shows that only an administrator can set a value above the platform budget, and Hélène sets it. See [Cap what it spends](/xtm-one/use/run-budgets/).
+The platform budget a platform engineer set in the deployment, $5.00 and 1,000,000 tokens per run, bounds every assignment run; a chat answer gets it only once the agent sets a budget of its own. A deployment that sets no platform budget bounds no run. The Monday brief reads every new report and needs $8.00: Sophie's field shows that only an administrator can set a value above the platform budget, and Hélène sets it. See [Cap what it spends](/xtm-one/use/run-budgets/).
 
-On Monday 13 April 2026 at 08:20, Camille opens :menu[Work > Operations], filters on **Velvet Harbor watcher**, reads the summary of the morning run and rates it. Every run, its trigger, its tool calls and its result stay there. See [Review what it did](/xtm-one/use/work-history/).
+On Monday 13 April 2026 at 08:20, Sophie opens :menu[Work > Operations], filters on **Velvet Harbor watcher**, reads the summary of the morning run and rates it. Every assignment run, its trigger, its tool calls and its result stay there, for the person it ran as and, when the agent is company-managed, for everyone. The runs of an agent shared with a group stay private to the person they ran as: for Camille and the CTI team to read the brief there, an administrator makes the agent company-managed, and its assignments and runs follow. See [Review what it did](/xtm-one/use/work-history/).
 
 ## The steps
 
@@ -82,4 +82,4 @@ Each step opens its page; the first one starts the journey, and every page of it
 - [Govern how AI is used across the platform](/workflows/govern-ai/): make the agent ask before a tool changes something, screen what it reads for prompt injection, and keep one switch to stop it.
 - [Let the night shift ask agents from Slack](/workflows/answer-from-slack/): bring an agent to the channel the SOC already works in.
 - [Choose which agent answers each AI feature](/xtm-one/administer/intents/): let the watcher write the **Summarize** of OpenCTI's reports.
-- [How access works in XTM One](/xtm-one/concepts/access/): the two roles, groups and sharing behind who reaches the agent.
+- [How access works in XTM One](/xtm-one/concepts/access/): the roles and their capabilities, groups and sharing behind who builds and reaches the agent.

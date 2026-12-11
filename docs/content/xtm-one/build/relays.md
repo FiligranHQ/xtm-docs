@@ -63,7 +63,7 @@ A relay reads its settings from `relay.toml`: `/etc/xtm-one-relay/relay.toml` on
 
 | Setting | What it does |
 | --- | --- |
-| `allowed_destinations` | The hosts, wildcards and networks the relay may reach, each with its port. `*` allows every destination, and the security audit flags it. |
+| `allowed_destinations` | The hosts, wildcards and networks the relay may reach, each with an optional port. `*` allows every destination except the relay's own machine and link-local addresses, and the security audit flags it; to reach a service on the relay's machine, name it, such as `localhost:8089`. No entry reaches a cloud metadata endpoint. |
 | `ca_bundle` | A file of internal certificate authorities to trust, for services signed by your own CA. |
 | `upstream_proxy` | The outbound proxy the relay uses to reach XTM One. |
 | `transport` | `auto` (WebSocket, falling back to long-poll), `websocket` or `long_poll`, for a proxy that refuses WebSocket. |
@@ -74,7 +74,7 @@ On the relay's machine, `xtm-one-relay status` says whether it is enrolled and c
 
 ## Route a resource through the group
 
-On the configuration of an integration or of a remote MCP server, choose the group under **Route through** instead of **Direct (from the platform)**. The field warns you when no relay of the group is online, when the group's list does not include the resource's address, or when none of the relays' lists does. A local MCP server (**Subprocess (stdio)**) runs on the platform itself and cannot be routed.
+On the configuration of an integration or of a remote MCP server, choose the group under **Route through** instead of **Direct (from the platform)**. The field warns you when no relay of the group is online, when the group's list does not include the resource's address, or when none of the relays' lists does. A local MCP server (**Subprocess (stdio)**) runs on the platform itself and cannot be routed; XTM One turns stdio servers off by default (`DISABLE_STDIO_MCP_SERVERS`), so reach a tool inside the network as a remote server through a relay.
 
 See [Connect an MCP server](/xtm-one/build/mcp-servers/) and [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
 
@@ -87,7 +87,7 @@ The **Relays** tab of :menu[Tools & Integrations > Connections] lists the relay 
 - How many integrations and MCP servers are routed through it. The flows whose HTTP steps use the group are not counted: its **Routed resources** tab lists them.
 - How many **Allowed destinations** it sets, or **Each relay's list** when it sets none and leaves the decision to the relays.
 
-The search box finds a group by its name, zone, description or tags. Click a card to open the group's page.
+The search box finds a group by its name, zone, description or tags. Click a card to open the group's page; Ctrl+click (Cmd+click on macOS), Shift+click or a middle click opens it in a new tab.
 
 ::screenshot{id=xtm-one-build-relays-list alt="The Relays tab of Connections for an administrator: the Paris datacenter card, zone Paris and company-managed, with one allowed destination and no relay enrolled yet, beside the New relay group button."}
 

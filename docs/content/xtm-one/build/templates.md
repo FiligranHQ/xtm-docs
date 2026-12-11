@@ -17,14 +17,15 @@ A template is the design the presentations and reports of your agents wear: a pa
 
 ## Before you start
 
-- Templates are an AI area: the platform runs the Enterprise Edition and AI is switched on. Otherwise **Add Template** opens the Enterprise Edition notice.
+- Templates are an AI area: the platform runs the Enterprise Edition and AI is switched on. Without the Enterprise Edition, **Add Template** opens the Enterprise Edition notice; with AI switched off, it is dimmed and its tooltip says AI is off.
 - Any user can create a private template. Only an administrator can make it **Company-managed template** (shared with all users, editable by administrators only), and choose the platform's **Default Presentation Template** in :menu[Administration > Settings > Platform].
+- Sharing a template with a group or with people takes the **Share with groups and people** capability, from a role of one of your groups; see [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## How decks use a template
 
 - **A deck stays linked to its template.** The palette, fonts and logos are read from the template every time the deck is drawn, so editing the template restyles every deck wearing it at once. The slides, their text and the images uploaded to the deck belong to the deck: deleting a template leaves its decks intact, in the plain look.
 - **You choose it.** **New presentation** asks which template a deck starts in and which of its themes to use. In a chat, when you can see several templates, an agent asked for a presentation without a template named lists yours and asks which one before creating anything; name it in the request and it does not ask.
-- **Automations use the default.** An assignment, or a chat where the agent cannot ask, uses the platform's default presentation template: the built-in **XTM One Brand Deck**, unless an administrator chose another company template.
+- **Automations use the default.** An assignment, or a chat where the agent cannot ask, uses the platform's default presentation template: the built-in **XTM One Brand Deck** (the **Filigran Brand Deck** on a platform started with `PLATFORM_MODE=copilot`), unless an administrator chose another company template.
 - **Only the design travels.** A template restyles a deck through its palette, fonts, logos and footer pattern; it can never inject styling or scripts into the pages that render it.
 
 The **XTM One Brand Deck** ships with every platform: XTM One's purple palette on dark surfaces, the XTM One logo, and the logos, diagrams and screenshots of the XTM platform as assets. Built-in templates carry the **Built-in** badge and are read-only, because every upgrade rewrites them. To start from it, open it and click **Duplicate** (under **More actions** when the window is narrower than 1280 pixels, with **Export** and **Delete template**): the copy is yours.
@@ -44,7 +45,7 @@ The brand report template carries the **Built-in** badge and is read-only, rewri
 
 :::steps
 1. Open :menu[Agent Studio > Templates] and click **Add Template**. The **New Template** page opens.
-2. Fill **Name**, **Tags** and **Description (optional)**. Agents search templates by these, never by semantic search: say what the template is for.
+2. Fill **Name**, **Tags** and **Description (optional)**. Agents search templates by name (any part of it), tags, kind, aspect ratio and supported themes, never by semantic search. They read the description in the results: say what the template is for.
 3. Choose the **Kind**: **Presentation** for slide decks and pages, **Report** for executive reports. Agents look for a template of the kind they are producing.
 4. Fill **Aspect ratio (optional)**, for example `16:9`.
 5. For a presentation template, choose the **Themes this template supports**: **Dark**, **Light** or both (both by default, at least one stays on). A deck wearing the template can only use a supported theme.
@@ -62,7 +63,7 @@ A template's page has three tabs:
 | Tab | What it is for |
 | --- | --- |
 | **Overview** | The description, the palette of each theme marked **Supported** or **Not supported**, the attributes agents search by, the layouts, and how often agents retrieved the template. |
-| **Configuration** | The design editor: one palette per supported theme (the first one also carries the fonts), the chart series colors, **Deck defaults** (theme, aspect ratio, transition, title and closing covers), **Header & footer**, **Brand watermark**, **Corner emblem**, **Agent guidance**, the layouts and the sharing. **Preview the unsaved design** renders a sample deck from what you are editing. The raw settings stay under **Advanced (JSON)**. |
+| **Configuration** | The design editor: one palette per supported theme (the first one also carries the fonts), the chart series colors, **Deck defaults** (theme, aspect ratio, transition, title and closing covers), **Header & footer**, **Brand watermark**, **Corner emblem** and the sharing. **Preview the unsaved design** renders a sample deck from what you are editing. The layouts and the agent guidance (`guidance` in **Extra metadata**) are edited as JSON under **Advanced (JSON)**. |
 | **Assets** | The files the template brings to a deck. |
 
 On **Configuration**, each color field shows its name above its key (**Background colour**, **Accent colour**, **Series 1**). **Success text**, **Warning text** and **Error text** are darker versions of the three tones, for the places a deck writes them as text (a check mark, a rising figure) when the tone itself is too light to read; left empty, they take the tone. Below **Corner emblem**:
