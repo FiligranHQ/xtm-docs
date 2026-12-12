@@ -761,16 +761,12 @@
   "opencti-entity-workflows-statuses": {
     "product": "opencti",
     "since": "7.260811",
+    "before": "7.261210",
     "versions": {
       "7.260811.0-lts.1": {
         "light": "/shots/aee229c45094de04f2d03716483862d6332210ab9403629f3f61f071677e2e55.webp",
         "dark": "/shots/85ab8d9233f5f7fa340fe3dde7f1d2c5728ac3c93cce101b7dbe16f623811ac2.webp",
         "captured_at": "2026-11-10"
-      },
-      "7.261210.0": {
-        "light": "/shots/9fe085511a7f0938b80acdc5c12236670493cdf17897b3b7d206fdbbf8bc1376.webp",
-        "dark": "/shots/525e45d00557415fb6947cccde49a7e4eb341a50dafcc563d602c980f5f5b93a.webp",
-        "captured_at": "2026-12-04"
       }
     }
   },
@@ -2067,6 +2063,7 @@
   },
   "opencti-request-access-workflow": {
     "product": "opencti",
+    "before": "7.261210",
     "versions": {
       "7.260811.0-lts.1": {
         "light": "/shots/bf35fc190870dff94a0f7cbe6dab3c4293aab10ecbdda02d6c30de1240ddbd88.webp",
@@ -2077,11 +2074,6 @@
         "light": "/shots/ae1c73d8abd5560e6e6e14f478545af71f7361e16578269d119eba7ad747582c.webp",
         "dark": "/shots/413200058ee40034d1d2eea29c63bb4653b5858898f6ab0c9a53260c22268557.webp",
         "captured_at": "2026-11-10"
-      },
-      "7.261210.0": {
-        "light": "/shots/08d123743fecb8bd83d52995eeecdcc66c83bfa4828645d0c86cb10cb5acb5b6.webp",
-        "dark": "/shots/9ae1139e0a1b99f16499f4c18d84da37bc14a6b01fb95854e49ace35f1af7cc0.webp",
-        "captured_at": "2026-12-04"
       }
     }
   },
