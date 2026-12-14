@@ -363,7 +363,7 @@ To read a container as a whole, add up a counter or a count across its processes
 | `opencrq_db_table_size`, `opencrq_db_table_rows` | Gauge | `worker` | For each table of OpenCRQ's schema (`db_table`), its disk space in bytes by `part` (`heap`, the table itself; `indexes`; `toast`, its TOAST table), and PostgreSQL's estimate of its rows by `state` (`live` or `dead`). Only with the table statistics on: see [Table and database sizes](#table-and-database-sizes) |
 | `opencrq_db_table_updates_total`, `opencrq_db_table_vacuums_total` | Counter | `worker` | For each table (`db_table`), the rows updated, by `in_place` (`true` for a HOT update, which stays in place), and the vacuums, by `kind` (`auto` for autovacuum, `manual` for a `VACUUM`), since PostgreSQL last reset its statistics. Only with the table statistics on |
 | `opencrq_db_size` | Gauge | `worker` | Disk space of the database, in bytes. Only with the table statistics on |
-| `db_client_operation_duration` | Histogram | `http`, `worker` | Duration of the database queries, in seconds, by `db_operation_name`: `SELECT`, `INSERT`, `UPDATE`, `DELETE` or `_OTHER`. Also by `server_address`, `server_port`, `db_namespace` (the database), `db_system_name` and, when the PostgreSQL instrumentation reports it, `error_type`: a SQLSTATE of the classes `08`, `22`, `23`, `25`, `28`, `3D`, `40`, `42`, `53`, `55`, `57`, `58` or `XX`, any other as `_OTHER` |
+| `db_client_operation_duration` | Histogram | `http`, `worker` | Duration of the database queries, in seconds, by `db_operation_name`: `SELECT`, `INSERT`, `UPDATE`, `DELETE` or `_OTHER`. Also by `server_address`, `server_port`, `db_namespace` (the database), `db_system_name` and, when the PostgreSQL instrumentation reports it, `error_type`: a SQLSTATE of the classes `08`, `22`, `23`, `25`, `28`, `3D`, `40`, `42`, `53`, `55`, `57`, `58` or `XX`, any other as `_OTHER`. A query without error carries no `error_type`, and many failed queries carry none either: do not alert on an error rate from this attribute |
 | `opencrq_trpc_server_duration` | Histogram | `http` | Duration of the API calls, in seconds, by `trpc_type` (`query` or `mutation`) and `error_type` (a tRPC error code, such as `NOT_FOUND`, or `_OTHER`). No procedure, on purpose: it is on the counter below. Subscriptions are not measured |
 | `opencrq_trpc_server_calls_total` | Counter | `http` | The API calls, by procedure (`trpc_procedure`), `trpc_type` and `error_type` |
 | `opencrq_recompute_asks_total` | Counter | `http`, `worker` | Requests to run a background job again, by `job_kind`, `path`, `already_existed` (`true` when the request joined a job already queued) and `reason`. The `path` is `dispatcher` (the dispatcher of background jobs), `followup` (asked by the platform after its own work), `manual` (asked from the interface) or `sweep` (a backfill). On the `dispatcher` path only, `reason` says why: `change` (the job's data changed), `reconnect` (catching up after a reconnection), `daily` (the daily run) or `followup` (its data changed during its last run). `manual` asks and some `followup` asks come from `http` |
@@ -380,6 +380,8 @@ To read a container as a whole, add up a counter or a count across its processes
 The series of a pool carry its name, `db_client_connection_pool_name`: `host:port/database`, such as `pgsql:5432/opencrq` in xtm-docker. Each of `http` and `worker` has two pools: the main one, of `POSTGRES__POOL_MAX` connections, and the one of the background jobs' leases, `pgsql:5432/opencrq#control`, of 5 connections.
 
 A family appears only once it has something to report: a family that counts failures after the first one, such as `db_client_connection_timeouts_total`, and the wait and use times of a pool after its first connection. Write the panels and alerts so that a missing series counts as zero. `or vector(0)` gives a series without labels: it fills a total, not a series by process or by instance.
+
+OpenCRQ learns which tables each query reads with `EXPLAIN (GENERIC_PLAN)`, which needs PostgreSQL 16 or later. An older server refuses every one, and OpenCRQ still starts. `opencrq_events_query_index_explains_total{outcome="refused"}` then grows and the queries stay `widened`: every change of data reloads every open screen of the tenant. The log says `Query procedure widened to every doorbell: a statement EXPLAIN was refused`.
 
 ### Table and database sizes
 
@@ -428,7 +430,7 @@ OpenCRQ drops these families before either transport, so do not look for them:
 
 ### Show OpenCRQ on OpenCTI's runtime dashboards
 
-OpenCTI exports its Node.js metrics with the package `opentelemetry-node-metrics` 3.0.0, under other names than OpenCRQ's. These recording rules write OpenCRQ's under OpenCTI's names, so that a panel built on OpenCTI's Node.js metrics shows OpenCRQ unchanged, as long as it selects no `job` of its own: the recorded series keep `job="opencrq"`. OpenCTI has no pool, query or supervision metrics, so only the Node.js metrics need a rule.
+OpenCTI exports its Node.js metrics with the package `opentelemetry-node-metrics` 3.0.0, under other names than OpenCRQ's. OpenCTI has used that version since 5.4.0, so these rules apply to any OpenCTI from 5.4.0 on. These recording rules write OpenCRQ's under OpenCTI's names, so that a panel built on OpenCTI's Node.js metrics shows OpenCRQ unchanged, as long as it selects no `job` of its own: the recorded series keep `job="opencrq"`. OpenCTI has no pool, query or supervision metrics, so only the Node.js metrics need a rule.
 
 | OpenCRQ | OpenCTI | Rule |
 | --- | --- | --- |
@@ -509,14 +511,22 @@ Before the procedures of a request run, OpenCRQ authenticates the request once, 
 
 | Field of `db` | What it holds |
 | --- | --- |
-| `statements`, `statementMs` | SQL statements run on the connections the call took, and their total time, in milliseconds |
+| `statements`, `statementMs` | SQL statements run on the connections the call took, and their total time, in milliseconds. Statements that run at the same time add up, so `statementMs` can exceed `durationMs` |
 | `poolWaitMs` | Time spent waiting for a database connection, opening one included |
-| `planWaitMs` | Time spent waiting, after the call, for the `EXPLAIN` statements that tell which tables its queries read |
-| `wallMs` | Time with at least one statement or wait in progress. Well below `durationMs`, the time went elsewhere than the database |
+| `planWaitMs` | Time spent waiting, after the call, for the `EXPLAIN` statements that tell which tables its queries read. At most 250 milliseconds per call. It rises after a restart, while OpenCRQ plans its queries again |
+| `wallMs` | Time with at least one statement or wait in progress, never more than `durationMs` |
 | `unfinished` | Statements and waits still running when the line was written, counted with their time so far |
 | `slowest` | The three slowest statements, each with its SQL text, cut at 2,500 characters, and its `ms` |
 
-A high `poolWaitMs` points at a saturated pool: see [Alerts worth setting](#alerts-worth-setting). Unlike the metrics, these lines carry SQL text: with `TELEMETRY__OBSERVABILITY__OTLP__LOGS__ENABLED`, it reaches your collector too.
+A `Slow tRPC call` line reads this way:
+
+- `wallMs` well below `durationMs`: the time went elsewhere than the database, in the process or in an outgoing HTTP call.
+- One statement of `slowest` takes most of `wallMs`: the database is slow on that statement.
+- Many `statements`, each fast: the call makes too many round trips to the database.
+- A high `poolWaitMs`: the call queued for a connection, and the pool is saturated. See [Alerts worth setting](#alerts-worth-setting).
+- A high `planWaitMs`: the call waited for the first plan of its queries.
+
+Unlike the metrics, these lines carry SQL text: with `TELEMETRY__OBSERVABILITY__OTLP__LOGS__ENABLED`, it reaches your collector too. The values a statement binds show as placeholders, such as `$1`, not as their content.
 
 ### How the endpoint collects the processes
 

@@ -1,10 +1,12 @@
 ---
 title: Trust your certificate authority and proxy
-description: Make OpenCTI and OpenAEV trust your internal certificate authority, send their outgoing traffic through a proxy, and set how OpenAEV agents check certificates.
+description: Make OpenCTI, OpenAEV, OpenCRQ and XTM One trust your internal certificate authority, send their outgoing traffic through a proxy, and set how OpenAEV agents check certificates.
 doc_type: how-to
 products:
   - opencti
   - openaev
+  - opencrq
+  - xtm-one
 personas: [platform-engineer]
 owner: docs-platform
 last_reviewed: 2026-10-31
@@ -23,7 +25,7 @@ This page sets how the platforms of the XTM stack handle TLS certificates and pr
 
 ## Trust your internal certificate authority
 
-Prefer trusting your CA to turning certificate checks off: wherever a check is on, the platform keeps rejecting every certificate that neither your CA nor a CA it already trusts signed. Some checks of OpenCTI are off by default: turn them on once your CA is trusted, as the OpenCTI tab says.
+Prefer trusting your CA to turning certificate checks off: wherever a check is on, the platform keeps rejecting every certificate that neither your CA nor a CA it already trusts signed. Some checks of OpenCTI are off by default: turn them on once your CA is trusted, as the OpenCTI tab says. Each platform reads its own setting: a CA that one platform trusts, the others do not.
 
 ::::tabs
 :::tab[OpenCTI]
@@ -74,6 +76,45 @@ docker compose exec openaev ls /opt/openaev/additional_certs
 ```
 It lists `internal-ca.pem`.
 :::
+:::
+:::tab[OpenCRQ]
+OpenCRQ runs on Node.js too, and reads extra CAs from the file named by `NODE_EXTRA_CA_CERTS` on the `opencrq` service. Its worker processes inherit the variable, so one setting covers the HTTPS calls of every process. These are its calls to XTM One, at `XTM_ONE__URL`, and to OpenCTI and OpenAEV, at the URLs of their connectors.
+
+In xtm-docker, these calls use plain HTTP on the network of the stack, such as `http://xtm-one:4000`. Your CA matters once one of these addresses is an `https://` one it signed. Without it, those calls fail on the certificate, and OpenCRQ shows **XTM One cannot be reached.** for its registration.
+
+```yaml
+services:
+  opencrq:
+    volumes:
+      - ./certs:/opt/certs:ro
+    environment:
+      - NODE_EXTRA_CA_CERTS=/opt/certs/internal-ca.pem
+```
+
+- Node.js reads the file once, at start: restart OpenCRQ after you change it.
+- Put the whole chain in that one file, one CA after the other.
+- A path Node.js cannot read makes it log `Ignoring extra certs from` with the path at start. The calls then fail as if the variable were unset.
+:::
+:::tab[XTM One]
+XTM One runs on Python and ignores `NODE_EXTRA_CA_CERTS`. Its HTTPS calls, such as those to OpenCRQ at `OPENCRQ_API_URL`, read the CA bundle named by `SSL_CERT_FILE`, or the folder named by `SSL_CERT_DIR`. Either replaces its default bundle of public CAs instead of adding to it.
+
+In xtm-docker, XTM One calls OpenCRQ in plain HTTP, at `http://opencrq:3002`. Your CA matters once such an address is an `https://` one it signed. Build one file that holds a bundle of public CAs followed by your CA, so that the calls to public services keep working. Set it on both `xtm-one` and `xtm-one-worker`:
+
+```yaml
+services:
+  xtm-one:
+    volumes:
+      - ./certs:/opt/certs:ro
+    environment:
+      - SSL_CERT_FILE=/opt/certs/ca-bundle.pem
+  xtm-one-worker:
+    volumes:
+      - ./certs:/opt/certs:ro
+    environment:
+      - SSL_CERT_FILE=/opt/certs/ca-bundle.pem
+```
+
+The web fetches of the AI agents have their own setting, `WEB_FETCH_TRUSTED_CA_CERTIFICATES`.
 :::
 ::::
 
