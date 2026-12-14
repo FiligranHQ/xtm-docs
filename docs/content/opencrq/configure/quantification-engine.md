@@ -32,7 +32,7 @@ Every price and score OpenCRQ gives rests on a few assumptions: which threat int
 | **doubtful (20)** | Relationships at 20 or more |
 | **improbable (0)** | Every relationship |
 
-A gate too high drops the targeting claims and the techniques that do not reach it. The admitted actors stay the same, but their country and sector weights and their techniques come only from the relationships that pass, which can leave a scenario with few or no techniques to weigh. A gate above **probably true (60)** drops every relationship that states no confidence. A gate too low lets weak claims shape your prices.
+A gate too high drops the targeting claims that do not reach it. The admitted actors stay the same, and the attack run still plays every technique they are known to use, whatever the gate. Their country and sector weights, the relationship dates that make them recent, and the technique weights the scenario's **TTP** tab shows come only from the relationships that pass. When none of the techniques that pass belongs to the scenario's attack outcome, the scenario has no attacker mixture left and cannot be priced. A gate above **probably true (60)** also drops every relationship that states no confidence. A gate too low lets weak claims shape your prices.
 
 **Activity half-lives.** An actor weighs less as its last known activity ages: after one half-life, its weight is halved. OpenCRQ dates that activity from two kinds of anchor:
 
@@ -43,7 +43,7 @@ A gate too high drops the targeting claims and the techniques that do not reach 
 
 An authored date says less about when the actor was active, so it decays more slowly. Each half-life is a whole number of days from 7 to 3,650, and the observed one cannot exceed the authored one.
 
-**Threats Without a Dated Activity.** A scenario's **Relevant Threats** ranks the admitted actors by their relevance and their activity. An actor whose intelligence carries no observed activity date still needs an activity to rank on: **Assumed activity age (days)** scores it as if it had a single activity that many days old. The default is `365`, a whole number of days from 7 to 3,650. A lower value ranks undated threats higher, next to the recently active ones; a higher value pushes them down. The setting moves the ranking and the threat score it shows, not the attacker mixture a scenario is priced with: there, an actor with no dated activity counts one eighth of an actor active today, whatever the settings.
+**Threats Without a Dated Activity.** A scenario's **Relevant Threats** ranks the admitted actors by their relevance and their activity. An actor whose intelligence carries no observed activity date still needs an activity to rank on: **Assumed activity age (days)** scores it as if it had a single activity that many days old. The default is `365`, a whole number of days from 7 to 3,650. A lower value ranks undated threats higher, next to the recently active ones; a higher value pushes them down. The setting moves the ranking and the threat score it shows, not the attacker mixture a scenario is priced with. There, an actor with no observed activity date weighs from the date a relationship about it that passes the gate was written, on the **Authored anchor half-life (days)**. Only an actor nothing dates, neither observed nor written, counts one eighth of an actor active today, whatever the settings.
 
 :::steps
 1. Open :menu[Settings > Engine]. **Threat Relevance** opens first; **CRQ Indicators** and **Dependency Rules** are the other entries of the menu on the right.

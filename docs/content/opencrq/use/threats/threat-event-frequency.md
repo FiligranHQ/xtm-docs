@@ -121,7 +121,7 @@ The card reads 51.9 times the catalogue. The next run prices the scenario from a
 :::
 
 :::xtm-one[Ask XTM One about a frequency]
-With XTM One connected, an AI agent can read a scenario's frequency, in either mode, and set a manual range, for example from the campaigns OpenCTI reports against your sector. When an XTM One administrator makes such tools ask first, the change waits for your approval in **Ask Ariane**: see [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
+With XTM One connected, an AI agent can read a scenario's frequency, in either mode, and set a manual range, for example from the campaigns OpenCTI reports against your sector. When an XTM One administrator makes such tools ask first, the change waits for your approval in the chat that runs the agent: the chat of XTM One, or **Ask Ariane** in the Enterprise Edition. See [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
 :::
 
 ## What's next

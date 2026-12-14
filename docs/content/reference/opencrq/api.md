@@ -13,7 +13,17 @@ generator: reference:opencrq:api
 
 ::diagram{id=reference-opencrq-api}
 
-The interface of OpenCRQ and the agents of XTM One call the same procedures. A script authenticates as a service account, created by an administrator in its tenant, with the token it gets: it then acts in that tenant with the rights of the account's groups. Some procedures need a signed-in person and refuse a token: `getMe`, `signOut` and those of `edition`, `xtmOne`, `events`, `members` and `usageTelemetry`, the writes of `cwe` and `controlCapabilities`, `tenants.setTenantDefaultLocale`, `dashboard.setTenantHomeDashboard`, `organizations.setOrganizationPinned` and `opencti.setThreatVisibility`. A service account never holds a platform capability either. `health`, `isLoggedIn` and `authStatus` answer without authentication.
+The interface of OpenCRQ and the agents of XTM One call the same procedures. A script authenticates as a service account, created by an administrator in its tenant, with the token it gets: it then acts in that tenant with the rights of the account's groups. `health`, `isLoggedIn` and `authStatus` answer without authentication.
+
+Some procedures act for a signed-in person and refuse a token, whatever the account's groups:
+
+- `getMe`, `signOut`, and those of `edition`, `xtmOne`, `events`, `usageTelemetry`, `members` and `platformMembers`.
+- In `tenants`: the procedures of the tenant's members (`getTenantUsers`, `listTenantUsers`, `getTenantUserNamesByIds`, `getTenantUserProfile`, `updateTenantUserProfile` and `removeTenantUser`), the creation, renaming and deletion of tenants (`createTenantsTransaction`, `renameTenant` and `deleteTenantsTransaction`), and `setTenantDefaultLocale`.
+- In `users`, a person's own preferences: `getUserTheme`, `getUserLocale`, `getUserHomeDashboard` and `updateUser`.
+- The writes of `cwe` and `controlCapabilities`, and the evidence writes of `supportingAssets`: `createAssetEvidence`, `deleteAssetEvidence`, `updateEvidenceState` and `resetEvidenceState`.
+- `dashboard.setTenantHomeDashboard`, `organizations.setOrganizationPinned` and `opencti.setThreatVisibility`.
+
+Platform administration needs a platform capability, which a service account never holds: `platformGroups`, `platformRoles`, `platformCapabilities.getUserPlatformEffectivePermissions`, and the platform users of `users` (`listPlatformUsers`, `getPlatformUsers` and `getPlatformUser`).
 
 When the deployment gives OpenCRQ a certificate (`HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_SERVER__HTTPS_CERT__CRT`, in the [configuration](/reference/opencrq/configuration/#http-server)), the API answers over `https://` on the same port. A plain `http://` call to that port gets a `308` redirect to the same path over `https://`, or a `400` "This address requires HTTPS." without a usable `Host` header: call `https://` directly.
 

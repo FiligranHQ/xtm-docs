@@ -17,7 +17,7 @@ OpenCRQ checks its whole configuration when it starts, against its configuration
 
 OpenCRQ no longer reads `XTM__OPENCTI_URL` and `XTM__OPENAEV_URL`: a deployment that still sets them boots, and OpenCRQ ignores them. Its product switcher and its links to OpenCTI and OpenAEV open the public URL each of them gives itself, which OpenCRQ reads with the token of its connector to that module, else the URL of that connector. See [Connect the modules to each other](/deploy/configure/connect-modules/).
 
-OpenCRQ reads an environment value made only of digits, or `true` or `false`, as a number or a boolean: a password or a token must hold other characters, or the platform refuses it at boot.
+OpenCRQ reads each environment value as JSON when it can: `-1`, `1.5` or `1e3` becomes a number, `true` or `false` a boolean, `null` a null, a value in brackets or braces a list or an object, and a value in double quotes loses its quotes. A value that does not parse stays text, and `undefined` counts as unset. Double quotes do not keep a value as text: OpenCRQ parses each value twice, so `"123"` is read as the number 123 and `"true"` as a boolean. A password, a token or a secret that becomes anything but text stops the platform at boot, in double quotes or not.
 
 OpenCRQ serves plain HTTP on `HTTP_SERVER__PORT` until both `HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_SERVER__HTTPS_CERT__CRT` are set; it then serves HTTPS on that port. One without the other stops the platform at boot with a message that names the missing one, and an empty value counts as unset. See [HTTP and processes](/deploy/configure/opencrq/#http-and-processes).
 

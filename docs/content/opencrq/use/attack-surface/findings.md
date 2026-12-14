@@ -15,9 +15,9 @@ A **finding** is a flaw an integration reports on one of your supporting assets:
 
 - You are a member of the tenant: every member can read findings, attach a CVE and set one aside. A service account cannot change a finding's state.
 - A finding on a marked asset shows only to the members whose groups are cleared for all of the asset's markings. An unmarked finding shows to every member. An administrator sets the clearance: see [Give people access with users, groups and roles](/opencrq/administer/users-and-roles/).
-- At least one integration brings findings in, connected by an administrator with **Manage Security**:
-  - [OpenAEV](/opencrq/use/sources/openaev/): the CVEs it found on each asset, the result of each simulated technique, per security platform, and the misconfigurations its post-quantum TLS check found on each port.
-  - [Microsoft Defender](/opencrq/use/sources/microsoft-defender/): the CVEs on each device.
+- At least one integration brings findings in:
+  - [OpenAEV](/opencrq/use/sources/openaev/): the CVEs it found on each asset, the result of each simulated technique, per security platform, and the misconfigurations its post-quantum TLS check found on each port. OpenCRQ connects it at start-up for a tenant whose deployment sets OpenAEV's URL and token, as xtm-docker does for the first tenant.
+  - [Microsoft Defender](/opencrq/use/sources/microsoft-defender/): the CVEs on each device, once the deployment sets its credentials and an administrator with **Manage Security** turns the connector on.
 - For the scores, the [CVE sources](/opencrq/use/sources/vulnerability-sources/) give each CVE its CVSS vector (NIST), its exploitation probability (FIRST EPSS) and whether it is known to be exploited (CISA KEV). The tenant's threats, such as those OpenCTI streams, tell which CVEs they cite.
 
 ## Where findings come from
@@ -68,7 +68,7 @@ The **Score** tab breaks the score in two parts, each out of 100, and the score 
 
 - **Exploitability** is how likely the flaw gets used. It averages two factors and multiplies the result by the controls the attack meets on the way:
   - **Reachability**: the asset's exposure (internet-facing weighs 1, internal 0.4, as an administrator with **Manage Security** sets them under :menu[Settings > Engine > CRQ Indicators]) times how the CVSS vector says the flaw is reached.
-  - **Threat intelligence**: each signal sets a floor, and the highest wins. A listing in CISA KEV sets 0.9; a threat of the tenant that cites the CVE and is active, observed in the last 90 days, sets 0.35; the EPSS probability sets its own value. When two or more of these signals speak, the factor rises a third of the way toward 1. A high attack complexity in the CVSS vector then scales it down to about 57%, and on CVSS 4.0, present attack requirements scale it down again. It never falls below 0.05.
+  - **Threat intelligence**: each signal sets a floor, and the highest wins. A listing in CISA KEV sets 0.9; a threat of the tenant that cites the CVE through a relationship that has not ended and passes the **Confidence gate**, and that was observed in the last 90 days or that no source ever dated, sets 0.35; the EPSS probability sets its own value. When two or more of these signals speak, the factor rises a third of the way toward 1. A high attack complexity in the CVSS vector then scales it down to about 57%, and on CVSS 4.0, present attack requirements scale it down again. It never falls below 0.05.
   - **Controls**: the posture of the controls that prevent or detect the techniques exploiting the flaw. The weakest path decides.
 - **Impact** is what the flaw would damage: the asset's criticality times the CVSS impact, reduced by the controls that stand on the impact techniques.
 
@@ -78,7 +78,7 @@ The finding score helps you choose what to fix first; it is not the price. The a
 
 The other tabs explain the score's inputs:
 
-- **Attack** lists the **Threats citing this CVE**, each linking to its page in OpenCRQ's threat center, and the ATT&CK techniques that exploit it. When OpenCTI is connected, the card's link **Open CVE-2024-3400 in OpenCTI**, for example, opens the vulnerability there. Each threat's badge says how long ago it was last observed: red under 14 days, yellow under 90 days, blue beyond, and **Not dated** when no source dated it. Only a threat observed in the last 90 days counts as active. When some threats of OpenCTI are hidden from you, an alert at the top of the tab says why, such as **Some threats are hidden because you have no OpenCTI account.**: the list then holds only the threats you may read. See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/).
+- **Attack** lists the **Threats citing this CVE**, each linking to its page in OpenCRQ's threat center, and the ATT&CK techniques that exploit it. When OpenCTI is connected, the card's link **Open CVE-2024-3400 in OpenCTI**, for example, opens the vulnerability there. Each threat's badge says how long ago it was last observed: red under 14 days, yellow under 90 days, blue beyond, and **Not dated** when no source dated it. Only a threat observed in the last 90 days counts as active, but a **Not dated** one still weighs in the threat intelligence factor. When some threats of OpenCTI are hidden from you, an alert at the top of the tab says why, such as **Some threats are hidden because you have no OpenCTI account.**: the list then holds only the threats you may read. See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/).
 - **Controls** lists the **Controls standing on this finding**.
 - **Remediation** shows what the vendor published. When the CVE is in the CISA KEV catalog, a banner gives the action CISA requires and its deadline, as CISA published them.
 - **Activity** shows the finding's state over time and its sources; **Events** the history of its score.

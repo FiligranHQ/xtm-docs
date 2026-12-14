@@ -15,7 +15,7 @@ Every attack OpenCRQ simulates meets your controls on its way to your primary as
 
 - You are a member of the tenant: every member declares control postures.
 - The controls are those of OpenCRQ's catalogue, 52 of them, each covering the ATT&CK techniques it prevents, detects or renders unusable. See the [control catalogue](/reference/opencrq/controls/). A link to a control the catalogue does not hold, or with a malformed identifier, opens **Control unavailable**, with **See all controls** back to the list.
-- To read how the controls held, an administrator with **Manage Security** connects OpenAEV. See [Import OpenAEV results](/opencrq/use/sources/openaev/).
+- To read how the controls held, OpenAEV is connected to the tenant: OpenCRQ connects it at start-up when the deployment sets OpenAEV's URL and token for the tenant, as xtm-docker does for the first tenant. See [Import OpenAEV results](/opencrq/use/sources/openaev/).
 
 ## What you declare
 
