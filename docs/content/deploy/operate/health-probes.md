@@ -22,7 +22,7 @@ Each platform of the XTM stack has an HTTP endpoint that says whether it can ser
 | XTM One | `/api/health`, on its port (`4000` in the container, `XTM_ONE_PORT` on the host), and `/api/health/ready` for readiness | None | `/api/health`: the server listens, even while XTM One still starts. `/api/health/ready`: the start is complete and PostgreSQL, Redis and the S3 bucket answer |
 | OpenCTI | `/health?health_access_key=<key>`, on its port (`8080` in the container, `OPENCTI_PORT` on the host) | `APP__HEALTH_ACCESS_KEY`, from `OPENCTI_HEALTHCHECK_ACCESS_KEY` in `.env` | Elasticsearch, S3 storage, RabbitMQ and Redis all answer |
 | OpenAEV | `/api/health?health_access_key=<key>`, on its port (`8080` in the container, `8081` on the host) | `OPENAEV_HEALTHCHECK_KEY` in `.env` | PostgreSQL, RabbitMQ and S3 storage answer |
-| OpenCRQ | Any path, such as `/health`, on the health check port (`HEALTHCHECK_HTTP_SERVER__PORT`, `8444` in xtm-docker, not published on the host) | None | Every process of the platform runs; it answers `503` while one is starting, stopped or silent |
+| OpenCRQ | `/health/ready`, `/health` or any other path for readiness, and `/health/live` for liveness, all on the health check port (`HEALTHCHECK_HTTP_SERVER__PORT`, `8444` in xtm-docker, not published on the host) | None | Every process of the platform runs and reported within `PROCESS_MANAGER__HEARTBEAT_TIMEOUT`; otherwise `503`. Once a newer OpenCRQ release has taken the database over, the platform waits to be stopped: `/health/live` then stays `200` while every other path answers `503` |
 
 The healthchecks of `docker-compose.yml` call these same endpoints, and `docker compose ps` shows their result. The workers, connectors, collectors and injectors of a platform wait for it to be healthy before they start, and XTM Composer waits for OpenCTI and OpenAEV.
 
@@ -89,12 +89,17 @@ The default key of OpenAEV is `ChangeMe`, and OpenAEV accepts it. The `.env.samp
 XTM One answers on `/api/health` without a key. The healthcheck of xtm-docker marks it unhealthy when the endpoint does not answer or answers with an HTTP error.
 :::
 :::tab[OpenCRQ]
-OpenCRQ answers any method and any path on its health check port, `HEALTHCHECK_HTTP_SERVER__PORT`, without a key. OpenCRQ has no default for this port: a deployment must set it. xtm-docker sets `8444` and probes `http://localhost:8444/health`.
+OpenCRQ answers any method on its health check port, `HEALTHCHECK_HTTP_SERVER__PORT`, without a key: `/health/live` for liveness, and any other path, such as `/health/ready` or `/health`, for readiness. OpenCRQ has no default for this port: a deployment must set it. xtm-docker sets `8444` and probes `http://localhost:8444/health`, the readiness.
 
-| Answer | Meaning |
-| --- | --- |
-| `200` `{"healthy":true,"childrenHealthStates":[…]}` | Every process is `RUNNING` and reported within `PROCESS_MANAGER__HEARTBEAT_TIMEOUT` |
-| `503`, the same body with `"healthy":false` | A process is starting, stopped or silent |
+| Path | Answer | Meaning |
+| --- | --- | --- |
+| Readiness | `200` `{"healthy":true,"childrenHealthStates":[…]}` | Every process is `RUNNING` and reported within `PROCESS_MANAGER__HEARTBEAT_TIMEOUT` |
+| Readiness | `503`, the same body with `"healthy":false` | A process is starting, stopped or silent, or the platform waits to be stopped |
+| `/health/live` | `200` `{"live":true,"waitingToBeStopped":false,"childrenHealthStates":[…]}` | Every process is `RUNNING` and reported within `PROCESS_MANAGER__HEARTBEAT_TIMEOUT` |
+| `/health/live` | `200` with `"waitingToBeStopped":true` | A newer OpenCRQ release has taken the database over, and the platform waits to be stopped |
+| `/health/live` | `503`, with `"live":false` | A process is starting, stopped or silent, and the platform does not wait to be stopped |
+
+An OpenCRQ platform waits to be stopped once a newer release has taken its database over: its processes stop, and its process manager stays up instead of exiting. A restart would start the older image again, which OpenCRQ refuses at start. Its logs say `A newer release has taken over the database, stopping sibling processes and waiting to be stopped`: see [Database](/deploy/configure/opencrq/#database).
 
 `childrenHealthStates` lists each process with its `processName`, `status` and `lastHeartbeat`. The processes are `http` and `worker`, or `main` when `PROCESS_MANAGER__PROFILE` is `monolith`. Each process reports every 5 seconds, and `PROCESS_MANAGER__HEARTBEAT_TIMEOUT` defaults to `60000` milliseconds.
 
@@ -138,7 +143,7 @@ readinessProbe:
 
 For OpenAEV, use `/api/health?health_access_key=<your key>` on port 8080. For XTM One, point the liveness probe at `/api/health` and the readiness probe at `/api/health/ready`, both on port 4000: `/api/health` answers as soon as the server listens, even while XTM One migrates its database. See [Monitor and troubleshoot XTM One](/deploy/operate/xtm-one/#health-endpoints).
 
-For OpenCRQ, use one endpoint for both probes: `/health` on its health check port (`8444` in xtm-docker). Give the liveness probe a startup probe, or enough initial delay, to cover the wait for PostgreSQL and the database migrations of an upgrade. Otherwise the liveness probe restarts the pod in the middle of them.
+For OpenCRQ, point the readiness probe at `/health/ready` and the liveness probe at `/health/live`, both on the health check port (`8444` in xtm-docker). Probed for liveness, `/health` makes Kubernetes restart the pod while the platform waits to be stopped after a newer release took the database over. OpenCRQ then refuses to start the older image. `/health/live` answers `503` while the platform starts, as readiness does: give the liveness probe a startup probe, or enough initial delay, to cover the wait for PostgreSQL and the database migrations of an upgrade. Otherwise the liveness probe restarts the pod in the middle of them.
 
 ::::only{opencti=">=7.261030"}
 :::note[Keep-alive behind a load balancer]
