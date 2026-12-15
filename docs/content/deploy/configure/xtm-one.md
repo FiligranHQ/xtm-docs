@@ -188,6 +188,28 @@ Without `FORWARDED_ALLOW_IPS` naming the proxy, XTM One sees every request as pl
 
 Give XTM One its own host name, like the other platforms. Under `BASE_PATH`, the health endpoints and `/metrics` stay at the root of the container's port, and the prefix must not start with a path XTM One serves itself, such as `/api`, `/mcp` or `/xtm`: the platform refuses it at start. See the [URLs](/reference/xtm-one/configuration/#urls) of the reference.
 
+## Client addresses in the audit trail
+
+The audit trail of XTM One records the address each action came from. XTM One takes the user's address from `X-Forwarded-For` only when a declared proxy sends it: a peer that `FORWARDED_ALLOW_IPS` names, or any peer under `TRUST_PROXY_HEADERS`. Otherwise, the audit trail records the address of the peer that relayed the request, your reverse proxy or ingress, because any client can write that header itself. XTM One never reads the client address from `X-Real-IP` or `Forwarded`.
+
+When an audited request carries `X-Forwarded-For` from a peer that `FORWARDED_ALLOW_IPS` does not name, XTM One reports it in two places:
+
+- The log of `xtm-one` holds a warning that names the peer, starting with `A request carried X-Forwarded-For`. XTM One writes it once a day for the whole platform, with the number of times it came up since, and again at once after a restart on another `FORWARDED_ALLOW_IPS`.
+- **Settings** > **Access and security** > **Security audit** reports the warning "The audit trail records a proxy's address, not users'" (`network.client_addresses_undeclared_proxy`). It names the latest such peer, while any replica has seen such a request in the last day.
+
+A request that names its client in `X-Real-IP` or `Forwarded` only gets a warning of its own, starting with `A request named its client in`, and the same finding. Neither the warning nor the finding changes what the audit trail records. If no proxy is in front of XTM One, the clients sent the header themselves and nothing needs to change. Otherwise, declare the proxy:
+
+:::steps
+1. Read the peer the warning or the finding names. A proxy on the Docker host reaches `xtm-one` from the gateway of the stack's network, as in [Finish the setup after the install](#finish-the-setup-after-the-install).
+2. Add that address, or a network that covers it, to `FORWARDED_ALLOW_IPS` under the `xtm-one` service of `docker-compose.override.yml`. Behind a Kubernetes ingress, name the cluster's pod network. Avoid `*` and `TRUST_PROXY_HEADERS`: they let any client choose the address recorded.
+3. For a proxy that names the client in `X-Real-IP` or `Forwarded` only, make it send `X-Forwarded-For`, such as `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` with Nginx.
+4. Run `docker compose up -d`, then click **Re-run** in the **Security audit**.
+
+   :::verify
+   The finding becomes the pass "Client addresses are read through a declared proxy" (`network.client_addresses_declared_proxy`). A finding about `X-Real-IP` or `Forwarded` ends a day after the last such request.
+   :::
+:::
+
 ## Language models
 
 An administrator can add providers in **Settings** > **AI and models** > **Models**. To keep them in the configuration of the deployment instead, set them on `xtm-one`: the platform applies them at each start, and the worker reads them from the database.
