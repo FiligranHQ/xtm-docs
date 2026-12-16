@@ -50,6 +50,31 @@ A list shows the objects of one type that you can access. From a list you can:
 - **Act on several objects.** Select lines with their checkboxes to update, merge, enrich, share or delete them in one go. See [Change many objects at once](/opencti/use/automate/background-tasks/).
 - **Create** an object with the button at the top right, when your role has **Create / Update knowledge**. See [Create knowledge manually](/opencti/use/ingest/manual/).
 
+### Save and share filters
+
+A saved filter keeps the filters of a list under a name, so you apply them again in one click instead of building them anew. The save icon next to the filters, **Save filter**, opens a dialog: enter a **Name** and click **Save**. The icon stays greyed out while the list has no filter. A saved filter belongs to the list it was saved from: one saved in :menu[Analyses > Reports] is offered in that list only.
+
+**Select saved filter**, next to the filters, lists the saved filters of the list, and selecting one applies its filters. When you change the filters of the selected saved filter, the save icon shows a dot and reads **Update filter**: a click saves the new filters into it. **Delete this saved filter**, on its line in the selector, deletes it.
+
+:::only{opencti="<7.260811"}
+In this version, a saved filter is private: only the user who saved it sees it, and it cannot be renamed.
+:::
+
+:::only{opencti=">=7.260811"}
+The selector groups the saved filters under **My filters**, the ones you created, and **Shared with me**, followed by the name of their creator. **Edit this saved filter** opens **Edit saved filter**, to rename it. Deleting a saved filter asks for confirmation, and warns when it is shared with other members: it disappears for all of them.
+
+With the [Share filters](/opencti/administer/roles/#how-capabilities-nest) capability, the save and edit dialogs add a **Sharing** section. Under **Add new specific access**, choose a user, a group or an organization, then an **Access right**, and click **Add**:
+
+- **can view**: the member finds the saved filter under **Shared with me** and applies it.
+- **can manage**: the member can also rename it, change its sharing and delete it.
+
+**Everyone on the platform**, under **Current specific accesses**, gives an access right to all users. The creator always keeps **can manage**, and at least one member with **can manage** and **Share filters** must remain. Renaming or deleting a saved filter takes **can manage** on it, and **Share filters** unless you created it: without the capability, you manage the saved filters you created and use the ones shared with you.
+
+For example, in :menu[Analyses > Reports], filter on the label `hotel-sector`, save it as `Hospitality sector reports`, and give the group `CTI analysts` **can view**. Every analyst of the group then finds it under **Shared with me** in the reports list.
+
+A dashboard widget can use the saved filter of a compatible list: see [Use a saved filter](/opencti/use/dashboards/widgets/#use-a-saved-filter).
+:::
+
 ## Read an entity page
 
 Click an object in a list to open its page. It opens on **Overview**, and each tab answers one question you ask of any piece of knowledge:
