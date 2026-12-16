@@ -1,0 +1,20 @@
+title: The connected modules feed the five stage scores, the command center averages them into the exposure posture and narrows the known vulnerabilities down to the cases, and the CTEM loop fleet waits for its setup before it acts
+lanes:
+  - label: Modules
+    tone: product
+    nodes:
+      - {id: opencti, label: OpenCTI, icon: LogoOpenCTI, note: "Vulnerabilities, threats"}
+      - {id: openaev, label: OpenAEV, icon: LogoOpenAEV, note: "Simulations, expectations"}
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: stages, label: Exposure lifecycle, icon: Layers, note: "Five stage scores", href: /xtm-one/use/dashboard/#read-the-stages}
+      - {id: posture, label: Exposure posture, icon: Gauge, note: "Measured, in your context", href: /xtm-one/use/dashboard/#read-the-exposure-posture}
+      - {id: funnel, label: Prioritization funnel, icon: Activity, note: "Known vulnerabilities to cases", href: /xtm-one/use/dashboard/#follow-the-funnel-and-the-cases}
+      - {id: fleet, label: CTEM loop fleet, icon: LogoXTMOne, note: "Not set up, full human gates", href: /xtm-one/build/fleets/#set-up-the-ctem-loop}
+edges:
+  - {from: opencti, to: stages, label: prioritization}
+  - {from: openaev, to: stages, label: validation}
+  - {from: stages, to: posture, label: weighted average}
+  - {from: opencti, to: funnel, label: known vulnerabilities}
+  - {from: funnel, to: fleet, label: cases to work}

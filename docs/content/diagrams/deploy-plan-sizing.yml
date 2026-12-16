@@ -1,0 +1,21 @@
+title: Elasticsearch takes the largest share of memory, so set its Java heap, ELASTIC_MEMORY_SIZE, from the RAM of the host
+lanes:
+  - label: RAM of the host
+    tone: external
+    nodes:
+      - {id: ram32, label: 32 GB, icon: Cpu, note: The minimum}
+      - {id: ram64, label: 64 GB or more, icon: Cpu, note: For production}
+  - label: .env
+    tone: product
+    nodes:
+      - {id: heap4, label: ELASTIC_MEMORY_SIZE=4G, icon: FileText, note: The value of .env.sample}
+      - {id: heap8, label: ELASTIC_MEMORY_SIZE=8G, icon: FileText}
+  - label: Elasticsearch
+    tone: store
+    nodes:
+      - {id: es, label: Java heap, icon: Gauge, note: "ES_JAVA_OPTS: -Xms and -Xmx"}
+edges:
+  - {from: ram32, to: heap4}
+  - {from: ram64, to: heap8}
+  - {from: heap4, to: es, label: sets}
+  - {from: heap8, to: es, label: sets}

@@ -1,0 +1,20 @@
+title: OpenAEV discovers your exposed assets with scheduled scenarios and hands each change to XTM One through the triggers it installed, while XTM One compares its own outside passes, and the CTEM loop records both as signals
+lanes:
+  - label: OpenAEV
+    tone: product
+    nodes:
+      - {id: assets, label: Assets declared, icon: LogoOpenAEV, note: "Asset groups, addresses", href: /openaev/use/targets/assets/}
+      - {id: scenarios, label: Scheduled scenarios, icon: Clock, note: "DNS, ports, read-only scan", href: /openaev/use/scenarios/build/}
+      - {id: findings, label: Graph and findings, icon: Gauge, note: "Estate overview, Start here", href: /openaev/use/findings/}
+      - {id: triggers, label: Live triggers, icon: Activity, note: "Installed by XTM One", href: /openaev/configure/notifications/}
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: pass, label: Outside pass, icon: Clock, note: "Compared with the last pass", href: /xtm-one/use/ctem-inventory/#business-and-exposure-policy}
+      - {id: signal, label: Signal recorded, icon: LogoXTMOne, note: "Outside lens, scope gate", href: /xtm-one/use/ctem-signals/}
+edges:
+  - {from: assets, to: scenarios, label: targets}
+  - {from: scenarios, to: findings, label: results}
+  - {from: findings, to: triggers, label: asset or finding changed}
+  - {from: triggers, to: signal, label: send to XTM One}
+  - {from: pass, to: signal, label: attack-surface drift}

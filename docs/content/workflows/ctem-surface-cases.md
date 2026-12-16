@@ -1,0 +1,77 @@
+---
+title: Turn attack-surface drift and stale assets into cases, in XTM One
+description: Follow a host no earlier pass saw and a repository its source no longer sees, from their signals to cases with an owner and a deadline, and a fix that waits for a person.
+doc_type: journey
+journey: ctem-surface-cases
+products:
+  - xtm-one
+  - openaev
+personas: [soc-manager, admin]
+owner: docs-suite
+last_reviewed: 2026-12-06
+---
+
+At the end of this journey, two changes of your attack surface that no vulnerability feed would report are cases: a host on the internet that no earlier pass saw, and an asset that its source stopped seeing long ago. Software flaws are one part of exposure; the attack surface also drifts, and assets age. The outside lens of the CTEM loop of XTM One turns both into signals, the scope gate decides each one by the exposure policy, and the CTEM loop fleet scopes the case and recommends the fix. Every fix that changes something waits for a person. The steps below are the pages to follow, in order; the [outside lens journey](/workflows/ctem-outside-lens/) sets up where these signals come from.
+
+::diagram{id=journey-ctem-surface-cases}
+
+## Who takes part
+
+- **The administrator** of XTM One declares the owned domains and address ranges the outside lens watches, and the age after which an asset is stale (step 1).
+- **The SOC manager** reads the signals and the cases, and answers the decisions of the fleet (steps 2 to 5).
+
+## Why it spans two modules
+
+- **XTM One** runs its own outside pass against an internet scanner, reads the inventory once a day for the assets no source has seen for too long, records both as signals, runs the scope gate and keeps the cases.
+- **OpenAEV** is a second source of the same paths: an asset it marks as stale reaches the loop through the live triggers XTM One installs in it.
+
+## What you need
+
+- **XTM One** in the Enterprise Edition, with the CTEM menu, and an inventory fed by its sources: see [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
+- **The outside lens** switched on in the exposure policy, with the owned domains and address ranges, and an attack surface provider: see [Business and exposure policy](/xtm-one/use/ctem-inventory/#business-and-exposure-policy).
+- **The CTEM loop fleet** set up and switched on, for the scoping and the recommendation: see [Set up the CTEM loop fleet and switch it on, in XTM One](/workflows/ctem-fleet-setup/).
+
+## How it unfolds
+
+The story: Grand Meridian Hotels runs its CTEM loop fleet at **Full human gates**. Its exposure policy lists the domains of the group and the address ranges of its booking platform, and its inventory is fed by the cloud account, the device management and the code hosting of the group.
+
+### The outside lens watches what you own
+
+Open :menu[CTEM > Inventory], then the **Exposure policy** tab. The **Owned domains and outside lens** card holds the domains and address ranges the outside lens watches, its **Pass cadence (hours)**, 24 by default, and **Stale after (days)**, 14 by default: a host or an asset unseen for longer is stale ([step 1](/xtm-one/use/ctem-inventory/#business-and-exposure-policy)).
+
+On the **Sources** page under **Signals**, the **Outside** lens holds the two paths of this journey: **Attack-surface drift** and **Stale or orphaned asset**. Each one lists its sources: the scheduled pass of XTM One, the inventory evaluation and the OpenAEV listener ([step 2](/xtm-one/use/ctem-signals/)).
+
+### A host no earlier pass saw
+
+The outside pass compares each pass with the previous one. One morning it reads `booking-staging.grandmeridian.example`, a host under an owned domain that no asset of the inventory declares and that no earlier pass saw, answering on 22/tcp with SSH. That is an **Attack-surface drift** signal; its evidence states the host, its address, its open ports, the provider that read it and the time of the previous pass. The first pass of the lens only sets the baseline and raises no drift.
+
+The scope gate then decides the signal by the policy, with no model: a host that reaches a primary asset at or above the scope threshold opens a case, and Grand Meridian's booking platform is **Very high**. A host the gate can only place under an owned domain carries no criticality: it waits on the **Watchlist** instead, as the [exposure gate journey](/workflows/ctem-exposure-gate/#three-signals-three-states) shows. A host the inventory declares by the time the signal is decided opens no case at all, and an open drift case whose host gets declared since is resolved as not relevant ([step 3](/xtm-one/use/ctem-signals/#follow-a-signal-through-the-loop)).
+
+### The fleet scopes the drift and recommends
+
+The case reads "Close the exposure of booking-staging.grandmeridian.example", with its priority and its deadline from the policy. The fleet scopes it: the host is a cloud server of the staging platform that no source declares, so the case is affected. Its remediation decision recommends restricting SSH to the administration network, with the effect of each option and what stays exposed if nobody acts. The decision waits for a person ([step 4](/xtm-one/use/ctem-cases/#follow-the-ctem-loop)).
+
+### An asset nobody sees any more
+
+Once a day XTM One reads the inventory as it stands. An asset whose source has not seen it for longer than **Stale after (days)** is **unseen**; an asset written by a sync that no longer exists is **orphaned**. Both are **Stale or orphaned asset** signals. An asset whose sync failed its last run is held apart: its age is the sync's failure, not the asset's.
+
+At Grand Meridian, a code repository of the booking application has not been seen by its source for more than 500 days, and it is still tied to the product code of the booking platform. The signal opens its own case, "Decommission" and the repository's name, with an owner and a deadline like every case.
+
+### Prove it before archiving it
+
+Staleness alone proves nothing: the repository may be unmaintained, gone, renamed or transferred, or its source may have stopped reporting it. The fleet writes a scoping verdict only once the asset's source was read for it; when no tool of the fleet reads that source, the verdict stays unproven and the case asks for evidence: "confirm the asset at its source". An option that archives, decommissions or deletes an asset is irreversible and carries the precondition that its existence and state are confirmed at its source. Here, scoping confirmed the repository is unmaintained: the fleet recommends archiving it once engineering confirms nothing still builds from it, and waits for the go ([step 5](/xtm-one/use/ctem-cases/#follow-the-ctem-loop)).
+
+An asset archived at its source closes its own cases: when every record of the asset carries a lifecycle marker such as `archived`, the scheduled case sweep resolves its cases as not exposed, unless a decision on the case still waits for a person.
+
+## The steps
+
+Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
+
+::journey-steps
+
+## Where to go next
+
+- **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 13 of 15: previous, [autonomy](/workflows/ctem-autonomy-medium/); next, [your own program](/workflows/ctem-own-program/).
+- [See your attack surface from the outside, with OpenAEV and XTM One](/workflows/ctem-outside-lens/), where these signals come from.
+- [Read how the CTEM loop gates each signal, in XTM One](/workflows/ctem-exposure-gate/), why a drift opens a case or waits.
+- [From signal to fix with the CTEM loop](/workflows/ctem-loop/), what the loop does with a case once a person decides.
