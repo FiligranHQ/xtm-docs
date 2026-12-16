@@ -1,0 +1,18 @@
+title: An administrator sets up the CTEM loop fleet once, and from the switch on it owns the cases and works them
+lanes:
+  - label: Setup
+    tone: core
+    nodes:
+      - {id: fleet, label: CTEM loop fleet, icon: Workflow, note: "Not set up, full human gates", href: /xtm-one/build/fleets/#read-a-fleet-s-page}
+      - {id: wizard, label: Set up, icon: LogoXTMOne, note: "Context, modules, security stack", href: /xtm-one/build/fleets/#set-up-the-ctem-loop}
+      - {id: gates, label: Gates and autonomy, icon: Users, note: "What waits for a person", href: /xtm-one/build/fleets/#choose-what-waits-for-a-person}
+  - label: After the switch
+    tone: product
+    nodes:
+      - {id: on, label: Fleet on, icon: Gauge, note: "33 of 33 automations on", href: /xtm-one/build/fleets/#switch-its-automations-on}
+      - {id: case, label: Case, icon: LogoXTMOne, note: "Owned by CTEM loop", href: /xtm-one/use/ctem-cases/#read-a-case}
+edges:
+  - {from: fleet, to: wizard, label: set up}
+  - {from: wizard, to: gates, label: then}
+  - {from: gates, to: on, label: enable}
+  - {from: on, to: case, label: works}

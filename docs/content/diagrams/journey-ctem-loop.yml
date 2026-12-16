@@ -1,0 +1,28 @@
+title: A signal passes the scope gate in XTM One and opens a case, a person decides each gate, Jira carries the ticket, OpenAEV validates the fix, Defender XDR receives the detection, and OpenCRQ prices the case and its treatment
+lanes:
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: signal, label: Signal recorded, icon: LogoXTMOne, note: "New vulnerability on a running version"}
+      - {id: case, label: Case opened, icon: ListChecks, note: "One case per fix, with its SLA"}
+      - {id: decision, label: Decision, icon: Users, note: "A person answers each gate"}
+  - label: OpenAEV
+    tone: product
+    nodes:
+      - {id: validate, label: Fix validated, icon: LogoOpenAEV, note: "On the case's assets"}
+  - label: Jira and Defender XDR
+    tone: product
+    nodes:
+      - {id: ticket, label: Ticket and change, icon: Wrench, note: "With the rollback"}
+  - label: OpenCRQ
+    tone: product
+    nodes:
+      - {id: price, label: Expected loss, icon: LogoOpenCRQ, note: "Treatment plan, in USD"}
+edges:
+  - {from: signal, to: case, label: passes scope gate}
+  - {from: case, to: decision, label: gate waits}
+  - {from: decision, to: ticket, label: mobilize}
+  - {from: decision, to: validate, label: launch approved}
+  - {from: price, to: decision, label: figures per option}
+  - {from: validate, to: case, label: result recorded, style: dashed}
+  - {from: ticket, to: case, label: change recorded, style: dashed}

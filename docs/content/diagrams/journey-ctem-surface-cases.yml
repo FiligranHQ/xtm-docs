@@ -1,0 +1,18 @@
+title: The outside lens turns a drifting surface and an ageing asset into cases, and every fix waits for a person
+lanes:
+  - label: The outside lens
+    tone: core
+    nodes:
+      - {id: pass, label: Outside pass, icon: Activity, note: "Compared with the previous pass", href: /xtm-one/use/ctem-inventory/#business-and-exposure-policy}
+      - {id: inventory, label: Inventory evaluation, icon: Activity, note: "Assets unseen past the threshold", href: /xtm-one/use/ctem-inventory/}
+      - {id: gate, label: Scope gate, icon: Activity, note: "The policy decides, no model", href: /xtm-one/use/ctem-signals/#follow-a-signal-through-the-loop}
+  - label: The fleet and a person
+    tone: product
+    nodes:
+      - {id: case, label: Case, icon: Users, note: "An owner and a deadline", href: /xtm-one/use/ctem-cases/}
+      - {id: decide, label: A person decides, icon: Users, note: "Restrict SSH, archive the asset", href: /xtm-one/use/ctem-cases/#follow-the-ctem-loop}
+edges:
+  - {from: pass, to: gate, label: attack-surface drift}
+  - {from: inventory, to: gate, label: stale or orphaned asset}
+  - {from: gate, to: case, label: case opened}
+  - {from: case, to: decide, label: recommendation}
