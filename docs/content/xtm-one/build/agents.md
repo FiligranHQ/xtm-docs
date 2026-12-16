@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti]
 personas: [ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-14
 edition: ee
 migrated_from:
   - xtm-one:/usage/agents/
@@ -112,7 +112,7 @@ A new agent is private. To let a group use it:
 4. If XTM One shows **Before you save**, read who newly gets what, and confirm.
 :::
 
-Adding a group or a person needs the **Share with groups and people** capability; the grants already saved stay, whatever your roles.
+Adding a group or a person needs the **Share with groups and people** capability; the grants already saved stay, whatever your roles. Only the agent's owner or an administrator changes who it is shared with and at which level: with **Can configure**, you read the sharing card without changing it, and it says "Only the owner or an admin can change who this agent is shared with and their access level."
 
 The members find the agent in their **Agents** list and can chat with it at once, when their roles hold **Chat with agents**. Sharing lends what the agent carries: they run it with its integrations, MCP servers and custom tools, and with the knowledge bases, skills and prompts attached to it, even those not shared with them. **Before you save** lists them all. With a platform-managed integration such as the registered OpenCTI, each member still reads only what their own OpenCTI rights allow.
 
@@ -123,6 +123,8 @@ Your personal integrations bound to the agent are lent too: the members act with
 On a company-managed agent, an administrator can also turn on **Hide activity from non-admins** in **Configuration** > **General**: the agent's runs, traces, work items and shared state are then visible only to administrators and to its owner. The other users still use the agent and see the runs made as them.
 
 When the agent's owner loses access to a bound integration, for example because its share was revoked, the sharing card warns that the owner no longer has access to it. The agent's runs then refuse that integration's tools until the owner gets access back. Whoever can edit the agent clicks **Remove binding** to unbind it, or opens the integration from its name.
+
+A handover lapses the same way. When the agent no longer reaches an agent it hands work to, because its owner lost access to that agent, or because the target of a company-managed agent is no longer company-managed, XTM One keeps the handover and marks it **Deprecated**. It grants nothing until the target is shared back, then works again on its own. The people who can edit the agent read "A handover of this agent is deprecated" on its page, with the target, or "An agent you cannot open", and **Remove handover**. A person who may open the target still reaches it in their own chats; the others read in the chat that the handover is inactive. On an assignment's page, a notice says when the person its runs act as cannot reach the target, and a run that went without it says so in its result, under "Inactive handovers". A handover to an agent whose fleet does not expose it reads **Refused** instead: ask the fleet's owner to expose the target, or remove the handover.
 
 ## Give it to another person
 
@@ -187,7 +189,7 @@ Every way of reaching the agent gets this answer: the chat, another agent that c
 
 A turn answers an error instead of a decision when the input is empty, when the call to the model fails, and when no **Decision Model** is set on the platform: that error says where an administrator sets it. With **Label on the STIX bundle**, an input without a STIX bundle answers "This decision agent labels a STIX bundle, and the input carries none.", and a bundle with no object to label errors too.
 
-Out of edit mode, the **Model** of the card reads **Decision model**, and **Decision labels** lists the labels, the floor and the answer format. The agent list and the **Overview** show **Decision model** as its model too. An agent that needs a quick judgement inside its own work keeps its model instead, and gets the built-in tool suite **Decision Model** in **Configuration** > **Tooling**: its `decide` tool asks the same model choice, score and yes-or-no questions.
+Out of edit mode, the **Model** of the card reads **Decision model**, and **Decision labels** lists the labels, the floor and the answer format. The agent list and the **Overview** show **Decision model** as its model too. An agent that needs a quick judgement inside its own work keeps its model instead, and consults a decision agent through a handover of type **Consult**.
 
 :::example[Sophie Laurent gates the triage playbook with a decision agent]
 Camille Roux's OpenCTI playbook asks the built-in **CTI STIX Transformer** to add the `hotel-sector` label to the new reports about hotels: a full agent run for each report. On 20 April 2026, Sophie Laurent replaces it with a decision agent. She creates **Hotel sector relevance** with the **Advanced** form, then sets in **Configuration** > **General**:
@@ -214,18 +216,19 @@ An assignment is a task the agent runs on its own: a prompt, and a trigger that 
 1. On the agent's **Overview**, click **Add Assignment**. The **New Assignment** panel opens.
 2. Fill **Assignment name**.
 3. Choose the trigger:
-   - **schedule**: on a cron expression. Pick a preset, such as **Monday at 9 AM**, or type it in **Custom cron**. The expression is read in Coordinated Universal Time (UTC), not in your time zone: Monday 08:00 in Paris is `0 6 * * 1` in summer and `0 7 * * 1` in winter.
-   - **webhook**: when another tool calls the assignment's own URL, generated after creation. See [Start an agent from another tool with a webhook](/xtm-one/use/webhook-triggers/).
+   - **Schedule**: on a cron expression. Pick a preset, such as **Monday at 9 AM**, or type it in **Custom cron**. The expression is read in Coordinated Universal Time (UTC), not in your time zone: Monday 08:00 in Paris is `0 6 * * 1` in summer and `0 7 * * 1` in winter.
+   - **Webhook**: when another tool calls the assignment's own URL, generated after creation. See [Start an agent from another tool with a webhook](/xtm-one/use/webhook-triggers/).
    - **Event**: when a bound integration reports an event, such as a new email, a Slack message, or a Jira issue created, assigned or moved to another status. Offered only when one of the agent's integrations sends events: pick it in **Integration**, then the event in **Event Type**. XTM One reads Jira every minute, from the moment the assignment exists, and runs once per change. Jira can also call XTM One as soon as an issue changes: see [Advanced tuning](/reference/xtm-one/configuration/#advanced-tuning) in the configuration reference. Once its calls arrive, XTM One reads Jira every 15 minutes only, as a safety net.
-   - **manual**: only when someone clicks **Run Now**. Manual input fields, shown in a form at each run, are added later under **Input Parameters**. A **Select** field lists its choices in **Options**: press Enter after each one. Its **Default value** is one of them, or **No default**.
+   - **Manual**: only when someone clicks **Run Now**. Manual input fields, shown in a form at each run, are added later under **Input Parameters**. A **Select** field lists its choices in **Options**: press Enter after each one. Its **Default value** is one of them, or **No default**.
    - **Work item**: the agent's inbox, which picks up the work items due for this agent. See [Give agents recurring work](/xtm-one/use/work-items/).
    - **CTEM signal**: when the CTEM loop records a signal or its scope gate changes the signal's verdict. In **Starts a run when a signal is**, pick **Recorded**, **Triaged** or **Recorded or triaged**. The optional **Trigger path**, **Verdict**, **Lens**, **Subject kind** and **Source** narrow the signals; left empty, each takes **Every signal**. The agent reads the signal with `list_ctem_signals`, within the permissions of the identity it runs as. A signal recorded by an integration reaches only an assignment that runs as an administrator. Offered only when the platform runs in its XTM One mode.
+   - **CTEM case**: when a CTEM case changes. In the optional **Starts a run on**, pick the events, such as **CTEM case opened**, **CTEM case resolved**, **CTEM case past its SLA** or **CTEM case validation finished**; left empty, it reads **Every case event**, all 13 of them. Each matching event starts a run, within the runs the assignment allows in parallel, for a case the identity it runs as can see. The agent reads the case with `get_ctem_case`, within that identity's permissions. Offered only when the platform runs in its XTM One mode. Through the API, it is a `platform_event` trigger on case events, such as `ctem_case.opened`.
 4. In **Action prompt**, write what the agent must do at each run. It comes on top of the persona: say the period, the output and who it is for.
 5. On a company-managed agent, an administrator chooses in **Run as** whose identity the automatic runs use: their integrations, model and memory. A private agent's automatic runs act as its owner. A manual run always acts as the person who clicks **Run Now**.
 6. Click **Create Assignment**. Its page opens from the **Assignments** list of the agent's **Overview**.
 :::
 
-A CTEM case that no automation works offers **Add a case automation**: pick the agent, and **Continue** opens this panel on its page. The panel comes filled with the name **Work CTEM cases** and the **Platform event** trigger on a case opened or reopened. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+A CTEM case that no automation works offers **Add a case automation**: pick the agent, and **Continue** opens this panel on its page. The panel comes filled with the name **Work CTEM cases** and the **Platform event** trigger on a case opened or reopened. Once created, its trigger reads **CTEM case**, as does any trigger on case events alone without a filter. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
 
 On the assignment's page, **Overview** holds the trigger, the run-as identity and the parameters. Under **Output visibility**, **Show as notification** (off by default) sends a bell notification when a run completes, and **Show in latest results** lists the result in the dashboard digest. Under **Safety & reliability**, **Simulate without executing actions** stubs every tool call, so the runs only describe their plan: use it to try an assignment that writes, and turn it off once the plan is right. **Prompt & Bindings** narrows the integrations and knowledge bases the assignment uses, **Channels & Bots** posts its result to a messaging channel, and **Activity** lists its runs. **Run Now** starts a run at once; **Pause** and **Resume** stop and restart its trigger.
 
@@ -288,7 +291,7 @@ At Grand Meridian Hotels, Camille Roux and the CTI team want a summary of every 
 
 After **Create the agent**, she narrows **OpenCTI - Cyber Threat Intelligence Platform** to the tools matching `search_opencti`, `get_opencti` and `list_opencti`, and shares the agent with the **CTI team** group in **Read only**. In **Chat with Agent** she asks "What is new on Velvet Harbor since 1 April 2026?". The answer lists the new reports with their OpenCTI links, quotes the escalation section of the incident response policy, and **Reasoning details** shows calls to `search_opencti` and the knowledge base search only. Camille Roux now finds **Velvet Harbor watcher** in her **Agents** list.
 
-Last, Sophie clicks **Add Assignment** and creates **Weekly Velvet Harbor brief**: trigger **schedule**, **Custom cron** `0 6 * * 1` (Monday 08:00 in Paris in summer time), **Action prompt** `Summarize what is new on Velvet Harbor in OpenCTI over the last seven days for the CTI team, with the escalation the incident response policy requires.` She turns on **Show as notification** and posts the result to the CTI team's channel from **Channels & Bots**. Every Monday morning, the brief runs as Sophie and the CTI team reads it before the weekly meeting.
+Last, Sophie clicks **Add Assignment** and creates **Weekly Velvet Harbor brief**: trigger **Schedule**, **Custom cron** `0 6 * * 1` (Monday 08:00 in Paris in summer time), **Action prompt** `Summarize what is new on Velvet Harbor in OpenCTI over the last seven days for the CTI team, with the escalation the incident response policy requires.` She turns on **Show as notification** and posts the result to the CTI team's channel from **Channels & Bots**. Every Monday morning, the brief runs as Sophie and the CTI team reads it before the weekly meeting.
 
 To show what the brief is worth, Sophie opens **Configuration** > **Outcomes**, clicks **Pick a unit** and picks **Threat report triaged for relevance** in **Unit of work**, with **Per run** and **Units per run** `1`, then **Save outcomes**. From the next brief on, the **ROI** section of the agent's **Value** tab counts each run: 20 minutes of an analyst's work by hand, minus 3 of review, at the catalog's rate of $88.73 an hour, about $25 a week before the model cost.
 :::
@@ -389,6 +392,10 @@ In XTM One mode, the other built-in agents keep a part that is your organization
 - **Yours**: the integrations and their tools, MCP servers, knowledge bases, skills and custom tools, organization notes, model and tool approvals. Each one shows **Set** once someone changed it, and every release keeps it. Only an administrator changes them.
 - **Organization notes**: what every run reads after the product's persona, never in its place, such as who owns which asset, how tickets are routed and what to leave alone. Up to 4,000 characters. An administrator writes them and clicks **Save**; the others read them.
 - **Learned skill**: the lessons the agent recorded while working for your organization, read on every run, and its latest changes with the run behind each. The skill is created with the first lesson. **Open its history** opens the skill's **Versioning**, where an administrator edits, clears or rolls back a lesson. Tagged `learned-frozen`, the skill shows **Frozen** and the agent writes nothing more to it.
+
+The assignments of a built-in agent keep the product's prompt and trigger, but how they run is your organization's to tune. On the **Overview** of such an assignment, under its trigger, **Execution settings of this built-in assignment** compares, for each setting, the **Product value** and the one **In effect**: **Runs in parallel**, **Max iterations** (empty reads **Inherited value**), **Timeout** in seconds (0 reads **No limit**), **Retry on failure**, **Max retries** and **Wait policy**. Everyone who can open the assignment reads the card; an administrator clicks **Edit**, changes the values within the range under each field, and clicks **Save** (**Execution settings saved**). Each changed value shows **Set by your organization**, and every release keeps it while it rewrites the rest of the assignment. **Reset** brings one setting back to the product's value, and **Reset all to the product's values** all of them. **Wait policy** is shown only: it is set, like the others, through `PUT /api/v1/assignments/{id}` or by asking the General Assistant. Through the API too, `DELETE /api/v1/assignments/{id}/override/{field}` resets a setting, `*` all of them.
+
+An administrator can also give a built-in agent assignments of its own, through the API or by asking the General Assistant, under a name the product does not use. Releases keep them. The agent's page lists them read-only: they are changed and deleted the same way they were added.
 
 Access to a built-in agent cannot be changed: its sharing card is read-only.
 

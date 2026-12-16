@@ -33,13 +33,15 @@ This page connects the modules of the XTM stack: OpenCTI, OpenAEV and OpenCRQ to
 | OpenCRQ reads OpenAEV, for one tenant | `opencrq` service | `CONNECTORS__OPENAEV__<tenant>__URL` | `CONNECTORS__OPENAEV__<tenant>__TOKEN` |
 | XTM Composer runs integrations | `xtm-composer` service | `http://opencti:8080`, `http://openaev:8080` | `OPENCTI_ADMIN_TOKEN`, `OPENAEV_ADMIN_TOKEN` |
 
+XTM One calls each platform at the address of its `OPENCTI_API_URL`, `OPENAEV_API_URL` or `OPENCRQ_API_URL` variable, and at the public URL the platform registers with when that variable is unset. XTM One no longer reads `OPENGRC_API_URL`, the former name of `OPENCRQ_API_URL`: a deployment that sets it without `OPENCRQ_API_URL` gets its calls sent to the public URL of OpenCRQ. Rename it to `OPENCRQ_API_URL`.
+
 :::only{opencti="<7.260811"}
 This version of OpenCTI signs no short-lived token for XTM One. At each registration, it creates for every user with an email an API token named `XTM One`, which never expires, and sends it to XTM One, which calls OpenCTI with it. A revoked `XTM One` token is created again at the next registration.
 :::
 
 ## Register the platforms with XTM One
 
-Each platform registers itself with XTM One, then registers again every 5 minutes: the registration is also its heartbeat. Once a platform is registered, XTM One can work with its data, and its users get the XTM One assistant in its interface, which OpenCRQ offers in its Enterprise Edition only.
+Each platform registers itself with XTM One, then registers again every 5 minutes: the registration is also its heartbeat. Once a platform is registered, XTM One can work with its data. Its users get the XTM One assistant in its interface in the Enterprise Edition of the platform only: OpenCTI, OpenAEV and OpenCRQ all refuse it in the Community Edition. OpenCTI also refuses it until an administrator accepts the Filigran AI Terms: see [Govern AI on the platform](/xtm-one/use/in-opencti/#govern-ai-on-the-platform).
 
 :::steps
 1. Generate the registration token and put it in `.env`. OpenCTI, OpenAEV, OpenCRQ, `xtm-one` and `xtm-one-worker` all read this one variable, so the value is the same everywhere.
@@ -50,7 +52,7 @@ Each platform registers itself with XTM One, then registers again every 5 minute
    ```
 
    :::warning
-   A platform outside xtm-docker, or a second XTM One, must use the exact same value. XTM One refuses every registration while the token is not set, and the published default `xtm-default-registration-token` cannot register a new platform. After 10 failed attempts in a minute, XTM One refuses a client with HTTP 429 until the minute ends.
+   A platform outside xtm-docker, or a second XTM One, must use the exact same value. XTM One refuses every registration while the token is not set, and the published default `xtm-default-registration-token` cannot register a new platform. After 10 failed attempts in a minute, XTM One refuses a client with HTTP 429 until the minute ends. XTM One also refuses with HTTP 422 a registration under the former identifiers `openbas` and `opengrc`. The releases of OpenCTI, OpenAEV and OpenCRQ this documentation describes register as `opencti`, `openaev` and `opencrq`, which XTM One accepts.
    :::
 
 2. Check the admin email of the platforms. XTM One matches users by email between the modules, so its admin email must be the admin email of OpenCTI and OpenAEV. xtm-docker gives all three the one value of `XTM_ADMIN_EMAIL`.
@@ -158,7 +160,12 @@ docker compose logs opencti | grep "Error resolving user by token"
 ```
 :::
 
-XTM One logs `XTM JWT rejected` only for the tokens the platforms send to it, naming the issuer, the audience or the key URL that did not match.
+XTM One logs `XTM JWT rejected` only for the tokens the platforms send to it, followed by the reason:
+
+- The issuer it does not trust, or the key URL it could not read.
+- `audience mismatch`, with the audiences XTM One accepts.
+- `token expired`, which a platform whose clock runs behind also causes.
+- `signature/claim validation failed`, which includes a token from a clock ahead.
 
 ## Link OpenCTI and OpenAEV
 

@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-14
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -31,7 +31,7 @@ A change is **deprecated** in the version that announces it, while the old behav
 | Every module always starts, and XTM Composer always manages both OpenCTI and OpenAEV; only the optional OpenSandbox server of XTM One waits for its profile, `opensandbox`, now in `infra/opensandbox.yml`. A `COMPOSE_PROFILES` line that names modules, `XTM_COMPOSER_OPENCTI_ENABLE` or `XTM_COMPOSER_OPENAEV_ENABLE` left in `.env` does nothing | `upgrade/gen-0-to-1.sh` drops these lines from `.env`, and `COMPOSE_PROFILES=opensandbox` with them: add it again if you run the OpenSandbox server, as step 4 of [Upgrade a stack of generation 0](/deploy/upgrade/#upgrade-a-stack-of-generation-0) says |
 | OpenAEV and XTM One share one PostgreSQL instance. A stack that still has the `pgsqldata` or `pgsqlxtmonedata` volume starts with empty OpenAEV and XTM One databases unless you move the data | Dump both databases before you pull the new version: [Move to the shared PostgreSQL instance](/deploy/upgrade/#move-to-the-shared-postgresql-instance) |
 | OpenCRQ's OpenCTI and OpenAEV connectors feed the tenant `01a043da-ff47-72c2-aaa4-7da56d85c83e`, which every new OpenCRQ starts with. `OPENCRQ_TENANT_ID` no longer exists | For another tenant, set its connector variables in `docker-compose.override.yml`: [Connect the first tenant](/deploy/configure/opencrq/#connect-the-first-tenant) |
-| OpenCTI no longer gets `XTM__OPENGRC_URL`, the URL of OpenCRQ under its former name, which only OpenCTI 7.261119.0 and earlier read | With such a release, set it in `docker-compose.override.yml`: [Link OpenCRQ to OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencrq-to-opencti-and-openaev) |
+| OpenCTI no longer gets `XTM__OPENGRC_URL`, the former name of the OpenCRQ URL. OpenCTI 7.261119.0 and earlier read only that name; later releases read `XTM__OPENCRQ_URL`, which xtm-docker sets, and fall back to the former name | With such a release, set it in `docker-compose.override.yml`: [Link OpenCRQ to OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencrq-to-opencti-and-openaev) |
 
 ## OpenCTI
 
@@ -224,6 +224,11 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Former forms of the API refused](#xtm-one-1-261214-0) | | 1.261214.0 |
+| [Organization context API split by domain](#xtm-one-1-261214-0) | | 1.261214.0 |
+| [A2A in protocol version 1.0 only](#xtm-one-1-261214-0) | | 1.261214.0 |
+| [`OPENGRC_API_URL` and `CUSTOM_TOOL_DOCKER` no longer read](#xtm-one-1-261214-0) | | 1.261214.0 |
+| [CTEM access through role capabilities](#xtm-one-1-261214-0) | | 1.261214.0 |
 | [stdio MCP servers off by default](#xtm-one-1-261210-1) | | 1.261210.1 |
 | [Single sign-on and SCIM require the Enterprise Edition](#xtm-one-1-261210-0) | | 1.261210.0 |
 | [Unmatched CTEM signals kept](#xtm-one-1-261209-0) | | 1.261209.0 |
@@ -251,6 +256,59 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [New OpenSandbox images](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
+
+### XTM One 1.261214.0
+
+**Former forms of the API refused.** The migrations rewrite the stored values, but a script, a module or a partner that still sends a former form now gets an error, or is ignored. Update them before you upgrade:
+
+- A platform that registers as `openbas` or `opengrc` is refused with `422`, and a message that names the current identifier, `openaev` or `opencrq`.
+- Platform Health answers only under `/api/v1/health`: `/api/v1/concierge` answers `404`.
+- The lists that filter by owner read that filter from `vis` only: `mine`, `shared`, `company` or `all`. They ignore `visibility` and `ownership`, and return their default, `all`. The background tasks of a chat ignore their former `scope`, and default to `mine`. The other `scope` parameters stay, such as `own` or `shared` on the conversation list. An unknown `vis` answers `422`.
+- `POST /api/v1/chat/conversations/{id}/messages` ignores `images`: the model no longer sees them. Upload the files, then send their IDs in `file_ids`.
+- A chat message whose `builtin_tool_ids` names an unknown built-in tool answers `422`, with the valid IDs. `ga_builtin_tool_ids` of `PUT /api/v1/settings/preferences` refuses an ID that is not a group. The migration `u5257bltnids01` rewrites the stored IDs.
+- An assignment refuses `use_knowledge_bases`, `write_knowledge_base_enabled` and `target_knowledge_base_id` with `422`: send `read_knowledge_base_ids` and `write_knowledge_base_ids`. Its integration event trigger refuses `event_type`: send `event`.
+- `image_model` of the platform settings refuses a retired DALL-E model with `422`, instead of replacing it. The `platform_logo_url` setting is removed: `platform_logo` takes an absolute `http` or `https` URL.
+- The organization and inventory tools of agents answer only to their current names, such as `get_organization` for `get_organization_context`. The migration `r5251toolnames01` rewrites the stored tool lists: update the instructions that name a former tool.
+- The phone notification kinds `hitl`, `flow_hitl` and `work_item_waiting` are now all `decision`. The migration `s5257mutekind01` moves a phone that muted one of them to `decision`.
+- XTM One refuses the Microsoft Teams channel notifications of subscriptions created before 2 July 2026, whose client state could be guessed. Its renewal pass replaces these subscriptions.
+- The evaluation responses and exports no longer carry `speed_score` and `overall_score`. The user quota response no longer carries `user_config_notices`.
+- A webhook trigger no longer reads the secret from `X-OpenCTI-Token`: a sender that sends it only there is refused with `401`. Send it in `X-Webhook-Token`, as [Start an agent from another tool with a webhook](/xtm-one/use/webhook-triggers/) shows.
+
+**Organization context API split by domain.** No alias. The routes under `/api/v1/organization-context` are removed. Each route keeps the rest of its path under the prefix of its domain, which its first segment decides:
+
+| First segment, after `/api/v1/organization-context` | New prefix |
+| --- | --- |
+| None, for the profile itself, then `injection`, `enterprise-knowledge`, `pirs` and `intelligence-policy` | `/api/v1/organization` |
+| `attack-surface` | `/api/v1/signals` |
+| `ticketing` | `/api/v1/cases` |
+| Every other segment: the assets, asset groups, software, primary assets, owners, sources, syncs, import, changes and the OpenCRQ sync | `/api/v1/inventory` |
+
+So `POST /api/v1/organization-context/assets/lookup` becomes `POST /api/v1/inventory/assets/lookup`. The exposure policy is under `/api/v1/exposure-policy`, and the ticket behaviors under `/api/v1/cases/ticket-behaviors`. `POST /api/v1/organization-context/setup-prompt` is removed. Update the scripts that call these routes. OpenCTI 7.261210.0, OpenAEV 3.261210.0 and OpenCRQ 0.261210.0 still look the assets of XTM One up at the former path, and fail: see [Compatibility matrix](/deploy/upgrade/compatibility/).
+
+**A2A in protocol version 1.0 only.** No migration. XTM One now speaks only version 1.0 of the agent-to-agent (A2A) protocol, in both directions:
+
+- A partner that sends `A2A-Version: 0.3` gets `Unsupported A2A protocol version '0.3'. Supported: 1.0`. The methods of version 0.3, such as `message/send` and `tasks/get`, are no longer understood.
+- The agent card carries only the names of version 1.0, such as `supportedInterfaces` and `securityRequirements`. It no longer carries `url`, `preferredTransport`, `additionalInterfaces` or `security`.
+- XTM One calls its outbound partners in version 1.0 only.
+- A credential created for the exposure of one agent, by the former exposure switch, no longer works. A partner signs in only with the credential of an inbound **OAuth A2A** integration bound to the agent.
+
+Before you upgrade, check that each partner speaks A2A 1.0. Give the partners of an exposed agent the credential of an integration, as [Give a partner its credential](/xtm-one/build/integrations/#give-a-partner-its-credential) shows.
+
+**`OPENGRC_API_URL` and `CUSTOM_TOOL_DOCKER` no longer read.** No migration. XTM One ignores these former variables on the platform and the worker:
+
+- `OPENGRC_API_URL`, the former name of `OPENCRQ_API_URL`, was read until now with a warning. A deployment that still sets it calls OpenCRQ on the URL OpenCRQ registers with. Rename it `OPENCRQ_API_URL`: xtm-docker already sets that one. See [Links to the other platforms](/deploy/configure/xtm-one/#links-to-the-other-platforms).
+- `CUSTOM_TOOL_DOCKER=true` meant `docker` when `CUSTOM_TOOL_SANDBOX` was unset. Unset, `CUSTOM_TOOL_SANDBOX` is now `auto`: a Docker container when the platform can start one, otherwise a restricted process. To keep Docker only, set `CUSTOM_TOOL_SANDBOX=docker` on both services. xtm-docker sets `CUSTOM_TOOL_SANDBOX` from `XTM_ONE_CUSTOM_TOOL_SANDBOX`, so nothing changes there. See [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox).
+
+The same release no longer reads `DECISION_LINK_PREVIOUS_SECRETS` and `WORK_ITEM_DECISION_UNSEEN_HOURS`. Remove them if you set them. A decision link, `/decide/<token>`, signed with a former `SECRET_KEY` stops working.
+
+**CTEM access through role capabilities.** The CTEM access of a group becomes a role the group carries. Three capabilities make it up: **View CTEM signals**, **View CTEM cases** and **Decide on CTEM cases**. The migrations keep what each person could do, and widen reading:
+
+- `r5157ctemroles01` creates two built-in roles: CTEM Viewer, with both views, and CTEM Operator, with the three capabilities. A group that could view gets CTEM Viewer, and a group that could decide gets CTEM Operator.
+- `u5243defview01` gives the Default role both views, never deciding. It creates the All users group, which carries the Default role and holds every account.
+
+So a person whose groups carry no CTEM role can now read the CTEM signals and cases. Nobody loses a right. A script that set the CTEM access of a group must now give it a role, in **Administration** > **Users and groups** > **Roles**. To limit reading to the groups that had it, take both views off the Default role after the upgrade. See [How access works in XTM One](/xtm-one/concepts/access/).
+
+The same release pushes assets to OpenCRQ only when OpenCRQ can match them with the assets it already holds, and pushes findings only with them. OpenCRQ 0.261210.0 cannot: see [Compatibility matrix](/deploy/upgrade/compatibility/). After the upgrade, XTM One runs each enabled OpenCRQ asset sync again once, reading every detail, so a host recorded twice merges into one asset. No action is needed.
 
 ### XTM One 1.261210.1
 

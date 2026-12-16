@@ -75,7 +75,7 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
 ## Upgrade XTM One in the XTM stack
 
 :::steps
-1. Back up the database and the files of XTM One, and keep `.env` with them: the backup is useless without the same `XTM_ONE_SECRET_KEY`.
+1. Back up the database and the files of XTM One, and keep `.env` with them. Without the same `XTM_ONE_SECRET_KEY`, XTM One cannot decrypt the API keys and OAuth tokens stored in the backup, and every session ends.
 
    ```bash
    mkdir -p backup
@@ -89,13 +89,13 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
    `ls -lh backup/xtm_one.dump` shows a file that is not empty.
    :::
 
-2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261112.0`, and the versions of OpenCTI and OpenAEV you keep.
+2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261214.0`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
 
    :::verify
    ```bash
    docker compose config --images | grep -E '^(docker\.io/)?xtmone/'
    ```
-   It prints `docker.io/xtmone/platform:1.261112.0` and `docker.io/xtmone/worker:1.261112.0`.
+   It prints `docker.io/xtmone/platform:1.261214.0` and `docker.io/xtmone/worker:1.261214.0`.
    :::
 
 3. Download the images and restart XTM One.
@@ -126,15 +126,16 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
 
 If the start fails in a migration, the log names it. Do not run migrations by hand and do not start the previous version on the migrated database: [roll back](#roll-back), and keep the log for Filigran support.
 
-On a very large database, two settings bound the migrations, both in seconds: `MIGRATION_LOCK_TIMEOUT_SECONDS` (`300`), the longest a statement waits for a lock, and `MIGRATION_STATEMENT_TIMEOUT_SECONDS` (`1800`), the longest a statement runs. Past either, the migration is tried again, then the start fails with a message that names the setting. Raise the one it names on `xtm-one`, in `docker-compose.override.yml`.
+On a very large database, two settings bound the migrations, both in seconds: `MIGRATION_LOCK_TIMEOUT_SECONDS` (`300`), the longest a statement waits for a lock, and `MIGRATION_STATEMENT_TIMEOUT_SECONDS` (`1800`), the longest a statement runs. A statement that waits too long for a lock is tried up to six times, then the start fails on sustained lock contention. End the long transaction that holds the lock, or raise `MIGRATION_LOCK_TIMEOUT_SECONDS`. A statement that runs too long is tried once more, then the start fails with a message that names `MIGRATION_STATEMENT_TIMEOUT_SECONDS`. Set either on `xtm-one`, in `docker-compose.override.yml`.
 
 ## Renamed variables
 
-A release that renames a variable keeps reading the old name for a while, and logs a warning that names the new one. Rename them in your override file and your secrets before the date:
+XTM One no longer reads these old names. Rename them in your override file and your secrets before you upgrade, as [Breaking changes](/deploy/upgrade/breaking-changes/#xtm-one-1-261214-0) explains:
 
-| Old name | New name | Read until |
-| --- | --- | --- |
-| `OPENGRC_API_URL` | `OPENCRQ_API_URL` | 31 December 2026. When both are set, `OPENCRQ_API_URL` wins |
+| Old name | New name |
+| --- | --- |
+| `OPENGRC_API_URL` | `OPENCRQ_API_URL` |
+| `CUSTOM_TOOL_DOCKER` | `CUSTOM_TOOL_SANDBOX`, which takes `docker` where the old one was `true` |
 
 ## Leave the published registration token
 
@@ -165,7 +166,7 @@ An XTM One whose `PLATFORM_REGISTRATION_TOKEN` is `xtm-default-registration-toke
 :::
 
 :::example[Upgrade XTM One at Grand Meridian Hotels]
-On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261112.0`. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
+On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261214.0`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
 
 ```nginx
 http2 on;
@@ -176,10 +177,11 @@ After `sudo nginx -t` and `sudo systemctl reload nginx`, the `curl` check prints
 ```bash
 OPENCTI_VERSION=7.261030.1
 OPENAEV_VERSION=3.261029.0
-XTM_ONE_VERSION=1.261112.0
+XTM_ONE_VERSION=1.261214.0
+OPENCRQ_VERSION=0.261210.0
 ```
 
-After the pinning commands, `docker compose pull xtm-one xtm-one-worker` and `docker compose up -d xtm-one xtm-one-worker`, the log shows `Database migrations applied`, and the readiness answer is `"status":"ok"` two minutes later. His override file still sets `OPENGRC_API_URL=http://opencrq:3002`: the log warns about it, and he renames it `OPENCRQ_API_URL` before the end of December.
+His override file still sets `OPENGRC_API_URL=http://opencrq:3002`: before the upgrade, he renames it `OPENCRQ_API_URL`, since XTM One 1.261214.0 no longer reads the old name. After the pinning commands, `docker compose pull xtm-one xtm-one-worker` and `docker compose up -d xtm-one xtm-one-worker`, the log shows `Database migrations applied`, and the readiness answer is `"status":"ok"` two minutes later.
 :::
 
 ## What's next

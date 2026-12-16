@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-14
 migrated_from:
   - xtm-one:/usage/resources/sharing-and-access/
 ---
@@ -19,16 +19,18 @@ Everything you build in XTM One starts private: an agent, a knowledge base, a pr
 | Level | Who uses it | Who changes it | Set by |
 | --- | --- | --- | --- |
 | Private | Its owner | Its owner | The default |
-| Shared, **Read only** | The people and groups you name: they see it and use it | Its owner | Whoever can configure it |
-| Shared, **Can configure** | The same | Also the people and groups at this level | Whoever can configure it |
-| Shared, **Full access (incl. chats)** (agents only) | The same | The same, who also read the other users' chats with the agent and its traces | Whoever can configure it |
+| Shared, **Read only** | The people and groups you name: they see it and use it | Its owner | Whoever can configure it; for an agent, its owner or an administrator |
+| Shared, **Can configure** | The same | Also the people and groups at this level | Whoever can configure it; for an agent, its owner or an administrator |
+| Shared, **Full access (incl. chats)** (agents only) | The same | The same, who also read the other users' chats with the agent and its traces | The agent's owner or an administrator |
 | Company-managed | Every user, or only the people and groups named in **Restrict access** | Administrators only | An administrator |
+
+An agent's sharing stays with its owner and the administrators. A person at **Can configure** edits the agent's configuration, but sees its sharing card read-only, with "Only the owner or an admin can change who this agent is shared with and their access level." XTM One refuses any change of its people, groups or levels from them, through the General Assistant too, so nobody raises their own level to **Full access (incl. chats)** to read the chats held with the agent.
 
 Agents, knowledge bases, prompts, skills, templates, MCP servers, integrations, custom tools and relay groups are shared this way. Variables have no sharing card: what a variable reaches is shown in its edit dialog. An administrator can also transfer the ownership of a resource to another user, from the same card. The owner of a personal agent or fleet can give it away too, with **Transfer ownership** in its page menu, as can an administrator; a built-in agent never changes hands. A company-managed agent accepts only company-managed integrations, knowledge bases, MCP servers and handover agents. Custom tools are the exception: a personal custom tool can be added to it. In the evaluations module, which only administrators open, evaluations, datasets and training jobs have a **Share** dialog too: every administrator opens them whatever their sharing, which only decides whose lists show them.
 
 ## Share a resource
 
-Adding a person or a group to a resource takes the **Share with groups and people** capability, which a role gives to the groups you belong to (see [How access works in XTM One](/xtm-one/concepts/access/)). Administrators hold every capability, and the built-in `Default` role carries this one, so everyone can share until an administrator narrows the roles. Without the capability, XTM One refuses the save and names the missing capability; the people and groups already on the list stay, you can still change their level or remove them, and the General Assistant is refused the same way.
+Adding a person or a group to a resource takes the **Share with groups and people** capability, which a role gives to the groups you belong to (see [How access works in XTM One](/xtm-one/concepts/access/)). Administrators hold every capability, and the built-in `Default` role carries this one. Every account joins the built-in `All users` group, which carries `Default`, so everyone can share until an administrator gives their groups narrower roles. Without the capability, XTM One refuses the save and names the missing capability; the people and groups already on the list stay, you can still change their level or remove them, and the General Assistant is refused the same way.
 
 :::steps
 1. Open the resource. For an agent, open **Configuration** > **General**. For a knowledge base, a prompt, a template, an MCP server, an integration or a custom tool, open its **Configuration** and click **Edit**; for a skill, the **Configuration** card is on its **Catalog** tab.
@@ -41,7 +43,7 @@ Adding a person or a group to a resource takes the **Share with groups and peopl
 
 ::screenshot{id=xtm-one-build-sharing-agent-card alt="The sharing card of the Velvet Harbor watcher: Share with people and groups on, visible to the people and groups below, with the CTI team group listed."}
 
-To stop sharing with someone, remove them from the list, or turn **Share with people and groups** off: the people concerned lose access at once. As an administrator, **Company-managed agent** (or the switch of the resource's kind) opens it to every user; turning on **Restrict access** then narrows it to the people and groups you list.
+To stop sharing with someone, remove them from the list, or turn **Share with people and groups** off: the people concerned lose access at once. When one of their agents hands work over to an agent you stop sharing with them, XTM One keeps that handover and marks it **Deprecated**: it grants nothing until you share the agent back, then works again on its own (see [Share it with a team](/xtm-one/build/agents/#share-it-with-a-team)). As an administrator, **Company-managed agent** (or the switch of the resource's kind) opens it to every user; turning on **Restrict access** then narrows it to the people and groups you list.
 
 ## What sharing lends
 
@@ -57,6 +59,8 @@ A resource that stores something others act with lends it to everyone it reaches
 
 It reaches them directly, when it is shared with them, or through something that carries it: an agent bound to it, an assignment, a knowledge base import source, a prompt or skill that references a variable. An agent's audience is also wider than its shares: the people who message it on a messaging channel, its agent-to-agent (A2A) partners, and anyone holding the address of one of its webhook assignments.
 
+The owner of an integration, or an administrator, can share it without its credential: **Don't share my connected account** for an OAuth integration, **Don't share my API key** for an integration with an API key. Everyone it is shared with then connects their own account, or enters their own key, and the owner's stays theirs. In its **Who can use it** card, each of its **Direct shares** then reads "Shared without the API key: they enter their own.", or "Shared without the connected account: they connect their own." How each person adds theirs is in [Share it](/xtm-one/build/integrations/#share-it).
+
 The integrations that platform-managed authentication backs, such as the registered OpenCTI, lend nothing: every call carries a token of the person the agent works for, so each person reads only what their own rights allow.
 
 ## A shared agent and its integrations
@@ -66,7 +70,7 @@ Sharing an agent lends the personal integrations of its owner that the agent is 
 The settings of a shared agent show what it lends. In **Configuration** > **General**, under the sharing card, **Lent to the people this agent is shared with** lists each personal integration of the owner that the people it is shared with do not get otherwise. An integration already shared with every person and group of the agent is theirs, and is not listed. Each row reads **lent**, **lent, no per-user form** for an integration connected from an OpenAPI document, or **withheld: they use their own**.
 
 - Turn off the switch of an integration to withhold it. Anyone who can configure the agent can withhold one; only the agent's owner can lend it again.
-- **Switch to per-user** binds the agent to each person's own integration of the same service instead, on every path. A person with none gets none of its tools.
+- **Switch to per-user** binds the agent to each person's own integration of the same service instead, on every path. A person with none uses a company-managed integration of that service they may use, if there is one; otherwise they get none of its tools.
 
 ::screenshot{id=xtm-one-build-sharing-lent-integrations alt="The card Lent to the people this agent is shared with, under the sharing of Escalation ticketer: Jira lent, its switch on, and Switch to per-user."}
 

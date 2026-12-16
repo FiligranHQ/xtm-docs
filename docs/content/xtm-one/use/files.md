@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, soc-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-11-16
+last_reviewed: 2026-12-14
 migrated_from:
   - xtm-one:/usage/files/
 ---

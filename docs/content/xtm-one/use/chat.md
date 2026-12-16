@@ -1,6 +1,6 @@
 ---
 title: Get answers from an agent in the chat
-description: Ask XTM One AI agents questions in plain language, bring several agents and earlier conversations into one message, get files back and continue the conversation in Slack or Teams.
+description: Ask XTM One AI agents questions in plain language, bring several agents and earlier conversations into one message, work on the files they write beside the conversation and continue in Slack or Teams.
 doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, soc-analyst]
@@ -11,7 +11,7 @@ migrated_from:
   - xtm-one:/usage/chat/
 ---
 
-The chat is where you talk to XTM One AI agents in plain language: ask for the context of an alert, a summary of a report, a translation, a draft. You choose who answers, the General Assistant or a specialized agent, you attach the documents the answer depends on, and the agent works with its tools and knowledge until it answers. You can bring other agents and earlier conversations into the same message, ask for changes to a file the agent produced, and carry on in Slack or Microsoft Teams. What an agent is and how it is built is in [What agents are made of](/xtm-one/concepts/agents/).
+The chat is where you talk to XTM One AI agents in plain language: ask for the context of an alert, a summary of a report, a translation, a draft. You choose who answers, the General Assistant or a specialized agent, you attach the documents the answer depends on, and the agent works with its tools and knowledge until it answers. You can bring other agents and earlier conversations into the same message, ask for changes to a file the agent produced, edit and share that file in a panel beside the conversation, and carry on in Slack or Microsoft Teams. What an agent is and how it is built is in [What agents are made of](/xtm-one/concepts/agents/).
 
 ::diagram{id=xtm-one-chat-turn}
 
@@ -38,6 +38,8 @@ The chat is where you talk to XTM One AI agents in plain language: ask for the c
 A new conversation starts with the default agent of your profile, when it is enabled and open to chat. Otherwise, it starts with the agent marked **Assistant**. On XTM One, without either, the **CTEM Assistant** answers and routes your request to the right specialist. When it is disabled or closed to chat, the first agent your company manages answers instead, and the **General Assistant** when there is none. Opening the chat from an agent's card or page selects that agent for you. The agent's name, at the top of the conversation, opens its page.
 
 When the default agent of your profile can no longer answer you, because it was deleted, disabled, closed to chat or is no longer shared with you, a new conversation says so: **Your default chat agent is not available**, with "New chats open with" and the agent that answers instead. **Change default agent** opens **Channels & Bots** in your profile to pick another: see [Choose the agent that answers you](/xtm-one/use/profile/#choose-the-agent-that-answers-you).
+
+When the agent can no longer hand over to one of its targets, the conversation says so: "The handover to Crisis briefer is inactive: this agent no longer reaches it." A target from another fleet that does not expose it reads as refused instead. A target you cannot open is named "an agent you cannot open". The agent still answers you; the people who manage it fix the handover, see [Spot a handover that stopped working](/xtm-one/use/agentic-flow/#spot-a-handover-that-stopped-working).
 
 A decision agent, built on the decision model, does not write a reply: it answers each message with a decision, one of the labels it decides between, and uses no tools. See [Make it answer with one decision](/xtm-one/build/agents/#make-it-answer-with-one-decision).
 
@@ -100,6 +102,61 @@ Every file of your conversations is also listed in :menu[Work > Files]: see [Fin
 XTM One does not keep every file for good: an administrator sets how long each kind of file is kept. By default, the files an agent hands you and its working files go after 60 days without use; downloading a file, or an agent reading it, counts as a use. The files you attach are kept unless an administrator sets a limit. A file that an open work item, a presentation or a report still uses is kept.
 
 When a file's content is deleted, its conversation keeps a card where the file was: its name and size, greyed, with when and why it went, such as `Deleted on Jun 12, 2026 by the retention policy`. A working file shows struck through. The card no longer downloads, and a link to the file in an answer shows **Download failed**, with `"indicators-to-block.csv" was deleted by the retention policy.` The agent reads the same notice instead of the file: ask it to produce the file again. **Conversation options** > **Conversation files** lists a deleted file with the same notice, without **Download** or **Add to the workspace's sources**. Download the files you want to keep. How long each kind of file is kept is set in [Settings](/xtm-one/administer/settings/).
+
+## Work on a file beside the conversation
+
+A text file opens in a panel beside the conversation, where you read it, edit it, export it and share it. When the agent hands you one, the panel opens by itself and fills as the agent writes: **Preparing…**, then **Writing…**. Any other text file of the conversation, a working file included, opens from the eye button of its card, **Open** followed by its name.
+
+::screenshot{id=xtm-one-chat-artifact alt="Paul Garnier's conversation Test the Velvet Loader Sigma rule, with the rule velvet_harbor_loader.yml open in the panel beside the answer: its YAML highlighted with line numbers, under the buttons of the panel's header."}
+
+- **What opens**: Markdown, HTML, plain text and logs, CSV and TSV, JSON, YAML, XML, code and shell scripts, SQL, and detection rules such as Sigma, YARA, Suricata, KQL, SPL or EQL. Pictures, PDF, Word documents, decks and videos keep their own preview.
+- **How it shows**: Markdown rendered, CSV as a table of its first 500 rows, JSON indented, code highlighted with line numbers. **Preview** and **Source** switch a Markdown, HTML or CSV file between its rendering and its text.
+- **An HTML page** runs in an isolated frame: its scripts run, without network access or form posts. While the agent writes it, the panel shows its source.
+- **Versions**: every file of the same name in the conversation is a version of it. **Previous version** and **Next version** go through them, such as `Version 2 of 3`. When the agent changes the file, **Updating…** shows until the new version arrives.
+- **Several files**: **Switch artifact**, on the file's name, opens another one of the conversation.
+- **A large file**: past 400,000 characters, the panel asks you to download the file from its card.
+
+The header of the panel acts on the version on screen:
+
+| Button | What it does |
+| --- | --- |
+| **Edit**, the pencil | Opens the text in an editor. See [Edit a file yourself](#edit-a-file-yourself) |
+| **Copy** | Copies the text: **Copied to the clipboard** confirms it |
+| The download button | **Download as .yml**, or the file's own extension, downloads the text. A Markdown file also downloads as HTML, PDF or Word, as rendered; a JSON file as **Download formatted JSON** |
+| **Chat about it** | Asks an agent about the file. See [Chat about a file](#chat-about-a-file) |
+| **Share** | Gives other people access to the file alone. See [Share a file without its conversation](#share-a-file-without-its-conversation) |
+| **Open in a dialog** or **Open beside the chat** | Moves the file between the panel and a wide dialog over the chat. In a narrow chat area, it opens as a dialog only |
+| **Close the artifact** | Closes the panel. Closed while the agent works, it stays closed for that answer; the next file opens it again |
+
+Drag the panel's edge to widen or narrow it; double-click the edge to bring it back to its width.
+
+### Edit a file yourself
+
+**Edit** shows the text of the version on screen in an editor; for a Markdown or HTML file, its preview shows beside it.
+
+- **Save as a new version** saves your text as a new version of the file: **Saved as a new version** confirms it. The earlier versions are kept, and the agent's next change starts from yours.
+- **Cancel** leaves the editor. With unsaved changes, **Discard your changes?** asks first: **Discard** drops them.
+- You can edit a file of your own conversation or a file you created, and a file shared with you with **Can edit**. An administrator can edit any. A conversation shared with you read-only offers no **Edit**.
+
+### Share a file without its conversation
+
+The owner of the conversation, or an administrator, clicks **Share** to give access to the file and every version of it, never to the conversation it came from. In **Share** followed by the file's name, choose who gets access:
+
+- **Can view**: open, copy and export every version.
+- **Can edit**: also save new versions.
+- **Company-managed artifact** shows to an administrator only.
+
+The dialog gives the file's link: anyone without access who opens it is told the file is not available. The files shared with you are listed under **Shared with me**, in **Artifacts shared with me**, each with **Can view** or **Can edit**. The search of the list filters them by name. Click one to open its latest version in a dialog. A file no longer shared with you shows **This artifact is not available.**
+
+### Chat about a file
+
+**Chat about it** has an agent work on the file with you. On a file of your own conversation, it brings you back to that file. On any other file, such as one shared with you or a detection rule drafted on a CTEM case, it opens a new conversation of yours:
+
+- Its title is `Chat:` followed by the file's name, and a copy of the file is open beside it.
+- The **General Assistant** answers, or the agent marked **Assistant** when an administrator linked one.
+- The agent's changes are new versions of your copy: the original file and its conversation never change.
+
+The chat must be on for you, with AI switched on. When it cannot open, **The chat could not open.** says so.
 
 ## Answer a decision in your conversation with its agent
 
@@ -206,7 +263,7 @@ At 02:40 on 12 April 2026, Paul Garnier, SOC analyst on the night shift at Grand
 
 > Does this match what Velvet Harbor did in January? @velvet-harbor-watcher add what the CTI team knows about their loader.
 
-**Night shift triage** answers first: it reads the alert, finds in OpenCTI the January intrusion and its PowerShell loader, and sets out the matching steps. **Velvet Harbor watcher** answers next, in its own message, with the indicators of the last report on Velvet Harbor. Paul asks for "a CSV of the indicators to block, one per line": the CSV arrives as a card under the answer. The rest of the night is about Velvet Harbor, so he opens **Conversation options** > **Continue with another agent** and picks **Velvet Harbor watcher**, which answers his next questions with the whole exchange in view. He then opens **Conversation options** > **Continue in Slack or Teams** to follow up in a direct message with the Grand Meridian Slack bot from his phone. The first two answers counted as two agentic executions, against the quota of Sophie Laurent, who owns both agents and shares them with the SOC.
+**Night shift triage** answers first: it reads the alert, finds in OpenCTI the January intrusion and its PowerShell loader, and sets out the matching steps. **Velvet Harbor watcher** answers next, in its own message, with the indicators of the last report on Velvet Harbor. Paul asks for "a CSV of the indicators to block, one per line": `indicators-to-block.csv` opens beside the conversation and fills as the agent writes it. He removes the line of an address the Paris hotel still uses, clicks **Save as a new version**, then **Share** to give Camille Roux of the CTI team **Can view**. The rest of the night is about Velvet Harbor, so he opens **Conversation options** > **Continue with another agent** and picks **Velvet Harbor watcher**, which answers his next questions with the whole exchange in view. He then opens **Conversation options** > **Continue in Slack or Teams** to follow up in a direct message with the Grand Meridian Slack bot from his phone. The first two answers counted as two agentic executions, against the quota of Sophie Laurent, who owns both agents and shares them with the SOC.
 :::
 
 ## What's next

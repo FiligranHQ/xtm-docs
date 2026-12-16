@@ -1,8 +1,8 @@
 {
   "name": "api",
-  "version": "1.261210.1",
-  "source": "XTM-One-Platform/xtm-one@25fd6b7: backend/app/main.py, backend/app/api",
-  "intro": "Every route of the XTM One REST API: 1266 in 76 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
+  "version": "1.261214.0",
+  "source": "XTM-One-Platform/xtm-one@bd66603: backend/app/main.py, backend/app/api",
+  "intro": "Every route of the XTM One REST API: 1230 in 78 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
   "filter": "Filter by path or by what a route does",
   "sections": [
     {
@@ -714,6 +714,14 @@
           ]
         },
         {
+          "key": "GET /api/v1/agents/deprecated-handovers",
+          "cells": [
+            "`GET`",
+            "`/api/v1/agents/deprecated-handovers`",
+            "The home notice: the agents the caller may edit that hold a deprecated handover."
+          ]
+        },
+        {
           "key": "POST /api/v1/agents/import",
           "cells": [
             "`POST`",
@@ -1123,6 +1131,30 @@
             "`DELETE`",
             "`/api/v1/assignments/{assignment_id}`",
             ""
+          ]
+        },
+        {
+          "key": "GET /api/v1/assignments/{assignment_id}/deprecated-handovers",
+          "cells": [
+            "`GET`",
+            "`/api/v1/assignments/{assignment_id}/deprecated-handovers`",
+            "The assignment page's warning: its agent's deprecated handovers that the runs nobody starts do not reach (`scheduled_run_identity`; a manual run acts as whoever starts it)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/assignments/{assignment_id}/override",
+          "cells": [
+            "`GET`",
+            "`/api/v1/assignments/{assignment_id}/override`",
+            "The operator overrides of a seeded built-in assignment."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/assignments/{assignment_id}/override/{field}",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/assignments/{assignment_id}/override/{field}`",
+            "Reset one override of a seeded built-in assignment to its seeded value; `*` resets all."
           ]
         },
         {
@@ -1678,6 +1710,72 @@
       ]
     },
     {
+      "title": "Cases",
+      "columns": [
+        "Method",
+        "Path",
+        "What it does"
+      ],
+      "rows": [
+        {
+          "key": "GET /api/v1/cases/settings",
+          "cells": [
+            "`GET`",
+            "`/api/v1/cases/settings`",
+            "The cases settings: attention weights, recompute, default owner, decision fallback."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/cases/settings",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/cases/settings`",
+            "Set the cases settings body sends (administrators); 422 a bad field, 409 a stale `revision`."
+          ]
+        },
+        {
+          "key": "GET /api/v1/cases/ticket-behaviors",
+          "cells": [
+            "`GET`",
+            "`/api/v1/cases/ticket-behaviors`",
+            "Every ticket behaviour, the Default first (seeded empty when missing), then the teams' by name."
+          ]
+        },
+        {
+          "key": "POST /api/v1/cases/ticket-behaviors",
+          "cells": [
+            "`POST`",
+            "`/api/v1/cases/ticket-behaviors`",
+            "Add one team's ticket behaviour (administrators): 422 no team or no target, 409 the team has one."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/cases/ticket-behaviors/{behavior_id}",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/cases/ticket-behaviors/{behavior_id}`",
+            "Replace one ticket behaviour's fields (administrators): the Default keeps no team, a team stays unique."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/cases/ticket-behaviors/{behavior_id}",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/cases/ticket-behaviors/{behavior_id}`",
+            "Delete one team's ticket behaviour (administrators); the Default answers 409 `default_undeletable`."
+          ]
+        },
+        {
+          "key": "POST /api/v1/cases/ticket-behaviors/sync-options",
+          "cells": [
+            "`POST`",
+            "`/api/v1/cases/ticket-behaviors/sync-options`",
+            "The Jira fields and assignable users the dialog offers for the behaviour it edits, before it is saved."
+          ]
+        }
+      ]
+    },
+    {
       "title": "Channel bots",
       "columns": [
         "Method",
@@ -1865,6 +1963,22 @@
         "What it does"
       ],
       "rows": [
+        {
+          "key": "POST /api/v1/chat/artifacts/chat",
+          "cells": [
+            "`POST`",
+            "`/api/v1/chat/artifacts/chat`",
+            "The Chat action of an artifact: a conversation about it, the artifact pinned."
+          ]
+        },
+        {
+          "key": "GET /api/v1/chat/artifacts/shared",
+          "cells": [
+            "`GET`",
+            "`/api/v1/chat/artifacts/shared`",
+            "The artifacts shared with the caller by someone else, latest version first."
+          ]
+        },
         {
           "key": "GET /api/v1/chat/commands",
           "cells": [
@@ -2170,6 +2284,14 @@
           ]
         },
         {
+          "key": "GET /api/v1/chat/files/{file_id}/export",
+          "cells": [
+            "`GET`",
+            "`/api/v1/chat/files/{file_id}/export`",
+            ""
+          ]
+        },
+        {
           "key": "GET /api/v1/chat/files/{file_id}/info",
           "cells": [
             "`GET`",
@@ -2183,6 +2305,30 @@
             "`GET`",
             "`/api/v1/chat/files/{file_id}/public`",
             "Serve an S3-stored file via time-limited signed token."
+          ]
+        },
+        {
+          "key": "POST /api/v1/chat/files/{file_id}/revisions",
+          "cells": [
+            "`POST`",
+            "`/api/v1/chat/files/{file_id}/revisions`",
+            ""
+          ]
+        },
+        {
+          "key": "GET /api/v1/chat/files/{file_id}/sharing",
+          "cells": [
+            "`GET`",
+            "`/api/v1/chat/files/{file_id}/sharing`",
+            "Who may open the artifact file_id is a version of, and what the caller may do with it."
+          ]
+        },
+        {
+          "key": "PATCH /api/v1/chat/files/{file_id}/sharing",
+          "cells": [
+            "`PATCH`",
+            "`/api/v1/chat/files/{file_id}/sharing`",
+            "Share the artifact file_id is a version of with people, groups or the company."
           ]
         },
         {
@@ -2230,7 +2376,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/chat/sub-agent-tasks/{task_id}`",
-            "Get details of a specific sub-agent task (legacy)."
+            "Get details of a specific sub-agent task."
           ]
         },
         {
@@ -2380,6 +2526,22 @@
           ]
         },
         {
+          "key": "POST /api/v1/ctem-cases/{case_id}/ticket/detach",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/{case_id}/ticket/detach`",
+            "Detach the case's managed ticket: no relink and no new ticket; the ticket stays in the history."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-cases/{case_id}/ticket/open",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/{case_id}/ticket/open`",
+            "A person opens the case's ticket from the case page, at any open stage."
+          ]
+        },
+        {
           "key": "POST /api/v1/ctem-cases/{case_id}/ticket/relink",
           "cells": [
             "`POST`",
@@ -2489,6 +2651,14 @@
             "`POST`",
             "`/api/v1/ctem-cases/rescope`",
             "Decide again the members of open cases against today's profile and inventory."
+          ]
+        },
+        {
+          "key": "GET /api/v1/ctem-cases/routing",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-cases/routing`",
+            "How open cases get their owner, read by every person with a CTEM right (the router's dependency; #5131: CTEM > Cases > Configuration is read-only for non-administrators, the write stays administrators only): the default case owner and its…"
           ]
         },
         {
@@ -2672,14 +2842,6 @@
           ]
         },
         {
-          "key": "POST /api/v1/ctem-signals/{signal_id}/propose-scope",
-          "cells": [
-            "`POST`",
-            "`/api/v1/ctem-signals/{signal_id}/propose-scope`",
-            "Propose to lower the scope threshold to this watchlisted signal's criticality (CTEM-30, #937)."
-          ]
-        },
-        {
           "key": "POST /api/v1/ctem-signals/add-to-inventory",
           "cells": [
             "`POST`",
@@ -2692,7 +2854,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/ctem-signals/added-sources`",
-            "One page of the signal sources a person added, searched on the server, with the paths each feeds."
+            "One page of the signal sources a person added, searched, filtered and sorted on the server."
           ]
         },
         {
@@ -2708,7 +2870,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/ctem-signals/added-sources/catalog`",
-            "The providers that produce signals: their sources and the paths each can feed, the suggested ones."
+            "The providers that produce signals: their sources and the paths each can feed; every CTEM right."
           ]
         },
         {
@@ -2884,7 +3046,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/ctem-signals/routes`",
-            "The explicit signal routes of the organization, who wrote each and when."
+            "The explicit signal routes of the organization, who wrote each and when; every CTEM right."
           ]
         },
         {
@@ -2980,7 +3142,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/ctem-signals/webhook-sources`",
-            "The generic signed webhook sources of the trigger paths, never their secrets."
+            "The generic signed webhook sources of the trigger paths, never their secrets; every CTEM right."
           ]
         },
         {
@@ -3378,6 +3540,86 @@
           ]
         },
         {
+          "key": "GET /api/v1/exposure-findings/by-source",
+          "cells": [
+            "`GET`",
+            "`/api/v1/exposure-findings/by-source`",
+            "One page of the findings one signal source produced."
+          ]
+        },
+        {
+          "key": "GET /api/v1/exposure-findings/destination-modules",
+          "cells": [
+            "`GET`",
+            "`/api/v1/exposure-findings/destination-modules`",
+            "One card per module (OpenCRQ, OpenCTI, OpenAEV): not connected, unreachable, not supported, off, on or paused."
+          ]
+        },
+        {
+          "key": "POST /api/v1/exposure-findings/destination-modules/{module}/{action}",
+          "cells": [
+            "`POST`",
+            "`/api/v1/exposure-findings/destination-modules/{module}/{action}`",
+            "Pause (nothing pushed or withdrawn), resume, or disable (the next run withdraws what XTM One pushed)."
+          ]
+        },
+        {
+          "key": "POST /api/v1/exposure-findings/destination-modules/{module}/enable",
+          "cells": [
+            "`POST`",
+            "`/api/v1/exposure-findings/destination-modules/{module}/enable`",
+            "Switch findings on for the module with these filters and run-as; the outbound assets sync is created when absent."
+          ]
+        },
+        {
+          "key": "POST /api/v1/exposure-findings/destination-modules/{module}/preview",
+          "cells": [
+            "`POST`",
+            "`/api/v1/exposure-findings/destination-modules/{module}/preview`",
+            "What enabling would push and withdraw with these filters: the run planned with apply=false, nothing written."
+          ]
+        },
+        {
+          "key": "POST /api/v1/exposure-findings/destination-modules/{module}/sync-now",
+          "cells": [
+            "`POST`",
+            "`/api/v1/exposure-findings/destination-modules/{module}/sync-now`",
+            "Queue the destination's run for the scheduler's next tick: 409 when off or paused, nothing queued twice while a run is queued or running."
+          ]
+        },
+        {
+          "key": "GET /api/v1/exposure-findings/destination-modules/opencti/markings",
+          "cells": [
+            "`GET`",
+            "`/api/v1/exposure-findings/destination-modules/opencti/markings`",
+            "The OpenCTI marking definitions the run-as user reaches: what the Enable dialog offers to set."
+          ]
+        },
+        {
+          "key": "GET /api/v1/exposure-findings/destinations",
+          "cells": [
+            "`GET`",
+            "`/api/v1/exposure-findings/destinations`",
+            "Each outbound sync that pushes findings: its state (ok, error, never run, or not supported by its module), the counts of its last run, its last good push and the sources purged from it."
+          ]
+        },
+        {
+          "key": "POST /api/v1/exposure-findings/destinations/{sync_id}/purge",
+          "cells": [
+            "`POST`",
+            "`/api/v1/exposure-findings/destinations/{sync_id}/purge`",
+            "Withdraw from one destination everything one source pushed: the source leaves the destination's filters, so its next run withdraws what it pushed for that source."
+          ]
+        },
+        {
+          "key": "POST /api/v1/exposure-findings/destinations/{sync_id}/restore",
+          "cells": [
+            "`POST`",
+            "`/api/v1/exposure-findings/destinations/{sync_id}/restore`",
+            "Let a purged source's findings reach the destination again from its next run."
+          ]
+        },
+        {
           "key": "GET /api/v1/exposure-findings/intake",
           "cells": [
             "`GET`",
@@ -3391,6 +3633,48 @@
             "`PUT`",
             "`/api/v1/exposure-findings/intake/{integration_id}`",
             "Switch one integration's intake: off, it is never read and its deliveries keep nothing."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/exposure-findings/intake/{integration_id}/assets-from-findings",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/exposure-findings/intake/{integration_id}/assets-from-findings`",
+            "#5219 S4: one source's \"Assets from findings\" option, applied at its next read."
+          ]
+        },
+        {
+          "key": "POST /api/v1/exposure-findings/intake/{integration_id}/read-now",
+          "cells": [
+            "`POST`",
+            "`/api/v1/exposure-findings/intake/{integration_id}/read-now`",
+            "#5342: start the findings read of one code source integration now (GitHub, GitLab), as its daily read."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Exposure policy",
+      "columns": [
+        "Method",
+        "Path",
+        "What it does"
+      ],
+      "rows": [
+        {
+          "key": "GET /api/v1/exposure-policy",
+          "cells": [
+            "`GET`",
+            "`/api/v1/exposure-policy`",
+            "The exposure policy: prioritization policy, validation sample groups and controls, posture target."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/exposure-policy",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/exposure-policy`",
+            "Set the exposure policy fields body sends (administrators); 422 a bad field, 409 a stale `revision`."
           ]
         }
       ]
@@ -3950,6 +4234,22 @@
             "`/api/v1/fleets/setup/ctem-loop`",
             "Where the CTEM loop guided setup stands, step by step."
           ]
+        },
+        {
+          "key": "PUT /api/v1/fleets/setup/ctem-loop/steps",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/fleets/setup/ctem-loop/steps`",
+            "Record one step of the guided CTEM loop setup as done or skipped (administrators, #1087)."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/fleets/setup/ctem-loop/steps",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/fleets/setup/ctem-loop/steps`",
+            "Forget the step progress of the guided CTEM loop setup (administrators, audited)."
+          ]
         }
       ]
     },
@@ -4047,6 +4347,22 @@
             "`DELETE`",
             "`/api/v1/groups/{group_id}/members/{user_id}`",
             "Remove a user from a group (admin-only)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/groups/{group_id}/roles",
+          "cells": [
+            "`GET`",
+            "`/api/v1/groups/{group_id}/roles`",
+            "The roles a group carries (admin-only, #5157): the group page's Roles tab."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/groups/{group_id}/roles",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/groups/{group_id}/roles`",
+            "Set the roles a group carries (admin-only, #5157); audited, the capability cache dropped after commit."
           ]
         },
         {
@@ -5806,616 +6122,6 @@
       ]
     },
     {
-      "title": "Organization context",
-      "columns": [
-        "Method",
-        "Path",
-        "What it does"
-      ],
-      "rows": [
-        {
-          "key": "GET /api/v1/organization-context",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context`",
-            "The current profile (empty with every field missing before the first save)."
-          ]
-        },
-        {
-          "key": "PUT /api/v1/organization-context",
-          "cells": [
-            "`PUT`",
-            "`/api/v1/organization-context`",
-            "Save body.profile as the next version (administrators); 422 names the bad field."
-          ]
-        },
-        {
-          "key": "PATCH /api/v1/organization-context",
-          "cells": [
-            "`PATCH`",
-            "`/api/v1/organization-context`",
-            "Save the next version with body.fields set, every other field as stored (administrators, #1738)."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/ai-draft",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/ai-draft`",
-            "Per-field proposals from a model over the inputs given (administrators); nothing is saved."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/asset-groups",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/asset-groups`",
-            "Every asset group with its id, row version and asset count (what the row APIs take)."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/asset-groups",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/asset-groups`",
-            "Add an asset group (administrators, audited); the records that name it join it."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/asset-groups/{group_id}",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/asset-groups/{group_id}`",
-            "One asset group: its row, its distinct asset count and the members its source named but the inventory lacks."
-          ]
-        },
-        {
-          "key": "PATCH /api/v1/organization-context/asset-groups/{group_id}",
-          "cells": [
-            "`PATCH`",
-            "`/api/v1/organization-context/asset-groups/{group_id}`",
-            "Change an asset group (administrators, audited); 409 on a stale `If-Match`."
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/organization-context/asset-groups/{group_id}",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/organization-context/asset-groups/{group_id}`",
-            "Delete an asset group; its assets stay and lose the group (each change logged)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/asset-groups/{group_id}/members",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/asset-groups/{group_id}/members`",
-            "One keyset page of a group's member records, each with who put it there (`via`)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/assets",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/assets`",
-            "The canonical assets (one per real thing, its sources and software count), paginated by name."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/assets",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/assets`",
-            "Add one asset by hand (administrators, audited); 422 names the bad field or the missing group."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/assets/{asset_id}",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/assets/{asset_id}`",
-            "One canonical asset: each field with the source that set it and every source's value, its records, its software."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/assets/{asset_id}/sbom",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/assets/{asset_id}/sbom`",
-            "Import a CycloneDX or SPDX JSON SBOM on an asset: its components join the asset's software (source `sbom`)."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/assets/bulk-delete",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/assets/bulk-delete`",
-            "Delete up to 1,000 asset records in one call (an id of another organization is skipped)."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/assets/bulk-update",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/assets/bulk-update`",
-            "Set the same fields on up to 1,000 asset records in one write (administrators, audited, #4129)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/assets/by-software",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/assets/by-software`",
-            "The assets running a software (vendor and version optional), with the version each runs."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/assets/decisions",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/assets/decisions`",
-            "The administrators' merge and split decisions the store applies, newest first."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/assets/decisions",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/assets/decisions`",
-            "Merge source records into one asset, or keep two apart (administrators, audited)."
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/organization-context/assets/decisions/{decision_id}",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/organization-context/assets/decisions/{decision_id}`",
-            "Drop a merge or split: the keys decide again (administrators, audited)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/assets/facets",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/assets/facets`",
-            "Each value the asset list filters on with its asset count, given the search and the other filters picked."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/assets/identity",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/assets/identity`",
-            "How assets are matched and which source each field shows: the saved settings, the defaults, the effective."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/assets/import",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/assets/import`",
-            "Assets and exposure from a CSV (administrators, #11543): a preview, then `apply=true` saves."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/assets/lookup",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/assets/lookup`",
-            "The inventory assets the given identifiers name, for a platform's cross-product pivot."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/assets/records/{record_id}",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/assets/records/{record_id}`",
-            "One asset record with its row version (what `If-Match` takes)."
-          ]
-        },
-        {
-          "key": "PATCH /api/v1/organization-context/assets/records/{record_id}",
-          "cells": [
-            "`PATCH`",
-            "`/api/v1/organization-context/assets/records/{record_id}`",
-            "Change one asset record (administrators, audited); 409 on a stale `If-Match`, 422 on a synced field."
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/organization-context/assets/records/{record_id}",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/organization-context/assets/records/{record_id}`",
-            "Delete one asset record (administrators, audited); its identity cluster alone is re-matched."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/assets/records/batch",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/assets/records/batch`",
-            "Create or update up to 10,000 rows by `(source, external_id)`; only the rows that differ are written."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/attack-surface/providers",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/attack-surface/providers`",
-            "The providers the outside lens can read, so the Settings picker grows with each new reader."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/changes",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/changes`",
-            "The asset and group change log, newest first (one record or group with entity_id); page with before_id."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/changes/restore",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/changes/restore`",
-            "Undo record changes by id: a delete comes back, an update gets its old fields, a create goes."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/draft",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/draft`",
-            "Propose a profile from what OpenCTI, OpenAEV and OpenCRQ hold (administrators)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/enterprise-knowledge",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/enterprise-knowledge`",
-            "The knowledge bases the profile links as enterprise knowledge, each readable or not for the caller."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/import/apply",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/import/apply`",
-            "Import one section from one platform and save the next profile version."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/import/options",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/import/options`",
-            "The values each import filter offers in that platform, so the dialog picks instead of typing."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/import/sources",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/import/sources`",
-            "Which platform can feed each profile section for this administrator, and why not."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/injection",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/injection`",
-            "The platform default of the cascade assignment > agent > platform."
-          ]
-        },
-        {
-          "key": "PUT /api/v1/organization-context/injection",
-          "cells": [
-            "`PUT`",
-            "`/api/v1/organization-context/injection`",
-            "Turn the organization summary on or off for every agent that inherits (administrators, audited)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/intelligence-policy",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/intelligence-policy`",
-            "The stored OpenCTI PIRs with the policy on each, enabled first, searchable, paged."
-          ]
-        },
-        {
-          "key": "PATCH /api/v1/organization-context/intelligence-policy/{row_id}",
-          "cells": [
-            "`PATCH`",
-            "`/api/v1/organization-context/intelligence-policy/{row_id}`",
-            "Write the policy of one PIR (administrators): question, owner, cadence, primary assets, minimum, enabled."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/intelligence-policy/refresh",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/intelligence-policy/refresh`",
-            "Read the PIRs of every connected OpenCTI now, as the calling administrator first (administrators)."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/opencrq-sync",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/opencrq-sync`",
-            "Reconcile the primary assets with OpenCRQ's supporting assets both ways (administrators)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/pirs",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/pirs`",
-            "The connected OpenCTI's PIRs, by name, for the PIR picker (administrators)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/primary-assets/{primary_asset}",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/primary-assets/{primary_asset}`",
-            "One primary asset's page: its profile entry and a page of the assets that support it."
-          ]
-        },
-        {
-          "key": "PUT /api/v1/organization-context/primary-assets/{primary_asset}/links",
-          "cells": [
-            "`PUT`",
-            "`/api/v1/organization-context/primary-assets/{primary_asset}/links`",
-            "Replace the assets and groups a primary asset covers; 422 names the ones that match nothing."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/primary-assets/link-counts",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/primary-assets/link-counts`",
-            "How many assets and groups support each primary asset, by source."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/proposals",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/proposals`",
-            "The changes proposed from chat, newest first (administrators; #9484, S-a2)."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/proposals/{proposal_id}/decide",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/proposals/{proposal_id}/decide`",
-            "Accept the named entries of a pending proposal, or reject it with none (administrators)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/setup-prompt",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/setup-prompt`",
-            "Whether the first-connection setup is proposed to the caller."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/setup-prompt",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/setup-prompt`",
-            "Record the instance's answer to the current setup version, once (administrators, audited)."
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/organization-context/setup-prompt",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/organization-context/setup-prompt`",
-            "Forget the answer and step progress of the setup proposal (administrators, audited)."
-          ]
-        },
-        {
-          "key": "PUT /api/v1/organization-context/setup-prompt/steps",
-          "cells": [
-            "`PUT`",
-            "`/api/v1/organization-context/setup-prompt/steps`",
-            "Record one step of the guided setup as done or skipped (administrators, #1087)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/software",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/software`",
-            "The organization's software: per software its type, CPE and its state, version and asset counts."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/software",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/software`",
-            "Type a software by hand (administrators, audited); 409 when the vendor and product exist, 422 a bad CPE or type."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/software/{software_id}",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/software/{software_id}`",
-            "One software: its versions with asset counts, its installations (searchable by asset name), what it depends on and what uses it."
-          ]
-        },
-        {
-          "key": "PATCH /api/v1/organization-context/software/{software_id}",
-          "cells": [
-            "`PATCH`",
-            "`/api/v1/organization-context/software/{software_id}`",
-            "Change a software (administrators, audited); a synced one takes its CPE override only (422 otherwise)."
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/organization-context/software/{software_id}",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/organization-context/software/{software_id}`",
-            "Delete a hand-typed software and its hand attachments (administrators, audited); 422 for a synced one."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/software/{software_id}/installations",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/software/{software_id}/installations`",
-            "Attach a hand-typed software to an asset at a version (administrators, audited); kept across rebuilds."
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/organization-context/software/{software_id}/installations/{asset_id}",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/organization-context/software/{software_id}/installations/{asset_id}`",
-            "Remove a hand attachment from an asset (every version when `version` is empty; administrators, audited)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/software/export.csv",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/software/export.csv`",
-            "The organization's software as CSV, with the filters of the list; formula cells neutralised."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/software/versions/{version_id}/assets",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/software/versions/{version_id}/assets`",
-            "The assets where a software version is present, directly or through a software that depends on it."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/sources",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/sources`",
-            "Every source of rows of the profile, with its kind, name, rows per field and syncs."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/sources/{source}/rows",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/sources/{source}/rows`",
-            "Purge or release every row source wrote (an agent, a partner, a CSV import), as a new version."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/sources/{source}/rows-preview",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/sources/{source}/rows-preview`",
-            "What purging or releasing every row of source would do; nothing saved."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/syncs",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/syncs`",
-            "The scheduled syncs, global first; scope keeps one location's sections."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/syncs",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/syncs`",
-            "Keep one section in sync with one platform on a schedule, or schedule them all."
-          ]
-        },
-        {
-          "key": "PUT /api/v1/organization-context/syncs/{sync_id}",
-          "cells": [
-            "`PUT`",
-            "`/api/v1/organization-context/syncs/{sync_id}`",
-            "Change a sync; saving it again also resumes a paused one with this administrator's token."
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/organization-context/syncs/{sync_id}",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/organization-context/syncs/{sync_id}`",
-            "Stop and remove a sync; rows says what becomes of the rows it wrote."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/syncs/{sync_id}/history",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/syncs/{sync_id}/history`",
-            "The last runs of a sync that changed the profile or failed, and its saves, newest first."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/syncs/{sync_id}/rows-preview",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/syncs/{sync_id}/rows-preview`",
-            "What deleting a sync with mode would do to the rows it wrote; nothing saved."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/syncs/{sync_id}/run",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/syncs/{sync_id}/run`",
-            "Run a sync now, outside its schedule; its next scheduled run is unchanged."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/syncs/directions",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/syncs/directions`",
-            "Per section and platform, the directions a sync may take and why outbound is not offered."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/versions",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/versions`",
-            "The saved versions, newest first (administrators)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organization-context/versions/{version}",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organization-context/versions/{version}`",
-            "One saved version's full profile (administrators, #1473); 404 when it does not exist."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organization-context/versions/{version}/restore",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organization-context/versions/{version}/restore`",
-            "Save the next version with body.fields taken from version version (administrators, #1473)."
-          ]
-        }
-      ]
-    },
-    {
       "title": "Organizations",
       "columns": [
         "Method",
@@ -6452,7 +6158,7 @@
           "cells": [
             "`POST`",
             "`/api/v1/organizations/{organization_id}/archive`",
-            "Archive a tracked organization (administrators): kept with its versions, out of the list."
+            "Archive a tracked organization (administrators): kept with its profile, out of the list."
           ]
         },
         {
@@ -6468,7 +6174,7 @@
           "cells": [
             "`PUT`",
             "`/api/v1/organizations/{organization_id}/context`",
-            "Save the next version of one organization's profile (administrators); 422 names the bad field."
+            "Save one organization's profile in place (administrators); 422 names the bad field, 409 a stale revision."
           ]
         },
         {
@@ -6509,22 +6215,6 @@
             "`POST`",
             "`/api/v1/organizations/opencti-pirs`",
             "Plan the PIRs of the tracked organizations (D2 = A); `apply` writes them and each profile's `pir_ids`."
-          ]
-        },
-        {
-          "key": "POST /api/v1/organizations/tracked/ai-draft",
-          "cells": [
-            "`POST`",
-            "`/api/v1/organizations/tracked/ai-draft`",
-            "Draft tracked organizations with a model (administrators); nothing is created."
-          ]
-        },
-        {
-          "key": "GET /api/v1/organizations/tracked/ai-draft/{proposal_id}",
-          "cells": [
-            "`GET`",
-            "`/api/v1/organizations/tracked/ai-draft/{proposal_id}`",
-            "One tracked-organizations draft by its proposal id, for the review page (administrators)."
           ]
         }
       ]
@@ -6788,6 +6478,14 @@
           ]
         },
         {
+          "key": "GET /api/v1/platform/chat/turns/{turn_id}",
+          "cells": [
+            "`GET`",
+            "`/api/v1/platform/chat/turns/{turn_id}`",
+            "The answer of a `wait: false` turn, or 202 while it runs."
+          ]
+        },
+        {
           "key": "GET /api/v1/platform/chat/workspaces",
           "cells": [
             "`GET`",
@@ -6825,6 +6523,30 @@
             "`GET`",
             "`/api/v1/platform/config`",
             "Return platform mode, branding, license status, and feature flags."
+          ]
+        },
+        {
+          "key": "GET /api/v1/platform/flows",
+          "cells": [
+            "`GET`",
+            "`/api/v1/platform/flows`",
+            "The active flows with a Connected platform trigger the caller may run."
+          ]
+        },
+        {
+          "key": "POST /api/v1/platform/flows/{flow_id}/runs",
+          "cells": [
+            "`POST`",
+            "`/api/v1/platform/flows/{flow_id}/runs`",
+            "Run the flow on what the platform sends, as the caller."
+          ]
+        },
+        {
+          "key": "GET /api/v1/platform/flows/runs/{run_id}",
+          "cells": [
+            "`GET`",
+            "`/api/v1/platform/flows/runs/{run_id}`",
+            "A run a platform started: its status, then its output or why it failed."
           ]
         },
         {
@@ -8164,14 +7886,6 @@
           ]
         },
         {
-          "key": "GET /api/v1/runners/download/manifest",
-          "cells": [
-            "`GET`",
-            "`/api/v1/runners/download/manifest`",
-            "Alias of `/update-manifest` kept for API stability."
-          ]
-        },
-        {
           "key": "GET /api/v1/runners/enrollment-keys",
           "cells": [
             "`GET`",
@@ -9420,6 +9134,32 @@
       ]
     },
     {
+      "title": "Signals",
+      "columns": [
+        "Method",
+        "Path",
+        "What it does"
+      ],
+      "rows": [
+        {
+          "key": "GET /api/v1/signals/settings",
+          "cells": [
+            "`GET`",
+            "`/api/v1/signals/settings`",
+            "The signals settings: sources, outside lens, evidence health, owned domains, ranges, asset identity."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/signals/settings",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/signals/settings`",
+            "Set the signals settings body sends (administrators); 422 a bad field, 409 a stale `revision`."
+          ]
+        }
+      ]
+    },
+    {
       "title": "Skills",
       "columns": [
         "Method",
@@ -10403,14 +10143,6 @@
         "What it does"
       ],
       "rows": [
-        {
-          "key": "POST /api/hooks/{agent_id}/{path:path}",
-          "cells": [
-            "`POST`",
-            "`/api/hooks/{agent_id}/{path:path}`",
-            "Receive an external webhook and trigger matching assignments."
-          ]
-        },
         {
           "key": "POST /api/hooks/assignments/{assignment_id}",
           "cells": [

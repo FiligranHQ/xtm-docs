@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-14
 edition: ee
 migrated_from:
   - xtm-one:/usage/scheduled-work-items/
@@ -72,7 +72,7 @@ The card shows an **Instruction** for Monday 13 April 2026, 06:30 (Europe/Paris)
 
 ## Follow, cancel or reschedule
 
-A scheduled action shows only to the person who asked for it, whatever the agent. One exception: in a chat with an agent you own, the agent can list and cancel the actions it, or another agent of yours it hands work to, scheduled for other people. You find your actions in four places:
+A scheduled action shows only to the person who asked for it, whatever the agent. One exception: in a chat with an agent you own, the agent can list and cancel the actions it, or another agent of yours it hands work to, scheduled for other people. A handover marked **Deprecated** no longer lets it cancel or reschedule the target's waiting actions: see [Create an agent](/xtm-one/build/agents/#share-it-with-a-team). You find your actions in four places:
 
 | Where | What you see and do |
 | --- | --- |

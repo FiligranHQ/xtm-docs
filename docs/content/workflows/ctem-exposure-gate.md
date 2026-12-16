@@ -29,7 +29,7 @@ Each part lives where its data is:
 
 ## What you need
 
-- **XTM One** in the Enterprise Edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- **XTM One**, in either edition: the gate and the signals call no model, so they run in the Community Edition too. You need an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - **OpenCTI** connected to XTM One, with its signal sources on: see [Choose the sources of each signal type](/xtm-one/use/ctem-signals/#choose-the-sources-of-each-signal-type).
 
 ## How it unfolds
@@ -38,20 +38,21 @@ The story: Grand Meridian Hotels, a hotel group with a public booking site and o
 
 ### The exposure policy says what deserves a case
 
-Open :menu[CTEM > Inventory], then the **Exposure policy** tab. Its cards hold the rules the gate applies. Every card has its own **Edit**, for administrators; to follow the journey, read the cards and leave them as they are ([step 1](/xtm-one/use/ctem-inventory/#business-and-exposure-policy)).
+Open :menu[CTEM > Cases], click **Configuration**, then the **Exposure policy** tab. Its cards hold the rules the loop applies. **Prioritization policy**, **Owned domains and outside lens** and **Evidence health** have their own **Edit**, for administrators; on **Intelligence policy**, an administrator changes each PIR in place. To follow the journey, read the cards and leave them as they are ([step 1](/xtm-one/use/ctem-inventory/#business-and-exposure-policy)).
 
-| Card | What the gate reads from it |
+| Card | What it holds |
 | --- | --- |
 | **Prioritization policy** | The **CVSS minimum** and the **EPSS minimum** of a vulnerability, the **Minimum primary asset criticality** of what it reaches, and whether **Known exploited vulnerabilities always in** lets a vulnerability in CISA KEV pass the scores |
-| **Accepted risks** | What the organization accepts until a date, with its decision owner: a signal on it waits until the date passes |
-| **Intelligence policy** | The priority intelligence requirements (PIRs) read from OpenCTI, each with its **Minimum score** and its **Enabled in signals** switch. **Refresh now** reads them at once |
+| **Intelligence policy** | The priority intelligence requirements (PIRs) read from OpenCTI, each with its **Minimum score** and its **Enabled in signals** switch: they decide which threats reach the loop as a signal, before the gate. **Refresh now** reads them at once |
 | **Owned domains and outside lens** | The domains and address ranges that are yours, and the outside lens that watches them from the internet |
 
-The scores apply together: a vulnerability passes when it reaches the CVSS minimum and the EPSS minimum, each read from the signal, then from OpenCTI. When the policy keeps known exploited vulnerabilities always in, a vulnerability in CISA KEV skips both scores; it still meets the other rules. The fields of each card are in [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy) ([step 2](/xtm-one/administer/organization-profile/)).
+The **Exposure policy** tab also holds **Evidence health**, the OpenCRQ pass that finds decayed evidence and blind spots. **Accepted risks**, on the **Validation & Risk** tab of the same configuration, lists what the organization accepts until a date, with its decision owner: a signal on it waits on the **Watchlist** until the date passes.
+
+The scores apply together to a signal that names a CVE: it passes when it reaches the CVSS minimum and the EPSS minimum, each read from the signal, then from OpenCTI, then from the CVE knowledge base of OpenCRQ. A minimum left empty is not checked; a score read nowhere follows **Hold signals with no score**, which holds the signal on the **Watchlist** by default. When the policy keeps known exploited vulnerabilities always in, a vulnerability in CISA KEV skips both scores; it still meets the other rules. The fields of each card are in [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy) ([step 2](/xtm-one/administer/organization-profile/)).
 
 ### The gate decides each signal by rules, in order
 
-A signal first goes through the reconcile: XTM One matches what it names, a host, a software, a CVE, a threat, to your inventory and your primary assets. Then the gate checks, in order, and stops at the first rule that fails: an accepted risk, the scores, internet exposure when the policy requires it, the minimum primary asset criticality, a risk scenario when the policy requires one, and the scope threshold. Every rule passed opens or joins a case, with its priority.
+A signal first goes through the reconcile: XTM One matches what it names, a host, a software, a CVE, a threat, to your inventory and your primary assets. A signal it cannot match stays **Unmatched**, and the reconcile discards a signal contradicted by a source or excluded by the policy. Then the gate checks, in order, and stops at the first rule that fails: an accepted risk, the finding class and severity of an OpenAEV finding, the scores, the development dependencies rule and the vulnerability severity minimum of a code flaw or a new vulnerability, internet exposure when the policy requires it, the minimum primary asset criticality, a risk scenario when the policy requires one, and the scope threshold. Every rule passed opens or joins a case, with its priority.
 
 Together the rules weigh how severe and how exploitable the subject is, how critical it is to the business and how relevant the threat is to you, against the owned domains that make up your attack surface. No model takes part: recording a signal and deciding it calls none; the policy decides. A held signal is decided again when its context changes: a new sighting decides a **Watchlist** signal again, so a rising EPSS or a new KEV flag can open its case, and a change of the inventory or the profile decides the **Unmatched** signals again.
 
@@ -60,7 +61,7 @@ Together the rules weigh how severe and how exploitable the subject is, how crit
 Open :menu[CTEM > Signals]. Type a CVE in **Search signal, type or source**, then click its row. **Loop trace** opens ([step 3](/xtm-one/use/ctem-signals/#follow-a-signal-through-the-loop)):
 
 - **Initial event**: the trigger path and its lens, the subject, the state with its reason, the key figures and the evidence of its source.
-- **Loop progress**: the steps of the loop, from **Signal received**, **Reconcile** and **Scope gate** to **Case opened** and **Prioritize**, each passed, current, or the one where the signal stopped, with its reason and its next step.
+- **Loop progress**: the steps of the loop, from **Signal received**, **Reconcile** and **Scope gate** through **Case opened** and **Prioritize** to **Close and feed back**, each passed, current, parked, skipped or not reached, with the reason and the next step where the signal stopped.
 - **Policy funnel**: each rule of the policy the signal passed or failed.
 
 ### Three signals, three states
@@ -77,7 +78,7 @@ The next step under each held signal says what would move it, such as "Becomes a
 
 ### The tabs read the states left to right
 
-The state filter above the table reads the states in the order of the loop: **All**, **New**, **Confirmed**, **Unmatched**, **Discarded**, **Watchlist** and **Case opened**. **New** waits for the reconcile, **Confirmed** passed the gate and waits for its case, **Discarded** was dismissed by a person, contradicted by its source or excluded by the policy. Click a tab to read its signals, each with its reason under **State and why** ([step 3](/xtm-one/use/ctem-signals/#read-the-signals)).
+The state filter above the table reads the states in the order of the loop: **All**, **New**, **Confirmed**, **Unmatched**, **Discarded**, **Watchlist**, **Case opened** and **Case closed**. **New** waits for the reconcile, **Confirmed** passed the gate and waits for its case, **Case opened** counts the signals of open cases only. **Discarded** was dismissed by a person, contradicted by its source or another signal, excluded by the policy, or does not apply: a disabled account, a version not affected, a repository not imported. Click a tab to read its signals, each with its reason under **State and why** ([step 3](/xtm-one/use/ctem-signals/#read-the-signals)).
 
 Across the whole estate, the **Prioritization funnel** of the command center counts the same narrowing, from the known vulnerabilities to the ones on software you run, the exploitable ones and the open cases: see [Read the CTEM command center](/workflows/ctem-command-center/#the-funnel-narrows-the-known-vulnerabilities-down-to-the-cases).
 

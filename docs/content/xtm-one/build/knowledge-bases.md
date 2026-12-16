@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, cti-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-14
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/knowledge-bases/
@@ -34,9 +34,9 @@ A knowledge base is a collection of your documents that XTM One splits into pass
 
 ::screenshot{id=xtm-one-build-knowledge-bases-documents alt="The knowledge base Grand Meridian security policies open on its Documents tab, with Upload Files and Paste Text, and Export, Test Search and Re-embed at the top."}
 
-To follow the documents of every knowledge base you can see at once, click **View Documents** on the list of knowledge bases. Each row gives the document, its knowledge base, its status and when it was added, and opens the documents of its knowledge base. The time is shown in the time zone of your profile, else your browser's; hover it to read the UTC time. Search by file or knowledge base name, filter with **Status**, and sort by any of these columns: the total then says how many of all your documents match. Hover an **Error** badge to read why the document failed, and click **Retry embedding** to send it again. A document that failed on its content, with no text that can ever be embedded, offers a bin icon instead, since a retry would fail the same way: confirm with **Delete** to clear the error. **View Docs** on a warning under the list of knowledge bases opens this view on the knowledge bases concerned. The warning counts such documents apart, and asks you to delete them rather than re-embed them.
+To follow the documents of every knowledge base you can see at once, click **View Documents** on the list of knowledge bases. Each row gives the document, its knowledge base, its status and when it was added, and opens the documents of its knowledge base. The time is shown in the time zone of your profile, else your browser's; hover it to read the UTC time. Search by file or knowledge base name, filter with **Status**, and sort by any of these columns: the total then says how many of all your documents match. A document added while AI is switched off or not licensed, such as after a trial ends, reads **Waiting for AI**: it is sent to no model, no notice on the list of knowledge bases counts it as being re-indexed, and it goes back in the queue by itself once AI is usable again. Hover an **Error** badge to read why the document failed, and click **Retry embedding** to send it again. A document that failed on its content, with no text that can ever be embedded, offers a bin icon instead, since a retry would fail the same way: confirm with **Delete** to clear the error. **View Docs** on a warning under the list of knowledge bases opens this view on the knowledge bases concerned. The warning counts such documents apart, and asks you to delete them rather than re-embed them.
 
-XTM One keeps each document whole, not only its passages: downloading it returns the file you added, and an agent that needs the full text reads the original. Keep very large documents out of a knowledge base agents should read whole. Above about 200,000 characters, a document is never loaded whole into an agent's context: the agent is steered to search it for passages instead. Splitting it into meaningful documents works better.
+XTM One keeps each document's full text, not only its passages: downloading it returns that text (for a PDF, Word or Excel file, the extracted text, not the original file), and an agent that needs the full text reads it. Keep very large documents out of a knowledge base agents should read whole. Above about 200,000 characters, a document is never loaded whole into an agent's context: the agent is steered to search it for passages instead. Splitting it into meaningful documents works better.
 
 From a Word document, XTM One indexes the body with its tables, headers and footers, and the text of its content controls, text boxes and fields. The pictures it holds are not read.
 

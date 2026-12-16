@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, developer, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-14
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/tools/
@@ -22,7 +22,7 @@ A tool is an action an agent can take beyond writing text: fetch a web page, run
 | Tool | What it gives the agent |
 | --- | --- |
 | **Platform** | Manage the platform from a conversation: create and configure agents, assignments, knowledge bases, skills, variables, integrations, MCP servers, custom tools and fleets. It acts as the person the agent works for, and offers only what that person may do. |
-| **Organization Profile Editing** | Update the [organization profile](/xtm-one/administer/organization-profile/), such as its primary assets, its software or its risk appetite, for the administrator the agent acts for. A change of a profile field is a new version authored by that administrator, which the history can roll back. A software it adds becomes a hand-typed software on the **Software** tab of :menu[CTEM > Inventory]; it never removes one. It can also propose a change for an administrator to review. Only an administrator adds it to an agent: anyone else sees it locked. Its functions are offered only when the agent acts for an administrator, and every agent reads the profile without it. |
+| **Inventory and findings** | Query the [inventory](/xtm-one/use/ctem-inventory/) of what your organization runs: assets, asset groups, software, primary assets, tracked organizations and their changes. It also reads the inventory's summary and the exposure findings. An agent queries the inventory only through this tool. For an administrator, it also adds, updates and removes assets, asset groups and software. It runs the import of a connected platform, and reads, schedules, changes or runs its syncs. Each write is previewed first and never touches a row a person wrote. It is refused unless the person the agent acts for is an administrator. Offered only on a platform in its XTM One mode. |
 | **Web** | Read public web pages and documents, such as a link a user shares, save a public image to the conversation, and drive a headless browser to navigate, click, fill forms and take screenshots; with [browser profiles](/xtm-one/build/browser-profiles/), signed in to your applications. |
 | **Files** | Generate downloadable files, read and edit the conversation's files, render HTML to an image, and generate images from a text prompt. It also deletes a file that the agent's own runs or conversations stored, with `delete_conversation_file`, when the person it acts for may delete that file or owns the agent: see [Act on a file](/xtm-one/use/files/#act-on-a-file). The image model is a platform-wide setting an administrator changes in **Image Generation Model**, on the tool's **Configuration** tab. While none is chosen, **Current Model**, on its **Overview** tab, names the model images run on, such as the AI Gateway's default. |
 | **Report Generation**, **Presentation Generation** | Executive reports and slide decks, branded by [templates](/xtm-one/build/templates/). |
@@ -30,8 +30,8 @@ A tool is an action an agent can take beyond writing text: fetch a web page, run
 | **Code Interpreter** | Run Python in a sandbox for calculations and charts. Off by default on XTM One: an administrator turns off **Disable the code interpreter** in :menu[Administration > Settings > Access and security > Security options]. |
 | **Threat Intelligence** | Check the structure and references of a STIX 2.1 bundle before it is imported, compare two bundles, analyse a timeline, and run statistical tests and FIMI metrics, each result with its formula. |
 | **STIX Extraction** | Turn threat reports, attached or pasted, into one STIX 2.1 bundle in OpenCTI's ontology. Each entity, relationship, indicator and ATT&CK technique is tied to the sentence that states it. Off by default, and not part of **Threat Intelligence**. |
-| **Decision Model** | Ask the platform's **Decision Model** closed questions about a text or a JSON object with its `decide` tool: a choice among options, a score on levels, or the probability that a statement is true. One call asks up to 32 questions, and each answer comes back with its probabilities and confidence, without generated text. Use it for narrow, repeated judgements inside the agent's work, such as routing an alert or rating its urgency. When the call names no model and none is set in [Settings](/xtm-one/administer/settings/#ai-and-models), the tool answers "No decision model is set". Off by default, and never on the General Assistant. |
-| **CTEM** | Record, list and triage (dismiss, restore, check again) CTEM signals, and open, read and manage [CTEM cases](/xtm-one/use/ctem-cases/): owner, due date, notes, state, validation, tickets and remediation decisions. It acts with the CTEM access of the person the agent works for, checked at each call: an administrator, or a member of a group with **View and decide**, acts on every signal and case. With **Strict admin access for agent tools** on, in the security options, an administrator's agent lists and triages only the signals that administrator recorded. **View signals and cases** reads them, and every change is refused. A person without CTEM access gets none of its functions, and nobody gets them on a platform outside its XTM One mode. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem). |
+| **Signals** | List, record and triage [CTEM signals](/xtm-one/use/ctem-signals/) (dismiss, restore, check again), and count and evaluate them. Run and read the passes: attack surface, evidence health, inventory staleness. It also purges, repairs or resyncs signals, and reads the signal settings, such as the signal sources and the owned domains. Each administration function is refused unless the person the agent acts for may run it on :menu[CTEM > Signals]. |
+| **CTEM** | Open, read and manage [CTEM cases](/xtm-one/use/ctem-cases/): owner, due date, notes, state, validation, tickets and remediation decisions. It also assesses a stage, reads ticket priorities, and reads the case settings behind the **Configuration** button of :menu[CTEM > Cases]. |
 | **Coordination** | Coordinate agents across runs: a shared work queue, a key-value store, a large working corpus. |
 | **Traces** | Read the agent's own traces, to review how its runs went. It also reads other agents' traces: for an administrator, those of any agent they can see; for anyone else, those of the agents listed in its **Trace supervision allow-list**, which shows under the card while you edit it. |
 | **User Administration** | Administer accounts and groups as :menu[Administration > Users and groups] does: list and read accounts, disable them and enable them again, add and remove group members, and work the deactivation review. Only an administrator adds it to an agent, and its functions are offered only when the agent acts for an administrator. |
@@ -45,6 +45,25 @@ Give an agent only the tools its job needs: every tool is something it can act t
 **STIX Extraction** reads each report passage by passage with the agent's own model, so one report costs many model calls and a long one takes minutes. These calls count in the run's budget: when it runs out, the bundle comes back marked incomplete. One call stops after 30 minutes, or sooner when the run has less time left, and names the reports it could not finish. The tool never runs on the General Assistant: switch it on only for an agent that extracts. The built-in agent **CTI STIX Extractor (Grounded)** carries it alone and answers with the bundle the tool returns. That agent takes no chat and is bound to no intent, so OpenCTI's imports still go to the harvester agents. See [Choose which agent answers each AI feature](/xtm-one/administer/intents/).
 
 **User Administration** disables an account through the same steps as **Disable** on the person's page: see [What disabling an account does](/xtm-one/concepts/access/#what-disabling-an-account-does). It previews what a deactivation would do, and acts only when the agent explicitly asks it to. It refuses your own account, the bootstrap account, the last active administrator, and an account protected as a break-glass or service account. No screen sets that protection. A group your identity provider manages through SCIM stays read-only. Each change is recorded in **Audit logs** as the administrator's, with the agent and the run.
+
+**Signals** and **CTEM** act with the CTEM capabilities of the person the agent works for, checked at each call. A role of one of that person's groups grants them.
+
+- An administrator, or a person with **Decide on CTEM cases**, acts on every signal and case.
+- **View CTEM signals** or **View CTEM cases** alone reads them, and every change is refused: "Your CTEM access is read only: the capability ctem.cases.decide is needed to change this."
+- A person with none of these capabilities gets none of their functions, and nobody gets them on a platform outside its XTM One mode.
+- With **Strict admin access for agent tools** on, in the security options, an administrator's agent lists and triages only the signals that administrator recorded.
+
+See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+
+**Inventory and findings** answers "which assets run this software?" with `find_assets_running`, in a version range when asked. A name matches the software as the inventory shows it, with or without its publisher: `Google Chrome` or `Chrome`. It also matches the name followed by a platform, such as `Google Chrome for Linux`, and the form Microsoft Defender writes, such as `.net_framework` for `.NET Framework`. A name that matches nothing answers the software whose name contains it, so a misspelling never reads as "nobody runs it".
+
+The organization profile has no tool of its own. Every agent that receives the organization context reads it with `get_organization` and updates it with `update_organization`, refused unless the person the agent acts for is an administrator. See [Let an agent maintain the profile](/xtm-one/administer/organization-profile/#let-an-agent-maintain-the-profile).
+
+An agent or an assignment set up on an earlier version keeps exactly what it reached, and gains nothing: the upgrade rewrote its built-in tools.
+
+- With **CTEM**, it also got **Signals** and **Inventory and findings**, limited to the functions **CTEM** gave it.
+- With **Organization Profile Editing**, it got **Inventory and findings** instead.
+- With the organization context on, it got **Inventory and findings**, limited to querying the inventory.
 
 When an MCP server bound to the agent offers a tool with the same name as a built-in, integration or custom tool, the platform's tool keeps the name. The server's tool is offered under its name followed by `__` and the server's name in lower case, such as `get_agent__xtm_one_paris`, and its description says which server it belongs to. A server that is another XTM One, for example, offers its own agent and skill tools: they never take the place of this platform's, and the agent can still reach them under their longer names.
 
@@ -61,7 +80,7 @@ An agent can carry a built-in tool without all of its functions: an agent that o
 
 ::screenshot{id=xtm-one-build-tools-function-scope alt="The Function Scope dialog of Traces for the Crisis briefer agent: Inspect my traces and Get trace payload checked, Inspect agent traces unchecked, 2 of 3 functions selected, with the search, the All functions and None buttons, and Apply."}
 
-An agent set up with one of the earlier, narrower tools, such as **Browser** or **Inspect My Traces**, keeps exactly what it had: it shows the tool that includes it now (**Web**, **Traces**), limited to those functions. Open the scope to give it the rest.
+An agent set up with one of the earlier, narrower tools, such as **Browser** or **Inspect My Traces**, keeps exactly what it had: it shows the tool that includes it now (**Web**, **Traces**), limited to those functions. Open the scope to give it the rest. The API and an agent import refuse those earlier names, and list the valid ones.
 
 An assignment can narrow the functions further for its own runs, never beyond the agent's: on its **Prompt & Bindings** tab, the **Built-in Tool Scope** card lists the agent's tools that keep more than one function. Click **Edit**, then a tool's button, choose in the same dialog, and click **Save**.
 
@@ -71,7 +90,7 @@ A function that a release adds to a tool is not given to an agent that a person 
 - A dismissed function is never listed again for that agent. The tool's **Function Scope** dialog still offers it.
 - The notification is marked read once nothing it names is left to add or dismiss. For the other agents it names, open their **Function Scope** dialog.
 
-A list of functions that XTM One wrote itself, and no person chose, is not held back. That is the case when a fleet role gives a member some functions of a tool it lacked. It is also the case when saving an agent turns an earlier, narrower tool into the tool that includes it. A release adds its new functions to such a list on its own, with no notification. The list becomes a person's choice once someone saves a different one for that tool.
+A list of functions that XTM One wrote itself, and no person chose, is not held back. That is the case when a fleet role gives a member some functions of a tool it lacked, and for a built-in agent that carries some functions of a tool. It is also the case for the tool a new agent starts with when none is chosen: **Traces**, limited to reading its own traces. A release adds its new functions to such a list on its own, with no notification. The list becomes a person's choice once someone saves a different one for that tool.
 
 ## Before you write a custom tool
 
@@ -142,7 +161,7 @@ Both return what the tool printed, and raise or throw `ToolError` when the tool 
 
 Every run of a tool receives `dry_run` (`$dry_run` in JavaScript): false when an agent calls it, true for a dry-run case or a **Test Tool** run with **Dry run** on. A tool that writes, for example one that disables an account or opens a ticket, must check it and skip its changes: the sandbox cannot do it for the tool. **Dry run only** skips the cases that are not dry runs, and sets `dry_run` on every call of the test code.
 
-The **Custom Tools** tab lists the tools you can see, as cards or as a table with their **Language**, **Parameters**, **Timeout**, **Calls**, **Tags** and **Updated** date. Search them, narrow them with **Mine**, **Company**, **Shared** or **All**, and filter them by tag; **Clear all filters** resets the search and the tags. **Columns** hides the columns you do not need, and your browser keeps that choice and the page size for your next visit.
+The **Custom Tools** tab lists the tools you can see, as cards or as a table with their **Language**, **Parameters**, **Timeout**, **Calls**, **Tags** and **Updated** date. Search them, narrow them with **Mine**, **Company**, **Shared** or **All**, and filter them by tag; **Clear all filters** resets the search and the tags. **Columns** hides the columns you do not need. Drag the right edge of a column's header to widen or narrow the column; a double click on that edge puts it back to its default width, and **Reset column widths**, in **Columns**, puts back every column. Your browser keeps the hidden columns, the column widths and the page size for your next visit.
 
 ### Compare and restore versions of a tool
 

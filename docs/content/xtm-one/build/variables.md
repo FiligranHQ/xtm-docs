@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-16
+last_reviewed: 2026-12-14
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/variables/
@@ -27,7 +27,7 @@ A variable is a named value you store once in XTM One and reference wherever an 
 1. Open :menu[Tools & Integrations > Connections], select the **Variables** tab and click **New Variable**. The tab sits beside **Browser profiles** and, when relays are on, **Relays**.
 2. Fill **Name**, the name people see in the variable picker. References do not use it, so you can rename a variable without breaking anything.
 3. Fill **Value**.
-4. Turn on **Secret** for a credential or any value that must not be shown (**Encrypted at rest, hidden in UI**). The value field then hides what you type, and editing it later never shows the stored value: type a new one only to replace it. With a vault granted, **From a vault** picks the secret instead, and the field shows the vault, the path and the key; XTM One reads the value from the vault each time a run needs it.
+4. Turn on **Secret** for a credential or any value that must not be shown (**Encrypted at rest, hidden in UI**). The value field then hides what you type, and editing it later never shows the stored value: type a new one only to replace it. With a vault granted, **From a vault** picks the secret instead, and the field shows the vault, the path and the key; XTM One reads the value from the vault when a run needs it, then keeps it in memory for the vault's cache duration, 5 minutes by default, so a rotated secret reaches the runs within that time.
 5. Add a **Description** that says where the variable is used, and **Tags** if you keep many.
 6. Click **Save**. The variable appears as a card, its value masked behind a **Secret** badge when it is secret.
 :::
@@ -36,7 +36,7 @@ A variable is a named value you store once in XTM One and reference wherever an 
 
 Clicking a card opens the same dialog to edit or **Delete** the variable. There is no detail page: an administrator who opens a colleague's private variable from :menu[Administration > Objects] lands on this tab with its dialog open, even though the list itself does not show that variable.
 
-The view switch shows the variables as cards or as a table with their **Value**, **Type**, **Tags** and **Updated** date, where clicking a row opens the same dialog. Search them by name, description or value and filter them by tag; **Clear all filters** resets both. **Columns** hides the columns you do not need, and your browser keeps that choice and the page size for your next visit.
+The view switch shows the variables as cards or as a table with their **Value**, **Type**, **Tags** and **Updated** date, where clicking a row opens the same dialog. Search them by name, description or value and filter them by tag; **Clear all filters** resets both. **Columns** hides the columns you do not need. Drag the right edge of a column's header to widen or narrow the column; a double click on that edge puts it back to its default width, and **Reset column widths**, in **Columns**, puts back every column. Your browser keeps the hidden columns, the column widths and the page size for your next visit.
 
 ## Reference it
 
@@ -58,13 +58,13 @@ A reference is replaced only for the person the work runs as, and only if that p
 | A flow | Its owner, or the person who ran it |
 | An integration's **API key** or **Client secret** | The integration's owner; an integration with no owner reads company-managed variables only |
 
-When no value resolves, the reference reaches the model as written. An integration credential fails instead: when its variable is deleted, no longer secret, empty or no longer visible to the owner, the calls that need it fail and the integration's page shows **A secret could not be read** until the credential references a secret variable its owner can read. So when an agent's automations run as someone else, make sure that person can see the variable: [Share agents and resources](/xtm-one/build/sharing/) explains who sees what.
+A reference to a variable the person cannot see, to a deleted variable or to a vault secret XTM One cannot read reaches the model as written. A variable the person sees but that has no value is replaced by nothing. An integration credential fails instead: when its variable is deleted, no longer secret, empty or no longer visible to the owner, the calls that need it fail and the integration's page shows **A secret could not be read** until the credential references a secret variable its owner can read. So when an agent's automations run as someone else, make sure that person can see the variable: [Share agents and resources](/xtm-one/build/sharing/) explains who sees what.
 
 ## Where a secret value goes
 
 A secret value reaches the model and the tools it calls, and nothing else keeps it in clear:
 
-- What a run or a chat stores (messages, tool calls and their results, an approval waiting for a reviewer), traces, server logs and the agent's memory hold the marker `[secret]` instead of the value. When the work resumes, the model and the tools get the value back.
+- What a run or a chat stores (messages, tool calls and their results, an approval waiting for a reviewer), traces, server logs and the agent's memory hold a marker instead of the value: `[[SECRET_VARIABLE:` followed by the variable's identifier and a tag, which the chat shows as `[secret]`. When the work resumes, the model and the tools get the value back.
 - When the model repeats the value in its answer, people see `[secret]`, in the chat, in channels, in notifications and in the conversation's title.
 - A command an agent runs on XTM One Desktop gets the value on your computer; its history and what it prints back show `[secret]`. See [Let agents act on a computer with XTM One Desktop](/xtm-one/build/runners/).
 - A value shorter than 8 characters is not replaced, because it would mask unrelated words and numbers. Real credentials are longer.
@@ -86,7 +86,7 @@ In the persona of **Night shift triage**, she writes `Escalate a confirmed intru
 
 ## Check that it works
 
-In a chat with the agent, ask the question that uses the value: the answer uses the current value, or `[secret]` for a secret one. If the reference comes back as written, the person the work ran as cannot see the variable.
+In a chat with the agent, ask the question that uses the value: the answer uses the current value, or `[secret]` for a secret one. If the reference comes back as written, the person the work ran as cannot see the variable, the variable was deleted, or its vault secret could not be read. The agent's page lists the deleted ones.
 
 ## What's next
 

@@ -5,8 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
-edition: ee
+last_reviewed: 2026-12-14
 migrated_from:
   - xtm-one:/usage/resources/integrations/
 ---
@@ -17,7 +16,7 @@ An integration connects XTM One to a service your team works in, such as Jira, S
 
 ## Before you start
 
-- Creating an integration requires the Enterprise Edition. Integrations keep working when an administrator switches AI off, for the flows and syncs that use no model. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
+- In the Community Edition, you connect and set up every integration of the catalog, an OpenAPI integration included, except the agent-to-agent (A2A) ones, which are offered only where chatting with agents is. The agents that use an integration need the Enterprise Edition. Integrations keep working when an administrator switches AI off, for the flows and syncs that use no model. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - Creating an integration takes the **Create integrations and tools** capability, which the roles of your groups give: see [How access works in XTM One](/xtm-one/concepts/access/). Until an administrator narrows the roles, everyone holds it. You create an integration for yourself. Only an administrator creates a company-managed one, which every user can use and only administrators edit.
 - For an OAuth service, an administrator may already have registered the OAuth app of your organization in :menu[Administration > Settings > Integrations > OAuth Defaults]: you then only sign in. Otherwise, you need the client ID and secret of your own OAuth app, or an API key.
 - Talking to an agent from Slack or Microsoft Teams is a different connection, a channel bot set up by an administrator: see [Talk to agents from your messaging apps](/xtm-one/administer/channels/). An integration gives an agent the tools of the service.
@@ -31,11 +30,11 @@ Its configuration is kept up to date by the registration and cannot be edited, w
 - On OpenAEV, the **Webhook secret**, which OpenAEV's events need, and, on a multi-tenant OpenAEV, the **Tenant ID**, which makes every OpenAEV tool work in that tenant.
 - On OpenCTI, the **Webhook secret**, and the Live writes field, which decides where the knowledge changes of agents go. Off, the default, agents stage their changes in a draft that a person reviews in OpenCTI. On, their changes go to the live graph with no review.
 
-With Live writes on, agents also get the tools that validate a draft and that create, update or delete labels, and they can delete any draft, open or validated, not only those of their run. The setting is the default of the bound agents: each agent can override it on its **Tooling** tab, as [Create an agent](/xtm-one/build/agents/) shows.
+With Live writes on, agents also get the tools that validate a draft and that create, update or delete labels, and they can delete any draft, open or validated, not only those of their run. The **Available Tools** card lists these tools whatever the setting, so a tool scope can name them before Live writes is on; agents get them only once it is. The setting is the default of the bound agents: each agent can override it on its **Tooling** tab, as [Create an agent](/xtm-one/build/agents/) shows.
 
 In a run no person is watching, such as an assignment or the background build of a CTEM cycle, XTM One does not send OpenCTI a request the person's role cannot pass. The tool answers that the request was not sent, and the run goes on, so the OpenCTI audit log records no refused access in that person's name. In a chat, the request goes to OpenCTI, since the person asked for it.
 
-Agents name an OpenCTI marking by its identifier or by its name, such as `TLP:CLEAR`. When no marking definition matches a name, the agent's write stops, and nothing is created. When an agent turns collected indicators into detection rules in bulk, each rule is linked to its source indicators with a derived-from relationship, and to the threats the agent names with an indicates relationship. A new rule given no confidence takes the lowest confidence of its sources. In OpenCRQ, agents explain what moved a risk scenario's figures between two simulation runs, page through its whole run history, and read every scenario a price recompute job moved.
+Agents name an OpenCTI marking by its identifier or by its name, such as `TLP:CLEAR`. When no marking definition matches a name, the agent's write stops, and nothing is created. Adding a TLP or PAP marking, to one object or to many at once, raises it: the lower markings of that type are removed, so an object never holds two levels, and a marking at or below the level the object already holds is left out. With Live writes off, an agent's change answers that it is staged in the OpenCTI draft and not applied to the live graph, and a deletion that it is staged for deletion. When an agent turns collected indicators into detection rules in bulk, each rule is linked to its source indicators with a derived-from relationship, and to the threats the agent names with an indicates relationship. A new rule given no confidence takes the lowest confidence of its sources. In OpenAEV, agents sort the assets by name, hostname, IP address or external reference, and the asset groups by name or description, and page through them. In OpenCRQ, agents explain what moved a risk scenario's figures between two simulation runs, page through its whole run history, and read every scenario a price recompute job moved.
 
 What XTM One does in each module is in [XTM One in OpenCTI](/xtm-one/use/in-opencti/), [XTM One in OpenAEV](/xtm-one/use/in-openaev/) and [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
 
@@ -96,7 +95,7 @@ An assignment can wake an agent when something changes in a service: a message, 
 
 - New Slack messages, and new Microsoft 365 emails and Teams messages, are read every 5 minutes with no setup. For Slack messages in real time, set the URL of the **Webhooks** card as the Request URL of your Slack app. Store the app's Signing Secret in the integration's **Signing secret** field (or in the Slack OAuth default, when your administrator provides the app) before you enter the URL.
 - A Jira integration wakes the assignments that react to Jira: new issues, changes, transitions, reassignments and comments are read every minute. For a Jira integration connected with OAuth, XTM One also registers a Jira webhook, so that a change arrives the moment it is made, when the platform's address is a public `https` URL Jira can call. The webhook is registered only when the assignment's filter names a project, an assignee, an issue type or a status. Once its deliveries arrive, the assignment reads Jira every 15 minutes only, as a safety net. When an agent mentions a Jira user in a comment, a description or a worklog it writes, the mention is a real one, and Jira notifies that person.
-- On a GitHub integration, the **Webhooks** card lists the webhooks XTM One manages on GitHub, one row per repository or organization, with its events and its age. **Add Webhook** creates one, and **Open on GitHub** opens its settings there. To remove one, click its bin icon and confirm with **Remove the webhook**: it is deleted on GitHub, and its events stop reaching XTM One.
+- On a GitHub integration, the **Webhooks** card lists the webhooks XTM One manages on GitHub, one row per repository or organization. Each row names its events as the **Event Triggers** card does, what it feeds, **Integration** or **Assignment**, and its age. A webhook created for an assignment names that assignment, with a link to it; once the assignment is deleted, the row reads **Deleted assignment**, and the webhook is left for you to remove. **Add Webhook** creates one, and **Open on GitHub** opens its settings there. To remove one, click its bin icon and confirm with **Remove the webhook**: it is deleted on GitHub, and its events stop reaching XTM One. Someone who does not manage the integration, or an integration not connected, shows the same webhooks read-only, under **Managed webhooks** on the **Configuration** card.
 - A Wordsmith integration wakes the assignments that react to Wordsmith events, such as a task assigned, a review completed or an input request from a Wordsmith agent. For each enabled assignment, XTM One creates a signed webhook endpoint in Wordsmith, checks it every 6 hours, and deletes it when the assignment stops reading Wordsmith. Every 15 minutes it also reads the Wordsmith event log, so a delivery Wordsmith gave up on still runs once. Connected with OAuth, XTM One registers itself with Wordsmith: there is no client ID to enter, but Wordsmith must first allow the platform's redirect URI. Until then, use an API key.
 
 ### Receive Notion's events
@@ -140,6 +139,8 @@ XTM One reads the hub only while an enabled assignment reacts to these alerts, o
 
 ## Bind it to an agent
 
+Binding an integration to an agent requires the Enterprise Edition, as agents do.
+
 :::steps
 1. Open the agent, its **Configuration** tab, then **Tooling**.
 2. Under **Integrations**, click **Edit**, then click the integration to bind it.
@@ -161,6 +162,8 @@ A shared integration lends its credentials. Everyone it is shared with, and ever
 
 For an OAuth integration, the owner (or an administrator) can turn on **Don't share my connected account**. The integration stays shared, but everyone it is shared with connects their own account in the **Your account** card of its page (**Connect your account**), and each chat or run acts with the account of the person it works for. Someone who has not connected theirs gets no tools from it, and a note under the agent's answer says so.
 
+An integration connected with an API key is shared the same way. When you share it, the **Configuration** card warns that everyone it is shared with acts using your API key, and offers **Don't share my API key**; an administrator who does not own it sees **Don't share the owner's API key**. Only the owner or an administrator can turn it on. Once saved, **API key not shared** confirms it, and the card reads that the integration is shared without its owner's API key. Everyone it is shared with then enters their own in the **Your account** card of its page: paste it in **Your API key** and click **Save**. Their key is never shown back, and only their own chats and assignments use it. **Remove my API key** takes it away, after a confirmation. For the people who manage the integration, its **People's own accounts** card lists who entered a key, never the keys. Someone who has not entered one gets no tools from the integration, as with OAuth. Turning the switch off again shares your key, and saving removes the keys people entered.
+
 The **Who can use it** card of the integration's **Overview** lists every way its credential reaches people, in one list. Its first line names whose account the integration acts with and who can use it. Then come:
 
 - **Direct shares**: the integration shared with the company, a group or people, and who can use it that way.
@@ -177,7 +180,7 @@ How sharing works for every resource is in [Share agents and resources](/xtm-one
 
 ## Let a partner's agents work with yours over A2A
 
-The agent-to-agent (A2A) protocol lets an agent outside the platform, at a partner or on another XTM One, send work to one of your AI agents, or lets yours hand work to it. An A2A integration holds that trust: **OAuth A2A** for any partner that can run an OAuth exchange, **Foundry A2A** for Azure AI Foundry partners and **Google Agent Platform A2A** for Google partners. A2A is available only where chatting with agents is, and never while AI is switched off.
+An agent-to-agent (A2A) integration requires the Enterprise Edition, as chatting with agents does, and is never offered while AI is switched off. The A2A protocol lets an agent outside the platform, at a partner or on another XTM One, send work to one of your AI agents, or lets yours hand work to it. An A2A integration holds that trust: **OAuth A2A** for any partner that can run an OAuth exchange, **Foundry A2A** for Azure AI Foundry partners and **Google Agent Platform A2A** for Google partners. In the Community Edition, picking one of them in the catalog opens **Activate Enterprise Edition to unlock AI**.
 
 The **Direction**, chosen at creation, decides what binding the integration to an agent does. It cannot change while an agent binds the integration.
 

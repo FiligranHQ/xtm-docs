@@ -17,7 +17,7 @@ migrated_from:
 
 ## Before you start
 
-- Your account is an administrator. A user who is not sees no **Settings**, and every address under `/settings` takes them back home.
+- Your account is an administrator. A user who is not sees no **Settings**, and every address under `/settings` takes them back home, except the former risk address `/settings/organization/profile/risk`, which opens the **Configuration** of :menu[CTEM > Cases] for whoever sees Cases.
 - While AI is switched off, **AI and models**, the **Agent runs** and **CTEM stage agents** sections of **Agents and automations**, and the **Observability** section of **Usage and quotas** are read-only. On Community Edition, prepare providers, users and groups now: nothing you configure is lost when the Enterprise Edition is activated. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - A value set by an environment variable shows an **Env** badge and cannot be changed here: change the variable and restart. The variables are in the [XTM One configuration reference](/reference/xtm-one/configuration/).
 
@@ -34,7 +34,7 @@ Each tab and each of its sections has its own address, such as `/settings/usage/
 5. In **Usage and quotas** > **Quotas**, set the agentic limit per user, then the exceptions per group or per user.
 6. In **Integrations** > **Channels & Bots**, connect the messaging apps your teams use. See [Talk to agents from your messaging apps](/xtm-one/administer/channels/).
 7. In **Usage and quotas** > **Observability**, choose how long traces and audit log entries are kept, and whether traces keep the prompts and answers. In **Storage & retention**, choose how long the files people upload and agents create are kept.
-8. In **Organization** > **Profile**, fill in the profile of your organization that agents read: sector, regions, risk appetite and costs. Map your primary assets, software and assets in :menu[CTEM > Inventory]. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
+8. In **Organization** > **Profile**, fill in the profile of your organization that agents read: name, size, sector and regions. Set the risk appetite and costs from :menu[CTEM > Cases], with **Configuration**, on its **Validation & Risk** tab. Map your primary assets, software and assets in :menu[CTEM > Inventory]. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
 
 :::
 
@@ -85,7 +85,7 @@ When Entra disables, unassigns or deletes a person, XTM One deactivates the acco
 
 **Deactivation review**, on the same page, lists each deactivated account, whatever deactivated it, while it still has items to review, with what the deactivation did to each of its objects: **Moved**, **Paused**, **Disconnected**, **Kept, no administrator** (no other active administrator could take it) or **Used by another agent**. Check each item, then record what you decided with **Mark as kept**, **Mark as reassigned** or **Mark as deleted**: these buttons record your review, and an item you marked is no longer given back if the account is reactivated. The transfer or the deletion itself is yours to make. The account's group memberships are kept for audit.
 
-**Revoke**, beside a token, cuts the identity provider off: it can no longer create, update or deactivate accounts until you generate a new token and paste it in **Secret Token**. Each token makes at most 600 calls a minute; beyond, Entra waits and retries on its own. Every change it makes is recorded in :menu[Administration > Audit logs] under the token's name.
+**Revoke**, beside a token, cuts the identity provider off: it can no longer create, update or deactivate accounts until you generate a new token and paste it in **Secret Token**. Each token makes at most 600 calls a minute; beyond, Entra waits and retries on its own. Every change it makes to an account is recorded in :menu[Administration > Audit logs] under the token's name; a change to a group is recorded only while the administrator who generated the token still has an account.
 
 :::example[Let Microsoft Entra ID manage the Grand Meridian accounts]
 Grand Meridian Hotels signs its staff in with Microsoft Entra ID through OpenID Connect. Hélène Marchetti opens **Provisioning** on `https://xtm-one.grand-meridian.example`, types `Microsoft Entra production` in **Token name** and selects **Generate token**. In the Entra admin center, she creates the enterprise application "XTM One", pastes `https://xtm-one.grand-meridian.example/api/v1/scim/v2` in **Tenant URL** and the token in **Secret Token**, and **Test Connection** succeeds. She assigns the Entra groups of the SOC and of the CTI team, runs **Provision on demand** for Camille Roux, whose existing account is linked rather than duplicated, and sets **Provisioning Status** to **On**.
@@ -99,18 +99,23 @@ When Paul Garnier leaves the SOC, Entra deactivates his account in its next cycl
 
 What agents know about your organization, and what the Value page counts their work with.
 
-**Profile** is the **Organization profile** every agent and fleet reads before it ranks, scopes or estimates. It is shared context: every user and every agent of the platform sees it, as its info bubble **About the organization profile** recalls. Agents cite the fields they used and name the ones not filled, never guess them; each save is a new version. It has two tabs, each with its own address:
+**Profile** is the **Organization profile** every agent and fleet reads before it ranks, scopes or estimates. It is shared context: every user and every agent of the platform sees it, as its info bubble **About the organization profile** recalls. Agents cite the fields they used and name the ones not filled, never guess them. Each save is recorded in :menu[Administration > Audit logs], with the fields it changed.
 
-| Tab | What it holds | Address |
-| --- | --- | --- |
-| **Organization** | **Identity** (name, size, sector, regions of operation), **Enterprise knowledge**, and **Organization context in agents**, which chooses how much of the profile every agent receives | `/settings/organization` |
-| **Risk and response** | **Risk appetite and costs**, **CTEM case sync** (the ticketing project CTEM cases go to), **Reference exchange rates** | `/settings/organization/profile/risk` |
+The page, at `/settings/organization`, holds **Identity** (name, size, sector, regions of operation), **Enterprise knowledge**, and **Organization context in agents**, which chooses how much of the profile every agent receives. Most addresses of the former tabs, such as `/settings/organization/profile/technology`, open it.
 
-What you run sits on :menu[CTEM > Inventory]: the assets, the asset groups, the software, the **Prioritization policy** (with its **Threat relevance minimum**, 50 by default, below which a threat case closes at scoping as not relevant), and on **Business** the primary assets and the [tracked organizations](/xtm-one/administer/tracked-organizations/). Its **Sources** page runs the imports and the syncs from the platforms. Every user with a CTEM right reads the inventory, and only administrators edit it. The addresses of the former tabs, such as `/settings/organization/profile/technology`, open **Organization**.
+How cases are prioritized, routed and synced with your ticketing sits on :menu[CTEM > Cases], behind its **Configuration** button:
 
-A tab with fields not filled shows their number. The fields are listed at the top of their tab, under "Fields not filled, reported by every agent that needs them:": each one opens the form on that field. An address followed by `?card=` and a card's key opens the tab on that card. **Draft** fills the profile from the connected platforms and, with a model, from a description, documents or a website. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
+| Tab | What it holds |
+| --- | --- |
+| **Exposure policy** | The **Prioritization policy**, with its **Threat relevance minimum**: 50 by default, below which a threat case closes at scoping as not relevant. Also the intelligence policy, the outside lens and the evidence health |
+| **Validation & Risk** | **Validation sample groups**, **Accepted risks**, **Risk appetite and costs** (currency, hourly rate, thresholds), **Reference exchange rates** |
+| **Response** | **Case owner routing**, **Decision routing**, and **Tickets behaviors**: one per team, plus the default |
 
-While fields are not filled, a line under the tab bar counts them, with **Continue onboarding in chat**. It opens a new chat with your default assistant, which asks for the missing fields one at a time, proposes a value when it can infer one, and saves each answer you confirm as a new version. You can skip a field for now, and a chat started later resumes at the next field. It requires the Enterprise Edition and AI switched on.
+Every user who sees :menu[CTEM > Cases] reads this configuration; only administrators edit it. The former address of the risk and response tab, `/settings/organization/profile/risk`, opens **Validation & Risk**. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+
+What you run sits on :menu[CTEM > Inventory]: the assets, the asset groups, the software, and on **Business** the primary assets and the [tracked organizations](/xtm-one/administer/tracked-organizations/). Its **Configuration** button opens **Inventory sources**, which runs the imports and the syncs from the platforms. Every user whose role carries a CTEM capability reads the inventory, and only administrators edit it. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
+
+While fields are not filled, a line at the top of the page counts them. It also links to those the CTEM pages hold, such as the fields of **Validation & Risk**. The fields are listed under "Fields not filled, reported by every agent that needs them:", and each one opens the form on that field. An address followed by `?card=` and a card's key opens the page on that card. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
 
 The other sections of the tab:
 
@@ -172,7 +177,7 @@ While no default agent model is saved, the **Active default agent LLM model** ca
 - "Not configured: the AI Gateway marks no default model for this type and none is picked here. Unavailable until an admin picks one: agents and chat." The embedding card ends with "knowledge base embedding and semantic search".
 - "Unknown: the model in use could not be read, so whether one is in use is not known.", for example when the gateway's model list could not be read.
 
-The **Decision Model** answers closed questions instead of writing a reply: it chooses each click when an agent acts on the page of an embedded chat, and agents cannot act on pages while it is not set. The `decide` tool of the built-in tool suite **Decision Model** and the API `POST /api/v1/decision-model/decide` also ask it when they name no model of their own; without one, they refuse with "No decision model is set". An agent whose model is **Decision model** asks it one choice question per turn: see [Make it answer with one decision](/xtm-one/build/agents/#make-it-answer-with-one-decision).
+The **Decision Model** answers closed questions instead of writing a reply: it chooses each click when an agent acts on the page of an embedded chat, and agents cannot act on pages while it is not set. The API `POST /api/v1/decision-model/decide` also asks it when the call names no model of its own; without one, it refuses with "No decision model is set". An agent whose model is **Decision model** asks it one choice question per turn: see [Make it answer with one decision](/xtm-one/build/agents/#make-it-answer-with-one-decision).
 
 OpenRouter, Abliteration, MeraGPT and OVHcloud AI Endpoints providers can be fed by an integration of the same name. When a company-managed integration of that provider already holds the account's key, **Add Provider** says so, and **Create from** followed by the integration's name opens its **Models** tab: the provider is created there, from the models you pick in its catalog, and its key follows the integration's. You can still add the provider here with a key:
 
@@ -324,7 +329,7 @@ Hélène Marchetti sets up `https://xtm-one.grand-meridian.example`, which Marc 
 - **Usage and quotas** > **Storage & retention**: **Chat uploads** at `365` days, as the company's data policy asks. **Preview** finds nothing older to delete, and she saves.
 - **Agents and automations** > **Platform Health**: in **Status**, she turns on **Platform Health for XTM One** with **Log every write instead of executing it**, to read what it would change before letting it act. In **Run agentic checks as**, she picks Marc Dupuis, who can read OpenCTI and OpenAEV.
 - **AI and models** > **Media**: in **Image Generation**, she keeps the image model of the Azure OpenAI provider and picks `gpt-image-1` of a second provider, OpenAI, as **Fallback Model**, so that an outage or a quota run out on Azure does not stop the pictures agents draw for their decks.
-- **Organization** > **Profile**: hospitality and Europe on **Organization**, the euro and an hourly rate of 85 on **Risk and response**. On the **Business** tab of :menu[CTEM > Inventory], she adds the payment platform and the booking engine as primary assets.
+- **Organization** > **Profile**: hospitality and Europe in **Identity**. From :menu[CTEM > Cases], **Configuration** > **Validation & Risk**, she sets the euro and an hourly rate of 85 in **Risk appetite and costs**. On the **Business** tab of :menu[CTEM > Inventory], she adds the payment platform and the booking engine as primary assets.
 
 The next morning, the audit shows no `Critical` finding, and Julien Bernard sees the SOC's usage in **Model usage**.
 :::

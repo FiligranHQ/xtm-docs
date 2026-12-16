@@ -14,10 +14,10 @@ Before you quote the value of your AI agents to a committee, you need to know wh
 
 ## Where to find it
 
-Every user may open it on any edition, at its address. These places link to it, the popovers and **Top value drivers** on Enterprise Edition only: on Community Edition, the Value page and that card read "Value is part of Enterprise Edition." instead.
+Every user may open it on any edition, at its address. These places link to it, the popovers and **Top value drivers** on Enterprise Edition, or on any edition while AI is switched off: on Community Edition with AI on, the Value page and that card read "Value is part of Enterprise Edition." instead.
 
 - **Read the methodology**, at the bottom of every **How this is computed** popover: on the [Value page](/xtm-one/use/value/), the **Value** tab of :menu[Work > Tasks], and on the **Value** tab of an agent that counts a unit of work, where its **ROI** section comes before its run budget.
-- **How value is computed**, on the **Value** tile of the home command center, while no value is recorded yet. The command center is the home page of XTM One mode for administrators and members of a group with a CTEM right.
+- **How value is computed**, on the **Value** tile of the home command center, while no value is recorded yet. The command center is the home page of XTM One mode for administrators and for every user whose groups carry a role with a CTEM capability.
 - **Declare a unit of work**, on the **Top value drivers** card of the other home page, while no value is recorded yet.
 - The address `/tasks/value/methodology`. **Back to Value** returns to the **Value** tab of **Tasks**.
 
@@ -74,7 +74,7 @@ Three sources make the total, and every breakdown adds up to it:
 
 - Each piece of work and each model call counts for one person: the person a run acted for, the person a work item works for, the person of the conversation. Work with no person counts for the organization, its agent and its fleet, and in nobody's own figures.
 - A fleet's figures count the work of its own members only. An agent from outside the fleet that supervises its members, allowed to read their traces, counts in its own figures and in the organization total. The fleet's **ROI** tab reads "This fleet's runs only. The organization total counts every agent.", and gives how many outside agents supervise the fleet, with their AI cost, on a line of their own. For a reader who is not an administrator, that line follows the same threshold as every other figure (see [Who sees what](#who-sees-what)).
-- After an administrator resets a built-in fleet to its factory state, its value counts only what happens from the reset on: its runs, work items, chat deliverables and the AI cost of its members. The fleet's **ROI** tab reads "Measured since" with the date of the reset, and the fleet's row and the organization total leave out the same earlier part. Nothing is deleted: the earlier records and their traces stay.
+- After an administrator resets a built-in fleet to its factory state, its value counts only what happens from the reset on: its runs, work items, chat deliverables and the AI cost of its members. While the reset falls inside the period shown, the fleet's **ROI** tab reads "Measured since" with the date of the reset. The fleet's row and the organization total leave out the same earlier part. Nothing is deleted: the earlier records and their traces stay.
 - The built-in CTEM loop fleet counts its CTEM cases out of the box, with no unit to declare. When the loop's work item for a case ends, the case counts one unit if a decision was taken: it reached **Remediating**, **Validating**, **Mitigated, watching**, **Resolved** or **Accepted risk**. The unit is the case's type, such as `Vulnerability case taken to a decision` or `Threat case taken to a decision`. Its manual and review minutes are the sum of the catalog units such a case goes through, from triage to the decision, labeled **Assumption**. A case counts once, even reopened, and a case merged into another counts nothing. A unit declared on the fleet, or on the agent or assignment that does the work, replaces this one; removing the fleet's declaration brings it back.
 - A rejected outcome counts no unit.
 - A run nobody reviewed is counted, and shown apart. The review rate says how much of the figure a person confirmed.

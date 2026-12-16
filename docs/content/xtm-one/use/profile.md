@@ -131,6 +131,8 @@ The **MCP Endpoint** tab connects an external MCP client, such as Cursor or Clau
 
 The client authenticates with one of your API keys. See [Use XTM One's own MCP servers from other clients](/xtm-one/build/platform-mcp-servers/).
 
+Your client must speak version `2026-07-28` of the Model Context Protocol (MCP), where every request names its version. XTM One's MCP endpoints speak no other version: a client that opens with the `initialize` handshake of the 2025 versions gets a `400` error and lists no tools. The versions and answers are in the [MCP servers reference](/develop/apis/mcp/).
+
 ## Stop your agents at once
 
 Your user menu also holds **Emergency stop**: it cancels every agent activity that runs for you and pauses your assignments. You confirm by typing the code the dialog shows. **Resume my activity**, in the same menu, or **Resume** on the red banner, lifts it. See [Stop every agent at once](/xtm-one/administer/emergency-stop/).

@@ -249,7 +249,7 @@
     - {url: /xtm-one/use/ctem-cases/, label: Work one case per fix}
     - {url: /xtm-one/build/fleets/, label: Set up the loop and choose what waits}
     - {url: /xtm-one/use/decision-links/, label: Answer the decisions}
-    - {url: /xtm-one/administer/organization-profile/, label: Send the cases to Jira}
+    - {url: /xtm-one/use/ctem-cases-configuration/, label: Send the cases to Jira}
     - {url: /openaev/use/simulations/, label: Prove the fix in OpenAEV}
     - {url: /xtm-one/build/integrations/, label: Push the detection with its rollback}
     - {url: /opencrq/use/decide/treatment-plans/, label: Price the case and its treatment}

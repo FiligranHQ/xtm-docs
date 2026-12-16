@@ -11,7 +11,7 @@ sidebar_position: 0
 ---
 
 :::product-hero{eyebrow="AI for the XTM platform" title="Put AI agents to work on your security, under your rules" primary-label="Start here" primary-to="#start-here" secondary-label="Deploy the XTM platform" secondary-to="/deploy/install/docker-compose/" shot=xtm-one-agent-overview alt="The Overview of the agent Velvet Harbor watcher, built by Sophie Laurent: two active assignments, three runs, two chat queries, one connected integration and its last activity on 12 April, then what it does next under Coming up, with the Weekly Velvet Harbor brief of Monday morning."}
-XTM One is where the AI of the XTM platform lives. Its agents read what OpenCTI knows, what OpenAEV measures and what OpenCRQ prices, and they act: they summarize a week of reports, triage an alert with the night shift, draft a crisis briefing, write the detection rule a simulation showed missing. You talk to them in the chat or from Slack and Teams, give them recurring work, or call them from inside the other modules. Each agent reaches the data and tools you give it, plus your organization profile and asset inventory unless you turn its organization context off. Every run leaves a trace while trace storage is on, as it is by default.
+XTM One is where the AI of the XTM platform lives. Its agents read what OpenCTI knows, what OpenAEV measures and what OpenCRQ prices, and they act: they summarize a week of reports, triage an alert with the night shift, draft a crisis briefing, write the detection rule a simulation showed missing. You talk to them in the chat or from Slack and Teams, give them recurring work, or call them from inside the other modules. Each agent reaches the data and tools you give it, plus your organization profile unless you turn its organization context off; it reads your asset inventory once you give it the **Inventory and findings** tools. Each call an agent makes to its language model leaves a trace while trace storage is on, as it is by default.
 :::
 
 ## Start here
@@ -39,7 +39,7 @@ You design the agents of your teams: what they know, what they may do, how you t
 :::tab[Administrators]
 You decide who uses AI, on which models, with which data, and how to stop it.
 
-1. [How access works in XTM One](/xtm-one/concepts/access/): administrators, users, groups, the roles that say what their members may create, and what sharing grants.
+1. [How access works in XTM One](/xtm-one/concepts/access/): administrators, users, groups, the roles that say what their members may create and do in CTEM, and what sharing grants.
 2. [Configure single sign-on](/xtm-one/administer/sso/): sign in with your identity provider, with the Enterprise Edition.
 3. [Protect your data and approve what agents do](/xtm-one/administer/ai-governance/): the limits and the approvals agents work under.
 4. [Talk to agents from your messaging apps](/xtm-one/administer/channels/): Slack, Microsoft Teams and the others.

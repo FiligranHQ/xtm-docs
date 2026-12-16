@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencrq]
 personas: [executive, risk-manager, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-14
 ---
 
 The **Governance & Risk** page of XTM One answers the questions a CISO gets from the board: are we where we said we would be, which risks did we accept, and how fast do we close exposures? It draws your exposure posture over the last 90 days against the posture target your organization set, and shades the gap. It lists the CTEM cases waiting for a decision and counts those whose risk was accepted. It holds your TLS endpoints against the dated post-quantum cryptography requirements, with an evidence file for an audit. It places the accepted risks of the prioritization policy by the days left before they expire, the expired ones in red. Last, it measures how long the steps of the CTEM loop take. The page reads the posture history, the organization profile, the signals and the history of the cases, and never calls a model. The posture itself is explained in [Read the home dashboard](/xtm-one/use/dashboard/#read-the-exposure-posture).
@@ -15,7 +15,7 @@ The **Governance & Risk** page of XTM One answers the questions a CISO gets from
 ## Before you start
 
 - XTM One runs as the XTM platform's command center, with OpenCTI or OpenAEV connected: the posture comes from them. See [Read the home dashboard](/xtm-one/use/dashboard/#what-you-see-depends-on-the-platform).
-- You are an administrator, or a member of a group with a CTEM right: **View signals and cases** or **View and decide**. Every new account joins the `CTEM Viewers` group, which grants the first. Without a right, the address of the page sends you to the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- You are an administrator, or one of your groups carries a role with a CTEM capability: **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**. Every new account joins the `CTEM Viewers` group, whose **CTEM Viewer** role holds both view capabilities. Without a CTEM capability, the address of the page sends you to the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - Only an administrator sets the posture target and edits the accepted risks of the prioritization policy.
 - The page reads the vertical you chose on the dashboard: **Cyber**, **FIMI** or **Fraud**.
 
@@ -96,7 +96,7 @@ When a requirement turns **At risk** or **Overdue**, each open readiness case th
 
 **Export evidence**, next to the title, downloads a JSON file for an audit, such as `pqc-compliance-evidence-20260412-0900.json`, and "Evidence exported" names it. The file holds the view, the endpoints listed for each asset group, the probes that OpenAEV measured, and the history of every case behind it.
 
-Before the first readiness pass, the card says "No TLS endpoint read yet: the requirements are judged after the first post-quantum readiness pass", with no export. The pass runs when the attack surface pass is on in the [organization profile](/xtm-one/administer/organization-profile/), on an attack surface integration such as Shodan or Censys.
+Before the first readiness pass, the card says "No TLS endpoint read yet: the requirements are judged after the first post-quantum readiness pass", with no export. The pass runs when the **Outside lens** switch is on, on the **Exposure policy** tab of the cases configuration, with an attack surface integration such as Shodan or Censys. See [Read the cases configuration](/xtm-one/use/ctem-cases/#read-the-cases-configuration).
 
 ## Check the accepted risks
 
@@ -108,13 +108,13 @@ The accepted risks of cases, above, are decisions taken on one case. The **Accep
 
 Hover a dot to read the risk and its days. Under the strip, the five risks that expire first are listed, the expired ones at the top, such as "Expired 7 days ago", "Expires today" or "Expires in 18 days". A risk with no subject is left out.
 
-An expired risk is a decision to review with its owner. To change a risk, an administrator edits **Accepted risks** in the **Prioritization policy** card, on the **Exposure policy** tab of :menu[CTEM > Inventory]: see [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
+An expired risk is a decision to review with its owner. To change a risk, an administrator edits the **Accepted risks** card of the **Validation & Risk** tab of the cases configuration: on :menu[CTEM > Cases], click **Configuration**. Every reader of the cases sees that card; only an administrator gets its edit. See [Read the cases configuration](/xtm-one/use/ctem-cases/#read-the-cases-configuration).
 
-With no accepted risk, the card says "No accepted risk with an expiry in the prioritization policy". An administrator gets **Open the prioritization policy**, which opens the **Exposure policy** tab of :menu[CTEM > Inventory] on the **Prioritization policy** card, where **Accepted risks** is edited.
+With no accepted risk, the card says "No accepted risk with an expiry in the prioritization policy". An administrator gets **Open the prioritization policy**, which opens the **Validation & Risk** tab of the cases configuration on the **Accepted risks** card.
 
 ## Read the SLA adherence
 
-**SLA adherence** is marked **Soon**: it will measure the remediation service level agreements (SLAs) from OpenCRQ. Without OpenCRQ, the card says "SLA adherence needs OpenCRQ". Once an OpenCRQ instance is registered, it says "OpenCRQ is connected: SLA adherence arrives with its remediation SLAs", with a button that opens OpenCRQ.
+**SLA adherence** gives no figure yet: the card waits for the remediation service level agreements (SLAs) of OpenCRQ. Without OpenCRQ, the card says "SLA adherence needs OpenCRQ". Once an OpenCRQ instance is registered, it says "OpenCRQ is connected: SLA adherence arrives with its remediation SLAs", with a button that opens OpenCRQ.
 
 ## Measure how fast the loop runs
 
@@ -144,9 +144,9 @@ The posture target is the score the organization commits to, such as 75 for a po
 4. Click **Save**. **Cancel** leaves the target as it was.
 :::
 
-"Posture target saved" confirms it. The target line and the gap show at once, and the dashboard's **Governance & Risk** column gives the target too. Each save writes a new version of the organization profile. The target is not part of the organization summary agents receive.
+"Posture target saved" confirms it. The target line and the gap show at once, and the dashboard's **Governance & Risk** column gives the target too. The audit log records each save, with its author and the fields it changed. The target is not part of the organization summary agents receive.
 
-Only the target is saved: the rest of the profile stays as stored. When someone saved the profile after you opened the page, "The posture target was not saved" says that the profile changed since your version: reload the page and set the target again.
+Only the target is saved: the rest of the profile stays as stored. When someone saved the profile after you opened the page, "The posture target was not saved" says that the profile changed since the revision you read, and nothing is saved: reload the page and set the target again.
 
 Anyone else reads "No posture target yet: an administrator sets it" until one is set.
 
@@ -172,5 +172,5 @@ She asks Julien Bernard to renew the Madrid decision or to patch the gateway bef
 ## What's next
 
 - [Read the home dashboard](/xtm-one/use/dashboard/), where the **Governance & Risk** column opens this page.
-- [Set up the organization profile agents read](/xtm-one/administer/organization-profile/), to keep the accepted risks of the prioritization policy up to date.
+- [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/), whose configuration keeps the accepted risks of the prioritization policy up to date.
 - [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/), for the risk side of exposure.

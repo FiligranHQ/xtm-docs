@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-14
 edition: ee
 ---
 
@@ -74,7 +74,7 @@ Under the fleet's name, the header shows its orchestrator, its workspace, and a 
 
 ### Read Platform Health's fleet
 
-**Platform Health** is the fleet of the platform's built-in supervisor: its orchestrator, also named Platform Health, and the Memory Steward, Quality Analyst, Flow Lab and Experimenter, working in a company-managed workspace also named Platform Health. Every user sees it, and nobody changes it, administrators included. Its header shows **Read-only**, whose tooltip reads "Platform Health is built in and read-only.", and **Settings** is its only action, besides **Export** under **More actions**: no **Modify with AI**, no **Duplicate**, no **Enable fleet** and no **ROI** tab. **Fleet settings** open with every field locked, and **About** lists the fleet's prerequisites without a fix or a **Set up**, except while Platform Health is off in Settings: an administrator's **Fix it** then opens Settings. The platform writes the fleet's whole definition again at every start, so a change would not last anyway.
+**Platform Health** is the fleet of the platform's built-in supervisor: its orchestrator, also named Platform Health, the Memory Steward, Quality Analyst, Flow Lab and Experimenter, and the OpenCTI, OpenAEV and OpenCRQ Health Checkers, working in a company-managed workspace also named Platform Health. Every user sees it, and nobody changes it, administrators included. Its header shows **Read-only**, whose tooltip reads "Platform Health is built in and read-only.", and **Settings** is its only action, besides **Export** under **More actions**: no **Modify with AI**, no **Duplicate**, no **Enable fleet** and no **ROI** tab. **Fleet settings** open with every field locked, and **About** lists the fleet's prerequisites without a fix or a **Set up**, except while Platform Health is off in Settings: an administrator's **Fix it** then opens Settings. The platform writes the fleet's whole definition again at every start, so a change would not last anyway.
 
 Its automations start from Platform Health's own cycles, never from this page: an administrator turns on **Platform Health for XTM One**, off by default, in the **Status** block at the top of :menu[Administration > Settings > Agents and automations > Platform Health], and sets its schedules and budget below it. See [Set up the platform in Settings](/xtm-one/administer/settings/#agents-and-automations).
 
@@ -114,7 +114,7 @@ A person can still answer a decision that a member of a paused or not set up fle
 On the built-in CTEM loop fleet, **Set up** gives an XTM One administrator a guided setup instead, **Set up the CTEM loop**. It has six steps, and each one is saved on its own: **Back**, **Skip** and **Continue** move between them.
 
 :::steps
-1. **Organization context**: check the primary assets, the software entries and the ticketing target the loop works from. **Open Settings > Organization** changes them.
+1. **Organization context**: check the primary assets, the software entries and the ticketing target the loop works from. **Open Settings > Organization** changes the profile; the ticketing target is a **Tickets behaviors** entry of the **Response** tab, behind the **Configuration** button of :menu[CTEM > Cases].
 2. **Modules**: read which modules are **Connected** or **Not connected**. Under **Run agentic checks as**, pick the user Platform Health reads the modules as to check them, one with access to every connected module, and click **Save**.
 3. **Security stack**: choose the integrations of each capability, on the same card as the fleet's **Members** tab.
 4. **Gates and autonomy**: choose which of the loop's actions wait for a person.
@@ -150,8 +150,12 @@ The members of a fleet need tools, such as an asset inventory or a ticketing sys
 | --- | --- |
 | **Capability** | The kind of tool the members need. |
 | **Members** | How many members use it. |
-| **Status** | **Connected**, **Partial** when only some members have a usable integration, **Not bound** when none is chosen, **Not usable**, or **None connected** when the platform has no integration of that kind. |
+| **Status** | **Connected**, **Partial** when only some members have a usable integration, **Not bound** when none is chosen, **Not usable**, or **None connected** when the platform has no integration of that kind. **Not configured** on the Ticketing row while no ticketing target is set. |
 | **Integration** | The integrations chosen for the whole fleet. |
+
+The Ticketing capability is not chosen on this card: it follows the ticketing targets of the CTEM cases, the integrations of the **Tickets behaviors** on the **Response** tab, behind the **Configuration** button of :menu[CTEM > Cases]. Its row offers no picker, only the link **Set in CTEM settings > Response > Ticketing targets**, and XTM One refuses a ticketing choice made for the fleet or a member. Changing a ticket behaviour's integration changes what the members file tickets through.
+
+The **Device management** capability, for the configuration and compliance policies of a workstation fix, such as Intune, is bound read-only: the members read the policies, and the tools that would change one are withheld from them. Removing the integration from a member removes the mark. To let a member push a policy, make the integration writable on it by asking the General Assistant in the chat, as for any [read-only integration](/xtm-one/build/agents/#give-it-only-the-opencti-tools-it-needs).
 
 :::steps
 1. In a capability's row, open **Choose an integration** and pick one integration, or several: Jira and ServiceNow for ticketing, for example. A built-in option, such as **XTM One inventory (built in)**, comes first when XTM One has one.
@@ -216,12 +220,13 @@ The check also reports:
 
 - The members' runs of the last 24 hours that ended before any worker started them. An expired run that an event started is replayed once, else its event is lost: redo that work by hand. A schedule whose every run of the day ended so counts as a missed time.
 - A work item that a person sent to its owner's inbox, with **Re-check**, **It's solved** or **Do it**, at least 15 minutes ago, and that no automation took.
+- A decision a person answered at least 15 minutes ago that waits behind its owner's queue: a run for it is queued or running, or the owner's inbox takes it next. No automation is missing, so there is nothing to enable: if it stays, check the owner's queued runs and the platform's workers.
 - A shortage of the platform's workers, which nothing in the fleet fixes: an administrator checks the workers.
 - On a fleet whose automations follow CTEM cases, the case deliveries dropped because an automation's queue was full, and the CTEM passes that ran past their budget or decided nothing.
 
-A work item late only because it waits on an open decision of its CTEM case is not reported: that decision already reminds its person. An archive in the shared state is reported only past the hard size limit, as the platform bounds it.
+A work item late only because it waits on an open decision of its CTEM case is not reported: that decision gets a note that the item is late instead. An archive in the shared state is reported only past the hard size limit, as the platform bounds it.
 
-The orchestrator releases the work items still claimed by runs that ended, on its own. For everything else, it sends the fleet's owner one advisory, through the channel its automation names or else as a work item, and does not repeat a finding already sent. A decision overdue for a person is named in the advisory with a link to its card: the platform has already reminded that person, and the orchestrator files no second decision about it.
+The orchestrator releases the work items still claimed by runs that ended, on its own. For everything else, it sends the fleet's owner one advisory, through the channel its automation names or else as a work item, and does not repeat a finding already sent. A decision overdue for a person is named in the advisory with a link to its card. Nobody reminds that person: the card, raised once when the decision was filed, is their only notice, and the orchestrator files no second decision about it.
 
 An overdue work item that waits on a blocker, on a person or on no owner gets a decision for you instead. Its options carry their value: "New due date: +3 days", "New due date: +7 days" or "New due date: +14 days", a new owner named, or a cancellation, and a date you type in your answer is read too. The orchestrator applies your answer to that work item, then says what it applied. When the item moved on since, it applies nothing; when your answer gives no readable date or agent, the decision comes back to you, naming what is missing.
 
@@ -234,6 +239,8 @@ To do without the weekly check, delete its automation, or ask the assistant of *
 - Another fleet reaches yours through its orchestrator, and through the members you add to **Exposed to other fleets**. A handover from another fleet's agent to a member you do not expose is refused.
 - A connected agent stays in its own fleet, or in none: your fleet calls it on the terms of its **Conversation shared** and **Collaboration instruction**. The **Members** tab sets these for several connected agents at once.
 - On **Graph**, the agents of other fleets are drawn apart from your members, and a dotted line marks a handover to an agent its fleet does not expose.
+
+A handover stays in its agent's configuration when that agent no longer reaches its target: its owner lost access to the target, or the target of a company-managed agent is no longer company-managed. Such a handover is deprecated, and inactive until the target is shared back: see [Share it with a team](/xtm-one/build/agents/#share-it-with-a-team). On **Graph**, it is drawn dotted too, and a target you cannot open shows as **An agent you cannot open**, marked **Unreachable**, which opens nothing. After a [transfer](#give-a-fleet-to-another-person), the handovers of the agents that moved, and those to them, are judged again: one whose agent no longer reaches its target is kept, deprecated. A member whose Consult handover to the orchestrator is deprecated gets the suggestion **Member cannot consult the orchestrator**.
 
 ### See its A2A partners
 

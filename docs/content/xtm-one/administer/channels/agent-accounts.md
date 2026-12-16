@@ -33,7 +33,7 @@ Agent accounts are in **My Profile**, from your user menu at the top right, on t
 - **A public HTTPS address for real time.** Microsoft notifies only an HTTPS address built from `BASE_URL`. Without one, chats and the inbox are checked every minute, and channels cannot be heard.
 - The Enterprise Edition with AI switched on: otherwise the account still hears messages, and records each one a rule would answer as `AI unavailable`.
 
-One platform account is operated by one enabled agent account at a time. A Microsoft integration can therefore run a Teams account and an Outlook mailbox together, but not two Teams accounts: saving a second one is refused. Put the extra behavior in the rules of the first one.
+One platform account is operated by one enabled agent account at a time. A Microsoft integration can therefore run a Teams account and an Outlook mailbox together, but not two enabled Teams accounts: a second one can only be saved switched off. Put the extra behavior in the rules of the first one.
 
 ## Create an account
 
@@ -62,7 +62,7 @@ In that account's replies the agent works as the service account:
 - The agent is told who wrote, as Microsoft reports it, not that it talks to you. Your personal memory and your default knowledge bases and MCP servers are left out.
 - Two agent accounts never answer each other, so two of your accounts cannot reply to each other in a loop.
 
-Every reply still counts against your agentic quota, and its tools run with your permissions.
+Every turn of the agent counts against an agentic quota: yours for your own agent or a company-managed one, its owner's for an agent someone shared with you. Its tools run with your permissions.
 
 ## Rules
 
@@ -127,7 +127,7 @@ For each email a rule hands it, the agent answers, hands it to you, or leaves it
 
 Change these in **Replies** > **Mailbox triage**. With **Always reply**, the agent answers or hands over, never leaves an email. The agent replies in the email's thread, to the sender or to everyone, with the original quoted below. A reply that would reach more people than **People a reply may reach** (10 besides the sender, by default) is handed to you instead, and a mailbox account starts with **Agent turns per hour, whole account** at 60. **Replies** > **Signature** chooses the signature: the account's own (copied from its latest sent emails, the default), one read from a signature integration, or none when your mail server signs in transit.
 
-One email gets one answer from an agent: when an assignment of the same agent that runs on incoming emails already took it, the account leaves it, as **Handled elsewhere**.
+One email gets one answer from an agent: when an assignment of the same agent that runs on incoming emails, or another agent account of that agent, already took it, the account leaves it, as **Handled elsewhere**.
 
 The account leaves alone its own emails, drafts, meeting invitations, emails from any agent account, and automated mail: newsletters, mailing lists, notifications, auto-replies and out-of-office messages, unless a rule set from a chat asks to hear the automated mail of the people or groups it names.
 
@@ -141,13 +141,13 @@ The account leaves alone its own emails, drafts, meeting invitations, emails fro
 | **Step back after the owner writes (minutes)** | Once the human writes in a conversation, the agent stays out of it this long. `0`: never |
 | **Replies per conversation and hour** | A safety limit against loops, for instance between two AI accounts. `0`: no limit |
 | **Agent turns per hour, whole account** | Every message the agent takes up costs a turn, answered or not, in any conversation. Past the limit, the account leaves the next messages until the hour ends, with the reason `Hourly limit of the account reached`. `0`, the default of a Teams account: no limit |
-| **People a reply may reach** | Outlook only. How many people a reply may reach besides the sender (10 by default). A reply that would reach more, a reply-all to a long list, is handed to you instead of sent. `0`: no limit |
+| **People a reply may reach** | Mailboxes only (Microsoft Outlook and Gmail). How many people a reply may reach besides the sender (10 by default). A reply that would reach more, a reply-all to a long list, is handed to you instead of sent. `0`: no limit |
 | **Context messages** | How many earlier messages of the thread the agent reads before answering (20 by default on Teams, 10 on a mailbox) |
 | **Instructions** | Added to the agent's persona for every reply of this account |
 | **Reactions as feedback** | On by default: a reaction on an answer rates it in the agent's **Feedback** tab (thumbs up positive, thumbs down negative), for 14 days after the answer. Only a keyed fingerprint of who reacted is kept |
 | **Notify me when a reply is sent** | On by default: each reply the account posts on its own reaches your notification bell, with where and what was said |
 
-Teams and Outlook show none of the cards of the XTM One chat. When a reply includes a deck, a report, a video or a dashboard, the account posts instead a link to its page in XTM One, named after its title; a link to a deck opens on the slide the agent pointed to. A file goes out as an attachment. Something that is not yours is left out of the reply, never linked.
+Teams and Outlook show none of the cards of the XTM One chat. When a reply includes a deck, a report, a video or a dashboard, the account posts instead a link to its page in XTM One, named after its title; a link to a deck opens on the slide the agent pointed to. A file goes out as an attachment, and so does an image the agent shows in its answer, a chart or a screenshot for instance. In Teams, a PNG, JPEG or GIF image appears in the message itself, up to 4 MB of images per reply; the next ones go out as attachments. Something that is not yours is left out of the reply, never linked.
 
 In a Teams chat or channel thread, the agent answers one turn at a time. It waits a few seconds before it starts (6 by default, `CHAT_EVENT_COALESCE_WINDOW_SECONDS` in the [configuration reference](/reference/xtm-one/configuration/)), and messages written meanwhile are **Queued**. It then answers them in one reply, on the latest one: the others show **Answered together**. A burst of five lines from Paul gets one answer, not five.
 

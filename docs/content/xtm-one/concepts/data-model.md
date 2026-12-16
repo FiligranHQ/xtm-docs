@@ -5,7 +5,7 @@ doc_type: explanation
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-14
 migrated_from:
   - xtm-one:/usage/foundations/
   - xtm-one:/usage/foundations/data-model/
@@ -26,12 +26,12 @@ An agent bundles everything it needs to do one job. Its page, under :menu[Orches
 | Instructions and persona | What the agent is for and how it answers | In the agent |
 | Model | The AI provider and model it calls | In the agent; the providers are in :menu[Administration > Settings > AI and models > Models] |
 | Linked resources | The knowledge bases, prompts, skills, integrations, MCP servers and tools it may use, chosen in **Configuration** | Each resource is its own object, linked |
-| Assignments | The rules that start its work on its own: a trigger (**Scheduled**, **Webhook**, **Integration event**, **Manual**, **Work item**, **Platform event** or **CTEM signal**) and the task to do | In the agent: an assignment belongs to one agent |
+| Assignments | The rules that start its work on its own: a trigger (**Schedule**, **Webhook**, **Event**, **Manual**, **Work item**, **Platform event**, and on XTM One **CTEM signal** or **CTEM case**) and the task to do | In the agent: an assignment belongs to one agent |
 | Memory | What it learned from past conversations and runs | In the agent, in the **Memory** tab |
 | Budget | How much one run may spend | In the agent, in the **Value** tab, under what the agent's work returns ([how XTM One computes it](/xtm-one/concepts/value-methodology/)) |
 | Versions | The successive versions of its persona, guardrails, temperature, reasoning effort and limit of tool-calling rounds, to compare or restore | In the agent, in the **Versioning** tab |
 
-An assignment is not a second assistant: it is the agent's own automation, and it runs with the agent's instructions, and with the agent's integrations and MCP servers unless the assignment names its own. The **General Assistant** answers a new chat in :menu[Chat] only when no other agent comes first: your default agent, or the agent an administrator links in its place. On XTM One, a new account's default agent is the **CTEM Assistant** ([which agent answers a new chat](/xtm-one/use/chat/)). The General Assistant is configured apart, in :menu[Administration > Settings > AI and models > General Assistant].
+An assignment is not a second assistant: it is the agent's own automation, and it runs with the agent's instructions, and with the agent's integrations and MCP servers unless the assignment names its own. On a built-in agent, each release rewrites an assignment's prompt and trigger, but the execution settings your organization changes are stored apart, and every release keeps them: see [The agent's page](/xtm-one/build/agents/#the-agent-s-page). The **General Assistant** answers a new chat in :menu[Chat] only when no other agent comes first: your default agent, or the agent an administrator links in its place. On XTM One, a new account's default agent is the **CTEM Assistant** ([which agent answers a new chat](/xtm-one/use/chat/)). The General Assistant is configured apart, in :menu[Administration > Settings > AI and models > General Assistant].
 
 ## Resources: what agents are made of
 
@@ -41,6 +41,8 @@ Resources live on their own and serve many agents. One prompt, skill, knowledge 
 | --- | --- | --- |
 | :menu[Agent Studio] | **Knowledge**, **Prompts**, **Templates**, **Skills** | What it knows and how it words and structures its work |
 | :menu[Tools & Integrations] | **MCP Servers**, **Tools**, **Integrations**, and **Connections**, whose tabs hold the **Browser profiles** and **Relays**, plus **Variables** once an administrator turns them on (off by default on XTM One) | What it can act on, with which credentials and by which network path |
+
+A built-in skill, shipped by XTM One, is rewritten by each release. What your organization adds to it, its **Organization notes**, is stored with the skill apart from the product's instructions: every release keeps them, and every agent that loads the skill reads them after those instructions. See [Add organization notes to a built-in skill](/xtm-one/build/skills/#add-organization-notes-to-a-built-in-skill).
 
 How to build each one is in [What agents are made of](/xtm-one/concepts/agents/).
 
@@ -71,7 +73,7 @@ Some values are inherited rather than set: an agent's temperature left empty run
 Sophie Laurent builds the agent `Velvet Harbor watcher` for the CTI team of Grand Meridian Hotels.
 
 - In **Configuration**, she links the OpenCTI integration, the knowledge base `Grand Meridian security policies` and the prompt `Summarize a report for executives`. These three are resources: the agent `Crisis briefer` links the same knowledge base.
-- In the agent's assignments, she adds `Weekly Velvet Harbor brief`, triggered **Scheduled** every Monday at 08:00, Europe/Paris. It is nested in the agent.
+- In the agent's assignments, she adds `Weekly Velvet Harbor brief`, triggered **Schedule** with the custom cron `0 6 * * 1`: Monday at 08:00 in Paris in summer, as the cron is read in UTC. It is nested in the agent.
 - On Monday 13 April 2026, the assignment fires. A run appears in :menu[Work > Operations], tab **Executions**, with the reports the agent read and the brief it wrote.
 - Camille Roux asks the agent a follow-up question in :menu[Chat]. That conversation shows in her chat history and in the agent's **Chats** tab.
 

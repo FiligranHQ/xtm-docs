@@ -1,8 +1,8 @@
 {
   "name": "mcp-tools",
-  "version": "1.261210.1",
-  "source": "XTM-One-Platform/xtm-one@25fd6b7: backend/app/api/v1/mcp_platform.py, backend/app/integrations/providers",
-  "intro": "Every tool of the Model Context Protocol (MCP) servers XTM One exposes for OpenCTI, OpenAEV and OpenCRQ: 177 tools. An assistant or an agent of your own calls them with a user's personal API key or an OAuth access token, and works with that user's rights in each product: see [MCP servers](/develop/apis/mcp/) for the endpoints, the protocol and the authentication. A tool marked Write changes data, or mixes reads and writes as the `manage_` tools do; a read-only key cannot call it.",
+  "version": "1.261214.0",
+  "source": "XTM-One-Platform/xtm-one@bd66603: backend/app/api/v1/mcp_platform.py, backend/app/integrations/providers",
+  "intro": "Every tool of the Model Context Protocol (MCP) servers XTM One exposes for OpenCTI, OpenAEV and OpenCRQ: 178 tools. An assistant or an agent of your own calls them with a user's personal API key or an OAuth access token, and works with that user's rights in each product: see [MCP servers](/develop/apis/mcp/) for the endpoints, the protocol and the authentication. A tool marked Write changes data, or mixes reads and writes as the `manage_` tools do; a read-only key cannot call it.",
   "filter": "Filter by tool or by what it does",
   "sections": [
     {
@@ -760,7 +760,7 @@
     },
     {
       "title": "OpenCRQ server",
-      "text": "`/mcp/opencrq` on XTM One: 96 tools on the frameworks, controls, assessments, risk scenarios, assets and findings of OpenCRQ. A read-only API key calls the 65 marked Read. An organization, as these tools name it (`organization_id`), is what OpenCRQ shows as a risk scope.",
+      "text": "`/mcp/opencrq` on XTM One: 97 tools on the frameworks, controls, assessments, risk scenarios, assets and findings of OpenCRQ. A read-only API key calls the 65 marked Read. An organization, as these tools name it (`organization_id`), is what OpenCRQ shows as a risk scope.",
       "columns": [
         "Tool",
         "Group",
@@ -1261,6 +1261,15 @@
             "Assets & vulnerabilities",
             "Write",
             "Hand an OpenCRQ supporting asset back to its connectors: every value set by hand on it (name, category, subcategory, exposure, criticality, description, url, linked person and the property block typed by hand) is erased and re-derived from…"
+          ]
+        },
+        {
+          "key": "dedupe_opencrq_supporting_assets",
+          "cells": [
+            "`dedupe_opencrq_supporting_assets`",
+            "Assets & vulnerabilities",
+            "Write",
+            "Fold the OpenCRQ tenant's duplicate supporting assets: OpenCRQ re-runs its identity matching over every observation and merges each group into its oldest connector-observed asset (findings, evidences and links move to it)."
           ]
         },
         {

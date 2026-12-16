@@ -2672,8 +2672,8 @@
     ]
   },
   "xtm-one": {
-    "done": 79,
-    "total": 79,
+    "done": 80,
+    "total": 80,
     "groups": [
       {
         "id": "concepts",
@@ -3157,6 +3157,18 @@
           {
             "target": "/xtm-one/use/decision-links/",
             "title": "Give your decision from a Teams message or an email",
+            "doc_type": "how-to",
+            "products": [
+              "xtm-one"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "use"
+          },
+          {
+            "target": "/xtm-one/use/ctem-cases-configuration/",
+            "title": "Set how CTEM cases are routed and ticketed",
             "doc_type": "how-to",
             "products": [
               "xtm-one"

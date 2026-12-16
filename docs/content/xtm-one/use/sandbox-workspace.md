@@ -118,7 +118,18 @@ A repository can run its own checks around every edit an agent makes to a checko
 - A `pre_edit` hook runs before the write. When it refuses, nothing is written, and the answer gives the hook's reason.
 - A `post_edit` hook runs after the write. What it reports comes back in the tool's answer, so the agent fixes it at the next call.
 
-A repository declares its hooks in `.xtm-one/checks.toml`, under `[hook.<name>]`: `event` (`pre_edit` or `post_edit`), `argv`, and optionally `cwd`, `image`, `timeout`, `globs` (the repository paths it applies to), `matcher` (a regular expression on the edit's kind, `Write` or `Edit`) and `env`. `image` names a key of `OPENSANDBOX_IMAGES`, `python` by default. For example, a hook that refuses edits to generated files:
+A repository declares its hooks in `.xtm-one/checks.toml`, under `[hook.<name>]`: `event` (`pre_edit` or `post_edit`), `argv`, and optionally `cwd`, `image`, `timeout`, `globs` (the repository paths it applies to), `matcher` (a regular expression on the edit's kind, `Write` or `Edit`) and `env`. `image` names a key of `OPENSANDBOX_IMAGES`. A hook without `image` runs on the first image `OPENSANDBOX_IMAGES` holds for the program its command starts with:
+
+| The command starts with | Images tried, in order |
+| --- | --- |
+| `python`, `python3`, `uv`, `uvx`, `pip`, `pytest` | `toolchain-python`, `python-dev`, `python` |
+| `node`, `npx`, `npm`, `yarn`, `pnpm` | `toolchain-node`, `nodejs-dev`, `nodejs` |
+| `java`, `mvn`, `gradle` | `toolchain-jvm` |
+| `cargo` | `toolchain-rust` |
+| `dbt` | `toolchain-dbt`, `toolchain-python` |
+| Any other program, such as `bash`, `sh` or a script path | `toolchain-python`, `toolchain-node`, `python-dev`, `nodejs-dev`, `nodejs`: images with a full shell |
+
+With none of them configured, the hook runs on `python`. For example, a hook that refuses edits to generated files:
 
 ```toml
 [hook.protect-generated]

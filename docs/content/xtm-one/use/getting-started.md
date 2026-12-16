@@ -5,7 +5,7 @@ doc_type: tutorial
 products: [xtm-one]
 personas: [cti-analyst, soc-analyst, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-14
 migrated_from:
   - xtm-one:/usage/getting-started/
 no_screenshot: "The tour ends on a first conversation with an agent, which needs a recorded chat; its screens are captured in a next version."
@@ -20,7 +20,7 @@ XTM One is the AI layer of the XTM platform: AI agents that read what OpenCTI kn
 - The address of your XTM One platform, such as `https://xtm-one.grand-meridian.example`, and an account on it. An administrator creates accounts or, on the Enterprise Edition, lets you sign in with your company account: see [Configure single sign-on](/xtm-one/administer/sso/).
 - For the chat and the agents: the Enterprise Edition, with AI switched on. Without it, the AI areas of the navigation carry a lock, and the dashboard says how to activate it. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - At least one AI agent shared with you. Every platform comes with ready-made assistants, such as the **CTEM Assistant**, which answers as the **General Assistant**.
-- The capabilities your groups' roles give you, such as **Chat with agents** to chat and **Create agents** to create one. When none of your groups carries a role, the platform default role applies. On a new platform, it is the built-in **Default** role, which holds every capability. See [How access works in XTM One](/xtm-one/concepts/access/).
+- The capabilities your groups' roles give you, such as **Chat with agents** to chat and **Create agents** to create one. Every account joins the built-in `All users` group, whose **Default** role holds every capability but **Decide on CTEM cases**. That role counts only when none of your other groups gives you a role of the same kind. See [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Step 1: Sign in
 

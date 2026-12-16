@@ -14,8 +14,8 @@ A primary asset is what your business cannot lose, such as a booking platform or
 
 ## Before you start
 
-- The primary assets come from the [organization profile](/xtm-one/administer/organization-profile/) and from the OpenCRQ sync. The **Business** tab of :menu[CTEM > Inventory] lists them in **Primary assets and business services**.
-- You open the pages of the primary assets as an administrator or as a member of a group with **View signals and cases** or **View and decide**. Every new account joins the `CTEM Viewers` group, which grants the first. Anyone else who opens one lands on the home page. **Open cases** lists only the cases of which you see, in OpenCTI or OpenAEV, an issue that reaches the primary asset. Two people can read different cases on the same primary asset. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- The **Business** tab of :menu[CTEM > Inventory] lists the primary assets in **Primary assets and business services**. See [Where the primary assets come from](#where-the-primary-assets-come-from).
+- You open the pages of the primary assets as an administrator, or with a role that carries **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**. Every new account joins the `CTEM Viewers` group, whose `CTEM Viewer` role carries the two view capabilities. Anyone else who opens one lands on the home page. **Open cases** lists only the cases of which you see, in OpenCTI or OpenAEV, an issue that reaches the primary asset. Two people can read different cases on the same primary asset. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 
 ## Open a primary asset
 
@@ -27,6 +27,16 @@ A primary asset is what your business cannot lose, such as a booking platform or
 :::
 
 The page opens at `/ctem/inventory/primary-assets/` followed by the name of the primary asset. **Back to Inventory** returns to the **Business** tab. If a link opens **Primary asset not found**, the primary asset was renamed or removed.
+
+## Where the primary assets come from
+
+A primary asset of XTM One can come from several sources at once: a person types it on the **Business** tab, a CSV import or the API adds it, an AI agent writes it, or a sync brings it from a platform such as OpenCRQ. Each source keeps its own record, and the records that carry the same name, whatever its case, make one primary asset.
+
+- **Values.** A record that a person, an import, the API or an agent wrote wins over a platform's record. Among records of the same kind, the first filled value wins, and an empty value never erases a filled one. A primary asset that states no criticality reads **High**.
+- **Name.** The name a person gave wins over the name of a platform. A platform that renames its record keeps the same primary asset.
+- **Source.** The **Source** column of the **Business** tab names every source of the primary asset, and its filter counts the primary asset under each. The **Source** of its page names one: the first record a person, an import, the API or an agent wrote, else the first record.
+
+OpenCRQ works both ways. An inbound sync brings in the primary assets of OpenCRQ, and a primary asset whose name matches exactly one of them is that primary asset. An outbound sync creates in OpenCRQ the primary assets that no platform holds and whose name OpenCRQ does not already carry: their name, business service, and the four security needs at their criticality. It updates and deletes only the primary assets it created, and the inbound sync never brings them back. To set up either sync, see [Feed the inventory from your platforms](/xtm-one/use/ctem-inventory/#feed-the-inventory-from-your-platforms).
 
 ## Read the supporting assets
 

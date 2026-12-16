@@ -23,7 +23,7 @@ XTM One starts with the rest of the XTM stack, as [Install with Docker Compose](
 
 | Component | What XTM One needs | In xtm-docker |
 | --- | --- | --- |
-| Images | `xtmone/platform`, the interface, the API and the chat on port 4000, and `xtmone/worker`, which runs the background work: assignments, schedules, knowledge base indexing, the CTEM passes and the scheduled syncs of the organization context. Both at the same version. They are published for `linux/amd64` only | The `xtm-one` and `xtm-one-worker` services, always started |
+| Images | `xtmone/platform`, the interface, the API and the chat on port 4000, and `xtmone/worker`, which runs the background work: assignments, schedules, knowledge base indexing, the CTEM passes and the scheduled syncs of the CTEM inventory. Both at the same version. They are published for `linux/amd64` only | The `xtm-one` and `xtm-one-worker` services, always started |
 | PostgreSQL | PostgreSQL 17 with the `vector` extension (pgvector) in its database. The extension needs a superuser to create it | The shared `pgsql` service: the `xtm-one-db-init` job creates the `xtm_one` database, its role `XTM_ONE_POSTGRES_USER` and the extension at each start |
 | Redis | The queue of background jobs, the live chat, locks, rate limits and quota counters. It holds working state, not your data | The shared `redis` service |
 | S3 storage | A bucket for uploaded documents, chat attachments, generated files and large trace payloads. XTM One creates it when it does not exist | The shared `rustfs` service, bucket `XTM_ONE_S3_BUCKET` (`xtm-one-files`) |
@@ -229,7 +229,7 @@ When `LLM_PROVIDER_FILIGRAN_GATEWAY_MODELS` is unset and no other provider offer
 
 When every provider that chats lists no model, **Models** says so: "The configured LLM providers offer no model. Agentic and LLM-powered platform features are unavailable until one does." For a provider set by its variable, whose models administrators cannot edit, an administrator also reads the variable to set, such as "Set LLM_PROVIDER_OPENAI_MODELS and restart, or set LLM_PROVIDER_MODELS_EDITABLE=true to select its models here."
 
-XTM One does not ship the catalog of models it reads their type and context window from: the scheduler of `xtm-one` reads LiteLLM's catalog from GitHub, at `raw.githubusercontent.com`, once started and then every `MODEL_PRICES_GIT_SYNC_INTERVAL_MINUTES` (`360`). It stores it in the database, where every process loads it. Let `xtm-one` reach that host, directly or through `HTTPS_PROXY`. `MODEL_PRICES_GIT_SYNC_URL` names another GitHub file, such as a copy in your organization's repository; a file an administrator names in **Settings** > **Usage and quotas** > **Model pricing** wins over it. XTM One reads no host but GitHub. Until it has read a catalog, it logs `Model catalog could not be read:` with the cause, treats every model as able to chat, and takes the context windows from its own tables by model family. Once read, it logs `Model catalog read from` the file, with the number of models.
+XTM One does not ship the catalog of models it reads their type and context window from: the scheduler of `xtm-one` reads LiteLLM's catalog from GitHub, at `raw.githubusercontent.com`, once started and then every `MODEL_PRICES_GIT_SYNC_INTERVAL_MINUTES` (`360`). It stores it in the database, where every process loads it. Let `xtm-one` reach that host, directly or through `HTTPS_PROXY`. `MODEL_PRICES_GIT_SYNC_URL` names another GitHub file, such as a copy in your organization's repository; a file an administrator names in **Settings** > **Usage and quotas** > **Model pricing** wins over it. XTM One reads no host but GitHub. Until it has read a catalog, it logs `Model catalog could not be read:` with the cause, treats every model as able to chat unless its name marks it as an image, embedding, reranking, speech, moderation, video or music model, and takes the context windows from its own tables by model family. Once read, it logs `Model catalog read from` the file, with the number of models.
 
 On a host without internet access, use a model served on your network, through `OLLAMA`, `LITELLM` or `CUSTOM_OPENAI`. The rest of the AI settings, such as image and speech models, are in [AI providers](/reference/xtm-one/configuration/#ai-providers).
 
@@ -253,7 +253,7 @@ XTM One is in the Enterprise Edition with its own license, or when a registered 
 | `XTM_AUTH_ACCEPTED_AUDIENCES` | None | The URLs the platforms reach XTM One on when they differ from `BASE_URL`, comma-separated. A platform version that addresses its tokens to that URL is refused unless it is listed |
 | `XTM_HUB_API_URL` | None: the XTM Hub URL | The address XTM One's server calls the XTM Hub on, when it differs from the address people open, on both containers. An `https` address, `http` only for an XTM Hub on the same machine: XTM One calls nothing on any other value, and the XTM Hub then reads unreachable. See [Reach the XTM Hub on an internal address](/xtm-one/administer/xtm-hub/#reach-the-xtm-hub-on-an-internal-address) |
 
-`OPENGRC_API_URL`, the former name of `OPENCRQ_API_URL`, is read until 31 December 2026, with a warning in the logs.
+XTM One no longer reads `OPENGRC_API_URL`, the former name of `OPENCRQ_API_URL`: a deployment that still sets it calls OpenCRQ on the URL OpenCRQ registers with. Rename the variable before you upgrade; xtm-docker already sets `OPENCRQ_API_URL`. XTM One also refuses a registration under a former identifier, `openbas` or `opengrc`, with a message that names the current one, `openaev` or `opencrq`.
 
 ## Declare integrations in the deployment
 
@@ -441,7 +441,7 @@ services:
 | `WORKER_CONCURRENCY` | `20` | The background jobs each worker container runs at once. Add worker replicas when jobs queue |
 | `MAX_CONCURRENT_RUNS` | `10` | The assignment runs in parallel |
 | `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | `15`, `10` | The PostgreSQL connections of each process |
-| `BACKGROUND_WORK_IN_WORKER` | `true` | Where the CTEM passes and the scheduled syncs of the organization context run, on both containers. `true`: in the worker, off the processes that answer people; the web processes take them over only while no worker has signalled it is alive for 3 minutes. `false` keeps them in the web processes |
+| `BACKGROUND_WORK_IN_WORKER` | `true` | Where the CTEM passes and the scheduled syncs of the CTEM inventory, those of **Inventory sources**, run, on both containers. `true`: in the worker, off the processes that answer people; the web processes take them over only while no worker has signalled it is alive for 3 minutes. `false` keeps them in the web processes |
 
 Every process opens its own pools: `DB_POOL_SIZE` plus `DB_MAX_OVERFLOW` connections, and up to 10 more for the traces of agent runs, so 35 with the defaults. Count every web process and every worker replica against `max_connections` of PostgreSQL, which xtm-docker sets to `200` for XTM One, OpenAEV and OpenCRQ together, OpenAEV taking up to 20 and OpenCRQ about 50 at peak. With the defaults, XTM One takes up to 105: 35 for each of its 2 web processes and its worker.
 

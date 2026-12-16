@@ -7,7 +7,7 @@ products:
   - xtm-hub
 personas: [admin, platform-engineer]
 owner: docs-xtm-one
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-14
 ---
 
 XTM Hub is Filigran's place for the platforms of your organization, its trials and its ready-made content. Once registered, XTM One appears among your organization's platforms on the XTM Hub, beside OpenCTI and OpenAEV, with its edition, and its own sidebar leads to the XTM Hub. This page registers the platform, explains what keeps the registration alive, and unregisters it. Letting the XTM Hub decide who signs in is a separate setting: see [Let the XTM Hub decide](/xtm-one/administer/sso/#let-the-xtm-hub-decide).
@@ -37,6 +37,8 @@ XTM Hub is Filigran's place for the platforms of your organization, its trials a
 
 XTM One sends the XTM Hub the platform's identifier, address, name, version and edition. The XTM Hub answers with a platform token, which XTM One keeps only once the XTM Hub confirms it, encrypted and bound to that XTM Hub and to the platform's identifier. XTM One never shows, logs nor audits the token.
 
+XTM One also records who registered the platform, by the full name of the administrator who clicked **Register on the XTM Hub** (their email when the name is empty), and the name of the XTM Hub organization the platform is linked to. The XTM Hub gives that name when it confirms the registration, and each check that confirms it updates the name. The **XTM Hub** card does not show either: an administrator reads them through the API, in `connected_by_name` and `hub_organization_name` of `GET /api/v1/xtm-hub/registration`. Both go when XTM One forgets the registration.
+
 When the browser blocks the window, XTM One says **The browser blocked the XTM Hub window. Allow pop-ups for this site and try again.** When the XTM Hub cannot send the token back to the page, it shows it instead: copy it, close the XTM Hub's window or click **Cancel**, then unfold **The XTM Hub showed a platform token instead**, paste it in **Platform token** and click **Save**. Closing the window or **Cancel** alone registers nothing.
 
 ## What the registration brings
@@ -48,7 +50,7 @@ When the browser blocks the window, XTM One says **The browser blocked the XTM H
 | The home dashboard | The XTM Hub pill of the overview, beside OpenCTI's, OpenAEV's and OpenCRQ's, gives the registration's health and opens the XTM Hub: see [Read the home dashboard](/xtm-one/use/dashboard/). |
 | :menu[Administration > Audit logs] | Each registration, each check that changed the status, and each registration forgotten, as `xtm_hub_registration`. |
 
-The registration gives no agent access to the XTM Hub. For agents to work with the XTM Hub's API, connect the XTM Hub integration with a personal API token: see [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
+The registration gives no agent access to the XTM Hub. For agents to search the XTM Hub's public catalog, connect the XTM Hub integration: it needs no token. A personal XTM Hub API token adds the libraries its user reaches, private ones included, your organization's registered platforms and the download of resources; a read and write token adds publishing. See [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
 
 ## Keep the registration alive
 
@@ -96,7 +98,7 @@ When the XTM Hub cannot be reached, **Forget locally** stops the checks and dele
 
 ## A platform of an XTM Hub trial
 
-A platform the XTM Hub deployed for a trial is registered without an administrator: its deployer registers it with the default XTM Hub, under the platform token the XTM Hub issued for it, and under the identifier it reported, which `PLATFORM_ID` must keep. While its trial license is valid, the card shows the default XTM Hub without letting you change it, and offers neither **Unregister** nor **Forget locally**: the trial's platform stays on the XTM Hub, as an OpenCTI of a trial does.
+A platform the XTM Hub deployed for a trial is registered without an administrator: its deployer registers it with the default XTM Hub, under the platform token the XTM Hub issued for it, and under the identifier it reported, which `PLATFORM_ID` must keep. Such a registration records no administrator as the one who registered it, and XTM One asks the XTM Hub for the organization's name right after. While its trial license is valid, the card shows the default XTM Hub without letting you change it, and offers neither **Unregister** nor **Forget locally**: the trial's platform stays on the XTM Hub, as an OpenCTI of a trial does.
 
 :::example[Register Grand Meridian's XTM One with its XTM Hub organization]
 Hélène Marchetti, administrator of `https://xtm-one.grand-meridian.example`, wants the platform listed beside Grand Meridian's OpenCTI on the XTM Hub. She opens :menu[Administration > Settings > Platform], leaves **XTM Hub URL** empty, and clicks **Register on the XTM Hub**. In the XTM Hub's window, she logs in with her Grand Meridian account and chooses the organization `Grand Meridian Hotels`. The window closes, and the card reads **Registered**, with `https://hub.filigran.io` and today's date.

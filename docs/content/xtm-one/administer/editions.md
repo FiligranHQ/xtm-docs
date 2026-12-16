@@ -10,7 +10,7 @@ migrated_from:
   - xtm-one:/administration/editions-and-licensing/
 ---
 
-XTM One is one platform with two editions, and every deployment contains all of it. The edition decides whether AI is licensed, and three administration features besides: single sign-on, SCIM provisioning and the login history. In the **Community Edition**, the platform runs without AI: password sign-in, users, settings, the connections to OpenCTI, OpenAEV and OpenCRQ and their MCP servers work, while agents, chat and automations are listed but locked. In the **Enterprise Edition**, every capability is available. A deployment is in Enterprise Edition as soon as an OpenCTI or OpenAEV instance in Enterprise Edition is connected to it, or an XTM One license is installed; no redeployment is needed. OpenCRQ is never a source: it takes its own edition from the XTM One license. Whether AI actually runs is a separate switch an administrator holds: see [Run XTM One with AI switched off](/xtm-one/administer/running-without-ai/).
+XTM One is one platform with two editions, and every deployment contains all of it. The edition decides whether AI is licensed, and three administration features besides: single sign-on, SCIM provisioning and the login history. In the **Community Edition**, the platform runs without AI: password sign-in, users, settings, integrations, the connections to OpenCTI, OpenAEV and OpenCRQ and their MCP servers work, while agents, chat and automations are listed but locked. In the **Enterprise Edition**, every capability is available. A deployment is in Enterprise Edition as soon as an OpenCTI or OpenAEV instance in Enterprise Edition is connected to it, or an XTM One license is installed; no redeployment is needed. OpenCRQ is never a source: it takes its own edition from the XTM One license. Whether AI actually runs is a separate switch an administrator holds: see [Run XTM One with AI switched off](/xtm-one/administer/running-without-ai/).
 
 ::diagram{id=xtm-one-editions-activation}
 
@@ -25,6 +25,7 @@ XTM One is one platform with two editions, and every deployment contains all of 
 | :menu[Administration > Settings], branding, :menu[Administration > Audit logs], the security audit, secret vaults | Yes | Yes |
 | Registering OpenCTI, OpenAEV and OpenCRQ, and the exposure figures of the CTEM dashboards | Yes | Yes |
 | The MCP servers of the connected platforms, such as `/mcp/opencti`, for AI clients | Yes | Yes |
+| Connecting and setting up an integration from the catalog, an OpenAPI integration included, except Agent-to-Agent (A2A) integrations | Yes | Yes |
 | Integrations already connected, relays, browser profiles: kept and editable | Yes | Yes |
 | Preparing AI providers in :menu[Administration > Settings > AI and models > Models], for use once the Enterprise Edition is active | Yes | Yes |
 | :menu[Administration > Observability]: what AI activity already happened | Yes, read only | Yes |
@@ -33,14 +34,14 @@ XTM One is one platform with two editions, and every deployment contains all of 
 | :menu[Orchestration > Fleets]: [teams of agents](/xtm-one/build/fleets/) that work in one workspace | No | Yes |
 | The **Value** tab of :menu[Work > Tasks]: [what the agents' work is worth](/xtm-one/use/value/), in hours saved and net value | No | Yes |
 | :menu[Agent Studio]: knowledge bases, prompts, templates, skills | No | Yes |
-| Connecting a new integration, MCP server or custom tool; creating variables | No | Yes |
-| The agent MCP endpoints and Agent-to-Agent interoperability | No | Yes |
+| Connecting a new MCP server or custom tool; creating variables | No | Yes |
+| The agent MCP endpoints and Agent-to-Agent interoperability, A2A integrations included | No | Yes |
 | The exposure briefing and the AI assessments of each CTEM stage | No | Yes |
 | Agentic capacity | None | The included allowance, or the license's capacity |
 
 There is nothing in between: the Enterprise Edition from a connected platform and the Enterprise Edition from a license unlock the same capabilities. They differ only in their capacity, described in [What a license carries](#what-a-license-carries) and [The included allowance](#the-included-allowance).
 
-In the Community Edition, the locked areas stay in the menu with a lock, and hovering one says why. A creation button opens **Activate Enterprise Edition to unlock AI**, which lists the two ways to activate it with **Start free trial** and **Contact sales**. **Fleets** opens on a notice that fleets need the agentic AI license: the fleets are kept, and listed again once the Enterprise Edition is back. **Value** opens on "Value is part of Enterprise Edition." with the same two buttons. Both stay open when the Enterprise Edition is active and an administrator switches AI off. In :menu[Administration > Settings > Access and security], the **Single Sign-On (SSO)**, **Login history** and **SCIM provisioning** cards say that they require the Enterprise Edition; the administrator's AI switch has no effect on these three. Everything else that exists stays readable, and nothing you prepare, such as users, groups, AI providers or platform connections, is lost when the edition changes.
+In the Community Edition, the locked areas stay in the menu with a lock, and hovering one says why. A creation button opens **Activate Enterprise Edition to unlock AI**, which lists the two ways to activate it with **Start free trial** and **Contact sales**. The integration catalog is the exception: a card opens its setup, and only an A2A card opens that dialog. On the home dashboard, the notice **AI is not activated - this deployment runs Community Edition** has a close button: once closed, it stays closed for that person, on every device. **Fleets** opens on a notice that fleets need the agentic AI license: the fleets are kept, and listed again once the Enterprise Edition is back. **Value** opens on "Value is part of Enterprise Edition." with the same two buttons. Both stay open when the Enterprise Edition is active and an administrator switches AI off. In :menu[Administration > Settings > Access and security], the **Single Sign-On (SSO)**, **Login history** and **SCIM provisioning** cards say that they require the Enterprise Edition; the administrator's AI switch has no effect on these three. Everything else that exists stays readable, and nothing you prepare, such as users, groups, AI providers or platform connections, is lost when the edition changes.
 
 ## Activate the Enterprise Edition
 
@@ -56,7 +57,7 @@ A license is refused when it was not issued by Filigran for XTM One, or has ende
 A license carries two things, and never switches a capability on or off:
 
 - **Agentic capacity**: how many agentic executions the deployment may run per day, per month and per year. One agentic execution is one complete request: a chat turn, an assignment run, a background task, however many agents and tools it involves. The card lists the capped periods under **Agentic capacity**, such as `50k / year`; a period the license sets no ceiling for is left out, and the card reads **Unlimited** when none is capped.
-- **Sub-Licenses**: the OpenCTI, OpenAEV and OpenCRQ instances the license also puts in Enterprise Edition, by instance or **Global** for every instance of that module. Each gets its Enterprise Edition from XTM One when it registers.
+- **Sub-Licenses**: the OpenCTI, OpenAEV and OpenCRQ instances the license also puts in Enterprise Edition, by instance or **Global** for every instance of that module. A license issued from 17 November 2026 puts every instance of the three in Enterprise Edition, whatever its Sub-Licenses. Each gets its Enterprise Edition from XTM One when it registers.
 
 ::screenshot{id=xtm-one-editions-license-card alt="The Enterprise License card with its Enterprise Edition badge: the organization Filigran, a Standard license that expires on Dec 1, 2026, read from an environment variable, an agentic capacity of 50k a year, and OpenCTI, OpenAEV and OpenCRQ as Global sub-licenses."}
 

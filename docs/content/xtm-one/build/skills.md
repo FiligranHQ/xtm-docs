@@ -1,17 +1,17 @@
 ---
 title: Teach agents a procedure with skills
-description: Package a method as a skill, from a URL, pasted text or a package, attach it to agents that load it when a task calls for it, keep it up to date, and duplicate one to adapt it.
+description: Package a method as a skill, attach it to agents that load it when a task calls for it, keep it up to date, add your organization's notes to a built-in one, and duplicate one to adapt it.
 doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-14
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/skills/
 ---
 
-A skill is a written procedure an agent follows for one kind of task: writing a detection rule, building a STIX bundle, drafting in a house style. You write it once as a Markdown file (a `SKILL.md`, in the open [Agent Skills](https://agentskills.io) format), attach it to the agents that need it, and each agent loads its full text only when a task calls for it. Ten attached skills cost an agent ten short catalog entries, not ten full procedures. This page adds a skill, attaches it, keeps it current and adapts a copy of one; how skills sit beside prompts, knowledge bases and tools is in [What agents are made of](/xtm-one/concepts/agents/).
+A skill is a written procedure an agent follows for one kind of task: writing a detection rule, building a STIX bundle, drafting in a house style. You write it once as a Markdown file (a `SKILL.md`, in the open [Agent Skills](https://agentskills.io) format), attach it to the agents that need it, and each agent loads its full text only when a task calls for it. Ten attached skills cost an agent ten short catalog entries, not ten full procedures. This page adds a skill, attaches it, keeps it current, adds your organization's notes to a built-in one and adapts a copy of one; how skills sit beside prompts, knowledge bases and tools is in [What agents are made of](/xtm-one/concepts/agents/).
 
 ::diagram{id=xtm-one-build-skills-loading}
 
@@ -26,7 +26,7 @@ A platform engineer can cap how much one load returns and how many skills one ru
 ## Before you start
 
 - Skills are an AI area: the platform runs the Enterprise Edition and AI is switched on. Without the Enterprise Edition, **Add Skill** opens the Enterprise Edition notice; with AI switched off, it is disabled.
-- Any user can create a private skill. Only an administrator can make it **Company-managed skill** (shared with all users, editable by administrators only).
+- Any user can create a private skill. Only an administrator can make it **Company-managed skill** (shared with all users, editable by administrators only), and only an administrator writes the **Organization notes** of a built-in skill.
 - Sharing a skill with a group or with people takes the **Share with groups and people** capability, from a role of one of your groups; see [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Add a skill
@@ -71,7 +71,7 @@ A skill's page has five tabs:
 | Tab | What it is for |
 | --- | --- |
 | **Catalog** | Name, description, compatibility, tags, the URL and its credential, the **License**, and two switches. **Enabled** off: the skill is no longer given to any agent, at once, even in a running conversation. **Hide from chat**: stored with the skill, it changes nothing in this version; the skill is given to its agents in chats as elsewhere. |
-| **Instructions** | The `SKILL.md`, rendered, and **Edit** to change it. |
+| **Instructions** | The `SKILL.md`, rendered, and **Edit** to change it. A built-in skill has no **Edit**: its **Organization notes** card, above the instructions, holds what your organization adds (see [Add organization notes to a built-in skill](#add-organization-notes-to-a-built-in-skill)). |
 | **Resources** | The custom tools the package created. |
 | **Versioning** | Every version of the skill, numbered. A version is written each time the content, the description or the compatibility changes, whoever changes it: an edit, a refresh from the URL, a package import, or an agent such as the General Assistant. Select two and click **Compare** to see what changed, **Side by side** or **Unified**, **Rollback** to an earlier one (the current content is kept as a version), or, as an administrator, **Lock version** to protect a version from deletion. |
 | **Activity** | The runs of the agents the skill is attached to, in a table (**Run**, **Status**, **Type**, **Agent**, **Started**, **Duration**), newest first. Filter them by status on the toolbar (**Running**, **Awaiting input**, **Completed**, **Failed**, **Cancelled**) or search them; click a row to open the run. |
@@ -95,20 +95,47 @@ The SOC of Grand Meridian Hotels writes detection rules for what the CTI team le
 She attaches it to **Night shift triage**, unpinned. When Paul Garnier asks at 02:00 for a rule detecting the PowerShell loader Velvet Harbor ran on 9 January 2026, the trace shows the agent loading **Write a Sigma rule**, and the rule follows the team's conventions.
 :::
 
+## Add organization notes to a built-in skill
+
+The skills XTM One ships, such as **Domain Investigation** or **IP Investigation**, are built-in: each release rewrites their instructions, so nobody edits them, administrators included. An administrator adds the organization's notes instead, as on a built-in agent (see [The agent's page](/xtm-one/build/agents/#the-agent-s-page)): conventions every agent reads right after the product's instructions when it loads the skill, under the heading `Organization notes (set by this organization's administrators)`. They add to the instructions, never replace them, and each release keeps them.
+
+:::steps
+1. Open :menu[Agent Studio > Skills] and open the built-in skill.
+2. Open the **Instructions** tab. The **Organization notes** card sits above the product's instructions.
+3. Write your conventions in the card, up to 4,000 characters: what to leave alone, who owns what, how to name things.
+4. Click **Save**. **Organization notes saved** confirms it, and every agent that loads the skill from then on reads them.
+:::
+
+::screenshot{id=xtm-one-build-skills-organization-notes alt="The Instructions tab of the built-in skill Domain Investigation, marked Company-managed and Read-only: above the product's instructions, the Organization notes card holds Grand Meridian's three conventions, its own domains never reported, lookalikes sent to the CTI team, TLP:AMBER at most."}
+
+Everyone else sees the notes on the same card, read-only, or **No organization notes yet.** To remove them, empty the card and click **Save**. The notes are not part of the skill's content: saving them writes no version in **Versioning**. Each save is recorded in :menu[Administration > Audit logs]. An administrator can also ask the General Assistant to write them, or to turn the skill's **Enabled** or **Hide from chat** switch off or on, which the **Catalog** tab of a built-in skill does not offer; it refuses any other change to a built-in skill.
+
+:::example[Tell the investigation skill which domains are Grand Meridian's]
+Camille Roux's agent, made from the **Intrusion Analyst** template, loads the built-in skill **Domain Investigation** whenever she asks about a domain. Its instructions tell the agent to set aside the organization's own infrastructure, without knowing which domains are Grand Meridian's. Hélène Marchetti, CISO and XTM One administrator, opens the skill's **Instructions** tab and writes in **Organization notes**:
+
+```text
+- Our own domains are never indicators: grand-meridian.example and its subdomains. Say so and stop.
+- A lookalike of a Grand Meridian domain (a swapped letter, an added word such as booking or vpn) goes to the CTI team at once, with its registration date.
+- Keep the summary at TLP:AMBER at most, and never paste a guest's name or a booking number.
+```
+
+She clicks **Save**. When Camille asks about `booking.grand-meridian.example`, the agent answers that it is a Grand Meridian domain instead of investigating it. The next release rewrites the instructions of **Domain Investigation** and keeps Hélène's notes.
+:::
+
 ## Adapt a copy of a skill
 
-A built-in skill is read-only, and so is a skill shared with you read-only. To change one for your own needs, duplicate it: the copy is a personal skill you edit freely, and the original does not change. Any skill you can open can be duplicated.
+The instructions of a built-in skill are read-only, and so is a skill shared with you read-only. To change one for your own needs, duplicate it: the copy is a personal skill you edit freely, and the original does not change. Any skill you can open can be duplicated.
 
 :::steps
 1. On the skill's page, click **Duplicate**. The **Duplicate skill** dialog opens.
 2. Keep or change the **Name**. Left empty, the copy is named `Copy of` followed by the original's name.
-3. Optionally, pick a fleet you manage in **Use the copy in a fleet**. The agents of that fleet that use the original switch to the copy, each with its **Always load this skill** pin as it was. Agents outside the fleet, and the fleet's agents you cannot edit, keep the original. Leave **No fleet: keep every agent on the original skill** to attach the copy yourself later.
+3. Optionally, pick a fleet you manage in **Use the copy in a fleet**. The fleet's member agents that use the original switch to the copy, each with its **Always load this skill** pin as it was. The agents only connected to the fleet, the agents outside it, and the member agents you cannot edit keep the original. Leave **No fleet: keep every agent on the original skill** to attach the copy yourself later.
 4. Click **Duplicate**. The copy's page opens; under its name, **Forked from** links to the original and gives the version copied. The confirmation counts the agents switched to the copy, and those you could not edit.
 :::
 
 ::screenshot{id=xtm-one-build-skills-duplicate alt="The Duplicate skill dialog of the skill write-a-sigma-rule: the Name field holding Copy of write-a-sigma-rule, and Use the copy in a fleet on No fleet: keep every agent on the original skill, above the Duplicate button."}
 
-The copy takes the original's instructions, description, compatibility, license, tags and bundled files, and starts its own history at version 1 in **Versioning**. It does not take the URL nor its GitHub credential: a copy of a skill made from a URL is never fetched again, so a refresh never overwrites your edits, and the platform never changes the copy of a built-in skill. The copy is private until you share it. A skill from a URL whose content was never fetched cannot be duplicated yet: **Refresh** it first.
+The copy takes the original's instructions, description, compatibility, license, tags and bundled files, and starts its own history at version 1 in **Versioning**. It does not take the URL nor its GitHub credential: a copy of a skill made from a URL is never fetched again, so a refresh never overwrites your edits, and the platform never changes the copy of a built-in skill. The copy of a built-in skill does not take its organization notes either: write what you need into the copy's instructions. The copy is private until you share it. A skill from a URL whose content was never fetched cannot be duplicated yet: **Refresh** it first.
 
 :::example[A copy of the Sigma method for the booking servers]
 **Write a Sigma rule** is shared with the SOC read-only, and its log source is the workstations of the front desks. Paul Garnier needs rules for the Linux servers of the booking platform. On the skill's page he clicks **Duplicate**:

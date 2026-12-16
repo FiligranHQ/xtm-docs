@@ -45,7 +45,8 @@ Send the secret in one of these headers. A request with none of them is refused 
 | `X-Webhook-Token` | The secret, as it is. The first choice for any new sender |
 | `X-Webhook-Secret` | The same, under the name the **Webhook secret** label suggests |
 | `Authorization` | `Bearer` followed by a space and the secret, for senders that only offer standard authentication fields |
-| `X-OpenCTI-Token` | The original name, still accepted so that existing senders keep working. Use one of the names above for anything new |
+
+XTM One no longer reads `X-OpenCTI-Token`, the original name of the header: a sender that still uses it alone is refused with `401`. Rename its header `X-Webhook-Token`.
 
 A sender that can compute an HMAC can sign the body instead and keep the secret off the wire: put the hexadecimal HMAC-SHA256 of the raw body, keyed with the secret, in `X-Signature`. The signatures of GitHub and Slack webhooks are recognized too.
 

@@ -11,7 +11,7 @@ owner: docs-suite
 last_reviewed: 2026-12-06
 ---
 
-At the end of this journey, XTM One knows who you are, what you can lose and what you run. The CTEM loop weighs every signal against this context: a vulnerability on a software nobody runs stays a signal, the same vulnerability on an internet-facing asset that serves a primary asset opens a case. Two places hold the context. The organization profile, in Settings, says who you are and what an hour and a loss cost you. The inventory, under CTEM, says what you run, where it comes from and what it serves. The steps below are the pages to follow, in order; the [CTEM loop journey](/workflows/ctem-loop/) takes the signal from there to the fix.
+At the end of this journey, XTM One knows who you are, what you can lose and what you run. The CTEM loop weighs every signal against this context: a vulnerability on a software nobody runs stays a signal, the same vulnerability on an internet-facing asset that serves a primary asset opens a case. Two places hold the context. The organization profile says who you are, in Settings, and what an hour and a loss cost you, in the cases configuration. The inventory, under CTEM, says what you run, where it comes from and what it serves. The steps below are the pages to follow, in order; the [CTEM loop journey](/workflows/ctem-loop/) takes the signal from there to the fix.
 
 ::diagram{id=journey-ctem-organization-context}
 
@@ -44,7 +44,7 @@ The story: Grand Meridian Hotels, a hotel group with a public booking site and o
 
 Open :menu[Administration > Settings > Organization]. The profile is versioned: each save writes a new version, and the line under the title gives its number and save date. The **Identity** card holds the sector, the regions of operation and the size of the organization.
 
-The **Risk and response** tab holds the money the loop weighs. In **Risk appetite and costs**, the **Currency of the amounts** comes first, then the **Loaded hourly rate**, the **Risk tolerance per scenario** and the **Escalation threshold**, each an amount in that currency. The relevance of a signal is computed against this context, and the hourly rate turns the time saved by resolved work into the [value count](/xtm-one/use/value/) of XTM One ([step 1](/xtm-one/administer/organization-profile/)).
+The money the loop weighs sits in the cases configuration: open :menu[CTEM > Cases], click **Configuration**, then the **Validation & Risk** tab. In **Risk appetite and costs**, the **Currency of the amounts** comes first, then the **Loaded hourly rate**, the **Risk tolerance per scenario** and the **Escalation threshold**, each an amount in that currency. The relevance of a signal is computed against this context, and the hourly rate turns the time saved by resolved work into the [value count](/xtm-one/use/value/) of XTM One ([step 1](/xtm-one/administer/organization-profile/)).
 
 ### The sources say where the inventory comes from
 
@@ -54,7 +54,7 @@ Open :menu[CTEM > Inventory] and click **Sources**. The **Sources and syncs** ta
 
 ### Asset matching merges the records of several sources into one asset
 
-Under the table, the **Asset matching** card gives the **Identifiers, most reliable first**: the ordered list of the identifiers that merge two records into one asset, from the serial number down to the hostname. Two records with different values of an earlier identifier never merge on a later one, and the IP address never merges by itself. **Source of each field** then says which source wins for each field ([step 2](/xtm-one/use/ctem-inventory/#choose-how-records-merge)).
+Under the table, the **Asset matching** card gives the **Identifiers, most reliable first**: the ordered list of the identifiers that merge two records into one asset, from the serial number down to the hostname. Two records with different values of an earlier identifier never merge on a later one, unless that identifier is the MAC address: it merges on a shared value and never blocks a merge. An administrator can still merge two records by hand. The IP address never merges by itself. **Source of each field** then says which source wins for each field ([step 2](/xtm-one/use/ctem-inventory/#choose-how-records-merge)).
 
 ### The inventory says what you run
 
@@ -66,7 +66,8 @@ The tabs of :menu[CTEM > Inventory] each have their own address:
 | **Asset groups** | The groups of assets, such as a data center or a business unit, with their members |
 | **Software** | Every software the assets run; search a product to see its versions, the assets that run it and the sources that reported it |
 | **Business** | The primary assets and business services, with their criticality and the number of assets linked to them, read from OpenCRQ; the shipped products; the tracked organizations |
-| **Exposure policy** | The rules the CTEM loop applies: owned domains and the outside lens, the prioritization policy, the intelligence policy, the evidence health |
+
+The rules the CTEM loop applies, the owned domains and the outside lens, the prioritization policy, the intelligence policy and the evidence health, sit on the **Exposure policy** tab of the cases configuration: open :menu[CTEM > Cases], then click **Configuration**.
 
 Click an asset to read everything known about it, its sources and the software it runs ([step 3](/xtm-one/use/ctem-asset/)). The **Business** tab is where a primary asset meets the assets that support it: open one to read its supporting assets ([step 4](/xtm-one/use/ctem-primary-asset/)). The organizations you follow sit beside it ([step 5](/xtm-one/administer/tracked-organizations/)).
 
@@ -74,7 +75,7 @@ Click an asset to read everything known about it, its sources and the software i
 
 So a plain question has an answer: do we run this software, in which versions, and where. When a vulnerability names a software, type its name in **Search software by name or vendor** on the **Software** tab and open its row. The page lists its **Versions**, the assets it is **Installed on** and the **Sources** that reported it: the loop reads the same page to know which assets a signal reaches ([step 6](/xtm-one/use/ctem-software/)).
 
-Each signal then goes through the scope gate against this context: it stays **Unmatched**, goes to the **Watchlist**, or opens or joins a case.
+Each signal then goes through the scope gate against this context: it stays **Unmatched**, is **Discarded**, goes to the **Watchlist**, or opens or joins a case.
 
 ## The steps
 

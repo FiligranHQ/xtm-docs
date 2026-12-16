@@ -19,7 +19,7 @@ A prompt is a piece of instruction text you write once and reuse: a person inser
 
 - Prompts are an AI area: the platform runs the Enterprise Edition and AI is switched on. Otherwise :menu[Agent Studio > Prompts] stays listed but marked unavailable. Without the Enterprise Edition, **Add Prompt** opens the Enterprise Edition notice; with AI switched off, it is disabled.
 - Any user can create a private prompt. Only an administrator can make it **Company-managed prompt** (shared with all users, editable by administrators only).
-- Sharing a prompt with a group or with people takes the **Share with groups and people** capability, from a role of one of your groups. The built-in `Default` role holds every capability; see [How access works in XTM One](/xtm-one/concepts/access/).
+- Sharing a prompt with a group or with people takes the **Share with groups and people** capability, from a role of one of your groups. The built-in `Default` role, which every account gets through the `All users` group, carries it; see [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Create a prompt
 
@@ -27,7 +27,7 @@ A prompt is a piece of instruction text you write once and reuse: a person inser
 1. Open :menu[Agent Studio > Prompts] and click **Add Prompt**. The **Create Prompt** page opens.
 2. Fill **Prompt Name** and, optionally, **Tags**. The name is what people pick in the chat and on an agent, so say what the prompt does.
 3. In **Description**, say when to use the prompt. It shows under the name in the chat picker.
-4. Write **Prompt Content**. To reuse a stored value, such as an email address, click **Variable** above the field and pick it: the editor inserts a reference that is replaced by its value when the prompt is used (see [Store values agents reuse in variables](/xtm-one/build/variables/)).
+4. Write **Prompt Content**. To reuse a stored value, such as an email address, click **Variable** above the field and pick it: the editor inserts a reference that is replaced by its value when an agent the prompt is attached to runs. Inserted in a chat message, the reference stays as written (see [Store values agents reuse in variables](/xtm-one/build/variables/)).
 5. As an administrator, turn on **Company-managed prompt** to offer the prompt to everyone. When the prompt references variables that would reach new people, a confirmation lists them first.
 6. Click **Create Prompt**. The prompt's page opens on **Overview**.
 :::
@@ -56,7 +56,7 @@ A prompt's page has four tabs:
 | --- | --- |
 | **Overview** | The **Agents Using** count, the description, the tags and a **Content Preview**. Read the count before an edit: for an administrator, it is the number of agents whose behavior changes with it; anyone else counts only the agents they can see. |
 | **Configuration** | Edit the name, description, tags and content, **Hide from chat**, and the sharing. **Commit message for content change (optional)** records why the wording changed. |
-| **Versioning** | Every saved content as a numbered version. Select two to **Compare** them, **Side by side** or **Unified** in one column, **Rollback** to an earlier one (the current content is kept as a version), or **Lock version** to protect a version from deletion. |
+| **Versioning** | Every saved content as a numbered version. Select two to **Compare** them, **Side by side** or **Unified** in one column, or, if you can edit the prompt, **Rollback** to an earlier one (the current content is kept as a version). An administrator can also **Lock version** to protect a version from deletion. |
 | **Activity** | The runs of the agents that carry the prompt, with their **Status**, **Agent**, **Started** and **Duration**. Filter them by status in the toolbar, and click a run to open it: after an edit, check that the next runs completed. |
 
 Sharing a prompt with a group or with people, transferring its ownership and the read-only states are the same for every resource: see [Share agents and resources](/xtm-one/build/sharing/).

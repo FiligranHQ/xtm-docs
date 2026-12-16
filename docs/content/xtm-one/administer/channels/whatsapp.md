@@ -68,6 +68,8 @@ The app needs the `whatsapp_business_messaging` permission to send and receive m
 
 Whitelist entries are phone numbers for direct conversations and group identifiers for groups. With **Publish** on, the agent can send a text message or a decision as reply buttons, send an approved template, send a file of the conversation, mark a message as read, and react with an emoji. When no whitelist restricts the bot, it can also download a media it received.
 
+A decision with more than ten options, or with an option answered by a typed value, cannot be carried by reply buttons. WhatsApp then receives the decision as text, with a link to answer it in XTM One.
+
 ## What is different on WhatsApp
 
 - **No mentions.** The Cloud API does not report @mentions, so with **Only when mentioned** on, the bot stays silent in groups. Leave it off, on the bot and on the agent, and scope groups with the receive whitelist. For the same reason `/stop` mutes a group for the full seven days.

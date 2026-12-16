@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [executive, soc-manager, cti-lead]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-14
 migrated_from:
   - xtm-one:/usage/home-dashboard/
 ---
@@ -30,15 +30,18 @@ Above it, notices say what waits for a person, and go away once it is done:
 - the work items waiting for you, naming the one waiting longest: **Review** opens it, or the **Waiting for me** view of :menu[Work > Tasks] when several wait;
 - a missing default model or AI provider, with **Configure** or **Configure AI Models** for an administrator;
 - knowledge base documents that failed to index, or that are being indexed again, with **View Docs**;
+- the agents you may edit that hold a deprecated handover: a handover to an agent they no longer reach stays inactive until that agent is shared back. The notice names up to five agents, each linking to its page; **Review** opens the agent when there is one;
 - for an administrator, the critical findings open in Platform Health, naming the most recent: **Review** opens Platform Health;
 - an integration of yours that shares your personal OAuth credentials: **Stop sharing** opens it, and its cross, **Keep sharing**, closes the notice on every device;
-- in the Community Edition, **AI is not activated - this deployment runs Community Edition**, with **Start free trial**, **Contact sales** and, for an administrator, **Activate**.
+- in the Community Edition, **AI is not activated - this deployment runs Community Edition**, with **Start free trial**, **Contact sales** and, for an administrator, **Activate**. Its cross closes it for good, on every device.
 
-The command center reads CTEM data: it shows to administrators and to the members of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+The command center reads CTEM data: it shows to administrators and to the members of a group whose role carries a CTEM capability, such as **View CTEM signals**. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 
-An XTM One administrator gets **Set up the CTEM loop** next to **Start chatting** while no CTEM work runs: neither the CTEM loop fleet nor a fleet the page shows has an automation on. It opens the guided setup, from the organization profile to the first case: see [Set up the CTEM loop](/xtm-one/build/fleets/#set-up-the-ctem-loop). Its cross hides it from the command center for good, on every device; the setup stays on the page of the CTEM loop fleet.
+An XTM One administrator gets **Set up the CTEM loop** next to **Start chatting** while no CTEM work runs: neither the CTEM loop fleet nor a fleet the page shows has an automation on. The Community Edition leaves it out, since the same place offers **Start free trial** and **Activate License**; the setup stays on the page of the CTEM loop fleet. It opens the guided setup, from the organization profile to the first case: see [Set up the CTEM loop](/xtm-one/build/fleets/#set-up-the-ctem-loop). Its cross hides it from the command center for good, on every device; the setup stays on the page of the CTEM loop fleet.
 
 An administrator also reads whether the organization context is complete. **Set up your organization context** says the analysis and its qualitative score need it: primary assets, software, sector and risk priorities. **Your organization context is incomplete** names the missing fields. **Set up organization context** or **Complete organization context** opens :menu[Administration > Settings > Organization]. The cross of the notice hides it, on every device, until another field goes missing.
+
+A stage page and the full briefing tell every reader the same: **No organization context**, or **Organization context incomplete** with the missing fields, since the analysis is less sharp without them. There, only an administrator gets the button and the cross, and closing the notice on either page or on the dashboard closes it on all of them.
 
 ### When AI cannot run
 
@@ -66,7 +69,7 @@ Click the posture, in its ring or in the row, to read **How the Exposure Posture
 
 Each average is renormalized over the stages that have a score, so a stage with no connected module never lowers it. The weights depend on the vertical. Without an organization context, the dialog says to add it in Settings. Both scores read on one scale: under 40 is critical, then at risk, fair, good, and strong from 90. In a narrow overview, the score becomes a chip that opens the same dialog.
 
-The exposure data is collected once a day. **Last synced** says when, and when the next sync comes; **Syncing...** shows while the posture is computed again. **Force sync** fetches it again now, for you. **Start chatting** opens the chat. Under it, the pills of OpenCTI, OpenAEV, OpenCRQ and the XTM Hub give the edition, health and version of each; click one to open it. OpenCRQ shows **Soon** until an OpenCRQ instance registers.
+The exposure data is collected once a day. **Last synced** says when, and when the next sync comes; **Syncing...** shows while the posture is computed again. **Force sync** fetches it again now, for you. **Start chatting** opens the chat. Under it, the pills of OpenCTI, OpenAEV, OpenCRQ and the XTM Hub give the edition, health and version of each; click one to open it. A module not connected yet, OpenCRQ included, shows **Connect OpenCRQ** or the like, which opens the steps to connect it.
 
 ## Set the context of the dashboard
 
@@ -91,7 +94,14 @@ Hover a column to read every figure. A stage with no connected module gives a li
 
 Click a column to open the stage's page. Its header gives the **Stage score** and the score in your **Organization** context, with **Back to Command Center**. **History** draws the scores over **30 days** or **90 days**. The **AI assessment** is the stage analyst agent's reading of the stage. When AI can run, it is written again on your visit once it is more than 7 days old, marked **Out of date** meanwhile. Opening the dashboard does the same for every covered stage. **Refresh** writes it now, and **Follow up in chat** continues it in a conversation. The stage analysts are members of the CTEM loop fleet: while that fleet is paused, or the stage's analyst agent is turned off, the assessment is not written again, and the one on screen stays.
 
-The last column, **Governance & Risk**, sets your exposure posture against its target. It gives the two scores of the posture, measured and in your organization context, their change, and the posture target of the organization profile, or "No posture target yet". Once an OpenCRQ instance is registered, **Open in OpenCRQ** opens it, for the risk priced in money. Click the column to open the **Governance & Risk** page: see [Follow your exposure posture against its target](/xtm-one/use/governance/).
+A refresh of the stage assessment can fail on your access to a module: OpenCTI or OpenAEV refused your account while it read the stage, and it could not score it. The stage page then keeps the earlier assessment, without **Out of date**, and a line above it says why:
+
+- your account lacks a permission in the module named, when the module answered that the action is forbidden: ask an administrator of that module;
+- sign in to the module named once, then regenerate, when the module did not accept your account at all.
+
+A stage card added with **Add a widget** says the same in a shorter line, such as "Last refresh failed: sign in to OpenAEV once, then regenerate."
+
+The last column, **Governance & Risk**, sets your exposure posture against its target. It gives the two scores of the posture, measured and in your organization context, their change, and the posture target of the organization profile, or "No posture target yet". Once an OpenCRQ instance is registered, **Open in OpenCRQ** opens it, for the risk priced in money. Click the column to open the **Governance & Risk** page: see [Follow your exposure posture against its target](/xtm-one/use/governance/). The **Governance & Risk** card that **Add a widget** offers on its own gives **Open Governance & Risk**, and **Open in OpenCRQ**, or **Connect OpenCRQ** while no OpenCRQ instance is registered.
 
 ## Read your briefing
 
@@ -140,7 +150,7 @@ While none of these rows is tailored to the organization profile, **These action
 | **Validated** | The signals confirmed as a real exposure, confirmed or in a case. The others drop, as "to validate or on the watchlist" |
 | **In an open case** | The signals of a case still worked. The confirmed signals with no case yet and those of a closed case drop, as "confirmed, no open case" |
 
-The "i" beside the title, **How the exposure funnel is counted**, gives these definitions. **By source**, the default, **By lens** and **By signal type** split the band of the funnel by the source, the lens or the signal type of the signals: hover a band to read its count. Click a stage to open :menu[CTEM > Signals] on the signals it counts. The funnel ends on the **Open cases**, split into those **Waiting for decision** and those in work, with the closed cases beside: these count cases, not signals, since several signals share one case. Click one to open the list of cases. With no signal yet, the widget reads "No signal yet: connect a signal source and the funnel fills as signals come in.", with **Signal sources**, which opens the integrations of **Signals configuration**. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/).
+The "i" beside the title, **How the exposure funnel is counted**, gives these definitions. **By source**, the default, **By lens** and **By signal type** split the band of the funnel by the source, the lens or the signal type of the signals: hover a band to read its count. Click a stage to open :menu[CTEM > Signals] on the signals it counts. The funnel ends on the **Open cases**, split into those **Waiting for decision** and those in work, with the closed cases beside: these count cases, not signals, since several signals share one case. Click one to open the list of cases. With no signal yet, the funnel keeps its stages, each at 0, around a dashed outline, and its header reads **No signal yet** with **Connect a signal source**, which opens the **Sources** tab of **Signals configuration**. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/).
 
 **Number tiles**, under the briefing, gives four figures, each with its context and its change against the period before. Click a tile to open the list it counts:
 
@@ -153,20 +163,20 @@ The "i" beside the title, **How the exposure funnel is counted**, gives these de
 
 The figures come from the cases and from the signal counts. Through the API, `GET /api/v1/ctem-signals/counts` counts the signals you can see, grouped by the dimensions you name in `group_by`, from the time you set in `recorded_since`.
 
-**Prioritization funnel**, which **Add a widget** offers, narrows the vulnerabilities OpenCTI knows down to the cases open on them, one layer at a time. The layers go from the known vulnerabilities to those relevant to you, exploitable, exposed, with a business impact, and left after your policy. Each layer gives its count: click it to open its list in OpenCTI, or the cases. **Exposed** keeps the vulnerabilities found on an asset not proven unreachable, by an OpenAEV finding or by the software the asset runs, when that software is listed in the **Software** tab of :menu[CTEM > Inventory]. Hover it to read what each source found, such as "Found by: OpenAEV findings: 3, Software inventory: 10". A layer not configured yet is left out of the widget and counted under it, such as "2 layers not configured". On the **Prioritization** stage, it says **Not configured**, and its link opens :menu[CTEM > Inventory] on the tab and card that set it:
+**Prioritization funnel**, which **Add a widget** offers, narrows the vulnerabilities OpenCTI knows down to the cases open on them, one layer at a time. The layers go from the known vulnerabilities to those relevant to you, exploitable, exposed, with a business impact, and left after your policy. Each layer gives its count: click it to open its list in OpenCTI, or the cases. **Exposed** keeps the vulnerabilities found on an asset not proven unreachable, by an OpenAEV finding or by the software the asset runs, when that software is listed in the **Software** tab of :menu[CTEM > Inventory]. Hover it to read what each source found, such as "Found by: OpenAEV findings: 3, Software inventory: 10". A layer not configured yet is left out of the widget and counted under it, such as "2 layers not configured". On the **Prioritization** stage, it says **Not configured**, and its link opens the tab and card that set it:
 
-| Link | Opens, in :menu[CTEM > Inventory] |
+| Link | Opens |
 | --- | --- |
-| **Add your software** (relevant to you, and the cases) | The **Software** tab |
-| **Add your assets and exposure** (exposed) | The **Assets** tab |
-| **Map primary assets to assets** (business impact) | The **Business** tab, on **Primary assets and business services** |
-| **Set a prioritization policy** (after policy) | The **Exposure policy** tab, on **Prioritization policy** |
+| **Add your software** (relevant to you, and the cases) | The **Software** tab of :menu[CTEM > Inventory] |
+| **Add your assets and exposure** (exposed) | The **Assets** tab of :menu[CTEM > Inventory] |
+| **Map primary assets to assets** (business impact) | The **Business** tab of :menu[CTEM > Inventory], on **Primary assets and business services** |
+| **Set a prioritization policy** (after policy) | The **Exposure policy** tab of the **Configuration** of :menu[CTEM > Cases], on **Prioritization policy** |
 
 On the stage, the "i" next to a layer with no count says why, such as "OpenCTI did not answer this count at the last read. It is read again at the next refresh." The count of vulnerabilities that need action, above the funnel, is never lower than what the open cases carry, even when a layer could not be read.
 
 The widget ends with the open cases, then **In a case**: the vulnerabilities an open case carries, and how many cases were resolved in the last 30 days. Both open the list of cases. **Open Prioritization** opens the stage. Without OpenCTI, the widget shows a sample.
 
-**Cases** counts the cases you can see, by status, on one bar. Hover a segment to read its count and share, and click a status to open the list of cases on it; **Open Cases** opens them all. To work on them, see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/). The widget also says how many cases are overdue, how many accepted risks expire within 14 days, and how many wait for a decision. Cases appear when open issues on your software share a fix. While there is no case, no organization profile was ever saved and OpenAEV is not connected, the widget is replaced by **Build cases from your software**: **Add software** opens the **Software** tab of :menu[CTEM > Inventory], **Connect OpenAEV** opens the dialog that connects it, and the cross closes the row.
+**Cases** counts the cases you can see, one row per status, the **Open cases** then the **Closed cases**, each with its count and a thin bar of its share of every case. Click a status to open the list of cases on it; **Open Cases** opens them all. To work on them, see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/). Under the rows, a link opens the case that waits longest for a decision, such as "Waiting for a decision: 3, oldest 2 d". Two more links count the overdue cases and the accepted risks that expire within 14 days, each opening the list on them. With no case yet, every status reads 0: the **Exposure funnel** says how signals come in.
 
 ## Read the coverage and the stats
 

@@ -47,11 +47,11 @@ The priority is the more urgent of the severity of the signal and of the issues 
 
 A priority rises with new issues, and never drops while they stay open. Each priority gives the case a service-level agreement (SLA) the prioritization policy does not change: 24 hours for **Critical**, 72 hours for **High** and 30 days for **Medium**.
 
-A case a signal opens also carries the severity of the CTEM loop, P1, P2 or P3, which the scope gate computes from the criticality of what the signal reaches and from how many lenses saw it: a critical asset seen by one lens is P2, by two lenses P1. The prioritization policy gives each severity its SLA, which sets the case's due date: by default 24 hours for P1, 72 hours for P2 and 30 days for P3. When the loop takes up the open cases nobody works yet, it takes them P1 first, then the soonest SLA. A ticket the loop opens maps the severity to the priority of the ticketing system: see [Set the risk appetite and the case sync](/xtm-one/administer/organization-profile/#set-the-risk-appetite-and-the-case-sync).
+A case a signal opens also carries the severity of the CTEM loop, P1, P2 or P3, which the scope gate computes from the criticality of what the signal reaches and from how many lenses saw it: a critical asset seen by one lens is P2, by two lenses P1. The prioritization policy gives each severity its SLA, which sets the case's due date: by default 24 hours for P1, 72 hours for P2 and 30 days for P3. When the loop takes up the open cases nobody works yet, it takes them P1 first, then the soonest SLA. A ticket the loop opens maps the severity to the priority of the ticketing system, as the **Tickets behaviors** of the **Response** tab, behind the **Configuration** button of :menu[CTEM > Cases], set it.
 
 ### How cases stay up to date
 
-XTM One reads the issues again every 15 minutes by default. No screen sets this interval: an admin changes it through the organization profile API, in `cases_recompute.interval_minutes`, from 5 minutes to 24 hours. When you open the list after a longer time, it reads them for you. The top of the list shows when it was last updated, with the exact time on hover, or **Not computed yet**.
+XTM One reads the issues again every 15 minutes by default. No screen sets this interval: an admin changes it through the organization profile API, in `cases_recompute.interval_minutes`, from 5 minutes to 24 hours. When you open the list after a longer time, it reads them for you. The top of the list shows when it was last updated, with the exact time on hover.
 
 A read adds the new issues, and closes an issue only when your read shows it closed at the source. It never changes a status, an owner, a due date or a note. If OpenCTI or OpenAEV does not answer, a line names it with the time, and no case changes. Its link opens the integration.
 
@@ -61,8 +61,8 @@ When every issue of a case is closed, **System** resolves the case, unless its r
 
 - [Connect OpenCTI or OpenAEV](/xtm-one/build/integrations/) to XTM One, with your own access to it: XTM One reads the issues as you.
 - In :menu[CTEM > Inventory], list your software and the assets that run it, each with its criticality. The scope gate weighs the signals by them. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
-- Set the primary organization in the [organization profile](/xtm-one/administer/organization-profile/). Without it, the list stays empty.
-- To read cases, you need **View signals and cases**. To change them, you need **View and decide** or the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- The cases belong to your organization, which XTM One creates when it starts without one: they are recorded before anyone fills the [organization profile](/xtm-one/administer/organization-profile/).
+- To read cases, you need **View CTEM cases**. To change them, you need **Decide on CTEM cases** or the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - Cases call no model: they work with AI switched off, in every edition. Only the agents that update cases need the Enterprise Edition.
 
 ## Open the cases
@@ -72,7 +72,7 @@ When every issue of a case is closed, **System** resolves the case, unless its r
 2. The list opens on **Open**: the cases in **New**, **Analyzing**, **Waiting for decision**, **Remediating** and **Validating**. The other scopes are **Waiting for decision**, **Closed** and **All**, each with its count.
 3. Narrow the rows with **Mine**, **Unassigned**, **Overdue** or **Critical and high**, which combine. Type in **Search fix, product or version** to find a fix.
 
-::screenshot{id=xtm-one-ctem-cases-list alt="The Cases list of Hélène Marchetti on the Open scope: one Critical case, Upgrade Example Networks Example Edge Gateway to a fixed version, Unassigned, with the time of the last update and Group by at the top."}
+::screenshot{id=xtm-one-ctem-cases-list alt="The Cases list of Hélène Marchetti on the Open scope: one Critical case, Upgrade Example Networks Example Edge Gateway to a fixed version, owned by the SOC team, with the time of the last update and Group by at the top."}
 :::
 
 Each row gives the **Priority**, the **Fix**, the **Primary assets** it touches, whether an issue is in **KEV**, and the **Assets**. It also gives the **Owner**, the **Due** date, the date **Created**, the **Last change**, the **Status** and who the case **Waits on**. **To validate**, next to the priority of an open case, means the running version is not verified yet. The **Issues**, **Signals** and **Age** columns are hidden by default, and **Due** is hidden on a narrow screen. The rows are sorted by **Last change**, newest first, 25 per page, and you can export them as CSV. Click the **Priority** header to sort by priority instead. A saved view or a link that sets no sort also opens on **Last change**.
@@ -97,9 +97,17 @@ When no issue of your software is open, the list says **No open exposure on your
 - **Views** keeps the current list under a **Name of the view** when you click **Save view**. Views are saved in this browser only.
 - **Kanban view** shows every case as a card, in one column per status, or per CTEM phase when you group by phase. **List view** goes back to the rows.
 
+## Read the cases configuration
+
+The **Configuration** button of :menu[CTEM > Cases] opens the settings of the cases on one page. Every person who sees the cases reads it, and admins edit it. **Back to Cases** returns to the list. The page has three tabs:
+
+- **Exposure policy** holds the owned domains, the outside lens, and the prioritization, intelligence and evidence health policies. See [Business and exposure policy](/xtm-one/use/ctem-inventory/#business-and-exposure-policy).
+- **Validation & Risk** holds the validation sample groups, the risk appetite and costs, and the accepted risks. See [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated).
+- **Response** holds the routing of the cases and the ticketing: the default case owner, the fallback when no owner is found, the ticketing targets, and which cases open a ticket for each team.
+
 ## Take a case in hand
 
-Changing a case needs **View and decide** or the admin role. With **View signals and cases**, the case is read only.
+Changing a case needs **Decide on CTEM cases** or the admin role. With **View CTEM cases** only, the case is read only.
 
 In the list, select one or more cases, then click an action:
 
@@ -115,17 +123,16 @@ On the case page, **Start** opens **Start this case**: you become its owner if i
 
 When XTM One opens a case, it gives the case to the first owner it finds, in this order:
 
-1. The owner of the asset group that holds the most affected assets. The owners of the other affected groups are listed as **Also involved**.
-2. The owner of a primary asset that the case reaches.
-3. The default owner of the instance, the email a platform engineer sets in `CTEM_CASE_DEFAULT_OWNER`.
-4. A person who decides CTEM: an active member of a group with **View and decide** and **Notify the members of case decisions** on. Without such a group, an active admin. The first account created wins, and the bootstrap account of `ADMIN_EMAIL` only when it is the only one.
-5. Nobody: the case stays **Unassigned**.
+1. The owner that most affected assets of the case share. Each asset brings the owner set on it, else the owner of its smallest owned asset group.
+2. The default owner of the instance, the email a platform engineer sets in `CTEM_CASE_DEFAULT_OWNER`.
+3. A person who decides CTEM: the active members of the groups whose role carries **Decide on CTEM cases**. When only one such group exists, the case goes to that group as a team. Otherwise, an active admin gets it.
+4. Nobody: the case stays **Unassigned**.
 
-An owner written as an email gives the case to the active account of that email. An owner that names a platform group with an active member gives the case to the team. The case page then shows a team icon and the team name next to the owner: every member of the team sees the case as theirs. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem). The **Owner** of an asset never becomes the owner of a case: only the owners of the asset groups and of the primary assets do.
+A case has one owner: a team or a person. An owner written as an email gives the case to the active account of that email. An owner that names a platform group with an active member gives the case to the team. The case page then shows a team icon and the team name next to the owner: every member of the team sees the case as theirs. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem). The owner of an asset, set on its page or inherited from its group, routes the cases of that asset. See [Its owner](/xtm-one/use/ctem-asset/#its-owner).
 
-On the case page, the info button next to the owner opens **Why this owner**. It gives the reason, such as "Owner of the asset group Paris data center, which holds 3 of the 4 affected assets.", and the **Also involved** owners. "Set by a person." means that someone chose the owner. When no asset group or primary asset has an owner, it asks you to set an owner on the asset groups in :menu[CTEM > Inventory].
+On the case page, the info button next to the owner opens **Why this owner**. It gives the reason, such as "Owner of the asset group Paris data center, which holds 3 of the 4 affected assets." "Set by a person." means that someone chose the owner.
 
-An owner that a person sets or clears is kept: XTM One never routes that case again. Setting a person as owner also removes the team. The sweep of the cases gives an owner to the open cases that have none, and routes again the open cases whose owner XTM One chose. A case that went to the default owner, a CTEM decider or nobody is routed again only when the owners of the asset groups or primary assets change. The **History** records an owner only when the sweep changes it.
+An owner that a person sets or clears is kept: XTM One never routes that case again. The sweep of the cases gives an owner to the open cases that have none, and routes again the open cases whose owner XTM One chose. When it finds no owner, it keeps the current one. The **History** records an owner only when the sweep changes it.
 
 ### Follow the CTEM loop
 
@@ -224,7 +231,6 @@ The case page shows the fix as its title, with its status, its priority, **To va
 
 The cards count the **Open issues** and the **KEV** ones, the **Max CVSS** and the **Assets**:
 
-- On a closed case, the first card reads **Open at source**, with how the case closed, such as "Case closed as fixed" or "Case closed, risk accepted".
 - **Max CVSS** is the score of the case, or else the highest of the open issues you can see. XTM One reads the CVSS v4 score of an issue first, then v3, then v2. The card names the version and the source of the score, such as "CVSS v4 (OpenCTI), EPSS 94%", with the highest EPSS score of the case. Without a score but with an advisory severity, it reads that severity, such as "Severity: high (advisory)". Otherwise, it reads "-" with **Not scored**, or "Unknown: CVE facts not readable for you". The **Max CVSS** cells of the tables also give the version, such as "8.4 (v4)".
 - **Assets** counts the proven and the inferred primary assets, such as "1 proven primary asset, 2 inferred". When no asset matched, it gives what the case opened on, such as "No asset matched; opened on: Asset group".
 
@@ -253,12 +259,11 @@ When nothing works the case yet, a card offers three ways:
 
 Once the loop works the case, the **Waits for a decision** row of this card shows the step that waits on a person. A decision of another kind reads "Waiting for:" and its name. **Answer on this page** leads to the section that holds the decision, and **Open the decision** opens it over the case. Once you answer, the row reads "Decision recorded. The loop is applying it." When the automations of the CTEM loop fleet are off, for example after a factory reset, XTM One records the answer with **Answer recorded, not applied yet**, and applies it once the fleet is enabled. While no run has taken the case, a line counts the asks, such as "Asked 2 times, no run yet".
 
-The sections of the CTEM loop follow, in its order: **Scoping**, **How it would be exploited**, **Attack path and blast radius**, **Analyst review**, **Validation**, **Remediation decision**, **Treatment plan**, **Expected loss**, **Mobilization**, and **Re-test and closure**. A section fills in as the loop works the case, and stays hidden while empty. A section that needs OpenCTI, OpenAEV or OpenCRQ says so when that product is not connected.
+The sections of the CTEM loop follow, in its order: **Scoping**, **How it would be exploited**, **Attack path and blast radius**, **Analyst review**, **Validation**, **Remediation decision**, **Treatment plan**, **Expected loss**, and **Mobilization**. A section fills in as the loop works the case, and stays hidden while empty. A section that needs OpenCTI, OpenAEV or OpenCRQ says so when that product is not connected.
 
 - **Scoping** holds the decisions of the scoping step, such as **Close at scoping as not relevant**. This decision is for a threat case whose relevance is below the **Threat relevance minimum** of the [prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy), 50 by default. Its **Evidence requests** list the evidence asked on the assets, **Evidence requested** then **Evidence received**.
 - **Validation** says where each run validated the case, such as "Validated on 4 assets (case assets)". A case with 50 assets or fewer is validated on its own assets. For a broader case, see [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated). An older run reads "Scope not recorded", with its groups.
 - **Expected loss** gives what OpenCRQ prices for the risk scenarios of the case: **Before the fix**, **After the plan (simulated)**, and the **Loss avoided** between the two. Once the re-test passes and the scenarios are priced again, **After the re-test** replaces the simulation, with "Re-priced on" and the date. **Open the scenario in OpenCRQ** opens it. The CTEM loop agents record these figures. Without access to OpenCRQ, the section reads "Expected loss figures exist in OpenCRQ: restricted to OpenCRQ readers".
-- **Re-test and closure** holds the decisions to close a case without a re-test, or to accept a residual risk beyond the cap of the policy.
 
 **Remediation decision** shows the options of the decision as cards, except while you can answer it, when the decision card lists them. Each card has the option as its title, then its facts, such as **Residual risk**, **Time to apply**, **Pre-approved runbook**, **Not priced** or **Before applying**. A chip warns when an option **Applies beyond this case** or is **Not undone by reopening the case**. Once the decision is answered, the chosen card reads **Chosen** and the others are dimmed. A free-text answer dims them all: its record reads **Answered in free text** in **Option chosen**, and quotes the **Answer given**. Every decision of the case then reads **Being applied** while a run applies it, or **Not applied** when that run failed.
 
@@ -277,12 +282,11 @@ XTM One opens one post-quantum readiness case per asset group whose endpoints a 
 **Data context** sets how long the data behind each asset group must stay confidential, which prices the case in OpenCRQ:
 
 :::steps
-1. Click **Suggest from data labels**. XTM One reads the labels that Microsoft Purview puts on the data stores of the assets, and suggests a value per asset group.
-2. Check or change the **Sensitivity lifetime (years)** and the **Decryption horizon (years)** of each group, from 0 to 100. The horizon is 8 years by default. A group with an empty lifetime is left out. Under a group, the link to the data stores behind it lists their labels.
-3. Click **Confirm and price in OpenCRQ**. XTM One writes the longest lifetime and the shortest horizon to the harvest-now, decrypt-later risk scenario of the case in OpenCRQ.
+1. Set the **Sensitivity lifetime (years)** and the **Decryption horizon (years)** of each group, from 0 to 100. The horizon is 8 years by default. A group with an empty lifetime is left out. Under a group, the link to the data stores behind it lists their labels.
+2. Click **Confirm and price in OpenCRQ**. XTM One writes the longest lifetime and the shortest horizon to the harvest-now, decrypt-later risk scenario of the case in OpenCRQ.
 :::
 
-Nothing reaches OpenCRQ before you confirm. When the case links no single harvest-now, decrypt-later scenario, link one in OpenCRQ, then confirm again. **Read the labels again** refreshes the suggestion, and the card lists the data stores that map to no asset. Without a data-security platform, the card says so, and the lifetime stays as entered in OpenCRQ. The **History** records "Recorded the data context".
+Nothing reaches OpenCRQ before you confirm. When the case links no single harvest-now, decrypt-later scenario, link one in OpenCRQ, then confirm again. Without a data-security platform, the card says so, and the lifetime stays as entered in OpenCRQ. The **History** records "Recorded the data context".
 
 ### Check the version match before you decide
 
@@ -309,11 +313,11 @@ If a link opens **Case not found**, the case does not exist, or none of its issu
 
 ## Replace a ticket that no longer exists
 
-The ticket of a case shows next to its owner, on the case page: the ticketing system and the key, which opens the ticket, its status, such as **Ticket done**, and the state of the sync, **Linked**, **In sync**, **Out of date** or **Sync error**. Hover the state to read since when, and what to fix. The [CTEM case sync](/xtm-one/administer/organization-profile/#set-the-risk-appetite-and-the-case-sync) sets where tickets go.
+The ticket of a case shows next to its owner, on the case page: the ticketing system and the key, which opens the ticket, its status, such as **Ticket done**, and the state of the sync, **Linked**, **In sync**, **Out of date** or **Sync error**. Hover the state to read since when, and what to fix. The **Tickets behaviors** of the **Response** tab, behind the **Configuration** button of :menu[CTEM > Cases], set where tickets go.
 
 When someone deletes the ticket in Jira or ServiceNow, the sync can no longer update it. The case page then shows **The case's ticket no longer exists**: "The ticket no longer exists in the ticketing system: relink the case to an existing ticket or create a new one." In Jira, XTM One reads the ticketing project again first: when the project itself does not exist or cannot be read, the state asks you to fix the ticketing project in the settings instead.
 
-Replacing the ticket needs **View and decide** or the admin role:
+Replacing the ticket needs **Decide on CTEM cases** or the admin role:
 
 :::steps
 1. To follow a ticket that already exists, type its key in **Existing ticket key**, then click **Relink**. XTM One reads the ticket first, then syncs the case with it.

@@ -14,8 +14,8 @@ The page of a software tells you where it runs: each of its versions, the assets
 
 ## Before you start
 
-- You read the pages of the software as an administrator or as a member of a group with **View signals and cases** or **View and decide**. Every new account joins the `CTEM Viewers` group, which grants the first. Anyone else who opens one lands on the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
-- Only administrators add a software by hand on an asset, remove it from an asset, and delete it.
+- You read the pages of the software as an administrator or as a user whose role carries a CTEM capability, such as **View CTEM signals**. Every new account joins the `CTEM Viewers` group, whose role grants it. Anyone else who opens one lands on the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- Only administrators add a software by hand, on an asset or with **Add a software** on the **Software** tab of the inventory. They alone remove it from an asset and delete it.
 
 ## Open a software
 
@@ -43,11 +43,13 @@ The **CPE** fact gives the Common Platform Enumeration (CPE) name of the softwar
 
 A new vulnerability signal reaches the software of your inventory through the software that OpenCTI relates to its Common Vulnerabilities and Exposures (CVE) identifier, by name or by CPE. XTM One matches on three things:
 
-- **The product.** A name matches as a whole name, not as one of its words. The version that closes a name is not part of it, nor its repeat in brackets: `Google Chrome 105.0.5176.1 (105.0.5176.1)` names `Google Chrome`. A bare operating system or vendor name, such as `Windows`, `Linux` or `Microsoft`, names only itself: never `Windows Server` nor `Microsoft Excel`. A generic word, such as `Client` or `Agent`, names only a software of that exact name.
+- **The product.** A name matches as a whole name, not as one of its words. The version that closes a name is not part of it, nor its repeat in brackets: `Google Chrome 105.0.5176.1 (105.0.5176.1)` names `Google Chrome`. A bare operating system or vendor name, such as `Windows`, `Linux` or `Microsoft`, names only itself: never `Windows Server` nor `Microsoft Excel`. A generic word, such as `Client` or `Agent`, names only a software of that exact name. An operating system release, such as `Windows 10`, never names a label that continues its number with a dotted version: Windows 11 also reports `10.0` builds, so `Windows 10` does not name `Windows 10.0.19041`. Nor does it name a software built for that system, such as an SDK, a runtime or a redistributable: XTM One reads the system from the operating system of the asset.
 - **The platform.** A software built for one operating system, by its CPE or its name (`Office for Windows`), never reaches an asset that reports another one. When either side is unknown, the match stands.
 - **The version.** An install verifies the version when it reports one: inside the version or range the CVE's software names, or below the CVE's fixed version when the CVE's software names no version, or only exact versions the install does not run. The fixed version comes from the signal, else from the software that remediates the vulnerability in OpenCTI, else from a course of action that names a version.
 
 A vulnerability that reaches assets by software name only, with no running version verified, opens no case. Its signal stops as **Unmatched**, with "Version not verified: matched on 1 asset by software name, no running version proven". It becomes a case once an asset reports the affected product with its version. A signal that names its asset, or whose source proves the exposure, keeps its path to a case.
+
+A vulnerability whose assets all run the product at or above its fixed version opens no case either. Its signal goes to **Discarded**, with "Not affected" and the number of assets. It becomes a case if an asset reports a version below the fix. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/#read-the-signals).
 
 ## How a threat reaches a software
 

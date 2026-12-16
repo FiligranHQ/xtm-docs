@@ -6,12 +6,12 @@ products:
   - xtm-one
 personas: [admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-14
 migrated_from:
   - xtm-one:/administration/introduction/
 ---
 
-Each XTM One account is an **Administrator** or a **User**, and the roles of a person's groups decide what they may create. What a person reaches is decided by who owns a resource and with whom it is shared, and, for the CTEM signals and cases, by the right their groups grant. As an administrator, you create the accounts, organize them in groups and choose what each group may create. You also choose who follows a team's AI usage and who acts on exposures, and decide what the whole company may use. This page explains that model, the **Users and groups** screen of the **Administration** menu, and what to check after a change.
+Each XTM One account is an **Administrator** or a **User**, and the roles of a person's groups decide what they may create. What a person reaches is decided by who owns a resource and with whom it is shared, and, for the CTEM signals and cases, by the CTEM capabilities of those roles. As an administrator, you create the accounts, organize them in groups and choose the roles of each group. You also choose who follows a team's AI usage and who acts on exposures, and decide what the whole company may use. This page explains that model, the **Users and groups** screen of the **Administration** menu, and what to check after a change.
 
 ::diagram{id=xtm-one-administer-access}
 
@@ -117,18 +117,23 @@ On your own page, the dialog only says "Cannot deactivate yourself", and **Disab
 
 ## Groups
 
-A group gathers people to share resources with them at once, to give them a quota, to let a manager follow their AI usage, to switch AI off for them, or to let them read and act on CTEM. The **Groups** tab of :menu[Administration > Users and groups] lists the groups with their description, number of members and creation date, and their **Kind** on a wide screen. An **Auto join** badge marks a group single sign-on users join. Search by name or description, filter by **Kind** and **Members** (**Has members** or **Empty**), and download the list with **Export CSV**.
+A group gathers people to share resources with them at once, to give them roles, to give them a quota, to let a manager follow their AI usage, or to switch AI off for them. The roles decide what the members may create and what they may do with CTEM. The **Groups** tab of :menu[Administration > Users and groups] lists the groups with their description, number of members and creation date, and their **Kind** on a wide screen. An **Auto join** badge marks a group single sign-on users join. Search by name or description, filter by **Kind** and **Members** (**Has members** or **Empty**), and download the list with **Export CSV**.
 
-::screenshot{id=xtm-one-administer-groups alt="The Groups tab of Users and groups: the groups sorted by name with their member counts, CTEM Viewers marked with the Auto join badge, and the New Group button above the table."}
+::screenshot{id=xtm-one-administer-groups alt="The Groups tab of Users and groups: the groups sorted by name with their member counts, All users and CTEM Viewers marked with the Auto join badge, and the New Group button above the table."}
 
-**New Group** asks for a **Name** and an optional **Description**, then **Create Group** opens the new group's page. The name must be unique: XTM One refuses one another group already has. A new group starts empty and **Not classified**, with **AI disabled for this group** off, **No CTEM access** and **Single sign-on users join this group** off: change them on its **Overview**.
+**New Group** asks for a **Name** and an optional **Description**, then **Create Group** opens the new group's page. The name must be unique: XTM One refuses one another group already has. A new group starts empty, **Not classified** and with no role, with **AI disabled for this group** and **Single sign-on users join this group** off: change them on its **Overview**, and give it roles on its **Roles** tab.
 
-A group's page has four tabs:
+A group's page has five tabs:
 
-- **Overview**: its name, description and **Kind**, then the **AI access** card, the **CTEM access** card on a platform in its XTM One mode, and the **Auto join** card. **Kind** gives no access: it labels the group in the **Kind** filter of the **Groups** tab, offers the **Org unit** groups as departments in Settings, and lets an agent with the platform insights tools split AI usage by kind. It is **Org unit**, **Access list**, **Distribution list** or **Not classified**.
+- **Overview**: its name, description and **Kind**, then the **AI access** card and the **Auto join** card. **Kind** gives no access: it labels the group in the **Kind** filter of the **Groups** tab, offers the **Org unit** groups as departments in Settings, and lets an agent with the platform insights tools split AI usage by kind. It is **Org unit**, **Access list**, **Distribution list** or **Not classified**.
 - **Members**: a table of the members with their email, role, a **Manager** badge for the group's managers, and the date they were **Added**. Search it and filter it by **Role** and **Manager** (**Managers** or **Other members**); a row opens the person's page. **Add a member...**, above the table, picks a person who is not in the group yet. **Remove from group**, on a row, takes one out. Before you add or remove someone, XTM One lists what the group's shares lend them or take from them.
 - **Managers**: the people who follow the group's AI usage.
+- **Roles**: the roles the group carries, which give its members their capabilities, CTEM included. See [Give roles to a group](#give-roles-to-a-group).
 - **Quotas**: an agentic limit for each member, which a member's own limit overrides. Requires the Enterprise Edition.
+
+**Delete**, in the header of a group's page, removes the group after a confirmation. XTM One refuses it while open decisions wait on the group, and says how many: name another recipient on each first. A script deletes it anyway with `DELETE /api/v1/groups/{group_id}?force=true`. Each waiting decision then goes to its other groups that still have an active member, else to the groups that decide on CTEM cases, the owner of its agent's fleet, or the administrators, with a note naming the change. When a group loses its last active member, removed by hand, by SCIM or by the SAML group mapping, its waiting decisions move the same way. **Audit logs** records each move.
+
+The groups XTM One creates itself show a **Built-in** badge instead of **Delete**: see [The built-in groups](#the-built-in-groups).
 
 With SAML, groups can follow your directory: while **Automatic Groups Mapping** is on, the default, the groups of the assertion are synchronized at each sign-in, and created when missing unless you turned **Auto-create Groups** off. See [Configure single sign-on](/xtm-one/administer/sso/#map-saml-groups).
 
@@ -150,27 +155,22 @@ AI comes back for a person when you turn the switch off, remove them from the gr
 
 ### Choose who reads and acts on CTEM
 
-Continuous Threat Exposure Management (CTEM) signals and cases belong to the whole organization, not to one owner, so groups decide who reaches them. On a platform in its XTM One mode, the **CTEM access** card of a group's **Overview** grants its members one right, saved as soon as you pick it:
+Continuous Threat Exposure Management (CTEM) signals and cases belong to the whole organization, not to one owner, so roles decide who reaches them. Three capabilities of a role give the members of its groups their CTEM access:
 
-| Right | What the members get |
+| Capability | What the members get |
 | --- | --- |
-| **No CTEM access** | Nothing through this group: no **CTEM** menu, signals, cases, CTEM agent tools or triggers. The default of a new group. |
-| **View signals and cases** | Every signal and case of the organization, read only. |
-| **View and decide** | Also triage signals, change cases (owner, due date, state, accepted risk) and answer the case decisions. |
+| **View CTEM signals** | Every signal of the organization, read only. |
+| **View CTEM cases** | Every case of the organization, read only: the lists, the case page and its history. |
+| **Decide on CTEM cases** | Also triage signals, change cases (owner, due date, state, accepted risk) and answer the case decisions. Their agents get the same reach. |
 
-::screenshot{id=xtm-one-administer-group-ctem-access alt="The Overview of the CTEM Operators group: the CTEM access card set to View and decide with Notify the members of case decisions on, and the Auto join card below it with its switch off."}
+On a platform in its XTM One mode, two built-in roles carry them: `CTEM Viewer`, with the two view capabilities, and `CTEM Operator`, which adds **Decide on CTEM cases**. The built-in groups `CTEM Viewers` and `CTEM Operators` carry them: see [The built-in groups](#the-built-in-groups). The `Default` role carries the two view capabilities too, never the decision.
 
-- **The strongest right wins.** A person in several groups gets the strongest of their rights. Administrators keep full access whatever their groups.
-- **Without a right, no CTEM.** The **CTEM** menu is hidden, the home page is not the CTEM command center, and the API refuses the signals and cases. An agent acts with the right of the person it works for, so it gets no CTEM tool either.
-- **Case decisions go to the deciders.** With **View and decide**, **Notify the members of case decisions** (on by default) sends the members the decisions of the cases. A decision a company-managed fleet asks waits for every such group with an active member; whoever answers first decides for all. Turned off, the members still answer from the case page, without a notification. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
-- **A group can own cases.** When the owner of an asset group or of a primary asset is the name of a platform group with an active member, the cases opened on those assets belong to that group. Its first active manager leads them, else its first active member by account creation, and the case's **Why this owner** names the team. Owning a case grants no CTEM right: the members still need one through a group.
-
-A platform in its XTM One mode comes with two groups, which you may rename:
-
-- `CTEM Viewers`, **View signals and cases**: every account joins it once, when it is created, whatever the way. When the group first appears, every active account joins it. Remove someone and they stay out: nothing adds them back at their next sign-in.
-- `CTEM Operators`, **View and decide**: empty. Add the people who answer for exposures.
-
-A seeded group you delete comes back at the next start, as it was first seeded. To keep CTEM from people, empty the group or set it to **No CTEM access** instead.
+- **Capabilities add up.** A person gets every CTEM capability of the roles of their groups. Either view capability opens both the signals and the cases, read only, and **Decide on CTEM cases** opens them too. Administrators keep full access whatever their groups.
+- **Without a CTEM capability, no CTEM.** The **CTEM** menu is hidden, the home page is not the CTEM command center, and the API refuses the signals and cases: "You have no CTEM access: an administrator gives one of your groups a role with a CTEM capability." An agent acts with the capabilities of the person it works for, so it gets no CTEM tool or trigger either.
+- **CTEM access does not follow the creation capabilities.** A role with no CTEM capability, such as one that narrows what its members create, changes nothing to their CTEM access. A person whose groups carry no role with a CTEM capability gets those of the roles of `All users`, else of the platform default role: `Default` in both cases at first, so everyone reads CTEM. See [Choose what each person may create](#choose-what-each-person-may-create).
+- **To keep CTEM from a person**, take them out of `CTEM Viewers` and of every group whose role carries a CTEM capability. Then take the two view capabilities off the roles of `All users` and off the platform default role: the members of `CTEM Viewers` keep reading through its role.
+- **Case decisions go to the case owner.** Every decision card of a case goes to its owner. A group that owns a case and carries **Decide on CTEM cases** sends the card to every member, and the first answer decides for all. An owner who cannot decide hands it to the members of the owning group who can, else to the **Decision fallback**, a person or a group set on the **Response** tab behind the **Configuration** button of :menu[CTEM > Cases], else to the groups whose role carries **Decide on CTEM cases** and that have an active member. The case then shows **Owner can't decide**. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+- **A group can own cases.** The owner of an asset or of an asset group, in the inventory, is a person or a platform group. When a group owns most of the assets of a case, the case belongs to that team: its active managers and members act for it, and the case's **Why this owner** names the team. A group with no active manager or member never owns a case. Owning a case grants no CTEM capability: the members still need one through a role.
 
 ### Add single sign-on users to a group automatically
 
@@ -179,9 +179,25 @@ The **Auto join** card of a group's **Overview** has one switch, **Single sign-o
 - Members added by hand, by SAML group mapping or by SCIM stay as they are, and the SAML group mapping never removes a member auto join added.
 - You can remove such a member, but their next single sign-on adds them back while the switch is on.
 - **Audit logs** records each membership auto join adds.
-- `CTEM Viewers` has the switch on, but serves it once, at the creation of the account, never at a sign-in.
+- `All users` and `CTEM Viewers` have the switch on, but serve it once, at the creation of the account, never at a sign-in.
 
 See [Configure single sign-on](/xtm-one/administer/sso/).
+
+### The built-in groups
+
+XTM One creates these groups itself, each with a built-in role:
+
+| Group | Role | Members |
+| --- | --- | --- |
+| `All users` | `Default` | Every account. Its role counts only for a person no other group gives a role of that kind. |
+| `CTEM Viewers` | `CTEM Viewer` | Every account. On a platform in its XTM One mode. |
+| `CTEM Operators` | `CTEM Operator` | Nobody at first: add the people who answer for exposures. On a platform in its XTM One mode. |
+
+- **Every account joins `All users` and `CTEM Viewers` once.** When a group first appears, every active account joins it. Each account created afterwards joins both at its creation, whatever the way: a form, an invitation, SCIM or single sign-on. Remove someone and they stay out: nothing adds them back at their next sign-in.
+- **You manage them as any group.** Rename them, and change their members, managers, roles and switches. XTM One gives each its role once, when it creates the group, and never puts back a role you take off.
+- **They cannot be deleted.** Their page shows a **Built-in** badge instead of **Delete**, and the API refuses with "A built-in group cannot be deleted. Rename it, change its members and managers, or take its roles off instead."
+
+On a platform upgraded from a version where each group held its own CTEM right, each group carries the built-in CTEM role that matches its former right, and `Default` gets the two view capabilities.
 
 ## Choose what each person may create
 
@@ -198,12 +214,15 @@ An XTM One role lists the capabilities its groups' members get, each opening one
 | **Chat with agents** | Chat with the agents shared with them. |
 | **Create API keys** | Create personal API keys. |
 
+Three more capabilities, **View CTEM signals**, **View CTEM cases** and **Decide on CTEM cases**, decide what the members do with CTEM: see [Choose who reads and acts on CTEM](#choose-who-reads-and-acts-on-ctem).
+
 The **Roles** tab of :menu[Administration > Users and groups] lists the roles with their **Capabilities** and the **Groups** that carry them. Search it, filter it by **Kind** (**Built-in** or **Custom**), and download it with **Export CSV**.
 
-::screenshot{id=xtm-one-administer-roles alt="The Roles tab of Users and groups: the built-in Administrator and Default roles with every capability, Default marked Platform default, and the Auditor role with no capability, carried by Outside auditors."}
+::screenshot{id=xtm-one-administer-roles alt="The Roles tab of Users and groups: the built-in Administrator role with every capability, the built-in CTEM Operator, CTEM Viewer and Default roles with their capabilities, Default marked Platform default, and the Auditor role with no capability, carried by Outside auditors."}
 
-- **The roles of a person's groups add up.** A person gets every capability of the roles of their groups. A person in no group that carries a role gets the platform default role, marked **Platform default**.
-- **Two roles come built in.** `Administrator` always carries every capability: nobody changes its capabilities or deletes it. `Default` starts with every capability, as the platform default role, so everyone creates as before until you narrow a role. You may narrow `Default`, never delete it.
+- **The roles of a person's groups add up.** A person gets every capability of the roles of their groups.
+- **Creation and CTEM count apart.** For the creation capabilities, XTM One reads the roles of the person's groups that carry one of them, or no capability at all. For the CTEM capabilities, it reads those that carry a CTEM one. When none of their groups carries such a role, the person gets the capabilities of that kind of the roles of `All users`, else of the platform default role, marked **Platform default**. A role with CTEM capabilities alone narrows no creation, and a role that narrows creation keeps the person's CTEM access.
+- **Four roles come built in.** `Administrator` always carries every capability: nobody changes its capabilities. `Default`, the role of `All users` and the platform default role at first, carries every creation capability and the two CTEM view capabilities, never **Decide on CTEM cases**: everyone creates and reads CTEM until you narrow a role. On a platform in its XTM One mode, `CTEM Viewer` carries the two view capabilities, and `CTEM Operator` adds **Decide on CTEM cases**. You may change the capabilities of every built-in role but `Administrator`, and delete none.
 - **Administrators hold every capability**, whatever their groups. Giving the `Administrator` role to a group gives its members every capability, not the **Administration** menu.
 - **The server checks each creation.** Without the capability, XTM One refuses the request and names the capability: "Your roles do not include it: ask an administrator to grant it to one of your groups." The check covers what an agent creates for the person too, in chat, through MCP or A2A. **Audit logs** records each refused creation.
 - **The screens hide only two kinds of button.** Without **Create agents**, the buttons that create an agent are hidden, and without **Create fleets**, those that create a fleet. The other actions stay on screen, and XTM One refuses them.
@@ -214,11 +233,23 @@ The **Roles** tab of :menu[Administration > Users and groups] lists the roles wi
 
 **Make default**, the star on a row, makes the role the platform default role. **Delete**, the trash icon, removes a role after a confirmation: the members of its groups lose its capabilities. The built-in roles and the platform default role cannot be deleted: make another role the default first. **Audit logs** records each creation, change, new default, change of groups and deletion of a role.
 
+### Give roles to a group
+
+The **Roles** tab of a group's page lists the roles the group carries, each with its capabilities, and a **Built-in** badge for a built-in role. Its members get the capabilities of every role it carries.
+
+::screenshot{id=xtm-one-administer-group-roles alt="The Roles tab of the CTEM Operators group: the Built-in badge in the header, and the built-in CTEM Operator role with View CTEM signals, View CTEM cases and Decide on CTEM cases."}
+
+- **Add a role...** picks a role the group does not carry yet.
+- **Remove role**, on a row, takes a role off after a confirmation: the members lose its capabilities unless another of their groups carries it.
+- A group with no role reads "No role yet. Its members get the platform default role unless another of their groups carries one."
+
+A change applies within about 5 seconds, and **Audit logs** records how many roles each change added and removed. The dialog of a role does the same from the role's side, under **Groups**.
+
 ## Sharing decides what a user reaches
 
 Every agent, knowledge base, prompt, skill, integration, MCP server, custom tool and variable has an owner, and is private to them until it is shared. Each list of the platform shows three tiers, administrators included: your own items, the items shared with you, and the items the company publishes.
 
-- **Shared with people and groups**: the owner picks each person or group and their access, **Read only** (view and use), **Can configure** (also edit the configuration) or **Full access (incl. chats)** (also the other users' chat history and the agent's traces). A person reached both directly and through a group gets the stronger access.
+- **Shared with people and groups**: the owner picks each person or group and their access, **Read only** (view and use), **Can configure** (also edit the configuration) or **Full access (incl. chats)** (also the other users' chat history and the agent's traces). A person reached both directly and through a group gets the stronger access. On an agent, only the owner or an administrator changes who it is shared with and their access: a person with **Can configure** edits the agent, never its sharing.
 - **Company-managed**: visible to every user, and edited by administrators only. **Restrict access** keeps a company-managed resource to the people and groups you list.
 - **Built-in**: the agents XTM One ships are company-managed. Their persona, handovers, gates and assignments are locked by the product; an administrator changes only their integrations, MCP servers, knowledge bases, skills, custom tools, organization notes, model and tool approvals, and turns them off or on. The agents of Platform Health are read-only for everyone. See [The agent's page](/xtm-one/build/agents/#the-agent-s-page).
 
@@ -230,7 +261,7 @@ Administrators find any item, whoever owns it, fleets included, in :menu[Adminis
 
 ## Check after a change
 
-- **Audit logs** records every promotion and demotion, email change, account toggle, impersonation, group change, the AI access of a group included, role change and sharing change, with who did it.
+- **Audit logs** records every promotion and demotion, email change, account toggle, impersonation, group change, the AI access and the roles of a group included, role change and sharing change, with who did it.
 - **Audit logs** also records each creation a missing capability refused, as a `capability_refused` entry naming the capability: it shows who needs a role you have not given them.
 - A user's **Objects** tab shows what they own before you disable or delete them, and **Disable {name}?** counts what disabling will stop and move.
 - The **Deactivation review** card of :menu[Administration > Settings > Access and security > Provisioning] lists what each deactivation moved, paused, disconnected or kept, until you mark it.
@@ -242,11 +273,11 @@ Hélène Marchetti, the CISO, administers XTM One at `https://xtm-one.grand-meri
 1. On the **Groups** tab of :menu[Administration > Users and groups], she creates **CTI team**, **SOC** and **Crisis cell**, and sets the **Kind** of each to **Org unit**.
 2. On the **Users** tab, she adds Camille Roux to **CTI team**, Paul Garnier to **SOC**, and Julien Bernard to **SOC** and **Crisis cell**. Sophie Laurent, the AI engineer, gets no group: she builds the agents.
 3. On the **Managers** tab of **SOC**, she adds Julien Bernard, the SOC manager: he follows the night shift's AI costs in **Model usage**, and nothing more.
-4. On the **Members** tab of `CTEM Operators`, she adds Julien Bernard too: he triages the signals and answers the decisions of the CTEM cases, notified in the bell. Camille and Paul stay in `CTEM Viewers` and read the cases without changing them.
+4. On the **Members** tab of `CTEM Operators`, she adds Julien Bernard too. The group's **Roles** tab shows its `CTEM Operator` role: Julien triages the signals, changes the cases and answers the case decisions their owners cannot take. Camille and Paul stay in `CTEM Viewers` and read the cases without changing them.
 5. Sophie shares her agent "Night shift triage" with **SOC**, **Read only**, and "Velvet Harbor watcher" with **CTI team**, **Read only**. Paul and Camille chat with them; neither can change their instructions.
 6. Hélène makes "Crisis briefer" company-managed, with **Restrict access** and **Crisis cell** as its only audience.
 7. For the firm that reviews the hotels' access controls each quarter, she creates **Outside auditors** and turns on **AI disabled for this group** in its **AI access** card: the auditors read what is shared with them, and no model runs on their behalf.
-8. On the **Roles** tab, she clicks **New role**, names it `Auditor`, unchecks **Chat with agents**, picks **Outside auditors** under **Groups**, and clicks **Create role**. The auditors create nothing, not even an API key. Everyone else keeps the `Default` role and creates as before.
+8. On the **Roles** tab, she clicks **New role**, names it `Auditor`, unchecks **Chat with agents**, picks **Outside auditors** under **Groups**, and clicks **Create role**. The auditors create nothing, not even an API key, and still read CTEM through `CTEM Viewers`: `Auditor` carries no CTEM capability. Everyone else keeps the `Default` role of `All users` and creates as before.
 
 When Paul leaves the night shift, Hélène removes him from **SOC**: XTM One first lists what the group's shares stop lending him, "Night shift triage" included.
 

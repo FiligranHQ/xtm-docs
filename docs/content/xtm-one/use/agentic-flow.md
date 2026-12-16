@@ -17,7 +17,7 @@ AI agents in XTM One rarely work alone: a triage agent asks the CTI agent for co
 ## Before you start
 
 - You see the agents shared with you, and the handovers between them.
-- To create, change or remove a handover, you can edit the agent the handover starts from (its owner, or someone it is shared with for editing), and AI is switched on. The arrows of an agent you cannot edit are read-only.
+- To create, change or remove a handover, you can edit the agent the handover starts from (its owner, someone it is shared with for editing, or an administrator; only an administrator for a company-managed agent), and AI is switched on. The arrows of an agent you cannot edit, of the built-in agents in XTM One mode and of Platform Health's agents are read-only.
 
 ## How agents hand work over
 
@@ -28,7 +28,7 @@ An agent hands work to another agent, called a handover agent, in one of four wa
 | **Delegate** | The work runs in the background, as a task of the other agent. The first agent goes on, and gets the result when the task ends | The work is long or can run in parallel: the chat shows a background task banner |
 | **Consult** | The first agent asks the other one a question, waits for the answer and stays in charge of the conversation | It needs an expert's answer to continue |
 | **Transfer** | The conversation moves to the other agent, which answers from then on | The request belongs to a specialist |
-| **Mandatory Transfer** | After its own answer, the first agent always hands the conversation to the other one | A step must always be followed by another agent |
+| **Mandatory transfer** | After its own answer, the first agent hands the conversation to the other one. With several mandatory transfers, XTM One picks the one whose condition the answer matches, otherwise the one without a condition, otherwise the first. No handover follows a cancelled answer, nor goes back to an agent the conversation already passed through | A step must always be followed by another agent |
 
 An agent configured before handover types existed, or through the API without types, shows each of its handover agents as **All types**: it may delegate to, consult or transfer to each one. Types are set per agent, for all its handover agents at once: when you give one of them a type, the others become **Delegate**, and XTM One names them and asks you to confirm first (**Give each agent a handover type?**). Once an agent's handovers have types, they never switch back to **All types** on their own.
 
@@ -46,6 +46,12 @@ Open :menu[Orchestration > Agentic Flow]. The page opens on the **Agent-to-agent
 
 Click an agent to open its panel: whether it is enabled, its assignments, the agents it **Hands off to**, its **Capabilities** (knowledge bases, integrations, MCP servers, custom tools, prompts, skills) and its **Recent runs**. `Ctrl`+click an agent (`Cmd`+click on a Mac) to open its page. Drag an agent to move it: it stays where you dropped it, marked with a dot, until you change the layout or click **Unpin agents**.
 
+### Spot a handover that stopped working
+
+A handover is deprecated when its agent no longer reaches the target: the owner of a personal agent lost access to the target agent, or the target of a company-managed agent is no longer company-managed. XTM One keeps the handover in the agent's configuration but it grants nothing: the target is reached only in the conversation or run of a person who may open it, and an assignment or flow run that goes without it says so in its result (**Inactive handovers**). The handover works again as soon as the target is shared back.
+
+The map draws a deprecated handover as a dotted, still arrow; hovering it says the handover is inactive until the target is shared back. When you cannot open the target yourself, the arrow leads to a ghost node, **An agent you cannot open**, marked **Unreachable**, which opens nothing. To end it, ask the target's owner to share it back, or remove the handover: click the label of its arrow and **Delete**, or use **Remove handover** in the warning on the agent's page, which also lists the handovers to agents you cannot open. See [Create an agent](/xtm-one/build/agents/) for the sharing that decides who reaches an agent.
+
 ### Choose what the map draws
 
 The toolbar above the graph narrows and arranges the map. The map keeps your layout, forces and filters for your next visit, and writes your choices in the page's address: a link to it opens the same view.
@@ -61,14 +67,14 @@ The toolbar above the graph narrows and arranges the map. The map keeps your lay
 
 **Company** holds both the company-managed agents your organization made and the built-in agents XTM One provides. When your organization has company-managed agents of its own, the map folds the built-in ones away: **Company** draws and counts your organization's agents only, and hovering it tells how many are hidden ("3 built-in hidden"). Turn on **Show the built-in catalogue under Company**, in **Filters**, to draw them again. On a platform with no company-managed agent of its own, the built-in ones show by default. The map remembers your choice, and the General Assistant stays drawn either way.
 
-The built-in agents include those of **Platform Health**, the platform's own maintenance fleet: an agent named after it, and the **Memory Steward**, **Quality Analyst**, **Flow Lab** and **Experimenter**. Their handovers are read-only for everyone, administrators included. They work only when an administrator turns Platform Health on, and its own cycles start them: see [Read Platform Health's fleet](/xtm-one/build/fleets/#read-platform-health-s-fleet).
+The built-in agents include those of **Platform Health**, the platform's own maintenance fleet: an agent named after it, the **Memory Steward**, **Quality Analyst**, **Flow Lab** and **Experimenter**, and the **OpenCTI Health Checker**, **OpenAEV Health Checker** and **OpenCRQ Health Checker**. Their handovers are read-only for everyone, administrators included. They work only when an administrator turns Platform Health on, and its own cycles start them: see [Read Platform Health's fleet](/xtm-one/build/fleets/#read-platform-health-s-fleet).
 
 ### Focus on a few agents
 
 On a large platform, type an agent's name in the **Focus** field, or double-click the agent on the graph; double-click a fleet to focus on its agents. Add several to compare them; **Clear** removes them all. Then choose how the focus shows:
 
 - **Show only** (the default) lays out the focused agents alone, with every agent they hand work to or receive work from. Double-click one of those to bring its own handover agents in, one step at a time.
-- **Highlight** keeps the whole graph and dims every agent outside the focus.
+- **Highlight** keeps the whole graph and dims every agent that is neither focused nor one handover away from a focused agent.
 
 A focused agent that is no longer on the graph is ignored; when none is, the whole graph shows.
 
@@ -87,7 +93,7 @@ A partner's tooltip names its integration and the addresses of its agent cards. 
 
 :::steps
 1. To create a handover, press the connect handle at the bottom right of the agent that will hand the work over (**Drag to an agent to start a handover**), and drag it onto the agent that takes it. You can also click the handle, then the target agent; `Esc` cancels. Only an agent you can edit has a handle. Both agents must be on the graph: add the second one to the focus, or switch to **Highlight**.
-2. In **Select handover type**, pick **Delegate**, **Consult**, **Transfer** or **Mandatory Transfer**, then click **Save**. The General Assistant cannot take a handover.
+2. In **Select handover type**, pick **Delegate**, **Consult**, **Transfer** or **Mandatory transfer**, then click **Save**. The General Assistant cannot take a handover.
 3. To change a handover, click the label of its arrow. In **Edit handover type**, pick another type and click **Save**, or click **Delete** to remove the handover.
 :::
 
@@ -103,7 +109,7 @@ Click **Schedule** above the map. This view answers "what will start, and when?"
 - **Upcoming** places what will run on a timeline: choose **Next hour**, **Next 24h** or **Next 7d**.
 - **The inventory**: the **One-off** actions people scheduled from a chat, then the assignments by kind: **Recurring**, **Event-driven** and **Manual**. Click a row to open the assignment, or the one-off action with **Cancel** and **Reschedule**.
 
-An agent's **Coming up** card, on its page, opens this view narrowed to that agent; **Show every agent** widens it again. How one-off actions are scheduled is in [Let an agent act later, at a time you choose](/xtm-one/use/work-items/); how an assignment starts on an event, in [Start an agent from another tool with a webhook](/xtm-one/use/webhook-triggers/).
+An agent's **Coming up** card, on its page, opens this view narrowed to that agent (**Open in Schedule**); when the agent is not yours, switch the segment to **All** to see it. **Show every agent** widens the view again. How one-off actions are scheduled is in [Let an agent act later, at a time you choose](/xtm-one/use/work-items/); how an assignment starts on an event, in [Start an agent from another tool with a webhook](/xtm-one/use/webhook-triggers/).
 
 :::example[Let the triage agent ask the CTI agent before it answers]
 Sophie Laurent, the AI engineer of Grand Meridian Hotels, wants **Night shift triage** to check with **Velvet Harbor watcher** before telling Paul Garnier whether an alert matches the January intrusion. She opens :menu[Orchestration > Agentic Flow]: on **Mine**, the map draws her three agents and the General Assistant.

@@ -83,6 +83,10 @@ The reserve, the failsafe and the fallback model need no administrator: none of 
 
 The run stops calling the model and writes its answer from the work it completed, using the reserve. The answer says which limit was reached, so you get a shorter result rather than a failure.
 
+A run's time limit, the tighter of **Max duration (seconds)** and the run's own timeout, keeps its last 35 seconds for that closing turn. A tool call made inside them is not started, and the agent reads that the time left is kept for closing. A tool call still running at that point is cut, and the agent is told that the run's time budget cut it, not the difficulty of the request. On a run of at least 210 seconds, the agent is also told, once, when fewer than 105 seconds remain, to record its state and follow-ups and then answer.
+
+A consulted agent that would outlast the caller's tool call is stopped 30 seconds before that call times out. When an enabled assignment or an active flow trigger takes that agent's work items, the question becomes a work item of the consulted agent, which answers it there; a caller that was itself working a work item gets a follow-up item, which reopens with the answer. Otherwise no work item is created, and the caller reads that the call lacked time, not that the question was too hard.
+
 When that closing call itself times out or fails, the answer says so, such as "The agent ran out of time while composing the final answer after using its tools.", followed by the partial results. The page of an assignment run that ends this way shows the badge **Partial result**, not a finished answer.
 
 :::warning

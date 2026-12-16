@@ -5,7 +5,7 @@ doc_type: explanation
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-14
 migrated_from:
   - xtm-one:/usage/resources/index/
 ---
@@ -33,7 +33,7 @@ An XTM One AI agent is a persona and a model, given what it needs to know and wh
 | [Relay](/xtm-one/build/relays/) | A path to the services inside your network, opened from inside, with no inbound flow. | :menu[Tools & Integrations > Connections], tab **Relays** |
 | [Runner](/xtm-one/build/runners/) | A computer on which XTM One Desktop lets an agent run commands and open files. | The user menu, **Get XTM One Desktop** |
 
-Creating a block takes the capability your groups' roles give you: **Create agents** for an agent, **Create knowledge bases** for a knowledge base, **Create integrations and tools** for an integration, an MCP server or a custom tool. Without **Create agents**, XTM One hides the buttons that create an agent, the **Create an agent** card included. Without the other capabilities, the create actions stay on screen and XTM One refuses the request. The built-in `Default` role carries every capability, and an administrator holds them all. See [How access works in XTM One](/xtm-one/concepts/access/).
+Creating a block takes the capability your groups' roles give you: **Create agents** for an agent, **Create knowledge bases** for a knowledge base, **Create integrations and tools** for an integration, an MCP server or a custom tool. Without **Create agents**, XTM One hides the buttons that create an agent, the **Create an agent** card included. Without the other capabilities, the create actions stay on screen and XTM One refuses the request. The built-in `Default` role, which every account gets through the `All users` group, carries every creation capability, and an administrator holds them all. See [How access works in XTM One](/xtm-one/concepts/access/).
 
 The other way round, XTM One also serves MCP: other clients reach OpenCTI, OpenAEV, OpenCRQ and XTM One itself through it. See [Use XTM One's own MCP servers from other clients](/xtm-one/build/platform-mcp-servers/).
 
@@ -50,7 +50,7 @@ Agents and the **Agent Studio** blocks are AI areas: they work when AI is switch
 
 ## Grid and list views
 
-The **Agents** list and the lists of knowledge bases, prompts, skills, MCP servers, tools and, once turned on, variables show cards by default. The **Grid view** and **List view** toggle, at the right end of the toolbar, switches to a sortable table, which compares a whole fleet at once: which model each agent runs, how many documents each knowledge base holds. Click a column header to sort, again to reverse; items without a value stay at the bottom. The cards sort too: pick a column in **Sort by**, and the arrow beside it switches between **Ascending** and **Descending**. Both views share one order, one search and one pager, so switching keeps your place. The table adds **Columns**, to hide or bring back a column. A click on a row opens the item; Ctrl+click (Cmd+click on macOS), Shift+click or a middle click opens it in a new tab and keeps the list. XTM One remembers the view, the page size and the shown columns per page. On **Integrations**, the grid view is the catalog of services to connect. On **Agents**, the star of a card pins it above the others, for you only.
+The **Agents** list and the lists of knowledge bases, prompts, skills, MCP servers, tools and, once turned on, variables show cards by default. The **Grid view** and **List view** toggle, at the right end of the toolbar, switches to a sortable table, which compares a whole fleet at once: which model each agent runs, how many documents each knowledge base holds. Click a column header to sort, again to reverse; items without a value stay at the bottom. The cards sort too: pick a column in **Sort by**, and the arrow beside it switches between **Ascending** and **Descending**. Both views share one order, one search and one pager, so switching keeps your place. The table adds **Columns**, to hide or bring back a column. Drag the right edge of a column header to widen or narrow the column, and double-click that edge to give it back its width; **Reset column widths**, at the end of **Columns**, does it for every column. A click on a row opens the item; Ctrl+click (Cmd+click on macOS), Shift+click or a middle click opens it in a new tab and keeps the list. XTM One remembers the view, the page size, the shown columns and their widths per page. On **Integrations**, the grid view is the catalog of services to connect. On **Agents**, the star of a card pins it above the others, for you only.
 
 ## Where to start
 

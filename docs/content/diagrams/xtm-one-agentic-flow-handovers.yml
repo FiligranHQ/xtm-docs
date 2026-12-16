@@ -10,7 +10,7 @@ lanes:
       - {id: delegate, label: Delegate, icon: Layers, note: Background task}
       - {id: consult, label: Consult, icon: MessageSquare, note: 'Asks, then resumes'}
       - {id: transfer, label: Transfer, icon: ArrowRight, note: Hands the conversation}
-      - {id: mandatory, label: Mandatory Transfer, icon: ArrowUpRight, note: After its answer}
+      - {id: mandatory, label: Mandatory transfer, icon: ArrowUpRight, note: After its answer}
   - label: Agent that takes it
     tone: core
     nodes:
@@ -23,4 +23,4 @@ edges:
   - {from: delegate, to: target, label: works alone}
   - {from: consult, to: target, label: answers back, both: true}
   - {from: transfer, to: target, label: continues}
-  - {from: mandatory, to: target, label: always continues}
+  - {from: mandatory, to: target, label: then continues}

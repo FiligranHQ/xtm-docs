@@ -29,18 +29,18 @@ At the end of this journey, an exposure that reached your estate is fixed, teste
 Each part of the loop lives where its data is:
 
 - **XTM One** records the signals, runs the scope gate, keeps one case per fix with its severity and its service-level agreement (SLA), runs the CTEM loop fleet, and asks a person before each gate.
-- **Jira**, or the case management system the organization profile names, carries the ticket the people who fix work from, with a link back to the case.
+- **Jira**, or the case management system a ticket behaviour of the cases names, carries the ticket the people who fix work from, with a link back to the case.
 - **OpenAEV** runs the scenario that proves the fix on the case's assets, and its expectations score each step.
 - **Microsoft Defender XDR**, or another integration bound to the fleet, receives the change the loop applies in production: a custom detection rule, with the way to roll it back.
 - **OpenCRQ** prices the risk: the expected loss each remediation option starts from and ends at, and the treatment plan the decision records.
 
-Every module also feeds the loop from its own side: OpenCTI pushes what changes in the threat landscape, OpenAEV what its tests prove, and OpenCRQ what the risk costs. The tools the organization already runs feed it too, through their integrations: Wiz, Tenable, GitHub and Aikido among them. The **Configuration** button of the **Signals** list opens **Signals configuration**: its **Sources** tab shows an administrator each integration with the findings it produces and its intake switch, and its **Paths** tab lists the trigger paths with the sources each one routes.
+Every module also feeds the loop from its own side: OpenCTI pushes what changes in the threat landscape, OpenAEV what its tests prove, and OpenCRQ what the risk costs. The tools the organization already runs feed it too, through their integrations: Wiz, Tenable, GitHub and Aikido among them. The **Configuration** button of the **Signals** list opens **Signals configuration** on its **Overview**: the **Sources** tab lists the integrations added as sources with the findings each one produces, the **Paths** tab the trigger paths with the sources each one routes, and the **Destinations** tab the modules the findings are pushed to. Each source and each trigger path opens a page of its own. Everyone who reads the signals sees them; only an administrator adds, pauses or removes a source.
 
 A list of vulnerabilities alone does not say which one to fix first, who fixes it, or whether the fix worked. In the loop, the scope gate keeps what lands on your primary assets, the case keeps the fix and its proof together, and each step that writes outside XTM One waits for the person who owns it.
 
 ## What you need
 
-- **XTM One** in XTM One mode, with the CTEM menu. Reading signals and cases needs **View signals and cases**; deciding needs **View and decide** or the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- **XTM One** in XTM One mode, with the CTEM menu. Reading signals and cases needs a role with **View CTEM signals** and **View CTEM cases**, which every account gets by default. Deciding needs **Decide on CTEM cases**, the capability of the built-in `CTEM Operator` role that the `CTEM Operators` group carries, or an administrator account. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - **An inventory** of your assets, primary assets and software in :menu[CTEM > Inventory]: the scope gate weighs each signal by them. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
 - **The agents of the loop** need the Enterprise Edition with AI switched on. Signals and cases work without AI.
 - **OpenCTI and OpenAEV** registered with XTM One for the signals and the validation, **OpenCRQ** for the money, and a **Jira** and a **Microsoft Defender** integration for the ticket and the detection. See [Connect the modules to each other](/deploy/configure/connect-modules/).
@@ -51,7 +51,7 @@ The story: on 13 April 2026, OpenCTI reports CVE-2024-3400 on Example Edge Gatew
 
 ### A signal reaches the scope gate
 
-A signal is a change in your exposure, recorded on a trigger path by its source: **New vulnerability on a running version** from OpenCTI, **Relevant new threat or actor**, **Attack-surface drift**, **Stale or orphaned asset**, **Control or evidence decay**, and the other trigger paths of the **Paths** tab of **Signals configuration**. The scope gate then decides each signal. A signal whose subject your inventory does not hold stays **Unmatched**, to validate. One that a test verdict or another signal contradicts, or that the policy excludes, is **Discarded**. One the prioritization policy holds back goes to the **Watchlist**: below its scope threshold, **High** by default, under its severity, CVSS or EPSS floors, without the internet exposure it requires, or under an accepted risk. The others open or join their case, **Case opened**. The CVE-2024-3400 signal lands on the Paris gateway, of criticality **Very high**: its state reads **Case opened** ([step 1](/xtm-one/use/ctem-signals/)).
+A signal is a change in your exposure, recorded on a trigger path by its source: **New vulnerability on a running version** from OpenCTI, **Relevant new threat or actor**, **Attack-surface drift**, **Stale or orphaned asset**, **Control or evidence decay**, and the other trigger paths of the **Paths** tab of **Signals configuration**. The scope gate then decides each signal. A signal whose subject your inventory does not hold stays **Unmatched**, to validate. One that a test verdict or another signal contradicts, that the policy excludes, or whose assets all run the product at a version at or above the fix of its CVE, is **Discarded**. One the prioritization policy holds back goes to the **Watchlist**: below its scope threshold, **High** by default, under its severity, CVSS or EPSS floors, without the internet exposure it requires, or under an accepted risk. The others open or join their case, **Case opened**. The CVE-2024-3400 signal lands on the Paris gateway, of criticality **Very high**: its state reads **Case opened** ([step 1](/xtm-one/use/ctem-signals/)).
 
 ### One case per fix, worked in order
 
@@ -74,7 +74,7 @@ The human approval level of the fleet decides which gates wait for a person. The
 | Accept a residual risk beyond the policy cap | Waits | Waits |
 | Close a case without a passing re-test | Waits | Waits |
 
-At **Medium**, the low-impact gates run alone and the others wait, and the case history marks each step that ran alone validated by policy. A gate set to **Always waits** or **Always runs alone** keeps that setting at every level. Only an administrator reduces human approval, from **Full human gates** to **Medium**; whoever manages the fleet can add approval back.
+At **Medium**, the low-impact gates run alone and the others wait, and the case history marks each step that ran alone validated by policy. A gate set to **Always waits** or **Always runs alone** keeps that setting at every level. The level goes from **Full human gates** through **Medium** and **Low** to **Full autonomous**. Only an administrator moves it toward less approval; whoever manages the fleet can add approval back.
 
 ### A person decides
 
@@ -82,15 +82,15 @@ A gate that waits is one decision, which reaches the people it waits for in the 
 
 ### The ticket carries the fix
 
-Mobilize opens the ticket in the project of **CTEM case sync**, in the organization profile. The ticket carries the fix, the due date, the labels, the priority mapped from the case severity, and a link back to the case and its loop trace; a second run finds the same ticket again instead of opening another. By default P1 maps to the Jira priority Highest; Grand Meridian maps P1 to Blocker in the priority by severity ([step 5](/xtm-one/administer/organization-profile/)).
+Mobilize opens the ticket the **Tickets behaviors** set, on the **Response** tab of the **Configuration** of :menu[CTEM > Cases]: a **Default** and one behaviour per team. The assets of a case go to the behaviour of the team that owns them, else to the **Default**, and each behaviour opens one ticket for the case in its **Ticketing integration** and **Ticketing project**. Until an administrator sets the integration of the **Default**, it opens none and those cases stay in XTM One. The ticket carries the fix, the due date, the labels, the priority mapped from the case severity, and a link back to the case and its loop trace; a second run finds the same ticket again instead of opening another. By default P1 maps to the Jira priority Highest; Grand Meridian maps P1 to Blocker in the **Priority by severity** of its **Default** behaviour ([step 5](/xtm-one/administer/organization-profile/)).
 
 ### OpenAEV proves the fix
 
-The validation decision names the scenario, its targets and what it will run on them. A case with few assets offers its own assets; a broad case offers the scenario's own targets, the whole asset group, the organization's validation sample group of each platform, or a set the person names. A payload that checks a vulnerability needs a finding parser of type CVE: the CVE finding it reports settles the expectation. A passing re-test resolves the case; a failing one sends it back to remediation ([step 6](/openaev/use/simulations/)).
+The validation decision names the scenario, its targets and what it will run on them. A case with few assets offers its own assets; a broad case offers the scenario's own targets, the whole asset group, the organization's validation sample group of each platform, or a set the person names. A payload that checks a vulnerability needs a finding parser of type CVE: the CVE finding it reports settles the expectation. A conclusive passing re-test resolves the case; a pass that proves nothing is recorded inconclusive and the case keeps its state. On an upgrade case like this one, only a check that reads the fixed version, or a re-scan by the source, resolves it. A pass that proves only a mitigation moves the case to **Mitigated, watching**. A failing re-test sends it back to remediation ([step 6](/openaev/use/simulations/)).
 
 ### The detection reaches production, with its rollback
 
-A change in production is its own gate. Once Julien approves it, the loop deploys a custom detection rule through the Microsoft Defender integration and records it on the case as an applied change: the integration, the kind, what was pushed, the identifiers Defender returned, and the rollback. A change without its rollback is refused. The applied change moves the case to remediation; only the re-test closes it ([step 7](/xtm-one/build/integrations/)).
+A change in production is its own gate. Once Julien approves it, the loop deploys a custom detection rule through the Microsoft Defender integration and records it on the case as an applied change: the integration, the kind, what was pushed, the identifiers Defender returned, and the rollback. A change without its rollback is refused. The applied change moves the case to remediation, unless the case waits on an open gate. A detection rule never closes an upgrade case: a re-test that reads the fixed version does, or a person who approves closing it without a passing re-test ([step 7](/xtm-one/build/integrations/)).
 
 ### OpenCRQ prices the case and its treatment
 

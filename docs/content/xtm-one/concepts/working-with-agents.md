@@ -28,7 +28,7 @@ XTM One AI agents work for you in two ways. You talk to them: ask a question in 
 
 Steps 1 and 2 are done once and kept up to date. Steps 3 to 5 are the daily work of asking. Step 6 turns a request you make again and again into work agents do without you, and steps 7 to 9 keep that work visible and in bounds.
 
-In XTM One mode, administrators and members of a group with a CTEM right see the exposure posture on :menu[Home] while AI is on. Until an OpenCTI, OpenAEV or OpenCRQ instance is connected, :menu[Home] shows them a welcome page instead. The **CTEM** menu (**Cases**, **Signals**, **Inventory**) shows to the same people, AI on or off. Anyone else gets neither. With AI switched off, :menu[Home] says so instead of showing a dashboard. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/) and [How access works in XTM One](/xtm-one/concepts/access/).
+In XTM One mode, administrators and every user whose groups carry a role with a CTEM capability see the exposure posture on :menu[Home] while AI is on. By default, every account has one: the groups `All users` and `CTEM Viewers`, which every account joins, carry roles with **View CTEM signals** and **View CTEM cases**. Until an OpenCTI, OpenAEV or OpenCRQ instance is connected, :menu[Home] shows them a welcome page instead. The **CTEM** menu (**Cases**, **Signals**, **Inventory**) shows to the same people, AI on or off. A user an administrator leaves with no CTEM capability gets neither. With AI switched off, :menu[Home] says so instead of showing a dashboard. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/) and [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Asking, and letting agents work alone
 
