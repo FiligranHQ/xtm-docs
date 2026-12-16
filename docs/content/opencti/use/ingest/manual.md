@@ -41,6 +41,9 @@ OpenCTI does not store the same object twice. If you create an entity that alrea
 1. Open the list of the type you want, for example :menu[Analyses > Reports].
 2. Click the create button at the top right, such as **Create Report**. A form opens on the right.
 3. Fill in the fields. The required ones are marked: some come with the type, others are set by your administrator in [entity type customization](/opencti/configure/entities/), along with default values.
+
+   While you type the **Name**, from its second character, OpenCTI looks for existing entities that match it and shows under the field how many **potential duplicate entities** it found. Click that count to list them, each with a button that opens it. Open them before you click **Create**: when one is the entity you mean, update it rather than create a near-duplicate, and [merge the duplicates](/opencti/use/enrich/merge/) that already exist.
+
 4. Click **Create**. The entity appears in the list.
 
 :::
