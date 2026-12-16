@@ -24,11 +24,11 @@ This page installs the XTM stack for production on one host with the official Do
 
 ## Before you start
 
-- A Linux host with Docker Engine 20.10 or later and Docker Compose 2.24.4 or later: `docker compose version` prints it. An earlier v2 stops on the `include` list of `docker-compose.yml` (2.20) or on the `!override` tags of this page (2.24.4). To install them, follow the [Docker Engine installation guide](https://docs.docker.com/engine/install/).
+- A Linux host with Docker Engine 20.10 or later and Docker Compose 2.24.4 or later: `docker compose version` prints it. To install them, follow the [Docker Engine installation guide](https://docs.docker.com/engine/install/).
 - 32 GB of RAM at least, 64 GB for production, and 50 GB of free disk. [Sizing](/deploy/plan/sizing/) says how much each module needs.
 - An Intel or AMD (amd64) processor, recommended, or an ARM one with amd64 emulation on: XTM One is published for amd64 only. On an ARM host, `modules/xtm-one.yml` pins its platform and runs it through amd64 emulation, more slowly: see [Requirements](/deploy/plan/requirements/). On Docker Desktop, such as on a Mac with an Apple chip, turn on **Use Rosetta for x86_64/amd64 emulation**.
 - Python 3, only to run other versions than those of xtm-docker, as [Pin the image versions](#pin-the-image-versions) describes.
-- Podman runs the stack too, with Docker Compose run by `podman compose` in place of `docker compose`. Prepare the host first, rootful or rootless, as the Podman section of the [xtm-docker README](https://github.com/FiligranHQ/xtm-docker#podman) describes: podman-compose cannot start the stack.
+- Podman, rootful or rootless, runs the stack too. Prepare the host as the Podman section of the [xtm-docker README](https://github.com/FiligranHQ/xtm-docker#podman) describes. With Podman, install Docker Compose and run it with `podman compose`: podman-compose cannot start the stack.
 - For each platform users reach, the host name they will type, such as `opencti.example.com`, and a reverse proxy that serves it over HTTPS: see [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
 
 ## Prepare the host
