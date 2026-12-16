@@ -14,6 +14,8 @@ migrated_from:
 
 OpenCTI sends notifications, digests, password resets and disseminated files by email. This page shows how to set the mail server from the interface, without editing the configuration file. A change applies at once, without a restart, except with OAuth2. OpenCTI keeps the access token it holds until five minutes before it expires. It keeps the issuer, client ID and client secret it first used until the platform restarts: after you change them, restart the platform.
 
+The reset codes of [forgotten passwords](/opencti/use/profile/#if-you-forgot-your-password) need this mail server: without it, a user who clicks **I forgot my password** on the login page gets no code.
+
 :::only{opencti="<7.260811"}
 In this version, the mail server is set only in the configuration of the platform: see the `smtp` keys in the [SMTP Service](/reference/opencti/configuration/#smtp-service) section of the configuration reference.
 :::
