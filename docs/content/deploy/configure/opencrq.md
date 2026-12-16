@@ -23,7 +23,7 @@ This page sets the configuration an OpenCRQ deployment needs: where its database
 | --- | --- | --- |
 | `opencrq-db-init` | Creates the role of OpenCRQ, `OPENCRQ_POSTGRES_USER`, not a superuser, and the `opencrq` database it owns, in the shared `pgsql` instance. OpenCRQ connects as that role | At each start; it sets the role's password from `.env` again, and changes nothing else once they exist |
 | `opencrq-bucket-init` | Creates the OpenCRQ bucket in the shared S3 storage, with the AWS command line interface: in production, OpenCRQ never creates it | At each start; it changes nothing once the bucket exists |
-| `opencrq` | OpenCRQ itself, the image `docker.io/filigran/opencrq`, public on Docker Hub, at the version xtm-docker pins (`0.261206.0` on its `main` branch). It listens on port 3002, published on the port `OPENCRQ_PORT` of the host, 8082 by default, and answers its health check on port 8444 inside the container | Once both jobs succeeded and XTM One is healthy |
+| `opencrq` | OpenCRQ itself, the image `docker.io/filigran/opencrq`, public on Docker Hub, at the version xtm-docker pins (`0.261206.0` at commit `81e87e5` of xtm-docker, the state these pages describe). It listens on port 3002, published on the port `OPENCRQ_PORT` of the host, 8082 by default, and answers its health check on port 8444 inside the container | Once both jobs succeeded and XTM One is healthy |
 
 The stack also gives the shared PostgreSQL 1 GB of shared memory, which the large queries of OpenCRQ need, and lets XTM One reach OpenCRQ inside the stack (`OPENCRQ_API_URL=http://opencrq:3002`).
 
