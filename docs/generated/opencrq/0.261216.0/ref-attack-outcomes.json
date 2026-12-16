@@ -1,7 +1,7 @@
 {
   "name": "attack-outcomes",
-  "version": "0.261210.0",
-  "source": "OpenCRQ-Platform/opencrq@f623a16 (module/src/modules/attack-outcomes/data/attack-outcomes-data.ts)",
+  "version": "0.261216.0",
+  "source": "OpenCRQ-Platform/opencrq@3ed0c0a (module/src/modules/attack-outcomes/data/attack-outcomes-data.ts)",
   "intro": "The attack outcomes a risk scenario names: what the attacker is after, how the attack ends (the ATT&CK tactic whose success realizes the outcome, or for **Harvest Now, Decrypt Later** a harvest: techniques a foothold alone takes, such as Network Sniffing (T1040), whatever their tactic), a reference dwell time (how long an attacker usually stays before it, a catalog value the price does not read), which security criteria of the primary asset the outcome breaches, and its techniques. Each technique gets a weight: the share of the outcome's relevant threats whose repertoire holds it, whatever its column. With no relevant threat, a signature technique weighs 0.5 and a related one 0.2: the only place where the two columns differ. A technique neither list holds joins them when at least 2 relevant threats use it with a weight of at least 0.3, 10 at most. The techniques that weigh more than 0 link the outcome's scenarios to the controls that cover them. The attack run that prices a scenario does not walk this list: it plays the whole repertoires of the relevant threats, and does not run without at least one. A harvest that succeeds goes undetected, so no incident count measures **Harvest Now, Decrypt Later**: its scenarios are suggested the frequency of **Espionage**. Every tenant gets this catalog at boot.",
   "sections": [
     {

@@ -1,16 +1,16 @@
 ---
 title: How OpenCRQ merges an asset several sources report
-description: How OpenCRQ makes one supporting asset of what Microsoft Defender, OpenAEV and people report, which value wins, what you pin by hand, and when two reports are the same asset.
+description: How OpenCRQ makes one supporting asset of what Defender, OpenAEV, XTM One and people report, which value wins, when two reports are one asset, and how to merge older duplicates.
 doc_type: explanation
 products:
   - opencrq
 personas: [risk-manager, admin]
 owner: docs-opencrq
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-16
 no_screenshot: "The Sources card of an asset two integrations report needs Microsoft Defender, which the capture stack does not run: the diagram shows how the reports become one asset."
 ---
 
-When Microsoft Defender and OpenAEV both report the booking database server, OpenCRQ shows one supporting asset, not two, and prices attacks on it once. Each integration keeps its own record of the asset, a value you set by hand outranks them all, and one rule per field picks what the asset shows. This page explains how OpenCRQ recognizes the same asset in two reports, which value wins, what **Set by user** and **Resync with connectors** do, and where the name of an asset nobody named comes from. To import the assets, see [Import assets from Microsoft Defender](/opencrq/use/sources/microsoft-defender/) and [Import OpenAEV results](/opencrq/use/sources/openaev/); to correct one, [Build the attack surface from your assets](/opencrq/use/attack-surface/assets/#correct-an-imported-asset).
+When Microsoft Defender and OpenAEV both report the booking database server, OpenCRQ shows one supporting asset, not two, and prices attacks on it once. Each integration keeps its own record of the asset, a value you set by hand outranks them all, and one rule per field picks what the asset shows. This page explains how OpenCRQ recognizes the same asset in two reports, and how to merge the duplicates made before. It also covers which value wins, what **Set by user** and **Resync with connectors** do, and where the name of an asset nobody named comes from. To import the assets, see [Import assets from Microsoft Defender](/opencrq/use/sources/microsoft-defender/) and [Import OpenAEV results](/opencrq/use/sources/openaev/); to correct one, [Build the attack surface from your assets](/opencrq/use/attack-surface/assets/#correct-an-imported-asset).
 
 ::diagram{id=opencrq-asset-consolidation}
 
@@ -38,12 +38,16 @@ A link a [dependency rule](#what-a-dependency-rule-reads-on-a-merged-asset) made
 
 OpenCRQ's API also takes assets pushed by XTM One, outside any integration of the tenant, up to 200 assets per call. A pushed asset is one more record, keyed by XTM One's own id for the asset, so a second push updates that record instead of adding one. OpenCRQ recognizes the asset with the rules of [How OpenCRQ recognizes one asset in two reports](#how-opencrq-recognizes-one-asset-in-two-reports), from the identifiers XTM One sends: a host XTM One pushes and Microsoft Defender already reports becomes one asset, not two.
 
+XTM One often reads the same assets as the integrations of the tenant, such as the endpoints of OpenAEV. A pushed asset can name up to 32 integration records behind it, each by its source and the id that integration gives the asset. A new XTM One record lands first on the asset an integration of the tenant reports under one of those ids, before any rule applies. A record XTM One pushed before stays on its asset.
+
 - In **Sources**, the record shows as a row **XTM One**, with the XTM One mark and no link to open the asset elsewhere.
 - XTM One's record stays until XTM One withdraws it. A withdrawal removes only that record: the asset takes its values again from the records left, and an asset no source reports any longer is deleted on the conditions of [One asset, one record per source](#one-asset-one-record-per-source).
 - The person XTM One names as the asset's owner fills the asset's **Person**, as a source reports it, never its **Owner**.
 - XTM One's tags and groups are its own, beside those of the integrations and of people.
 
-XTM One can push findings the same way: a CVE that XTM One, Microsoft Defender and OpenAEV all report on one asset is one finding with three sources. XTM One 1.261130.0, the version this documentation describes, pushes neither assets nor findings, so with it no asset shows an **XTM One** row.
+XTM One pushes findings the same way, each on one asset. A CVE that XTM One, Microsoft Defender and OpenAEV all report on one asset is one finding with three sources. A weakness that no CVE names becomes a misconfiguration finding of the check **Scanner weakness through XTM One (xtm-one-weakness)**, named in the scanner's own words, one per asset and weakness.
+
+In XTM One 1.261214.0, an **Assets** sync whose **Direction** is **Push to a platform**, to OpenCRQ, pushes the assets of XTM One's inventory: see [Feed the inventory from your platforms](/xtm-one/use/ctem-inventory/#feed-the-inventory-from-your-platforms). The OpenCRQ card of the **Destinations** tab of **Signals configuration** pushes the findings, each with the asset it sits on: see [Push the findings to the other modules](/xtm-one/use/ctem-signals/#push-the-findings-to-the-other-modules). The finding push sends only the asset's name, category, identifiers and integration records: it leaves the owner, criticality, exposure, tags and groups to the inventory push. XTM One does not push back an asset whose only source is OpenCRQ. See [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
 
 ## Which value wins
 
@@ -54,14 +58,36 @@ A value someone pinned by hand wins over every rule (see [Values you set by hand
 | **Name**, **Description**, **URL**, **Person** | The value of the source active most recently that reports one. A source's activity is the later of its last change and its last sighting of the asset, so a source that stopped seeing the asset loses to one still seeing it. On a tie, the higher-ranked source wins |
 | **Category** and **Subcategory** | Both from one source, so the pair never disagrees: the highest-ranked source, Microsoft Defender, then OpenAEV, then a record [XTM One pushes](#assets-xtm-one-pushes), then any other; on a tie, the one active most recently. A subcategory that does not belong to the category shown is dropped, even one set by hand |
 | **Exposure** | The most severe any source reports: **Internet Facing**, then **Internal**, then **Unknown** |
-| **Criticality** | The highest band any source reports, from **Very High** down to **Low**, **Unknown** counting least, and at least the band the device's user gives it (below) |
+| **Criticality** | The highest band any source reports, from **Very High** down to **Low**, **Unknown** counting least, and at least the band the device's user gives it. The asset's business context can raise it further: see [The criticality the asset shows](#the-criticality-the-asset-shows) |
 | **First seen**, **Last seen** | The earliest first sighting and the latest last sighting of every source |
 
 The **Owner** never comes from a source: only a person, or a push through OpenCRQ's API, sets it. The tenant setting that prices an **Unknown** exposure or criticality applies after these rules: see [What the price reads on an asset](/opencrq/use/attack-surface/assets/#what-the-price-reads-on-an-asset).
 
 ### The criticality a device takes from its user
 
-A device takes a floor from the account that uses it. When Microsoft Entra ID or Intune, through the [Microsoft Defender connector](/opencrq/use/sources/microsoft-defender/), name an account as the primary user of a device, a **Very High** account makes the device at least **High**, and a **High** account at least **Medium**. An account of **Medium** or below adds nothing. With several users, the highest floor wins. The account's criticality counts as the account shows it, set by hand included, and a criticality pinned on the device outranks the floor. OpenCRQ applies it again whenever a sync or an edit changes an account's criticality or a device's primary user. The **What it means and how it is computed** button of the device's **Criticality** then names the account and the band it gives.
+A device takes a floor from the account that uses it. When Microsoft Entra ID or Intune, through the [Microsoft Defender connector](/opencrq/use/sources/microsoft-defender/), name an account as the primary user of a device, a **Very High** account makes the device at least **High**, and a **High** account at least **Medium**. An account of **Medium** or below adds nothing. With several users, the highest floor wins. The account's criticality counts as the account shows it, set by hand or raised by its business context included, and a criticality pinned on the device outranks the floor. OpenCRQ applies it again whenever a sync or an edit changes an account's criticality or a device's primary user. The **What it means and how it is computed** button of the device's **Criticality** then names the account and the band it gives.
+
+### The criticality the asset shows
+
+A supporting asset shows its retained criticality, the highest of three:
+
+- The declared criticality: the one set by hand, else the highest band its sources report.
+- The criticality derived from its technical relations: the floor its user gives a device, as [The criticality a device takes from its user](#the-criticality-a-device-takes-from-its-user) explains. A criticality set by hand leaves it out.
+- The criticality derived from its business context: the security needs that the primary assets linked directly to the asset pass on to it.
+
+The retained criticality keeps the declared one on a tie, and an **Unknown** that nothing raises stays **Unknown**. The lists, the asset's page, the dependency graphs and the dashboard widgets show the retained criticality, and the finding scores use it.
+
+A primary asset passes each of its security needs through the roles of its link: inherited, one notch lower, or not inherited, as [Links and their roles](/opencrq/concepts/risk-scopes-and-assets/#links-and-their-roles) gives them. A need of **Not applicable** passes nothing, and a supporting asset reached only through another supporting asset derives nothing. The highest need passed, on any criterion, reads as the criticality of the same name: a **High** availability need passed whole gives **High**.
+
+On the asset's page, **Derived** shows beside the **Criticality** when its business context or its user raised it above the declared one. **Edit** changes the declared criticality, never the one derived.
+
+The "i" button beside a criticality, wherever one shows, opens **Criticality**: where the criticality of that asset comes from. The dialog gives a **Level** and a **Source** for each row:
+
+- **Retained**, with the criticality it comes from, and **Declared**, with the person who set it by hand or the sources that report it.
+- **Derived from its business context**: one row per security criterion, with the primary assets that pass it and the roles of their links, such as "Guest records (Stores)". Without one, it reads "No direct link to a primary asset with security needs."
+- **Derived from its technical relations**: the **Assigned to** row names the account and its criticality, such as "night.audit (High), one level lower". It adds "not counted: the criticality is set by hand" when a person pinned one. Without an account, it reads "No identity is assigned to it."
+
+**Business dependencies** and **Access relations**, at the foot of the dialog, open the asset's tabs of those names.
 
 ## Values you set by hand
 
@@ -75,38 +101,54 @@ The properties you type in the cards of the **Overview** (**Network**, **Machine
 
 ## How OpenCRQ recognizes one asset in two reports
 
-OpenCRQ decides which asset a record belongs to once, when a source reports an asset for the first time. The record then stays on that asset: a later change of name or address does not move it, and two assets never merge afterwards. There is no similarity score and no list of possible duplicates: what no rule joins stays apart.
+OpenCRQ decides which asset a record belongs to once, when a source reports an asset for the first time. The record then stays on that asset: a later change of name or address does not move it, and two assets never merge on their own afterwards. There is no similarity score and no list of possible duplicates: what no rule joins stays apart. To merge the assets made apart before, see [Merge the duplicates already made](#merge-the-duplicates-already-made).
 
 The rules apply within one family of categories, read from the category each source reports, never across families: a laptop is never compared to a SaaS application.
 
 | Family | Categories | Joined on, the strongest first |
 | --- | --- | --- |
-| Machine | **Host**, **Container / Workload**, **Cloud resource**, **Mobile device**, **Network device**, **IoT / OT device** | 1. The Microsoft Defender device ID, which an OpenAEV agent deployed by OpenAEV's Microsoft Defender executor also carries.<br>2. The hardware UUID, then the Microsoft Entra device ID, then the cloud VM ID, then the cloud resource ID.<br>3. A shared MAC address.<br>4. The same fully qualified host name and the same platform, with a shared IP or MAC address |
+| Machine | **Host**, **Container / Workload**, **Cloud resource**, **Mobile device**, **Network device**, **IoT / OT device** | 1. The Microsoft Defender device ID, which an OpenAEV agent deployed by OpenAEV's Microsoft Defender executor also carries.<br>2. The hardware UUID, then the Microsoft Entra device ID, then the cloud VM ID, then the cloud resource ID.<br>3. A shared MAC address.<br>4. The same fully qualified host name and the same platform, with a shared IP or MAC address.<br>5. The same host name in the same category, fully qualified between two integrations |
 | Identity | **Identity** | The Microsoft Entra object ID, or a security identifier (SID), cloud and on-premises counting as one key |
 | AI target | **AI target** | The same endpoint URL and the same model, both present |
-| Application | **Web application**, **SaaS application**, **Source code** | Never joined |
+| Application | **Web application**, **SaaS application**, **Source code** | 1. The same URL, read without its scheme, query, fragment or trailing slash, its host in lower case.<br>2. The same name in the same category, when the name is an address: a host name such as `kibana.grand-meridian.example`, or a repository such as `acme/platform`. A URL's host also matches such a name, except for **Source code**. A free label such as `Payroll portal` never joins, and two different URLs refuse the name |
 | Security platform | **Security platform** | Never joined: a detection tool never becomes a target by sharing a host name |
 | Unclassified | **Generic asset** | Never joined |
 
-For the three families that join, the last resort is the external reference, the identifier your own system gave the asset in OpenAEV. Every rule but the first refuses a join that an identifier of a stronger rule contradicts, as the list says for each:
+For the four families that join, the last resort is the external reference, the identifier your own system gave the asset in OpenAEV. Every rule but the first refuses a join that an identifier of a stronger rule contradicts, as the list says for each:
 
 - A hardware, directory or cloud identifier never joins two machines whose Microsoft Defender device IDs differ. A MAC address or a host name never joins two machines whose device IDs, or whose identifiers of the same kind, differ.
 - A shared MAC address also needs the host names to agree when both sides have one, compared on their first label: `bkdb01` and `bkdb01.grand-meridian.example` agree. A docking station or a recycled network card does not merge two machines.
-- A host name alone, an IP address alone, or a short host name without its domain never joins two machines.
+- An IP address alone never joins two machines.
+- A host name alone joins two machines of the same category, compared without case or a trailing dot. An IP address written as a host name never counts. The host name refuses when their device IDs or identifiers of the same kind differ, when their MAC addresses share none, or when their platforms differ.
+- Between two integrations, that host name must be fully qualified. A short name such as `bkdb01` is enough only when one of the two assets holds nothing but records of XTM One or of a person. Among several candidates, OpenCRQ prefers an asset an integration reports.
 - Two accounts whose object IDs differ, or whose SIDs of the same kind differ, are never joined. The user principal name (UPN) is never a key: a mailbox handed from a leaver to a joiner keeps its UPN.
-- The external reference never joins two assets that a stronger identifier tells apart: the device ID, or a hardware, directory or cloud identifier of the same kind, for machines; the object ID or a SID of the same kind for accounts; the endpoint URL and model, both present, for AI targets. Different host names or MAC addresses do not stop it: two machines with different host names and one external reference become one asset.
+- The external reference never joins two assets that a stronger identifier tells apart: the device ID, or a hardware, directory or cloud identifier of the same kind, for machines; the object ID or a SID of the same kind for accounts; the endpoint URL and model, both present, for AI targets; the URL for applications. Different host names or MAC addresses do not stop it: two machines with different host names and one external reference become one asset.
 
-In this version, the identity rules join the accounts Microsoft Defender sees twice, such as an account first met in a sign-in event, known by its SID, and its directory record. OpenAEV reports no object ID or SID for its identities, so an identity it reports is never merged with one Defender reports. AI targets come from OpenAEV alone.
+In this version, the identity rules join the accounts Microsoft Defender sees twice, such as an account first met in a sign-in event, known by its SID, and its directory record. They also join an account XTM One pushes with its object ID or SID. OpenAEV reports no object ID or SID for its identities, so an identity it reports is never merged with one Defender reports. AI targets come from OpenAEV and XTM One. For example, OpenAEV names a web application by its host `kibana.grand-meridian.example`, and XTM One pushes it with the URL `https://kibana.grand-meridian.example/`. Both report **Web application**, so the application rules make one asset.
 
 ### An asset you created by hand
 
 An integration recognizes an asset you created only through the properties you typed. You cannot type a device ID, a hardware or cloud identifier, an object ID or a SID: those come from the tools that assign them.
 
 - A machine joins through its **MAC addresses**, or through its **Hostname** with a domain, its **Platform** and a shared address.
+- A machine also joins through its **Hostname** alone, short or fully qualified, when the integration reports the same category and no other integration reports your asset yet. **MAC addresses** or a **Platform** you typed that disagree with the report keep the two apart.
 - An AI target joins through its **Endpoint URL** and its **Model**.
-- An identity, and an asset with no typed property, is never recognized: the integration's report becomes an asset of its own.
+- An identity, an application and an asset with no typed property are never recognized: the integration's report becomes an asset of its own. No card of the **Overview** takes the URL or the properties of an application.
 
 A **Hostname** you typed that differs from the one the integration reports blocks the MAC address rule, and the integration's report becomes another asset. When the join happens, the integration's record lands on your asset, your pinned values stay, and the integration fills the rest.
+
+### Merge the duplicates already made
+
+OpenCRQ applies its recognition rules when a record arrives, so the assets made apart before stay apart. Such duplicates come, for example, from applications and machines that the rules of this version join for the first time. The `supportingAssets.dedupeAssets` call of the [OpenCRQ API](/reference/opencrq/api/) runs the rules again over every record of the tenant. No screen offers it, and it needs **Manage Security** in the tenant.
+
+- With `dryRun` set to `true`, it only answers its plan: the assets read, the groups found, the assets it would merge, and for each group the asset kept and its duplicates.
+- With `dryRun` set to `false`, each group merges into its oldest asset an integration reports, else into its oldest asset.
+
+The merge moves the duplicates' records, findings, tags and groups to the asset kept. Their links to primary assets and to other supporting assets, relations, risk scope mappings and supplier endpoints move too. A pinned value moves too, unless the asset kept pinned the same field. A finding both assets carried becomes one finding with both sources. OpenCRQ then deletes the duplicates, scores their findings again on the asset kept, and records the change in the estate's history. The merge cannot be undone, and a second run finds nothing more to merge.
+
+:::xtm-one[Merge the duplicates with XTM One]
+XTM One's tool `dedupe_opencrq_supporting_assets` runs the same merge, for its AI agents and for the AI clients of its MCP server. It acts in OpenCRQ as the person who asks, who needs **Manage Security**. Its dry run answers the number of groups per category and the 15 largest groups, each with the asset kept and up to 5 duplicates. The tool tells the AI agent to run the dry run first, and to merge only once you confirm, since the merge cannot be undone. See [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
+:::
 
 ## The name of an asset nobody named
 
@@ -146,7 +188,7 @@ A tag a person renamed or merged in :menu[Settings > Taxonomies > Tags] stays as
 Groups follow the same principle: each source keeps its own memberships, and a sync replaces only those of its integration, an XTM One push only XTM One's. See [Find the assets of a group](/opencrq/use/attack-surface/assets/#find-the-assets-of-a-group).
 
 :::example[The booking database server of Grand Meridian Hotels]
-In January 2026, Grand Meridian's risk manager creates the Booking database server by hand: **Category** **Host**, **Subcategory** **Server**, **Criticality** **Very High**, and **Exposure** left on **Unknown**. She also types the **Hostname** `bkdb01.grand-meridian.example` and the **MAC addresses** `00:15:5D:4A:21:07`. Every value but the exposure is pinned.
+In January 2026, Grand Meridian's risk manager creates the Booking database server by hand: **Category** **Host**, **Subcategory** **Server**, **Criticality** **Very High**, and **Exposure** left on **Unknown**. She also types the **Hostname** `bkdb01.grand-meridian.example`, the **MAC addresses** `00:15:5D:4A:21:07` and the tag `booking-platform`. Every value but the exposure is pinned.
 
 The administrator then connects Microsoft Defender. Its first run reports the device `bkdb01.grand-meridian.example`, with the same MAC address, **Internal**, and **High** from the asset value set in Defender. The MAC address is shared and the host names agree, so Defender's record joins her asset. Next, OpenAEV reports its endpoint `BKDB01`, **Internal** and **Medium**, with the description "PostgreSQL primary of the booking platform" and the tag `booking-platform`. Its agent was deployed by OpenAEV's Microsoft Defender executor and carries Defender's device ID: it joins the same asset.
 

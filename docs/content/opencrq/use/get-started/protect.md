@@ -40,12 +40,14 @@ The step is done once the scope has one primary asset.
 :::steps
 1. Under **1. Choose what you protect**, select a template card, such as **Customer data**. It reads **Adding…**, then **Added**: the scope has a primary asset of that name, with that business resource, and no owner or description yet.
 2. Select the other templates that apply to your company.
-3. For an asset no template fits, select **Add your own**. The **Create a new primary asset** panel opens: name the asset, pick its business resources, and save it. Its other fields are optional, among them **Sensitivity lifetime (years)**, how many years the data stays worth protecting, from 1 to 100, which the Harvest now, decrypt later scenarios on the asset read.
+3. For an asset no template fits, select **Add your own**. The **Create a new primary asset** panel opens: name the asset, pick its business resources, and save it. Its other fields are optional. Among them, the **Security needs**, **Availability**, **Integrity**, **Confidentiality** and **Traceability**, each **Not applicable** or from **Low** to **Very High**, pass a criticality to the supporting assets you link. **Sensitivity lifetime (years)**, how many years the data stays worth protecting, from 1 to 100, is read by the Harvest now, decrypt later scenarios on the asset.
 
    ::screenshot{id=opencrq-get-started-protect alt="The Protect step of Get started for Grand Meridian Hotels: Customer data, Payments and treasury, and Production and operations read Added, with Remove and Link assets, and the graph of the three primary assets below."}
 :::
 
 A template adds one asset per scope: its card stays **Added** even after you rename the asset. On an added card, **Remove** opens **Delete primary asset**, which warns: "This will permanently delete this primary asset and everything attached to it. This action cannot be undone." Removing the asset frees the template.
+
+A template asset has no security needs. To rate them, open the asset from **See all primary assets** and select **Edit** on its **Security needs** card: until then, its links pass no criticality to its supporting assets.
 
 ## Link the assets that support it
 
@@ -60,6 +62,8 @@ Once the scope has a primary asset, **2. Link the assets that support it** draws
 
 **Link assets** on an added template card opens the same panel for its asset. Above the graph, a button per primary asset shows or hides it, and the depth sets how many levels of dependencies the graph draws. When you hide every primary asset, the graph reads "Every primary asset is hidden: show one above." For what each role means to a simulated attack, see [Links and their roles](/opencrq/concepts/risk-scopes-and-assets/#links-and-their-roles).
 
+A link also passes the security needs of the primary asset to the supporting asset, through its roles. The supporting asset then retains the highest of its declared criticality and the levels it derives, those of its links among them, and its findings are scored at that level. OpenCRQ computes these levels in the background, so a new link passes its level a moment later. Select a supporting asset in the graph: its panel shows that **Criticality**, and the information icon beside it opens where it comes from. See [The criticality a supporting asset takes from its primary assets](/opencrq/concepts/risk-scopes-and-assets/#the-criticality-a-supporting-asset-takes-from-its-primary-assets).
+
 A dependency rule can also link supporting assets to a primary asset by what they are, such as their category, their name or a tag, rather than one by one. The graph draws the links a rule made with the others. See [Links a dependency rule makes](/opencrq/concepts/risk-scopes-and-assets/#links-a-dependency-rule-makes).
 
 :::example[Name what Grand Meridian protects]
@@ -69,7 +73,7 @@ Claire Morel lists what an attack on Grand Meridian Hotels would cost the most. 
 - **Payments and treasury**: the accounts the head office pays suppliers and refunds from.
 - **Production and operations**: the booking platform that takes the room bookings of every hotel.
 
-She leaves **HR data**, **Intellectual property** and **Email and collaboration** for later. She then selects **Link assets** on **Customer data** and links the booking database server, which stores the guest records, and the booking web application, which processes them. She saves: the graph draws **Customer data** with its two supporting assets, and the stepper shows its check on **Protect**.
+She leaves **HR data**, **Intellectual property** and **Email and collaboration** for later. She then selects **Link assets** on **Customer data** and links the booking database server, which stores the guest records, and the booking web application, which processes them. She saves: the graph draws **Customer data** with its two supporting assets, and the stepper shows its check on **Protect**. The template left **Customer data** without security needs: she will rate them on its page with the data protection officer, so that the assets behind the guest records take their criticality.
 :::
 
 ## Check that it works

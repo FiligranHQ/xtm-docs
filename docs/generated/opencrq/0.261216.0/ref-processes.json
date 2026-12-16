@@ -1,7 +1,7 @@
 {
   "name": "processes",
-  "version": "0.261210.0",
-  "source": "OpenCRQ-Platform/opencrq@f623a16 (back/src: index-http.ts, index-worker.ts, index.ts, features/)",
+  "version": "0.261216.0",
+  "source": "OpenCRQ-Platform/opencrq@3ed0c0a (back/src: index-http.ts, index-worker.ts, index.ts, features/)",
   "intro": "What OpenCRQ runs in the background: the kinds of job its worker runs (listed in **Settings > Jobs > Kinds**, each run in **Runs**), and the engines its processes start. A job runs again when the data its last run read changes, every day at `recompute.daily_at` (03:00 UTC by default), on a connector's schedule, or when someone or something asks for it. In the `split` profile the HTTP process serves the interface and the API and the worker runs the jobs; the `monolith` profile runs both in one process.",
   "filter": "Filter jobs and engines",
   "sections": [
@@ -135,7 +135,7 @@
           "key": "finding-score-recompute",
           "cells": [
             "`finding-score-recompute`",
-            "Scores every finding from its CVE's exploitability (CVSS, EPSS, CISA listing, the threats that cite it) and the exposure and criticality of its supporting asset, then the posture of each supporting asset and the daily count of findings by severity. It also refreshes what the CRQ reads of the findings, and keeps a year of score history by default (recompute.score_history_retention_days). See [configuration](/reference/opencrq/configuration/).",
+            "Scores every finding from its CVE's exploitability (CVSS, EPSS, CISA listing, the threats that cite it) and the exposure and criticality of its supporting asset, the retained one: the higher of its declared criticality and the level its direct links to primary assets pass. It then computes the posture of each supporting asset and the daily count of findings by severity. It also refreshes what the CRQ reads of the findings, and keeps a year of score history by default (recompute.score_history_retention_days). See [configuration](/reference/opencrq/configuration/).",
             "When the data it read changes, every day at `recompute.daily_at`; one at a time per tenant",
             "Worker (or the monolith)"
           ]
@@ -171,7 +171,7 @@
           "key": "openaev-findings-sync",
           "cells": [
             "`openaev-findings-sync`",
-            "Imports from OpenAEV its asset inventory as supporting assets, with their tags, the prevention and detection results of its finished simulations for each asset and technique, and the CVEs it found as findings; it retires what OpenAEV no longer reports. It reads the whole inventory again when the last one is more than a day old, or at the next run after an administrator clicks **Run inventory now**; an asset OpenAEV tags `github-state:archived` or `github-state:deleted` leaves the inventory. Where those results fall short of a control's declared strength and coverage, they lower the efficacy the engine prices it at. See [configuration](/reference/opencrq/configuration/).",
+            "Imports from OpenAEV its asset inventory as supporting assets, with their tags, the prevention and detection results of its finished simulations for each asset and technique, and the CVEs it found as findings, with the weaknesses its injectors report as misconfiguration findings (`openaev-weakness`); it retires what OpenAEV no longer reports. It reads the whole inventory again when the last one is more than a day old, or at the next run after an administrator clicks **Run inventory now**; an asset OpenAEV tags `github-state:archived` or `github-state:deleted` leaves the inventory. Where those results fall short of a control's declared strength and coverage, they lower the efficacy the engine prices it at. See [configuration](/reference/opencrq/configuration/).",
             "On its connector's schedule (default: every hour); one at a time per tenant",
             "Worker (or the monolith)"
           ]
@@ -198,7 +198,7 @@
           "key": "primary-asset-reach-recompute",
           "cells": [
             "`primary-asset-reach-recompute`",
-            "Lists, for each primary asset, every supporting asset it depends on, directly or through up to five levels of dependencies between supporting assets, which dashboards and the findings of a risk scenario read. It reruns when a link, a primary asset or its risk scope changes.",
+            "Lists, for each primary asset, every supporting asset it depends on, directly or through up to five levels of dependencies between supporting assets, which dashboards and the findings of a risk scenario read. For each supporting asset linked directly, it also writes the level of each of the primary asset's security needs the link passes by its roles: the full level, one level lower, or nothing. The highest of these levels, a need rated **Not applicable** giving none, is the criticality the asset derives from its business context, which its finding scores read when it is higher than the declared one. It reruns when a link, a primary asset or its risk scope changes.",
             "When the data it read changes; one at a time per tenant",
             "Worker (or the monolith)"
           ]
@@ -207,7 +207,7 @@
           "key": "proven-posture-record",
           "cells": [
             "`proven-posture-record`",
-            "Records each day, for every control and for the tenant and each risk scope, the prevention and detection success rates and the proof coverage that OpenAEV's results establish, which the control's success rate history shows. It runs only when the OpenAEV connector is configured, replays the past of a new risk scope from stored results, and keeps a year of history.",
+            "Records each day, for every control and for the tenant and each risk scope, the prevention and detection success rates (the share of OpenAEV's tests on hosts that held) and the proof coverage that OpenAEV's results establish, which the control's success rate history shows. It runs only when the OpenAEV connector is configured, replays the past of a new risk scope from stored results, and keeps a year of history.",
             "When the data it read changes, every day at `recompute.daily_at`; one at a time per tenant",
             "Worker (or the monolith)"
           ]

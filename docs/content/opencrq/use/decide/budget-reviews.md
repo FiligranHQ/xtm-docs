@@ -130,6 +130,8 @@ The list of reviews shows each review's **Status**, **Period**, **Owner**, **Spe
 
 The list of every scope sums the loss avoided of the latest review of each scope whose figures are priced, and says how many scopes it counts. It gives no band, since the bands of several scopes do not add up.
 
+Once you scroll the rows of a list longer than the page, the four counters fold away and the list takes the page. They come back when, at the first row, you keep scrolling up, drag down on a touch screen, or press the Home, Page Up or up arrow key. They also come back when the rows fit on the page again, after a search that narrows the list.
+
 To find a review, type part of its name or of its owner's name in **Search budget reviews...**, whatever its case and accents. While the search narrows the list, the count above it reads the matches out of the whole list, such as `2 of 5 entities`; the four counters do not follow the search. A search that matches nothing shows **No results**, with **Clear filters** to list every review again.
 
 :::example[Present Grand Meridian France's security budget for 2026]

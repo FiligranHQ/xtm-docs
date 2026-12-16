@@ -122,6 +122,8 @@ Port 3002 serves plain HTTP until both `HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_
 
 Over plain HTTP, the interface opens at `localhost` or a loopback address only. At any other address, its page stays blank, and the HTTP process logs `OpenCRQ was opened at http://…: it must be served over HTTPS`, at most once per address every 5 minutes. It counts a request without `X-Forwarded-Proto: https` as plain HTTP: a proxy that ends TLS in front of OpenCRQ must send that header.
 
+The HTTP process marks the answers of the API, under `/trpc` and `/api/`, with `Cache-Control: no-store`, so that neither a browser nor a caching proxy keeps a copy of the data people read. A route that sets its own `Cache-Control` keeps it: the base map files under `/api/maps/` stay in the browser's cache for a day. Leave that header as it is in your reverse proxy.
+
 Every port, address and token of the stack is in [Network and ports](/deploy/plan/network/).
 
 ## What OpenCRQ calls

@@ -6,7 +6,7 @@ doc_type: how-to
 products: [opencrq]
 personas: [admin, platform-engineer, risk-manager]
 owner: docs-opencrq
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-16
 ---
 
 The attack run of OpenCRQ only uses the techniques your estate exposes, so the price of a scenario is as good as the inventory behind it. The Microsoft Defender connector imports that inventory from Microsoft Defender for Endpoint, Microsoft Entra ID and Intune, through the Microsoft Graph API: your devices with the CVEs Defender finds on them, the accounts of your directory, and who uses which workstation. It rates each one's criticality and exposure from what Defender knows, and keeps them in step on a schedule. This page registers the application in Microsoft Entra ID, gives its credentials to OpenCRQ and turns the connector on. For how assets weigh in the price, read [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/).
@@ -18,7 +18,8 @@ The connector writes **supporting assets** and **findings**. Each run reads ever
 **Devices.** Every device in Defender's retention window, with or without a vulnerability, since Defender keeps matching new CVEs against the last software inventory of a device that went offline. Each comes with its name, its IP and MAC addresses from its latest snapshot, its operating system release and full version, its vendor, model and subtype (switch, router, smartphone...), which refines its subcategory. A device with no name is kept and shown under a name built from its vendor, model and address.
 
 - **Exposure** follows Defender's internet-facing flag: internet facing, internal, or unknown when Defender does not say.
-- **Criticality** is the highest that applies: very high for a domain controller, a certificate services, federation services or Entra Connect server; high for a hypervisor or a backup server; the asset value set in Defender (very high, high or low); or one band below its primary user's (see **Primary users**): high under a very high account, medium under a high one, nothing under medium or below, as [The criticality a device takes from its user](/opencrq/concepts/asset-consolidation/#the-criticality-a-device-takes-from-its-user) explains. A criticality set by hand on the device outranks them all. The role names no rule rates are written in the run's log.
+- **Criticality** is the highest that applies: very high for a domain controller, a certificate services, federation services or Entra Connect server; high for a hypervisor or a backup server; the asset value set in Defender (very high, high or low); or one band below its primary user's (see **Primary users**): high under a very high account, medium under a high one, nothing under medium or below, as [The criticality a device takes from its user](/opencrq/concepts/asset-consolidation/#the-criticality-a-device-takes-from-its-user) explains. The user's criticality counts as the account shows it, raised by its business context included. A criticality set by hand on the device outranks them all. The role names no rule rates are written in the run's log.
+- The criticality the device shows, and its findings are scored with, can be higher still: the security needs of the primary assets it is directly linked to raise it, as [The criticality the asset shows](/opencrq/concepts/asset-consolidation/#the-criticality-the-asset-shows) explains.
 
 **Software vulnerabilities.** One finding per device and CVE, with the CVSS score Defender gives, whether an exploit is available, and the software that carries it. A CVE Defender stops reporting on a device is dismissed as **No longer reported by Microsoft Defender**. CVE details then come from the [public CVE sources](/opencrq/use/sources/vulnerability-sources/).
 
@@ -28,11 +29,11 @@ The connector writes **supporting assets** and **findings**. Each run reads ever
 - the privileged groups their logon tokens carry: very high for Domain, Enterprise and Schema Admins, high for Group Policy Creator Owners, medium for Cert Publishers,
 - the criticality level Defender gives the account.
 
-Computer accounts, whose name ends in `$`, and service identities such as SYSTEM are not imported. Neither is a disabled account that carries no display name, user principal name, account name or SID: each run removes the ones a previous run left, unless someone added something to them by hand.
+Computer accounts, whose name ends in `$`, and service identities such as SYSTEM are not imported. Neither is a disabled account that carries no display name, user principal name, account name or SID: each run removes the ones a previous run left, unless another integration or XTM One still reports them, or someone added something to them by hand.
 
 **Primary users.** The person each workstation is assigned to, from Intune first, then from the registered owner in Entra ID. Without these sources, the run succeeds and no workstation gets a primary user.
 
-A machine that OpenAEV also reports becomes one asset when OpenCRQ recognizes it in both reports: see [How OpenCRQ recognizes one asset in two reports](/opencrq/concepts/asset-consolidation/#how-opencrq-recognizes-one-asset-in-two-reports) and [Import OpenAEV results](/opencrq/use/sources/openaev/).
+A machine that OpenAEV also reports, or that XTM One pushes, becomes one asset when OpenCRQ recognizes it in both reports, such as through the same Defender device ID or the same fully qualified host name: see [How OpenCRQ recognizes one asset in two reports](/opencrq/concepts/asset-consolidation/#how-opencrq-recognizes-one-asset-in-two-reports) and [Import OpenAEV results](/opencrq/use/sources/openaev/).
 
 ## Before you start
 
@@ -71,7 +72,7 @@ See the [configuration reference](/reference/opencrq/configuration/#connectors).
 5. Click **Save**, then **Sync now** to run it without waiting for the schedule.
 :::
 
-A run stops after 30 minutes, and a failed run is tried again, up to 3 attempts. The **Works** tab lists the runs in progress and the completed ones. A primary user source that refuses for lack of consent, or does not answer, such as Intune on a tenant without its license, does not fail the run: the primary users it named stay as they were.
+A run stops after 30 minutes. A run that times out, or meets an error on Microsoft's side such as a rate limit, is tried again, up to 3 attempts, from the device page it reached. A refusal from Microsoft, such as a rejected client secret or a missing consent, fails the run at once, as [background jobs](/opencrq/administer/background-jobs/) explains. The **Works** tab lists the runs in progress and the completed ones. A primary user source that refuses for lack of consent, or does not answer, such as Intune on a tenant without its license, does not fail the run: the primary users it named stay as they were.
 
 :::example[Import Grand Meridian's hotels from Defender]
 Grand Meridian Hotels manages the workstations of its front desks and the servers of its booking platform in Microsoft Defender for Endpoint, and assigns each front-desk workstation in Intune. The risk manager wants the booking servers that face the internet, and the CVEs on them, in the attack surface of Grand Meridian France.

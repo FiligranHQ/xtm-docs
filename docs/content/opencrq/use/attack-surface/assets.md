@@ -6,7 +6,7 @@ doc_type: how-to
 products: [opencrq]
 personas: [risk-manager, admin]
 owner: docs-opencrq
-last_reviewed: 2026-11-04
+last_reviewed: 2026-12-16
 ---
 
 OpenCRQ prices an attack on the estate it can reach: the applications, servers, workstations, network devices and accounts of your organization, which it calls **supporting assets**. This page builds that estate: you declare or import your supporting assets, set the two facts the price reads on each one, its exposure and its criticality, and link each asset to the primary assets it carries. If you are new to primary and supporting assets, read [Risk scopes, primary assets and supporting assets](/opencrq/concepts/risk-scopes-and-assets/) first.
@@ -25,14 +25,34 @@ Supporting assets belong to the tenant, not to a risk scope. A scope measured ov
 | --- | --- | --- |
 | **Category** and **Subcategory** | **Host**, **Web application**, **Network device**, **Identity**, **IoT / OT device**, **Cloud resource**, **SaaS application**, **Mobile device**, **Container / Workload**, **AI target**, **Security platform**, **Source code**, **Generic asset**; then a subcategory such as **Server**, **Workstation**, **Website**, **VPN gateway**, **User account**, **Point of sale**, **EDR**, **SIEM** or **Code repository** | The attack techniques that apply to the asset, which the list counts as **Category TTPs** and the asset's **TTP** tab reads one by one: see [Read how each technique holds on the asset](#read-how-each-technique-holds-on-the-asset). A **Security platform**, a detection or prevention tool such as an EDR or a SIEM, stays in the inventory but has no technique and carries no loss: the price never counts it as a target |
 | **Exposure** | **Internet Facing**, **Internal**, **Unknown** (the default) | Where an attack gets in. Exploiting a public service or an external remote service, such as a VPN, needs an internet-facing asset. So does a denial of service, which a **Service Disruption** scenario launches without getting in first. Phishing, drive-by compromise and stolen credentials do not look at exposure. Past the door, each step weighs an asset by its exposure, 1 internet-facing and 0.4 internal, mixed with its criticality. It also sets how reachable the findings on the asset are |
-| **Criticality** | **Very High**, **High**, **Medium**, **Low**, **Unknown** (the default) | How much an asset weighs once the attacker is inside and moves toward the target: 1 for **Very High**, 0.9, 0.7 and 0.4 below, mixed with its exposure, and counting more the deeper the step. It measures the blast radius of the asset, not its business value, which the primary assets carry. It also raises the score of the findings on the asset |
+| **Criticality** | **Very High**, **High**, **Medium**, **Low**, **Unknown** (the default) | How much an asset weighs once the attacker is inside and moves toward the target: 1 for **Very High**, 0.9, 0.7 and 0.4 below, mixed with its exposure, and counting more the deeper the step. It measures the blast radius of the asset, not its business value, which the primary assets carry. The attack run reads the criticality declared on the asset, by you or its integrations, which a user account assigned to it can raise. The score of the findings on the asset reads its retained criticality, which its primary assets can raise: see [Read where an asset's criticality comes from](#read-where-an-asset-s-criticality-comes-from) |
 
 An asset left on **Unknown** is priced as the tenant setting says: **Internal** exposure and **Low** criticality by default, under :menu[Settings > Engine > CRQ Indicators] (**Unknown exposure** and **Unknown criticality**). An unknown left on a server that faces the internet prices it as internal: set the fields you know.
+
+## Read where an asset's criticality comes from
+
+The criticality :menu[Assets] shows for an asset is its **Retained** criticality: the highest of the one declared on it and the levels derived from what it serves. A supporting asset linked to a primary asset takes a level from that asset's security needs, through the roles of the link. A device takes one level below a **High** or **Very High** user account assigned to it, unless you set its criticality by hand. The account counts at its retained level, so the primary assets it serves can raise the device too. On a tie, the declared level stays. The finding scores, the dashboards and the sort of the **Criticality** column read the retained level. The price reads the declared one, raised by an assigned account, never by the business context. The rules are in [The criticality a supporting asset takes from its primary assets](/opencrq/concepts/risk-scopes-and-assets/#the-criticality-a-supporting-asset-takes-from-its-primary-assets).
+
+The retained level shows in the **Criticality** column of the list, in the asset's header and **Overview**, in the **Relations** card of the assets related to it, in the nodes of the dependency graphs, and in the asset lists of a finding or a technique. On the asset's own page, **Derived** beside the level warns that it is not the declared one: **Edit** changes the declared level, which the retained one may still exceed.
+
+:::steps
+1. Go to :menu[Assets] and select the information icon beside an asset's criticality, named "Where the criticality of" the asset "comes from".
+2. Read the **Criticality** dialog. Each line gives a **Level** and its **Source**: **Retained**, and whether the declared level, the business context or the technical relations give it; **Declared**, set by hand by whom and when, or reported by which integrations; then **Derived from its business context**, one line per security criterion with the primary asset and the roles that pass it; and **Derived from its technical relations**, the account the device is **Assigned to**.
+3. Select **Business dependencies** or **Access relations** at the foot of the dialog to open the tab that holds the links behind a derived level.
+
+   ::screenshot{id=opencrq-risk-scopes-and-assets-criticality alt="The Criticality dialog of the front-desk workstations: retained Very High from the business context, above the Medium declared by hand. The Guest records pass Very High on confidentiality, Medium on integrity and Not applicable on availability through Reads / renders. No identity is assigned to them."}
+:::
+
+:::example[Why the front-desk workstations read Very High]
+Grand Meridian's risk manager declared the Front-desk workstations **Medium**, yet :menu[Assets] shows them **Very High**. She selects the information icon beside it. **Retained** reads **Very High**, "Business context, higher than the declared one"; **Declared** reads **Medium**, set by hand. Under **Derived from its business context**, **Confidentiality** reads **Very High** from "Guest records (Reads / renders)": the business impact analysis rates the guest records' confidentiality **Very High**, and a role that reads data inherits it in full.
+
+She leaves the declared **Medium** as it is: the findings on the workstations are already scored at **Very High**, and the price of her scenarios still reads **Medium**.
+:::
 
 ## Declare a supporting asset
 
 :::steps
-1. Go to :menu[Assets]. The card above the list counts the assets of each category, the largest first, and the list shows each asset with its **Exposure**, **Criticality**, **Category TTPs** and **Findings**. After an asset's name, a mark shows each module of the XTM platform that holds it: see [See the asset in XTM One, OpenCTI and OpenAEV](#see-the-asset-in-xtm-one-opencti-and-openaev). On a short screen, the card shows its first three categories, and **Show all categories** opens the rest. Inside a risk scope, the card also sets the scope's [declared estate](/opencrq/concepts/risk-scopes-and-assets/#the-declared-estate) beside what is measured, and **Estimate my estate** (**Review my estimate** once the scope has one) leads to the risk scope to answer it.
+1. Go to :menu[Assets]. The card above the list counts the assets of each category, the largest first, and the list shows each asset with its **Exposure**, **Criticality**, **Category TTPs** and **Findings**. After an asset's name, a mark shows each module of the XTM platform that holds it: see [See the asset in XTM One, OpenCTI and OpenAEV](#see-the-asset-in-xtm-one-opencti-and-openaev). On a short screen, the card shows its first three categories, and **Show all categories** opens the rest. Once you scroll the rows, the card folds away and the list takes the page; it comes back when, at the first row, you keep scrolling up or press the Home, Page Up or up arrow key. Inside a risk scope, the card also sets the scope's [declared estate](/opencrq/concepts/risk-scopes-and-assets/#the-declared-estate) beside what is measured, and **Estimate my estate** (**Review my estimate** once the scope has one) leads to the risk scope to answer it.
 
    ::screenshot{id=opencrq-assets-list alt="The Assets list of Grand Meridian Hotels: six assets, from the internet-facing booking web application and VPN gateway to the internal database server, workstations, night.audit account and Spanish payment terminals, each with its exposure and criticality."}
 
@@ -74,7 +94,7 @@ Each source keeps its own memberships: a sync replaces only the members its conn
 The group filter combines with the search and the other filters: **Source** keeps the assets one integration observed, or, with **Set by user**, those declared by hand; **Category** keeps one category, or, under **Match**, every category **Except** that one. The count of active filters shows after them, with **Clear all** to lift every filter and the search at once. When nothing matches, the list reads **No results**, with **Clear filters**. The filters stay in the page's address, so you can share the filtered list.
 
 :::example[Review the front desks before the awareness campaign]
-Grand Meridian's risk manager prepares the front desks' training budget. In :menu[Assets], she opens the **Group** filter and chooses **Hotel front desks (3)**. The list shows three assets: the Front-desk workstations, the night.audit account and the Front-desk payment terminals of Spain. Two of them have a **Criticality** of **High**: those are the assets she names in the training request.
+Grand Meridian's risk manager prepares the front desks' training budget. In :menu[Assets], she opens the **Group** filter and chooses **Hotel front desks (3)**. The list shows three assets: the Front-desk workstations, the night.audit account and the Front-desk payment terminals of Spain. The workstations and the account read a **Criticality** of **Very High**, which both take from the guest records they read: those are the assets she names in the training request.
 :::
 
 ## Link the asset to what it supports
@@ -91,7 +111,7 @@ A primary asset is lost through the supporting assets that carry it. The links s
    ::screenshot{id=opencrq-assets-dependencies alt="The Business dependencies graph of booking.grand-meridian.example, Very High and Internet Facing with 45 category TTPs, counting 2 supporting assets, 2 critical and 1 exposed: the web application performs the online booking platform and processes the guest records, depends on the booking database server, and faces the internet."}
 :::
 
-Each role passes some security criteria of the primary asset to the supporting asset; [Links and their roles](/opencrq/concepts/risk-scopes-and-assets/#links-and-their-roles) gives the table. A scenario reads the links two ways. At initial access, the run tells apart the assets linked to the scenario's primary assets from the rest of the estate. And the **Targets** tab of the scenario ranks the supporting assets by the share of its loss each one carries, a share halved at each dependency step.
+Each role passes some security criteria of the primary asset to the supporting asset; [Links and their roles](/opencrq/concepts/risk-scopes-and-assets/#links-and-their-roles) gives the table. Through them, a link passes the primary asset's security needs as a level of criticality, which the asset's findings are scored with: see [Read where an asset's criticality comes from](#read-where-an-asset-s-criticality-comes-from). In the **List view** of the tab, the **Support-to-Primary Dependencies** card shows the asset's **Derived criticality** in its header, and its **Passes** column the level each link passes on each criterion, or **Nothing**. A scenario reads the links two ways. At initial access, the run tells apart the assets linked to the scenario's primary assets from the rest of the estate. And the **Targets** tab of the scenario ranks the supporting assets by the share of its loss each one carries, a share halved at each dependency step.
 
 A dependency rule can also link the asset to a primary asset, from what the asset is, such as its category, its name or a tag: see [Links a dependency rule makes](/opencrq/concepts/risk-scopes-and-assets/#links-a-dependency-rule-makes). The **List view** of the tab tells the links apart, in the **Linked by** column of the **Support-to-Primary Dependencies** card: **Manual**, or a chip with the rule's name. A change by hand always wins over the rule:
 
@@ -190,7 +210,7 @@ The list now reads 6 assets, two of them internet-facing: the web application an
 
 ## Check that it works
 
-- The asset shows in :menu[Assets] with the exposure and criticality you set, and the **Set by user** mark on each value you set.
+- The asset shows in :menu[Assets] with the exposure you set and its retained criticality, which a primary asset it serves may raise above the one you set, and the **Set by user** mark on each value you set.
 - Its **Business dependencies** graph shows the primary assets it supports.
 - OpenCRQ prices the tenant's scenarios again when what they read changes, and once a day: the **CRQ** tab of a scenario dates its latest run.
 

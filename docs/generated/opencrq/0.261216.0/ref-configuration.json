@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "0.261210.0",
-  "source": "OpenCRQ-Platform/opencrq@f623a16 (back/src/config-schema.ts)",
+  "version": "0.261216.0",
+  "source": "OpenCRQ-Platform/opencrq@3ed0c0a (back/src/config-schema.ts)",
   "intro": "Every key OpenCRQ reads at boot, from its configuration schema, grouped by block, by its environment variable: the key in upper case with `__` between the levels (`JOBS__MAX_CONCURRENT` is `jobs.max_concurrent` in a configuration file). A variable with `<tenant-uuid>` is set per tenant: `CONNECTORS__OPENCTI__<tenant-uuid>__URL`. **Required** says what a block needs when it is set; a whole block the platform does not use (file storage, a connector) can be left out. **When `<group>` is set** names an optional group inside a block (a connector of one tenant, the XTM One administrator of the platform seed): set all of its required keys, or none.",
   "filter": "Filter keys, variables, descriptions",
   "sections": [

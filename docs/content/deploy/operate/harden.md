@@ -14,7 +14,7 @@ migrated_from:
   - opencti:/deployment/advanced/security-configuration/
 ---
 
-The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, the stdio MCP servers XTM One may start, and the security settings of OpenCTI, each with its key, its default and the value to choose.
+The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, how OpenCRQ protects its sessions, the stdio MCP servers XTM One may start, and the security settings of OpenCTI, each with its key, its default and the value to choose.
 
 ::diagram{id=deploy-operate-harden}
 
@@ -71,6 +71,20 @@ OpenCRQ signs its users in through XTM One. At their first sign-in, an XTM One u
 In XTM One, keep **Local Registration** off, or limit new accounts to your domains with **Allowed email domains**, and do the same for the **On-the-fly user creation** of each single sign-on method. See [Decide who gets an account](/xtm-one/administer/sso/#decide-who-gets-an-account) in XTM One.
 
 Single sign-on requires the Enterprise Edition of XTM One. Without it, XTM One offers no identity provider and turns password sign-in on, and **Local Registration** stays on only where password sign-in and **Local Registration** were both on. **Allowed email domains** still apply: they then limit who gets an account. See [Single sign-on without the Enterprise Edition](/xtm-one/administer/sso/#single-sign-on-without-the-enterprise-edition).
+
+## Protect OpenCRQ sessions
+
+OpenCRQ keeps the session of a signed-in user in its `app::auth_session` cookie, and no setting changes how. Your part is to serve OpenCRQ over HTTPS and to leave its response headers as they are.
+
+- **`HttpOnly`, and `Secure` in production.** Scripts in the page cannot read the cookie, and browsers send it over HTTPS only. Over plain HTTP, they keep it on `localhost` or a loopback address such as `127.0.0.1` only: see [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
+- **`SameSite=Lax`.** Browsers send the cookie with the requests of OpenCRQ's own pages, and when a link of another site opens OpenCRQ. They leave it out of the requests a page of another site sends in the background, such as a form it posts.
+- **It expires with its session.** A session opened through XTM One lasts one hour from that sign-in, and the cookie expires at the same time, even in a browser that stays open. Only a new sign-in through XTM One renews it: see [When XTM One is down](/deploy/configure/opencrq/#when-xtm-one-is-down).
+- **Mutations in JSON only.** OpenCRQ refuses a tRPC mutation whose body is not `application/json`, with `A mutation body must be application/json`.
+- **No copy of the API's answers.** The responses of `/trpc` and `/api/` carry `Cache-Control: no-store`, unless a route sets its own, such as the map tiles. Keep your reverse proxy from caching them or replacing the header: they hold your tenants' data.
+
+:::example[Check the session cookie of Example CERT's OpenCRQ]
+Example CERT publishes OpenCRQ at `https://opencrq.example.com`, behind its reverse proxy. After a sign-in through XTM One, the browser's developer tools show the `app::auth_session` cookie with **HttpOnly**, **Secure** and **SameSite** `Lax`, and an expiry one hour after the sign-in. The headers of a `/trpc` response in the network tab show `cache-control: no-store`: the reverse proxy passes it through.
+:::
 
 ## Keep stdio MCP servers off in XTM One
 
@@ -171,7 +185,7 @@ An entry of `trust_proxy_addresses` that is none of these stops OpenCTI at start
 While `app:http:trust_only_listed_proxies` is `false`, OpenCTI logs a warning at each start, and a later version turns it on by default. It also logs `[HTTP] An address that is not listed in trust_proxy_addresses sets the client IP address, protocol or host` for each link-local or private address that sets these headers without being listed, with that address in `proxy_address`. Each address is logged at most once an hour, and at most 1,000 addresses an hour. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides these warnings: set it to `warn` while you look for your proxies.
 
 ::::steps
-1. Read the `proxy_address` of each `[HTTP] An address that is not listed` warning, and keep the addresses of your reverse proxies. Do not list an address that every client comes through, such as the gateway of a Docker bridge network or a Kubernetes node: every client could then choose its IP address again.
+1. Read the `proxy_address` of each `[HTTP] An address that is not listed` warning, and keep the addresses of your reverse proxies. Do not list an address that every client comes through, such as a Kubernetes node, or the gateway of a Docker bridge network while OpenCTI's port is published on every interface: every client could then choose its IP address again. With OpenCTI published on `127.0.0.1` only, the gateway carries only the requests of the host: list it as [Let OpenCTI trust the proxy](/deploy/install/reverse-proxy/#let-opencti-trust-the-proxy) describes.
 2. List your proxies in `TRUST_PROXY_ADDRESSES`, then trust only them:
 
    ```yaml

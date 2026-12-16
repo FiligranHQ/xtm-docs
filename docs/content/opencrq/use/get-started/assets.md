@@ -88,7 +88,7 @@ The OpenAEV tile of the Assets step brings in the assets your OpenAEV instance k
 - Below the form, **Sync now** starts a run at once, once a service account is bound and no run is going. **Follow in Integrations** opens the connector in :menu[Integrations].
 - When it is set up but you lack **Manage Security**, the panel reads "An administrator configures this connector." While it is not set up, everyone sees the variables, as above.
 
-A run imports more than assets: the results of the simulations, the CVEs OpenAEV found and the misconfigurations its post-quantum TLS check found land as findings on them. See [What the connector imports](/opencrq/use/sources/openaev/#what-the-connector-imports). While a run goes, the tile shows its progress, and the **Assets** step turns in the stepper, unless a Microsoft Defender run goes too: the stepper then follows that one.
+A run imports more than assets: the results of the simulations, the CVEs OpenAEV found, the misconfigurations its post-quantum TLS check found, and the other weaknesses its injectors report (**Weakness reported by OpenAEV**) land as findings on them. See [What the connector imports](/opencrq/use/sources/openaev/#what-the-connector-imports). While a run goes, the tile shows its progress, and the **Assets** step turns in the stepper, unless a Microsoft Defender run goes too: the stepper then follows that one.
 
 :::example[Bring in the assets Grand Meridian's validation team tests]
 Grand Meridian's validation team runs OpenAEV, and the platform engineer has already set its URL and token for the tenant. After the restart, Claire Morel, who holds **Manage Security**, selects **Configure** on the OpenAEV tile:

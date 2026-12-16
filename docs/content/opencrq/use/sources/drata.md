@@ -22,7 +22,7 @@ Each run replaces the whole mirror with what Drata says at that moment. The conn
 
 - :menu[Compliance] lists each framework beside your own assessments, with **Drata** as its **Source** and, as **Progress**, the share of its in-scope requirements that are ready, or **Nothing in scope**. Its page shows the **Requirements** and the **Controls** as Drata reports them, with **Open in Drata**. See [Measure your compliance maturity against a framework](/opencrq/use/defenses/compliance/).
 - Each OpenCRQ control that Drata controls are mapped to shows a **Drata evidence** section on its page, titled with how many of them are ready. It lists the mapped controls with their **Code**, the **Attested levels** of strength each one vouches for (**L1** to **L3**; hover a level to read it), their **Reach**, **Org-wide** or **Subset**, and their **State**, **Ready** or **Not ready**. **Not ready** narrows the list to the controls that fail.
-- The readiness of the mapped controls sets the **strength** and the **coverage** of the OpenCRQ control, on the axes left automatic. An axis you set by hand is never changed. A strength level holds when one of the Drata controls that attest it is ready, at least three in four of them are, and every level below holds too; a Drata control that fails on a subset only lowers coverage, not strength. When none of the mapped controls attests the base level, L1, the section says so and Drata gives the control no level. For strength, Drata's reading weighs twice as much as the answers of a published assessment that reach the same control, except when Drata's evidence cannot prove a higher level than it reads: answers that rate the control higher then count in Drata's place. For coverage, a reading Drata measured comes first. On **Patch Management**, the recurring vulnerability scans of OpenAEV are another source: their reading weighs on the strength as much as Drata's, and sets the coverage only when Drata measures none (see [How the vulnerability scans measure Patch Management](/opencrq/use/sources/openaev/#how-the-vulnerability-scans-measure-patch-management)). When a Drata control leaves the mirror, the axis it fed keeps its last value. The scenarios the control protects are then priced again. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/).
+- The readiness of the mapped controls sets the **strength** and the **coverage** of the OpenCRQ control, on the axes left automatic. An axis you set by hand is never changed. A strength level holds when one of the Drata controls that attest it is ready, at least three in four of them are, and every level below holds too; a Drata control that fails on a subset only lowers coverage, not strength. When none of the mapped controls attests the base level, L1, the section says so and Drata gives the control no level. For strength, Drata's reading weighs twice as much as the answers of a published assessment that reach the same control, except when Drata's evidence cannot prove a higher level than it reads: answers that rate the control higher then count in Drata's place. For coverage, a reading Drata measured comes first. On **Patch Management**, the recurring vulnerability scans of OpenAEV are another source: their reading weighs on the strength as much as Drata's, and sets the coverage only when Drata measures none (see [How the vulnerability scans measure Patch Management](/opencrq/use/sources/openaev/#how-the-vulnerability-scans-measure-patch-management)). When the last mapped Drata controls that attest L1 leave the mirror, an axis no other source feeds keeps its last value; while some remain, OpenCRQ derives the axis again from those. The scenarios the control protects are then priced again. See [Set how strong your controls are and read how they held](/opencrq/use/defenses/controls/).
 
 ## Before you start
 
@@ -41,7 +41,7 @@ Each run replaces the whole mirror with what Drata says at that moment. The conn
 ## Turn the connector on
 
 :::steps
-1. Open :menu[Integrations], stay on the **Deployed** tab, and click the **Drata** card, under **Compliance**. Its state reads **Not configured**.
+1. Open :menu[Integrations], stay on the **Deployed** tab, and click the **Drata** card, under **Compliance**. The card and the connector's page carry Drata's logo. Its state reads **Not configured**.
 2. Click **Configure**.
 3. Under **Service account**, keep **Create a new service account**, named `Drata connector` by default, or choose **Use an existing service account**. The new account is created with the integration, in the **Connectors** group; a tenant with no account to reuse offers it alone.
 4. Under **Schedule**, keep **Every day** in **Frequency**, at `06:00` in the `UTC` **Time zone**, or change them. **Every 6 hours** is the most often it runs; **Every week** asks for a **Day**, and **Manual only** runs it only when you ask. **Next run** shows when the schedule runs next.
@@ -51,7 +51,7 @@ Each run replaces the whole mirror with what Drata says at that moment. The conn
 5. Click **Save**, then **Sync now** to run it without waiting for the schedule.
 :::
 
-A run stops after 10 minutes, and a failed run is tried again, up to 3 attempts.
+A run stops after 10 minutes. A run that fails on a network error, a timeout, Drata's rate limit or a Drata server error is tried again, up to 3 attempts. A rejected key or another request Drata refuses fails at once, without a retry.
 
 :::example[Bring Grand Meridian's ISO 27001 readiness into its controls]
 Grand Meridian Hotels runs its ISO 27001:2022 program in Drata, on an account hosted in the EU. Before the budget review "Security budget 2026", the risk manager wants the controls of Grand Meridian to start from what Drata shows as ready.
@@ -68,7 +68,7 @@ services:
 
 The workspace stays `1`, the default. In OpenCRQ, the administrator opens **Configure integration**, keeps the new service account `Drata connector` and **Every day** at `06:00` `UTC`, saves and clicks **Sync now**.
 
-ISO 27001:2022 appears in :menu[Compliance] with **Drata** as its source. On the page of each mapped control, **Drata evidence** lists the Drata controls behind it, and the controls left automatic take the strength and coverage that evidence gives. Each morning at 06:00 UTC, a Drata control that turned ready raises the control it supports, and the scenarios it protects are priced again.
+ISO 27001:2022 appears in :menu[Compliance] with **Drata** as its source. On the page of each mapped control, **Drata evidence** lists the Drata controls behind it, and the controls left automatic take the strength and coverage that evidence gives. Each morning at 06:00 UTC, a Drata control that turned ready can raise the control it supports, once enough of the Drata controls behind a level are ready, and the scenarios that control protects are then priced again.
 :::
 
 ## Check that it works

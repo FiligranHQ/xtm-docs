@@ -26,7 +26,7 @@ OpenCRQ keeps three kinds of STIX objects as threats: **Threat actor**, **Intrus
 - the threats it is attributed to, such as a campaign attributed to an intrusion set;
 - its first and last seen dates, motivations, goals, resource level, sophistication and labels.
 
-You cannot create or edit a threat in OpenCRQ: correct it in OpenCTI, and the stream brings the change. Besides the stream, **Analyze new bundle** imports a STIX bundle file; a threat imported this way, and only that one, can be deleted. The **Source** of a threat says which way it came: **OpenCTI**, **OpenCRQ Default Threats** or **STIX import**.
+You cannot create or edit a threat in OpenCRQ: correct it in OpenCTI, and the stream brings the change. Besides the stream, **Analyze new bundle** imports a STIX bundle file, named `.json` in any case: OpenCRQ uploads no other file, and reads "Only .json STIX bundles can be uploaded." See [Analyze a STIX bundle](/opencrq/use/get-started/threats/#analyze-a-stix-bundle). A threat imported this way, and only that one, can be deleted. The **Source** of a threat says which way it came: **OpenCTI**, **OpenCRQ Default Threats** or **STIX import**.
 
 ## Which threats you see
 
@@ -36,7 +36,7 @@ Two members of the same tenant can see different lists. A threat streamed from O
 - when it is restricted to authorized members in OpenCTI, you are one of them;
 - otherwise, when your OpenCTI instance has a platform organization you do not belong to, it is shared with one of your organizations. A user with **Bypass all capabilities** in OpenCTI is never held back by sharing or members.
 
-Whose rights in OpenCTI count is the choice of the OpenCTI connector's **Threat visibility**. By default, OpenCRQ asks OpenCTI as you, with a token XTM One gives it for you, and OpenCTI recognizes you by your email address. When an administrator chose **As the service account**, every member reads what the connector reads. Either way, a right changed in OpenCTI applies within about a minute. See [Choose whose OpenCTI rights decide which threats members read](/opencrq/use/sources/opencti/#choose-whose-opencti-rights-decide-which-threats-members-read). When OpenCTI does not answer, or the deployment no longer connects the tenant to OpenCTI, you see only the threats with no marking and no restriction, and the screens say why: see [Read why some threats are hidden](#read-why-some-threats-are-hidden). The reports follow the same rule: a report you cannot read in OpenCTI does not tell you which threats it cites.
+Whose rights in OpenCTI count is the choice of the OpenCTI connector's **Threat visibility**. By default, OpenCRQ asks OpenCTI as you, with a token XTM One gives it for you, and OpenCTI recognizes you by your email address. When an administrator chose **As the service account**, every member reads what the connector reads. Either way, OpenCRQ asks OpenCTI again once its answer is a minute old, and a right changed there applies from the page after that refresh. Back after less than 6 hours away, your first page still reads with the rights of your last visit. See [Choose whose OpenCTI rights decide which threats members read](/opencrq/use/sources/opencti/#choose-whose-opencti-rights-decide-which-threats-members-read). When OpenCTI does not answer, or the deployment no longer connects the tenant to OpenCTI, you see only the threats with no marking and no restriction, and the screens say why: see [Read why some threats are hidden](#read-why-some-threats-are-hidden). The reports follow the same rule: a report you cannot read in OpenCTI does not tell you which threats it cites.
 
 A threat imported from a STIX bundle or from **OpenCRQ Default Threats** follows the clearance of your groups in OpenCRQ instead, on the markings the tenant defines: a marking the tenant does not define holds no one back. See [Give people access with users, groups and roles](/opencrq/administer/users-and-roles/).
 
@@ -44,7 +44,7 @@ The prices are the same for everyone: OpenCRQ weighs every threat it mirrors, in
 
 ### Read why some threats are hidden
 
-A screen that lists threats warns you when OpenCRQ could not learn what you may read in OpenCTI and the tenant holds threats from the stream that you miss for that reason. The notice heads the threat center, a scenario's **Relevant Threats** and its most active threats, the threats of an attack outcome, the attack section of a finding, a CVE's page and the **Threats** step of **Get started**. A figure that counts threats, on the dashboard and on a CVE's page, carries a warning sign beside it instead: hover it for the same notice. The notice names the cause:
+A screen that lists threats warns you when OpenCRQ could not learn what you may read in OpenCTI and the tenant holds threats from the stream that you miss for that reason. The notice heads the threat center, a scenario's **Relevant Threats** and its most active threats, the threats of an attack outcome, the attack section of a finding, a CVE's page and the **Threats** step of **Get started**. A figure that counts threats, on the dashboard, on a CVE's page and on a supplier's **Compromise signal** and **Threats that target it** cards, carries a warning sign beside it instead: hover it for the same notice. The notice names the cause:
 
 | Notice | Why | What to do |
 | --- | --- | --- |
@@ -57,7 +57,9 @@ A threat you open from a link while you cannot read it shows **This threat is hi
 
 ## Read the threat center
 
-Three figures head the list, for every threat you can read whatever the filters: **Active threats**, the threats seen in the last 90 days out of all of them; **Strong match with your outcomes**, the threats at 60% or more on one of your attack outcomes; and **Targeted CVEs**, the CVEs the threats target in claims at or above the **Confidence gate**, with how many of them are findings on your estate.
+Three figures head the list, for every threat you can read whatever the filters: **Active threats**, the threats seen in the last 90 days out of all of them; **Strong match with your outcomes**, the threats at 60% or more on one of your attack outcomes; and **Targeted CVEs**, the CVEs the threats target in claims at or above the **Confidence gate**, with how many of them are findings on your estate. The three figures, and the notice of hidden threats above them, fold away once you scroll the rows of a list longer than the page, to leave it the whole height. They come back when, at the first row, you keep scrolling up, or press the Up arrow, Page Up or Home key once more.
+
+While the OpenCTI stream replays its history, the header of the threat center reads **Initial import from the OpenCTI Live Stream**, with how many objects the connector holds so far, including those you cannot read. It leaves once the stream reaches its live tail: see [What comes in, and when](/opencrq/use/sources/opencti/#what-comes-in-and-when).
 
 :::steps
 1. Go to :menu[Threats > Threats]. Each line is a threat, with its **Type**, its **Top outcome**, its **Observed activity**, the number of **CVE** and **TTP** it carries and its **Source**. When OpenCTI or OpenAEV is connected to the tenant and holds the same threat, its mark shows beside the threat's name. Hover it to see the threat's type and name in that module; click it to open the threat there, in a new tab.

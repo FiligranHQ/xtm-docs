@@ -85,10 +85,10 @@ The tile reads **Syncing**, with the percent of the stream's history replayed, t
 
 :::steps
 1. On the **STIX bundle** tile, select **Analyze new bundle**.
-2. Choose a `.json` file. The button reads **Analyzing…** until OpenCRQ has read it.
+2. Choose a file whose name ends in `.json`. The button reads **Analyzing…** until OpenCRQ has read it.
 :::
 
-"Bundle analyzed successfully." confirms the import, and the tile counts the threats of the bundle. "Bundle analysis failed. Please check the file and try again." means the analysis did not go through, most often because the file is not a bundle OpenCRQ can read. "Upload failed. Please try again." means the file did not reach OpenCRQ, or OpenCRQ refused it. Without file storage, the button is not available, and the tile reads "File storage must be configured on the platform to import a bundle."
+"Bundle analyzed successfully." confirms the import, and the tile counts the threats of the bundle. OpenCRQ takes only a file named `.json`, in any case, such as `velvet-harbor.JSON`: for any other name, it uploads nothing and reads "Only .json STIX bundles can be uploaded." "Bundle analysis failed. Please check the file and try again." means the analysis did not go through, most often because the file is not a bundle OpenCRQ can read. "Upload failed. Please try again." means the file did not reach OpenCRQ, or OpenCRQ refused it. Without file storage, the button is not available, and the tile reads "File storage must be configured on the platform to import a bundle."
 
 :::example[Give Grand Meridian the threats Example CERT tracks]
 Grand Meridian Hotels already follows Velvet Harbor and Ember Tide in its OpenCTI instance, at `https://opencti.example.com`. The platform engineer has set the tenant's two variables. Grand Meridian keeps the management of streams to its CTI team, so the token's user lacks **Manage data sharing**, and OpenCRQ bound no stream at its start.

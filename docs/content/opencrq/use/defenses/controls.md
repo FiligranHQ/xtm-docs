@@ -52,7 +52,7 @@ The tenant's declaration applies to every risk scope; a scope can declare its ow
 
 To declare for the whole tenant, open :menu[Controls] in the sidebar, outside any risk scope, instead. There, each axis also offers **Auto**, which takes the value from the control's sources: the published compliance assessments and Drata. **Auto** is only available when a source feeds the axis, and shows what it reads today. Switching an axis between **Auto** and a value you choose renames the **Comment** field **Justification**: say why there, though OpenCRQ saves without it.
 
-**Patch Management** has one more source: the recurring vulnerability scans OpenAEV runs on your assets. OpenCRQ also counts as a scan a finding XTM One pushes through its API from a tool that reads installed versions; XTM One 1.261130.0, the version this documentation describes, pushes none. OpenCRQ reads, for each asset, its latest scan, and counts the assets scanned in the last 35 days:
+**Patch Management** has one more source: the recurring vulnerability scans OpenAEV runs on your assets. OpenCRQ also counts as a scan a finding XTM One pushes through its API from a tool that reads installed versions: XTM One 1.261214.0 marks so a finding that carries the installed version of its software, when its sync to OpenCRQ pushes findings, which it does not by default. OpenCRQ reads, for each asset, its latest scan, and counts the assets scanned in the last 35 days:
 
 - **Coverage** is the share of the assets OpenAEV knows that a scan reached in those 35 days: **Full** from 80%, **Broad** from 50%, **Partial** below.
 - **Strength** is **Intermediate** when at least four in five of those assets came back clean, **Basic** otherwise. Scans alone never read **Master**.
@@ -87,7 +87,7 @@ To read the verdict of one asset, see [Read the post-quantum TLS check of an ass
 Declarations are what you believe. OpenAEV's simulations show what happened when an attack came.
 
 - **Validation**, on a control that a security platform family can test, appears once OpenAEV is connected. Each line is a technique a simulation played: its **Scenario**, the **Platform family** that answered, the **Function** tested, the **Result** (**Prevented** or **Not prevented**, **Detected** or **Not detected**) and the **Tested assets**. Filter the lines by technique, function, result (**Held on every asset** or **Gave way on an asset**) and platform family. **Open in OpenAEV** opens the simulation.
-- **Prevention** and **Detection** show the **Success rate** and **Proof coverage** of the tests, and how the success rate moved over time. They list the techniques the control covers, as a matrix or a table. Each technique shows its **OpenAEV result** and its **Engine efficacy**, the figure the attack run reads: on **Prevention**, the chance the control stops the technique when an attacker uses it; on **Detection**, how strongly it signals it. To read its calculation, select the information icon beside the figure in the table, or the technique in the matrix. Filter the techniques by **Confirmed by the tests**, **Lowered by the tests**, **Not tested** and **Tested, not covered**.
+- **Prevention** and **Detection** show the **Proof coverage** and **Success rate** of the tests, and how the success rate moved over time; the **Overview** repeats both figures, with **Open prevention** and **Open detection**. See [Read the success rate and the proof coverage](#read-the-success-rate-and-the-proof-coverage). They list the techniques the control covers, as a matrix or a table. Each technique shows its **OpenAEV result** and its **Engine efficacy**, the figure the attack run reads: on **Prevention**, the chance the control stops the technique when an attacker uses it; on **Detection**, how strongly it signals it. To read its calculation, select the information icon beside the figure in the table, or the technique in the matrix. Filter the techniques by **Confirmed by the tests**, **Lowered by the tests**, **Not tested** and **Tested, not covered**.
 - **Renders unusable**, on a control that encrypts what an attack takes, lists the techniques whose data stays unreadable, as a matrix or a table. Its **Unreadable** column tells for how long. **Internal Traffic Encryption** and **Wi-Fi Security** hold **Until a quantum computer can decrypt**. **Post-Quantum Cryptography** holds **Beyond the day a quantum computer can decrypt**. A classical link also counts as a block in a scenario of another outcome, so **Prevention** lists it too. **Post-Quantum Cryptography** prevents and detects nothing: its **Prevention** and **Detection** tabs point to this tab. Select a row of the table to open the technique in the settings' ATT&CK taxonomy. The **Overview** counts these techniques, with **Open renders unusable**.
 
   ::screenshot{id=opencrq-controls-renders-unusable alt="The Renders unusable tab of Post-Quantum Cryptography: 12 techniques whose data stays unreadable, among them Network Sniffing and Adversary-in-the-Middle, highlighted on the ATT&CK matrix."}
@@ -103,6 +103,22 @@ The tested share is the part of the risk scope's hosts the tests ran on, and the
 
 OpenAEV may test a control on a technique the catalogue does not credit it with. Its **Engine efficacy** reads **Not declared** in the table, and **Tested, not declared** in the matrix; the **Tested, not covered** filter lists it, and the attack run leaves its tests out. If your deployment does act on it, select **Link** at the end of its row, or **Declare on** the control at the bottom of its calculation: the technique joins the control for your tenant, and its tests count. **Link a technique** adds any other technique, **Unlink** takes one out, and **Reset prevention links** or **Reset detection links** discards your changes and goes back to the catalogue. The **Assessment evidence** of a control lists the compliance answers that feed it; see [Measure your compliance maturity against a framework](/opencrq/use/defenses/compliance/).
 
+## Read the success rate and the proof coverage
+
+The **Prevention** and **Detection** figures of a control, on its tabs of those names and on its **Overview**, answer two questions in two units. Read them together: a high success rate on a few techniques proves little.
+
+- **Proof coverage** counts techniques: the techniques an OpenAEV simulation reached, out of those the control covers for that function. It reads, for example, `10% (15 / 147)`.
+- **Success rate** counts OpenAEV tests. A test is the result of one technique on one host of your estate. It held when its latest result did not find the host exposed. The rate reads, for example, `9% (3 / 32 tests)`. Below it come the tests that gave way, such as `29 tests not prevented` or `29 tests not detected`, and the date of the last proof.
+
+Each test counts on its own, so a partial success shows: a technique that held on one host out of three adds one held test out of three, even though the technique as a whole gave way. A few rules decide what counts as a test:
+
+- Only a result on a host is a test. A result on another kind of asset, such as a web application, still counts in the proof coverage, but not in the success rate.
+- A test on a sub-technique counts once: under the sub-technique when the control covers it, otherwise under its parent.
+- A result older than the **Validity of a test result** counts no test.
+- A function that no test reached shows no success rate, only its proof coverage.
+
+The **Evolution** chart beside the figures draws the success rate and the proof coverage over the period you choose. Hover a mark where the rate changed to read its date, the rate and its change, then a line such as `3 of 32 tests held` and the proof coverage. The chart comes from a daily recording, so its last point can lag the figures by up to a day. The upgrade to OpenCRQ 0.261216.0 clears that history; the next daily recording rebuilds it from the stored test results, counted in tests.
+
 :::example[MFA for the front-desk accounts]
 On 12 January 2026, Grand Meridian France declares its identity platform (IDP) as it is: single sign-on, MFA for the head-office staff only. **Strength** **Basic**, **Coverage** **Partial**, with the **Comment** "Single sign-on; MFA for head-office staff only, not the front-desk accounts".
 
@@ -114,7 +130,7 @@ The control now reads 84%, **Strong**. Its **Events** tab shows both declaration
 ## Check that it works
 
 - The scope's **Controls** list shows the new levels and a **Last declared** date of today.
-- **Overrides on this scope**, in **Filter by assessment status**, lists the controls the scope declares itself.
+- In the status filter above the list, which reads **All assessment statuses**, **Overrides on this scope** lists the controls the scope declares itself.
 - The scenarios the control stands on are priced again: their **CRQ** tab dates the run.
 
 ## What's next

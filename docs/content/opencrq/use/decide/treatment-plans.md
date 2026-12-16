@@ -114,6 +114,8 @@ Four counters sit above the list:
 
 No counter adds up the ALE reductions, for the reason given in [How a plan is priced](#how-a-plan-is-priced).
 
+The four counters of the treatment plans list fold away once you scroll the cards or rows, so the list gets the whole height of the page. To bring them back, scroll up past the first card or row: keep turning the wheel, press the Up arrow, Page Up or Home key, or drag down on a touch screen.
+
 A plan is created as **Draft**. The list also knows the **Active**, **Completed** and **Abandoned** statuses, which the counters read; the plan's page and its edit drawer have no control yet to move a plan out of **Draft**.
 
 To delete a plan, open the menu of its card or row and click **Delete**. The plan and the control targets it holds are deleted for good; the scenarios and the controls are not touched. A link to a deleted plan, to one you can no longer read, or with a malformed plan identifier in its address, opens **Treatment plan unavailable**, with **See all treatment plans** back to the list.

@@ -54,6 +54,18 @@ The CISO dashboard reads from top to bottom like a board briefing.
 
 The **What it means and how it is computed** button next to a figure or a group gives its definition, its computation and its limits.
 
+## Read the Findings & Assets dashboard
+
+The **Findings & Assets** dashboard reads the vulnerability findings of the estate as a work queue: what to fix first, which patch fixes the most assets, and where the findings pile up. Its **The queue**, **Patch leverage** and **Where findings concentrate** cards count pairs of an asset and a CVE, not findings, and **Estate coverage** counts the assets that carry at least one open pair, out of the assets of each exposure or category. A CVE counts once on an asset, however many sources report it there. The pair stays open while any of its findings is not dismissed: dismissing the finding of one source does not hide a CVE that another source still reports on that asset.
+
+::screenshot{id=opencrq-dashboards-findings-assets alt="The Patch leverage and Where findings concentrate cards of the Findings & Assets dashboard: CVE-2024-3400 on one asset, and the Head-office VPN gateway with its criticality and its count of critical and high findings."}
+
+- **The queue**: the **Open findings**, split by CVSS severity, how many are known exploited, then the pairs to work first: the known-exploited ones first, then by CVSS, then by EPSS. Each row shows its EPSS and opens the most recent open finding of the pair.
+- **Patch leverage**: the CVEs found on the most assets. The figure of a row is the number of assets one patch would fix. Its chips show the highest CVSS and EPSS among the CVE's open findings.
+- **Where findings concentrate**: the assets ranked by a triage score. Each open pair weighs by its severity, 10 for critical, 5 for high, 2 for medium, 1 for low or unscored and 0 for a CVSS of 0, doubled when the CVE is known exploited; an asset whose pairs all weigh 0 is not ranked. The sum is multiplied by the asset's criticality: 4 for **Very High**, 3 for **High**, 2 for **Medium** and 1 for **Low** or unknown. The row's figure is the count of critical and high pairs, out of the asset's total.
+
+The criticality **Where findings concentrate** weighs is the retained one: the higher of the criticality declared on the asset and the level passed by the primary assets it is directly linked to. A server linked with the **Stores** role to records rated **Very High** on confidentiality weighs as **Very High**, even when nobody raised its declared criticality. The information button beside the level, such as "Where the criticality of Head-office VPN gateway comes from", opens the **Criticality** dialog, which says which level wins and why. See [The criticality a supporting asset takes from its primary assets](/opencrq/concepts/risk-scopes-and-assets/#the-criticality-a-supporting-asset-takes-from-its-primary-assets).
+
 ## Read a trend
 
 The curves are drawn from the daily figures of the last twelve months, each day reading the latest simulation of every scenario on that day. The chip next to each figure is the change from the first day of the curve to today, red when the risk rises and green when it falls. When the scenarios were first priced less than twelve months ago, the curve starts on that day, and the chip's tooltip says **Change since** that month instead of **Change over 12 months**.

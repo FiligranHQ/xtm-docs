@@ -7,7 +7,7 @@ products:
   - opencrq
 personas: [risk-manager]
 owner: docs-opencrq
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-16
 ---
 
 OpenCRQ expresses each cyber risk as an **Annualized Loss Expectancy** (ALE): the loss, in US dollars, that a risk scenario can be expected to cause over a year, with the probability of exceeding each amount. It answers three questions: how often attacks happen, how often one lands, and what it costs when it does.
@@ -18,7 +18,7 @@ OpenCRQ expresses each cyber risk as an **Annualized Loss Expectancy** (ALE): th
 | --- | --- |
 | Risk scope | The part of the organization you assess. Its financial profile, such as revenue, scales the losses that depend on it |
 | Primary assets | What the business would lose: the services, data and processes a scenario threatens |
-| Assets | The estate that supports them: devices, identities, cloud resources, declared by hand or imported by a connector such as Microsoft Defender or OpenAEV |
+| Assets | The estate that supports them: devices, identities, cloud resources, declared by hand, imported by a connector such as Microsoft Defender or OpenAEV, or pushed by XTM One. The primary assets they support can raise their criticality, which weighs the findings on them: see [The criticality the asset shows](/opencrq/concepts/asset-consolidation/#the-criticality-the-asset-shows) |
 | Risk scenario | The outcome an attacker seeks and the primary assets it would hit. OpenCRQ weighs every class of attacker in your threats that seeks that outcome |
 | Threat Event Frequency | How many attack campaigns a year the scenario faces, as a range: minimum, most likely, maximum. From the catalog, or set by hand |
 | Loss drivers | What an impact costs, by loss category, each as a range |
@@ -59,7 +59,7 @@ OpenCRQ runs with XTM One in both editions: people sign in through it, and AI cl
 ## Where the rest of the XTM platform comes in
 
 - **OpenCTI** keeps the threats current: an OpenCTI Live Stream brings the threat actors, the sectors and countries they target, their techniques and the CVEs they exploit.
-- **OpenAEV** shows how your controls held: its detection and prevention results, per ATT&CK technique and security platform, become findings on your assets, and audit each control's declaration technique by technique. These results can lower what you declared, never raise it. In a **Harvest Now, Decrypt Later** scenario, its post-quantum TLS check measures the coverage of **Post-Quantum Cryptography** on the assets that carry the scenario's data, supplier endpoints included. An asset whose latest check passed counts as protected and one that failed as unprotected, whatever you declared; an asset never checked counts at your declared coverage. Its vulnerability scans also measure **Patch Management** on the axes you did not declare by hand. The coverage follows the share of OpenAEV's assets scanned in the last 35 days, and the strength the share of those assets that came back clean.
+- **OpenAEV** shows how your controls held: its detection and prevention results, per ATT&CK technique and security platform, become findings on your assets, and audit each control's declaration technique by technique. These results can lower what you declared, never raise it. In a **Harvest Now, Decrypt Later** scenario, its post-quantum TLS check measures the coverage of **Post-Quantum Cryptography** on the assets that carry the scenario's data, supplier endpoints included. An asset whose latest check passed counts as protected and one that failed as unprotected, whatever you declared; an asset never checked counts at your declared coverage. Its vulnerability scans also measure **Patch Management** on the axes you did not declare by hand. The coverage follows the share of OpenAEV's assets scanned in the last 35 days, and the strength the share of those assets that came back clean. A weakness its scans name without a CVE becomes a misconfiguration finding on its asset, in OpenAEV's words, and measures no control.
 - **CVE sources** (NIST, FIRST EPSS, CISA KEV) say which vulnerabilities are likely or known to be exploited.
 
 ## From risk to decisions

@@ -86,7 +86,6 @@ The containers XTM Composer starts join the same network: xtm-docker sets `OPENC
 | XTM One | OpenCRQ | `OPENCRQ_API_URL=http://opencrq:3002` | |
 | OpenAEV | OpenCRQ | `openaev.xtm.opencrq.api-url`, `http://opencrq:3002/trpc` | `OPENCRQ_ADMIN_TOKEN` |
 | OpenAEV | OpenCTI | `openaev.xtm.opencti.api-url`, `http://opencti:8080/graphql` | `OPENCTI_ADMIN_TOKEN` |
-| OpenAEV | OpenCRQ | `openaev.xtm.opencrq.api-url`, `http://opencrq:3002/trpc` | `OPENCRQ_ADMIN_TOKEN` |
 | OpenCRQ | OpenCTI, for one tenant | `CONNECTORS__OPENCTI__<tenant>__URL`, such as `http://opencti:8080` | `CONNECTORS__OPENCTI__<tenant>__TOKEN` |
 | OpenCRQ | OpenAEV, for one tenant | `CONNECTORS__OPENAEV__<tenant>__URL`, such as `http://openaev:8080` | `CONNECTORS__OPENAEV__<tenant>__TOKEN` |
 | XTM Composer | OpenCTI and OpenAEV | `http://opencti:8080`, `http://openaev:8080` | `OPENCTI_ADMIN_TOKEN`, `OPENAEV_ADMIN_TOKEN` |
@@ -122,6 +121,8 @@ To sign a user in to OpenCRQ, the browser goes to the public URL of XTM One, its
 To publish the platforms over TLS behind a reverse proxy, set the scheme to `https` together with the host and the port, for example `OPENCTI_EXTERNAL_SCHEME=https`, `OPENCTI_HOST=opencti.example.com` and `OPENCTI_PORT=443`. See [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
 
 OpenCRQ must be opened over HTTPS, at any host but `localhost` or a loopback address. Opened over plain HTTP elsewhere, its page stays blank, and OpenCRQ logs `OpenCRQ was opened at http://…: it must be served over HTTPS`, at most once per address every 5 minutes. A reverse proxy that terminates TLS in front of OpenCRQ must send `X-Forwarded-Proto: https`. OpenCRQ can also serve HTTPS on port 3002 itself, with `HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_SERVER__HTTPS_CERT__CRT`: a plain HTTP request on that port then gets a `308` redirect to the same address over `https`. Every internal address of OpenCRQ must then start with `https://` too, such as `OPENCRQ_API_URL` on XTM One. See [HTTP and processes](/deploy/configure/opencrq/#http-and-processes) in Configure OpenCRQ.
+
+OpenCRQ answers on `/trpc` and `/api/` with `Cache-Control: no-store`, so a browser or a caching proxy in front of it stores none of these answers. A route that sets its own header keeps it: the base map files under `/api/maps/` are kept a day by the browser (`private, max-age=86400`).
 
 ## Outbound connections
 

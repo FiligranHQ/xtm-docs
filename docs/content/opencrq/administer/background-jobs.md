@@ -60,9 +60,9 @@ The **Status** of a run is **Queued**, **Running**, **Succeeded**, **Partial** (
 
 The **Queue** tab shows the tenant's runs in four lists:
 
-- **Pending**: the runs waiting, in the order the workers take them, with the time they may **Run after** and their **Claimability**. **Next** is taken first; **Waiting for schedule** waits for its time; **Blocked by sibling** waits for a run of the same kind to end.
+- **Pending**: the runs waiting, in the order the workers take them, with the time they may **Run after** and their **Claimability**. **Next** is taken first; **Waiting for schedule** waits for its time; **Blocked by sibling** waits for a run of the same kind to end, or, for `crq-simulation` and `crq-price-recompute`, which share one slot per tenant, for a run of the other.
 - **Running**: the runs a worker has **Claimed at** a time.
-- **Failed** and **Succeeded**: the runs that ended, with when they **Finished at**. **Succeeded** also lists the **Partial** runs: its **Status** column tells them apart.
+- **Failed** and **Succeeded**, with when they **Finished at**: **Failed** lists the runs in the dead-letter queue; **Succeeded** lists the runs that went through, with the **Partial** ones: its **Status** column tells them apart. A cancelled run shows only in **Runs**.
 
 A run that stays in **Pending** with **Next** means no worker takes it. The **Integrations** page then says "No worker is answering. Queued runs will not advance.": the worker process is down or has jobs turned off (`jobs.enabled` and the `process_manager` profile in the [configuration](/reference/opencrq/configuration/#jobs)).
 
@@ -77,13 +77,13 @@ The **Kinds** tab lists every kind of job with its **Health**, its **Last run**,
 | **Running** or **Queued** | A run is under way, or booked and waiting for a worker |
 | **Never ran** | No run was ever recorded for this kind in this tenant, such as the sync of a connector not configured |
 
-When OpenCRQ is registered with XTM One (the `xtm_one` keys of the [configuration](/reference/opencrq/configuration/#xtm-one)), its registration, every 5 minutes, also sends XTM One the health of each kind in each tenant, with the id and the name of the tenant, at most 200 of them. A kind whose last run landed in the dead-letter queue in one tenant is sent as failing for that tenant only.
+When OpenCRQ is registered with XTM One (the `xtm_one` keys of the [configuration](/reference/opencrq/configuration/#xtm-one)), its registration, every 5 minutes, also sends XTM One the health of each kind in each tenant, with the id and the name of the tenant: at most 200 kind-and-tenant pairs in all, sorted by kind then tenant; the pairs past that bound are not sent. A kind whose last run landed in the dead-letter queue in one tenant is sent as failing for that tenant only.
 
 Click a kind to open it. **Observed** marks a kind whose reads are recorded, so that a change of that data books it again; **Daily** marks a kind also booked once a day. Its **Overview** tab shows its last run, and for a connector's sync, a link to the connector: **Open the connector**. Its **Runs** tab lists its runs in progress and its most recent completed ones, each with what it counted. Its **Logs** tab shows the lines its last runs wrote, filtered by text or by **Levels** (**trace**, **error**).
 
 ::screenshot{id=opencrq-background-jobs-logs alt="The Logs tab of the daily jobs-retention job, Healthy: its runs of 12 and 10 April 2026, both Succeeded, each with the five lines Attempt 1 of 3 started, Job runs purged, CRQ runs purged, CVEs out of scope purged and Job completed successfully, and the note that older runs are not kept."}
 
-In the kind's **Runs** tab, a count of 1,000 or more reads short, such as 1.4K: hover it for the exact figure. A run of the OpenAEV sync (`openaev-findings-sync`) also counts each step of its read, here and on the connector's page: under **Inventory, full read**, the **Assets read**, **Assets written**, **Assets removed** and **Assets skipped**; under **Observations, incremental read** (or **full read**), the same counts of findings, from **Findings read** to **Findings skipped**. **Findings written** also counts the misconfiguration findings written from OpenAEV's post-quantum TLS checks (`tls-pqc`), which **Findings read** does not count: it can exceed it. A sync that went through with nothing new reads so at a glance.
+In the kind's **Runs** tab, a count of 1,000 or more reads short, such as 1.4K: hover it for the exact figure. A run of the OpenAEV sync (`openaev-findings-sync`) also counts each step of its read, here and on the connector's page: under **Inventory, full read**, the **Assets read**, **Assets written**, **Assets removed** and **Assets skipped**; under **Observations, incremental read** (or **full read**), the same counts of findings, from **Findings read** to **Findings skipped**. **Findings written** also counts the misconfiguration findings written from OpenAEV's post-quantum TLS checks (`tls-pqc`), which **Findings read** does not count: it can exceed it. An observation on an asset OpenCRQ holds that names a weakness rather than a CVE counts in **Findings written**, as an `openaev-weakness` misconfiguration finding, not in **Findings skipped**. A sync that went through with nothing new reads so at a glance.
 
 ## See when each job is due
 

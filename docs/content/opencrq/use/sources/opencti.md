@@ -174,7 +174,7 @@ The stream replays its history: Velvet Harbor arrives with its 10 techniques and
 
 ## What comes in, and when
 
-- **The first connection replays the stream's history**, from its first event, then follows it live. While it replays, the **Stream** tab says **This stream is still replaying its history** and shows a **Backfill** bar between the date of the first event and the date the replay will reach. The connector imports what it receives in batches, so OpenCRQ's threats lag behind the stream until the bar is full.
+- **The first connection replays the stream's history**, from its first event, then follows it live. While it replays, the **Stream** tab says **This stream is still replaying its history** and shows a **Backfill** bar between the date of the first event and the date the replay will reach. The connector imports what it receives in batches, so OpenCRQ's threats lag behind the stream until the bar is full. Meanwhile, the header of :menu[Threats > Threats] reads **Initial import from the OpenCTI Live Stream**, with how many objects the connector holds so far, marked or not.
 - **Then each change arrives as OpenCTI publishes it.** The **Live tail** field reads **Reached**, and keeps reading it.
 - **The markings come too.** When the connector starts, OpenCRQ adds to the tenant the markings its OpenCTI user can read, under the same Structured Threat Information Expression (STIX) ids and with OpenCTI's colour and order, then each marking the stream brings. See [Limit what people see with markings](/opencrq/administer/users-and-roles/#limit-what-people-see-with-markings).
 - **A dropped connection** is retried, waiting longer between each attempt, and resumes from the last event the connector stored.
@@ -242,7 +242,7 @@ See [Follow the threats that target your scopes](/opencrq/use/threats/threat-cen
 ::screenshot{id=opencrq-integrations alt="The Integrations page: the figures of the connector pipeline, with one configured connector, the stream catch-up at 100% and 88 records ingested, above the Deployed connectors grouped by domain."}
 
 1. In :menu[Integrations], the **OpenCTI** card reads **Syncing** while the history replays, then **Healthy**. The **Stream catch-up** figure at the top reaches 100%.
-2. On the connector's **Stream** tab, **Connection** reads **Connected** and **Live tail** reads **Reached**. **Read from the stream** counts the objects received, **Held** the objects the connector keeps. With **Manage Security**, the tab also shows the **Stream filter** and its judgment.
+2. On the connector's **Stream** tab, **Connection** reads **Connected** and **Live tail** reads **Reached**. **Read from the stream** counts the objects received, **Held** the objects the connector keeps, all of them, whatever markings you can read. With **Manage Security**, the tab also shows the **Stream filter** and its judgment.
 
    ::screenshot{id=opencrq-opencti-stream alt="The Stream tab of the Healthy OpenCTI connector: connected, live tail reached, the stream filter judged as delivering threat actors, and the backfill bar full, with 6.4K objects read from the stream and 87 held."}
 

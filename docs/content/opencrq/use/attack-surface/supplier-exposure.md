@@ -6,7 +6,7 @@ doc_type: how-to
 products: [opencrq, openaev]
 personas: [risk-manager, validation-engineer]
 owner: docs-opencrq
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-16
 ---
 
 Data you send to a supplier leaves your perimeter: a cloud company that runs your hotels' property management system receives your guest records and stores them on its own servers. In OpenCRQ, the page of a supplier lists its **endpoints**, the assets OpenAEV tests that carry your data to it, with the post-quantum TLS check of each one. It shows which primary assets reach the supplier, and prices what your **Harvest Now, Decrypt Later** scenarios gain if the supplier fixes its failing endpoints. You leave with a request to paste in an email to the supplier. The model behind the price is in [How a harvest now, decrypt later scenario is priced](/opencrq/concepts/how-risk-is-quantified/#how-a-harvest-now-decrypt-later-scenario-is-priced).
@@ -55,7 +55,7 @@ The **Endpoints** tab of a supplier lists its endpoints in a card that counts th
 
 - **Endpoint** and **Category**. Select the row to open the asset in OpenCRQ.
 - **Post-quantum TLS check**: the latest verdict, **Passed**, **Failed** or **Skipped**, with its date, or **Untested**. Its **Where this verdict comes from** button says whether the check reported the asset itself or OpenCRQ deduced the verdict from the check's targets and findings. A skip changes nothing: when the latest check skipped the endpoint, the cell says which verdict still counts, and since when.
-- **Open misconfigurations**: the defects the check found on the endpoint, with their port, that nobody dismissed. Each one opens its finding: see [Review the findings on your assets](/opencrq/use/attack-surface/findings/).
+- **Open misconfigurations**: the defects the check found on the endpoint, with their port, that nobody dismissed. Each one opens its finding: see [Review the findings on your assets](/opencrq/use/attack-surface/findings/). A weakness that an OpenAEV injector or XTM One reports on the endpoint is not one of them, as it measures no control: see [Read the weaknesses that name no CVE](/opencrq/use/attack-surface/findings/#read-the-weaknesses-that-name-no-cve).
 - **Data it carries**: the primary assets the endpoint transmits or stores, with the roles of each link.
 - **Source**: **Asset** opens the asset in OpenAEV, for an asset OpenAEV holds as an endpoint, and **Test of** with a date opens the test the verdict comes from, both in a new tab. When OpenAEV no longer holds the test, only the asset's link stays.
 
@@ -78,7 +78,7 @@ The **Ask the supplier** card, on the **Overview** tab of a supplier, prices wha
 
 - **Risk scenario**: the scenario, which the name opens.
 - **Failing endpoints carrying its data**: the endpoints carrying the scenario's data whose latest verdict other than a skip is **Failed**.
-- **Gain if the supplier fixes them**: the annual loss exposure the scenario would lose if the supplier fixed every one of its failing endpoints, as a mean with its p10 to p90 band, and "If it fixes its 2 failing endpoints" below it. The latest full run of the scenario prices it with the other control levers. A hint says when the gain is older than the scenario's latest price.
+- **Gain if the supplier fixes them**: the annual loss exposure the scenario would lose if the supplier fixed every one of its failing endpoints, as a mean with its p10 to p90 band, and "If it fixes its 2 failing endpoints" below it. The newest run that computed the scenario's control levers prices it: a full run or **Recompute the levers** on the scenario. A hint says when the gain is older than the scenario's latest price.
 
 A gain without a figure reads $0 or a dash, with **Why this gain has no figure**:
 

@@ -7,7 +7,7 @@ products:
   - opencrq
 personas: [admin, platform-engineer]
 owner: docs-opencrq
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-16
 ---
 
 :menu[Settings > Parameters] shows what identifies a tenant and the OpenCRQ it runs on, its edition, its link to XTM One and the state of its usage telemetry, and sets the dashboard its members see first and the language they see it in. :menu[Settings > File Storage] lists the files stored in the tenant, which the object store of the deployment keeps. This page sets the home dashboard, reads the identifier that the deployment settings need, checks the platform's status, and configures the file storage.
@@ -36,7 +36,7 @@ The **Identifier** is what the deployment settings of the tenant use: the connec
 
 Everything in OpenCRQ happens in a tenant. Whenever OpenCRQ starts and holds no tenant, it creates one, named **Default**, with a first risk scope **Enterprise** and its **Get started** wizard: a platform whose tenants were all deleted gets it back at its next restart. Its name and identifier come from the `initial_tenant` keys of the [configuration](/reference/opencrq/configuration/#initial-tenant), and it has no member yet. XTM One's administrator, signed in as the **Super Administrator**, reaches every tenant without being a member, and lands in it.
 
-A person who signs in through XTM One lands in the first of the tenants they belong to. A platform administrator who belongs to none lands on the platform's **Tenants** page, at `/platform/security/tenants`, where one with **Create Tenants** creates more. The platform's pages also hold its **Roles**, **Groups** and **Users**.
+A person who signs in through XTM One lands in the first of the tenants they belong to. A platform administrator who belongs to none lands on the platform's **Tenants** page, at `/platform/security/tenants`, where one with **Create Tenants** creates more. More than one tenant needs the Enterprise Edition: on Community Edition, **Create** carries an **EE** mark and opens **Multiple tenants are an Enterprise Edition feature** instead. The platform's pages also hold its **Roles**, **Groups** and **Users**.
 
 Once they belong to a tenant, a platform administrator reaches the same pages inside it: an address under `/platform/security` opens the page under the tenant's :menu[Settings > Security], with `?scope=platform`. A person who belongs to no tenant and has no **Platform Administration Access** reads **You don't have access to OpenCRQ yet** and "Ask your administrator for access.", with the XTM One account they signed in with and a **Sign out** button. While nobody is a member of a tenant or of a platform group, as on a new platform, they read **Nobody has access to OpenCRQ yet** instead: sign in with XTM One's platform administrator account, open :menu[Settings > Security > Users], click **Add members**, and add the team to the **Admin** group or to a group with fewer rights. See [Sign in to OpenCRQ](/deploy/configure/opencrq/#sign-in-to-opencrq). Without that access, an address under `/platform` leads back to the home page. See [Give people access with users, groups and roles](/opencrq/administer/users-and-roles/#manage-the-platform-administrators) and [Run several tenants in one platform](/opencrq/administer/tenants/).
 
@@ -83,9 +83,9 @@ What is sent, and how to stop it, is in [Check or stop the usage telemetry sent 
 **XTM One** shows the state of OpenCRQ's registration with XTM One, **Connected**, **Unreachable**, **Registration refused**, **Unreadable answer** or **Checking**, and the time of XTM One's last answer. When the registration fails, a warning says since when, if OpenCRQ knows it, and the address of XTM One. For a refused registration or an unreadable answer, it also says what to check, such as `XTM_ONE__TOKEN` against `PLATFORM_REGISTRATION_TOKEN` on XTM One. **Open XTM One** opens XTM One unless the registration fails. A platform administrator with **Manage Users** clicks **Check now** to register again at once, instead of waiting for the next registration, every 5 minutes. What a failing registration takes away is in [When XTM One is down](/deploy/configure/opencrq/#when-xtm-one-is-down).
 
 :::example[Check Grand Meridian's platform after an upgrade]
-Example CERT upgrades its OpenCRQ to 0.261210.0. The administrator's tab, opened before the upgrade, offers **Reload**: they click it, then open :menu[Settings > Parameters] in the Grand Meridian Hotels tenant to check that nothing was lost:
+Example CERT upgrades its OpenCRQ to 0.261216.0. The administrator's tab, opened before the upgrade, offers **Reload**: they click it, then open :menu[Settings > Parameters] in the Grand Meridian Hotels tenant to check that nothing was lost:
 
-- **Version** reads `0.261210.0`.
+- **Version** reads `0.261216.0`.
 - **Filigran license** reads **Enterprise Edition**, with the **Source** **Distributed by XTM One**: the license installed in XTM One still covers OpenCRQ, so the other tenants of the CERT's members stay open.
 - **XTM One** reads **Connected**, with a last answer a few minutes old.
 - **Usage telemetry** reads **Disabled**, as the CERT decided for its stack, whose `opencrq` service sets:
@@ -99,11 +99,11 @@ Had **XTM One** read **Registration refused**, the administrator would compare `
 
 ## Find the files of the tenant
 
-Open :menu[Settings > File Storage]. The list shows each file stored in the tenant that you are cleared to read, with its **Name**, **Type**, **Size**, who uploaded it (**Uploaded By**: a person's email address or a service account's name) and when (**Uploaded At**). A download link appears on each row when the file storage is configured. A bundle whose threats carry a marking you are not cleared for is not listed: see [Limit what people see with markings](/opencrq/administer/users-and-roles/#limit-what-people-see-with-markings).
+Open :menu[Settings > File Storage]. The list shows each file stored in the tenant that you are cleared to read, with its **Name**, **Type**, **Size**, who uploaded it (**Uploaded By**: a person's email address or a service account's name) and when (**Uploaded At**). A download link appears on each row when the file storage is configured. It saves the file under its name, whatever the alphabet of that name, and never opens it in the browser. A bundle whose threats carry a marking you are not cleared for is not listed: see [Limit what people see with markings](/opencrq/administer/users-and-roles/#limit-what-people-see-with-markings).
 
 To find a file, type in **Search files...**: the list keeps the files whose name, type or uploader holds the text, whatever its case and accents, and the count reads "2 of 14 entities" while the search narrows it. **Clear search** empties the box; a search that matches no file shows **No results**, with **Clear filters** to list every file again.
 
-The files are the STIX bundles uploaded with **Analyze new bundle** on the threats page, which OpenCRQ analyzes into threats. See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/). A file cannot be deleted from this page.
+The files are the STIX bundles uploaded with **Analyze new bundle** on the threats page, which OpenCRQ analyzes into threats. See [Follow the threats that target your scopes](/opencrq/use/threats/threat-center/). It takes only a `.json` file: any other reads "Only .json STIX bundles can be uploaded." and is not stored. A bundle is listed with the **Type** `application/json`, and its name without the control characters it held; one uploaded before 0.261216.0 keeps the type the browser declared. A file cannot be deleted from this page.
 
 ## Configure the file storage
 
