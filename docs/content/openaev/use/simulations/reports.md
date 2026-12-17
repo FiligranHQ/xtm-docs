@@ -86,7 +86,7 @@ On the **Schedules** tab, click **Add schedule**:
 | **Day of week**, **Day of month** | When a weekly or monthly schedule runs. A day beyond the end of a short month runs on its last day |
 | **Time of day** | When it runs, in UTC, 08:00 by default. An hourly schedule runs at the start of each hour |
 | **Format** | **PDF** or **HTML** |
-| **Recipient users**, **Recipient emails** | Users of the platform and other addresses that receive the file by email |
+| **Recipient users**, **Recipient emails** | Users of the tenant and other addresses that receive the file by email. A recipient user who is no longer a member of the report's tenant, or who has no email address, receives nothing |
 | **Enabled** | Turns the schedule off without deleting it |
 
 ::screenshot{id=openaev-reports-schedules alt="The Schedules tab of the report: the schedule Monthly, Every month at 1 07:00, in PDF to 1 email, enabled, with the Add schedule button."}

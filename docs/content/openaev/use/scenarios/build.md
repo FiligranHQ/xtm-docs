@@ -45,7 +45,7 @@ A scenario is the attack you want to replay, written once: its injects, the tech
 
 :::
 
-The scenario opens, on the scenario assistant when you selected it. A time-based scenario has the tabs **Overview**, **Injects**, **Tests**, **Execution**, **Findings** and **Statistics**, **Lessons learned** when it is enabled, and **Graph** when your role has **Access assets**.
+The scenario opens, on the scenario assistant when you selected it. A time-based scenario has the tabs **Overview**, **Injects**, **Tests**, **Execution**, **Findings** and **Statistics**, **Lessons learned** when it is enabled, **Graph** when your role has **Access assets**, and **Versions** for a scenario installed from the catalog. The **Findings** tab lists what the injects of all the scenario's simulations found, with the injectors that found each one under **Sources**: see [Review what your injects discovered](/openaev/use/findings/).
 
 ::screenshot{id=openaev-scenarios-create alt="The Create a new scenario panel over the scenarios list, where the three Velvet Harbor scenarios show: the choice between a chained scenario and a time-based scenario."}
 
@@ -142,8 +142,8 @@ To find a scenario:
 
 The menu of the header offers **Update**, **Duplicate**, **Export** and **Delete**.
 
-- **Export** downloads a `.zip`: the scenario and its injects with their files, and, if you tick them, the **Teams**, the **Persons** and the **Variable values**. Variable values can hold the addresses and other values your injects use: tick them only for a file you trust.
-- To import it, click **Import a scenario**, the upload icon beside **Export this list** above the scenarios, and choose the `.zip`. It can be an export you unzipped, edited and zipped again with any archive tool: OpenAEV recognizes the scenario, its payloads and its files by their names and content. A `.zip` that holds no scenario, simulation or payload is refused. The import finds the persons of the file by their email address: an address no account has creates a person in your tenant. A person of another tenant of the platform joins yours only when you have **Manage teams & persons** in it; otherwise the import leaves that person out.
+- **Export** downloads a `.zip`: the scenario and its injects with their files, and, if you tick them, the **Teams**, the **Persons** and the **Variable values**. The archive is named after the scenario, the time of the export and the options you ticked; the scenario is its `scenario.json`. Variable values can hold the addresses and other values your injects use: tick them only for a file you trust.
+- To import it, click **Import a scenario**, the upload icon beside **Export this list** above the scenarios, and choose the `.zip`. It can be an export you unzipped, edited and zipped again with any archive tool: OpenAEV recognizes the scenario, its payloads and its files by their names and content. A file with the same content as a document of your tenant is linked to that document, not stored again. A `.zip` that holds no scenario, simulation or payload is refused. The import finds the persons of the file by their email address: an address no account has creates a person in your tenant. A person of another tenant of the platform joins yours only when you have **Manage teams & persons** in it; otherwise the import leaves that person out.
 - **Import from Hub**, beside **Create** at the top of :menu[Scenarios], opens the scenario library of XTM Hub when the platform is registered with it: deploy a scenario from XTM Hub and it appears in your list. See [Connect to XTM Hub](/openaev/administer/xtm-hub/).
 
 :::example[Replay Velvet Harbor on the front desks every week]

@@ -1,9 +1,10 @@
 ---
 title: Harden the deployment
-description: Close the shared services of the XTM stack to the network, protect the health keys, limit who gets an OpenCRQ account, and tighten the OpenCTI settings, from rate limiting to sessions and logs.
+description: Close the shared services of the XTM stack to the network, protect the health keys, limit who gets an OpenCRQ account, and tighten the security settings of OpenCTI and OpenAEV.
 doc_type: how-to
 products:
   - opencti
+  - openaev
   - opencrq
   - suite
 personas: [platform-engineer]
@@ -14,7 +15,7 @@ migrated_from:
   - opencti:/deployment/advanced/security-configuration/
 ---
 
-The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, how OpenCRQ protects its sessions, the stdio MCP servers XTM One may start, and the security settings of OpenCTI, each with its key, its default and the value to choose.
+The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, how OpenCRQ protects its sessions, the stdio MCP servers XTM One may start, the security settings of OpenCTI, and the rate limits and hostname resolution of OpenAEV, each with its key, its default and the value to choose.
 
 ::diagram{id=deploy-operate-harden}
 
@@ -477,8 +478,49 @@ Set it to `true` to refuse introspection even with the playground on. This key, 
 
 OpenCTI protects potentially malicious files, the artifacts, with a password: it opens with it the ZIP archives you import, and puts a file you download as an artifact in an encrypted ZIP archive. The password is `app:artifact_zip_password`, `infected` by default, the usual value for malware samples. Change it if your policy requires another one.
 
+## Tighten OpenAEV
+
+The settings below are keys of the OpenAEV configuration. Each one has an environment variable: the key in capitals, with `_` for each dot, such as `OPENAEV_RATELIMIT_ENABLED` for `openaev.ratelimit.enabled`. Set them on the `openaev` service:
+
+```yaml
+services:
+  openaev:
+    environment:
+      - OPENAEV_RATELIMIT_DEFAULT-RPS=20
+      - OPENAEV_ASSET_HOSTNAME-RESOLUTION-ALLOW-INTERNAL-TARGETS=false
+```
+
+### Rate limiting in OpenAEV
+
+OpenAEV limits the rate of HTTP requests by default, with two limits:
+
+- A request without a valid session or token, such as a sign-in, counts for its client IP address, across every path that starts with `/api`, `/login`, `/csrf`, `/oauth2`, `/saml2`, `/actuator` or `/xtm`.
+- A request of a signed-in user or with a token counts for its user, on each endpoint of the API apart. Integrations that share a token share its limit.
+
+A client over a limit gets `429 Too Many Requests`, with the headers `RateLimit-Limit`, the requests allowed a second, `RateLimit-Remaining`, `RateLimit-Reset` and `Retry-After`, the last two in seconds.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `openaev.ratelimit.enabled` (`OPENAEV_RATELIMIT_ENABLED`) | `true` | `false` turns both limits off |
+| `openaev.ratelimit.default-rps` (`OPENAEV_RATELIMIT_DEFAULT-RPS`) | `10` | Requests a second for each client address, without a session or token |
+| `openaev.ratelimit.authenticated-rps` (`OPENAEV_RATELIMIT_AUTHENTICATED-RPS`) | `300` | Requests a second for each user, on each endpoint |
+| `openaev.ratelimit.store-backend` (`OPENAEV_RATELIMIT_STORE-BACKEND`) | `IN_MEMORY` | Where the counts are kept, and its only value: the memory of the OpenAEV process. With several OpenAEV nodes, each one counts the requests it serves |
+
+xtm-docker sets none of these keys: OpenAEV runs with the defaults. The in-memory store keeps the counts of at most 100,000 clients and endpoints. Past that, it drops the least used ones, which start again with their full allowance.
+
+OpenAEV takes the client address from the first value of the `X-Forwarded-For` header, then from other forwarding headers such as `X-Real-IP`, and from the connection only when the request carries none of them. Behind a reverse proxy that sets none of these headers, every user shares the proxy's address, and the sign-in page of a busy instance answers `429`. Have the proxy of OpenAEV send the address of the client it sees in `X-Forwarded-For`, in place of any value the request already had: OpenAEV reads that header first, so a proxy that sets only `X-Real-IP` lets a client pick its own address. In Nginx, `proxy_set_header X-Forwarded-For $remote_addr;` in the location of OpenAEV. See [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
+
+Raise `openaev.ratelimit.default-rps` when many users sign in through one address that you cannot avoid, such as a corporate proxy: here, 20 requests a second, as in the block of [Tighten OpenAEV](#tighten-openaev). Keep the limits on unless a gateway in front of OpenAEV already limits the rate. See the [openaev.ratelimit block](/reference/openaev/configuration/#openaev-ratelimit) of the configuration reference.
+
+### Hostname resolution of assets
+
+The **IP Addresses** field of the asset form has a button, **Resolve IP from hostname**, that adds to the field the addresses of the asset's **Hostname**: the OpenAEV server resolves the name through its own DNS and returns the addresses it gets. By default, `openaev.asset.hostname-resolution-allow-internal-targets` is `true`, for the on-premise deployments that resolve the internal names of their own assets, and OpenAEV returns every address. xtm-docker does not set it.
+
+Set it to `false` (`OPENAEV_ASSET_HOSTNAME-RESOLUTION-ALLOW-INTERNAL-TARGETS=false`) when OpenAEV must not tell its users which addresses the names of your internal network resolve to. OpenAEV then returns only public addresses: private, loopback, link-local, multicast and IPv6 unique local addresses are left out, with the reserved IPv4 ranges such as `100.64.0.0/10`. A hostname that has no public address adds nothing to the field. Users can still type internal addresses by hand.
+
 ## What's next
 
 - [Network and security settings of OpenCTI](/reference/opencti/configuration/#network-and-security), every security key with its default, and the [whole OpenCTI configuration](/reference/opencti/configuration/).
+- The [OpenAEV configuration](/reference/openaev/configuration/), every key of OpenAEV with its default.
 - [Set platform security policies](/opencti/administer/policies/), the security policies set in the interface.
 - [Back up and restore](/deploy/operate/backup/), to keep the secrets safe with the data.

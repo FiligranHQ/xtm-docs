@@ -62,7 +62,7 @@ The scores then go up: from the agents to their asset, from the assets to their 
 
 A success gives the level the success score, a failure gives it 0. An asset targeted on its own, or a person, counts as a group of one. "All" suits a baseline that every workstation must meet; "at least one" suits a detection that one alert of the SOC is enough to prove.
 
-In a simulation, only the enabled persons of a team get an expectation, and a team without any gets none. A chained simulation enables them itself: running an action first enables every member of the teams it targets, except the persons on the deny list of its **Scope**.
+Only the persons who receive the inject get an expectation: the members of its teams who are members of the inject's tenant, and in a simulation only the enabled ones. A team where none of them receives the inject gets no expectation, so it is not failed for an inject nobody in it received; in an atomic test, a team with no member at all still gets one. A chained simulation enables them itself: an action that targets chosen teams, not **All teams**, first enables the members of those teams who belong to the simulation's tenant, except the persons on the deny list of its **Scope**.
 
 ### When no security platform can answer
 
@@ -72,7 +72,7 @@ Only collectors of security platforms answer prevention and detection. When the 
 
 An expectation waits for its answers for a set time, counted from the run of the inject. When the time is up, every target still without an answer gets one from the **Expectations Expiration Manager**, a collector built into OpenAEV that checks every 60 seconds (see [Collectors](/openaev/use/collectors/)):
 
-- prevention and detection fail: **Not Prevented**, **Not Detected**;
+- prevention and detection fail, **Not Prevented** and **Not Detected**, unless the payload provably never ran on the target: then they stay untested, see [When a payload never ran on its target](#when-a-payload-never-ran-on-its-target);
 - manual, article and challenge fail: **Failed**;
 - vulnerability succeeds, **Not vulnerable**, only when a test is proven to have completed on the target: no scanner reported anything after a test that ran, so nothing was found. Otherwise the target stays untested: see [When a vulnerability test never completed](#when-a-vulnerability-test-never-completed).
 
@@ -101,10 +101,23 @@ Without that proof, the expiration closes the expectation as untested instead of
 
 A vulnerability expectation does not expire while its inject is still queuing, pending or executing, unless the OpenAEV agent of its target has already sent the trace that completes its run. Untested is never final: a successful execution trace that arrives later scores the expectation again.
 
+### When a payload never ran on its target
+
+A prevention or detection expectation proves nothing when the payload never reached its target: no security platform had anything to block or to see. At expiration, OpenAEV closes it as untested instead of failing it when both are true:
+
+- nobody answered it, neither a security platform nor a person by hand;
+- the target only received closing traces in error, with no start, execution, prerequisite or cleanup trace. Examples: the OpenAEV agent never picked up the job before the execution threshold, or the executor could not send the payload before that threshold.
+
+The expectation then reads as described in [When a vulnerability test never completed](#when-a-vulnerability-test-never-completed): no result and no score, a result line of the **Expectations Expiration Manager**, `Untested: timed out` or `Untested: execution error`, and its asset or asset group scored from the tested targets only, or `Untested: no target tested` when there are none.
+
+A target that started the payload and then ended in error still fails at expiration: the error may be your EDR stopping the command. A target without any trace fails too, since nothing says the inject ended on it. Unlike a vulnerability expectation, an untested prevention or detection is not scored again by a later trace.
+
 :::example[Score the PowerShell loader on the front-desk group]
 The `PowerShell loader` inject of Grand Meridian Hotels runs on the asset group **Front desk workstations**, four endpoints with one agent each. It expects a **Prevention** with **At least one asset (per group) must validate the expectation**, and a **Detection** with **All assets (per group) must validate the expectation**, both from an **EDR**, success score 100.
 
 The Nice workstation is off that night: its agent is inactive, so it gets no expectation. Meridian EDR's collector reports a block on `fd-madrid-02` and alerts on Madrid and Paris; Barcelona sends nothing. The group's prevention is **Prevented** at once: one asset is enough. Its detection stays **Pending** until the hour runs out, then Barcelona expires as **Not Detected**, and the group reads **Not Detected**. The SOC manager learns that one front desk raised no alert at all.
+
+Had the Barcelona agent never picked up the job before the execution threshold, its only trace would be a **Timeout** that completes its run. Its detection would then close as `Untested: timed out`, and the group would read **Detected** from Madrid and Paris, the two tested workstations.
 :::
 
 ## What's next

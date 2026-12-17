@@ -38,7 +38,7 @@ Drag a widget to move it, and drag its bottom right corner to resize it. The lay
 
 The top of a dashboard holds its filters:
 
-- **Time range** applies to every widget that follows the dashboard: **Last 3 months** by default, from **Last 24 hours** to **All time**. **Custom range** adds a **Start date** and an **End date**.
+- **Time range** applies to every widget that follows the dashboard: **Last 3 months** by default, from **Last 24 hours** to **All time**. **Custom range** adds a **Start date** and an **End date**. In a simulation's **Statistics** tab, no **Time range** shows: the widgets that follow the dashboard take **All time**.
 - Each parameter adds a selector, named after it, with the scenarios or simulations to choose from. The widgets that use the parameter are computed for the one you pick.
 
 A widget can also keep its own period instead of the dashboard's: see [Create the widgets of a dashboard](/openaev/use/dashboards/widgets/).
@@ -50,6 +50,7 @@ Click a bar, a slice, a cell or a number to open the list of what it counts, suc
 A **Resilience Gauge** widget, such as the **Prevention**, **Detection** and **Vulnerability** gauges of the **Platform default** home dashboard (and **Human Response** when the period holds human expectations), sorts the expectations of its series by result. Its ring shows one arc per result: **Success** in green, **Failed** in red, **Pending** in grey, and **Partial** in an arc of its own. The legend under the ring lists **Partial** and **Pending** only when there are some.
 
 - The number in the middle, **Resilience**, is the share of successes among every expectation of the gauge, pending ones included. It matches the green arc.
+- An expectation without a score counts as **Pending**. That includes a detection or prevention whose payload provably never ran on its target: OpenAEV closes it as untested at its expiration instead of failing it, so it shows in the grey arc, not the red one. See [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires).
 - Its color goes from red below 25 to green from 75. While no expectation has a result yet, every one still pending, the gauge stays grey instead of red.
 - Click the ring to list every expectation behind it, or a result of the legend to list only those.
 
@@ -73,13 +74,13 @@ A simulation created from a scenario starts with the tenant's **Default simulati
 
 ## Share and manage dashboards
 
-The **Custom dashboards** tab of :menu[Dashboards] lists every dashboard of the tenant, as cards or as a list. The starter pack, which OpenAEV loads into each new tenant, brings six of them: **Technical home**, **Technical scenario** and **Technical simulation** for technical validation, and their **Tabletop Exercice** counterparts for table-top exercises.
+The **Custom dashboards** tab of :menu[Dashboards] lists every dashboard of the tenant, as cards or as a list. The starter pack, which OpenAEV loads into each new tenant unless `openaev.starterpack.enabled` is `false`, brings six of them: **Technical home**, **Technical scenario** and **Technical simulation** for technical validation, and their **Tabletop Exercice** counterparts for table-top exercises.
 
 :menu[Dashboards] gathers two tabs: **Custom dashboards** and **Reporting**, the reports of your simulations (see [Simulation reports](/openaev/use/simulations/reports/)). The menu entry shows when your role has **Access dashboards** or **Access reportings**, and opens the first tab you can open. With only one of the two capabilities, the page shows no tabs.
 
 ::screenshot{id=openaev-dashboards-list alt="The Custom dashboards tab of Dashboards, next to the Reporting tab: the dashboards of the tenant as cards, Tabletop Exercice home, scenario and simulation, and Technical home, scenario and simulation, with the Import a custom dashboard and Create buttons."}
 
-The widgets of the **Technical** starter pack dashboards count assets. A widget that still names endpoints, the type assets replaced, is refused: it shows an error instead of a count. The upgrade to 3.261210.0 rewrites every widget that names endpoints, those of the starter pack dashboards and of the dashboards imported from an older export, so that they count assets.
+The widgets of the **Technical** starter pack dashboards count assets. A widget that still names endpoints, the type assets replaced, is refused: it shows an error instead of a count. The upgrade to 3.261210.0 rewrites every widget that names endpoints and is on the platform at that time, those of the starter pack dashboards and of the dashboards imported from an older export, so that they count assets. A dashboard you import later from an export older than the rename is not rewritten.
 
 The menu of a dashboard holds:
 

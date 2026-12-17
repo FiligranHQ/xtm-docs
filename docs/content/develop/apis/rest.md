@@ -54,7 +54,7 @@ curl -s "$OPENAEV_URL/api/exercises" \
   -H "Content-Type: application/json" | jq '.[0] | {exercise_id, exercise_name, exercise_status}'
 ```
 
-Send only the `Authorization` header from a script. A request that also carries the session cookie of the interface is checked like a browser request, and its `POST`, `PUT` and `DELETE` need the cross-site request forgery (CSRF) token the interface sends.
+Send no cookie from a script, only the `Authorization` header. A request that carries any cookie, even one a load balancer set, is checked like a browser request, and its `POST`, `PUT` and `DELETE` need the cross-site request forgery (CSRF) token the interface sends.
 
 ### Work in one tenant
 
@@ -108,7 +108,10 @@ The scenario appears in the tenant's list, owned by the user of the token, ready
 | `401` | No token, or an unknown one |
 | `403` | The user lacks the capability or the grant, or does not belong to the tenant |
 | `404` | The resource does not exist, or the user cannot see it |
-| `409` | The change conflicts with the data, such as a duplicate |
+| `409` | The change conflicts with the stored data, or another request holds a lock on the resource. A duplicate that OpenAEV checks itself, such as a team name already used, gets `400` |
+| `429` | The request went over a rate limit: wait the number of seconds `Retry-After` gives, then send it again |
+
+OpenAEV limits the rate of requests by default. A request with a valid token counts for its user, on each endpoint apart: 300 a second per user and per endpoint (`openaev.ratelimit.authenticated-rps`). A request without a valid user, such as a sign-in, counts for its client IP address: 10 a second across `/api`, `/login`, `/csrf`, `/oauth2`, `/saml2`, `/actuator` and `/xtm` (`openaev.ratelimit.default-rps`). A refused request gets `429` with the headers `RateLimit-Limit` (the requests allowed a second), `RateLimit-Remaining` and `RateLimit-Reset`, and `Retry-After`, both in seconds. A script that loops over many items, such as a bulk import, waits for `Retry-After` on a `429` instead of failing. The administrator sets the limits, or turns them off with `openaev.ratelimit.enabled`: see the [openaev.ratelimit block](/reference/openaev/configuration/#openaev-ratelimit) of the configuration reference.
 
 ## Call the XTM One API
 

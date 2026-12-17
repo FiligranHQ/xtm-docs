@@ -17,6 +17,7 @@ Taxonomies are the reference data a tenant classifies its work with: tags on sce
 
 - To manage tags, your role has **Manage tags**, and **Delete tags** to delete one. The **Manager** group of a tenant has both.
 - To manage attack patterns, kill chain phases and vulnerabilities, your role has **Manage tenant settings**, and **Delete tenant settings** to delete. The **Admin** group has them.
+- Mitigations, the MITRE ATT&CK countermeasures linked to the attack patterns they address, have no screen. Writing them through the API takes the same **Manage tenant settings**, and **Delete tenant settings** to delete one.
 - The **Remediation** tab of a vulnerability needs an Enterprise Edition license.
 
 ## Where the taxonomies come from

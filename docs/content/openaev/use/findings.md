@@ -1,6 +1,6 @@
 ---
 title: Review what your injects discovered
-description: Find the vulnerabilities, weaknesses, open ports, accounts and credentials your injects extracted, see which asset carries each one and every time an inject found it, and read a CVE's context.
+description: Find the vulnerabilities, ports, accounts and credentials your injects extracted, see the asset and the injectors behind each one, read a CVE's context, and delete what you no longer need.
 doc_type: how-to
 products:
   - openaev
@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/usage/findings/
 ---
 
-A finding is one fact an inject discovered on your environment: a CVE on a server, an open port, an account, a password, a share. OpenAEV extracts it from the output of the inject, attaches it to the asset or the person it was found on, and dates every time it is seen again. This page lists the findings, opens one to see where and when it appeared, and explains why some values are partly hidden. Findings come from the output parser of an action: see [Turn an action's output into findings](/openaev/use/threat-arsenal/output-parsers/).
+A finding is one fact an inject discovered on your environment: a CVE on a server, an open port, an account, a password, a share. OpenAEV extracts it from the output of the inject, attaches it to the asset or the person it was found on, and dates every time it is seen again. This page lists the findings, opens one to see where and when it appeared, deletes the ones you no longer need, and explains why some values are partly hidden. Findings come from the output parser of an action: see [Turn an action's output into findings](/openaev/use/threat-arsenal/output-parsers/). XTM One can add the CVEs your scanners report on the same assets.
 
 ::diagram{id=openaev-findings-flow}
 
@@ -19,6 +19,7 @@ A finding is one fact an inject discovered on your environment: a CVE on a serve
 
 - Your role has **Access findings**. Without it, :menu[Findings] does not show in the menu.
 - An inject whose action has an output parser has run, in a simulation or an atomic test.
+- To delete findings, you are in a group with the `Manager` or the `Admin` role of the tenant. The role editor offers no capability for it: see [How access works in OpenAEV](/openaev/concepts/access/).
 
 ## How findings are made
 
@@ -41,13 +42,19 @@ Deleting the inject, the simulation or the atomic test that found a finding keep
 
 A **Weakness** finding is known by its name, whatever its letter case. The action reports a severity with it, but the same weakness found again on the same asset with another severity is a new occurrence, not a second finding. A **Text** value an injector sends with the identifier of the asset it was found on is attached to that asset; without one, it has no known place.
 
+:::xtm-one[Add the CVEs your scanners report]
+XTM One pushes to OpenAEV the CVEs its sources, such as your vulnerability scanners, report on the assets of its inventory, once the OpenAEV destination of its signals configuration is on: see [Push the findings to the other modules](/xtm-one/use/ctem-signals/#push-the-findings-to-the-other-modules). It pushes only a finding with a CVE, on an asset it knows by a hostname, an IP address, a MAC address or a cloud identifier. OpenAEV records each one as an occurrence of a **CVE** finding, one finding per asset and CVE: the CVE a simulation found on the same asset stays one finding, with the occurrences of both. The asset is the endpoint those identifiers match, or a new endpoint OpenAEV creates with the name of the asset in XTM One.
+
+Such an occurrence reads **No longer linked to an inject**, with `-` as its **Context** and `external` as its **Field**. A finding that only XTM One reported shows `-` under **Sources**, which names injectors only. Its **Seen** date is the time of the push; the finding's dates take the time the scanner observed it, never a later one. When the finding is fixed or leaves the filters of XTM One, XTM One withdraws its occurrence: the occurrence stays in the list.
+:::
+
 ## List the findings
 
 :::steps
 
 1. Open :menu[Findings]. Each card is one value of one type in one place: its type, its value, the **Asset** it was found on and when it was **Last seen**. A finding about a person, such as a password a phishing captured, reads `-` as its asset. The most recently seen come first, and more load as you scroll down; the toolbar counts the results.
-2. Narrow it: type part of a value in the search bar, or of the inject, simulation or scenario that found it. Tick one or more types under **Type** in the **Filters** panel: each type gives the number of findings it would show under your other filters, the most found first. Add a filter on **Type**, the first or last seen date or **Asset groups**. The page keeps your filters.
-3. Switch between **Grid view** and **List view** with the buttons of the toolbar. The list view shows one line per finding, with its **Type**, **Value**, **Asset**, **First seen** and **Last seen**; click a column title other than **Asset** to sort on it. The grid view sorts with **Sort by**: **Type**, **Value**, **First seen** or **Last seen**. The page keeps the view you chose.
+2. Narrow it: type part of a value in the search bar, or of the inject, simulation or scenario that found it. Tick one or more types under **Type** in the **Filters** panel: each type gives the number of findings it would show under your other filters, the most found first. Add a filter on **Type**, the first or last seen date, **Asset**, **Asset groups** or **Sources**, the injectors that found it. The page keeps your filters.
+3. Switch between **Grid view** and **List view** with the buttons of the toolbar. The list view shows one line per finding, with its **Type**, **Value**, **Asset**, **Sources**, **First seen** and **Last seen**; click a column title other than **Asset** and **Sources** to sort on it. The grid view sorts with **Sort by**: **Type**, **Value**, **First seen** or **Last seen**. The page keeps the view you chose.
 4. Click a card or a line to open the finding.
 
 :::
@@ -58,7 +65,11 @@ A filter on **Asset groups** finds the findings of the assets in the group, whet
 
 ::screenshot{id=openaev-findings-list alt="The Findings page in grid view: the Filters panel counts the findings of each type, and the cards show the credential ni****** the phishing exercise captured, with no asset, two Ports scan findings, 10.20.8.21:443 (https) and 10.20.8.15:5432 (postgresql), the CVE CVE-2021-42013, the Weakness TLS certificate signed with SHA-1 and the masked credential booking_app:Su******, the last five on the asset booking-web-01."}
 
-The same list, limited to its scope, is in the **Findings** tab of a simulation, of a scenario (every simulation of the scenario together) and of an inject's result, and on the page of an endpoint. There it is a list with pages, filtered on **Type**, the dates, **Asset** or **Asset groups**.
+The **Sources** column shows the icon of each injector whose injects found the finding, in any of its occurrences: hover an icon to read its name. It shows three icons at most, then a `+` count that lists the others when you hover it. A finding with no occurrence linked to an inject, such as one only XTM One reported, reads `-`. The **Sources** filter offers the injectors by name.
+
+::screenshot{id=openaev-findings-list-view alt="The Findings page in list view: each line gives the type, value and asset of a finding, the Sources column shows the icon of the injector that found it, then its first and last seen dates."}
+
+The same list, limited to its scope, is in the **Findings** tab of a simulation, of a scenario (every simulation of the scenario together) and of an inject's result, and on the page of an endpoint. There it is a list with pages, with the **Sources** column, filtered on **Type**, the dates, **Asset**, **Asset groups** or **Sources**.
 
 ## Read a finding
 
@@ -68,11 +79,42 @@ A finding's page describes one value in one place, read by occurrence: each time
 - **Also detected on :** lists every occurrence, the most recent first: the **Inject** that found it, its **Context** (the simulation, or **Atomic testing**), the **Field** of the output it came from and when it was **Seen**. Switch between **List view** and **Timeline view**; the timeline plots the 500 most recent occurrences, and says so when there are more.
 - The same value on another asset is another finding: find it in :menu[Findings] with a search on the value.
 - The **Explore in graph** button of the header opens :menu[Graph] centered on the finding, with the asset it was found on and the injects that found it. It shows when your role has **Access assets**.
+- The **More actions** menu of the header deletes the finding: see [Delete findings](#delete-findings).
 - For a CVE, a **Vulnerability** panel adds its **CVSS Version 3.1** score, its **Status**, **Published** date, **Source** and **Description**, its weakness enumeration (CWE), its references, and, when it is in the catalog, the **CISA's Known Exploited Vulnerabilities Catalog** entry with its **Due Date** and **Required Action**. **View on NVD** opens it at the National Vulnerability Database. The **Remediation** guidance of the panel requires the Enterprise Edition.
 
 ::screenshot{id=openaev-findings-detail-cve alt="The page of the CVE-2021-42013 finding: its Information with booking-web-01 as its target, the Vulnerability panel with a CVSS score of 9.8 Critical, its listing in CISA's Known Exploited Vulnerabilities catalog, its remediation and references, and the occurrences of the atomic test that found it."}
 
 The vulnerability data comes from the CVE taxonomy of the platform: a CVE it does not know reads **There is no information about this vulnerability yet.** See [Taxonomies](/openaev/administer/taxonomies/).
+
+## Delete findings
+
+Deleting a finding removes it and all its occurrences from every list, the :menu[Findings] page and the **Findings** tabs alike. The injects, simulations, atomic tests and assets it was found on are kept. A finding you delete comes back when an inject, or XTM One, reports the same value in the same place again: it then starts over with a single occurrence.
+
+To delete one finding:
+
+:::steps
+
+1. Open the finding from :menu[Findings].
+2. Click **More actions**, the menu at the top right of its page, then **Delete**.
+3. Confirm with **Delete**. The dialog reads "Do you want to delete this finding? Its occurrences are deleted with it; the injects, simulations and assets it was found on are kept." OpenAEV goes back to :menu[Findings].
+
+:::
+
+::screenshot{id=openaev-findings-delete alt="The confirmation dialog of a finding's Delete action: it says that the occurrences of the finding are deleted with it and that its injects, simulations and assets are kept, with the Cancel and Delete buttons."}
+
+To delete several findings at once, use the list view of :menu[Findings]: the **Findings** tabs of a simulation, a scenario or an asset have no check boxes.
+
+:::steps
+
+1. Switch :menu[Findings] to **List view**.
+2. Tick the check box of each finding to delete. The check box of the header selects every finding loaded so far, or clears the selection. While a finding is selected, the header counts the selected findings.
+3. Click the **Delete** button of the header, then confirm with **Delete**. The findings leave the list and the toolbar counts fewer results.
+
+:::
+
+:::example[Clear the findings of a trial run]
+On 12 April 2026, the validation engineer of Grand Meridian Hotels tries a new output parser on `booking-web-01` before using it in the Velvet Harbor scenario. Its first version reads every line of the web server's banner as a **Text** finding: a dozen findings that say nothing about the exposure of the booking web front. The engineer opens :menu[Findings], switches to **List view** and ticks **Text** under **Type**: the list keeps the findings of the trial run. The engineer ticks the check box of the header, clicks **Delete** and confirms. The **CVE**, **Ports scan** and **Credentials** findings of the asset stay, with all their occurrences, and so does the atomic test that ran the parser.
+:::
 
 ## Why some values are partly hidden
 

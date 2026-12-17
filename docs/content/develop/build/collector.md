@@ -17,7 +17,7 @@ This page builds a collector for a security tool OpenAEV has no collector for: t
 
 ## Before you start
 
-- An OpenAEV 3.261210.0 platform, here at `https://openaev.example.com`, and the identifier of the tenant the collector serves: the address of the interface shows it after the host, and a platform with one tenant has the default tenant, `2cffad3a-0001-4078-b0e2-ef74274022c3`.
+- An OpenAEV 3.261216.0 platform, here at `https://openaev.example.com`, and the identifier of the tenant the collector serves: the address of the interface shows it after the host, and a platform with one tenant has the default tenant, `2cffad3a-0001-4078-b0e2-ef74274022c3`.
 - A user for the collector, with a role that grants **Manage tenant settings**, **Manage security platforms** and **Manage assessment**, and its API token from its profile.
 - Injects that run through an implant, with the OpenAEV agent or an executor of your EDR, and that carry **Detection** or **Prevention** expectations: the collector matches the name of the implant's process.
 - The API of your tool. Here, `https://alerts.example.com/api/alerts?parent_process=<name>` returns the alerts whose process tree holds that name, each with `id`, `title`, `action` (`blocked` or `detected`), `created_at` and `url`.
@@ -102,7 +102,9 @@ def register(security_platform_id: str) -> None:
 
 ## Match the expectations with the alerts
 
-Each pending expectation carries signatures. `parent_process_name` is the name of the implant's process for this inject and this agent, `oaev-implant-<inject>-agent-<agent>`: an alert whose process tree holds it belongs to this inject on this endpoint. A detection expectation is met by any such alert; a prevention expectation by an alert whose action was blocked, and missed when the alerts show the action ran unblocked. An expectation without alerts stays pending: the platform closes it as **Not Detected** or **Not Prevented** when it expires.
+Each pending expectation carries signatures. `parent_process_name` is the name of the implant's process for this inject and this agent, `oaev-implant-<inject>-agent-<agent>`: an alert whose process tree holds it belongs to this inject on this endpoint. A detection expectation is met by any such alert; a prevention expectation by an alert whose action was blocked, and missed when the alerts show the action ran unblocked. An expectation without alerts stays pending until it expires. The platform then closes it as **Not Detected** or **Not Prevented**, or as untested when the traces of the inject show that the payload never ran on the endpoint: see [Expectations](/openaev/use/expectations/).
+
+Each alert goes to the platform as a trace, with its name, its link and its date. `inject_expectation_trace_metadata` adds text details: `event_id`, which tells apart alerts of the same name, and `host`. The list of alerts of a result shows them under the alert's name; without `host`, it shows the host name of the alert's link.
 
 `src/main.py`, second part:
 
@@ -162,6 +164,7 @@ def run_once() -> None:
                 "inject_expectation_trace_alert_name": alert["title"],
                 "inject_expectation_trace_alert_link": alert["url"],
                 "inject_expectation_trace_date": alert["created_at"],
+                "inject_expectation_trace_metadata": {"event_id": str(alert["id"])},
             }
             for alert in evidence
         ]
@@ -231,9 +234,10 @@ The PowerShell loader of the simulation (T1059.001) runs on `fd-paris-01` and `f
 
 ## Check that it works
 
-- On the inject's result, the **Detection** and **Prevention** results of each endpoint name **Meridian SOC**, and the alerts open in the alert store from their link.
+- On the inject's result, the **Detection** and **Prevention** results of each endpoint name **Meridian SOC**. Their list of alerts shows the identifier of each alert and the host of the alert store, and each alert opens in the alert store from its link.
 - A run that prints `0 verdict(s)` while injects ran: check that the injects ran through an implant, and that the alert store finds alerts by the process name the expectation carries.
 - An HTTP 403 means the user's role lacks the capability the call needs. With `TENANT_ACCESS_DENIED` in the body, it means the user is not a member of the tenant in the path.
+- An HTTP 429 means the user sent more requests a second to one endpoint than the rate limit allows, 300 by default (`openaev.ratelimit.authenticated-rps`). Wait the number of seconds of the `Retry-After` header before the next call.
 - An HTTP 404 `Inject expectation not found` on the traces means one of the expectations of the batch is unknown, or belongs to another tenant than the one in the path: the platform wrote none of the batch's alerts.
 
 ## Package it

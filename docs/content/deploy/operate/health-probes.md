@@ -76,6 +76,9 @@ Each call checks the four dependencies, with a timeout of 15 seconds each.
 | `503` | One of them is down, has not been checked yet since the start, or has not been checked for three intervals |
 | `401` | The key is wrong or empty |
 | `400` | The `health_access_key` parameter is missing |
+| `429` | The client address sent too many requests without a session or token: wait the seconds of the `Retry-After` header |
+
+The key of the health endpoint is not a session: OpenAEV counts each call against its limit of requests without a session or token, 10 a second per client address by default (`openaev.ratelimit.default-rps`). The healthcheck of xtm-docker calls it every 10 seconds, far below. A load balancer or a monitoring tool that reaches OpenAEV through the same address as the users' sign-ins shares their allowance: see [Rate limiting in OpenAEV](/deploy/operate/harden/#rate-limiting-in-openaev).
 
 OpenAEV checks its dependencies in the background, every `openaev.healthcheck.connectivity-probe-interval` (default `PT10S`, ten seconds), and the endpoint returns the last result. Elasticsearch is checked too, but its failure does not turn the answer into `503`: OpenAEV can still serve requests without it. Add `&details=true` to also get the storage used in PostgreSQL, Elasticsearch and S3.
 

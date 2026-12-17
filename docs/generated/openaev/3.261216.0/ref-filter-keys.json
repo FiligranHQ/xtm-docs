@@ -1,8 +1,8 @@
 {
   "name": "filter-keys",
-  "version": "3.261210.0",
-  "source": "OpenAEV-Platform/openaev@136019e (openaev-model/src/main/java/io/openaev/database/model, openaev-model/src/main/java/io/openaev/engine/model, @Queryable)",
-  "intro": "The 441 filter keys OpenAEV 3.261210.0 accepts: in the filter menus of its lists and in the `filterGroup` of its search endpoints (one section per object), and in the filters of the dashboard widgets (one section per kind of document). A filter is `{\"key\", \"operator\", \"mode\", \"values\"}`; the 14 operators are `eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`. **Operators** lists those the interface offers for the key; **Also** says whether the key sorts a list (sort) and whether `textSearch` searches it (text search). [Filters](/develop/apis/filters/#openaev-filters) explains the format.",
+  "version": "3.261216.0",
+  "source": "OpenAEV-Platform/openaev@03b6d81 (openaev-model/src/main/java/io/openaev/database/model, openaev-model/src/main/java/io/openaev/engine/model, @Queryable)",
+  "intro": "The 445 filter keys OpenAEV 3.261216.0 accepts: in the filter menus of its lists and in the `filterGroup` of its search endpoints (one section per object), and in the filters of the dashboard widgets (one section per kind of document). A filter is `{\"key\", \"operator\", \"mode\", \"values\"}`; the 14 operators are `eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`. **Operators** lists those the interface offers for the key; **Also** says whether the key sorts a list (sort) and whether `textSearch` searches it (text search). [Filters](/develop/apis/filters/#openaev-filters) explains the format.",
   "filter": "Filter keys, objects, values",
   "sections": [
     {
@@ -1267,7 +1267,7 @@
           "key": "jpa:Finding:finding_first_seen",
           "cells": [
             "`finding_first_seen`",
-            "first seen",
+            "First seen",
             "Date",
             "`gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`",
             "sort"
@@ -1287,7 +1287,7 @@
           "key": "jpa:Finding:finding_last_seen",
           "cells": [
             "`finding_last_seen`",
-            "last seen",
+            "Last seen",
             "Date",
             "`gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`",
             "sort"
@@ -1314,6 +1314,16 @@
           ]
         },
         {
+          "key": "jpa:Finding:finding_origin",
+          "cells": [
+            "`finding_origin`",
+            "origin",
+            "Text",
+            "`eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`",
+            ""
+          ]
+        },
+        {
           "key": "jpa:Finding:finding_scenario",
           "cells": [
             "`finding_scenario`",
@@ -1328,6 +1338,16 @@
           "cells": [
             "`finding_simulation`",
             "Simulation",
+            "An identifier, listed by the platform",
+            "`eq`, `not_eq`, `empty`, `not_empty`",
+            ""
+          ]
+        },
+        {
+          "key": "jpa:Finding:finding_sources",
+          "cells": [
+            "`finding_sources`",
+            "Sources",
             "An identifier, listed by the platform",
             "`eq`, `not_eq`, `empty`, `not_empty`",
             ""
@@ -1444,6 +1464,26 @@
             "Date",
             "`gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`",
             "sort"
+          ]
+        },
+        {
+          "key": "jpa:FindingOccurrence:finding_occurrence_origin",
+          "cells": [
+            "`finding_occurrence_origin`",
+            "origin",
+            "Text",
+            "`eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`",
+            ""
+          ]
+        },
+        {
+          "key": "jpa:FindingOccurrence:finding_occurrence_source",
+          "cells": [
+            "`finding_occurrence_source`",
+            "source",
+            "Text",
+            "`eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`",
+            ""
           ]
         }
       ]
@@ -2068,7 +2108,7 @@
           "cells": [
             "`notification_trigger_resource_type`",
             "Resource type",
-            "One of `ASSET`, `AGENT`, `AGENT_INSTALLER`, `SCENARIO`, `SIMULATION`, `PLAYER`, `USER`, `TEAM`, `ATOMIC_TESTING`, `NOTIFICATION_TRIGGER`, `NOTIFIER`, `NOTIFICATION`, `PAYLOAD`, `THREAT_ARSENAL`, `RESOURCE_TYPE`, `SECURITY_PLATFORM`, `CREDENTIAL`, `MARKING_DEFINITION`, `MARKING_ASSIGNMENT`, `DOCUMENT`, `CHANNEL`, `PHISHING_LANDING_PAGE`, `PHISHING_EMAIL_TEMPLATE`, `FINDING`, `DASHBOARD`, `REPORT`, `PLATFORM_SETTING`, `LESSON_LEARNED`, `CHALLENGE`, `INJECT`, `JOB`, `TAG`, `TAG_RULE`, `KILL_CHAIN_PHASE`, `ATTACK_PATTERN`, `ASSET_GROUP`, `VULNERABILITY`, `USER_GROUP`, `INJECTOR`, `INJECT_SECRET`, `INJECTOR_CONTRACT`, `MAPPER`, `GROUP_ROLE`, `ORGANIZATION`, `COLLECTOR`, `STIX_BUNDLE`, `DOMAIN`, `OBJECTIVE`, `EVALUATION`, `CATALOG`, `CATALOG_SYNC`, `CONNECTOR_INSTANCE_LOG`, `SECRET_PROVIDER`, `TENANT`, `TENANT_SETTING`, `PLATFORM_ROLE`, `PLATFORM_GROUP`, `PLATFORM_USER`, `XTM_HUB_REGISTRATION`, `NEWS_FEED`, `SNAPSHOT_OBSERVATION`, `UNKNOWN`, `SIMULATION_OR_SCENARIO`, `WORKFLOW`, `STEP`, `CONDITION`, `SESSION`, `TOKEN`, `PLATFORM_SESSION`, `AUTONOMOUS_RUN`, `SKIP_RBAC`",
+            "One of `ASSET`, `AGENT`, `AGENT_INSTALLER`, `SCENARIO`, `SIMULATION`, `PLAYER`, `USER`, `TEAM`, `ATOMIC_TESTING`, `NOTIFICATION_TRIGGER`, `NOTIFIER`, `NOTIFICATION`, `PAYLOAD`, `THREAT_ARSENAL`, `RESOURCE_TYPE`, `SECURITY_PLATFORM`, `CREDENTIAL`, `MARKING_DEFINITION`, `MARKING_ASSIGNMENT`, `DOCUMENT`, `CHANNEL`, `PHISHING_LANDING_PAGE`, `PHISHING_EMAIL_TEMPLATE`, `FINDING`, `DASHBOARD`, `REPORT`, `PLATFORM_SETTING`, `LESSON_LEARNED`, `CHALLENGE`, `INJECT`, `JOB`, `TAG`, `TAG_RULE`, `KILL_CHAIN_PHASE`, `ATTACK_PATTERN`, `ASSET_GROUP`, `VULNERABILITY`, `USER_GROUP`, `INJECTOR`, `INJECT_SECRET`, `INJECT_DOCUMENT`, `INJECTOR_CONTRACT`, `MAPPER`, `GROUP_ROLE`, `ORGANIZATION`, `COLLECTOR`, `STIX_BUNDLE`, `DOMAIN`, `OBJECTIVE`, `EVALUATION`, `CATALOG`, `CATALOG_SYNC`, `CONNECTOR_INSTANCE_LOG`, `SECRET_PROVIDER`, `TENANT`, `TENANT_SETTING`, `PLATFORM_ROLE`, `PLATFORM_GROUP`, `PLATFORM_USER`, `XTM_HUB_REGISTRATION`, `NEWS_FEED`, `SNAPSHOT_OBSERVATION`, `UNKNOWN`, `SIMULATION_OR_SCENARIO`, `WORKFLOW`, `STEP`, `CONDITION`, `SESSION`, `TOKEN`, `PLATFORM_SESSION`, `AUTONOMOUS_RUN`, `SKIP_RBAC`",
             "`eq`, `not_eq`, `empty`, `not_empty`",
             "sort"
           ]

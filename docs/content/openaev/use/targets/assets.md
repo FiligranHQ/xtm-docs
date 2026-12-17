@@ -68,6 +68,8 @@ Describe the assets no agent registers: a web application to scan, a cloud resou
 
 3. Enter the **Name**, and optionally a **Description** and a **Subcategory** (required for a cloud resource; an AI target and a generic asset have none), such as **Server** or **Workstation** for a host, or **Code repository**, **CI/CD pipeline**, **Package registry** or **Software package** for source code.
 4. Fill in the fields of the category. On a host, **Platform** starts at Linux and **Architecture** at x86_64: set them to the real ones, because injects that run commands pick their command by platform and architecture. Turn on **End of Life** for a host its vendor no longer supports: it changes nothing in how injects run, but a dashboard list widget can show it as a column, to find the hosts to replace among those a simulation got through. The endpoint pickers of injects can filter on it; the list of assets cannot.
+
+   On a category with both a **Hostname** and **IP Addresses**, the button beside **IP Addresses**, **Resolve IP from hostname**, looks the hostname up from the OpenAEV server and adds the addresses it finds to the list. Its tooltip reads **Set a hostname to resolve its IP** until you enter one. An administrator can limit it to public addresses with `openaev.asset.hostname-resolution-allow-internal-targets` set to `false`: private, loopback, link-local and other internal addresses are left out, and a hostname with no public address adds nothing. OpenAEV defaults to `true`, and xtm-docker does not set it. See the [configuration reference](/reference/openaev/configuration/#openaev-asset).
 5. Set the **Criticality**: **Very High**, **High**, **Medium**, **Low** or **Unknown**, the default. It ranks the assets in lists and filters, and asset groups can select by it.
 6. Add **Tags**, then click **Create**.
 :::
@@ -99,7 +101,19 @@ The dialog has no **Internet-facing** field. To mark many assets as internet-fac
 
 To create many hosts at once, click **Import** above the list and choose a CSV file. Each line becomes an asset, with the columns `asset_name`, `asset_description`, `asset_hostname`, `asset_ips`, `endpoint_platform`, `endpoint_arch`, `asset_mac_addresses`, `asset_tags` and `endpoint_is_eol`. IP and MAC addresses are JSON lists, and tags a JSON list of names and colors.
 
-Four optional columns follow: `asset_category`, `asset_subcategory`, `asset_url` and `asset_internet_facing`. The first two take the values of the API, such as `WEB_APPLICATION` and `WEBSITE`; `asset_internet_facing` takes `true` or `false`. A line without a category becomes a **Host**. The simplest way to get the format right is to export a few hosts first with **Export this list**, and edit that file.
+Five optional columns follow: `asset_category`, `asset_subcategory`, `asset_url`, `asset_internet_facing` and `asset_marking_definitions`. The first two take the values of the API, such as `WEB_APPLICATION` and `WEBSITE`; `asset_internet_facing` takes `true` or `false`. A line without a category becomes a **Host**. Leave `asset_marking_definitions` empty unless markings are turned on: with markings off, a file that fills it is refused. The simplest way to get the format right is to export a few hosts first with **Export this list**, and edit that file. The export writes a text cell that starts like a spreadsheet formula, such as with `=`, `+`, `-` or `@`, behind a single quote, so that a spreadsheet shows it as text; the import takes that quote off again.
+
+With markings off, the default, OpenAEV checks every line of a UTF-8 CSV file before it creates any asset, and one line it cannot read refuses the whole file. The **Import endpoints** dialog then reads **The file was not imported.**, followed by the line, the reason and the column, such as `Row 3 cannot be imported: invalid value in asset_hostname`. A line is refused when:
+
+- its `asset_name` is empty;
+- its hostname, when set, is not a valid host name, with letters, digits, hyphens and dots only;
+- its IP addresses are not a JSON list of valid IPv4 or IPv6 addresses, or its MAC addresses not a JSON list: an empty cell is refused, an empty list `[]` is not;
+- its tags are not a JSON list of tags that each have a name;
+- its subcategory does not belong to its category, or its platform, architecture or category is not a value OpenAEV knows.
+
+Fix the line in your file and import it again: with markings off, nothing of the refused file was created.
+
+When an administrator turns markings on (`MARKING` in `openaev.enabled-dev-features`), OpenAEV creates every valid line instead, and the dialog lists the skipped ones with their reason and values. Click **Download skipped rows** to get them as a file: fix and import only those lines again, since the others were created.
 
 ## Gather assets in an asset group
 
@@ -129,7 +143,7 @@ A new tenant already holds asset groups by platform and architecture, such as **
 
 ## Read an asset
 
-Click an asset to open its page. Its header counts its **Agents** (on a host, a mobile device or an asset an agent runs on), **Findings**, **Injects played** and **Expectations tested**. The **Overview** tab gives its **Asset Information**, its network details, the **Asset groups** it belongs to, its **Relationships** with other assets (see [Link assets to each other](#link-assets-to-each-other)), its agents, and the findings, expectations and injects that concern it. The **Graph** tab draws the asset among what is linked to it: see [Explore an asset or an asset group in the graph](#explore-an-asset-or-an-asset-group-in-the-graph). The **Statistics** tab draws its **Posture score over time** and **Injects played over time**: the asset that keeps failing is the one to look at.
+Click an asset to open its page. Its header counts its **Agents** (on a host, a mobile device or an asset an agent runs on), **Findings**, **Injects played** and **Expectations tested**. The **Overview** tab gives its **Asset Information**, its network details, the **Asset groups** it belongs to, its **Relationships** with other assets (see [Link assets to each other](#link-assets-to-each-other)), its agents, and the findings, expectations and injects that concern it. Its findings list shows, under **Sources**, the injectors that found each finding: see [Findings](/openaev/use/findings/). The **Graph** tab draws the asset among what is linked to it: see [Explore an asset or an asset group in the graph](#explore-an-asset-or-an-asset-group-in-the-graph). The **Statistics** tab draws its **Posture score over time** and **Injects played over time**: the asset that keeps failing is the one to look at.
 
 A script reads the same addresses through the API: the asset and endpoint searches, `POST /api/assets/search` and `POST /api/endpoints/search`, return the `asset_ips`, `asset_seen_ip` and `asset_mac_addresses` of each asset.
 

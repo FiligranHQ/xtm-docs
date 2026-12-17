@@ -49,7 +49,7 @@ services:
 ```
 :::
 :::tab[OpenAEV]
-OpenAEV takes the logging settings of Spring Boot. To log its own code at debug level:
+OpenAEV takes the logging settings of Spring Boot. The `application.properties` it ships logs its own code, `io.openaev`, at `error` level, but a few of its parts at `warn` or `info` level, such as the checks of tenant isolation, the SSO return address, the S3 settings and the database migrations. To log its own code at debug level:
 
 ```yaml
 services:
@@ -57,6 +57,8 @@ services:
     environment:
       - LOGGING_LEVEL_IO_OPENAEV=debug
 ```
+
+With the settings of xtm-docker, OpenAEV 3.261216.0 and later logs `[S3] The minio configuration section is deprecated, rename it to openaev.s3: [minio.endpoint, minio.access-key, minio.access-secret]` at each start: xtm-docker still sets the former names of the S3 settings, which keep working. The image xtm-docker pins, 3.261207.1, doesn't log it yet. See [S3 settings renamed `openaev.s3`](/deploy/upgrade/breaking-changes/#openaev-3-261216-0).
 :::
 :::tab[XTM One]
 `XTM_ONE_LOG_LEVEL` in `.env` sets the level of `xtm-one` and `xtm-one-worker` (default `info`), and `XTM_ONE_LOG_FORMAT` their format (default `json`).
@@ -211,6 +213,19 @@ services:
 Then run `docker compose up -d opencti`. See [Turn on the GraphQL CSRF prevention of OpenCTI](/deploy/configure/connect-modules/#turn-on-the-graphql-csrf-prevention-of-opencti).
 :::
 ::::
+
+## OpenAEV refuses requests with HTTP 429
+
+OpenAEV limits the requests of each client by default. A client over its limit gets `429 Too Many Requests`, with the seconds to wait in `Retry-After`. The requests of a signed-in user or of a token count by user and by operation of the API, 300 a second. The requests without a session or a token count by client address, 10 a second, and also all together as one user, 300 a second for each operation. Each OpenAEV node counts on its own. See [Rate limiting on by default](/deploy/upgrade/breaking-changes/#openaev-3-261216-0).
+
+| Client that gets `429` | Fix |
+| --- | --- |
+| Users on the sign-in page, behind a reverse proxy | The proxy sends no `X-Forwarded-For` header, so every user who is not signed in counts as the address of the proxy. Make it send the header, as [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/#what-the-platforms-expect) describes |
+| People who open the links of an exercise from one network, such as the players of a simulation or the targets of a phishing campaign | Their pages call OpenAEV without a session, so everyone behind the same public address shares its 10 requests a second. Raise `OPENAEV_RATELIMIT_DEFAULT-RPS` on the `openaev` service |
+| A script or an integration that uses the token of an account | The clients of one account share its 300 requests a second for each operation. Give each client its own account, or raise `OPENAEV_RATELIMIT_AUTHENTICATED-RPS` on the `openaev` service |
+| Any client, behind a proxy that already limits the requests | Set `OPENAEV_RATELIMIT_ENABLED=false` on the `openaev` service, to leave the limit to the proxy |
+
+Then run `docker compose up -d openaev`. See the [openaev.ratelimit block](/reference/openaev/configuration/#openaev-ratelimit) of the configuration reference.
 
 ## Elasticsearch errors
 

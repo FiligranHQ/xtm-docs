@@ -320,7 +320,7 @@ All settings of OpenCTI: [RabbitMQ](/reference/opencti/configuration/#rabbitmq).
 
 ## S3 object storage
 
-OpenCTI, OpenAEV, OpenCRQ and XTM One store their files in S3. The bundled `rustfs` service runs RustFS, an S3-compatible server, with the credentials `S3_ACCESS_KEY` and `S3_SECRET_KEY` of `.env`. Each platform uses its own bucket. The variables of OpenCTI and OpenAEV keep the name of MinIO, which the products used first: xtm-docker sets them to `rustfs` and to the same credentials.
+OpenCTI, OpenAEV, OpenCRQ and XTM One store their files in S3. The bundled `rustfs` service runs RustFS, an S3-compatible server, with the credentials `S3_ACCESS_KEY` and `S3_SECRET_KEY` of `.env`. Each platform uses its own bucket. The variables of OpenCTI keep the name of MinIO, which the products used first. OpenAEV names its own `OPENAEV_S3_*`, and still reads their former `MINIO_*` names. xtm-docker sets the MinIO names of both platforms to `rustfs` and to the same credentials.
 
 ::::tabs
 :::tab[OpenCTI]
@@ -342,12 +342,42 @@ All settings: [S3 Bucket](/reference/opencti/configuration/#s3-bucket).
 :::tab[OpenAEV]
 | Variable | Default | Set it to |
 | --- | --- | --- |
-| `MINIO_ENDPOINT`, `MINIO_PORT` | `localhost`, `9000` | Your S3 service. On AWS, the endpoint of the bucket's region, such as `s3.eu-west-3.amazonaws.com`, and `443` |
-| `MINIO_SECURE` | `false` | `true` for HTTPS |
-| `MINIO_ACCESS-KEY`, `MINIO_ACCESS-SECRET` | | The credentials of OpenAEV |
-| `MINIO_BUCKET` | `openaev` | The bucket of OpenAEV, created at start when missing |
+| `OPENAEV_S3_ENDPOINT`, `OPENAEV_S3_PORT` | `localhost`, `9000` | Your S3 service. On AWS, the endpoint of the bucket's region, such as `s3.eu-west-3.amazonaws.com`, and `443`. xtm-docker sets `MINIO_ENDPOINT=rustfs` and leaves the port at `9000` |
+| `OPENAEV_S3_SECURE` | `false` | `true` for HTTPS |
+| `OPENAEV_S3_ACCESS-KEY`, `OPENAEV_S3_ACCESS-SECRET` | | The credentials of OpenAEV. xtm-docker sets `MINIO_ACCESS-KEY` and `MINIO_ACCESS-SECRET` to the `S3_ACCESS_KEY` and `S3_SECRET_KEY` of `.env` |
+| `OPENAEV_S3_BUCKET` | `openaev` | The bucket of OpenAEV, created at start when missing |
 | `OPENAEV_S3_USE-AWS-ROLE` | `false` | `true` to take the credentials from AWS Security Token Service (STS), with the IAM role of the host, instead of the access keys |
 | `OPENAEV_S3_STS-ENDPOINT` | | Optional, experimental. Your own STS endpoint. Empty, OpenAEV calls `https://sts.amazonaws.com`, or the regional endpoint when `AWS_REGION` is set |
+
+OpenAEV 3.261216.0 renames the settings of the first four rows from `minio.*` to `openaev.s3.*`, and still reads the former names: `MINIO_ENDPOINT`, `MINIO_PORT`, `MINIO_SECURE`, `MINIO_ACCESS-KEY`, `MINIO_ACCESS-SECRET` and `MINIO_BUCKET`. It decides each setting separately. The source of highest priority that sets either name wins: the command line before the environment variables, the environment variables before the configuration files, and the `application.properties` packaged with OpenAEV last. Within one source, the `openaev.s3` name wins. At start, OpenAEV logs a warning that lists the names concerned, never their values:
+
+| Warning | When |
+| --- | --- |
+| `[S3] The minio configuration section is deprecated, rename it to openaev.s3:` | OpenAEV reads a setting from its former name |
+| `[S3] Former minio configuration ignored, the openaev.s3 name is set:` | Both names are set, and the new one wins |
+| `[S3] openaev.s3 configuration ignored, a minio name of higher priority is set:` | The new name is set, to a value other than the one of the `application.properties` packaged with OpenAEV, in a source of lower priority than the former one, such as `openaev.s3.endpoint` in a configuration file while the environment sets `MINIO_ENDPOINT` |
+
+From OpenAEV 3.261216.0, xtm-docker's former names make OpenAEV log the first warning at each start, followed by `[minio.endpoint, minio.access-key, minio.access-secret]`, and it works as before. xtm-docker pins `openaev/platform:3.261207.1`, which reads only the `MINIO_*` names and logs nothing: before you set the new names, pin the image to 3.261216.0 or later, as [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) shows, or set the `MINIO_*` names instead. To point OpenAEV to your own S3 service, set the new names on the `openaev` service in `docker-compose.override.yml`. They are environment variables like the former names xtm-docker sets, so they win over them, and OpenAEV logs the second warning instead.
+
+For example, Example CERT moves the files of OpenAEV to a bucket of its AWS account in the Paris region, with an access key it keeps in `.env` as `OPENAEV_AWS_ACCESS_KEY` and `OPENAEV_AWS_SECRET_KEY`:
+
+```yaml
+services:
+  openaev:
+    environment:
+      - OPENAEV_S3_ENDPOINT=s3.eu-west-3.amazonaws.com
+      - OPENAEV_S3_PORT=443
+      - OPENAEV_S3_SECURE=true
+      - OPENAEV_S3_BUCKET=example-cert-openaev
+      - OPENAEV_S3_ACCESS-KEY=${OPENAEV_AWS_ACCESS_KEY}
+      - OPENAEV_S3_ACCESS-SECRET=${OPENAEV_AWS_SECRET_KEY}
+    depends_on:
+      rustfs: !reset null
+```
+
+After `docker compose up -d openaev`, the logs of `openaev` show `[S3] Former minio configuration ignored, the openaev.s3 name is set: [minio.endpoint, minio.access-key, minio.access-secret]`. OpenAEV creates the bucket at start when it is missing; it does not copy the files of the `openaev` bucket of RustFS.
+
+All settings: [openaev.s3](/reference/openaev/configuration/#openaev-s3).
 :::
 :::tab[XTM One]
 | Variable in `modules/xtm-one.yml` | Set from `.env` | Set it to |

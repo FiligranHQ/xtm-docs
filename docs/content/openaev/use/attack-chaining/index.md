@@ -36,7 +36,7 @@ Chained scenarios and simulations require the Enterprise Edition: without it, th
 When you launch a chained scenario, OpenAEV creates a simulation and starts its run:
 
 1. The entries of the allow list and the scope variables become the first values of the run: the IP addresses, subnets, domains and endpoints the run may use.
-2. The actions that wait on no event start on the targets of the allow list: its endpoints, and for an action without a payload, such as a scan, its IP addresses, subnets and domains too. An action aimed at people, such as an email, goes to the teams and persons of the allow list.
+2. The actions that wait on no event start on the targets of the allow list: its endpoints, and for an action without a payload, such as a scan, its IP addresses, subnets and domains too. An action aimed at people, such as an email, goes to the teams and persons of the allow list, and only to those who are members of the scenario's tenant.
 3. When an action ends, OpenAEV keeps the ports, hosts, accounts or vulnerabilities its output parsers extracted. Its execution status and expectation results show on the attack path, but no event can test them. A value that the scope does not allow, such as an IP address of the deny list, is dropped.
 4. Every event checks its conditions against those values. An event whose conditions hold triggers the actions linked to it, once for each combination of values they can use.
 5. The run ends when no action is left to run, when you stop it, or at its time out.
@@ -49,7 +49,7 @@ A launched simulation keeps the logic and the scope it started with: its **Logic
 
 | Safeguard | What it does |
 | --- | --- |
-| **Allow list** | A chained scenario cannot be launched without one: the launch button stays disabled with **A chained scenario requires a defined scope.** A discovered IP address, domain or endpoint feeds the next steps only when the allow list allows it. An allow list with no IP address or subnet does not restrict discovered IP addresses: add the subnets you allow, or deny the ones you don't |
+| **Allow list** | A chained scenario cannot be launched without one, nor when its allow list lacks the kind of target its actions rely on: endpoints, asset groups, IP addresses, subnets or domains for an action on endpoints, teams or persons for an email. The launch button then stays disabled with **A chained scenario requires a defined scope.** A discovered IP address, domain or endpoint feeds the next steps only when the allow list allows it. The allow list restricts only the kinds it names: with no IP address or subnet it does not restrict discovered IP addresses, with no domain it does not restrict discovered domains, and with no endpoint it does not restrict discovered endpoints. Add what you allow of each kind, or deny what you don't |
 | **Deny list** | Takes priority over the allow list: a target in both is never reached |
 | **Simulation time out** | Ends the run after a total duration, one hour for a new scenario. Paused time does not count |
 | **Simulation rate limit** | Caps how many injects start in a time window, to model a slow attacker or stay under a lockout threshold |

@@ -127,6 +127,8 @@ A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Rate limiting on by default](#openaev-3-261216-0) | | 3.261216.0 |
+| [S3 settings renamed `openaev.s3`](#openaev-3-261216-0) | 3.261216.0 | |
 | [Graph and news feed always on, their flags ignored](#openaev-3-261210-0) | | 3.261210.0 |
 | [SMTP calls time out](#openaev-3-261210-0) | | 3.261210.0 |
 | [Atomic testings refuse the contracts not made for them](#openaev-3-261210-0) | | 3.261210.0 |
@@ -145,6 +147,47 @@ A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the
 - **2.2.0**: OpenAEV 2.2.0 works only with OpenCTI 7, and OpenCTI 7 only with OpenAEV 2.2.0 or later. OpenAEV 2.2.1 works with older OpenCTI versions again.
 - **2.1.0**: two settings become mandatory, `openaev.admin.encryption_key` and `openaev.admin.encryption_salt`, to encrypt the secrets of the integrations stored in the database.
 - **2.0.0**: OpenBAS becomes OpenAEV. Images, configuration variables, the default bucket, queues and indices are renamed.
+
+### OpenAEV 3.261216.0
+
+**Rate limiting on by default.** No migration. OpenAEV now limits the requests of each client by default: `openaev.ratelimit.enabled` (`OPENAEV_RATELIMIT_ENABLED`) defaults to `true`, and no preview flag is needed. Before, the limit applied only with this key and a preview flag both on. xtm-docker sets no `openaev.ratelimit` key, so these defaults apply:
+
+| Requests | Limit | Key |
+| --- | --- | --- |
+| Without a session or a token, to a path that starts with `/api`, `/login`, `/csrf`, `/oauth2`, `/saml2`, `/actuator` or `/xtm` | 10 a second for each client IP address | `openaev.ratelimit.default-rps` |
+| Of a signed-in user or of a token, to any operation of the API | 300 a second for each user and each operation | `openaev.ratelimit.authenticated-rps` |
+
+The requests without a session or a token count against the second limit too, all together as one user: whatever their address, they share 300 a second for each operation, such as the one that loads the landing page of a phishing campaign.
+
+A refused request gets `429 Too Many Requests`, with `RateLimit-Limit`, `RateLimit-Remaining`, and the seconds to wait in `RateLimit-Reset` and, new in this release, `Retry-After`. Each OpenAEV node counts in its own memory, with at most 100,000 counters, one for each client address or for each user and operation: past that, it drops the counters it estimates least used, and a dropped counter starts again with its full allowance.
+
+Before you upgrade, check the clients that send many requests:
+
+- The clients that share the token of one account share its 300 requests a second for each operation. Raise `OPENAEV_RATELIMIT_AUTHENTICATED-RPS` when a script or an integration needs more.
+- OpenAEV takes the client address from `X-Forwarded-For`, then from other proxy headers, then from the connection. A reverse proxy that sends none of these headers puts all the clients that are not signed in behind one address, which shares the 10 requests a second: make it send `X-Forwarded-For`.
+- The players of a simulation and the targets of a phishing campaign open their pages without a session: behind one public address, such as the one of a company network, they share its 10 requests a second. Raise `OPENAEV_RATELIMIT_DEFAULT-RPS` before a large exercise.
+- To leave the limit to a proxy in front of OpenAEV, set `OPENAEV_RATELIMIT_ENABLED=false`.
+
+```yaml
+services:
+  openaev:
+    environment:
+      - OPENAEV_RATELIMIT_AUTHENTICATED-RPS=600
+```
+
+`RATE_LIMITING` left in `openaev.enabled-dev-features` (`OPENAEV_ENABLED-DEV-FEATURES`) does nothing, and neither does `CREDENTIAL_ASSET`: the credentials are out of preview too, and the users whose role grants **Access credentials** see the **Credentials** menu. OpenAEV logs `Ignoring unknown feature flag in openaev.enabled-dev-features:` with each name, at `warn` level, which the `error` level of `io.openaev` hides: remove both names from the variable. See the [openaev.ratelimit block](/reference/openaev/configuration/#openaev-ratelimit) of the configuration reference.
+
+**S3 settings renamed `openaev.s3`.** No migration. The settings of OpenAEV's S3 storage move from `minio` to `openaev.s3`: `endpoint`, `port`, `bucket`, `access-key`, `access-secret` and `secure`, with their environment variables, such as `OPENAEV_S3_ENDPOINT` for `MINIO_ENDPOINT`. Their defaults stay `localhost`, `9000`, `openaev`, the placeholders `<key>` and `<secret>`, which you must replace, and `false`. OpenAEV still reads the former names. For each setting, the source of highest priority that sets either name wins: the command line, then the environment variables, then your configuration files, then the `application.properties` packaged in OpenAEV. Within one source, the `openaev.s3` name wins.
+
+At each start, OpenAEV lists the names that matter at `warn` level. The shipped `application.properties` lets these lines through even with `io.openaev` at `error`:
+
+| Log line, followed by the names | What it means |
+| --- | --- |
+| `[S3] The minio configuration section is deprecated, rename it to openaev.s3:` | OpenAEV reads these settings from their former names |
+| `[S3] Former minio configuration ignored, the openaev.s3 name is set:` | These former names are set, but an `openaev.s3` name of the same source or of a higher one wins |
+| `[S3] openaev.s3 configuration ignored, a minio name of higher priority is set:` | These `openaev.s3` names are set, but a former name in a source of higher priority wins, such as `MINIO_ENDPOINT` in the environment over `openaev.s3.endpoint` in a configuration file |
+
+xtm-docker still sets `MINIO_ENDPOINT`, `MINIO_ACCESS-KEY` and `MINIO_ACCESS-SECRET` on the `openaev` service. They keep working, and OpenAEV logs the first line, with `[minio.endpoint, minio.access-key, minio.access-secret]`: nothing to do there. An `OPENAEV_S3_*` variable you add in `docker-compose.override.yml` wins over its `MINIO_*` name, and OpenAEV logs the second line. On another deployment, rename the variables and the keys of your configuration files to silence the warning. See [S3 object storage](/deploy/configure/shared-services/#s3-object-storage) and the [openaev.s3 block](/reference/openaev/configuration/#openaev-s3) of the configuration reference.
 
 ### OpenAEV 3.261210.0
 

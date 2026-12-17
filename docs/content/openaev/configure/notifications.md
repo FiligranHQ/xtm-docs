@@ -79,7 +79,7 @@ The bell then shows a badge. Click it again, **Manage notifications on this enti
 
 :::
 
-On a **Finding**, a filter on the value of a sensitive finding, such as a credential, matches its masked form only.
+On a **Finding**, a filter on the value of a sensitive finding, such as a credential, matches its masked form only. **Create** also fires for a finding that an outside source, such as XTM One, reports through the API without any inject. On a trigger without **Filters**, **Delete** fires when someone deletes a finding, from its page or from the list of :menu[Findings]: see [Review what your injects discovered](/openaev/use/findings/).
 
 ## Group alerts in a digest
 
@@ -111,7 +111,7 @@ The **Alerts** tab lists what your triggers sent to the **User interface**, the 
 - **Original creation date**: when the notification reached the interface, so for a digest, when it was sent.
 - **Trigger name**: click it to list only that trigger's alerts.
 
-Click a line to open what it is about, which also marks it as read: the scenario whose score dropped, the finding that appeared, the simulation that reached a critical asset. A payload opens in the **Threat Arsenal**. A deletion opens nothing, nor a vulnerability, document or challenge. Click a digest to list its events in **Digest details**, each one clickable.
+Click a line to open what it is about, which also marks it as read: the scenario whose score dropped, the finding that appeared, the simulation that reached a critical asset. A payload opens in the **Threat Arsenal**. A deletion opens nothing, nor a vulnerability, document or challenge. Click a digest to list its events in **Digest details**; each event opens what it is about, as a line does.
 
 **Mark all as read** clears the dots. Select lines to mark them as read or unread, or to delete them, together.
 
@@ -134,7 +134,7 @@ An administrator with **Manage tenant settings** adds email and webhook notifier
 
 ::screenshot{id=openaev-notifications-notifiers alt="Settings, Customization, Notifiers: the two built-in notifiers, User interface and Default mailer, with the Create button."}
 
-Templates use the variables `${notification_name}`, the trigger's name, `${notification_type}`, `${platform_url}`, `${user_email}`, `${user_name}` and `${content}`, the events as JSON. An email notifier writes to the trigger owner's own address. A webhook to an internal or private address is refused, unless the platform allows it with `openaev.notification.webhook-allow-internal-targets`: see the [configuration reference](/reference/openaev/configuration/#openaev-notification).
+Templates use the variables `${notification_name}`, the trigger's name, `${notification_type}`, `${platform_url}`, `${user_email}`, `${user_name}` and `content`. `content` is the list of event groups, each with its `title` and its `events` (`operation`, `message`, `resource_type`, `resource_id`). Loop over it with `<#list content as group>`, as the default email does: `${content}` alone writes that text as it is. Without a body template, a webhook sends all these variables as JSON. An email notifier writes to the trigger owner's own address. A webhook to an internal or private address is refused, unless the platform allows it with `openaev.notification.webhook-allow-internal-targets`: see the [configuration reference](/reference/openaev/configuration/#openaev-notification).
 
 :::example[Be told when the Velvet Harbor replay scores lower]
 Example CERT replays Velvet Harbor against the front-desk workstations of Grand Meridian Hotels every week, after each change of the Meridian EDR policy. The validation engineer wants an email the day the replay scores lower, and a Monday summary of the week. They create a live trigger:

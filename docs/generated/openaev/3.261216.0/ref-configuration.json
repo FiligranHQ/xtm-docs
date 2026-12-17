@@ -1,8 +1,8 @@
 {
   "name": "configuration",
-  "version": "3.261210.0",
-  "source": "OpenAEV-Platform/openaev@136019e (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
-  "intro": "Every key OpenAEV reads at startup, from `application.properties` and from its code, grouped by block, with its environment variable: the key in upper case with each dot replaced by an underscore (`openaev.base-url` is `OPENAEV_BASE-URL`). **Shipped** says whether `application.properties` sets the key, shows it commented out, or leaves it to the code. A key also read under the former name `openbas.*` keeps that name working.",
+  "version": "3.261216.0",
+  "source": "OpenAEV-Platform/openaev@03b6d81 (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
+  "intro": "Every key OpenAEV reads at startup, from `application.properties` and from its code, grouped by block, with its environment variable: the key in upper case with each dot replaced by an underscore (`openaev.base-url` is `OPENAEV_BASE-URL`). **Shipped** says whether `application.properties` sets the key, shows it commented out, or leaves it to the code. A key also read under a former name keeps that name working: `openbas.*`, and `minio.*` for `openaev.s3.endpoint`, `port`, `bucket`, `access-key`, `access-secret` and `secure`.",
   "filter": "Filter keys, variables, descriptions",
   "sections": [
     {
@@ -20,7 +20,7 @@
             "`AI_ENABLED`",
             "`false`",
             "Set",
-            "Enable AI capabilities"
+            "Turns on the AI assistant of the text fields (fix spelling, make shorter or longer, change tone, summarize, explain, generate a message, a subject or a media article), which calls the provider set by `ai.type`, `ai.endpoint`, `ai.token` and `ai.model`. The platform ships `false`, which refuses those requests."
           ]
         },
         {
@@ -29,7 +29,7 @@
             "`AI_ENDPOINT`",
             "",
             "Set",
-            "Endpoint URL. Required when AI is enabled"
+            "Base URL of the AI provider's API: OpenAEV sends the assistant's requests to this URL followed by `/v1/chat/completions`. Empty in the shipped file."
           ]
         },
         {
@@ -38,7 +38,7 @@
             "`AI_MODEL`",
             "`mistral`",
             "Set",
-            "Model to be used for text generation (depending on type)"
+            "Model named in each request the AI assistant sends to the provider; the platform ships `mistral`."
           ]
         },
         {
@@ -47,7 +47,7 @@
             "`AI_MODEL_IMAGES`",
             "",
             "Set",
-            "Model to be used for image generation (depending on type)"
+            "Model meant for image generation; the platform reads it but no feature uses it. Empty in the shipped file."
           ]
         },
         {
@@ -65,7 +65,7 @@
             "`AI_TOKEN`",
             "",
             "Set",
-            "Token for endpoint credentials"
+            "API key OpenAEV sends as a bearer token with each request to the AI provider. Empty in the shipped file; while it is empty, the platform information reports the AI token as missing."
           ]
         },
         {
@@ -74,7 +74,7 @@
             "`AI_TYPE`",
             "`mistralai`",
             "Set",
-            "AI type (`mistralai` or `openai`)"
+            "Flavor of the AI provider's API: `mistralai` (shipped) or `openai`, both called on the `/v1/chat/completions` path of `ai.endpoint`. Any other value makes the assistant's requests fail."
           ]
         }
       ]
@@ -159,7 +159,7 @@
             "`ENGINE_CLIENT`",
             "",
             "Commented out",
-            "Leave to `auto` or set `opensearch`: AWS SigV4 authentication only works with the OpenSearch client"
+            "The engine (Elasticsearch 8, Elasticsearch 9 or OpenSearch) is detected from engine.url at startup. engine.client forces the client instead: auto (default), elasticsearch8, elasticsearch9 or opensearch."
           ]
         },
         {
@@ -177,7 +177,7 @@
             "`ENGINE_ENGINE-AWS-HOST`",
             "",
             "Code only",
-            "URL of the OpenSearch database, no http(s) prefix"
+            "Host name, without `https://`, of the Amazon OpenSearch Service domain or OpenSearch Serverless collection OpenAEV connects to when `engine.engine-aws-mode` is not `no`; it replaces `engine.url` in that mode."
           ]
         },
         {
@@ -186,7 +186,7 @@
             "`ENGINE_ENGINE-AWS-MODE`",
             "`no`",
             "Set",
-            "Whether to use AWS SigV4 authentication Amazon OpenSearch or Amazon OpenSearch Serverless (`es` or `aoss`)"
+            "Authentication to the search engine. `no` (default) connects to `engine.url`, with `engine.username` and `engine.password` when set. Any other value is the AWS service whose signature (SigV4) signs the requests, `es` for Amazon OpenSearch Service or `aoss` for OpenSearch Serverless: OpenAEV then connects to `engine.engine-aws-host` in `engine.engine-aws-region` with its OpenSearch client, without detecting the engine, and does not start when `engine.client` names another client."
           ]
         },
         {
@@ -195,7 +195,7 @@
             "`ENGINE_ENGINE-AWS-REGION`",
             "",
             "Code only",
-            "Example: eu-west-3"
+            "AWS region of the domain or collection of `engine.engine-aws-host`, used to sign the requests when `engine.engine-aws-mode` is not `no`; default `us-west-2`."
           ]
         },
         {
@@ -204,7 +204,7 @@
             "`ENGINE_INDEX-PREFIX`",
             "`openaev`",
             "Set",
-            "Prefix of the index and lifecycle policy names"
+            "Prefix of what OpenAEV creates in the search engine: each model is indexed behind the alias `<prefix>_<model>`, with its index template and lifecycle policy, and searches across every model read `<prefix>_*`. Default `openaev`; two platforms sharing one engine need different prefixes."
           ]
         },
         {
@@ -222,7 +222,7 @@
             "`ENGINE_INDEXING-BATCH-SIZE`",
             "",
             "Commented out",
-            "Maximum number of records fetched per indexing batch."
+            "Maximum number of records fetched per indexing batch from the database"
           ]
         },
         {
@@ -231,7 +231,7 @@
             "`ENGINE_INDEXING-GRACE-WINDOW-SECONDS`",
             "",
             "Commented out",
-            "Indexing cursor grace window in seconds. The cursor persisted after each indexing round never gets closer to wall-clock than this window, so rows committed late by long write transactions are still indexed. Must exceed the longest expected write transaction."
+            "Indexing cursor grace window in seconds (default 60). The persisted cursor never gets closer to wall-clock than this window, so rows committed late by long transactions (whose updated_at was assigned at flush time) are still picked up. Must exceed the longest expected write transaction."
           ]
         },
         {
@@ -240,7 +240,7 @@
             "`ENGINE_INDEXING-MAX-CONCURRENT-MODELS`",
             "",
             "Commented out",
-            "Maximum number of models whose indexing runs at the same time. Each indexing round holds a database connection, so a higher value uses more of the connection pool. Values below `1` are treated as `1`."
+            "How many models may run their indexing sync concurrently (default 3). Each sync pass holds a database connection for its whole fetch query; during a full reindex those queries are heavy, so a higher value trades platform responsiveness for reindexing throughput."
           ]
         },
         {
@@ -249,7 +249,7 @@
             "`ENGINE_INDEXING-MISFIRE-THRESHOLD-MS`",
             "",
             "Commented out",
-            "Threshold in milliseconds after which a model synchronisation is declared misfired and is rescheduled."
+            "Threshold in milliseconds after which a model synchronisation is declared misfired and is rescheduled (default 120000). Avoids stacking repeated sync jobs for the same model when the engine sync thread pool is temporarily exhausted."
           ]
         },
         {
@@ -258,7 +258,7 @@
             "`ENGINE_INDEXING-REFEED-REASSERT-DELAY-SECONDS`",
             "",
             "Commented out",
-            "Delay in seconds after which the instance that applied an upgrade re-feeding an index in place (for example the findings index, to mask the sensitive values indexed before) re-feeds it a second time. During a rolling deploy, instances still running the previous version take part in the first re-feed and write their own documents, such as finding values in cleartext; the second re-feed rewrites them. Set it longer than your longest rolling deploy plus one indexing round (15 seconds). Set to `0` to skip the second re-feed, which is safe when a single instance runs."
+            "Delay (seconds) after which the pod that applied a migration requesting an in-place re-feed of an index (e.g. the finding index, after sensitive values were masked at indexing time) re-asserts the model's epoch cursor, so the index is re-fed a second time. During a rolling deploy, pods still running the previous version take part in the first re-feed and write their own documents (cleartext values, for findings). Must exceed the longest rolling deploy plus one sync round; 0 disables the second re-feed (safe on single-instance installs)."
           ]
         },
         {
@@ -267,7 +267,7 @@
             "`ENGINE_INDEXING-RESET-EPOCH-REASSERT-DELAY-SECONDS`",
             "",
             "Commented out",
-            "Delay in seconds after which an instance that reset an index during a rolling deploy re-asserts the indexing cursor of that model, so a stale cursor written by an instance still running an older version does not skip rows. Must exceed the longest indexing round. Set to `0` to disable once every instance runs OpenAEV 3.261001.0 or later."
+            "Delay (seconds) after which a pod that wiped and recreated an index for a reset requested during a rolling deploy re-asserts the model's epoch cursor, repairing a stale cursor written meanwhile by a pod running an older version (whose sync round persists its cursor unconditionally). Must exceed the longest sync round; 0 disables the repair pass (safe once every pod runs a version with the cursor compare-and-set)."
           ]
         },
         {
@@ -339,7 +339,7 @@
             "`ENGINE_PASSWORD`",
             "",
             "Code only",
-            "Optional. Password for the engine"
+            "Password sent with `engine.username` as basic authentication to the search engine; ignored while `engine.username` is empty."
           ]
         },
         {
@@ -375,7 +375,7 @@
             "`ENGINE_URL`",
             "`http://localhost:9200`",
             "Set",
-            "URL of the engine"
+            "URL of the Elasticsearch or OpenSearch server; the platform ships `http://localhost:9200`. At startup OpenAEV queries it to detect Elasticsearch 8, Elasticsearch 9 or OpenSearch and picks the matching client. Ignored when `engine.engine-aws-mode` is not `no`."
           ]
         },
         {
@@ -384,7 +384,7 @@
             "`ENGINE_USERNAME`",
             "",
             "Code only",
-            "Optional. Login for the engine"
+            "User name of the basic authentication to the search engine, sent with `engine.password`. Empty, OpenAEV connects without credentials."
           ]
         }
       ]
@@ -673,12 +673,21 @@
           ]
         },
         {
+          "key": "executor.mde.requestor",
+          "cells": [
+            "`EXECUTOR_MDE_REQUESTOR`",
+            "",
+            "Code only",
+            "Requestor that MDE shows on the actions OpenAEV starts: the display name of the Azure App Registration, as seen in Action center. When set, a stuck InProgress Live Response session is only cancelled if its requestor matches too, so an analyst session that carries the OpenAEV comment is never cut. Leave empty to recognise OpenAEV sessions by their comment only."
+          ]
+        },
+        {
           "key": "executor.mde.stale-pending-threshold-minutes",
           "cells": [
             "`EXECUTOR_MDE_STALE-PENDING-THRESHOLD-MINUTES`",
             "`30`",
             "Code only",
-            "Age in minutes above which a stuck Pending MDE Live Response action is cancelled before a new dispatch. MDE allows a single Live Response session per machine, so a Pending action left by an offline machine blocks every later inject on it. Kept well above the inject timeout so a concurrent inject's fresh session is never cancelled."
+            "Age in minutes above which a stuck MDE Live Response action is cancelled before a new dispatch: a Pending one whoever started it, an InProgress one only when OpenAEV started it. MDE allows a single Live Response session per machine, so a Pending action left by an offline machine, or an OpenAEV session MDE never ended, blocks every later inject on it. Kept well above the inject timeout so a concurrent inject's fresh session is never cancelled."
           ]
         },
         {
@@ -1386,7 +1395,7 @@
             "`LOGGING_FILE_NAME`",
             "`./logs/openaev.log`",
             "Set",
-            "Log file path (in addition to console output)"
+            "Path of Spring Boot's default log file; the platform ships `./logs/openaev.log`, but OpenAEV's logging configuration writes its logs to the console and does not use that file, so it has no effect. The audit log file is set by `openaev.audit-logs.file.dir` and `openaev.audit-logs.file.filename`."
           ]
         },
         {
@@ -1404,7 +1413,16 @@
             "`LOGGING_LEVEL_IO_OPENAEV`",
             "`error`",
             "Set",
-            "OpenAEV log level"
+            "Log level of OpenAEV's own code; the platform ships `error`. Some of its packages and classes get their own level, such as `logging.level.io.openaev.migration`."
+          ]
+        },
+        {
+          "key": "logging.level.io.openaev.config.MinioConfig",
+          "cells": [
+            "`LOGGING_LEVEL_IO_OPENAEV_CONFIG_MINIOCONFIG`",
+            "`WARN`",
+            "Set",
+            "The warnings listing the former minio.* configuration names must reach the log"
           ]
         },
         {
@@ -1467,7 +1485,7 @@
             "`LOGGING_LEVEL_ROOT`",
             "`fatal`",
             "Set",
-            "Root log level"
+            "Log level of every logger without a level of its own; the platform ships `fatal`, which Logback applies as `error`."
           ]
         },
         {
@@ -1485,7 +1503,7 @@
             "`LOGGING_LOGBACK_ROLLINGPOLICY_MAX-FILE-SIZE`",
             "`10MB`",
             "Set",
-            "Rolling max file size"
+            "Size at which Spring Boot's default log file appender rotates its file; the platform ships `10MB`, but OpenAEV's logging configuration writes its logs to the console and does not use that appender, so it has no effect."
           ]
         },
         {
@@ -1494,7 +1512,7 @@
             "`LOGGING_LOGBACK_ROLLINGPOLICY_MAX-HISTORY`",
             "`7`",
             "Set",
-            "Rolling max days"
+            "Number of rotated files Spring Boot's default log file appender keeps; the platform ships `7`, but OpenAEV's logging configuration writes its logs to the console and does not use that appender, so it has no effect."
           ]
         }
       ]
@@ -1629,71 +1647,6 @@
       ]
     },
     {
-      "title": "minio",
-      "columns": [
-        "Environment variable",
-        "Default",
-        "Shipped",
-        "Description"
-      ],
-      "rows": [
-        {
-          "key": "minio.access-key",
-          "cells": [
-            "`MINIO_ACCESS-KEY`",
-            "`<key>`",
-            "Set",
-            "Access key for the S3 service"
-          ]
-        },
-        {
-          "key": "minio.access-secret",
-          "cells": [
-            "`MINIO_ACCESS-SECRET`",
-            "`<secret>`",
-            "Set",
-            "Secret key for the S3 service"
-          ]
-        },
-        {
-          "key": "minio.bucket",
-          "cells": [
-            "`MINIO_BUCKET`",
-            "`openaev`",
-            "Set",
-            "S3 bucket name. Created at startup if missing"
-          ]
-        },
-        {
-          "key": "minio.endpoint",
-          "cells": [
-            "`MINIO_ENDPOINT`",
-            "`localhost`",
-            "Set",
-            "Hostname of the S3 service. For AWS S3, for example `s3.us-east-1.amazonaws.com`"
-          ]
-        },
-        {
-          "key": "minio.port",
-          "cells": [
-            "`MINIO_PORT`",
-            "`9000`",
-            "Set",
-            "Port of the S3 service. For AWS S3 over HTTPS, usually `443`"
-          ]
-        },
-        {
-          "key": "minio.secure",
-          "cells": [
-            "`MINIO_SECURE`",
-            "`false`",
-            "Code only",
-            "Turn on when the S3 service uses TLS (for example AWS S3 over HTTPS)"
-          ]
-        }
-      ]
-    },
-    {
       "title": "openaev",
       "columns": [
         "Environment variable",
@@ -1708,7 +1661,7 @@
             "`OPENAEV_AGENT-URL`",
             "",
             "Commented out",
-            "Optional URL agents use to reach the platform when it differs from `openaev.base-url` (reverse proxy, VPN, load balancer, network segregation). When unset, agent installer scripts and executor commands fall back to `openaev.base-url`."
+            "Optional URL agents use to reach the platform when it differs from base-url (reverse proxy, VPN, load balancer, network segregation). Defaults to openaev.base-url."
           ]
         },
         {
@@ -1762,7 +1715,7 @@
             "`OPENAEV_BASE-URL`",
             "`http://localhost:8080`",
             "Set",
-            "Base URL of the application, used for some email links and as the default agent URL (agent installer scripts and executor commands) unless `openaev.agent-url` is set. In production environments, ensure this URL can be resolved from endpoints where agents will be deployed."
+            "Public URL of the platform; a trailing `/` is dropped. OpenAEV builds from it the links of the emails it sends, such as challenges, articles and email change confirmations, the platform URL of notifications and of the links it pushes to OpenCTI, and the identity it presents to XTM One. Agents also reach the platform at this URL unless `openaev.agent-url` is set, and it is an accepted origin for the return address after an SSO sign-in."
           ]
         },
         {
@@ -1789,7 +1742,7 @@
             "`OPENAEV_COOKIE-DURATION`",
             "`P1D`",
             "Set",
-            "Cookie validity sliding window (default 1 day). Each request re-issues the cookie with this Max-Age, so active users are never logged out by cookie expiration"
+            "Shipped as the lifetime of the session cookie (`P1D`), but no code of the platform reads it: sessions last `server.servlet.session.timeout`."
           ]
         },
         {
@@ -1807,7 +1760,7 @@
             "`OPENAEV_COOKIE-SECURE`",
             "`false`",
             "Set",
-            "Turn on if the access is done in HTTPS"
+            "Adds the `Secure` attribute to the session cookie `openaev_session` and to the URL access token cookie, so that browsers send them only over HTTPS. Default `false`; set it to `true` when users reach the platform over HTTPS."
           ]
         },
         {
@@ -1816,7 +1769,7 @@
             "`OPENAEV_DEFAULT-MAILER`",
             "`no-reply@openaev.io`",
             "Set",
-            "Sender email address of all outgoing emails (the IMAP username is used instead when IMAP is enabled). It cannot be changed from the UI"
+            "Mail sending config (Always available, mandatory)"
           ]
         },
         {
@@ -1825,7 +1778,7 @@
             "`OPENAEV_DEFAULT-MAILER-NAME`",
             "`no-reply`",
             "Set",
-            "Default sender display name (\"Sender email from\"), pre-fills the sender name on new Scenario/Simulation creation. Editable per-Scenario/Simulation afterwards in the UI"
+            "Display name of the sender of the platform's own emails and scheduled reports, also pre-filled as the sender name of new scenarios and simulations; the platform ships `no-reply`. Empty uses the part of `openaev.default-mailer` before `@`."
           ]
         },
         {
@@ -1834,7 +1787,7 @@
             "`OPENAEV_DEFAULT-REPLY-TO`",
             "`contact@openaev.io`",
             "Set",
-            "Default Reply-To address used on outgoing emails"
+            "Reply-To address pre-filled on new scenarios and simulations, and used for the emails sent outside a simulation, such as scheduled reports; the platform ships `contact@openaev.io`. While `openaev.mail.imap.enabled` is `true` and `openaev.mail.imap.username` is an email address, that address replaces it, so that replies reach the mailbox OpenAEV reads."
           ]
         },
         {
@@ -1852,7 +1805,7 @@
             "`OPENAEV_EXTRA-TRUSTED-CERTS-DIR`",
             "",
             "Set",
-            "Local folder with extra trusted TLS certificates (public `.pem` files) to reach external applications such as CrowdStrike, Tanium or SentinelOne. With Docker, uncomment the volume in the [docker compose file](https://github.com/OpenAEV-Platform/docker/blob/master/docker-compose.yml) and set this value"
+            "Directory whose `*.pem` certificates OpenAEV trusts, besides the Java default CAs, for its outbound HTTPS calls: executors and integrations, checks of cloud credentials, the Elasticsearch 9 client, and RabbitMQ while `openaev.rabbitmq.trust-store` points to no file. Invalid or expired certificates are logged and skipped. Empty by default."
           ]
         },
         {
@@ -1942,7 +1895,7 @@
             "`OPENAEV_RUN-MODE`",
             "`normal`",
             "Set",
-            "Startup run mode (`normal` or `safe`). In `safe`, Quartz background processing is disabled. See [Run modes](../../deployment/platform/run-modes.md)."
+            "Run mode for platform background processing: - normal: default mode, all background jobs are enabled - safe: startup degraded mode, Quartz background jobs are disabled"
           ]
         },
         {
@@ -1951,7 +1904,7 @@
             "`OPENAEV_SESSION-COOKIE`",
             "`false`",
             "Set",
-            "When `true`, the session cookie dies when the browser closes (server-side timeout still applies). When `false`, users stay logged in across browser restarts: the cookie is re-issued on every request (sliding Max-Age), so it only expires after `openaev.cookie-duration` of inactivity"
+            "When true, the session cookie has no Expires attribute and dies when the browser closes (server-side timeout still applies). When false, the cookie persists for the session timeout and is re-issued on every request (rolling), so browser-side expiration slides with activity: a user navigating within the timeout window is never logged out."
           ]
         },
         {
@@ -1960,7 +1913,7 @@
             "`OPENAEV_SESSION-COOKIE-SAME-SITE`",
             "",
             "Set",
-            "SameSite attribute of the session cookie: `None`, `Lax`, `Strict`, or blank to omit it. `Lax` drops the cookie on POST login callbacks (SAML2, OpenID `form_post`); `Strict` breaks all SSO (Single Sign-On) callbacks. `None` forces the `Secure` flag, for HTTPS SSO deployments"
+            "SameSite attribute of the session cookie. Blank (default) OMITS the attribute, which keeps the cookie flowing on the cross-site SSO callback (SAML ACS POST / OIDC form_post) - an explicit \"Lax\" would drop it and break SSO (redirect to /login?error). HTTPS SSO deployments may set this to \"None\" (which forces Secure) for a stricter, spec-compliant cross-site session cookie. Accepted values: None, Lax, Strict, or blank to omit."
           ]
         },
         {
@@ -1969,7 +1922,7 @@
             "`OPENAEV_SESSION-IDLE-TIMEOUT`",
             "`0`",
             "Set",
-            "Idle time before the UI locks the screen and asks the user to continue or log out (0 = disabled, e.g. 30m). Must be lower than the session timeout"
+            "Idle timeout surfaced to the frontend lock screen (0 = disabled). Must be lower than the session timeout to be useful. Supports duration syntax (e.g. 30m)."
           ]
         },
         {
@@ -1978,7 +1931,7 @@
             "`OPENAEV_UNSECURED-CERTIFICATE`",
             "`false`",
             "Set",
-            "Turn on to accept self-signed or insecure SSL certificates"
+            "Written into the agent installation commands and into the commands executors run to start implants, so that they accept a platform certificate they cannot verify, such as a self-signed one. Default `false`."
           ]
         },
         {
@@ -1996,7 +1949,7 @@
             "`OPENAEV_WITH-PROXY`",
             "`false`",
             "Set",
-            "Turn on for environments that use a proxy"
+            "Written into the agent installation commands and into the commands executors run to start implants, so that they reach the platform through the endpoint's proxy. Default `false`."
           ]
         }
       ]
@@ -2016,7 +1969,7 @@
             "`OPENAEV_ADMIN_EMAIL`",
             "",
             "Commented out",
-            "Login email of the admin user (for example `admin@openaev.io`)"
+            "mandatory"
           ]
         },
         {
@@ -2025,7 +1978,7 @@
             "`OPENAEV_ADMIN_ENCRYPTION_KEY`",
             "",
             "Commented out",
-            "Key used with the salt to derive the 256-bit key that encrypts sensitive data in the database. At least 32 characters to derive the XTM Hub keys"
+            "mandatory"
           ]
         },
         {
@@ -2034,7 +1987,7 @@
             "`OPENAEV_ADMIN_ENCRYPTION_SALT`",
             "",
             "Commented out",
-            "Salt used with the encryption key. Must be at least 8 bytes long"
+            "mandatory - should be at least 8 bytes long"
           ]
         },
         {
@@ -2043,7 +1996,7 @@
             "`OPENAEV_ADMIN_PASSWORD`",
             "",
             "Commented out",
-            "Password of the admin user"
+            "mandatory"
           ]
         },
         {
@@ -2052,7 +2005,7 @@
             "`OPENAEV_ADMIN_TOKEN`",
             "",
             "Commented out",
-            "API token of the admin user (must be a valid UUIDv4). Also the only bearer `POST /api/xtm/peer-tokens` and `POST /api/xtm/peer-tokens/revoke` accept: a deployment manager provisions there the service accounts the sibling XTM products read this platform with"
+            "mandatory"
           ]
         }
       ]
@@ -2073,6 +2026,26 @@
             "`0`",
             "Set",
             "Pending jobs from which an agent counts as overloaded, from 0 to 10000: new injects skip it, with an `AGENT_OVERLOADED` trace. Default `0`, which turns the check off. A platform administrator can also change it as **Agent queue threshold** in the **Execution and agents** card of the parameters, unless the environment variable is set: see [Tune inject execution and agents](/openaev/administer/parameters/#tune-inject-execution-and-agents)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "openaev.asset",
+      "columns": [
+        "Environment variable",
+        "Default",
+        "Shipped",
+        "Description"
+      ],
+      "rows": [
+        {
+          "key": "openaev.asset.hostname-resolution-allow-internal-targets",
+          "cells": [
+            "`OPENAEV_ASSET_HOSTNAME-RESOLUTION-ALLOW-INTERNAL-TARGETS`",
+            "`true`",
+            "Set",
+            "Turn off to list only public addresses when the asset form resolves a hostname: private ranges, loopback and link-local addresses are left out of the answer, and a hostname with no public address resolves to an empty list. On by default, for the on-premise deployments that resolve the internal names of their own assets."
           ]
         }
       ]
@@ -2222,7 +2195,7 @@
             "`OPENAEV_AUDIT-LOGS_FILE_DIR`",
             "`logs`",
             "Set",
-            "Audit log directory for the `file` transport"
+            "Directory of the audit log file, written when `file` is one of the `openaev.audit-logs.transports`; default `logs`. The environment variable `AUDIT_LOG_DIR`, when set, wins."
           ]
         },
         {
@@ -2231,7 +2204,7 @@
             "`OPENAEV_AUDIT-LOGS_FILE_FILENAME`",
             "`audit`",
             "Set",
-            "Audit log basename (without extension) for the `file` transport"
+            "Name of the audit log file in `openaev.audit-logs.file.dir`, without extension: OpenAEV writes `<filename>.log` and rotates it each day, and when it reaches `openaev.audit-logs.file.rollover-max-size`, to `<filename>.<date>.<index>.log`. Default `audit`; a trailing `.log` is dropped. The environment variable `AUDIT_LOG_FILENAME`, when set, wins."
           ]
         },
         {
@@ -2240,7 +2213,7 @@
             "`OPENAEV_AUDIT-LOGS_FILE_RETENTION-DAYS`",
             "`365`",
             "Set",
-            "Number of days of rolled audit log files to keep"
+            "Number of days of rotated audit log files kept; older ones are deleted. The platform ships `365`; absent, `90`."
           ]
         },
         {
@@ -2249,7 +2222,7 @@
             "`OPENAEV_AUDIT-LOGS_FILE_ROLLOVER-MAX-SIZE`",
             "`100MB`",
             "Set",
-            "Maximum size of one audit log file before rollover"
+            "Size at which the audit log file is rotated within a day; default `100MB`."
           ]
         },
         {
@@ -2258,7 +2231,7 @@
             "`OPENAEV_AUDIT-LOGS_FILE_ROLLOVER-TOTAL-SIZE-CAP`",
             "`20GB`",
             "Set",
-            "Maximum total size of the audit log files. The oldest files are deleted first"
+            "Total size of the rotated audit log files above which the oldest ones are deleted; default `20GB`."
           ]
         },
         {
@@ -2267,7 +2240,7 @@
             "`OPENAEV_AUDIT-LOGS_HALT-ON-FAILURE`",
             "`false`",
             "Set",
-            "Stop the platform when audit logging fails"
+            "When `true`, each audited operation waits for its audit event to be written: if a transport fails, the operation is rolled back, the user's session is invalidated and the platform shuts down. Default `false`: the failure is logged as a warning and the operation goes on."
           ]
         },
         {
@@ -2276,7 +2249,7 @@
             "`OPENAEV_AUDIT-LOGS_TRANSPORTS`",
             "",
             "Set",
-            "Comma-separated list of transports: `file`, `console`. Empty disables audit logging. `engine` is accepted but not usable yet"
+            "Active transports (comma-separated): console, file, engine Audit logging is enabled when at least one transport is configured; leave empty to disable."
           ]
         }
       ]
@@ -2296,7 +2269,7 @@
             "`OPENAEV_CHAINING_MAX-RETRY-COUNT`",
             "`5`",
             "Set",
-            "Maximum number of times a chaining event is re-queued after a failed transaction. Past this number, the event is not re-queued again."
+            "Maximum number of times an event can be re-queued after a transactional failure."
           ]
         }
       ]
@@ -2325,7 +2298,7 @@
             "`OPENAEV_CREDENTIALS_STATUS-VALIDATION_CRON`",
             "`0 0 */6 * * ?`",
             "Set",
-            "Quartz cron expression driving the job. The default runs every 6 hours. Each run makes one outbound call per stale credential."
+            "Every 6 hours (by default) a run makes one outbound call per stale credential, keep it off-peak."
           ]
         },
         {
@@ -2334,7 +2307,7 @@
             "`OPENAEV_CREDENTIALS_STATUS-VALIDATION_ENABLED`",
             "`true`",
             "Set",
-            "Enables the credential status validation job. When false, the job returns immediately and writes nothing."
+            "Credential status validation: re-checks stored credentials against their provider and records ACTIVE/INACTIVE on the secret reference. An inconclusive check (timeout, throttling, provider outage) never overwrites the previous status."
           ]
         },
         {
@@ -2343,7 +2316,7 @@
             "`OPENAEV_CREDENTIALS_STATUS-VALIDATION_MAX-PER-RUN`",
             "`500`",
             "Set",
-            "Maximum number of credentials checked per tenant and per run. Oldest verification first."
+            "Upper bound of credentials checked per tenant and per run."
           ]
         },
         {
@@ -2352,7 +2325,7 @@
             "`OPENAEV_CREDENTIALS_STATUS-VALIDATION_REVALIDATE-AFTER-DAYS`",
             "`1`",
             "Set",
-            "How long a credential status stays fresh. Past this age the credential is checked again."
+            "How long a status stays fresh before the credential is re-checked. If the value is negative, the value is set to default (1 day)."
           ]
         },
         {
@@ -2361,7 +2334,7 @@
             "`OPENAEV_CREDENTIALS_STATUS-VALIDATION_TIMEOUT-SECONDS`",
             "`10`",
             "Set",
-            "Per-call budget for a single provider probe. A probe exceeding it is inconclusive, not a rejection."
+            "Per-call budget for a single provider probe."
           ]
         }
       ]
@@ -2381,7 +2354,7 @@
             "`OPENAEV_CRON_CONFIG_AGENT_INACTIVITY_MONITOR_INTERVAL`",
             "`5`",
             "Set",
-            "Polling interval in minutes for the agent inactivity monitor job."
+            "Agent inactivity monitor polling interval in minutes"
           ]
         },
         {
@@ -2437,7 +2410,7 @@
             "`OPENAEV_DEBUG_ENABLED`",
             "`false`",
             "Set",
-            "Global, instance-wide debug mode. OFF by default. When off there is no datasource proxy on the query hot path, no parameter capture and no extra per-request allocation. Activate (ideally via env var OPENAEV_DEBUG_ENABLED=true) ONLY for diagnostics, never in steady production: a loud warning is logged repeatedly while it is on. See docs/docs/administration/debug-mode.md for the full reference and the writable volume needed in containers."
+            "Global, instance-wide debug mode. OFF by default. When off there is no datasource proxy on the query hot path, no parameter capture and no extra per-request allocation. Activate (ideally via env var OPENAEV_DEBUG_ENABLED=true) ONLY for diagnostics, never in steady production: a loud warning is logged repeatedly while it is on. See https://filigran.io/docs/openaev/administer/debug-mode/ for the full reference and the writable volume needed in containers."
           ]
         },
         {
@@ -2740,7 +2713,7 @@
             "`OPENAEV_HEALTHCHECK_CONNECTIVITY-PROBE-INTERVAL`",
             "`PT10S`",
             "Set",
-            "Interval between two background connectivity probes of the dependencies (ISO-8601 duration). `/api/health` serves the result of the last probe and never contacts a dependency itself; it answers 503 once a required dependency (database, RabbitMQ, file storage) is down or has not been probed for 3 intervals"
+            "Interval between two background connectivity probes of the dependencies (ISO-8601). /api/health serves the result of the last probe and never contacts a dependency itself; it answers 503 once a required dependency (DB/RabbitMQ/file storage) is down or has not been probed for 3 intervals."
           ]
         },
         {
@@ -2749,7 +2722,7 @@
             "`OPENAEV_HEALTHCHECK_KEY`",
             "`ChangeMe`",
             "Set",
-            "Key passed as `health_access_key` to the health check endpoint (`/api/health`). Change it in production"
+            "a unique random string used when calling the health endpoint Example of a call : /api/health?health_access_key=ChangeMe"
           ]
         },
         {
@@ -2758,7 +2731,7 @@
             "`OPENAEV_HEALTHCHECK_STORAGE-PROBE-INTERVAL`",
             "`PT4H`",
             "Set",
-            "Interval between two background computations of the storage sizes returned by `/api/health?details=true` and exported as `openaev_storage_used_bytes` (ISO-8601 duration). Computing them walks the whole object storage listing and queries the engine cluster, so low values are costly"
+            "Interval between two background computations of the storage sizes exposed by /api/health?details=true and by openaev_storage_used_bytes (ISO-8601). Computing them walks the whole object storage listing and queries the engine cluster, hence the slow default."
           ]
         }
       ]
@@ -2798,7 +2771,7 @@
             "`OPENAEV_MAIL_IMAP_AUTH`",
             "`true`",
             "Set",
-            "Turn on IMAP authentication"
+            "Value of the `mail.imap.auth` property of the IMAP connection; the platform ships `true`. OpenAEV signs in with `openaev.mail.imap.username` and `openaev.mail.imap.password` in any case."
           ]
         },
         {
@@ -2807,7 +2780,7 @@
             "`OPENAEV_MAIL_IMAP_ENABLED`",
             "`false`",
             "Set",
-            "Turn on to enable IMAP mail synchronization. Injector email must be well configured"
+            "Turns on the IMAP mailbox OpenAEV reads every 10 seconds: messages whose body carries an `[inject_id=<id>]` marker, exchanged with users of the inject's tenant, are attached to that inject as communications, with their attachments, and the emails OpenAEV sends are copied to the `openaev.mail.imap.sent` folder. Default `false`."
           ]
         },
         {
@@ -2816,7 +2789,7 @@
             "`OPENAEV_MAIL_IMAP_HOST`",
             "`imap.mail.com`",
             "Set",
-            "IMAP Server hostname"
+            "Host name of the IMAP server; the platform ships `imap.mail.com`."
           ]
         },
         {
@@ -2825,7 +2798,7 @@
             "`OPENAEV_MAIL_IMAP_INBOX`",
             "`INBOX`",
             "Set",
-            "IMAP inbox directory to synchronize from"
+            "Comma-separated IMAP folders OpenAEV reads incoming replies from; the platform ships `INBOX`."
           ]
         },
         {
@@ -2834,7 +2807,7 @@
             "`OPENAEV_MAIL_IMAP_PASSWORD`",
             "`<password>`",
             "Set",
-            "IMAP Server password"
+            "Password of `openaev.mail.imap.username`; the platform ships the placeholder `<password>`."
           ]
         },
         {
@@ -2843,7 +2816,7 @@
             "`OPENAEV_MAIL_IMAP_PORT`",
             "`993`",
             "Set",
-            "IMAP Server port"
+            "Port of the IMAP server; the platform ships `993`."
           ]
         },
         {
@@ -2852,7 +2825,7 @@
             "`OPENAEV_MAIL_IMAP_SENT`",
             "`Sent`",
             "Set",
-            "IMAP sent directory to synchronize from"
+            "IMAP folder where OpenAEV copies the emails it sends, and reads them back; created when missing. The platform ships `Sent` (`[Gmail]/Sent Mail` on Gmail)."
           ]
         },
         {
@@ -2861,7 +2834,7 @@
             "`OPENAEV_MAIL_IMAP_SSL_ENABLE`",
             "`true`",
             "Set",
-            "Turn on IMAP SSL mode"
+            "Connects to the IMAP server over TLS (`mail.imap.ssl.enable`); the platform ships `true`."
           ]
         },
         {
@@ -2870,7 +2843,7 @@
             "`OPENAEV_MAIL_IMAP_SSL_TRUST`",
             "`*`",
             "Set",
-            "Trust unverified certificates"
+            "Hosts whose certificate the IMAP connection trusts (`mail.imap.ssl.trust`); the platform ships `*`, which trusts every host."
           ]
         },
         {
@@ -2879,7 +2852,7 @@
             "`OPENAEV_MAIL_IMAP_STARTTLS_ENABLE`",
             "`false`",
             "Set",
-            "Turn on IMAP STARTTLS"
+            "Upgrades a plain IMAP connection to TLS with STARTTLS (`mail.imap.starttls.enable`); the platform ships `false`."
           ]
         },
         {
@@ -2888,7 +2861,7 @@
             "`OPENAEV_MAIL_IMAP_USERNAME`",
             "`<username@mail.com>`",
             "Set",
-            "IMAP Server username"
+            "Account OpenAEV signs in to the IMAP server with; the platform ships the placeholder `<username@mail.com>`. While `openaev.mail.imap.enabled` is `true` and it is an email address, it also replaces `openaev.default-mailer` and `openaev.default-reply-to` in the emails OpenAEV sends."
           ]
         }
       ]
@@ -2928,7 +2901,7 @@
             "`OPENAEV_METRICS_KEY`",
             "",
             "Set",
-            "Scrape key for `/actuator/prometheus`, sent by the scraper as `Authorization: Bearer <key>`. While empty (the default), every `/actuator/**` request is rejected with a 401"
+            "Key the Prometheus scrape of `/actuator/prometheus` must send as a bearer token (`Authorization: Bearer <key>`). Empty by default: every request to the Actuator endpoints is refused with HTTP 401."
           ]
         }
       ]
@@ -2957,7 +2930,7 @@
             "`OPENAEV_NOTIFICATION_WEBHOOK-ALLOW-INTERNAL-TARGETS`",
             "`false`",
             "Code only",
-            "Turn on to let webhook notifiers call internal or private addresses. This skips the SSRF (Server-Side Request Forgery) check on private addresses; scheme, host and HTTP verb checks still apply"
+            "Lets webhook notifiers call any address, internal ones included (private ranges, loopback, link-local): it turns the check of their target off entirely. `false` by default: only `http` or `https` URLs on public addresses are accepted, when the notifier is saved and again when it sends."
           ]
         }
       ]
@@ -3298,7 +3271,7 @@
             "`OPENAEV_RABBITMQ_HOSTNAME`",
             "`localhost`",
             "Set",
-            "Hostname of the RabbitMQ server"
+            "hostname and port of the RabbitMQ server"
           ]
         },
         {
@@ -3307,7 +3280,7 @@
             "`OPENAEV_RABBITMQ_MANAGEMENT-INSECURE`",
             "`true`",
             "Set",
-            "No effect, kept for compatibility (deprecated). The calls to the management plugin are always verified (see `openaev.rabbitmq.trust-store`)."
+            "No effect, kept for compatibility (deprecated): the calls to the management plugin are verified"
           ]
         },
         {
@@ -3316,7 +3289,7 @@
             "`OPENAEV_RABBITMQ_MANAGEMENT-PORT`",
             "`15672`",
             "Set",
-            "Management port of the RabbitMQ Server"
+            "Port of the RabbitMQ management plugin, which OpenAEV calls over HTTP, or HTTPS when `openaev.rabbitmq.ssl` is `true`; the platform ships `15672`."
           ]
         },
         {
@@ -3325,7 +3298,7 @@
             "`OPENAEV_RABBITMQ_PASS`",
             "`guest`",
             "Set",
-            "RabbitMQ password"
+            "Password of `openaev.rabbitmq.user`; the platform ships `guest`."
           ]
         },
         {
@@ -3334,7 +3307,7 @@
             "`OPENAEV_RABBITMQ_PORT`",
             "`5672`",
             "Set",
-            "Port of the RabbitMQ Server"
+            "AMQP port of RabbitMQ; the platform ships `5672`."
           ]
         },
         {
@@ -3343,7 +3316,7 @@
             "`OPENAEV_RABBITMQ_PREFIX`",
             "`openaev`",
             "Set",
-            "Prefix for the queue names"
+            "Prefix of the queues and exchanges OpenAEV declares in RabbitMQ, followed by the tenant ID; the platform ships `openaev`."
           ]
         },
         {
@@ -3352,7 +3325,7 @@
             "`OPENAEV_RABBITMQ_PUBLISH-TIMEOUT-MS`",
             "`30000`",
             "Set",
-            "Hard cap in milliseconds on a single publish, so a broker that stops answering cannot hold a database transaction open. Must be strictly positive, otherwise the default applies."
+            "Hard cap on a single publish, so a broker that stops answering cannot hold a transaction open"
           ]
         },
         {
@@ -3361,7 +3334,7 @@
             "`OPENAEV_RABBITMQ_QUEUE-TYPE`",
             "`classic`",
             "Set",
-            "RabbitMQ Queue Type (\"classic\" or \"quorum\")"
+            "RabbitMQ queue type (\"classic\" or \"quorum\")"
           ]
         },
         {
@@ -3397,7 +3370,7 @@
             "`OPENAEV_RABBITMQ_USER`",
             "`guest`",
             "Set",
-            "RabbitMQ user"
+            "User OpenAEV connects to RabbitMQ with; the platform ships `guest`, which RabbitMQ accepts only from the local host by default."
           ]
         },
         {
@@ -3406,7 +3379,7 @@
             "`OPENAEV_RABBITMQ_VHOST`",
             "`/`",
             "Set",
-            "Vhost of the RabbitMQ server"
+            "RabbitMQ virtual host OpenAEV uses; the platform ships `/`."
           ]
         }
       ]
@@ -3426,7 +3399,7 @@
             "`OPENAEV_RATELIMIT_AUTHENTICATED-RPS`",
             "`300`",
             "Code only",
-            "Maximum requests per second for authenticated requests, segmented per user account."
+            "Requests per second each authenticated user may send to each endpoint of the API while `openaev.ratelimit.enabled` is `true`; default `300`."
           ]
         },
         {
@@ -3435,7 +3408,7 @@
             "`OPENAEV_RATELIMIT_DEFAULT-RPS`",
             "`10`",
             "Code only",
-            "Maximum requests per second for unauthenticated requests, segmented per originating IP address."
+            "Requests per second each client IP address may send, before authentication, to the API and the sign-in paths while `openaev.ratelimit.enabled` is `true`; default `10`."
           ]
         },
         {
@@ -3444,7 +3417,7 @@
             "`OPENAEV_RATELIMIT_ENABLED`",
             "`true`",
             "Code only",
-            "Turn on to enable global rate limiting on the REST API"
+            "Limits the rate of requests to the platform, by client IP address before authentication and by user after it: past the limit, OpenAEV answers HTTP 429 with the `Retry-After` and `RateLimit-*` headers."
           ]
         },
         {
@@ -3453,7 +3426,7 @@
             "`OPENAEV_RATELIMIT_STORE-BACKEND`",
             "`IN_MEMORY`",
             "Code only",
-            "Rate limit bucket store backend. Only `IN_MEMORY` is available."
+            "Where the rate limit counters are kept. The only value is `IN_MEMORY` (default): each platform instance keeps at most 100,000 counters in memory and drops the least used."
           ]
         }
       ]
@@ -3473,7 +3446,7 @@
             "`OPENAEV_REPORTING_MAX-CONCURRENT-RENDERS`",
             "`2`",
             "Set",
-            "Maximum number of simultaneous browser contexts. Bounds Chromium memory usage"
+            "Maximum simultaneous headless browser contexts (bounds Chromium memory usage)"
           ]
         },
         {
@@ -3482,7 +3455,7 @@
             "`OPENAEV_REPORTING_RENDER-BASE-URL`",
             "",
             "Set",
-            "URL the headless browser uses to reach the platform. Empty uses loopback (`http(s)://localhost:{server.port}`). Override only when loopback does not serve the UI"
+            "Base URL the headless browser uses to reach the platform itself. Empty (default) uses loopback - http(s)://localhost:{server.port}{context-path} - which avoids any dependency on external DNS, reverse proxies or TLS termination. Override only when loopback does not serve the SPA."
           ]
         },
         {
@@ -3491,7 +3464,7 @@
             "`OPENAEV_REPORTING_RENDER-TIMEOUT-SECONDS`",
             "`90`",
             "Set",
-            "Maximum duration of a single render, in seconds"
+            "Reporting module: server-side rendering (Playwright + in-container headless Chromium) Hard cap on a single render (navigation + readiness wait + capture), in seconds"
           ]
         }
       ]
@@ -3511,7 +3484,7 @@
             "`OPENAEV_RETENTION_EXECUTION-TRACES_RETENTION-DAYS`",
             "`0`",
             "Set",
-            "Number of days to keep execution traces (one row per agent execution message). The final trace of each agent is kept: the Inject status is computed from it. `0` disables the purge job"
+            "Execution trace retention (high-growth table: one row per agent execution message). Number of days to keep execution traces; 0 (default) disables the purge job."
           ]
         }
       ]
@@ -3526,12 +3499,57 @@
       ],
       "rows": [
         {
+          "key": "openaev.s3.access-key",
+          "cells": [
+            "`OPENAEV_S3_ACCESS-KEY`",
+            "`<key>`",
+            "Set",
+            "key and secret for accessing the bucket"
+          ]
+        },
+        {
+          "key": "openaev.s3.access-secret",
+          "cells": [
+            "`OPENAEV_S3_ACCESS-SECRET`",
+            "`<secret>`",
+            "Set",
+            "Secret of the access key OpenAEV signs its S3 requests with; the platform ships the placeholder `<secret>`. Formerly `minio.access-secret`, still read as described for `openaev.s3.endpoint`."
+          ]
+        },
+        {
+          "key": "openaev.s3.bucket",
+          "cells": [
+            "`OPENAEV_S3_BUCKET`",
+            "`openaev`",
+            "Set",
+            "Name of the bucket; the default is fine"
+          ]
+        },
+        {
+          "key": "openaev.s3.endpoint",
+          "cells": [
+            "`OPENAEV_S3_ENDPOINT`",
+            "`localhost`",
+            "Set",
+            "Host name of the S3 service where OpenAEV stores its files, such as `s3.eu-west-3.amazonaws.com`; default `localhost`. OpenAEV connects over HTTPS when `openaev.s3.secure` (`OPENAEV_S3_SECURE`) is `true`, a key the code reads, default `false`, that application.properties does not ship. Formerly `minio.endpoint` (`MINIO_ENDPOINT`), still read: for each key, the property source of highest priority that sets either name wins, and within one source `openaev.s3` wins; OpenAEV logs a warning at start that lists the former names it read or ignored."
+          ]
+        },
+        {
+          "key": "openaev.s3.port",
+          "cells": [
+            "`OPENAEV_S3_PORT`",
+            "`9000`",
+            "Set",
+            "Port of the S3 service"
+          ]
+        },
+        {
           "key": "openaev.s3.sts-endpoint",
           "cells": [
             "`OPENAEV_S3_STS-ENDPOINT`",
             "",
             "Set",
-            "`experimental` Optional custom STS endpoint. When empty, OpenAEV uses the global AWS STS endpoint (`https://sts.amazonaws.com`), or the [regional one](https://docs.aws.amazon.com/general/latest/gr/sts.html#sts_region) when `AWS_REGION` is set"
+            "STS endpoint OpenAEV calls for temporary credentials when `openaev.s3.use-aws-role` is `true`. Empty by default: the AWS endpoint applies."
           ]
         },
         {
@@ -3540,7 +3558,7 @@
             "`OPENAEV_S3_USE-AWS-ROLE`",
             "`false`",
             "Set",
-            "Use the AWS IAM role of the host, through AWS STS (Security Token Service), instead of access keys"
+            "Authenticates to S3 with the AWS IAM role of the host, through STS, instead of the access key and its secret. Default `false`."
           ]
         }
       ]
@@ -3560,7 +3578,7 @@
             "`OPENAEV_SCHEDULING_INJECT-STALENESS-THRESHOLD`",
             "`4`",
             "Commented out",
-            "Grace period in minutes after the start time of a time-based Inject, during which it can still run. Past this period, the Inject is set in error. Values below `1` are treated as `1`."
+            "Minutes after its planned date during which a scheduled inject may still start: an inject the execution job picks up later is refused as too old. Default `4`; below `1`, `1` applies. Commented out in the shipped file."
           ]
         }
       ]
@@ -3580,7 +3598,7 @@
             "`OPENAEV_STARTERPACK_ENABLED`",
             "`true`",
             "Set",
-            "StarterPack feature, providing default endpoint, asset group, scenarios and dashboards"
+            "Loads the starter pack once, at the first startup that finds it missing: preset tags and tag rules, the agentless `honey.scan.me` endpoint, the **All endpoints** asset group and sample dashboards. The platform ships `true`; `false` skips it."
           ]
         }
       ]
@@ -3620,7 +3638,7 @@
             "`OPENAEV_THEME_ASSET-ALLOW-INTERNAL-TARGETS`",
             "`false`",
             "Code only",
-            "Turn on to let theme logo and image URLs point at internal or private addresses, for on-premise networks with no public place to host a logo. This skips the SSRF (Server-Side Request Forgery) check on private addresses, both when the theme is saved and when reports are rendered, where it applies to every external resource the renderer loads. The URL must still use `https` and have a host"
+            "Lets the image URLs of a theme, such as the logo, point at internal addresses: private ranges, loopback and link-local. They must still use `https`. `false` by default: such URLs are refused when the theme is saved, and not fetched when reports are rendered."
           ]
         }
       ]
@@ -3640,7 +3658,7 @@
             "`OPENAEV_URL_ACCESS_TOKEN_EXPIRY-MARGIN-DAYS`",
             "`7`",
             "Set",
-            "Number of days added after an exercise end date before URL access tokens expire"
+            "Days a URL access token of a simulation stays valid after the simulation ends, or after its creation while the simulation has no end; default `7`."
           ]
         },
         {
@@ -3649,7 +3667,7 @@
             "`OPENAEV_URL_ACCESS_TOKEN_RETENTION-DAYS`",
             "`30`",
             "Set",
-            "Number of days to retain expired or revoked URL access tokens before the purge job deletes them"
+            "Days expired or revoked URL access tokens are kept before the purge deletes them; default `30`."
           ]
         }
       ]
@@ -3698,7 +3716,7 @@
             "`OPENAEV_XTM_HUB_COLLECTOR_CONNECTIVITY-CHECK-INTERVAL`",
             "`3600`",
             "Commented out",
-            "Interval in seconds at which the connectivity with XTM Hub is checked"
+            "Interval, in seconds, between two checks of the connection to XTM Hub when `openaev.xtm.hub.collector.enable` is `true`. Default `3600`; commented out in the shipped file."
           ]
         },
         {
@@ -3707,7 +3725,7 @@
             "`OPENAEV_XTM_HUB_COLLECTOR_ENABLE`",
             "`false`",
             "Set",
-            "Enables the XTM Hub connectivity collector"
+            "Turns on the built-in XTM Hub collector, which checks the connection to XTM Hub and syncs its news feed. The platform ships `false`."
           ]
         },
         {
@@ -3716,7 +3734,7 @@
             "`OPENAEV_XTM_HUB_COLLECTOR_ID`",
             "`b402f1f5-29ba-4ee3-b366-f0467754cf4e`",
             "Set",
-            "Identifier of the XTM Hub connectivity collector"
+            "ID under which OpenAEV registers its built-in XTM Hub collector; the platform ships `b402f1f5-29ba-4ee3-b366-f0467754cf4e`, keep it."
           ]
         },
         {
@@ -3743,7 +3761,7 @@
             "`OPENAEV_XTM_HUB_ENABLE`",
             "`true`",
             "Set",
-            "Enables integration with XTM Hub"
+            "Turns on the XTM Hub integration of the platform; the platform ships `true`."
           ]
         },
         {
@@ -3752,7 +3770,7 @@
             "`OPENAEV_XTM_HUB_OVERRIDE-API-URL`",
             "",
             "Commented out",
-            "When specified, override `openaev.xtm.hub.url` during backend calls"
+            "URL the platform server calls XTM Hub's API at, in place of `openaev.xtm.hub.url`, when it reaches XTM Hub on another address than users. Commented out in the shipped file."
           ]
         },
         {
@@ -3761,7 +3779,7 @@
             "`OPENAEV_XTM_HUB_URL`",
             "`https://hub.filigran.io`",
             "Set",
-            "XTM Hub URL"
+            "URL of XTM Hub; the platform ships `https://hub.filigran.io`."
           ]
         },
         {
@@ -3770,7 +3788,7 @@
             "`OPENAEV_XTM_ONE_TOKEN`",
             "",
             "Commented out",
-            "XTM One registration token. With the URL, OpenAEV registers with XTM One every 5 minutes"
+            "Token OpenAEV presents to XTM One. With `openaev.xtm.one.url` also set, the platform registers with XTM One, again every 5 minutes. Commented out in the shipped file."
           ]
         },
         {
@@ -3779,7 +3797,7 @@
             "`OPENAEV_XTM_ONE_URL`",
             "",
             "Commented out",
-            "XTM One URL, as reachable from OpenAEV (an internal address such as `http://xtm-one:4000` in Docker works)"
+            "XTM One (set url + token to enable registration)"
           ]
         },
         {
@@ -4075,7 +4093,7 @@
             "`SERVER_ADDRESS`",
             "`0.0.0.0`",
             "Set",
-            "Listen address of the application"
+            "Network address the web server listens on; the platform ships `0.0.0.0`, every interface."
           ]
         },
         {
@@ -4111,7 +4129,7 @@
             "`SERVER_PORT`",
             "`8080`",
             "Set",
-            "Listen port of the application"
+            "Port of the web server, which serves the interface and the API; the platform ships `8080`. The Actuator endpoints follow it while `management.server.port` is `${server.port}`."
           ]
         },
         {
@@ -4138,7 +4156,7 @@
             "`SERVER_SERVLET_SESSION_TIMEOUT`",
             "`1440m`",
             "Set",
-            "Rolling session timeout: every request extends the session by this duration. Sessions are persisted in PostgreSQL and survive platform restarts"
+            "Sessions are persisted in PostgreSQL (Spring Session JDBC) and survive platform restarts. Rolling idle timeout: every authenticated request extends the session by this duration."
           ]
         },
         {
@@ -4147,7 +4165,7 @@
             "`SERVER_SSL_ENABLED`",
             "`false`",
             "Set",
-            "Turn on to enable SSL on the local server"
+            "Serves HTTPS from the platform itself, with the certificate of `server.ssl.key-store`; the platform ships `false`."
           ]
         },
         {
@@ -4156,7 +4174,7 @@
             "`SERVER_SSL_KEY-ALIAS`",
             "`localhost`",
             "Set",
-            "SSL key alias"
+            "Alias of the certificate and its key in `server.ssl.key-store`; the platform ships `localhost`."
           ]
         },
         {
@@ -4165,7 +4183,7 @@
             "`SERVER_SSL_KEY-STORE`",
             "`classpath:localhost.p12`",
             "Set",
-            "SSL keystore path"
+            "Key store holding the server certificate when `server.ssl.enabled` is `true`; the platform ships `classpath:localhost.p12`, a store bundled with the platform. Point it to your own store."
           ]
         },
         {
@@ -4174,7 +4192,7 @@
             "`SERVER_SSL_KEY-STORE-PASSWORD`",
             "`admin`",
             "Set",
-            "SSL keystore password"
+            "Password of `server.ssl.key-store`; the platform ships `admin`, the password of the bundled store."
           ]
         },
         {
@@ -4183,7 +4201,7 @@
             "`SERVER_SSL_KEY-STORE-TYPE`",
             "`PKCS12`",
             "Set",
-            "Type of SSL keystore"
+            "Format of `server.ssl.key-store`; the platform ships `PKCS12`."
           ]
         },
         {
@@ -4324,7 +4342,7 @@
             "`SPRING_DATASOURCE_HIKARI_MAXIMUM-POOL-SIZE`",
             "`20`",
             "Set",
-            "Maximum number of database connections in the pool"
+            "Maximum number of connections of the database pool; the platform ships `20`. Unless set, `manager.integrations.concurrency` is 40% of it."
           ]
         },
         {
@@ -4333,7 +4351,7 @@
             "`SPRING_DATASOURCE_PASSWORD`",
             "",
             "Commented out",
-            "Password for the database"
+            "Password: the password for the username set above"
           ]
         },
         {
@@ -4342,7 +4360,7 @@
             "`SPRING_DATASOURCE_URL`",
             "`jdbc:postgresql://localhost:5432/openaev`",
             "Set",
-            "URL of the PostgreSQL database"
+            "connection URL to the PostgreSQL server example: jdbc:postgresql://localhost:5432"
           ]
         },
         {
@@ -4351,7 +4369,7 @@
             "`SPRING_DATASOURCE_USERNAME`",
             "",
             "Commented out",
-            "Login for the database"
+            "Username: should be identical to the username set on the database instance"
           ]
         }
       ]
@@ -4557,7 +4575,7 @@
             "`SPRING_MAIL_HOST`",
             "`smtp.gmail.com`",
             "Set",
-            "SMTP Server hostname"
+            "Host name of the SMTP server through which OpenAEV sends the email injects and its own emails; the platform ships `smtp.gmail.com`."
           ]
         },
         {
@@ -4566,7 +4584,7 @@
             "`SPRING_MAIL_PASSWORD`",
             "`<password>`",
             "Set",
-            "SMTP Server password"
+            "Password of `spring.mail.username`; the platform ships the placeholder `<password>`. With a Gmail account protected by two-factor authentication, use an app password."
           ]
         },
         {
@@ -4575,7 +4593,7 @@
             "`SPRING_MAIL_PORT`",
             "`587`",
             "Set",
-            "SMTP Server port"
+            "Port of the SMTP server; the platform ships `587`."
           ]
         },
         {
@@ -4584,7 +4602,7 @@
             "`SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH`",
             "`true`",
             "Set",
-            "Turn on SMTP authentication"
+            "Whether OpenAEV authenticates to the SMTP server with `spring.mail.username` and `spring.mail.password`; the platform ships `true`."
           ]
         },
         {
@@ -4602,7 +4620,7 @@
             "`SPRING_MAIL_PROPERTIES_MAIL_SMTP_SSL_ENABLE`",
             "`false`",
             "Set",
-            "Turn on SMTP SSL mode"
+            "Connects to the SMTP server over TLS from the start (implicit TLS, usually on port `465`); the platform ships `false`."
           ]
         },
         {
@@ -4611,7 +4629,7 @@
             "`SPRING_MAIL_PROPERTIES_MAIL_SMTP_SSL_TRUST`",
             "`*`",
             "Set",
-            "Trust unverified certificates"
+            "Hosts whose certificate the SMTP connection trusts; the platform ships `*`, which trusts every host."
           ]
         },
         {
@@ -4620,7 +4638,7 @@
             "`SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE`",
             "`true`",
             "Set",
-            "Turn on SMTP STARTTLS"
+            "Upgrades the SMTP connection to TLS with STARTTLS, as on port `587`; the platform ships `true`."
           ]
         },
         {
@@ -4638,7 +4656,7 @@
             "`SPRING_MAIL_USERNAME`",
             "`<username@mail.com>`",
             "Set",
-            "SMTP Server username"
+            "Account OpenAEV signs in to the SMTP server with; the platform ships the placeholder `<username@mail.com>`."
           ]
         }
       ]

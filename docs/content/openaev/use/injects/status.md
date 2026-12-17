@@ -29,7 +29,7 @@ The execution status says whether the action ran: the command started, crashed o
 | **Execution** section of a target, in **Results by target** | The traces of that endpoint or agent, one line per step, with the status of each agent |
 | **Terminal view** section of an endpoint or an agent | The output each step printed |
 
-::screenshot{id=openaev-injects-status-execution alt="The Execution section of booking-db-01: the agent root in Timeout, its start and end dates, and its two traces, INFO Implant spawn by the agent, then TIMEOUT Agent root did not respond within the 10 minutes threshold."}
+::screenshot{id=openaev-injects-status-execution alt="The Execution section of booking-db-01: the agent root in Timeout, its start and end dates, and its two traces, INFO Implant spawn by the agent, then Timeout Agent root did not respond within the 10 minutes threshold."}
 
 How to read the result page is in [Read the result of an inject](/openaev/use/injects/results/).
 
@@ -44,8 +44,11 @@ How to read the result page is in [Read the result of an inject](/openaev/use/in
 | **Executed** | Every counted target ran the action to completion |
 | **Partial** | Some counted targets ran the action, others failed |
 | **Error** | No counted target ran the action, or the inject could not start |
+| **Not visible** | The inject has ended, but your marking clearance hides some of its targets, and you see no counted result on the others. OpenAEV shows it instead of the final status, which would tell the outcome on the hidden targets. When you see counted results on some targets, the status is computed from those targets only |
 
 **Executed**, **Partial** and **Error** are final: once an inject reaches one of them, its status no longer changes.
+
+In the **Execution status** column, a disabled inject reads **Disabled**, with the tooltip `This inject is disabled and will not be executed.`: the platform never starts it, so it gets no status.
 
 The **Injects** tab of a scenario or simulation has its own **Status** column, about the inject as you defined it, not about a run: **Enabled**, **Disabled** (the inject is skipped when the simulation runs) or **Missing content** (a mandatory field of the action is empty, and the inject cannot run).
 
@@ -66,7 +69,7 @@ Each agent reports its progress as traces, one per step: the prerequisite check,
 
 | Status | Meaning | What to check |
 | --- | --- | --- |
-| **ERROR** | A failure of no known kind, or several different errors on the same agent | The agent logs and the error output |
+| **Error** | A failure of no known kind, or several different errors on the same agent | The agent logs and the error output |
 | **Command not found** | The program the command calls is missing on the endpoint | That the tool, such as `curl` or `powershell`, is installed and in the `PATH` |
 | **Command cannot be executed** | The program exists but cannot run | Its execute permission and its processor architecture |
 | **Prerequisite failed** | A prerequisite check or installation failed before the command | The prerequisites of the action, in the Threat Arsenal |
@@ -84,13 +87,13 @@ These traces explain why a target did not run the action. They are left out when
 | **Asset agentless** | The targeted endpoint has no agent | Install an agent on it |
 | **Asset not targeted** | The endpoint's marking clearance does not cover the markings of the inject | The markings of the inject and the clearance of the asset |
 | **AGENT_OVERLOADED** | The agent already had too many jobs waiting, so the inject was not sent to it | The queue threshold, `openaev.agent.queue-threshold`, off (`0`) by default. See the [configuration reference](/reference/openaev/configuration/#openaev-agent) |
-| **INFO** | A notice, such as the implant starting on the endpoint or the inject being distributed to its agents | Nothing |
+| **INFO** | A notice, such as the implant starting on the endpoint, the inject being distributed to its agents, or an endpoint sent to the injector (`Sent to the injector`) | Nothing |
 
-A targeted agent whose executor cannot be found gets an **ERROR** trace: `Cannot find the executor for the agent`. It counts as a failure. So does an agent whose command OpenAEV refuses to prepare, such as a `cmd` command with a double quote in an argument value: its **ERROR** trace starts with `Unable to prepare the command.` See [When a command is refused](/openaev/use/injects/#when-a-command-is-refused).
+A targeted agent whose executor cannot be found gets an **Error** trace: `Cannot find the executor for the agent`. It counts as a failure. So does an agent whose command OpenAEV refuses to prepare, such as a `cmd` command with a double quote in an argument value: its **Error** trace starts with `Unable to prepare the command.` See [When a command is refused](/openaev/use/injects/#when-a-command-is-refused).
 
 ### Statuses of older results
 
-Results recorded by earlier versions can carry **MAYBE_PREVENTED** or **MAYBE_PARTIAL_PREVENTED**. OpenAEV no longer sets them and counts them as errors. An agent that does not report in time now gets **Timeout**.
+Results recorded by earlier versions can carry **Maybe prevented** or **Maybe partial prevented**, and their traces **Partial** too. OpenAEV no longer sets them and counts them as errors. An agent that does not report in time now gets **Timeout**.
 
 ## How OpenAEV computes the status
 
@@ -100,7 +103,7 @@ Results recorded by earlier versions can carry **MAYBE_PREVENTED** or **MAYBE_PA
 
 OpenAEV reads every trace of one agent and keeps the first rule that applies:
 
-1. A step other than the prerequisites and the cleanup failed: the agent takes that error, such as **Command not found**. Two different errors give **ERROR**.
+1. A step other than the prerequisites and the cleanup failed: the agent takes that error, such as **Command not found**. Two different errors give **Error**.
 2. A prerequisite check or installation failed: **Prerequisite failed**.
 3. The command succeeded and the cleanup failed: **Cleanup failed**.
 4. Every step succeeded: **Executed**.
@@ -142,10 +145,11 @@ The grace period is 4 minutes, `openaev.scheduling.inject-staleness-threshold`, 
 
 ### Agents that do not report
 
-Once an inject is sent, OpenAEV waits for each targeted agent to report. The wait is 10 minutes by default, `INJECT_EXECUTION_THRESHOLD_MINUTES` (`inject.execution.threshold.minutes`, in the [configuration reference](/reference/openaev/configuration/#inject)). When it expires:
+Once an inject is sent, OpenAEV waits for each targeted agent to report, or for the injector to report, on the whole inject or on each endpoint it was sent. The wait is 10 minutes by default, `INJECT_EXECUTION_THRESHOLD_MINUTES` (`inject.execution.threshold.minutes`, in the [configuration reference](/reference/openaev/configuration/#inject)). When it expires:
 
 - each agent that did not report gets a **Timeout** trace: `Agent <user> did not respond within the 10 minutes threshold.`;
-- an inject without agents, such as a network scan, gets a **Timeout** trace: `The inject did not complete within the 10 minutes threshold and was marked as timed out.`;
+- an inject sent to an injector without an agent, such as an Nmap scan of endpoints, has traced each endpoint it sent with `Sent to the injector`: each endpoint the injector did not report on gets a **Timeout** trace: `The inject did not complete within the 10 minutes threshold and was marked as timed out.`;
+- an inject with neither agents nor endpoints gets one **Timeout** trace, with the same message;
 - OpenAEV computes the status of the inject.
 
 ### A report that comes after the timeout

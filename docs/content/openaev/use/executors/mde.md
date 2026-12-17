@@ -119,9 +119,9 @@ Keep the URL in single quotes, so that PowerShell does not read `$select` as a v
    | **Executor Mde Client Id** and **Executor Mde Client Secret** | Its **Application (client) ID** and its client secret |
    | **Executor Mde Windows Script Name** and **Executor Mde Unix Script Name** | The names of the two scripts in the library, `openaev-subprocessor.ps1` and `openaev-subprocessor.sh` by default |
 
-4. Open **Advanced options**. In **Executor Mde Device Group**, enter the IDs of your device groups, separated by commas: left empty, OpenAEV imports every onboarded device of the tenant. The other options keep their defaults, from the [`executor.mde` block](/reference/openaev/configuration/#executor-mde): the Microsoft URLs, an import every 20 minutes, and 10 devices per batch of 5 seconds, since the Live Response API limits calls more strictly than other EDRs.
+4. Open **Advanced options**. In **Executor Mde Device Group**, enter the IDs of your device groups, separated by commas: left empty, OpenAEV imports every onboarded device of the tenant. In **Executor Mde Requestor**, enter the display name of the application registered in Microsoft Entra ID, as **Action center** shows it in the requestor of an action: see [Clear the Live Response sessions left open](#clear-the-live-response-sessions-left-open). The other options keep their defaults, from the [`executor.mde` block](/reference/openaev/configuration/#executor-mde): the Microsoft URLs, an import every 20 minutes, 10 devices a minute, since the Live Response API allows 10 calls a minute, and a session cancelled after 30 minutes.
 5. Click **Create**.
-6. In the **Deployed** tab, open the executor and click **Start**.
+6. In the **Active** tab, open the executor and click **Start**.
 :::
 
 The Microsoft Defender for Endpoint executor is set up in the interface only: the keys of its configuration block never create it.
@@ -130,7 +130,7 @@ The Microsoft Defender for Endpoint executor is set up in the interface only: th
 
 ## Check that it works
 
-Within a minute of the start, open :menu[Assets]: the devices of your groups show in the **Endpoints** list, with **Microsoft Defender for Endpoint** in their **Executors** column, and :menu[Asset groups] has a group named after each device group. Only devices whose onboarding status is **Onboarded** are imported: devices that Defender discovered but does not protect have no sensor to run Live Response.
+Within a minute of the start, open :menu[Assets]: the devices of your groups show in the **Endpoints** list, with **Microsoft Defender for Endpoint** in their **Executors** column, and :menu[Asset groups] has a group named after each device group. Only devices whose onboarding status is **Onboarded** and that Defender saw in the last 24 hours are imported: devices that Defender discovered but does not protect have no sensor to run Live Response.
 
 An agent is active when its device showed activity in Advanced Hunting recently: within 70 minutes plus one import interval, so 90 minutes with the defaults. A device that goes offline shows as inactive within about two hours. Keep the import interval under one hour, or agents age out between two imports.
 
@@ -142,6 +142,26 @@ Each inject is a Live Response action, which you find in the Defender portal:
 
 On Windows, a Live Response session ends every process it started. So the implant starts from a scheduled task of the SYSTEM account, `OpenAEV-Inject-<inject>-Agent-<agent>`, which deletes itself when the implant ends.
 
+## Clear the Live Response sessions left open
+
+Microsoft Defender for Endpoint runs one Live Response session at a time on a device, so a session left open blocks every later inject on it. Before each send, OpenAEV reads the Live Response actions of the device still in the status `Pending` or `InProgress`. It cancels those older than **Executor Mde Stale Pending Threshold Minutes**, 30 by default:
+
+- a `Pending` action, whoever started it: the device never picked it up, for example because it was offline;
+- an `InProgress` action, only when OpenAEV started it. OpenAEV gives its actions the comment `OpenAEV payload execution`. When **Executor Mde Requestor** is set, the action's requestor must match it too.
+
+Anyone can type that comment in a Live Response session. Set **Executor Mde Requestor** to the display name of your application, so that the session an analyst opens on a device is never cut. Left empty, OpenAEV recognizes its sessions by the comment only.
+
+**Action center > History** shows the actions OpenAEV cancelled, with their comment:
+
+| Comment | Why OpenAEV cancelled the action |
+| --- | --- |
+| `OpenAEV: cancel a stale Live Response session` | The action was open on the device past the age above, before a new send |
+| `OpenAEV: inject execution threshold reached` | The device had still not started the action of an inject at the time limit of the send |
+
+When Defender cannot be read or refuses to cancel, OpenAEV writes a warning to the platform's log and sends the payload anyway.
+
+While the device stays busy, OpenAEV tries again every 30 seconds. After two minutes, the agent of the inject gets the trace `Waiting: the device is busy, the payload is sent once it is free (Microsoft Defender for Endpoint: another session is open on the device)`. That trace does not end the agent. When the device is still busy one minute before the platform's **Inject execution threshold** (at half of it, under two minutes), the agent ends in error with `The payload could not be sent before the inject execution threshold`, followed by the same reason. The other injects waiting for that device end in error with it, once past their own time limit.
+
 ## Troubleshoot
 
 | What you see | What to check |
@@ -149,7 +169,8 @@ On Windows, a Live Response session ends every process it started. So the implan
 | Every inject fails at the Live Response step | **Live Response unsigned script execution** is on, both scripts are in the library under the names of the form with **Has parameters: Yes**, and `Machine.LiveResponse.All` has admin consent |
 | Devices are missing | The device group IDs, the **Onboarded** status of the devices, and that they report to Defender |
 | Devices show as inactive | `AdvancedQuery.Read.All` has admin consent; the platform's log warns when it falls back on the health status |
-| An inject times out on an active device | Live Response runs only while the sensor is connected: on an offline device, the action stays **Pending** in **Action center > History**. MDE allows one Live Response session per device, so OpenAEV cancels an action pending for more than 30 minutes before it sends the next one |
+| An inject times out on an active device | Live Response runs only while the sensor is connected: on an offline device, the action stays **Pending** in **Action center > History**. MDE allows one Live Response session per device, so OpenAEV cancels the actions left open for more than 30 minutes before it sends the next one: see [Clear the Live Response sessions left open](#clear-the-live-response-sessions-left-open) |
+| An agent shows `Waiting: the device is busy` | Another Live Response session is open on the device, an analyst's or one OpenAEV has not cancelled yet. The payload leaves once the session ends. An analyst's session in progress is never cancelled: end it in the Defender portal |
 | The inject is in error but has output | The status comes from the action itself: a command that exits with an error, or writes to the error output, marks the trace in error even though the executor ran it. Read the exit code and the output in the trace |
 
 :::example[Run the Velvet Harbor simulation on the Spanish hotels]
@@ -171,6 +192,7 @@ In OpenAEV, the form gets:
 | **Executor Mde Client Id** | The application ID, kept as `MDE_CLIENT_ID` |
 | **Executor Mde Client Secret** | The secret, kept as `MDE_CLIENT_SECRET` |
 | **Executor Mde Device Group** | `412` |
+| **Executor Mde Requestor** | `OpenAEV executor`, the display name of the application |
 
 After **Start**, the workstations of `Front desk - Spain` show in :menu[Assets] with the **Meridian EDR - Spain** executor. The Velvet Harbor simulation targets the asset group of the same name, and each PowerShell action shows in Advanced Hunting next to the alert Defender raised.
 :::

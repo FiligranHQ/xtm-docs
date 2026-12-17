@@ -26,6 +26,10 @@ Every inject acts on targets. A technical inject, such as a command or a vulnera
 
 Reading these menus takes the **Access assets** capability for assets and asset groups, and **Access teams & persons** for persons and teams.
 
+## Credentials are not targets
+
+:menu[Credentials], under :menu[Asset groups] in the left menu, lists the credentials that some actions use on their targets. A credential is an account, signed in with a username and password or with a hash, or the access to a cloud account of AWS, Azure or Google Cloud Platform (GCP), such as an access key or a service account. An inject never targets a credential. When the contract of its action asks for one, the inject's form adds a field to pick it, and the integration that runs the action gets the secret from OpenAEV when the inject runs. Reading the menu takes the **Access credentials** capability; adding or changing a credential takes **Manage credentials**.
+
 ::screenshot{id=openaev-assets-list alt="The Assets list of Grand Meridian Hotels, by name: the booking database server booking-db-01, then the front-desk workstations fd-barcelona-03, fd-madrid-02, fd-nice-04 and fd-paris-01, each a host."}
 
 ## How an inject gets its targets
@@ -39,7 +43,7 @@ An asset group is read when the inject runs: an asset that matches its rule at t
 
 ## One target, one set of expectations
 
-OpenAEV scores each target on its own. An inject on an asset group creates expectations for the group, for each of its assets and for each agent on them; an inject on a team creates expectations for the team and for each of its enabled persons. That is why a detection can succeed on four workstations and fail on the fifth, and why the **Validation mode** of an expectation says whether one member of a group is enough. See [How an attack becomes injects and expectations](/openaev/concepts/injects-expectations/).
+OpenAEV scores each target on its own. An inject on an asset group creates expectations for the group, for each of its assets and for each active agent on them; an asset whose agents are all inactive gets none, unless the inject acts without an agent, such as a scan. An inject on a team creates expectations for the team and for each of its enabled persons. That is why a detection can succeed on four workstations and fail on the fifth, and why the **Validation mode** of an expectation says whether one member of a group is enough. See [How an attack becomes injects and expectations](/openaev/concepts/injects-expectations/).
 
 ## Security platforms are not targets
 

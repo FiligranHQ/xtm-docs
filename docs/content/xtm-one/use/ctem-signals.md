@@ -287,7 +287,7 @@ The **Case opening** switch, at the top right of the **Paths** tab of **Signals 
 
 ## Push the findings to the other modules
 
-The **Destinations** tab of **Signals configuration** pushes the findings of your sources to the other modules of the XTM platform: OpenCRQ, OpenCTI and OpenAEV. Every destination is off by default. OpenCRQ receives findings and assets for the risk quantification of each scenario. OpenCTI receives vulnerabilities and observables on the assets of your inventory. OpenAEV receives findings to validate, as simulation targets on the affected assets.
+The **Destinations** tab of **Signals configuration** pushes the findings of your sources to the other modules of the XTM platform: OpenCRQ, OpenCTI and OpenAEV. Every destination is off by default. OpenCRQ receives findings and assets for the risk quantification of each scenario. OpenCTI receives vulnerabilities and observables on the assets of your inventory. OpenAEV receives the CVEs found on your assets and adds them to its findings, beside those its simulations found.
 
 ::screenshot{id=xtm-one-ctem-signals-configuration-destinations alt="The Destinations tab of Signals configuration for Hélène Marchetti: the line that says every destination is off by default, then the OpenCRQ, OpenCTI and OpenAEV cards, each with what it receives and its state."}
 
@@ -297,7 +297,7 @@ Each module has its card, with its state:
 | --- | --- |
 | **Not connected** | The module is not connected in Integrations |
 | **Unreachable** | The module did not answer: check its Base URL and token in Integrations. **Retry** asks again |
-| **Not supported** | The module does not take this push yet, such as an OpenCRQ without evidence procedures, or an OpenAEV that does not ingest external findings |
+| **Not supported** | The module does not take this push yet, such as an OpenCRQ without evidence procedures, or an OpenAEV too old to take external findings. XTM One checks OpenAEV again at each run, with no error |
 | **Off** | The push is not on |
 | **On** | XTM One pushes the findings every day |
 | **Paused** | Nothing is pushed or withdrawn until you resume the push |
@@ -315,7 +315,9 @@ To push findings to a module:
 
 A destination turned on pushes once a day, and its first run starts within minutes. **Sync now** queues a run at once: "Sync queued: it starts within a minute." **Edit filters** changes the filters, and saving them queues a run. The menu of the card offers **Pause**, **Resume**, **Purge a source** and **Disable**. **Disable the push to {module}?** asks first: the findings XTM One pushed are withdrawn at the next run.
 
-Once a destination ran, its card gives the **Findings in scope**, **Findings pushed**, **Findings rejected**, **Skipped findings** and **Findings withdrawn** of its runs. OpenCRQ receives every finding again at each run, and OpenCTI only those it does not hold. **Findings skipped, by reason** says why, such as a finding not on an asset of the inventory, or with no CVE. A failed run shows **Last run failed**: click it to read the cause.
+Once a destination ran, its card gives the **Findings in scope**, **Findings pushed**, **Findings rejected**, **Skipped findings** and **Findings withdrawn** of its runs. OpenCRQ receives every finding again at each run, OpenCTI only those it does not hold, and OpenAEV's count leaves out those it refused. **Findings skipped, by reason** says why, such as a finding not on an asset of the inventory, or with no CVE. A failed run shows **Last run failed**: click it to read the cause.
+
+OpenAEV takes only the findings with a CVE, on an asset with a hostname, an IP or MAC address, or a cloud identifier. The others are skipped as **No CVE, not accepted by the module** or **Asset without an identifier**. OpenAEV finds the endpoint from these keys, or creates it, and adds each CVE as an occurrence whose source ends with "via XTM One". A CVE pushed again adds nothing, and a CVE withdrawn closes its occurrence. See [How OpenAEV recognizes what it already has](/openaev/concepts/deduplication/#findings-one-per-value-and-place).
 
 **Purge a source** withdraws the findings of one source from the module at its next run. The purged sources are listed with **Restore**. Users who are not administrators read the cards without their controls.
 
