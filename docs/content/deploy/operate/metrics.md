@@ -383,6 +383,14 @@ A family appears only once it has something to report: a family that counts fail
 
 OpenCRQ learns which tables each query reads with `EXPLAIN (GENERIC_PLAN)`, which needs PostgreSQL 16 or later. An older server refuses every one, and OpenCRQ still starts. `opencrq_events_query_index_explains_total{outcome="refused"}` then grows and the queries stay `widened`: every change of data reloads every open screen of the tenant. The log says `Query procedure widened to every doorbell: a statement EXPLAIN was refused`.
 
+On PostgreSQL 16 or later, read the two families together:
+
+- **`widened` rises and falls under load.** A call waits at most 250 ms for the plan of a statement it issued. Past that, the answer goes out, and the query reloads on every change of data until the plan lands.
+- **`refused` keeps growing once `ok` has levelled off.** A statement PostgreSQL refuses to plan generically.
+- **`refused` grows in bursts under load.** The `EXPLAIN` could not get a connection of the pool. OpenCRQ asks again at the next run of the statement.
+
+Background jobs whose writes keep asking for each other again, within a minute, log `Feeding cycle not converging` at error, with the job kind (`kind`), the tenant and the jobs whose writes asked (`origins`). Nothing is paused: the jobs keep running.
+
 ### Table and database sizes
 
 OpenCRQ can report the size of its database and, for each of its tables, the disk space, the rows, the updates and the vacuums PostgreSQL counts: the `opencrq_db_table_*` families and `opencrq_db_size`. They show which table grows, and whether autovacuum keeps up with its dead rows. They are off by default, because their table names and row counts tell anyone who reaches the endpoint how large the estate of the instance is.
@@ -402,7 +410,20 @@ services:
       - TELEMETRY__OBSERVABILITY__TABLE_STATISTICS__ENABLED=true
 ```
 
-With these, `topk(5, sum by (db_table) (opencrq_db_table_size))` gives the five largest tables, and `opencrq_db_table_rows{state="dead"}` the dead rows autovacuum has not cleared yet.
+Every container of a deployment reads the same database, so each one reports the same values. Across those containers, aggregate with `max without (instance) (...)`, never `sum`, which counts the database once per replica. Keep `job`, or your own label, in the result: two deployments have two databases. With these, `topk(5, sum by (job, db_table) (max without (instance) (opencrq_db_table_size)))` gives the five largest tables, their three parts added up, and `opencrq_db_table_rows{state="dead"}` the dead rows autovacuum has not cleared yet.
+
+Two more queries, per table, every other label kept: the share of a table's updates that stayed in place, and the growth of its size, in bytes per second.
+
+```promql
+  rate(opencrq_db_table_updates_total{in_place="true"}[1h])
+/ ignoring (in_place) sum without (in_place) (rate(opencrq_db_table_updates_total[1h]))
+
+deriv(opencrq_db_table_size[1d])
+```
+
+Never add up the kinds of update by `db_table` alone: on a Prometheus that scrapes several deployments, that folds their databases into one ratio per table name.
+
+`db_table` takes one value per table of OpenCRQ's schema, about 200, with nine series each: under 2,000 series for the worker. Every table is reported, not only the largest. A table a migration drops keeps its last values until the process restarts.
 
 ### Histogram buckets
 

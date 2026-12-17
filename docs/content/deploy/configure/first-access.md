@@ -70,6 +70,15 @@ OpenCRQ applies it at every start, like the other platforms: it creates or updat
 
 To cut the token off the API at once, choose **Disable** for the `Deployment admin token` service account of the initial tenant: see [Let integrations sign in with service accounts](/opencrq/administer/service-accounts/). No restart is needed, and a restart does not enable it again. The account does not guard `/api/xtm/peer-tokens`: only unsetting `APP__ADMIN__TOKEN` and restarting OpenCRQ closes it.
 
+A script that provisions another module calls these two endpoints with `Authorization: Bearer` and the value of `APP__ADMIN__TOKEN`, without a session or a tenant:
+
+| Call | Body | Answer |
+| --- | --- | --- |
+| `POST /api/xtm/peer-tokens` | `consumer`, `name`, `email` and `token_name`, such as `{"consumer": "openaev", "name": "OpenAEV", "email": "openaev@example.com", "token_name": "opencrq-link"}` | `200` with `user_id`, `email`, `name`, `token_name` and `token`. OpenCRQ finds the account by its email, in lower case, creates it or renames it, and puts it in the **Connectors** group. It revokes the account's live tokens of that `token_name`, then issues a new one, which never expires and starts with `flgrn_ocrq_tkn_`. The answer is the only place the token shows |
+| `POST /api/xtm/peer-tokens/revoke` | `email` and `token_name` | `200` with `revoked`, the number of tokens revoked |
+
+A call again with the same email gives the same account and replaces its token. A missing or wrong token answers `401`, and an invalid body `400`, with the faults in `issues`.
+
 ## Sign in the first time
 
 :::steps
