@@ -2672,8 +2672,8 @@
     ]
   },
   "xtm-one": {
-    "done": 80,
-    "total": 80,
+    "done": 81,
+    "total": 81,
     "groups": [
       {
         "id": "concepts",
@@ -3169,6 +3169,18 @@
           {
             "target": "/xtm-one/use/ctem-cases-configuration/",
             "title": "Set how CTEM cases are routed and ticketed",
+            "doc_type": "how-to",
+            "products": [
+              "xtm-one"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "use"
+          },
+          {
+            "target": "/xtm-one/use/ctem-finding/",
+            "title": "Read everything a source reports about a finding",
             "doc_type": "how-to",
             "products": [
               "xtm-one"

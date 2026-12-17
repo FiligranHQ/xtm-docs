@@ -33,17 +33,24 @@ Each link is signed for one decision, one option, one recipient and the channel 
 
 ## Answer with a link
 
-Click the button or the link of the option you choose. The page opens alone, without the menus of XTM One, and records your answer at once, with no second confirmation. It shows "Recording your answer:" with the option, then "Your answer is recorded." with the **Answer given**, who answered (**Answered by**) and when (**Answered at**). The agent goes on with your answer, unless its automations are off: see [When your answer waits for its agent](#when-your-answer-waits-for-its-agent).
+Click the button or the link of the option you choose. The page opens alone, without the menus of XTM One, and shows the card of that option only. Most options are recorded at once, with no second confirmation. The page shows "Recording your answer:" with the option, then "Your answer is recorded." with the **Answer given**, who answered (**Answered by**) and when (**Answered at**). The agent goes on with your answer, unless its automations are off: see [When your answer waits for its agent](#when-your-answer-waits-for-its-agent).
+
+Two kinds of options send nothing until you confirm them. The page of their link opens on the option's panel instead:
+
+- An option that asks you to confirm shows "The agent acts on this answer as soon as it is sent, and it cannot be changed afterwards." Click **Confirm:** and the option, or **Back**.
+- An option answered by a value you type, such as the version you read on a device, shows a required field. The decision words its label, else it reads "Type the value for" followed by the option. **Confirm:** stays unavailable until you type the value.
+
+Some options record your answer and keep the work item waiting on purpose, such as routing the repair of a failed simulation step to its owner until the repair is done. The page then says "Your answer is recorded; the work item keeps waiting." with the **Answer given**.
 
 To answer in your own words:
 
 :::steps
 1. Click "Answer with text". The page shows the card **Waiting for your decision**: the question, its context, the options with the **Recommended** one, and the date to answer by. When the context is too long for the card, **Full context** opens the whole of it.
 2. Write under **Or answer in your own words**, then click **Send answer**. You can also click an option on the card.
-3. If the option asks you to confirm, click **Confirm:** and the option, or **Back**. An option answered by a value you type, such as the version you read on a device, first opens a required field, "Type the value for" followed by the option: **Confirm:** stays unavailable until you type the value.
+3. If the option asks you to confirm, click **Confirm:** and the option, or **Back**. An option answered by a value you type first opens its required field: **Confirm:** stays unavailable until you type the value.
 :::
 
-Answer such an option from "Answer with text": its own button or link sends no value, so its page records nothing and shows "The decision could not be loaded."
+When XTM One refuses an answer for a rule of the decision, such as a missing value, the card stays on the page and says why in red, such as "This answer needs the value typed in the text field: type it, then send again." or "Your answer was not recorded. Try again." Correct it if needed, then send it again or click the option again. A refusal of access replaces the card with a message of [When a link answers nothing](#when-a-link-answers-nothing) instead. There, "This answer link was sent to someone else." can also mean that XTM One does not let your account answer, such as without the Enterprise Edition. "This answer link is not valid." can also mean that the decision is not one you may answer.
 
 Under the card, **Open the source** opens what the decision is about in XTM One, such as the [work item](/xtm-one/use/work-history/#read-a-work-item) or the run.
 
@@ -62,7 +69,7 @@ Your own words, sent from "Answer with text" without an option, accept the risk 
 A link asks for neither a reason nor an expiry date, so XTM One takes them from your answer:
 
 - The reason is the words you typed, else the text under the label of the option, else the label.
-- The expiry date is the end of the day, in UTC, as many days ahead as the option names, such as "Accept the risk for 30 days", else 90 days ahead.
+- The expiry date is the end of the day, in UTC, as many days ahead as the option names, such as "Accept the risk for 30 days", 90 at most: XTM One refuses an option that names more. Without a number, it is 90 days ahead.
 
 Only a person accepts a risk: an agent that answers in an administrator's place records the answer, never the accepted risk.
 
@@ -70,7 +77,7 @@ Your own words that accept nothing go to the CTEM loop. When no other decision o
 
 ## When the CTEM case moved to another version
 
-A decision of a CTEM upgrade case is filed for the fixed version the case holds then. When the case later moves to a higher fixed version, XTM One marks each of its open decisions filed for the old version: that version no longer closes the case. An answer to it, given with a link or in XTM One, is recorded but never applied while the case holds the other version. The decision stays open: the page of the link never reaches "Your answer is recorded."
+A decision of a CTEM upgrade case is filed for the fixed version the case holds then. When the case later moves to a higher fixed version, XTM One marks each of its open decisions filed for the old version: that version no longer closes the case. An answer to it, given with a link or in XTM One, is recorded but never applied while the case holds the other version. The decision stays open: the page of the link says "Your answer is recorded; the work item keeps waiting."
 
 The **Details** of the work item carry your answer with the reason, such as "ANSWERED by Julien Bernard: [ticket] Ticket the upgrade now (not applied: the case was retargeted from 4.17.20 to 4.17.21 after this decision was filed for 4.17.20; cancel it and file it again for 4.17.21)". Do not answer it again: answer the decision filed for the new version instead. See [Check the version match before you decide](/xtm-one/use/ctem-cases/#check-the-version-match-before-you-decide).
 
@@ -78,7 +85,7 @@ The **Details** of the work item carry your answer with the reason, such as "ANS
 
 A decision of a CTEM case counts the signals the case held when it was filed. When a confirmed signal joins the case while it waits for a decision, XTM One marks each open decision of the case filed earlier. The **Details** of the work item carry a dated note that names the signal: "A close answered on it is recorded, not applied; the case runs again to file it anew naming the joined signal."
 
-An answer that closes the case, such as reject and close, not relevant, accept the risk or resolve, is then recorded but not applied. The decision stays open: the page of the link never reaches "Your answer is recorded." The note of your answer ends with "not applied:", the signals that joined, and "the case is analysed again and the decision filed anew naming them". The case returns to **Analyzing**, and the CTEM loop files the decision again, naming the signal that joined: answer that one. Any other answer, such as an approval, applies as usual.
+An answer that closes the case, such as reject and close, not relevant, accept the risk or resolve, is then recorded but not applied. The decision stays open: the page of the link says "Your answer is recorded; the work item keeps waiting." The note of your answer ends with "not applied:", the signals that joined, and "the case is analysed again and the decision filed anew naming them". The case returns to **Analyzing**, and the CTEM loop files the decision again, naming the signal that joined: answer that one. Any other answer, such as an approval, applies as usual.
 
 ## When a link answers nothing
 
@@ -91,7 +98,7 @@ A link answers once. The page says why it records nothing:
 | "This answer link was sent to someone else." | You are signed in with another account than the recipient's. "Your answer was not recorded." | Sign in with the account the link was sent to |
 | "This answer link has expired." | The deadline or the 7 days have passed | Answer from the platform instead, or ask for the decision to be sent again |
 | "This answer link is not valid." | The link is incomplete, or the decision no longer exists | Open the original message again |
-| "The decision could not be loaded." | XTM One could not be reached, or it refused the answer, such as the link of an option that needs a value you type | Check your connection, then click **Try again**. For an option that needs a value, open "Answer with text" instead |
+| "The decision could not be loaded." | XTM One could not be reached when the page opened the link | Check your connection, then click **Try again** |
 
 The links are signed with the `SECRET_KEY` of the platform, which is not changed once XTM One has started: it also encrypts the credentials XTM One stores (see [Secrets and the administrator](/deploy/configure/xtm-one/#secrets-and-the-administrator)). If it changes, every link already sent reads "This answer link is not valid.": XTM One accepts no link signed with a former value. Answer those decisions from the platform instead.
 

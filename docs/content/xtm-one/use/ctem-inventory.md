@@ -5,17 +5,17 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-15
 ---
 
 The inventory lists what your organization runs: one asset per real thing, even when several of your platforms know it. XTM One merges the records of several sources into one asset when they share an identifier, such as a serial number or a hostname, and you merge the others by hand. The CTEM loop reads the inventory: the [scope gate](/xtm-one/use/ctem-cases/#how-cases-are-built) weighs each signal by the criticality of the assets it touches, and the cases name the assets that run the affected software. Agents query the inventory to tie what they find to your assets.
 
-::screenshot{id=xtm-one-ctem-inventory-assets alt="The Inventory page of Hélène Marchetti on its Assets tab, with Configuration and Add an asset at the top right and the Asset groups, Software and Business tabs. The table lists four assets entered by hand with their category, criticality, exposure to the internet and owner: Guest Wi-Fi controller and Madrid VPN gateway without one, Paris data center edge gateway and Property management database owned by SOC, inherited from Paris data center."}
+::screenshot{id=xtm-one-ctem-inventory-assets alt="The Inventory page of Hélène Marchetti on its Assets tab, with Configuration and Add an asset at the top right and the Asset groups, Software and Business tabs. The table lists four assets entered by hand with their category, criticality, exposure to the internet and CTEM owner: Guest Wi-Fi controller and Madrid VPN gateway without one, Paris data center edge gateway and Property management database owned by SOC, inherited from Paris data center."}
 
 ## Before you start
 
 - Reading the inventory needs a role with a CTEM capability, **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**, or the admin role. Every new account joins `CTEM Viewers`, whose role gives the two view capabilities. The **CTEM** menu shows the inventory in XTM One mode; without a CTEM capability, its address `/ctem/inventory` sends you to the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
-- Every reader opens the **Inventory sources** page with **Configuration**, read only. Only administrators add, update, delete and merge entries, set their owners, and change the syncs and cards.
+- Every reader opens the **Inventory sources** page with **Configuration**, read only. Only administrators add, update, delete and merge entries, set their CTEM owners, and change the syncs and cards.
 - To feed the inventory from OpenCTI, OpenAEV or OpenCRQ, [connect the platform](/xtm-one/build/integrations/) with your own account. A sync of these platforms reads them as the user it runs as, yourself by default. That user needs no admin role. A sync of another platform reads it as the administrator who sets it up.
 - Imports and syncs call no model: they work with AI switched off.
 
@@ -34,27 +34,29 @@ The former address `/ctem/inventory/tech-stack` opens **Software**, and `/ctem/i
 
 ### Assets
 
-Each row gives the **Asset**, its **Category**, **Criticality**, whether it is **Internet facing**, its **Owner**, **OS** and **Software**, and the **Sources** that know it. The rows are sorted by name, 50 per page. Type in **Search assets by name** to find one.
+Each row gives the **Asset**, its **Category**, **Criticality**, whether it is **Internet facing**, its **CTEM owner**, **OS** and **Software**, and the **Sources** that know it. The **Asset owner** and **Device user** columns are hidden by default: show them from the columns menu. The rows are sorted by name, 50 per page. Type in **Search assets by name** to find one.
 
-The filters narrow the rows by **Category**, **Criticality**, **Internet facing**, **Source** and **Asset group**, each value with its count. On a screen at least 1536 pixels wide, they sit beside the table. Otherwise, click **Filters**. The values of one filter add up, and the filters combine.
+The filters narrow the rows by **Category**, **Criticality**, **Internet facing**, **Source**, **Asset group**, **Asset owner** and **Device user**, each value with its count. The two last filters list the names as their sources wrote them. On a screen at least 1536 pixels wide, they sit beside the table. Otherwise, click **Filters**. The values of one filter add up, and the filters combine.
 
 Click a row to open the page of the asset. With no asset yet, the tab says "No asset yet. Add a source to the inventory to fill it."
 
-The **Owner** of an asset is an account or a team of XTM One, the one its CTEM cases name to act. Under the name, the column reads where it comes from: **Set on the asset**, **Inherited from** its asset group, or **Default case owner**. An asset without an owner of its own takes the owner of its smallest owned group, else the default case owner. See [Its owner](/xtm-one/use/ctem-asset/#its-owner).
+The **CTEM owner** of an asset is an account or a team of XTM One, the one its CTEM cases name to act. Under the name, the column reads where it comes from: **Set on the asset**, **Inherited from** its asset group, or **Default case owner**. An asset without a CTEM owner of its own takes the one of its smallest owned group, else the default case owner. See [Its CTEM owner](/xtm-one/use/ctem-asset/#its-ctem-owner).
+
+The **Asset owner** is the person or group accountable for the asset, and the **Device user** the person who uses a device, as Intune or Defender reports it. Both are information only: they never route a case. See [Its asset owner and device user](/xtm-one/use/ctem-asset/#its-asset-owner-and-device-user).
 
 ### Asset groups
 
-Each row gives the **Asset group**, its **Environment**, **Exposure** and **Owner**, its **Assets**, its **Software** and its **Source**. When the source of a group names members that are not in the inventory yet, **Assets** adds their number, such as "+3 not in the inventory". Filter the rows by **Exposure** and **Environment**.
+Each row gives the **Asset group**, its **Environment**, **Exposure** and **CTEM owner**, its **Assets**, its **Software** and its **Source**. When the source of a group names members that are not in the inventory yet, **Assets** adds their number, such as "+3 not in the inventory". Filter the rows by **Source**, **Environment** and **Exposure**.
 
-Click a row to open the page of the group. Its name is the title, and the "i" beside it gives its description, **About this asset group**. **Back to Inventory** returns to the list. The page gives the **Source** of the group, its **Environment**, **Exposure**, **Owner** and **Software**. A synced group also gives the time of its **Members last synced**. Under the owner, "Its assets inherit it unless set on the asset" recalls that its members take it. Administrators set it with **Change**, in the same picker of teams and people as on the page of an asset.
+Click a row to open the page of the group. Its name is the title, and the "i" beside it gives its description, **About this asset group**. **Back to Inventory** returns to the list. The page gives the **Source** of the group, its **Environment**, **Exposure**, **CTEM owner** and **Software**. A synced group also gives the time of its **Members last synced**. Under the owner, "Its assets inherit it unless set on the asset" recalls that its members take it. Administrators set it with **Change**, in the same picker of teams and people as on the page of an asset.
 
 The **Assets** section lists the members, 25 per page, with their **Asset**, **Category**, **Criticality**, **Internet facing** and **Sources**. Type in **Search assets by name** to find one. A note counts the members that its source names but the inventory does not hold yet.
 
-**Open cases** and **Findings** gather those of every asset of the group, each case once, as on [the page of an asset](/xtm-one/use/ctem-asset/#its-findings). Each finding names its **Asset**. With none, they say "No open case on the assets of this group." and "No finding on the assets of this group."
+**Open cases** and **Findings** gather those of every asset of the group, each case once, as on [the page of an asset](/xtm-one/use/ctem-asset/#its-findings). Each finding names its **Asset**, and a click on its row opens the page of the finding. With none, they say "No open case on the assets of this group." and "No finding on the assets of this group."
 
 An asset is a member of a group when it names the group, or when the source of a synced group names it as a member. The membership rule of a group also counts a matching asset in the group at the scope gate, but the page of the group does not list it. At the scope gate, an asset with no criticality of its own takes the highest criticality of the groups it names or whose membership rule it matches. A member that only the source of a synced group names does not take it.
 
-::screenshot{id=xtm-one-ctem-inventory-asset-group alt="The page of the asset group Paris data center: Back to Inventory, its name with Update and Delete, its facts (entered by hand, Production, its exposure and the owner SOC, a team of 2 members its assets inherit), then its Assets section with two assets, Paris data center edge gateway and Property management database."}
+::screenshot{id=xtm-one-ctem-inventory-asset-group alt="The page of the asset group Paris data center: Back to Inventory, its name with Update and Delete, its facts (entered by hand, Production, its exposure and the CTEM owner SOC, a team of 2 members its assets inherit), then its Assets section with two assets, Paris data center edge gateway and Property management database."}
 
 If a link opens **Asset group not found**, its source removed the group, or someone deleted it.
 
@@ -66,7 +68,7 @@ The **CPE** column gives the Common Platform Enumeration (CPE) name of the softw
 
 One product is one software, whatever the vendor spelling of its sources, such as `Google LLC` and `Google, LLC`. Intune reports a Microsoft Store app by its package identity and the certificate that signs it. The inventory reads a readable name and vendor from them: `Microsoft.MicrosoftEdge.Stable` reads Microsoft Edge. A Store app and the classic install of the same product thus make one software.
 
-Type in **Search software by name or vendor** to find one. Filter the rows by **Type**, by **Origin**, **Synced** or **Entered by hand**, and by **CPE**. Administrators add a software that no source reports with **Add a software**, at the top right of the tab. They select rows and click **Delete** to remove software entered by hand: the synced software is skipped. With no software yet, the tab says "No software yet. It fills from the software your sources report and the software you add."
+Type in **Search software by name or vendor** to find one. Filter the rows by **Type**, by **Origin**, **Synced** or **Entered by hand**, by **Source** and by **CPE state**. Administrators add a software that no source reports with **Add a software**, at the top right of the tab. They select rows and click **Delete** to remove software entered by hand: the synced software is skipped. With no software yet, the tab says "No software yet. It fills from the software your sources report and the software you add."
 
 ### Business and exposure policy
 
@@ -74,7 +76,7 @@ The **Business** tab holds **Primary assets and business services**, **Shipped p
 
 The rules of the CTEM loop sit on the **Exposure policy** tab of the cases configuration: open :menu[CTEM > Cases], then click **Configuration**. Everyone who reads the cases reads its cards, and administrators change each one with its own **Edit**. See [Read the cases configuration](/xtm-one/use/ctem-cases/#read-the-cases-configuration). Its cards:
 
-- **Owned domains and outside lens**: the **Owned domains** of your organization, also the scope of the leaked credentials at the scope gate, and its **Owned address ranges**, as IP addresses or CIDR ranges. The **Outside lens** watches them with an attack surface provider. Its **Pass cadence (hours)** is 24 by default. A host unseen for **Stale after (days)**, 14 by default, is a stale asset. When you change it, the scope gate decides again the stale asset signals that have no case.
+- **Owned domains and outside lens**: the **Owned domains** of your organization, also the scope of the leaked credentials at the scope gate, and its **Owned address ranges**, as IP addresses or CIDR ranges. The **Outside lens** watches them with an attack surface provider. Its **Pass cadence (hours)** is 24 by default. A host unseen for **Stale after (days)**, 14 by default, is a stale asset. Changing it decides nothing again by itself. To apply the new value to the stale asset signals without a case and to the open stale asset cases, an administrator calls `POST /api/v1/ctem-cases/rescope` with `dry_run` set to `false` and `stale_asset` in `trigger_path`.
 - **Prioritization policy**: the thresholds, the scope minimum, the **Threat relevance minimum**, the **Vulnerability severity minimum**, how to weigh **Development dependencies**, whether to **Hold signals with no score**, and the accepted risks. See [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
 - **Intelligence policy**: the priority intelligence requirements (PIRs) of every OpenCTI integration your company manages, refreshed every hour. An OpenCTI connected with a personal account gives none. Each PIR has a **Minimum score**, from 0 to 100, and an **Enabled in signals** switch. Click a PIR to read its **Question**, **Owner**, **Review cadence** and **Primary assets served**. Administrators click **Refresh now** to read the PIRs at once.
 - **Evidence health**: the OpenCRQ pass that finds decayed evidence and blind spots. **Evidence health pass** records them as signals. It is on by default when one OpenCRQ is connected. **Run as** gives the user the pass reads OpenCRQ as: by default, the owner of the integration. Administrators pick another one in **Act in OpenCRQ as**. **Re-test delay (days)** is 30 by default, and **Pass cadence (hours)** 24.
@@ -91,13 +93,14 @@ To add an asset by hand:
 3. Choose the **Category**: **Host**, **Container workload**, **Cloud resource**, **Web application**, **Network device**, **Mobile device**, **IoT or OT device**, **Identity**, **SaaS application**, **AI system**, **Security platform**, **Source code** or **Other asset (to classify)**. An asset of the last category matches no finding by its type.
 4. Choose the **Criticality**, from **Low** to **Very high**, or **Criticality unknown**.
 5. Choose the **Exposure**: **Internet-facing**, **Not internet-facing** or **Exposure unknown**. Choose the **Environment**, such as **Production** or **Staging**.
-6. Pick the **Owner**, a team or a person of XTM One, in **Search a team or a person**. CTEM cases name the owner as the one to act. Left empty, the asset takes the owner of its group, else the default case owner: see [Who owns a case](/xtm-one/use/ctem-cases/#who-owns-a-case).
-7. Pick the **Asset group**, then click **Add**.
+6. Pick the **CTEM owner**, a team or a person of XTM One, in **Search a team or a person**. CTEM cases name the CTEM owner as the one to act. Left empty, the asset takes the CTEM owner of its group, else the default case owner: see [Who owns a case](/xtm-one/use/ctem-cases/#who-owns-a-case).
+7. Optionally, enter the **Asset owner**, the person or group accountable for the asset. Pick a user or a group of your directory, or type any name, 200 characters at most. The asset page shows it and the CTEM agents read it, but it never assigns a case.
+8. Pick the **Asset group**, then click **Add**.
 :::
 
-To add a group, click **Add an asset group** on the **Asset groups** tab. Its **Name** must be unique. Give its **Description** and its **Criticality**: at the scope gate, an asset with no criticality of its own takes it when it names the group or matches its rule. Then give its **Exposure**, **Environment** and **Owner**. In **Membership rule**, an asset that carries one of the **Tags**, is of one of the **Categories** or holds the **Name contains** text, case ignored, counts in the group at the scope gate; the page of the group does not list it. Without a rule, the group holds the assets that name it and, for a synced group, the members its source names.
+To add a group, click **Add an asset group** on the **Asset groups** tab. Its **Name** must be unique. Give its **Description** and its **Criticality**: at the scope gate, an asset with no criticality of its own takes it when it names the group or matches its rule. Then give its **Exposure**, **Environment** and **CTEM owner**. In **Membership rule**, an asset that carries one of the **Tags**, is of one of the **Categories** or holds the **Name contains** text, case ignored, counts in the group at the scope gate; the page of the group does not list it. Without a rule, the group holds the assets that name it and, for a synced group, the members its source names.
 
-The menu of a row offers **Update** and **Delete**. To change several assets at once, select them and click **Update**: in "Update the selected assets", the fields left on **Keep as is** do not change, and **Remove the owner set on the rows** clears their own owner. One update writes 1,000 assets at most, all at once. On the page of a group, **Update** changes it and **Delete** removes a group entered by hand: its assets stay in the inventory.
+The menu of a row offers **Update** and **Delete**. To change several assets at once, select them and click **Update**: in "Update the selected assets", the fields left on **Keep as is** do not change, and **Remove the CTEM owner set on the rows** clears their own CTEM owner. An **Asset owner** left empty keeps the asset owner of each row. One update writes 1,000 assets at most, all at once. On the page of a group, **Update** changes it and **Delete** removes a group entered by hand: its assets stay in the inventory.
 
 A source owns the fields it syncs: they are locked, with "Set by the source that syncs this row." A synced row cannot be deleted: exclude it from its sync instead. **Delete** asks "Delete these entries?" first.
 
@@ -109,7 +112,7 @@ When two rows are the same thing, select them, two at least, and click **Merge i
 
 ## Feed the inventory from your platforms
 
-Click **Configuration**, at the top right of :menu[CTEM > Inventory], to open the **Inventory sources** page. Every reader follows it, and only administrators change it. Its **Sources and syncs** table gives each source with its **Kind**, its **Sections fed**, its direction, schedule, last and next run, and its state. A source is a sync of a platform, an agent or a partner writing through the API, a CSV import, or **Entered by hand**. **Run all syncs** runs every enabled sync that is not paused, one after the other.
+Click **Configuration**, at the top right of :menu[CTEM > Inventory], to open the **Inventory sources** page. Every reader follows it, and only administrators change it. Its **Sources and syncs** table gives each **Source**, the **Sections fed**, its **Direction**, **Schedule**, **Last run**, **Next run** and **State**. A source is a sync of a platform, an agent or a partner writing through the API, the API, or a CSV import. The rows entered by hand are no source: the filters of each inventory tab show them. A CSV file gives the asset owner in its `asset_owner` column and the device user in `device_user`; the former `owner` column still reads as the asset owner. **Run all syncs** runs every enabled sync that is not paused, one after the other.
 
 For a sync of OpenCTI, OpenAEV or OpenCRQ, **Runs as** names the user it reads the platform as, or shows **Not set**. If that user is deactivated or loses the connection, the sync stops until you choose another one.
 
@@ -119,7 +122,7 @@ A run of an **Assets** sync that writes rows also decides again the [signals](/x
 
 When a scheduled run fails on a timeout, a busy platform or a dropped connection, the sync tries again after 5, 15, then 30 minutes. It never waits past its next scheduled run.
 
-The menu of a sync offers **Run now**, **Edit**, **Disable** or **Enable**, **View history** and **Delete**. In **Edit**, the field such as **Act in OpenCTI as** changes the user a sync runs as, from its next run. New filters are saved as they are, with **Save**: the next run applies them. Deleting a sync asks "Delete the sync of" the source first: **Keep the rows as they are** stops the sync, which stays listed as **Once** with its rows, and **Delete the sync** removes it. The rows that another source also feeds stay.
+The menu of a sync offers **Run now**, **Edit**, **Disable** or **Enable**, **View history** and **Delete**. In **Edit**, the field such as **Act in OpenCTI as** changes the user a sync runs as, from its next run. New filters are saved as they are, with **Save**: the next run applies them. Deleting a sync asks "Delete the sync of" the source first. For a scheduled import, **Keep the rows as they are**, then **Delete the sync**, stops it: it stays listed as **Once** with its rows. **Purge the rows it wrote** removes the sync and its rows. A sync that runs once is deleted with its rows. The rows a person wrote or another source also feeds stay.
 
 To import one section from a platform:
 
@@ -127,7 +130,7 @@ To import one section from a platform:
 1. Click **Add a sync**. "Import from a platform" opens: it saves nothing before **Import**, and keeps the rows typed by hand.
 2. In **What to import**, choose the section: **Assets**, **Asset groups**, **Software** or **Primary assets**. When the platform takes pushes, the **Direction** can also be **Push to a platform**.
 3. In **Source**, pick the platform. Type in **Search platforms by name or category**, such as `edr` or `cmdb`, or show only the **Connected** or **Not connected** ones. The platforms you cannot read sit under "Not connected (3)", each with its reason and **Connect** or **Authorize again**.
-4. Narrow the rows with the **Filters** of the platform. A filter whose values the platform does not list, such as AWS regions or Kubernetes namespaces, takes one value at a time: press Enter after each one. For the assets of OpenCTI, **Type when OpenCTI gives none** sets the category of the rows without one.
+4. Narrow the rows with the **Filters** of the platform. A filter whose values the platform does not list, such as AWS regions or Kubernetes namespaces, takes one value at a time: press Enter after each one. For the assets of OpenCTI, **Type when OpenCTI gives none** sets the category of the rows without one. For Intune and Defender, **Device user** keeps the person who uses each device as its device user.
 5. Check the **Mapping**: each field of the inventory, and the field of the platform that fills it.
 6. On the **Import** step, XTM One reads the whole platform, page by page, whatever its size. The rows no longer in the platform stay, unless you turn on "Remove the rows OpenCTI no longer returns". It removes only the rows a previous import from that platform wrote.
 7. To sync the section on a schedule, set its **Schedule**. A sync of OpenCTI, OpenAEV or OpenCRQ also asks who it acts as, such as **Act in OpenCTI as**: you by default. XTM One then uses the connection, markings and rights of that user in the platform. Only a user with the platform connected can be picked.
@@ -152,13 +155,13 @@ Each section lists only the platforms that fill it. Every platform fills **Asset
 
 The import keeps every entry typed by hand. A row of **Asset groups**, **Software** or **Primary assets** is skipped when another entry has its name, typed by hand or from any source: that entry stays as it is. An **Assets** row is skipped only when another row of the same source has its name. A synced asset named like one typed by hand is added beside it, and the two merge into one asset when they share an identifier.
 
-To push a section, choose **Push to a platform** in step 2. The steps become **What to push**, **Target platform**, **Filters** and **Schedule**, and **Save the sync** saves it. Each run writes the selected rows, whatever their number. Later runs update and remove only what the sync created. An **Assets** sync pushes to OpenCTI or OpenCRQ, and only its AI systems to OpenAEV. OpenCRQ receives them as supporting assets and matches the ones it already knows instead of adding them twice.
+To push a section, choose **Push to a platform** in step 2. The steps become **What to push**, **Target platform**, **Filters** and **Schedule**, and **Save the sync** saves it. Each run writes the selected rows, whatever their number. Later runs update and remove only what the sync created. An **Assets** sync pushes to OpenCTI or OpenCRQ, and only its AI systems to OpenAEV. OpenCRQ receives them as supporting assets and matches the ones it already knows instead of adding them twice. It receives the asset owner of each one as its owner, never the device user. The supporting assets the sync withdraws leave OpenCRQ in batches of 200.
 
 ### Choose how records merge
 
 The **Asset matching** card, under the syncs table, sets which identifier merges the records of several sources into one asset, and which source each field is taken from.
 
-::screenshot{id=xtm-one-ctem-inventory-asset-matching alt="The Asset matching card with its Edit button: the identifiers, most reliable first, from 1. Serial number to 7. Hostname, then the source of each field, from Operating system to Subcategory, each with its order of sources."}
+::screenshot{id=xtm-one-ctem-inventory-asset-matching alt="The Asset matching card with its Edit button: the identifiers, most reliable first, from 1. Serial number to 7. Hostname, then the source of each field, from Operating system to Device user, each with its order of sources."}
 
 **Identifiers, most reliable first** lists, by default, the **Serial number**, **Cloud resource ID**, **Repository**, **Device ID**, **MAC address**, **FQDN** and **Hostname**. Two records with different values of an earlier identifier never merge on a later one. The IP address never merges by itself.
 
@@ -171,6 +174,8 @@ The **Asset matching** card, under the syncs table, sets which identifier merges
 | **Criticality** | OpenCRQ, **Typed by a person**, OpenAEV, OpenCTI, **Any other source** |
 | **Internet facing** | OpenAEV, OpenCRQ, **Typed by a person**, **Any other source** |
 | **Category**, **Subcategory** | **Typed by a person**, OpenAEV, OpenCRQ, OpenCTI, **Endpoint manager**, **EDR**, **Any other source** |
+| **Asset owner** | **Typed by a person**, OpenAEV, OpenCRQ, OpenCTI, **Any other source** |
+| **Device user** | **Endpoint manager**, **EDR**, **Any other source** |
 
 For a code repository, GitHub or GitLab comes first for **Internet facing**, then **Typed by a person**, OpenAEV and OpenCRQ. The source control knows whether the repository is public or archived, so a scan that sees nothing does not override it.
 
@@ -178,11 +183,11 @@ The environment, the group, the description and the business service are set by 
 
 To change the matching, click **Edit** on the card. Turn each identifier on or off with its switch, and move the identifiers and the sources up or down. An identifier turned off shows "(never merges)". Keep at least one identifier on, or every record stays an asset of its own. **Reset to the defaults** restores the orders above. Save: the next sync merges with the new rules, and the card shows **Changed from the defaults**.
 
-### Map the owners a source suggests
+### Map the CTEM owners a source suggests
 
-A source can name an owner for an asset or an asset group, as text. When that text matches the email of an account or the name of a team, XTM One takes it as the owner. Otherwise, administrators find the row in **Suggested owners to map**, at the bottom of the **Inventory sources** page, shown only while it lists rows.
+A source can name a CTEM owner for an asset or an asset group, as text. When that text matches the email of an account or the name of a team, XTM One takes it as the CTEM owner. Otherwise, administrators find the row in **Suggested CTEM owners to map**, at the bottom of the **Inventory sources** page, shown only while it lists rows.
 
-Each row gives the **Asset or group**, the **Suggested owner** and "Suggested by" its source. Pick a team or a person in **Set owner**: the owner is set on the asset or the group, and the suggestion leaves the list. Select rows to dismiss them, or to restore dismissed ones. With nothing left, the card says "No suggested owner to map."
+Each row gives the **Asset or group**, the **Suggested CTEM owner** and "Suggested by" its source. Pick the team or the person it stands for in **Set CTEM owner**: it becomes the CTEM owner of the asset or the group, and the suggestion leaves the list. Select rows to dismiss them, or to restore dismissed ones. With nothing left, the card says "No suggested CTEM owner to map."
 
 ## Choose where a broad case is validated
 
@@ -206,9 +211,9 @@ An agent can also propose a change of these groups. XTM One refuses a group that
 :::example[Grand Meridian maps its Paris data center]
 Grand Meridian Hotels runs the property management and booking systems of every hotel from its Paris data center. Hélène Marchetti, its CISO, opens :menu[CTEM > Inventory], where the Paris data center edge gateway is already listed.
 
-On **Asset groups**, she adds "Paris data center", **High**, **Production**, and picks the SOC team as its **Owner**. On **Assets**, she puts the edge gateway in the group Paris data center, and adds the Property management database, a **Host** of criticality **Very high**, not internet-facing, in the group Paris data center. She also adds the Madrid VPN gateway and the Guest Wi-Fi controller.
+On **Asset groups**, she adds "Paris data center", **High**, **Production**, and picks the SOC team as its **CTEM owner**. On **Assets**, she puts the edge gateway in the group Paris data center, and adds the Property management database, a **Host** of criticality **Very high**, not internet-facing, in the group Paris data center. She also adds the Madrid VPN gateway and the Guest Wi-Fi controller.
 
-The page of the group now lists its two assets. Both read the owner SOC, "Inherited from Paris data center": a case on either of them names the SOC to act. With its criticality, **Very high**, a signal on the property management database passes the scope gate.
+The page of the group now lists its two assets. Both read the CTEM owner SOC, "Inherited from Paris data center": a case on either of them names the SOC to act. With its criticality, **Very high**, a signal on the property management database passes the scope gate.
 :::
 
 ## What's next

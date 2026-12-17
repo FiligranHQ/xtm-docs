@@ -144,6 +144,15 @@ The `issuer` is the public URL of XTM One, such as `https://xtm-one.example.com`
 
 If the assistant answers but every action on a platform's data is refused, look for the reason in the logs of that platform. XTM One signs a token for each of these actions, and the platform checks it: OpenAEV refuses it with `401`, OpenCTI with an `AUTH_REQUIRED` error.
 
+OpenCTI logs the reason at the `warn` level, which the `APP__APP_LOGS__LOGS_LEVEL=error` of xtm-docker hides. Set `warn` on the `opencti` service in `docker-compose.override.yml`, above the `# Pinned versions` line, run `docker compose up -d opencti`, then try the action again:
+
+```yaml
+services:
+  opencti:
+    environment:
+      - APP__APP_LOGS__LOGS_LEVEL=warn
+```
+
 :::only{opencti=">=7.260811"}
 OpenCTI logs the reason under `Error resolving user by JWT`:
 

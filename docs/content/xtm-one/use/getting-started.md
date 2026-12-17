@@ -36,12 +36,13 @@ You land on **Home**, the home dashboard. When no OpenCTI or OpenAEV instance is
 
 ## Step 2: Find your way around
 
-The left navigation reads from top to bottom like a sentence: the agents you talk to and how they work together, what they produce, what they are made of and act through. A group, such as **Orchestration** or **Work**, opens a page of cards when you click its name, and unfolds its entries with its arrow.
+The left navigation reads from top to bottom like a sentence: the agents you talk to and how they work together, what they produce, what they are made of and act through. A group, such as **Orchestration** or **Work**, opens a page of cards when you click its name, and unfolds its entries with its arrow. **CTEM** has no page of cards: its name only unfolds its entries.
 
 | Entry | What you do there | Read |
 | --- | --- | --- |
 | :menu[Home] | See the exposure posture of the XTM platform and what agents did lately | [Read the home dashboard](/xtm-one/use/dashboard/) |
 | :menu[Chat] | Ask an agent in plain language | [Get answers from an agent in the chat](/xtm-one/use/chat/) |
+| :menu[CTEM] | **Cases** (the fixes that close your exposures), **Signals** (the signals, their sources and the findings they report) and **Inventory** (the assets and software of your organization). In XTM One mode, for administrators and roles with a CTEM capability | [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/), [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/), [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/) |
 | :menu[Orchestration] | **Agents** (open an agent: its instructions, tools, assignments and activity), **Fleets** (agents that run as a team), **Agentic Flow** (how agents hand work to each other, and what runs when) and, for administrators, **Intents** (which agent answers each AI feature) | [Create an agent](/xtm-one/build/agents/), [Run agents as a team with fleets](/xtm-one/build/fleets/), [Follow how agents hand work to each other](/xtm-one/use/agentic-flow/) |
 | :menu[Work] | **Tasks** (the work items of agents and people, the **Value** of the agents' work, and the workspaces), **Operations** (the runs), **Presentations** (the decks) and **Files** (everything agents produced or received) | [Review what agents did](/xtm-one/use/work-history/), [Measure what your agents' work is worth](/xtm-one/use/value/) |
 | :menu[Agent Studio] | What agents know and say: knowledge, prompts, templates, skills | [What agents are made of](/xtm-one/concepts/agents/) |
@@ -60,7 +61,7 @@ Press `Ctrl K` (`Cmd K` on a Mac), or `/` outside a text field, to place the cur
 ## Step 3: Ask your first question
 
 :::steps
-1. Open :menu[Chat]. The **General Assistant** is selected, unless you chose another default agent in your profile.
+1. Open :menu[Chat]. The **CTEM Assistant**, which stands in for the General Assistant, is selected, unless you chose another default agent in your profile.
 2. Click **New conversation**.
 3. Type a question about your own work, and send it.
 4. Read the answer as the agent writes it. When it used tools (a search in OpenCTI, a knowledge base), the answer says what it found where.
@@ -73,11 +74,11 @@ Each answer counts as one agentic execution of your quota: the lightning icon of
 :::steps
 1. Open :menu[Work > Operations]. The **Executions** tab lists the runs of the agents you can see: the work agents did on their own, on a schedule or on an event.
 2. Open :menu[Work > Files]: the files you attached and those the agents produced are listed there, wherever they were made.
-3. Back on :menu[Home], **Live Activity** shows the latest runs as they happen.
+3. Back on :menu[Home], click **Customize**, then **Add a widget** and **Live Activity**, then **Done**: the command center leaves **Live Activity** out by default. It shows the latest runs as they happen.
 :::
 
 :::example[Camille's first question to XTM One]
-On 12 April 2026, Camille Roux, CTI analyst at Grand Meridian Hotels, signs in to `https://xtm-one.grand-meridian.example` with her company account. She opens :menu[Chat], keeps the **General Assistant**, clicks **New conversation** and asks:
+On 12 April 2026, Camille Roux, CTI analyst at Grand Meridian Hotels, signs in to `https://xtm-one.grand-meridian.example` with her company account. She opens :menu[Chat], keeps the **CTEM Assistant**, clicks **New conversation** and asks:
 
 > What does OpenCTI know about the intrusion set Velvet Harbor? Give me the three techniques it used against hotels in January 2026.
 

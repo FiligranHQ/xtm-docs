@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [executive, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-15
 ---
 
 A primary asset is what your business cannot lose, such as a booking platform or the guest data. Its page lists the assets of the inventory linked to it directly, the members of the asset groups linked to it, and the open cases that reach it. An asset that joins a group only by its membership rule is not listed. Read it to see what an exposure puts at risk, or what a fix protects.
@@ -36,7 +36,7 @@ A primary asset of XTM One can come from several sources at once: a person types
 - **Name.** The name a person gave wins over the name of a platform. A platform that renames its record keeps the same primary asset.
 - **Source.** The **Source** column of the **Business** tab names every source of the primary asset, and its filter counts the primary asset under each. The **Source** of its page names one: the first record a person, an import, the API or an agent wrote, else the first record.
 
-OpenCRQ works both ways. An inbound sync brings in the primary assets of OpenCRQ, and a primary asset whose name matches exactly one of them is that primary asset. An outbound sync creates in OpenCRQ the primary assets that no platform holds and whose name OpenCRQ does not already carry: their name, business service, and the four security needs at their criticality. It updates and deletes only the primary assets it created, and the inbound sync never brings them back. To set up either sync, see [Feed the inventory from your platforms](/xtm-one/use/ctem-inventory/#feed-the-inventory-from-your-platforms).
+OpenCRQ works both ways. An inbound sync brings in the primary assets of OpenCRQ, and a primary asset whose name matches exactly one of them is that primary asset. An outbound sync creates in OpenCRQ the primary assets that its filters keep, that no platform holds and whose name OpenCRQ does not already carry: their name, business service, and the four security needs at their criticality. It updates and deletes only the primary assets it created, and the inbound sync never brings them back. To set up either sync, see [Feed the inventory from your platforms](/xtm-one/use/ctem-inventory/#feed-the-inventory-from-your-platforms).
 
 ## Read the supporting assets
 
@@ -61,7 +61,7 @@ The section says "No asset of the inventory supports this primary asset yet." wh
 
 A person links the assets and asset groups that the primary asset runs on: their links read **Entered by hand**. The OpenCRQ sync adds its own, as **Rule** or **OpenCRQ**. A person's choice wins: a synced link that a person removes stays removed, and the sync never adds it back.
 
-The sync reads every primary asset and every supporting asset of OpenCRQ, whatever their number. It links each supporting asset to the inventory asset that carries its OpenCRQ identifier, whatever source synced that asset. Otherwise, it looks for the name, hostname or FQDN that OpenCRQ gives. A supporting asset that names no asset of the inventory, or several, gets no link. Import the source that holds it, merge the assets, or link it by hand.
+The sync reads the supporting assets of the primary assets that come from OpenCRQ, up to 5,000 links per sync. It links each supporting asset to the inventory asset that carries its OpenCRQ identifier, whatever source synced that asset. Otherwise, it looks for the name, hostname or FQDN that OpenCRQ gives. A supporting asset that names no asset of the inventory, or several, gets no link. Import the source that holds it, merge the assets, or link it by hand.
 
 A sync that stops at 5,000 links removes none. Otherwise, a link that OpenCRQ no longer lists leaves the page at the next sync.
 
@@ -69,7 +69,7 @@ A sync that stops at 5,000 links removes none. Otherwise, a link that OpenCRQ no
 
 The **Open cases** section lists the cases that are not resolved and of which an issue reaches the primary asset. Each row gives the **Case**, its **State**, **Priority** and **Due** date. Click a row to open the case. A [copy made for a demo](/xtm-one/use/ctem-cases/#copy-a-case-for-a-demo) is never listed, even for an administrator.
 
-A case reaches the primary asset only through an asset whose exposure is proven, such as a verified running version. An asset that only matches by name, CPE or operating system family is a possible exposure: it does not bring the case here.
+A case opened from a signal reaches the primary assets that its decision recorded. A case that holds an issue of OpenCTI or OpenAEV reaches every primary asset that the inventory links reach from the issue's product or assets. A match by name, Common Platform Enumeration (CPE) or operating system family counts too: a case listed here can be a possible exposure, not a proven one.
 
 With none, the section says "No open case reaches this primary asset." To see how a case ties a signal to the primary assets, see [How cases are built](/xtm-one/use/ctem-cases/#how-cases-are-built).
 

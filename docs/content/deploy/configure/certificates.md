@@ -78,7 +78,7 @@ It lists `internal-ca.pem`.
 :::
 :::
 :::tab[OpenCRQ]
-OpenCRQ runs on Node.js too, and reads extra CAs from the file named by `NODE_EXTRA_CA_CERTS` on the `opencrq` service. Its worker processes inherit the variable, so one setting covers the HTTPS calls of every process. These are its calls to XTM One, at `XTM_ONE__URL`, and to OpenCTI and OpenAEV, at the URLs of their connectors.
+OpenCRQ runs on Node.js too, and reads extra CAs from the file named by `NODE_EXTRA_CA_CERTS` on the `opencrq` service. Its worker processes inherit the variable, so one setting covers the HTTPS calls of every process. These are its calls to XTM One, at `XTM_ONE__URL`, and to OpenCTI and OpenAEV, at the URLs of their connectors. They also include the services it syncs from, such as Microsoft Graph, Drata and the CVE sources. The variable adds your CA to the public CAs, so these calls keep working.
 
 In xtm-docker, these calls use plain HTTP on the network of the stack, such as `http://xtm-one:4000`. Your CA matters once one of these addresses is an `https://` one it signed. Without it, those calls fail on the certificate, and OpenCRQ shows **XTM One cannot be reached.** for its registration.
 
@@ -96,7 +96,7 @@ services:
 - A path Node.js cannot read makes it log `Ignoring extra certs from` with the path at start. The calls then fail as if the variable were unset.
 :::
 :::tab[XTM One]
-XTM One runs on Python and ignores `NODE_EXTRA_CA_CERTS`. Its HTTPS calls, such as those to OpenCRQ at `OPENCRQ_API_URL`, read the CA bundle named by `SSL_CERT_FILE`, or the folder named by `SSL_CERT_DIR`. Either replaces its default bundle of public CAs instead of adding to it.
+XTM One runs on Python and ignores `NODE_EXTRA_CA_CERTS`. Most of its HTTPS calls, such as those to OpenCRQ at `OPENCRQ_API_URL`, read the CA bundle named by `SSL_CERT_FILE`, or the folder named by `SSL_CERT_DIR`. Either replaces its default bundle of public CAs instead of adding to it. A few calls ignore both and trust only that default bundle: the calls to XTM Hub and to Supabase, and the **Test connection** of a custom integration. So does the fetch of the metadata document that an MCP client, such as VS Code, names when it signs in to XTM One.
 
 In xtm-docker, XTM One calls OpenCRQ in plain HTTP, at `http://opencrq:3002`. Your CA matters once such an address is an `https://` one it signed. Build one file that holds a bundle of public CAs followed by your CA, so that the calls to public services keep working. Set it on both `xtm-one` and `xtm-one-worker`:
 

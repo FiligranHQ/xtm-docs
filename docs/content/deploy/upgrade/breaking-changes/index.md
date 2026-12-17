@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -267,6 +267,10 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Object storage on RustFS in the module's Compose file](#xtm-one-1-261215-2) | | 1.261215.2 |
+| [The worker pauses its claims near its memory limit](#xtm-one-1-261215-2) | | 1.261215.2 |
+| [Asset owner and device user instead of `owner`](#xtm-one-1-261215-1) | | 1.261215.1 |
+| [Findings pushes read every open finding](#xtm-one-1-261215-0) | | 1.261215.0 |
 | [Former forms of the API refused](#xtm-one-1-261214-0) | | 1.261214.0 |
 | [Organization context API split by domain](#xtm-one-1-261214-0) | | 1.261214.0 |
 | [A2A in protocol version 1.0 only](#xtm-one-1-261214-0) | | 1.261214.0 |
@@ -299,6 +303,65 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [New OpenSandbox images](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
+
+### XTM One 1.261215.2
+
+**Object storage on RustFS in the module's Compose file.** No schema migration. This concerns every deployment that runs the Docker Compose file of the module, which runs XTM One on its own host. That includes one whose `S3_ENDPOINT` points to AWS S3 or another provider. xtm-docker already runs its own `rustfs` service, and the Helm chart is unchanged: nothing to do there. In that file, the object storage runs `docker.io/rustfs/rustfs:1.0.7` instead of Silo, `docker.io/pgsty/silo:latest`:
+
+- The service and its container are named `rustfs`, instead of `minio`, and the default `S3_ENDPOINT` is `rustfs:9000`. The network alias `minio` keeps an `S3_ENDPOINT` of `minio:9000` working.
+- The `minio-data` volume and the `S3_*` settings stay. RustFS runs in the region of `S3_REGION`, `us-east-1` when it is empty, and refuses a bucket of another region.
+- RustFS runs as the user `10001`, and does not start on a `minio-data` volume that Silo or MinIO wrote.
+- `platform` and the workers wait for `rustfs` to be healthy, even when `S3_ENDPOINT` points to another provider, whose bucket the release does not touch.
+
+Before you start the new release:
+
+1. Keep a copy of the current `docker-compose.yml` and of your override files: going back needs them.
+2. Stop the stack with the current files: `docker compose down`, with your usual `-p` and every `-f` file. It keeps the volumes, and a backup of a running storage is not consistent.
+3. Find the volume of the storage, `<project>_minio-data`, with `docker volume ls`. When it holds no bucket, because `S3_ENDPOINT` always pointed elsewhere, remove it with `docker volume rm`. That command fails while a container uses the volume, even a stopped one.
+4. When it holds a bucket, back the volume up. Then move the data as the [RustFS migration guide](https://rustfs.com/blog/migrating-from-minio-to-rustfs-a-technical-guide/) describes: it copies the buckets to a new volume with `mc mirror`. The copy keeps the current version of each object only, and you create the users and policies again. Then copy the buckets back into the emptied `minio-data`, or mount the new volume on `/data` of `rustfs` from an override file.
+5. Before any command with the new file, rename to `rustfs` each `minio:` entry and each `depends_on` on `minio` of your override files. A partial `minio:` entry, without `image:`, makes Compose refuse the whole project. A complete one runs a second storage that also answers to `minio`, and files can go to the wrong storage. Rename it, and remove its `image:` or point it to your mirror of `rustfs/rustfs:1.0.7`.
+6. Start with your usual command, the same `-p` and every `-f` file, and `--remove-orphans`, such as `docker compose up -d --remove-orphans`. It removes the container of the former `minio` service. Otherwise that container keeps running next to `rustfs`, both answer to `minio`, and files can go to the former storage. The option also removes the containers of any other Compose file started under the same project name.
+
+To mount the new volume instead of `minio-data`, declare it in the override file as an external volume, under its exact name: `xtm-one-rustfs-data` in this example. Otherwise Compose adds the project name to it, and mounts a new, empty volume:
+
+```yaml
+services:
+  rustfs:
+    volumes:
+      - xtm-one-rustfs-data:/data
+volumes:
+  xtm-one-rustfs-data:
+    external: true
+```
+
+Starting RustFS on the former volume after giving it to the user `10001` is outside the support scope of RustFS. Filigran tested it with RustFS 1.0.7 on data that Silo wrote, on a single node, with the same `S3_ACCESS_KEY` and `S3_SECRET_KEY`. Data that MinIO itself wrote, and objects the server encrypted, need the copy.
+
+The move is one way. To go back, stop the stack, empty the volume, and restore the backup into it. Then put back both copies of step 1 and the image tags of the previous release, and run `docker compose up -d --remove-orphans`. Putting back only a `minio` service gives an invalid project. Without the copies, take the files of your release from its git tag, the public tags starting at 1.261117.2.
+
+The development stack, `docker-compose.dev.yml`, keeps its files in a new `rustfs-dev` volume, without those of the former `minio-dev` volume. Its host ports move to `DEV_S3_PORT` and `DEV_S3_CONSOLE_PORT`, and it reads `DEV_SILO_PORT` and `DEV_SILO_CONSOLE_PORT` when these are unset. Before the first `make up` or `make start` of this release, run `make down ARGS=--remove-orphans`. Then remove the former volume with `docker volume rm <project>_minio-dev` once you no longer need its files. When missing attachments get in the way, `make reset` deletes the development database, Redis and bucket.
+
+**The worker pauses its claims near its memory limit.** No migration. The worker of XTM One reads its container's memory limit from the cgroup. Above `WORKER_MEMORY_SOFT_LIMIT_PERCENT` of it, `70` by default, it claims no new job or run, until its memory falls below `WORKER_MEMORY_RESUME_PERCENT`, `60`. What runs keeps running, and queued work waits, never dropped:
+
+- A worker without a memory limit never pauses. xtm-docker and the module's Compose file set none on the worker, so nothing changes there. On Kubernetes, a worker above 70% of its limit now stops claiming: raise its limit, or set `WORKER_MEMORY_SOFT_LIMIT_PERCENT=0` to turn the pause off.
+- After a start, the worker claims the assignment runs one slot first, then up to all its slots over `WORKER_CLAIM_RAMP_SECONDS`, `120`. The runs a stopped worker left resume a few at a time. `0` claims them all at once.
+- The pause logs a `WARNING` that starts with `Worker memory at`, and the resume an `INFO` that starts with `Worker memory back to`.
+
+Platform Health adds the **Worker restarting** check, which warns on more than 3 worker starts in an hour or a stop without the shutdown step. See [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit).
+
+### XTM One 1.261215.1
+
+**Asset owner and device user instead of `owner`.** The migration `a5583assetown01` splits the former `owner` field of the CTEM assets in two, data only. The text moves to `device_user` on an asset record of an endpoint source, `intune`, `tanium`, `defender`, `crowdstrike` or `sentinelone`, and to `asset_owner` on the others. A merged asset follows the source whose value won the field. The migration also deletes the suggested owners that OpenCRQ or OpenAEV echoed back and nobody mapped to a user or a group. The CTEM owner, a platform user or team, stays the only one that routes a case. Update the scripts and the agent instructions that read `owner`:
+
+- The asset lists under `/api/v1/inventory` answer `asset_owner` and `device_user` instead of `owner`, and filter on both. `POST /api/v1/inventory/assets/lookup` answers `asset_owner` instead of `owner`. The detail of an asset adds `people`: its asset owner and device user, each with `name` and `identity`.
+- The `aggregate_inventory` tool of agents refuses `group_by` `owner`: group by `asset_owner` or `device_user`.
+- A write that still sends `owner` is accepted, and lands on `asset_owner`, or on `device_user` for an endpoint source. The CSV import reads the `asset_owner` and `device_user` columns, and still reads `owner` as the asset owner.
+- The pushes carry the asset owner only, never the device user: `x_opencti_owner` to OpenCTI, `ownerName` to OpenCRQ.
+
+The record keeps its `owner` column, so the previous release still runs on the migrated database. A downgrade writes the text back to `owner`, the asset owner first, but does not bring the deleted suggestions back. See [Read everything known about an asset](/xtm-one/use/ctem-asset/).
+
+### XTM One 1.261215.0
+
+**Findings pushes read every open finding.** No migration. The findings pushes to OpenCTI, OpenCRQ and OpenAEV read every open finding the sync selects, page by page, until their read budget of 600 seconds. Before, they stopped at 20,000 findings for OpenCTI and 50,000 for OpenCRQ and OpenAEV. A read cut by the budget resumes at the next run where it stopped, and withdraws nothing. On a platform with many findings, give the worker memory headroom before you upgrade, and watch the first full run of the signals destinations.
 
 ### XTM One 1.261214.0
 

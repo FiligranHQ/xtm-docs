@@ -47,7 +47,7 @@ Every `execute_schedule` seconds, XTM Composer fetches the integration instances
 | No container | Pulls the image and creates the container, and starts it when the requested state is started. It reports the instance as stopped, then as started at the next pass once the container runs |
 | The requested state is started and the container is stopped | Starts it |
 | The requested state is stopped and the container runs | Stops it |
-| The configuration hash of the instance differs from the one of the container | Pulls the image, then removes the container and creates it again with the new configuration |
+| The configuration hash of the instance differs from the one of the container | Pulls the image, then removes the container and creates it again with the new configuration. On Kubernetes, it patches the Deployment instead, and Kubernetes rolls out a new pod |
 | The container runs | Reports its health, its restart count and its start date. Each instance reports every 30 seconds, and at once when it was never reported, has just started, was recreated or restarted. To OpenAEV, it also reports the `sha256:` digest of the image the container runs, and how the previous container ended |
 | The container runs on a moving tag, and `manager.image_update_interval` seconds have passed, 600 by default | Reads the digest the tag points to in the registry, and redeploys the instance when it changed: see [When the tag points to a new image](#when-the-tag-points-to-a-new-image) |
 | `logs_schedule` seconds have passed, 10 by default | Sends the latest lines of its logs to the platform: see [What the logs show](#what-the-logs-show) |

@@ -179,7 +179,7 @@ Because the administrator's password follows `.env` at every start, `.env` gives
 | Variable | Default | What to know |
 | --- | --- | --- |
 | `BASE_URL` | `http://localhost:4000` in the module | The public URL people open. It builds the links of emails and of single sign-on, and it is the issuer of every token XTM One signs for OpenCTI, OpenAEV and OpenCRQ: set the same value on both containers, as xtm-docker does |
-| `FRONTEND_URL` | `http://localhost:4000` in the module, whatever `BASE_URL` is | Where the browser comes back after a single sign-on. Set it to the value of `BASE_URL`, as xtm-docker does. Mail clients load the images of XTM One's emails from it, under `/email-assets/` |
+| `FRONTEND_URL` | `http://localhost:4000` in the module, whatever `BASE_URL` is | Where the browser comes back after a single sign-on. Set it to the value of `BASE_URL`, as xtm-docker does. Mail clients load the images of XTM One's emails from it, under `/email-assets/`. The links to a CTEM case and to its assets in the tickets XTM One writes start with it too; under `BASE_PATH`, XTM One adds the path when `FRONTEND_URL` does not end with it |
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1` | The proxies XTM One trusts, on `xtm-one`: an address, a CIDR network or a comma-separated list. It reads the client address from `X-Forwarded-For` and the scheme from `X-Forwarded-Proto` only on requests from them |
 | `TRUST_PROXY_HEADERS` | `false` | Trusts the forwarded headers from any peer, and takes the leftmost `X-Forwarded-For` value, which a client can write. Leave it off and use `FORWARDED_ALLOW_IPS` |
 | `BASE_PATH`, `BASE_PATH_MODE` | None, `auto` | Serve XTM One under a path, such as `/xtm-one`. `BASE_URL` and `FRONTEND_URL` then end with the same path |
@@ -442,8 +442,11 @@ services:
 | `MAX_CONCURRENT_RUNS` | `10` | The assignment runs in parallel |
 | `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | `15`, `10` | The PostgreSQL connections of each process |
 | `BACKGROUND_WORK_IN_WORKER` | `true` | Where the CTEM passes and the scheduled syncs of the CTEM inventory, those of **Inventory sources**, run, on both containers. `true`: in the worker, off the processes that answer people; the web processes take them over only while no worker has signalled it is alive for 3 minutes. `false` keeps them in the web processes |
+| `WORKER_MEMORY_SOFT_LIMIT_PERCENT` | `70` | On `xtm-one-worker`: the share of the container's memory limit above which the worker claims no new background job or assignment run. What runs keeps running, and queued work waits, never dropped. `0` turns the pause off |
+| `WORKER_MEMORY_RESUME_PERCENT` | `60` | The share of the memory limit below which a paused worker claims work again. A value above `WORKER_MEMORY_SOFT_LIMIT_PERCENT` counts as that value |
+| `WORKER_CLAIM_RAMP_SECONDS` | `120` | For this many seconds after it starts, the worker claims assignment runs one slot first, then more as the time passes, up to all its slots. The runs a stopped worker left are then resumed a few at a time. `0` claims them all at once |
 
-Every process opens its own pools: `DB_POOL_SIZE` plus `DB_MAX_OVERFLOW` connections, and up to 10 more for the traces of agent runs, so 35 with the defaults. Count every web process and every worker replica against `max_connections` of PostgreSQL, which xtm-docker sets to `200` for XTM One, OpenAEV and OpenCRQ together, OpenAEV taking up to 20 and OpenCRQ about 50 at peak. With the defaults, XTM One takes up to 105: 35 for each of its 2 web processes and its worker.
+Every process opens its own pools: `DB_POOL_SIZE` plus `DB_MAX_OVERFLOW` connections, up to 10 more for the traces of agent runs, 4 for recording the signals of the CTEM sources (`CTEM_SIGNAL_INTAKE_DB_POOL_SIZE`) and, in a web process, 1 for the readiness check, so 40 with the defaults. Count every web process and every worker replica against `max_connections` of PostgreSQL, which xtm-docker sets to `200` for XTM One, OpenAEV and OpenCRQ together, OpenAEV taking up to 20 and OpenCRQ about 50 at peak. With the defaults, XTM One takes up to 119: 40 for each of its 2 web processes and 39 for its worker.
 
 To add worker replicas, set `deploy.replicas` on `xtm-one-worker` in `docker-compose.override.yml`, and count each one in the connections.
 
@@ -475,8 +478,24 @@ services:
     command: ["postgres", "-c", "max_connections=300"]
 ```
 
-With 4 web processes and one worker, XTM One takes up to 175 connections, OpenAEV 20 and OpenCRQ about 50: 245, above the `200` xtm-docker sets, so `max_connections` goes to `300`; a lower `DB_POOL_SIZE` is the other way. After `docker compose up -d`, Hélène Marchetti invites Paul Garnier from **Administration** > **Users and groups**, and his invitation arrives from `XTM One <xtm-one@grand-meridian.example>`.
+With 4 web processes and one worker, XTM One takes up to 199 connections, OpenAEV 20 and OpenCRQ about 50: about 270, above the `200` xtm-docker sets, so `max_connections` goes to `300`; a lower `DB_POOL_SIZE` is the other way. After `docker compose up -d`, Hélène Marchetti invites Paul Garnier from **Administration** > **Users and groups**, and his invitation arrives from `XTM One <xtm-one@grand-meridian.example>`.
 :::
+
+## Keep the worker under its memory limit
+
+The worker of XTM One reads its container's memory limit from the cgroup, and counts the memory the container uses without the file cache the kernel can reclaim. Above `WORKER_MEMORY_SOFT_LIMIT_PERCENT` of that limit, it logs `Worker memory at` with the figures in MiB, and claims nothing new until the memory falls below `WORKER_MEMORY_RESUME_PERCENT`. It then logs `Worker memory back to`. Without a memory limit, the worker never pauses: xtm-docker sets none on `xtm-one-worker`, so the pause stays off until you give the container one. The claim ramp after a start applies with or without a limit. The three variables are in [Size the platform and the worker](#size-the-platform-and-the-worker).
+
+A worker container killed at its limit stops without its shutdown step. At its next start, the worker logs `stopped without its shutdown step (OOMKilled or killed)`, with the share of memory it last reported. It recognizes its previous container by its host name, `HOSTNAME`, which a container keeps when Docker or Kubernetes restarts it. :menu[Administration > Platform Health] then reports **Worker restarting**, on more than 3 starts in an hour or on one such stop: see [Review what Platform Health finds and proposes for your agents](/xtm-one/administer/platform-health/). Give the worker more memory, or lower `WORKER_MEMORY_SOFT_LIMIT_PERCENT` so that it stops taking work sooner.
+
+To give `xtm-one-worker` a memory limit in xtm-docker, add to `docker-compose.override.yml`, then run `docker compose up -d`:
+
+```yaml
+services:
+  xtm-one-worker:
+    mem_limit: 4g
+```
+
+With this limit and the defaults, the worker stops claiming new work at 2.8 GiB, and claims again under 2.4 GiB.
 
 ## Where the data is
 

@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 ---
 
 The configuration of :menu[CTEM > Cases] holds the settings every case follows: how cases are prioritized, routed and synced with your ticketing. Every person who sees the cases reads it, and admins edit it. Its **Response** tab sets who owns a new case, who decides when the owner cannot, and where each ticket opens.
@@ -14,7 +14,7 @@ The configuration of :menu[CTEM > Cases] holds the settings every case follows: 
 
 - To read the configuration, you need **View CTEM cases**. To edit it, you need the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - To open tickets, [connect a Jira, ServiceNow or GitHub integration](/xtm-one/build/integrations/) to XTM One. Without one, the cases stay in XTM One.
-- Set the owners of your assets and asset groups in :menu[CTEM > Inventory]: they route the cases first. See [Its owner](/xtm-one/use/ctem-asset/#its-owner).
+- Set the CTEM owners of your assets and asset groups in :menu[CTEM > Inventory]: they route the cases first. The asset owner and the device user of an asset never route a case. See [Its CTEM owner](/xtm-one/use/ctem-asset/#its-ctem-owner).
 
 ## Open the cases configuration
 
@@ -23,7 +23,7 @@ The configuration of :menu[CTEM > Cases] holds the settings every case follows: 
 2. Click **Configuration**. The page opens on the **Exposure policy** tab.
 3. Click **Response** to set the routing and the tickets.
 
-::screenshot{id=xtm-one-ctem-cases-configuration-response alt="The Response tab of the cases configuration for Hélène Marchetti: Case owner routing with one open case routed by its asset group owner and CTEM Operators as the CTEM decider, Decision routing with no fallback, and Tickets behaviors with only the Default, not configured."}
+::screenshot{id=xtm-one-ctem-cases-configuration-response alt="The Response tab of the cases configuration for Hélène Marchetti: Case owner routing with one open case routed by the CTEM owner of its asset group and CTEM Operators as the CTEM decider, Decision routing with no fallback, and Tickets behaviors with only the Default, not configured."}
 :::
 
 **Back to Cases** returns to the list. Each tab has its own address, so a link opens the tab it names. A link to the former risk page of the organization profile opens **Validation & Risk**, and a link to its ticketing card opens **Response**.
@@ -40,14 +40,14 @@ The configuration of the cases spreads over three tabs:
 
 The **Case owner routing** card of the **Response** tab lists the steps that give a new case its owner. The case takes the owner of the first step that finds one:
 
-1. **Asset group owner**: the owner that most affected assets of the case share. Each asset brings the owner set on it, else the owner of its smallest owned asset group. On a tie, the owner of the most critical asset wins.
-2. **Primary asset owner**: a primary asset gives no owner. This step counts only the open cases that an earlier version routed this way.
+1. **CTEM owner of the asset group**: the CTEM owner that most affected assets of the case share. Each asset brings the CTEM owner set on it, else the CTEM owner of its smallest owned asset group. On a tie, the CTEM owner of the most critical asset wins.
+2. **CTEM owner of the primary asset**: a primary asset gives no owner. This step counts only the open cases that an earlier version routed this way.
 3. **Default case owner**: the team or person set on this card.
 4. **CTEM decider**: the active members of the groups whose role carries **Decide on CTEM cases**. When only one such group has an active member, that group owns the case as a team. Otherwise, the oldest account among these members gets it, or the oldest active admin when no group decides.
 
 When no step finds an owner, the case stays **Unassigned**. Each step counts the open cases it routed. The last line counts the open cases a person assigned, and those with no routed owner.
 
-A case keeps the owner a person set or cleared. The sweep of the cases routes the other open cases again, without notifying anyone. The **History** of a case records an owner only when the sweep changes it. See [Who owns a case](/xtm-one/use/ctem-cases/#who-owns-a-case).
+A case keeps the owner a person set or cleared, and the owner the CTEM owners of its assets gave it. When the CTEM owners or the default case owner change, the sweep of the cases routes again the open cases a fallback routed, without notifying anyone. A case the sweep finds no owner for keeps its owner. The **History** of a case records the sweep when it changes the owner, or the step that gives it. See [Who owns a case](/xtm-one/use/ctem-cases/#who-owns-a-case).
 
 To set the default case owner:
 
@@ -62,14 +62,14 @@ The open cases that a fallback routed move to the new owner at the next sweep of
 
 ## Choose who decides when the owner cannot
 
-Every decision card of a case goes to its owner. The **Decision routing** card of the **Response** tab lists who gets each card, in this order:
+The remediation decision of a case goes to its owner. The **Decision routing** card of the **Response** tab lists who gets it, in this order:
 
 1. **Case owner**: the owner of the case. When a team owns it, every member gets the card, and the first answer decides.
 2. **Owning team deciders**: when the owner cannot decide, the members of the owning team who decide.
 3. **Decision fallback**: else the person or team set on this card.
 4. **CTEM Operators**: else the groups whose role carries **Decide on CTEM cases** and that have an active member.
 
-An owner cannot decide without **Decide on CTEM cases**: the case then shows **Owner can't decide**. When the owner of a case changes, its pending cards move to the new owner. An owner an admin set stays when the routing runs again. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+An owner cannot decide without **Decide on CTEM cases**: the case then shows **Owner can't decide**. When the owner of a case changes, its pending remediation decision moves to the new owner, unless it already moved in the last 30 minutes. When nobody can take it, it stays where it is. An owner an admin set stays when the routing runs again. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 
 To set the decision fallback:
 
@@ -77,7 +77,7 @@ To set the decision fallback:
 1. On **Decision routing**, click **Edit**.
 2. In **Decision fallback**, type in **Search a team that decides or a person**. Only the teams that decide are listed.
 3. To leave it empty, pick **None: the CTEM Operators decide**.
-4. Click **Save**. The next decision card follows it.
+4. Click **Save**. The next remediation decision follows it.
 :::
 
 A person or team that loses the right to decide is skipped.
@@ -86,11 +86,22 @@ A person or team that loses the right to decide is skipped.
 
 The **Tickets behaviors** card of the **Response** tab sets where the ticket of a case opens and how it behaves. It holds the Default behavior, then at most one behavior per team. The table gives the **Name**, **Integration**, **Project**, **Default assignee** and **Record type** of each behavior, with a search and a CSV export.
 
-XTM One routes each asset of a case to the behavior of the team that owns the asset. When that team has no behavior with an integration, the asset goes to the Default. A case opens one ticket per behavior, never one per asset:
+XTM One routes each asset of a case to the behavior of the team that is its CTEM owner. When that team has no behavior with an integration, or a person or nobody is the CTEM owner, the asset goes to the behavior of the team that owns the case, else to the Default. A case opens one ticket per behavior, never one per asset:
 
-- The ticket lists its affected assets by owner. Over 50 assets, it attaches them as a CSV file.
-- A case with no asset takes the Default.
+- Once a team has a behavior with an integration, the ticket lists its affected assets by CTEM owner, and each asset the inventory holds links to its asset page. Over 50 assets, it attaches them as a CSV file.
+- A case with no asset takes the behavior of the team that owns the case, else the Default.
 - The Default starts empty: its **Name** shows **Not configured** and its **Integration** reads **None: cases stay in XTM One**. Its assets open no ticket.
+
+An agent can move the ticket of a case to the behavior of another team: it opens the ticket there, then cancels the former one with a comment that points to the new one. It can also link to a case a ticket written outside XTM One, from its address or its key. The ticket gets a comment that names the case and, in Jira and GitHub, the labels of its behavior. Either way, the case keeps that ticket with that team, and the routing never moves it back. A ticket an agent records on a case by its key joins, at the next sync, the behavior of the case that uses its integration, and stays there too.
+
+The ticket takes the title of its case, and the severity goes to its priority. Its text reads the same in GitHub, as Markdown, in Jira, as formatted text, and in ServiceNow, as plain text:
+
+- A first line gives the severity, the due date when the ticket has one, and the trigger of the case, in words.
+- The sections "Why", "Steps", "Affected assets", "Done when" and "Links" follow. "Steps" gives the fix, the conditions your organization sets before applying it, and the remediation steps approved at the Mobilize gate. "Done when" reads "The fix is applied on every affected asset; XTM One re-tests it and closes the case."
+- "Links" holds "Open the case in XTM One". This link and the links to the assets start with the `FRONTEND_URL` of the deployment: see [Public URL and reverse proxy](/deploy/configure/xtm-one/#public-url-and-reverse-proxy).
+- The last line gives the XTM One reference, the correlation the sync finds the ticket by.
+
+An open ticket that XTM One opened in the former layout is rewritten once in this one at its next sync. A ticket linked from outside XTM One keeps its text.
 
 To add or change a behavior:
 
@@ -110,7 +121,7 @@ On save, XTM One checks the project with the credential of the integration. A pr
 
 - **Case reopened**: **Reopen the same ticket**, the default, **Open a linked ticket**, or **Reopen nothing, note it on the case**.
 - **Record type**: the Jira issue type, **Task** by default, or the ServiceNow table: `incident`, the default, `change_request` or `problem`.
-- **Priority by severity**: the priority of the tickets of P1, P2 and P3 cases. By default, Highest, High and Medium in Jira, and 1, 2 and 3 in ServiceNow.
+- **Priority for P1 cases**, **Priority for P2 cases** and **Priority for P3 cases**: the priority of the tickets of each severity. By default, Highest, High and Medium in Jira, and 1, 2 and 3 in ServiceNow. GitHub issues carry no priority. A case with no severity from the CTEM loop takes the severity of the priority its page shows: P1 for **Critical**, P2 for **High**, P3 for **Medium** and **Low**. Its ticket then gives the severity followed by "(default policy)".
 - **Labels**: the labels each ticket carries.
 - **Status mapping**: **Map a status** ties a status of the ticketing system to **Open**, **In progress**, **Done** or **Cancelled**.
 - **Resolution mapping**, for Jira: **Map a resolution** ties a Jira resolution to a status. Left empty, Won't Do, Cancelled, Declined and Duplicate mean cancelled.
@@ -119,25 +130,27 @@ On save, XTM One checks the project with the credential of the integration. A pr
 - **Due date from the SLA**, on by default: the ticket is due on the SLA of the case.
 - **Lead after a breached SLA**: the business days, 0 to 30, given to a ticket opened once the SLA of its case is past. The default is 2.
 
+The SLA only sets the due date of the ticket: a due date that passes asks nobody for a decision. While a case waits on its tickets, the CTEM loop asks its owner only on a new fact: a ticket closed, reopened or cancelled, an exposure that grows, a new exploitation, or a re-test that failed after the ticket closed. A ticket left unchanged for 7 days while the exposure is not reduced brings one decision at most, and the answer to keep waiting asks again 7 days later.
+
 **Ticket eligibility** applies to the tickets that agents open. A device left off a ticket stays on the case:
 
 - **Devices seen within**: the number of days since an inventory source last saw the device. Left empty, there is no limit.
-- **Owner account enabled**: leaves off a device whose primary user account is disabled.
+- **Owner account enabled**: leaves off a device whose person has only inactive or disabled identities in the inventory. XTM One takes its device user, else its asset owner, and looks for the identities of that name. A device with no such identity stays on.
 - **Managed devices only**: leaves off a device the inventory reads unmanaged or personal.
 - **Remediation steps required**: keeps for a person a ticket with no remediation step.
 
 To remove the behavior of a team, click **Delete** on its row, then confirm. The cases of that team take the Default, and this cannot be undone. The Default is never deleted.
 
 :::example[Grand Meridian Hotels routes its CTEM cases]
-Hélène Marchetti, the CISO of Grand Meridian Hotels, opens the **Response** tab. The open gateway case belongs to the SOC team, the owner of the asset group Paris data center. **CTEM decider** names the group CTEM Operators, the only group that decides.
+Hélène Marchetti, the CISO of Grand Meridian Hotels, opens the **Response** tab. The open gateway case belongs to the SOC team, the CTEM owner of the asset group Paris data center. **CTEM decider** names the group CTEM Operators, the only group that decides.
 
-She sets the SOC team as **Default case owner**: a case on assets without an owner now goes to the SOC rather than to the CTEM Operators. She then picks herself as **Decision fallback**. A card that the SOC team cannot decide reaches her before the CTEM Operators.
+She sets the SOC team as **Default case owner**: a case on assets without a CTEM owner now goes to the SOC rather than to the CTEM Operators. She then picks herself as **Decision fallback**. A card that the SOC team cannot decide reaches her before the CTEM Operators.
 
-The Default behavior stays empty until Grand Meridian connects its Jira. Hélène then edits it with that Jira and the project `SEC`, and maps P1 cases to Blocker in **Priority by severity**.
+The Default behavior stays empty until Grand Meridian connects its Jira. Hélène then edits it with that Jira and the project `SEC`, and types Blocker in **Priority for P1 cases**.
 :::
 
 ## What's next
 
 - [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/): follow the cases this configuration routes.
 - [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem): give the right to decide to a group.
-- [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/): set the owners of your assets and asset groups.
+- [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/): set the CTEM owners of your assets and asset groups.

@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [executive, soc-manager, cti-lead]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 migrated_from:
   - xtm-one:/usage/home-dashboard/
 ---
@@ -94,6 +94,13 @@ Hover a column to read every figure. A stage with no connected module gives a li
 
 Click a column to open the stage's page. Its header gives the **Stage score** and the score in your **Organization** context, with **Back to Command Center**. **History** draws the scores over **30 days** or **90 days**. The **AI assessment** is the stage analyst agent's reading of the stage. When AI can run, it is written again on your visit once it is more than 7 days old, marked **Out of date** meanwhile. Opening the dashboard does the same for every covered stage. **Refresh** writes it now, and **Follow up in chat** continues it in a conversation. The stage analysts are members of the CTEM loop fleet: while that fleet is paused, or the stage's analyst agent is turned off, the assessment is not written again, and the one on screen stays.
 
+When a case of a CTEM fleet closes, the CTEM loop fleet writes again the assessment of each stage the case changed, at most once an hour per stage:
+
+- a new or re-scored exposure changes **Discovery** and **Prioritization**, and a new asset changes **Scoping**;
+- a test run changes **Validation**, and a fix, a ticket or a rule deployed changes **Remediation**.
+
+The analysts of **Validation** and **Remediation** read the case themselves first, and state it as of that read. What the case records, such as a run or a decision, wins over what they were told of it.
+
 A refresh of the stage assessment can fail on your access to a module: OpenCTI or OpenAEV refused your account while it read the stage, and it could not score it. The stage page then keeps the earlier assessment, without **Out of date**, and a line above it says why:
 
 - your account lacks a permission in the module named, when the module answered that the action is forbidden: ask an administrator of that module;
@@ -101,7 +108,7 @@ A refresh of the stage assessment can fail on your access to a module: OpenCTI o
 
 A stage card added with **Add a widget** says the same in a shorter line, such as "Last refresh failed: sign in to OpenAEV once, then regenerate."
 
-The last column, **Governance & Risk**, sets your exposure posture against its target. It gives the two scores of the posture, measured and in your organization context, their change, and the posture target of the organization profile, or "No posture target yet". Once an OpenCRQ instance is registered, **Open in OpenCRQ** opens it, for the risk priced in money. Click the column to open the **Governance & Risk** page: see [Follow your exposure posture against its target](/xtm-one/use/governance/). The **Governance & Risk** card that **Add a widget** offers on its own gives **Open Governance & Risk**, and **Open in OpenCRQ**, or **Connect OpenCRQ** while no OpenCRQ instance is registered.
+The last column, **Governance & Risk**, sets your exposure posture against its target. It gives the two scores of the posture, measured and in your organization context, their change, and the posture target of the organization profile, or "No posture target yet". Once an OpenCRQ instance is registered, **Open in OpenCRQ** opens it, for the risk priced in money. While the posture has a measured score but none in your organization context, the column offers **Add organization context** instead. Click the column to open the **Governance & Risk** page: see [Follow your exposure posture against its target](/xtm-one/use/governance/). The **Governance & Risk** card that **Add a widget** offers on its own gives **Open Governance & Risk**, and **Open in OpenCRQ**, or **Connect OpenCRQ** while no OpenCRQ instance is registered.
 
 ## Read your briefing
 
@@ -133,7 +140,7 @@ A bar above the rows splits the queue by source, each with its count: **Posture*
 
 The button of a row opens what to act on: the waiting work items, the executions, the page of its stage, or the connection steps. **Triage**, on the known-exploited row, opens the **Prioritization** stage, beside the top exposures. **Review**, on a failed expectation, opens the **Validation** stage, with the failed expectations per type and their simulations. Three rows show; **Show all** opens the others. The queue leaves the briefing's next steps to the briefing. With nothing to act on, it says "No recommended action yet".
 
-When the **Software** tab of :menu[CTEM > Inventory] lists software, the known-exploited row counts only the known-exploited vulnerabilities of the listed software that OpenCTI knows: when OpenCTI knows none of it, the count is 0 and the row does not show. Its reason names the products of your software it affects, up to three, in the order of the list. With no software listed, it counts every known-exploited vulnerability in OpenCTI.
+When the **Software** tab of :menu[CTEM > Inventory] lists software, the known-exploited row counts only the known-exploited vulnerabilities of the listed software that OpenCTI knows: when OpenCTI knows none of it, the count is 0 and the row does not show. Its reason names up to three products of your software that OpenCTI knows, in the order of the list. With no software listed, it counts every known-exploited vulnerability in OpenCTI.
 
 **Ask AI**, on the rows of what the connected modules found and on the setup rows, opens the chat with the row in the composer. The message gives the row's title, why it is there, its stage, and asks the agent for step-by-step guidance. Read it, then send it yourself. **Ask AI** is not offered when AI cannot run.
 
@@ -152,7 +159,7 @@ While none of these rows is tailored to the organization profile, **These action
 
 The "i" beside the title, **How the exposure funnel is counted**, gives these definitions. **By source**, the default, **By lens** and **By signal type** split the band of the funnel by the source, the lens or the signal type of the signals: hover a band to read its count. Click a stage to open :menu[CTEM > Signals] on the signals it counts. The funnel ends on the **Open cases**, split into those **Waiting for decision** and those in work, with the closed cases beside: these count cases, not signals, since several signals share one case. Click one to open the list of cases. With no signal yet, the funnel keeps its stages, each at 0, around a dashed outline, and its header reads **No signal yet** with **Connect a signal source**, which opens the **Sources** tab of **Signals configuration**. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/).
 
-**Number tiles**, under the briefing, gives four figures, each with its context and its change against the period before. Click a tile to open the list it counts:
+**Number tiles**, under the briefing, gives four figures, each with its context. **New signals in scope (72 h)** and **Cases resolved since yesterday** also give their change against the period before. Click a tile to open the list it counts:
 
 | Tile | What it counts |
 | --- | --- |
@@ -180,7 +187,7 @@ The widget ends with the open cases, then **In a case**: the vulnerabilities an 
 
 ## Read the coverage and the stats
 
-**Stats and coverage** groups three tiles, over the period of the context:
+**Stats and coverage** groups three tiles. **Change over the period** follows the period of the context, or the widget's own:
 
 | Tile | What it gives |
 | --- | --- |
@@ -201,7 +208,7 @@ In **Cyber**, while **Known-exploited** is not tailored to your software, **Thes
 | **Fleets** | The runs of the fleets, only when a fleet ran in the period |
 | **Outcomes** | What a run produced: the actions it took, a digest published |
 
-Click a point to open its run. When a lane holds more than three points on one day, they become a count: click it to list them, then **Open run** on one. **All executions** opens every run: see [Review what agents did](/xtm-one/use/work-history/).
+Click the point of a run, or of what it produced, to open the run; a point of **Modules** gives its details on hover. When a lane holds more than three points on one day, they become a count: click it to list them, then **Open run** on one. **All executions** opens every run: see [Review what agents did](/xtm-one/use/work-history/).
 
 **Fleets**, at the bottom, follows the fleets, teams of AI agents: how many show, their runs over 7 days and the share that succeeded. A fleet that is on gets a tile:
 

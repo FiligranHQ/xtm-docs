@@ -32,7 +32,7 @@ The other platforms an organization can plug in, endpoint managers, EDR, a CMDB,
 
 ## What you need
 
-- **XTM One** in XTM One mode, with an administrator account to open Settings and the **Sources** page of the inventory. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
+- **XTM One** in XTM One mode, with an administrator account to open Settings and to add syncs on the **Inventory sources** page; every reader of the inventory can read that page. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
 - **The platforms to feed the inventory**, connected as integrations with the account of the administrator who sets up the syncs: a sync reads a platform as that person. See [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
 - **OpenCRQ** connected, for the primary assets and the business services.
 
@@ -48,13 +48,13 @@ The money the loop weighs sits in the cases configuration: open :menu[CTEM > Cas
 
 ### The sources say where the inventory comes from
 
-Open :menu[CTEM > Inventory] and click **Sources**. The **Sources and syncs** table gives each source with the sections it feeds, its direction, who it runs as, its schedule, its last run and its next run. To follow the journey, read the table; never click **Run all syncs** from this walkthrough, which runs every enabled sync at once.
+Open :menu[CTEM > Inventory] and click **Configuration**: the **Inventory sources** page opens. The **Sources and syncs** table gives each source with the sections it feeds, its direction, who it runs as, its schedule, its last run and its next run. To follow the journey, read the table; never click **Run all syncs** from this walkthrough, which runs every enabled sync at once.
 
 **Add a sync** opens a wizard, with no AI in it: one section from one platform. Its first step chooses the direction, an import from a platform, or a push to a platform with XTM One as master where the platform supports it, and the section it feeds: assets, asset groups, software or primary assets. The next step lists the platforms an organization can plug in: endpoint managers, EDR, a CMDB, code hosts and the Filigran modules. Nothing is saved before **Import**, and rows typed by hand are kept; leaving the dialog saves nothing ([step 2](/xtm-one/use/ctem-inventory/)).
 
 ### Asset matching merges the records of several sources into one asset
 
-Under the table, the **Asset matching** card gives the **Identifiers, most reliable first**: the ordered list of the identifiers that merge two records into one asset, from the serial number down to the hostname. Two records with different values of an earlier identifier never merge on a later one, unless that identifier is the MAC address: it merges on a shared value and never blocks a merge. An administrator can still merge two records by hand. The IP address never merges by itself. **Source of each field** then says which source wins for each field ([step 2](/xtm-one/use/ctem-inventory/#choose-how-records-merge)).
+Under the table, the **Asset matching** card gives the **Identifiers, most reliable first**: the ordered list of the identifiers that merge two records into one asset, from the serial number down to the hostname. Two records with different values of an earlier identifier never merge on a later one, unless that identifier is the MAC address: it merges on a shared value and never blocks a merge. A shared MAC address still never merges two records that each hold a different serial number or device ID, such as two laptops that used the same dock, wherever these identifiers sit in the list. Two machines of one source with the same name stay two assets. An administrator can still merge two records by hand. The IP address never merges by itself. **Source of each field** then says which source wins for each field, the **Asset owner** and the **Device user** among them: the device user an endpoint manager reports comes before the one an EDR reports ([step 2](/xtm-one/use/ctem-inventory/#choose-how-records-merge)).
 
 ### The inventory says what you run
 
@@ -62,10 +62,12 @@ The tabs of :menu[CTEM > Inventory] each have their own address:
 
 | Tab | What it shows |
 | --- | --- |
-| **Assets** | One asset per real thing, with its category, criticality, exposure to the internet, owner and sources |
+| **Assets** | One asset per real thing, with its category, criticality, exposure to the internet, CTEM owner and sources. The **Asset owner** and **Device user** columns are hidden by default, and each is also a filter |
 | **Asset groups** | The groups of assets, such as a data center or a business unit, with their members |
 | **Software** | Every software the assets run; search a product to see its versions, the assets that run it and the sources that reported it |
 | **Business** | The primary assets and business services, with their criticality and the number of assets linked to them, read from OpenCRQ; the shipped products; the tracked organizations |
+
+Three people can be named on an asset, and only one of them routes the work. The **CTEM owner**, an account or a team of XTM One, is the one the cases of the asset name to act. The **Asset owner**, which a CMDB, OpenCRQ or a person names, and the **Device user**, which an endpoint manager or an EDR reports, are there for information. See [Its CTEM owner](/xtm-one/use/ctem-asset/#its-ctem-owner) and [Its asset owner and device user](/xtm-one/use/ctem-asset/#its-asset-owner-and-device-user).
 
 The rules the CTEM loop applies, the owned domains and the outside lens, the prioritization policy, the intelligence policy and the evidence health, sit on the **Exposure policy** tab of the cases configuration: open :menu[CTEM > Cases], then click **Configuration**.
 

@@ -54,14 +54,16 @@ XTM Composer always manages both OpenCTI and OpenAEV.
 
    The script rebuilds `.env` from `.env.sample`, and keeps the previous one in `.env.<date>.bak`. It keeps your value of every variable `.env.sample` lists, and renames the variables that changed name, such as `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` to `S3_ACCESS_KEY` and `S3_SECRET_KEY`. It draws fresh secrets for the variables it adds, those of the modules you did not run. It drops every other line: `XTM_COMPOSER_OPENCTI_ENABLE` and `XTM_COMPOSER_OPENAEV_ENABLE`, which turned XTM Composer off for one platform, `COMPOSE_PROFILES`, which listed the modules to start, and any variable of your own that `docker-compose.override.yml` reads: copy those back from the `.bak` file. The only profile left is `opensandbox`, which starts the OpenSandbox server of XTM One: if you run it, add `COMPOSE_PROFILES=opensandbox` to `.env` again.
 
-3. Check that the modules you did not run have your own secrets, not the values of `.env.sample`, and that `.env` has every variable of the current `.env.sample`.
+   The script needs the PostgreSQL volume of generation 0. If `docker volume ls` lists no volume ending in `pgsqlshareddata`, the script rebuilds `.env`, then stops at its step 2 with `pgsqlshareddata does not exist`. It then neither gives `s3data` to RustFS nor writes `XTM_STACK_GEN=1`: ask Filigran support before you go on.
+
+3. Check that no secret kept a value of `.env.sample`, and that `.env` has every variable of the current `.env.sample`. The script keeps every value of the previous `.env`, sample values included.
 
    ```bash
-   grep -E '^(OPENCTI|OPENAEV|OPENCRQ|XTM_ONE)_.*(PASSWORD|TOKEN|KEY|SALT)=' .env | grep -ic changeme
+   grep -E '^[A-Z0-9_]*(PASSWORD|_PASS|TOKEN|KEY|SALT)=' .env | grep -icE 'changeme|00000000-0000|xtm-default-registration-token'
    comm -23 <(grep -oE '^[A-Z0-9_]+=' .env.sample | sort) <(grep -oE '^[A-Z0-9_]+=' .env | sort)
    ```
 
-   The first command prints `0`. A value such as `ChangeMe`, `ChangeMe_UUIDv4` or `00000000-0000-0000-0000-000000000000` needs a fresh one: a UUID for the admin tokens and health check keys, a 32-byte base64 key for `OPENCTI_ENCRYPTION_KEY` (`openssl rand -base64 32`), and a long random string for the others (`openssl rand -hex 24`). The second command prints nothing. Set the public URL of each new platform too, as [Configure the stack](/deploy/install/docker-compose/#configure-the-stack) describes.
+   The first command prints `0`, `SMTP_PASSWORD` and `IMAP_PASSWORD` aside until you set your mail relay. A value such as `ChangeMe`, `ChangeMe_UUIDv4`, `00000000-0000-0000-0000-000000000000` or `xtm-default-registration-token` needs a fresh one: a UUID for the admin tokens and health check keys, a 32-byte base64 key for `OPENCTI_ENCRYPTION_KEY` (`openssl rand -base64 32`), and a long random string for the others (`openssl rand -hex 24`). PostgreSQL and RabbitMQ keep the password of their first start in their volume: if they already ran, change it in the service first, with `ALTER ROLE` or `rabbitmqctl change_password`, or the modules can no longer connect. The second command prints nothing. Set the public URL of each new platform too, as [Configure the stack](/deploy/install/docker-compose/#configure-the-stack) describes.
 
 4. Prepare the host for the services you did not run. If Elasticsearch did not run, raise `vm.max_map_count` to `1048576`, as [Prepare the host](/deploy/install/docker-compose/#prepare-the-host) does. If `docker-compose.override.yml` binds the published ports to the host itself, add the services that were not in it, such as `openaev` or `elasticsearch`, and rename a `minio` service of the file `rustfs`.
 
@@ -84,7 +86,7 @@ XTM Composer always manages both OpenCTI and OpenAEV.
    :::
 :::
 
-The new platforms then register with XTM One on their own when they start, with `PLATFORM_REGISTRATION_TOKEN`. Check their registration and the links between the modules, as [Connect the modules to each other](/deploy/configure/connect-modules/) describes.
+The new platforms then register with XTM One on their own when they start, with `PLATFORM_REGISTRATION_TOKEN`, unless `.env` still holds the published default `xtm-default-registration-token`. XTM One then refuses every new platform with HTTP 401, and keeps only the heartbeat of the platforms registered earlier. Set a random value first (`openssl rand -hex 32`): `docker compose up -d` gives it to XTM One and to every platform. Check their registration and the links between the modules, as [Connect the modules to each other](/deploy/configure/connect-modules/) describes.
 
 ## What happens to the data
 

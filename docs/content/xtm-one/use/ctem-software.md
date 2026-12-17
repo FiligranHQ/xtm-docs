@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-analyst, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-15
 ---
 
 The page of a software tells you where it runs: each of its versions, the assets it is installed on, and the software it depends on. When a vulnerability names a software, open its page to see which versions and assets it reaches.
@@ -28,7 +28,7 @@ The page of a software tells you where it runs: each of its versions, the assets
 
 **Back to Software** returns to the tab. If a link opens **Software not found**, no source reports the software since the last sync, or someone deleted it.
 
-The **CPE** fact gives the Common Platform Enumeration (CPE) name of the software, which XTM One matches against the software that OpenCTI relates to a vulnerability. Without a name, it says how far the name is resolved, such as **Not resolved**. A CPE set by an administrator, **Set by hand**, wins over the CPE that a source reports. The **Origin** is **Synced** or **Entered by hand**. The **Sources** name, with their logos, the integrations and the imports that report the software, such as Microsoft Intune or **SBOM**. A software no source reports reads **Entered by hand** there too.
+The **CPE** fact gives the Common Platform Enumeration (CPE) name of the software, which XTM One matches against the software that OpenCTI relates to a vulnerability. Without a name, it says how far the name is resolved, such as **Not resolved**. A CPE set by an administrator, **Set by hand**, wins over the CPE that a source reports. The **Origin** is **Synced** or **Entered by hand**. The **Sources** name, with their logos, the integrations and the imports that report the software, such as Microsoft Intune or **SBOM**. A source XTM One does not know shows a plain sources icon. A software no source reports reads **Entered by hand** there too.
 
 ## Read its versions and installs
 
@@ -43,11 +43,11 @@ The **CPE** fact gives the Common Platform Enumeration (CPE) name of the softwar
 
 A new vulnerability signal reaches the software of your inventory through the software that OpenCTI relates to its Common Vulnerabilities and Exposures (CVE) identifier, by name or by CPE. XTM One matches on three things:
 
-- **The product.** A name matches as a whole name, not as one of its words. The version that closes a name is not part of it, nor its repeat in brackets: `Google Chrome 105.0.5176.1 (105.0.5176.1)` names `Google Chrome`. A bare operating system or vendor name, such as `Windows`, `Linux` or `Microsoft`, names only itself: never `Windows Server` nor `Microsoft Excel`. A generic word, such as `Client` or `Agent`, names only a software of that exact name. An operating system release, such as `Windows 10`, never names a label that continues its number with a dotted version: Windows 11 also reports `10.0` builds, so `Windows 10` does not name `Windows 10.0.19041`. Nor does it name a software built for that system, such as an SDK, a runtime or a redistributable: XTM One reads the system from the operating system of the asset.
+- **The product.** A name matches as a whole name, not as one of its words. The version that closes a name is not part of it, nor its repeat in brackets: `Google Chrome 105.0.5176.1 (105.0.5176.1)` names `Google Chrome`. A build tag, `b` followed by four digits or more, is a version too: `ggml llama.cpp b3309 (b3309)` names `ggml llama.cpp`. A bare operating system or vendor name, such as `Windows`, `Linux` or `Microsoft`, names only itself: never `Windows Server` nor `Microsoft Excel`. A generic word, such as `Client` or `Agent`, names only a software of that exact name. An operating system release, such as `Windows 10`, never names a label that continues its number with a dotted version: Windows 11 also reports `10.0` builds, so `Windows 10` does not name `Windows 10.0.19041`. Nor does it name a software built for that system, such as an SDK, a runtime or a redistributable: XTM One reads the system from the operating system of the asset.
 - **The platform.** A software built for one operating system, by its CPE or its name (`Office for Windows`), never reaches an asset that reports another one. When either side is unknown, the match stands.
-- **The version.** An install verifies the version when it reports one: inside the version or range the CVE's software names, or below the CVE's fixed version when the CVE's software names no version, or only exact versions the install does not run. The fixed version comes from the signal, else from the software that remediates the vulnerability in OpenCTI, else from a course of action that names a version.
+- **The version.** An install verifies the version when it reports one: inside the version or range the CVE's software names, or below the CVE's fixed version when the CVE's software names no version, or only exact versions the install does not run. The fixed version comes from the signal, else from the software that remediates the vulnerability in OpenCTI, else from a course of action that names a version. An open vulnerability finding of an endpoint source, such as Microsoft Defender XDR, verifies the version too: on the same CVE and asset, it records a running version below the fix.
 
-A vulnerability that reaches assets by software name only, with no running version verified, opens no case. Its signal stops as **Unmatched**, with "Version not verified: matched on 1 asset by software name, no running version proven". It becomes a case once an asset reports the affected product with its version. A signal that names its asset, or whose source proves the exposure, keeps its path to a case.
+A vulnerability that reaches assets by software name only, with no running version verified, opens no case. Its signal stops as **Unmatched**, with "Version not verified: matched on 1 asset by software name, no running version proven". It becomes a case once an asset reports the affected product with its version. Each sync of an endpoint source, such as Microsoft Intune, decides these signals again, oldest first, for the products it reported with a running version: a signal on another product waits. A signal that names its asset, or whose source proves the exposure, keeps its path to a case.
 
 A vulnerability whose assets all run the product at or above its fixed version opens no case either. Its signal goes to **Discarded**, with "Not affected" and the number of assets. It becomes a case if an asset reports a version below the fix. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/#read-the-signals).
 
@@ -56,7 +56,7 @@ A vulnerability whose assets all run the product at or above its fixed version o
 A **Relevant new threat or actor** signal reaches the software of your inventory through the software names the threat lists, with the product and platform rules of a vulnerability, and two more:
 
 - **One word is not a name.** A one-word software of your inventory, such as `react` or `open`, never reaches a longer name the threat lists by one of its words, such as `React Server Components` or `NGINX Open Source`. A product word followed only by edition words still names the product: `nginx` reaches `NGINX Open Source`.
-- **No version, no case.** A threat that meets your software with no running version verified opens no case when its signal names no asset, group or repository, and no signal of another lens confirms it. Its signal stops as **Unmatched**, with "Version not verified: matched on 1 asset by software name, no running version proven".
+- **No version, no case.** A threat that meets your software with no running version verified opens no case when its signal names no asset, group or repository, and no signal of another lens confirms it. Its signal stops as **Unmatched**, with "Version not verified: matched on 1 asset by software name, no running version proven". A threat hunted for a priority intelligence requirement (PIR) is the exception: its case opens on the threat alone, its reach unproven.
 
 An asset the threat meets by a software name alone stays in the signal's record as a possible exposure, never one of the assets of its case.
 
