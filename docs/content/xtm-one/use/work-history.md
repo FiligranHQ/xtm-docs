@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, soc-manager, auditor]
 owner: docs-xtm-one
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-20
 migrated_from:
   - xtm-one:/usage/work-history/
 ---
@@ -143,7 +143,7 @@ Next to it, **Waiting for me** and **Stale** each give their count and keep thos
 
 Click a node to follow its chain: **Highlight** dims the rest, **Show only** hides it, and **Clear focus** goes back. A red border marks an item only a person can release, and a dashed border one outside your filters. The line under the graph counts the items, the links and the items waiting for a person. The graph draws up to 500 items. "No dependency to draw" means none of the filtered items waits for anything. Click the open button of an item node to open the item.
 
-**Waiting for me** gathers the decisions agents ask of you, and your own items that no agent owns and are past due. **Stale** lists the items that need a look, each badge saying why: **Past due**, **Never released** (it waits for a deployment the platform does not watch), **Reference quiet** (its pull request, issue or deployment has seen no activity for days) or **Quiet for a day** (taken or blocked, then quiet for over a day). **Scheduled** lists the actions people scheduled for later.
+**Waiting for me** gathers the decisions agents ask of you, and your own items that no agent owns and are past due. Such an item is a **Past due** row, its title under **Decision** and its due date under **Answer by**. It has nothing to answer: click it to open the item's page. **Stale** lists the items that need a look, each badge saying why: **Past due**, **Never released** (it waits for a deployment the platform does not watch), **Reference quiet** (its pull request, issue or deployment has seen no activity for days) or **Quiet for a day** (taken or blocked, then quiet for over a day). **Scheduled** lists the actions people scheduled for later.
 
 Each row gives the item's title, its status, its priority, its owner agent (the one expected to act on it, or "nobody"), and what it waits for, else its summary. Hover the title for the rest: the agent that created it, the chat or run it came from, the person it acts for, the agents its completion reaches (**Impacts**), the run or agent that holds it (**Held by**), its key and its dates. An agent, chat or run you cannot open is shown without its name. A badge says what will act on it:
 
@@ -179,7 +179,9 @@ On the remediation decision of a CTEM case, the option that accepts the risk ask
 
 You can also answer in your own conversation with the agent that owns the item: see [Answer a decision in your conversation with its agent](/xtm-one/use/chat/#answer-a-decision-in-your-conversation-with-its-agent).
 
-An answer waits when no enabled automation of the owner agent takes the item: when the agent's fleet is not enabled, after a factory reset for instance, or its listener is switched off. The toast then reads **Answer recorded, not applied yet**: "The automations of this work item's agent are off. Your answer is applied once its fleet is enabled." The item stays open with your answer, and a note in its **Details** says it is not applied yet. Once someone clicks **Enable fleet**, or resumes an assignment of that agent that takes its work items or listens to their changes, XTM One applies the answer, once. An answer still waiting after 15 minutes becomes one of the fleet's health findings: see [Act on the fleet's suggestions](/xtm-one/build/fleets/#act-on-the-fleet-s-suggestions).
+An answer reaches the owner agent even when none of its automations takes the item, its fleet not enabled after a factory reset for instance. XTM One then starts a run of that agent to apply the answer, as the person who answered. A dated note in the item's **Details** says so: "ANSWER SENT to" the agent, with the attempt. It starts 3 such runs at most for one answer, 10 minutes apart at least. An answer that no run applies after 2 minutes becomes one of the fleet's health findings, whose fix starts such a run: see [Act on the fleet's suggestions](/xtm-one/build/fleets/#act-on-the-fleet-s-suggestions).
+
+An answer waits only while the owner agent is disabled or deleted, or while the account that owns it is deactivated. A company-managed agent does not stop with its owner's account. The toast then reads **Answer recorded, not applied yet**, with why, such as "The account that owns" the agent "is deactivated. Your answer is applied once it is reactivated or the work item goes to another agent." The item stays open with your answer, and a note in its **Details** starts with "ANSWER NOT APPLIED YET". XTM One applies the answer, once, when the agent is enabled again, its owner's account is reactivated, or the item goes to another agent.
 
 Only an answer releases the item: no agent puts it back to work before someone answers, though an agent can still cancel it, complete it or keep it blocked. This does not limit what a person does with the item.
 
@@ -207,7 +209,7 @@ On an unfinished item, **Ask the agent** offers:
 
 **Re-check**, **It's solved** and **Do it** go straight to the item's agent, its owner agent or else the one that created it, with no chat. A note records it on the item, "Sent to" and the agent's name confirms it, and the agent records the outcome on the item. For ten minutes, or until the agent moves, the buttons say "Already sent, waiting for" the agent. While AI is switched off, all four buttons are greyed out. The row's menu sends **Ask the agent to re-check** and **Tell the agent it's solved** the same way.
 
-On an item that waits for your decision with options, the decision card is the answer. **It's solved** is greyed out: "This work item waits for your decision: choose one of its options on the decision card." From the row's menu, **Tell the agent it's solved** is refused with **Pick an option on the card**. **Do it** answers the decision with the option marked **Recommended**, which its hover names, and the agent then applies it: the toast reads "Answered:" with the option. Like an option clicked on the card, that answer waits while the agent's automations are off. Without a recommended option, **Do it** is greyed out too. **Re-check** still goes to the agent.
+On an item that waits for your decision with options, the decision card is the answer. **It's solved** is greyed out: "This work item waits for your decision: choose one of its options on the decision card." From the row's menu, **Tell the agent it's solved** is refused with **Pick an option on the card**. **Do it** answers the decision with the option marked **Recommended**, which its hover names, and the agent then applies it: the toast reads "Answered:" with the option. Like an option clicked on the card, that answer waits only while the owner agent is disabled or the account that owns it is deactivated. Without a recommended option, **Do it** is greyed out too. **Re-check** still goes to the agent.
 
 The hand actions say what they do to the owner agent, and **Mark done** and **Cancel work item** ask for confirmation and let you record why:
 

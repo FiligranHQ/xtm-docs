@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [executive, soc-manager, cti-lead]
 owner: docs-xtm-one
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-20
 migrated_from:
   - xtm-one:/usage/home-dashboard/
 ---
@@ -27,7 +27,7 @@ The top of the command center says which edition the platform runs, and each par
 
 Above it, notices say what waits for a person, and go away once it is done:
 
-- the work items waiting for you, naming the one waiting longest: **Review** opens it, or the **Waiting for me** view of :menu[Work > Tasks] when several wait;
+- the work items waiting for you, with their exact count. The notice lists the three waiting longest, one line each: the question the item asks, or its title, then the agent that owns it and the time since its last activity. Click a line to open its item and answer it there. **Review** opens the **Waiting for me** view of :menu[Work > Tasks], which lists every item the notice counts;
 - a missing default model or AI provider, with **Configure** or **Configure AI Models** for an administrator;
 - knowledge base documents that failed to index, or that are being indexed again, with **View Docs**;
 - the agents you may edit that hold a deprecated handover: a handover to an agent they no longer reach stays inactive until that agent is shared back. The notice names up to five agents, each linking to its page; **Review** opens the agent when there is one;
@@ -100,6 +100,8 @@ When a case of a CTEM fleet closes, the CTEM loop fleet writes again the assessm
 - a test run changes **Validation**, and a fix, a ticket or a rule deployed changes **Remediation**.
 
 The analyst of each of these stages reads the case itself first, and states it as of that read. What the case records, such as a run or a decision, wins over what they were told of it.
+
+The stage assessments and the briefing name a case by its title, never by an internal id. An id an analyst still writes reads as the title of its case when you may read the CTEM cases; otherwise it is removed from the sentence.
 
 A refresh of the stage assessment can fail on your access to a module: OpenCTI or OpenAEV refused your account while it read the stage, and it could not score it. The stage page then keeps the earlier assessment, without **Out of date**, and a line above it says why:
 

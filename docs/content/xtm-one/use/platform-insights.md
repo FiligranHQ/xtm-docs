@@ -28,7 +28,7 @@ migrated_from:
 
   Every answer says which of the three it served.
 
-Every tool of Platform Insights only reads: none asks for approval. Reading the audit log is itself recorded in the audit log, so looking at who did what leaves a trace of who looked.
+The tools of Platform Insights that read never ask for approval. A few tools of the suite change something, for administrators only: the platform AI settings, the storage purge, the OAuth defaults and the department of the usage already stored. Each change is recorded in the audit log, and on an agent that asks before running tools, these tools ask first. Reading the audit log is itself recorded in the audit log, so looking at who did what leaves a trace of who looked.
 
 ## Ask a question
 
@@ -67,7 +67,7 @@ The agent repeats the warnings that come with a figure, the same ones the dashbo
 
 Usage with no user of its own (an assignment run, a consulted agent, a webhook, a channel message) counts for the person behind it: whoever triggered the run, else the identity it runs as, else the assignment's owner; for a consulted agent, the person of the conversation; for a webhook or a bot, the agent's owner.
 
-Departments are set by an administrator, in :menu[Administration > Settings > Organization > Departments]: a person's department comes from their identity provider, else from the first group rule they match, else **Unassigned**. It is recorded when the usage happens: a person who changes team takes no past usage along.
+Departments are set by an administrator, in :menu[Administration > Settings > Organization > Departments]: a person's department comes from their identity provider, else from the first group rule they match, else **Unassigned**. Usage no person started (an assignment run nobody triggered, a webhook, a channel bot) counts instead for the **Cost department** of the agent, else of its fleet, else for the department of the agent's owner. The department is recorded when the usage happens: a person who changes team takes no past usage along, until an administrator applies the mapping to history again.
 
 ## Plan a budget
 

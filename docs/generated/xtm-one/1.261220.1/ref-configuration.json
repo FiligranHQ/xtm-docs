@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "1.261216.1",
-  "source": "XTM-One-Platform/xtm-one@53dc0ed: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "version": "1.261220.1",
+  "source": "XTM-One-Platform/xtm-one@ea26c66: backend/app/core/config.py, docs/docs/deployment/configuration.md",
   "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations** (or declared by the deployment in `XTM_INTEGRATIONS`), and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [
@@ -980,6 +980,15 @@
             "",
             "`600`",
             "Longest run, in seconds, of a queued worker job. Document processing has its own, longer bound."
+          ]
+        },
+        {
+          "key": "BACKGROUND_WORK_PROCESS",
+          "cells": [
+            "`BACKGROUND_WORK_PROCESS`",
+            "",
+            "`auto`",
+            "Where the worker runs its background work (the CTEM passes, the signal inbox drain, the scheduled syncs and its heartbeat): in child processes of its own, so that it no longer shares one Python interpreter with the agent jobs, or in the worker process. `auto`, the default, starts children only when the worker container has a CPU limit of 2 CPUs or more and, under a memory limit, room for at least two children, each process counting 512 MiB (1.5 GiB or more); with no CPU limit the work stays in the worker process. `on` always starts children, `off` never; any other value reads as `auto`. The worker then starts one child for the CTEM passes, the syncs and the heartbeat, and one inbox child per CPU beyond the first, 4 at most and fewer when the memory limit leaves no room. Each child opens its own database pool: count `DB_POOL_SIZE` plus `DB_MAX_OVERFLOW` once per process against your PostgreSQL's `max_connections`. A child that stops is started again after 5 seconds, doubling up to 5 minutes. xtm-docker sets neither this variable nor a CPU limit on `xtm-one-worker`, so its stack runs the work in the worker process."
           ]
         },
         {
@@ -2248,7 +2257,7 @@
             "`OPENSANDBOX_IMAGES`",
             "",
             "`python:docker.io/xtmone/sandbox-python:<version>,nodejs:docker.io/xtmone/sandbox-nodejs:<version>`",
-            "The container image of each kind of sandbox, as comma-separated `key:image` pairs, split on the first `:` of each entry so that an image with a registry port stays whole. XTM One defaults to the sandbox images published with the release, `docker.io/xtmone/sandbox-python:0.10` and `docker.io/xtmone/sandbox-nodejs:0.10`, published for `linux/amd64` only; xtm-docker does not pass it, so its stack runs those defaults. An override merges on top of the defaults, so overriding one key leaves the other on its default."
+            "The container image of each kind of sandbox, as comma-separated `key:image` pairs, split on the first `:` of each entry so that an image with a registry port stays whole. XTM One defaults to the sandbox images published with the release, `docker.io/xtmone/sandbox-python:0.13` and `docker.io/xtmone/sandbox-nodejs:0.13`, published for `linux/amd64` only; xtm-docker does not pass it, so its stack runs those defaults. An override merges on top of the defaults, so overriding one key leaves the other on its default."
           ]
         },
         {
@@ -3613,7 +3622,7 @@
             "`GC_POLICY_ENABLED`",
             "",
             "`true`",
-            "Bounds the pauses of Python's garbage collector in the platform and worker processes (`true` by default). The process freezes its startup memory, then the objects a slow collection kept, so later collections walk only what is new; the frozen memory is collected whole again every `GC_THAW_INTERVAL_SECONDS`. Set it to `false` to keep Python's own collector, which on a large inventory can stop a process for seconds."
+            "Bounds the pauses of Python's garbage collector in the platform and worker processes (`true` by default). The process freezes its startup memory, then the objects a slow collection kept, so later collections walk only what is new; the frozen memory is collected whole again every `GC_THAW_INTERVAL_SECONDS` in the platform, and under memory pressure only in the worker (`GC_WORKER_THAW_INTERVAL_SECONDS`). Set it to `false` to keep Python's own collector, which on a large inventory can stop a process for seconds."
           ]
         },
         {
@@ -3631,7 +3640,7 @@
             "`GC_FREEZE_AFTER_SECONDS`",
             "",
             "`0.1`",
-            "The CPU time, in seconds, past which a garbage collection freezes the objects it kept, so the next collections walk only what is new (0.1 by default, clamped between 0.01 and 10). Read while `GC_POLICY_ENABLED` is on."
+            "The CPU time, in seconds, past which a garbage collection freezes the objects it kept, so the next collections walk only what is new (0.1 by default, clamped between 0.01 and 10). Nothing is frozen while the container is near its memory limit, and a process with no thaw interval, such as the worker by default, freezes after a full collection only. Read while `GC_POLICY_ENABLED` is on."
           ]
         },
         {
@@ -3640,7 +3649,16 @@
             "`GC_THAW_INTERVAL_SECONDS`",
             "",
             "`1800`",
-            "How often, in seconds, at most, the frozen memory is collected whole again, to free what became garbage after it was frozen (1800, 30 minutes, by default, clamped between 0 and 86400); sooner when the container nears its memory limit. `0` does it under memory pressure only. It is the one long pause left, and the log reports what it reclaimed. Read while `GC_POLICY_ENABLED` is on."
+            "How often, in seconds, at most, the frozen memory is collected whole again, to free what became garbage after it was frozen (1800, 30 minutes, by default, clamped between 0 and 86400); sooner when the container nears its memory limit. `0` does it under memory pressure only. It is the one long pause left, and the log reports what it reclaimed. The worker reads `GC_WORKER_THAW_INTERVAL_SECONDS` instead. Read while `GC_POLICY_ENABLED` is on."
+          ]
+        },
+        {
+          "key": "GC_WORKER_THAW_INTERVAL_SECONDS",
+          "cells": [
+            "`GC_WORKER_THAW_INTERVAL_SECONDS`",
+            "",
+            "`0`",
+            "`GC_THAW_INTERVAL_SECONDS` for the worker and its background child processes: how often, in seconds, at most, they collect their frozen memory whole again (`0` by default, clamped between 0 and 86400). `0` does it under memory pressure only, since a whole collection of a large heap can stop the worker for seconds. Set an interval only when the worker's memory keeps growing between collections. Read while `GC_POLICY_ENABLED` is on."
           ]
         },
         {
@@ -5282,6 +5300,15 @@
             "",
             "",
             "How long, in hours, an open CTEM case may go without activity before it counts as stalled (6 by default; a value under 1 is raised to 1). A case with no open decision, no reminder set and no activity for that long gets a `stalled` event and raises `ctem_case.stalled`, and the fleet that owns it runs its loop again; the same case is raised at most once per window. The case sweep (`CTEM_CASE_SWEEP_SECONDS`) checks it, up to 100 cases each time."
+          ]
+        },
+        {
+          "key": "CTEM_RECHECK_HELD_OPEN_CAP",
+          "cells": [
+            "`CTEM_RECHECK_HELD_OPEN_CAP`",
+            "",
+            "",
+            "The most CTEM signals one inventory sync confirms, or joins to a case, when it decides again the watchlist signals held for scope (a primary asset below the policy, an unknown criticality, or below the scope threshold): 50 when unset. The held signals past it stay on the watchlist and the next sync goes on with them, so one sync never opens a wave of cases. `0` or a negative value removes the cap; a value that is not a whole number reads as 50."
           ]
         },
         {

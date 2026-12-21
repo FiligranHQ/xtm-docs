@@ -6,7 +6,7 @@ journey: govern-ai
 products: [xtm-one, opencti, openaev, opencrq]
 personas: [admin, executive, auditor]
 owner: docs-suite
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-20
 sidebar_position: 71
 ---
 
@@ -46,7 +46,7 @@ The story is the one of the step pages: in April 2026, after Velvet Harbor's fak
 
 ### Know what you are allowed to run
 
-XTM One went into Enterprise Edition as soon as Grand Meridian's OpenCTI, in Enterprise Edition, registered, under the included allowance of 30 agentic executions a day. When the SOC used it up by mid-morning, Hélène installed an XTM One license with OpenAEV and OpenCRQ as **Sub-Licenses**; Marc keeps it in `ENTERPRISE_LICENSE`, on the platform and the worker. See [Know what your edition brings](/xtm-one/administer/editions/).
+XTM One went into Enterprise Edition as soon as Grand Meridian's OpenCTI, in Enterprise Edition, registered, under the included allowance of 3,000 agentic executions a year, shared by the whole deployment, with no daily or monthly ceiling. After a month, :menu[Administration > Settings > Usage and quotas > Quotas] showed a third of it spent, mostly by the SOC: Hélène installed an XTM One license with OpenAEV and OpenCRQ as **Sub-Licenses**, and Marc keeps it in `ENTERPRISE_LICENSE`, on the platform and the worker. See [Know what your edition brings](/xtm-one/administer/editions/).
 
 ### Let only your people in, each with their team
 

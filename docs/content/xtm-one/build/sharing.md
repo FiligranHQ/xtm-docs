@@ -122,6 +122,8 @@ Julien Bernard builds **Escalation ticketer**, bound to `Jira SOC`, the Jira int
 
 :::xtm-one[Share from the chat]
 The General Assistant shares an agent for you: "share the Night shift triage agent with the SOC group, read-only". It names only people who already have an account, says who the agent is shared with afterwards, each group with its number of members, and takes access away at once when you ask.
+
+It shares an integration, a knowledge base, a prompt or a skill the same way, with people and groups, at **Read only** or **Can configure**. It also gives a resource to another person: an agent when its owner or an administrator asks, the others when an administrator asks. When it gives away an agent, an integration or a knowledge base, ask it to let the former owner keep access: they keep **Can configure**.
 :::
 
 ## What's next

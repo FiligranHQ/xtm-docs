@@ -96,7 +96,7 @@ services:
 - A path Node.js cannot read makes it log `Ignoring extra certs from` with the path at start. The calls then fail as if the variable were unset.
 :::
 :::tab[XTM One]
-XTM One runs on Python and ignores `NODE_EXTRA_CA_CERTS`. Most of its HTTPS calls, such as those to OpenCRQ at `OPENCRQ_API_URL`, read the CA bundle named by `SSL_CERT_FILE`, or the folder named by `SSL_CERT_DIR`. Either replaces its default bundle of public CAs instead of adding to it. A few calls ignore both and trust only that default bundle: the calls to XTM Hub and to Supabase, and the **Test connection** of a custom integration. So does the fetch of the metadata document that an MCP client, such as VS Code, names when it signs in to XTM One. So does the `web_fetch` of an AI agent that reads the preview of a service started in its sandbox workspace, an `https://` address when `OPENSANDBOX_PROTOCOL` is `https`.
+XTM One runs on Python and ignores `NODE_EXTRA_CA_CERTS`. Most of its HTTPS calls, such as those to OpenCRQ at `OPENCRQ_API_URL`, read the CA bundle named by `SSL_CERT_FILE`, or the folder named by `SSL_CERT_DIR`. Either replaces its default bundle of public CAs instead of adding to it. A few calls ignore both and trust only that default bundle: the calls to XTM Hub and to Supabase, the license requests of the agentic labs to `AGENTIC_LABS_LICENSING_URL`, and the **Test connection** of a custom integration. So does the fetch of the metadata document that an MCP client, such as VS Code, names when it signs in to XTM One. So does the `web_fetch` of an AI agent that reads the preview of a service started in its sandbox workspace, an `https://` address when `OPENSANDBOX_PROTOCOL` is `https`.
 
 In xtm-docker, XTM One calls OpenCRQ in plain HTTP, at `http://opencrq:3002`. Your CA matters once such an address is an `https://` one it signed. Build one file that holds a bundle of public CAs followed by your CA, so that the calls to public services keep working. Set it on both `xtm-one` and `xtm-one-worker`:
 
@@ -113,6 +113,8 @@ services:
     environment:
       - SSL_CERT_FILE=/opt/certs/ca-bundle.pem
 ```
+
+The XTM One images run as the user `1001`, in the group `0`, not as `root`: the files of `./certs` must be readable by that user or that group, such as with `chmod 644`.
 
 The web fetches of the AI agents have their own setting, `WEB_FETCH_TRUSTED_CA_CERTIFICATES`.
 :::

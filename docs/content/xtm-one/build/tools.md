@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, developer, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-20
 edition: ee
 migrated_from:
   - xtm-one:/usage/resources/tools/
@@ -39,6 +39,8 @@ A tool is an action an agent can take beyond writing text: fetch a web page, run
 | **Computer Use (Runners)** | Drive a computer enrolled with XTM One Desktop: see [Let agents act on a computer with XTM One Desktop](/xtm-one/build/runners/). |
 
 The list also shows **Platform Health**, the tools of the platform's built-in supervisor: they read its signals, cycles and digests and ask it to improve an agent or a flow. The tools of Platform Health's own agents (diagnosis, experiments and evaluations on sandbox copies, the Flow Lab, memory consolidation, module checks and improvement proposals) are internal: the Tools page, an agent's configuration and a chat never offer them, and their writes refuse any caller but Platform Health. See [Let Platform Health improve it](/xtm-one/build/agents/#let-platform-health-improve-it).
+
+On a platform started outside its XTM One mode, for example with `PLATFORM_MODE=copilot`, **Inventory and findings**, **Signals** and **CTEM** grant no function. The list leaves them out, and so do an agent's **Built-in Tools** card and the chat. An upgrade sends no notification about their new functions. An agent that already carries one of them shows it marked **Unavailable**, and it stays inactive: in edit mode, a click on its card removes it.
 
 Give an agent only the tools its job needs: every tool is something it can act through. When the wizard's **Tools** step is left empty, the agent starts with the platform's default tool set, which you can change on its page afterwards.
 
@@ -188,7 +190,7 @@ A rollback never erases anything: it copies the earlier version into a new one, 
 
 The rollback button shows to the people who can edit the tool, on any version but the active one. A tool synced from a repository or installed by a skill package has none: its content changes where it comes from.
 
-An administrator also sees, on each version, **Lock version** (or **Unlock version**) and **Delete version**. A locked version cannot be deleted, and the active version never can. By default XTM One keeps every version. A platform engineer bounds the history with `PROMPT_VERSION_RETENTION_COUNT`, the same limit as for prompts, personas and skills: past that number of versions per tool, the oldest unlocked ones are deleted.
+An administrator also sees, on each version, **Lock version** (or **Unlock version**) and **Delete version**. A locked version cannot be deleted, and the active version never can. By default XTM One keeps every version. A platform engineer bounds the history with `PROMPT_VERSION_RETENTION_COUNT`, the same limit as for prompts, personas and skills: past that number of unlocked versions per tool, the oldest unlocked ones are deleted. Locked versions do not count toward the limit and are always kept.
 
 :::example[Undo a change that broke the booking lookup]
 On a Monday morning, the **Night shift triage** agent answers that every booking named in an alert is unknown. Sophie Laurent opens `booking_lookup`, then **Versioning**. Version 3, saved on Friday by a colleague with the message `Read the new bookings endpoint`, is **Active**. She ticks versions 2 and 3 and clicks **Compare**: the **Tool diff** shows that the address of the booking API changed to one that does not exist.

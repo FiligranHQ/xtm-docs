@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-20
 migrated_from:
   - xtm-one:/usage/resources/integrations/
 ---
@@ -73,6 +73,30 @@ Filigran Flow signs people in with a code, and asks for no client ID or secret. 
 The status badge of each card on the list page tells you at a glance whether a connection is **Connected**, **Not tested**, **Pre-configured** but not authorized yet, **Not connected**, or in **Error**. An API key or a bot token entered at creation, replaced later, or entered when you switch the **Authentication mode** from OAuth, reads **Not tested** until someone clicks **Test connection**: the badge follows the credentials stored now, never the former mode's. A successful test turns it **Connected**, a failed one **Error**. Testing your own account of an integration whose members each connect theirs leaves the badge as it is. A provider's card shows the worst status of its integrations. **Re-authorization required** means its permissions changed, the service refused its token, or the account that signed in declined a permission on the consent screen. In that last case, the **Overview** tab lists the missing ones under **Requested scopes not granted**: the calls that need them fail until someone clicks **Re-authorize** and accepts all of them. An OAuth integration that holds no token reads **Not connected**, whatever was stored before.
 
 ::screenshot{id=xtm-one-build-integrations-list alt="The Installed section of the Integrations page: Filigran AI marked Preview, and OpenAEV, OpenCRQ and OpenCTI marked Certified, all four Connected, OpenCTI with its Events badge."}
+
+## Ask someone else to sign it in
+
+An OAuth integration acts with the account that signed it in. When that account belongs to someone else, such as the administrator of a service account, ask that person to sign it in. They get the sign-in, and nothing else of the integration. Only the integration's owner or an administrator asks.
+
+:::steps
+1. Open the integration's **Overview** tab. On an OAuth integration, the **Sign-in by someone else** card shows under the connection status.
+2. In **Person**, type at least 2 characters of a name or an email, and pick the person. Any active account can be named.
+3. Optionally, write what they need to know in **Message (optional)**, such as the account to sign in with. Their notification shows it.
+4. Click **Ask to sign in**. **Sign-in requested** confirms that they were notified with a link to the integration.
+:::
+
+Their link opens a page with the integration's name and a **Sign-in requested** card quoting your message. Nothing else of the integration shows: no tools, configuration, credentials, bindings or sharing. The person clicks **Connect** and signs in at the service with their own account. Someone who already uses the integration finds the same card on its **Overview**, and keeps their access once signed in.
+
+Once they are signed in:
+
+- The integration acts with their account, and keeps its owner: it stays yours, or company-managed. Everyone it is shared with, and every agent bound to it, acts with that account, as [Share it](#share-it) explains.
+- Their sign-in access ends, and you receive a notification that the integration is signed in. The [audit logs](/xtm-one/administer/audit-logs/) record the request and the sign-in.
+- XTM One raises the platform event **Integration signed in**, which an assignment's trigger can wait for.
+- The **Configuration** card reads that the integration is connected with their account, not its owner's. Its advice to reconnect is for an integration that changed hands: reconnecting replaces their account with yours.
+
+While the request waits, the card names the person and the date it lasts until, 7 days after the request. **Ask them again** sends them a new request, valid 7 days from then. **Cancel request**, confirmed with **Cancel request**, withdraws it: the person is told and loses the access. A new request replaces the pending one, and its person is told so. When a request expires, XTM One notifies the person and you.
+
+You can also ask the General Assistant in the chat, naming the integration and the person's email. It adds your message, keeps the request from 1 to 30 days, 7 by default, and cancels it when you ask.
 
 ## See what it gives an agent
 
@@ -145,7 +169,7 @@ XTM One reads the hub only while an enabled assignment reacts to these alerts, o
 
 ## Bind it to an agent
 
-Binding an integration to an agent requires the Enterprise Edition, as agents do.
+The agents that work with an integration need the Enterprise Edition. In the Community Edition, no agent can be created and none chats, but the integrations bound to an existing agent, such as a built-in assistant, stay editable.
 
 :::steps
 1. Open the agent, its **Configuration** tab, then **Tooling**.

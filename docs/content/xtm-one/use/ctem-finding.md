@@ -25,7 +25,7 @@ Every list of findings opens the page of a finding when you click its row:
 
 - The **Findings** section of [the page of an asset](/xtm-one/use/ctem-asset/#its-findings), and that of [an asset group](/xtm-one/use/ctem-inventory/#asset-groups), which gathers the findings of all its assets.
 - The **Findings** card of [the page of a source](/xtm-one/use/ctem-signals/#read-the-page-of-a-source), in **Signals configuration**.
-- The **Findings** section of [the page of a case](/xtm-one/use/ctem-cases/#read-a-case): the findings whose signal joined the case, the open ones first.
+- The **Assets** table of [the page of a case](/xtm-one/use/ctem-cases/#read-the-state-of-each-asset): click the state of an asset, then **Open the finding page** in **Finding on this device**. The link shows for each source whose finding XTM One holds.
 
 On the page of a finding, the menu keeps :menu[CTEM > Signals] highlighted. **Back** returns to the page you came from. Opened from a shared link, **Back** goes to the **Paths** tab of **Signals configuration**.
 
@@ -67,7 +67,7 @@ XTM One keeps each answer for 5 minutes: a finding pushed a moment ago can take 
 
 A link to a finding that XTM One no longer holds opens **Finding not found**: "This finding is gone: its source no longer reports it, or it was never read here." **Back** goes to the **Paths** tab of **Signals configuration**.
 
-XTM One deletes a finding that no trigger path and no destination used for 30 days, and that no integration reported for 30 days, unless it sits on an asset of your inventory. Administrators change these days: see [Choose the integrations XTM One reads findings from](/xtm-one/use/ctem-signals/#choose-the-integrations-xtm-one-reads-findings-from).
+XTM One deletes a finding that no trigger path and no destination used for 30 days, and that no integration reported for 30 days, unless it sits on an asset of your inventory. A platform engineer changes these days with `EXPOSURE_FINDINGS_UNUSED_RETENTION_DAYS`, where 0 keeps every finding: see the [configuration reference](/reference/xtm-one/configuration/).
 
 ## What's next
 

@@ -55,7 +55,7 @@ Each machine has its own permissions, on its card of the XTM One Desktop page (*
 - For shell commands, in **Restricted** mode:
   - **Allowed shell commands**: a command that matches one of them runs at once. With approval off, only these commands run; left empty, every command runs.
   - **Blocked shell commands**: a command containing one of these words is always refused. The block list wins over the allow list.
-  - **Require approval for shell commands**: any other command waits for a person, in the chat when it was asked from XTM One Desktop, otherwise on the XTM One Desktop page. **Approve & always allow** and **Reject & always block** on the page (**Always allow** and **Always block** in the chat) add the command to the matching list, so it never asks again.
+  - **Require approval for shell commands**: any other command waits for someone who manages the machine (the person who enrolled it, a person it is shared with at **Can configure**, an administrator for a company-managed one): in the chat when that person asked from XTM One Desktop, otherwise on the XTM One Desktop page. **Approve & always allow** and **Reject & always block** on the page (**Always allow** and **Always block** in the chat) add the command to the matching list, so it never asks again.
 - **Allowed paths**: file operations stay under these folders. Empty means no path restriction. A path that leads outside them through a link runs with a warning, unless an administrator turns on **Strict runner folder confinement** in :menu[Administration > Settings > Access and security > Security options].
 
 Revoking a machine (**Revoke** on its card, then confirm) cuts it off at once: its credential stops working, its queued commands end and its connection closes. Revoke a machine as soon as it is decommissioned. Uninstalling the app does not revoke it.
@@ -75,7 +75,7 @@ Each command shows in the conversation as a card: a shell command with its exit 
 
 ## Let an agent drive a browser on the machine
 
-With **Browser Control**, the agent drives a real browser window on the machine: it opens pages, clicks, types, and takes screenshots that show the browser and the signed-in account. The runner opens that browser itself: the program the `CHROME` environment variable names, otherwise the first Chrome, Edge or Chromium installed whose policy allows remote debugging (`RemoteDebuggingAllowed`).
+With **Browser Control**, the agent drives a real browser window on the machine: it opens pages, clicks, points at a menu or a tooltip that opens on hover, types, and takes screenshots that show the browser and the signed-in account. The runner opens that browser itself: the program the `CHROME` environment variable names, otherwise the first Chrome, Edge or Chromium installed whose policy allows remote debugging (`RemoteDebuggingAllowed`).
 
 The browser runs on a profile of the runner's own for each person, never on your everyday profile, and opens no DevTools port that another program could reach. Its window says that automated software controls it. The first time a task needs a session, sign in to the application in that window: the profile keeps your sign-ins from one launch to the next, so your later chats and scheduled tasks find you signed in. On a shared or company-managed machine, another person's agents get a profile of their own and never drive yours.
 
@@ -94,6 +94,8 @@ To let agents drive a browser you started yourself instead:
 Any program on the machine can drive that browser through its port while it runs, which is why the setting is off by default. The runner never closes a browser you started. On a headless runner, the setting is `attach_browser` in its `config.json`.
 
 A runner set up before the setting existed keeps attaching to its browser on a server, on a machine with no display, or when it runs as root. Elsewhere, it moves to its own browser when it updates: sign in once in the new window, or turn on **Use a browser I started** to keep yours.
+
+Each browser action has a time limit: 30 seconds, one minute to open a page, a minute and a half to type. An action that outruns it fails, and the runner frees the tab for the next command: it dismisses a dialog the page left open and stops the page's script, and the agent is told to check the page with a screenshot before it tries again. When the tab still does not answer, the runner lets go of the browser: the next command connects again to a browser you started, or opens the runner's own browser again, still signed in but without the pages it had open.
 
 ## Follow and stop long commands
 

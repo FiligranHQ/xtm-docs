@@ -12,7 +12,7 @@ The configuration of :menu[CTEM > Cases] holds the settings every case follows: 
 
 ## Before you start
 
-- To read the configuration, you need **View CTEM cases**. To edit it, you need the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- To read the configuration, you need a CTEM capability: **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**. To edit it, you need the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - To open tickets, [connect a Jira, ServiceNow or GitHub integration](/xtm-one/build/integrations/) to XTM One. Without one, the cases stay in XTM One.
 - Set the CTEM owners of your assets and asset groups in :menu[CTEM > Inventory]: they route the cases first. The asset owner and the device user of an asset never route a case. See [Its CTEM owner](/xtm-one/use/ctem-asset/#its-ctem-owner).
 
@@ -40,7 +40,7 @@ The configuration of the cases spreads over three tabs:
 
 The **Case owner routing** card of the **Response** tab lists the steps that give a new case its owner. The case takes the owner of the first step that finds one:
 
-1. **CTEM owner of the asset group**: the CTEM owner that most affected assets of the case share. Each asset brings the CTEM owner set on it, else the CTEM owner of its smallest owned asset group, else the default case owner. When more affected assets have no CTEM owner than any CTEM owner holds, the default case owner takes the case. On a tie, the owner of the most critical asset wins. XTM One counts hosts, not names: a host the issues name twice, such as `web-01` and `web-01.example.com`, or a host on two inventory assets not yet reconciled, counts once.
+1. **CTEM owner of the asset group**: the CTEM owner that most affected assets of the case share. Each asset brings the CTEM owner set on it, else the CTEM owner of its smallest owned asset group, else the default case owner. The assets without a CTEM owner of their own or of a group count for the default case owner, which competes in this majority like any other owner. With no default case owner set, they do not count. On a tie, the owner of the most critical asset wins. XTM One counts hosts, not names: a host the issues name twice, such as `web-01` and `web-01.example.com`, or a host on two inventory assets not yet reconciled, counts once.
 2. **CTEM owner of the primary asset**: a primary asset gives no owner. This step counts only the open cases that an earlier version routed this way.
 3. **Default case owner**: the team or person set on this card.
 4. **CTEM decider**: the active members of the groups whose role carries **Decide on CTEM cases**. When only one such group has an active member, that group owns the case as a team. Otherwise, the oldest account among these members gets it, or the oldest active admin when no group decides. The bootstrap account of `ADMIN_EMAIL` gets it only when it is the only candidate.
@@ -62,14 +62,14 @@ The open cases that a fallback routed move to the new owner at the next sweep of
 
 ## Choose who decides when the owner cannot
 
-The remediation decision of a case goes to its owner. The **Decision routing** card of the **Response** tab lists who gets it, in this order:
+Every decision card of a case goes to its owner: the remediation decision, and the cards the agents file on the case, such as a review, a validation, a production change, an accepted risk or a close without re-test. The **Decision routing** card of the **Response** tab lists who gets them, in this order:
 
 1. **Case owner**: the owner of the case. When a team owns it, every member gets the card, and the first answer decides.
 2. **Owning team deciders**: when the owner cannot decide, the members of the owning team who decide.
 3. **Decision fallback**: else the person or team set on this card.
 4. **CTEM Operators**: else the groups whose role carries **Decide on CTEM cases** and that have an active member.
 
-An owner cannot decide without **Decide on CTEM cases**: the case then shows **Owner can't decide**. When the owner of a case changes, its pending remediation decision moves to the new owner, unless it already moved in the last 30 minutes. When nobody can take it, it stays where it is. An owner an admin set stays when the routing runs again. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+An owner cannot decide without **Decide on CTEM cases**: the case then shows **Owner can't decide**. An agent that names a person on a decision card of a case does not choose who decides: the card follows this order and notes the person the agent named, as context. When the owner of a case changes, each of its pending decision cards moves to the new owner, unless it already moved in the last 30 minutes. When nobody can take a card, it stays where it is. On upgrade, the open cards of an open case that wait for one person while this order gives the case to a team move once to that team. An owner an admin set stays when the routing runs again. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 
 To set the decision fallback:
 
@@ -77,7 +77,7 @@ To set the decision fallback:
 1. On **Decision routing**, click **Edit**.
 2. In **Decision fallback**, type in **Search a team that decides or a person**. Only the teams that decide are listed.
 3. To leave it empty, pick **None: the CTEM Operators decide**.
-4. Click **Save**. The next remediation decision follows it.
+4. Click **Save**. The next decision cards of the cases follow it.
 :::
 
 A person or team that loses the right to decide is skipped.
@@ -94,20 +94,24 @@ XTM One routes each asset of a case to the behavior of the team that is its CTEM
 
 An agent can move the ticket of a case to the behavior of another team: it opens the ticket there, then cancels the former one with a comment that points to the new one. It can also link to a case a ticket written outside XTM One, from its address or its key. The ticket gets a comment that names the case and, in Jira and GitHub, the labels of its behavior. Either way, the case keeps that ticket with that team, and the routing never moves it back. A ticket an agent records on a case by its key joins, at the next sync, the behavior of the case that uses its integration, and stays there too.
 
+When an agent records a ticket by its key on a case that already has a live ticket, the case keeps following the former one. XTM One reads its status at each sync and writes nothing to it. The **History** of the case records each change of its status. Once the former ticket is done, it asks for the re-test of the assets it covers. When its owner closes it without the work done, it leaves the case. The former ticket leaves the case at once only when it is cancelled, closed by its owner, detached or no longer found, or when the agent asks to replace it. A person who links another ticket from the page of the case replaces the former one.
+
 The ticket takes the title of its case, and the severity goes to its priority. Its text reads the same in GitHub, as Markdown, in Jira, as formatted text, and in ServiceNow, as plain text:
 
 - A first line gives the severity, the due date when the ticket has one, and the trigger of the case, in words.
-- The sections "Why", "Steps", "Affected assets", "Done when" and "Links" follow. "Steps" gives the fix, the conditions your organization sets before applying it, and the remediation steps approved at the Mobilize gate. "Done when" reads "The fix is applied on every affected asset; XTM One re-tests it and closes the case."
+- The sections "Why", "Steps", "Affected assets", "Done when" and "Links" follow. "Steps" gives the fix, the conditions your organization sets before applying it, and the remediation steps approved at the Mobilize gate: the steps every option shares, then those of the option the person picked. The ticket keeps the steps it was written with, so a later rewrite of its text never swaps in other ones. "Done when" reads "The fix is applied on every affected asset; XTM One re-tests it and closes the case."
 - "Links" holds "Open the case in XTM One". This link and the links to the assets start with the `FRONTEND_URL` of the deployment: see [Public URL and reverse proxy](/deploy/configure/xtm-one/#public-url-and-reverse-proxy).
 - The last line gives the XTM One reference, the correlation the sync finds the ticket by.
 
-An open ticket that XTM One opened in the former layout is rewritten once in this one at its next sync. A ticket linked from outside XTM One keeps its text.
+An open ticket that XTM One opened in the former layout is rewritten once in this one at its next sync. A ticket linked from outside XTM One keeps its text. In Jira and ServiceNow, an agent can rewrite the "Steps" of an open ticket that XTM One wrote and no other case follows.
 
 Several open cases can follow one ticket, when a person relinks them to the same key or an agent records the same ticket on each. XTM One then writes one text for all of them, whichever case syncs it:
 
 - The title is the title of the oldest case, followed by "(and 2 more CTEM cases)" for three cases.
 - The text opens with "This ticket covers 3 XTM One CTEM cases, one section each. Each case closes on its own re-test; closing this ticket reaches every case below." Each case then has its own section, "Case:" and its title linked to its page, with its own "Why", "Steps", "Done when" and "Links". The approved steps and the affected assets stay on the page of each case.
 - The priority, the due date and the Jira fields are those of the most severe case. The labels add the correlation key of every case.
+
+XTM One reads a shared ticket once per sync cycle and writes that read to every open case that follows it. A read that fails shows on each of these cases.
 
 A case resolved or closed as an accepted risk leaves a shared ticket instead of closing it: the ticket keeps its status, and a comment says which case no longer follows it and which ones still do. The text is then written again for the cases left, and a case left alone gets its own text back. An agent can take one case off the ticket the same way, by detaching the ticket from that case. A shared ticket that its owner closes without the work done leaves every case that follows it, each at its next sync. In Jira, an issue that is already in the status a case asks for takes no transition, so a second case never fails on the same move.
 

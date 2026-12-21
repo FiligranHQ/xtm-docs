@@ -87,6 +87,12 @@ A company-managed agent accepts only company-managed knowledge bases. Sharing a 
 
 Sharing an agent also lends it your knowledge bases: it searches and reads them for everyone it serves, and adds to those it may write to. The confirmation shown before you share the agent lists them.
 
+:::xtm-one[Share a knowledge base from the chat]
+The General Assistant shares a knowledge base for you: "share Grand Meridian security policies with the SOC group, read-only". It gives people and groups **Read only** or **Can configure**, adds or removes some without touching the others, and names only people who already have an account. Afterwards it says who owns the knowledge base and who it is shared with. A company-managed knowledge base open to every user is not shared with individual people, since everyone can already use it.
+
+For an administrator, it also gives a knowledge base to another person, and the former owner can keep **Can configure** on it. The change is logged as a **Transfer ownership** entry of the [audit log](/xtm-one/administer/audit-logs/). The assistant acts as you, with the rights the **Configuration** tab gives you.
+:::
+
 :::example[The security policies the Velvet Harbor watcher quotes]
 Sophie Laurent creates the knowledge base the **Velvet Harbor watcher** and the **Crisis briefer** agents search:
 

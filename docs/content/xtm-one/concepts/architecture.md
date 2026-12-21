@@ -20,7 +20,7 @@ XTM One is two services you run, the **platform** and the **worker**, on three s
 | Service | Image | What it does | How it scales |
 | --- | --- | --- | --- |
 | Platform | `xtmone/platform` | Serves the interface and the API on port 4000, the chat, the MCP endpoints and the webhooks. Runs the scheduler that starts assignments, polls integrations for new events, and applies database migrations at startup. Runs the agent's loop for chat answers. | Add CPU and memory and raise `WEB_WORKERS` first, then add replicas for availability |
-| Worker | `xtmone/worker` | Runs the background work: assignment runs, background tasks delegated to other agents, the indexing of knowledge-base documents. Picks up a run where it stopped after a restart. | Add replicas when work waits in the queue; each runs up to `WORKER_CONCURRENCY` jobs at once (20 by default) |
+| Worker | `xtmone/worker` | Runs the background work: assignment runs, background tasks delegated to other agents, the indexing of knowledge-base documents. Picks up a run where it stopped after a restart. | Add replicas when work waits in the queue. Each worker runs up to `WORKER_CONCURRENCY` queued jobs at once (20 by default) and, apart from them, assignment runs and delegated tasks in a shared pool of `MAX_CONCURRENT_RUNS` + `MAX_CONCURRENT_SUB_AGENT_TASKS` slots (10 + 5 by default). Under a CPU limit of 2 CPUs or more, with no memory limit or one of 1.5 GiB or more, a worker runs its CTEM background work in child processes (`BACKGROUND_WORK_PROCESS` forces it on or off): see [Size the platform and the worker](/deploy/configure/xtm-one/#size-the-platform-and-the-worker) |
 
 Both read the same configuration. Set the same environment variables on both, such as `DATABASE_URL`, `REDIS_URL` and `ENTERPRISE_LICENSE`: see the [XTM One configuration](/reference/xtm-one/configuration/).
 
@@ -31,10 +31,10 @@ Both read the same configuration. Set the same environment variables on both, su
 | Agents, assignments, runs, conversations, users, groups, settings | PostgreSQL |
 | Knowledge-base documents and their embeddings, agent memory | PostgreSQL, with the pgvector extension |
 | Uploaded files, attachments, files agents generate | Object storage (S3-compatible) |
-| Job queue, cache, short-term memory of a conversation | Redis |
-| Traces of each AI interaction | PostgreSQL, or ClickHouse when configured |
+| Job queue, cache, the agents' short-term memory | Redis |
+| Traces of each AI interaction | PostgreSQL, or ClickHouse when configured; their large payloads, images and PDFs in the object storage |
 
-PostgreSQL is the record: back it up. Redis holds nothing that cannot be rebuilt; a run in progress keeps its state in PostgreSQL, so a lost Redis does not lose a run. Integration and channel credentials are encrypted before they are written to the database.
+PostgreSQL is the record: back it up. A lost Redis loses no run, since a run in progress keeps its state in PostgreSQL, but it empties the agents' short-term memory: the last interactions of each agent with each person, kept 24 hours. Integration and channel credentials are encrypted before they are written to the database.
 
 ## What happens when an agent answers
 
@@ -55,7 +55,7 @@ OpenCTI, OpenAEV and OpenCRQ **register** with XTM One. Each presents the regist
 
 - Its assistant and its AI features send their requests to XTM One agents, which work with that platform as the person who asked. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/), [XTM One in OpenAEV](/xtm-one/use/in-openaev/) and [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
 - Agents reach it through its integration tools, and AI clients through its MCP server, such as `/mcp/opencti`: see [Use XTM One's own MCP servers from other clients](/xtm-one/build/platform-mcp-servers/).
-- An OpenCTI or OpenAEV with an Enterprise Edition license of its own gives XTM One its Enterprise Edition too. OpenCRQ holds no license: it takes its edition from XTM One. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
+- An OpenCTI or OpenAEV with an Enterprise Edition license of its own gives XTM One its Enterprise Edition too. OpenCRQ holds no license: it is in Enterprise Edition only when XTM One's Filigran license covers it. An XTM One in Enterprise Edition through an OpenCTI or OpenAEV license of their own leaves OpenCRQ in Community Edition. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 
 How to register the platforms is in [Connect the modules to each other](/deploy/configure/connect-modules/).
 

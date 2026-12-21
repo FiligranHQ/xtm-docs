@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-manager, soc-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-20
 no_screenshot: The page opens only from a signed link sent to one person for one open decision, which the capture cannot receive.
 ---
 
@@ -33,7 +33,7 @@ Each link is signed for one decision, one option, one recipient and the channel 
 
 ## Answer with a link
 
-Click the button or the link of the option you choose. The page opens alone, without the menus of XTM One, and shows the card of that option only. Most options are recorded at once, with no second confirmation. The page shows "Recording your answer:" with the option, then "Your answer is recorded." with the **Answer given**, who answered (**Answered by**) and when (**Answered at**). The agent goes on with your answer, unless its automations are off: see [When your answer waits for its agent](#when-your-answer-waits-for-its-agent).
+Click the button or the link of the option you choose. The page opens alone, without the menus of XTM One, and shows the card of that option only. Most options are recorded at once, with no second confirmation. The page shows "Recording your answer:" with the option, then "Your answer is recorded." with the **Answer given**, who answered (**Answered by**) and when (**Answered at**). The agent goes on with your answer, unless it cannot run: see [When your answer waits for its agent](#when-your-answer-waits-for-its-agent).
 
 Two kinds of options send nothing until you confirm them. The page of their link opens on the option's panel instead:
 
@@ -58,26 +58,30 @@ Under the card, **Open the source** opens what the decision is about in XTM One,
 
 ## When your answer waits for its agent
 
-An answer given with a link to the decision of a work item is recorded even when the agent that owns the work item cannot take it yet: none of that agent's automations that take the answer is on, such as when its fleet is paused or not set up. The page of the link still says "Your answer is recorded.", but the agent does not go on yet. The **Details** of the work item then carry a dated note, under the note of your answer: "ANSWER NOT APPLIED YET: no enabled automation of the owner agent takes this item; it is applied once its fleet or its listener is enabled."
+XTM One applies an answer given with a link even when no automation of the agent that owns the work item takes it. Its fleet may be paused or not set up, for instance. XTM One then starts a run of that agent to apply your answer, acting as you. The **Details** of the work item carry a dated note under the note of your answer: it starts with "ANSWER SENT to" and the agent's name, and ends with the attempt, such as "(attempt 1 of 3)". XTM One starts 3 such runs at most for one answer.
 
-Do not answer again. Once the fleet is enabled or resumed, or such an automation is switched back on, XTM One applies your recorded answer, once. See [Run agents as a team with fleets](/xtm-one/build/fleets/#switch-its-automations-on).
+Your answer waits only while the agent cannot run: it is disabled, or the account that owns it is deactivated, a company-managed agent excepted. The page of the link still says "Your answer is recorded.", but the agent does not go on yet. The dated note then starts with "ANSWER NOT APPLIED YET:", followed by why the agent cannot run.
+
+Do not answer again. Once the agent is enabled, its owner's account is reactivated or the work item is handed to another agent, XTM One applies your recorded answer, once. See [Run agents as a team with fleets](/xtm-one/build/fleets/#switch-its-automations-on).
 
 ## When your answer accepts the risk of a CTEM case
 
-The remediation decision of a CTEM case can offer to accept the risk instead of fixing it, and some decisions ask only whether to accept it. When you choose to accept with a link, XTM One accepts the risk on the case as **Accept risk** on the case page does: the case moves to **Accepted risk**, keeps its owner or makes you its owner, and returns to **New** on the expiry date. See [Accept the risk](/xtm-one/use/ctem-cases/#accept-the-risk).
+The remediation decision of a CTEM case can offer to accept the risk instead of fixing it, and some decisions ask only whether to accept it. When you choose to accept with a link, XTM One accepts the risk on the case as **Accept risk** on the case page does: the case moves to **Accepted risk**, keeps its owner or makes you its owner, and returns to **New** on the expiry date. On a case already in **Accepted risk**, your accept replaces its reason and expiry date. See [Accept the risk](/xtm-one/use/ctem-cases/#accept-the-risk).
 
-Your own words, sent from "Answer with text" without an option, accept the risk when they say so, such as "We accept the risk" or "This is acceptable". A refusal, a question or a condition in them, such as "We do not accept the risk" or "Accept the risk if it stays internal", accepts nothing.
+Your own words, sent from "Answer with text" without an option, accept the risk at once when they say so, such as "We accept the risk" or "This is acceptable". A refusal, a question or a condition in them, such as "We do not accept the risk" or "Accept the risk if it stays internal", accepts nothing at once: the CTEM loop reads them instead.
 
 A link asks for neither a reason nor an expiry date, so XTM One takes them from your answer:
 
-- The reason is the words you typed, else the reason the card proposes, else the label of the option. A decision that asks only whether to accept the risk proposes its context as the reason. The text under the label of the option says what the option does: it is never the reason.
+- The reason is the words you typed, else the reason the card proposes, else the label of the option. A decision that asks only whether to accept the risk proposes its context as the reason. The text under the label of the option says what the option does: it is never the reason. On any other decision, such as a mobilization decision, the label is never the reason either: without your words or a proposed reason, the reason says that you gave none.
 - The expiry date is the end of the day, in UTC, as many days ahead as the option names, such as "Accept the risk for 30 days", 90 at most: XTM One refuses an option that names more. Without a number, it is 90 days ahead.
 
 Only a person accepts a risk: an agent that answers in an administrator's place records the answer, never the accepted risk.
 
-Your own words that accept nothing go to the CTEM loop. So does an option that accepts the risk on any other decision, such as a mobilization decision filed before the upgrade: it accepts nothing. A new mobilization decision never offers one: accepting the risk gets a decision of its own. When no other decision or evidence request of the case waits for a person, the case returns to **Analyzing**. The loop then reads your answer to choose the next step. An evidence request that an agent reads, or that no connected source can read, waits for no person.
+An option that names the risk, such as "Accept the risk for 30 days", accepts it on any other decision of the case too, such as a mobilization decision. There, an option that only says "Accept" accepts what the card proposes, such as a close or a change, never the risk. Your own words accept the risk there only when they name it, such as "We accept the risk".
 
-At its first start after an upgrade, XTM One applies the accepted risks answered earlier that their case never recorded. It returns to **Analyzing** an open case that still waits though all of its decisions are answered. It also corrects the reason of a risk accepted earlier on a decision that asks only whether to accept it. When that reason is the label of the option or the text under it, the case takes the reason its card proposed. A note on the case then says "Accepted reason corrected: the card's proposed reason replaces the option text recorded at the accept.", followed by that reason.
+Your own words that XTM One does not read as an accept go to the CTEM loop. When no other decision or evidence request of the case waits for a person, the case returns to **Analyzing**. The loop's agent then reads your words by their meaning, whatever their spelling, phrasing or language, and applies the decision they give, once. When they accept the risk, the case moves to **Accepted risk** in your name, with your words as the reason. An evidence request that an agent reads, or that no connected source can read, waits for no person.
+
+At its first start after an upgrade, XTM One applies the accepted risks answered earlier that their case never recorded. It returns to **Analyzing** an open case that still waits though all of its decisions are answered. It also has the CTEM loop read again an answer a person gave in their own words in the last 30 days, when it is the newest answer of an open case. The loop applies the decision those words give, once, without asking the person again. It also corrects the reason of a risk accepted earlier on a decision that asks only whether to accept it. When that reason is the label of the option or the text under it, the case takes the reason its card proposed. A note on the case then says "Accepted reason corrected: the card's proposed reason replaces the option text recorded at the accept.", followed by that reason.
 
 ## When the CTEM case moved to another version
 
@@ -90,6 +94,12 @@ The **Details** of the work item carry your answer with the reason, such as "ANS
 A decision of a CTEM case counts the signals the case held when it was filed. When a confirmed signal joins the case while it waits for a decision, XTM One marks each open decision of the case filed earlier. The **Details** of the work item carry a dated note that names the signal: "A close answered on it is recorded, not applied; the case runs again to file it anew naming the joined signal."
 
 An answer that closes the case, such as reject and close, not relevant, accept the risk or resolve, is then recorded but not applied. The decision stays open: the page of the link says "Your answer is recorded; the work item keeps waiting." The note of your answer ends with "not applied:", the signals that joined, and "the case is analysed again and the decision filed anew naming them". The case returns to **Analyzing**, and the CTEM loop files the decision again, naming the signal that joined: answer that one. Any other answer, such as an approval, applies as usual.
+
+## When your close asks for another scope
+
+The decision that asks where to run the validation of a CTEM case can offer to close the case. It also offers "Run on another scope", and "Run on the sample" when **Validation sample groups** holds a group for a platform the case's assets run. When you choose to close with words that ask for another scope, XTM One records your answer but does not apply it. Words such as "sample", "scope", "other hosts" or "run it on" ask for another scope.
+
+The case stays open and keeps its threat package. The page of the link says "Your answer is recorded; the work item keeps waiting." The note of your answer in the **Details** ends with "not applied: the answer closes the case but its words ask for another scope". To run elsewhere, choose "Run on another scope" and type the assets, the group or the sample to run on. To close the case anyway, choose the same close option again. See [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated).
 
 ## When a link answers nothing
 

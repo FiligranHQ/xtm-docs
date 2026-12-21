@@ -1,8 +1,8 @@
 {
   "name": "api",
-  "version": "1.261216.1",
-  "source": "XTM-One-Platform/xtm-one@53dc0ed: backend/app/main.py, backend/app/api",
-  "intro": "Every route of the XTM One REST API: 1234 in 78 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
+  "version": "1.261220.1",
+  "source": "XTM-One-Platform/xtm-one@ea26c66: backend/app/main.py, backend/app/api",
+  "intro": "Every route of the XTM One REST API: 1238 in 78 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
   "filter": "Filter by path or by what a route does",
   "sections": [
     {
@@ -2579,6 +2579,14 @@
             "`POST`",
             "`/api/v1/ctem-cases/bulk-delete`",
             "Delete 1 to 200 cases, administrators only; `dry_run` (default) writes nothing."
+          ]
+        },
+        {
+          "key": "GET /api/v1/ctem-cases/consistency",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-cases/consistency`",
+            "Read-only consistency report of the vulnerability cases' asset tables, administrators only."
           ]
         },
         {
@@ -5163,6 +5171,22 @@
             "`GET`",
             "`/api/v1/integrations/{integration_id}/openrouter/overview`",
             "The key's limit and spend, the account's credits, and the providers this integration feeds."
+          ]
+        },
+        {
+          "key": "POST /api/v1/integrations/{integration_id}/sign-in-handoff",
+          "cells": [
+            "`POST`",
+            "`/api/v1/integrations/{integration_id}/sign-in-handoff`",
+            "Hand the integration's sign-in to one person: its owner or an administrator."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/integrations/{integration_id}/sign-in-handoff",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/integrations/{integration_id}/sign-in-handoff`",
+            "Withdraw the integration's pending sign-in handoff: its owner or an administrator."
           ]
         },
         {
@@ -8765,6 +8789,14 @@
             "`POST`",
             "`/api/v1/settings/model-pricing/import`",
             "Import model pricing from uploaded JSON content and sync into DB."
+          ]
+        },
+        {
+          "key": "GET /api/v1/settings/model-pricing/reprice",
+          "cells": [
+            "`GET`",
+            "`/api/v1/settings/model-pricing/reprice`",
+            "The last reprice job's status: running with its counts so far, done or failed."
           ]
         },
         {

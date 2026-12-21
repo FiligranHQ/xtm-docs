@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-20
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -267,6 +267,11 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Images run as the user 1001](#xtm-one-1-261220-1) | | 1.261220.1 |
+| [Background work in child processes of the worker](#xtm-one-1-261220-1) | | 1.261220.1 |
+| [Included agentic allowance of 3,000 a year](#xtm-one-1-261220-1) | | 1.261220.1 |
+| [OpenSandbox images 0.13](#xtm-one-1-261220-1) | | 1.261220.1 |
+| [Trace reprice answers before it ends](#xtm-one-1-261220-1) | | 1.261220.1 |
 | [The worker no longer pauses on its memory](#xtm-one-1-261216-1) | | 1.261216.1 |
 | [Organization context categories removed](#xtm-one-1-261216-1) | | 1.261216.1 |
 | [OpenSandbox images 0.10](#xtm-one-1-261216-1) | | 1.261216.1 |
@@ -306,6 +311,52 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [New OpenSandbox images](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
+
+### XTM One 1.261220.1
+
+**Images run as the user 1001.** No migration. The images of the platform and the worker now run as the user `1001`, in the group `0`, with the home `/home/xtmone`. Up to 1.261216.1, they ran as root. A deployment that sets its own user keeps it. Before you upgrade, check what relied on root:
+
+- A volume or a bind mount that `xtm-one` or `xtm-one-worker` writes to must be writable by the user `1001` or the group `0`. A file mounted for them to read, such as a secret file, must be readable by them.
+- A worker given `cap_add: [SYS_NICE]`, to raise the priority of its Video Studio renders, loses that capability as a non-root process. Under Compose, set `ulimits: {nice: 40}` instead, or run the worker as root and keep its `cap_add`.
+- To keep root, set `user: "0"` on the service under Compose, or `runAsUser: 0` on Kubernetes. A Kubernetes deployment that already sets a non-root `runAsUser` sees no change.
+
+xtm-docker and the module's Compose file mount no volume on the platform and the worker, and set no user: nothing changes there. See [How XTM One reads its settings](/deploy/configure/xtm-one/#how-xtm-one-reads-its-settings).
+
+**Background work in child processes of the worker.** No migration. `BACKGROUND_WORK_PROCESS`, `auto` by default, moves the CTEM passes, the syncs and the recording of the CTEM signals to child processes of the worker. Under `auto`, the worker starts them when `xtm-one-worker` has a CPU limit above 1 CPU: XTM One rounds the limit up, so 1.5 counts as 2. Its memory limit must then be absent, or 1.5 GiB or more. Each child opens its own pools of PostgreSQL connections:
+
+- The worker starts one child for the passes and the syncs. For the signals, it adds one per CPU beyond the first, at least 1 and at most 4, and fewer under a memory limit: the worker and each child count for 512 MiB, so 1.5 GiB leaves room for one. Count each child as one more process against `max_connections`.
+- When the count passes `max_connections`, raise it, lower `DB_POOL_SIZE` and `DB_MAX_OVERFLOW` on `xtm-one-worker`, or set `BACKGROUND_WORK_PROCESS=off`. `on` starts the children under any limit.
+- At start, the worker logs its plan in a line that starts with `Background work split across`.
+
+xtm-docker and the module's Compose file set no CPU limit on the worker. There, the work stays in the worker's own process, and the connections do not change. Platform Health adds **Worker busy**, which warns when the event loop of a worker runs 1 second or more late. See [Size the platform and the worker](/deploy/configure/xtm-one/#size-the-platform-and-the-worker).
+
+The same release reads `GC_WORKER_THAW_INTERVAL_SECONDS`, `0` by default, in the worker and its child processes, instead of `GC_THAW_INTERVAL_SECONDS`. With `0`, they collect their whole memory only when the container reaches 85% of its memory limit. Each periodic collection used to stop the worker for 5 to 15 seconds. A `GC_THAW_INTERVAL_SECONDS` set on `xtm-one-worker` no longer applies there: to keep its value, set it in `GC_WORKER_THAW_INTERVAL_SECONDS`. The web processes keep `GC_THAW_INTERVAL_SECONDS`, `1800`.
+
+After a sync of the CTEM inventory, XTM One decides again on the signals it held for scope. Each sync now confirms 50 of them at most, to open or join a case, and the others stay held for the next sync. `CTEM_RECHECK_HELD_OPEN_CAP` sets that number, and `0` removes the cap. No action is needed.
+
+**Included agentic allowance of 3,000 a year.** No migration. A deployment with the Enterprise Edition of a connected platform and no Filigran license runs under an included allowance. It is now 3,000 agentic executions a year, shared across the deployment, with no daily or monthly ceiling. Before, it was 30 a day, 100 a month and 300 a year:
+
+- **Settings** > **Usage and quotas** > **Quotas** now measures the usage against 3,000 a year, with no daily or monthly ceiling. To bound the daily use, set a default quota per user there, and overrides per group or per user.
+- An installed Filigran license keeps the ceilings of its certificate. A period without a claim, or with a `0` claim, has no ceiling.
+- A license issued with daily and monthly claims, such as 30 and 100, keeps them. To move to the new allowance, install a license reissued from the licensing platform. New licenses default to 3,000 a year, with no daily or monthly ceiling.
+
+See [The included allowance](/xtm-one/administer/editions/#the-included-allowance).
+
+**OpenSandbox images 0.13.** No migration. By default, XTM One now asks the OpenSandbox server for `docker.io/xtmone/sandbox-python:0.13` and `docker.io/xtmone/sandbox-nodejs:0.13`, instead of `:0.10`. The Python image moves to newer packages, such as numpy 2.5.5, pandas 3.1.2, matplotlib 3.11.2 and scipy 1.18.1. The Node.js image is built from the same inputs. Before you upgrade, check that the server can pull these images, or find them in its container engine. Otherwise, sandbox creation fails:
+
+- The published images run on `linux/amd64` only. On an arm64 host, build them under the new names, such as `backend/sandbox/build-image.sh docker.io/xtmone/sandbox-python:0.13`.
+- A deployment that sets `OPENSANDBOX_IMAGES` keeps the images it names. To stay on the previous ones, set `OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.10,nodejs:docker.io/xtmone/sandbox-nodejs:0.10` on the platform and the worker.
+- On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`: move it to the new image with the default.
+
+xtm-docker sets no images, so XTM One's defaults apply there too. See [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox).
+
+**Trace reprice answers before it ends.** No migration. `POST /api/v1/settings/model-pricing/reprice` without `dry_run` now starts a background job. It answers at once with `"status": "running"`, counts of `0`, and the job's first status in `job`. A script that read the counts from this answer must now poll `GET /api/v1/settings/model-pricing/reprice`:
+
+- Its `job` carries `state`, `running`, then `done` or `failed`, with the counts so far.
+- A second run answers `409` while a job runs.
+- A dry run still counts in the request, and answers with its counts.
+
+**Reprice $0 traces**, in **Model Pricing**, follows the job on its own. See [Observability](/xtm-one/administer/observability/).
 
 ### XTM One 1.261216.1
 

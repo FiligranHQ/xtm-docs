@@ -34,6 +34,10 @@ An agent configured before handover types existed, or through the API without ty
 
 An agent can also delegate to itself: faced with a large workload, it splits the work across copies of itself that run in parallel. This is on by default. To keep an agent from doing it, turn off **Parallel copies of itself** in the **Agent Handover** card of its configuration. An administrator can switch it off for every agent with `AGENT_SELF_FANOUT_ENABLED`: see the [configuration reference](/reference/xtm-one/configuration/).
 
+A delegated task gets a sandbox workspace of its own, empty unless the agent that delegates names files or directories of its own workspace: XTM One copies them in, at the same paths, before the task starts. The agent names up to 50 paths, and the copy brings 2,000 files and 200 MB at most. The task is told which files it got, which paths were not found and what the limit left out; what it writes stays in its copy. See [Let an agent run code in a sandbox](/xtm-one/use/sandbox-workspace/).
+
+An agent can also name the work it delegates with a key, a threat and a case for example, so that the same work is not done twice. When a task delegated for the same person to the same agent under that key in the last 24 hours is still running, or ended without failing, being cancelled or stopping incomplete, XTM One delegates nothing: the agent gets that task's ID and reads its result instead.
+
 ## Read the map
 
 Open :menu[Orchestration > Agentic Flow]. The page opens on the **Agent-to-agent map**, in its **Graph** view; **Schedule**, next to it, is the [other view](#read-the-schedule). The **i** next to the title, **About Agentic Flow**, says what the page is for.

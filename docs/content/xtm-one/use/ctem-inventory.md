@@ -120,9 +120,13 @@ For a sync of OpenCTI, OpenAEV or OpenCRQ, **Runs as** names the user it reads t
 
 Some runs change what the scope gate reads: the links of the primary assets from OpenCRQ, or the software that Intune, Defender, Tanium, GitHub or GitLab reports. After such a run, the scope gate decides again the signals it held on the watchlist for their scope. If this step fails, the rows still land, and the sync shows **Warning**: point at its last run to read why. A run that leaves held signals for later also shows **Warning**, with their count, such as "12 signals left for the next run".
 
-A run of an **Assets** sync that writes rows also decides again the [signals](/xtm-one/use/ctem-signals/#how-signals-are-recorded) of the same source left **Unmatched** with "Not in your inventory". An OpenAEV signal about an asset that OpenAEV has just created thus meets that asset once the next OpenAEV sync brings it in. The signals of other sources are not read. If this step fails, the rows still land, and the next run of the sync takes those signals again.
+One run confirms at most 50 held signals, which then open or join cases. The others stay held, and the next run of the sync goes on from them. A platform engineer changes the number with `CTEM_RECHECK_HELD_OPEN_CAP`, where 0 or less removes the limit: see the [configuration reference](/reference/xtm-one/configuration/).
 
-When a scheduled run fails on a timeout, a busy platform or a dropped connection, the sync tries again after 5, 15, then 30 minutes. It never waits past its next scheduled run.
+XTM One saves the rows of a run before it decides the signals again, so a worker that stops never loses them. Deciding the signals takes at most 4 minutes per run: what is left waits for the next run.
+
+A run of an **Assets** sync that writes rows also decides again the [signals](/xtm-one/use/ctem-signals/#how-signals-are-recorded) of the same source left **Unmatched** with "Not in your inventory". An OpenAEV signal about an asset that OpenAEV has just created thus meets that asset once the next OpenAEV sync brings it in. A run that writes the software of devices also decides again the signals of any source whose subject was not resolved, when they name one of the products it wrote. If this step fails, the rows still land, and the next run of the sync takes those signals again.
+
+When a scheduled run fails on a timeout, a busy platform or a dropped connection, the sync tries again after 5, 15, then 30 minutes. It never waits past its next scheduled run. A scheduled sync with no finished run for too long runs again: after 3 hours for an hourly sync, 26 hours for a daily one and 8 days for a weekly one. XTM One retries it at most every 30 minutes, and also when a worker starts.
 
 The menu of a sync offers **Run now**, **Edit**, **Disable** or **Enable**, **View history** and **Delete**. In **Edit**, the field such as **Act in OpenCTI as** changes the user a sync runs as, from its next run. New filters are saved as they are, with **Save**: the next run applies them. Deleting a sync asks "Delete the sync of" the source first. For a scheduled import, **Keep the rows as they are**, then **Delete the sync**, stops it: it stays listed as **Once** with its rows. **Purge the rows it wrote** removes the sync and its rows. A sync that runs once is deleted with its rows. The rows a person wrote or another source also feeds stay. A deleted sync leaves the **Sources and syncs** table at once, its last import with it, unless that import is still running.
 
@@ -193,7 +197,7 @@ Each row gives the **Asset or group**, the **Suggested CTEM owner** and "Suggest
 
 ## Choose where a broad case is validated
 
-A case that names 50 assets at most is validated on its own assets. On a broad case, with more assets or none listed, the person who validates it can choose a sample. The **Validation sample groups** card sets the OpenAEV asset group that sample runs on. It sits on the **Validation & Risk** tab of the cases configuration: open :menu[CTEM > Cases], then click **Configuration**.
+A case that names 50 assets at most is validated on its own assets, or on the validation sample group of each platform they run: the decision recommends the sample only when it covers every one of those platforms. On a broad case, with more assets or none listed, the person who validates it can choose a sample. The **Validation sample groups** card sets the OpenAEV asset group that sample runs on. It sits on the **Validation & Risk** tab of the cases configuration: open :menu[CTEM > Cases], then click **Configuration**.
 
 ::screenshot{id=xtm-one-ctem-inventory-validation-sample alt="The Validation sample groups card with its Edit button: its description, then the Windows, Linux, macOS and Generic rows, each with None: the agent samples 3 assets."}
 

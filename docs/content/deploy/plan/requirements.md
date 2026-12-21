@@ -67,10 +67,10 @@ The versions each module supports, and the version xtm-docker runs. A module mar
 
 | Service | xtm-docker runs | OpenCTI | OpenAEV | XTM One | OpenCRQ |
 | --- | --- | --- | --- | --- | --- |
-| Elasticsearch or OpenSearch | Elasticsearch 8.19.23 | Elasticsearch 8.0 or later, or OpenSearch 2.9 or later | Elasticsearch 8.19 or later | Not used | Not used |
-| RabbitMQ | 4.3, with the management plugin | 3.11 or later | 4.1 or later | Not used | Not used |
-| Redis | 8.8.3 | 7.1 or later | Not used | Used, no minimum version documented | Not used |
-| S3-compatible storage | RustFS 1.0.4 | Any S3-compatible service; MinIO RELEASE.2023-02 or later | MinIO RELEASE.2025-06-13T11-33-47Z or later | Used, no minimum version documented | Any S3-compatible service, its bucket created beforehand |
+| Elasticsearch or OpenSearch | Elasticsearch 9.5.7 | Elasticsearch 8.0 or later, or OpenSearch 2.9 or later | Elasticsearch 8.19 or later | Not used | Not used |
+| RabbitMQ | 4.4.1, with the management plugin | 3.11 or later | 4.1 or later | Not used | Not used |
+| Redis | 8.12.1 | 7.1 or later | Not used | Used, no minimum version documented | Not used |
+| S3-compatible storage | RustFS 1.0.7 | Any S3-compatible service; MinIO RELEASE.2023-02 or later | MinIO RELEASE.2025-06-13T11-33-47Z or later | Used, no minimum version documented | Any S3-compatible service, its bucket created beforehand |
 | PostgreSQL | 17, with the pgvector extension | Not used | 17 or later | With the pgvector extension | 17 recommended, 16 at least; it creates the `unaccent` extension |
 
 The OpenAEV versions are the recommended ones: OpenAEV may work with earlier versions, but they are not supported. Since 3.261029.0, OpenAEV detects the search engine by asking the server at its URL, and works with Elasticsearch 8, Elasticsearch 9 or OpenSearch. OpenCTI also works with search, cache and queue services that speak the same protocols, such as managed cloud services: see [Topologies](/deploy/plan/topologies/).
@@ -83,7 +83,7 @@ xtm-docker already sets these. Set them yourself when you run the services anoth
 | --- | --- | --- |
 | Elasticsearch | `thread_pool.search.queue_size=5000` | Filigran recommends it for OpenCTI on a new installation |
 | RabbitMQ | `max_message_size = 536870912` and `consumer_timeout = 86400000` in `rabbitmq.conf` | Filigran recommends them for OpenCTI on a new installation |
-| PostgreSQL | `max_connections=200` | OpenAEV opens up to 20 connections, XTM One up to 35 per process over its two web workers and its worker, and OpenCRQ about 50 at peak: more than the default of 100 |
+| PostgreSQL | `max_connections=200` | OpenAEV opens up to 20 connections, XTM One up to 40 per process over its two web workers and its worker, plus 40 per child process the worker starts (with `BACKGROUND_WORK_PROCESS=auto`, the default: under a CPU limit of 2 CPUs or more, and no memory limit or one of 1.5 GiB or more; with `on`: always), and OpenCRQ about 50 at peak: more than the default of 100 |
 | PostgreSQL | The `vector` extension in the `xtm_one` database, created by a superuser | pgvector is not a trusted extension, and the XTM One role is not a superuser. In xtm-docker, `xtm-one-db-init` creates it |
 | PostgreSQL in a container | At least 1 GB of shared memory: `shm_size: 1gb` in Docker Compose, a memory `emptyDir` on Kubernetes | Parallel queries pass their rows through `/dev/shm`: with the 64 MB a container gets by default, the large queries of OpenCRQ fail with `could not resize shared memory segment`. See [Configure OpenCRQ](/deploy/configure/opencrq/#database) |
 

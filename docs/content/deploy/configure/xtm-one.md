@@ -144,6 +144,7 @@ After `docker compose up -d`, `/api/health/ready` answers `"status":"ok"`, and H
 - **Two containers.** `xtm-one` serves the interface, the API and the chat; `xtm-one-worker` runs the background work. Both read the public URL, the secret, the database, the storage and the license, and must have the same values. A variable this page gives for one container only is read by that one.
 - **Read at start.** After a change, run `docker compose up -d`: Docker Compose recreates the containers whose configuration changed. A value XTM One refuses, such as a malformed list or a negative limit, stops it at start with a message that names the variable.
 - **Variable or screen.** Agents, language models, single sign-on and most security options are set in **Settings** and stored in the database. Where a screen field has a variable, the variable wins when it is set: the field shows it read-only, and a change from the screen is refused.
+- **Files as user 1001.** The images of XTM One 1.261220.1 run as the user `1001`, in the group `0`, with the home `/home/xtmone`; up to 1.261216.1, they ran as root. A file you mount for XTM One to read, such as a secret file, must be readable by that user or that group, and a volume it writes to writable by them. xtm-docker mounts none on XTM One. `user: "0"` on the service keeps root.
 
 xtm-docker passes XTM One a fixed list of variables, built from `.env`:
 
@@ -284,7 +285,7 @@ At each start, XTM One compares the list with what it created before:
 - **An integration a person created** under the same provider and name is never touched.
 - **An entry XTM One refuses**, such as an unknown provider, a missing key or a secret file it cannot read, is skipped, and the other entries apply. A list it cannot read applies nothing.
 
-XTM One logs each start's pass on `xtm-one`, and never a secret: `Declared integrations: 1 created (censys/Censys), 0 updated (), 0 unchanged`, `Declared integration refused: entry 2: …` for a refused entry, `Declared integrations not applied: …` for an unreadable list. xtm-docker passes neither variable: add them to `docker-compose.override.yml`.
+XTM One logs the pass on `xtm-one`, and never a secret: `Declared integrations: 1 created (censys/Censys), 0 updated (), 0 unchanged` when it creates or updates an integration, `Declared integration refused: entry 2: …` for a refused entry, `Declared integrations not applied: …` for an unreadable list. A start that changes nothing logs no line. xtm-docker passes neither variable: add them to `docker-compose.override.yml`.
 
 :::example[Give a new XTM One its Censys integration from the deployment]
 Grand Meridian Hotels starts a second XTM One for its lab, which must feed the CTEM outside lens from Censys without anyone signing in first. Marc Dupuis, of IT operations, writes `integrations/integrations.json` next to `.env`:
@@ -300,7 +301,14 @@ Grand Meridian Hotels starts a second XTM One for its lab, which must feed the C
 ]
 ```
 
-He saves the personal access token of Censys in `integrations/censys-api-key`, readable by its owner only, and adds to `docker-compose.override.yml`:
+He saves the personal access token of Censys in `integrations/censys-api-key`, readable by its owner and the group `0` only, the group XTM One runs in:
+
+```bash
+chmod 640 integrations/censys-api-key
+sudo chgrp 0 integrations/censys-api-key
+```
+
+He then adds to `docker-compose.override.yml`:
 
 ```yaml
 services:
@@ -312,7 +320,7 @@ services:
       - XTM_INTEGRATIONS_FILE=/etc/xtm-one/integrations.json
 ```
 
-After `docker compose up -d`, the log of `xtm-one` reads `Declared integrations: 1 created (censys/Censys), 0 updated (), 0 unchanged`, and **Integrations** shows Censys, connected, with **Managed by the deployment**. When the token rotates, he replaces the file and restarts `xtm-one`.
+After `docker compose up -d`, the log of `xtm-one` reads `Declared integrations: 1 created (censys/Censys), 0 updated (), 0 unchanged`, and **Integrations** shows Censys, connected, with **Managed by the deployment**. When the token rotates, he writes the new one into the same file, which keeps its group and rights, and restarts `xtm-one`.
 :::
 
 ## Reach chosen hosts through their own proxy
@@ -409,7 +417,7 @@ Then run `docker compose up -d`: the `opensandbox` service starts, and `xtm-one`
 
 xtm-docker points XTM One to the server at `opensandbox:8090`. The containers the server starts publish their ports on the host, which XTM One reaches as `host.docker.internal`.
 
-The image of each language is XTM One's `OPENSANDBOX_IMAGES`, as `language:image` pairs, which xtm-docker does not set. XTM One 1.261216.1 defaults to the published `docker.io/xtmone/sandbox-python:0.10` and `docker.io/xtmone/sandbox-nodejs:0.10`. From 1.261203.0 to 1.261215.2, it defaulted to the `:0.9` tags of the same images, and so does 1.261207.3, the version xtm-docker runs. A value that names one language leaves the other on that default. The images are published for `linux/amd64` only: on an arm64 host, build them with `backend/sandbox/build-image.sh` of the XTM One repository, such as `build-image.sh docker.io/xtmone/sandbox-python:0.10`, and name the images you built in `OPENSANDBOX_IMAGES`. XTM One 1.261130.0 defaults to `sandbox-python:0.9` and `sandbox-nodejs:0.9`, the names of images built locally: to run it with OpenSandbox, set `OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.9,nodejs:docker.io/xtmone/sandbox-nodejs:0.9` in the `environment` of `xtm-one` and `xtm-one-worker` in `docker-compose.override.yml`. See [OpenSandbox](/reference/xtm-one/configuration/#opensandbox) in the reference for the other settings, among them those of Kubernetes. There, `OPENSANDBOX_DIRECT_FALLBACK_ENABLED`, `true` by default, lets a sandbox bound to a pool of pre-started pods (`OPENSANDBOX_K8S_POOL_NAMES`) start outside the pool when the pool has no pod to give or times out. `false` makes that sandbox fail to start instead, and no pod starts outside the pool. The variable changes nothing under Docker Compose.
+The image of each language is XTM One's `OPENSANDBOX_IMAGES`, as `language:image` pairs, which xtm-docker does not set. XTM One 1.261220.1 defaults to the published `docker.io/xtmone/sandbox-python:0.13` and `docker.io/xtmone/sandbox-nodejs:0.13`; 1.261216.1 defaulted to their `:0.10` tags. From 1.261203.0 to 1.261215.2, it defaulted to the `:0.9` tags of the same images, and so does 1.261207.3, the version xtm-docker runs. A value that names one language leaves the other on that default. The images are published for `linux/amd64` only: on an arm64 host, build them with `backend/sandbox/build-image.sh` of the XTM One repository, such as `build-image.sh docker.io/xtmone/sandbox-python:0.13`, and name the images you built in `OPENSANDBOX_IMAGES`. XTM One 1.261130.0 defaults to `sandbox-python:0.9` and `sandbox-nodejs:0.9`, the names of images built locally: to run it with OpenSandbox, set `OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.9,nodejs:docker.io/xtmone/sandbox-nodejs:0.9` in the `environment` of `xtm-one` and `xtm-one-worker` in `docker-compose.override.yml`. See [OpenSandbox](/reference/xtm-one/configuration/#opensandbox) in the reference for the other settings, among them those of Kubernetes. There, `OPENSANDBOX_DIRECT_FALLBACK_ENABLED`, `true` by default, lets a sandbox bound to a pool of pre-started pods (`OPENSANDBOX_K8S_POOL_NAMES`) start outside the pool when the pool has no pod to give or times out. `false` makes that sandbox fail to start instead, and no pod starts outside the pool. The variable changes nothing under Docker Compose.
 
 ## Install packages in the sandbox through a mirror
 
@@ -442,11 +450,26 @@ services:
 | `MAX_CONCURRENT_RUNS` | `10` | The assignment runs in parallel |
 | `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | `15`, `10` | The PostgreSQL connections of each process |
 | `BACKGROUND_WORK_IN_WORKER` | `true` | Where the CTEM passes and the scheduled syncs of the CTEM inventory, those of **Inventory sources**, run, on both containers. `true`: in the worker, off the processes that answer people; the web processes take them over only while no worker has signalled it is alive for 3 minutes. `false` keeps them in the web processes |
+| `BACKGROUND_WORK_PROCESS` | `auto` | On `xtm-one-worker`: whether the worker runs that background work, and the recording of the signals the CTEM sources push, in child processes of its own, on other CPUs than its jobs. `auto` starts them when the container has a CPU limit of 2 CPUs or more and either no memory limit or one of 1.5 GiB or more. `on` always starts them, `off` never. Any other value reads as `auto` |
+| `GC_WORKER_THAW_INTERVAL_SECONDS` | `0` | On `xtm-one-worker`: how often, in seconds, the worker and its child processes collect their whole memory again, which stops them while it lasts. The web processes keep `GC_THAW_INTERVAL_SECONDS` (`1800`). `0` collects it only when the container's memory reaches 85 % of its limit, so never without a limit |
 | `WORKER_CLAIM_RAMP_SECONDS` | `120` | For this many seconds after it starts, the worker claims assignment runs one slot first, then more as the time passes, up to all its slots. The runs a stopped worker left are then resumed a few at a time. `0` claims them all at once |
 
 Every process opens its own pools: `DB_POOL_SIZE` plus `DB_MAX_OVERFLOW` connections, up to 10 more for the traces of agent runs, 4 for recording the signals of the CTEM sources (`CTEM_SIGNAL_INTAKE_DB_POOL_SIZE`) and, in a web process, 1 for the readiness check, so 40 with the defaults. Count every web process and every worker replica against `max_connections` of PostgreSQL, which xtm-docker sets to `200` for XTM One, OpenAEV and OpenCRQ together, OpenAEV taking up to 20 and OpenCRQ about 50 at peak. With the defaults, XTM One takes up to 119: 40 for each of its 2 web processes and 39 for its worker.
 
 To add worker replicas, set `deploy.replicas` on `xtm-one-worker` in `docker-compose.override.yml`, and count each one in the connections.
+
+xtm-docker sets no CPU limit on `xtm-one-worker`: under `auto`, the CTEM passes, the syncs and the recording of the signals run in the worker's own process, beside its jobs. A CPU limit moves them to child processes:
+
+```yaml
+services:
+  xtm-one-worker:
+    cpus: 2
+    mem_limit: 4g
+```
+
+The worker then starts one child process for the CTEM passes and the syncs and, for the signals, one per CPU beyond the first, at least 1 and at most 4. It counts 512 MiB of the memory limit for each process, its own included, and starts fewer children for the signals when the limit holds no more. At start, it logs the plan in a line that starts with `Background work split across`, here 2 processes. Each child process opens its own pools: count it as one more process in the connections. A child that stops starts again after 5 seconds, then twice as long each time it stops within 5 minutes of its start, up to 5 minutes. While the child of the passes is down, the web processes take its work over within 3 minutes, as for a stopped worker.
+
+When the event loop of a worker runs 1 second or more late, :menu[Administration > Platform Health] reports **Worker busy**, with the number of **Busy workers** and the longest **Event loop delay (seconds)**. The worker is alive, but its work waits behind a busy loop: its log names each stall of 1 second or more, in a warning that starts with `Event loop 'worker' stalled for`. Let the worker use more CPUs, through the child processes above, or add a replica.
 
 :::example[Send mail and serve the Grand Meridian intranet portal]
 Grand Meridian Hotels shows XTM One in its intranet portal, `https://portal.grand-meridian.example`, and wants invitations to reach new members of the SOC. Marc Dupuis, of IT operations, reuses the mail relay that `.env` already gives OpenAEV, gives the four-core host one more web process per core, raises the connections of `pgsql` to match, and adds to `docker-compose.override.yml`:

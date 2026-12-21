@@ -95,6 +95,8 @@ A treatment plan is a set of controls you would fund: OpenCRQ prices your scenar
 
 :::xtm-one[Ask about your risk in plain words]
 With XTM One, an AI agent reads your scenarios, explains why a price moved between two runs, and creates or updates a scenario for you. An XTM One administrator decides which of these changes wait for a person's approval. See [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
+
+XTM One's CTEM loop fleet also keeps a risk desk. Once an administrator switches on its **Weekly investment review** automation, the Risk Desk Orchestrator ranks every Monday the control upgrades by the expected annual loss each removes per dollar. For each control worth funding that no treatment plan covers, up to five a week, it asks a person to decide: fund, defer or refuse, with the control's cost and the loss it removes. See [Run agents as a team with fleets](/xtm-one/build/fleets/).
 :::
 
 ## Browse OpenCRQ

@@ -62,7 +62,7 @@ The composer at the bottom takes more than text:
 
 A call answers as fast as the agent's model: a tip in the call suggests a quick model, such as GPT-4o mini or Gemini Flash, for faster spoken answers. Close the tip to hide it for the rest of your session.
 
-The quota indicator among the composer buttons shows the agentic executions you used today, out of your limit when you have one. Click it to see today, this month and this year. An answer that fails may be credited back. The composer also shows how much of the model's context window the conversation fills.
+The quota indicator among the composer buttons shows the agentic executions you used today, out of your limit when you have one. Click it to see today, this month and this year, each out of the limit of that period. Under [the included allowance](/xtm-one/administer/editions/#the-included-allowance), the year counts the 3,000 executions all users share, and today or this month shows a limit only when an administrator gives you a share in that period. An answer that fails may be credited back. The composer also shows how much of the model's context window the conversation fills.
 
 A line under the composer reminds you that AI can make mistakes. Check what matters before you act on it.
 
@@ -85,7 +85,7 @@ In Slack, Teams and the other messaging channels, mentions work only once an adm
 To have the agent read what was said elsewhere ("what did we decide there?"), type `@`: under the agents, **Reference a conversation** lists the conversations you can open, the most recent first. Type words of the title to narrow it, then pick one. The composer inserts its key, the title in lowercase with hyphens, such as `@velvet-harbor-triage`.
 
 - The agent receives a short brief of each referenced conversation (title, summary, last messages) and, for the rest of the conversation, can read it in full while you can still open it.
-- The list holds your own conversations, including those of the assistant embedded in OpenCTI and OpenAEV, and those shared with you. It leaves out archived and empty conversations and the one you write in.
+- The list holds your own conversations of the web chat and of the assistant embedded in OpenCTI and OpenAEV, not those held in Slack, Teams or another messaging channel, and the conversations shared with you or one of your groups, not those shared with the whole organization. It leaves out archived and empty conversations and the one you write in.
 - Only a conversation picked from the list counts: an `@` word you type by hand stays plain text.
 - A message references at most 5 conversations. Each reference shows as a chip on your message; a reader of your conversation opens only the ones they may open.
 

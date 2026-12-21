@@ -119,7 +119,7 @@ While fields are not filled, a line at the top of the page counts them. It also 
 
 The other sections of the tab:
 
-- **Departments**: the org units usage is rolled up by in **Model usage**, and who belongs to which, from group rules, the department your identity provider sends at sign-in, or an import.
+- **Departments**: the org units [Platform Insights](/xtm-one/use/platform-insights/) rolls usage up by, and who belongs to which, from group rules, the department your identity provider sends at sign-in, or an import. The usage no person started (an assignment run nobody triggered, a webhook, a channel bot) counts for the **Cost department** an administrator sets on the agent, else on its fleet, else for the owner's department. Usage already stored moves only after **Apply the mapping to history**, or when an agent with the **Platform Insights** tools applies the mapping for an administrator, from a given day on.
 - **Units of work** and **Rates by role**: the minutes each kind of work takes by hand and the hourly rate of each role, which the Value page computes hours saved and value with. See [How XTM One computes the value of agents' work](/xtm-one/concepts/value-methodology/).
 - **Value visibility and privacy**, under **Rates by role**, chooses who sees the value figures:
   - **Organization totals for every user**, on by default: every user may read the organization's figures. Off, only administrators read the organization totals; the others still read the figures of the agents and fleets they can see.
@@ -221,7 +221,7 @@ Each of the four sections also takes a **Fallback Model**, which **Configure** o
 **General Assistant** is the assistant every user can talk to without picking an agent: its prompt, its model, the tools and resources it may use (**Built-in Tools**), the agents it may hand work to (**Agent Handover**), its **Skills** and its behavior on the channels (**Channels & Routing**).
 
 - **Reply suggestions**, on by default: once an agent has answered, the routing model proposes the user's next message in the chat's message box, taken with the Tab key. Without a routing model, none is written. Each user can turn it off in their profile.
-- **Max Iterations** is the number of tool-calling rounds after which an agent is asked to wrap up: 300 by default, up to 1000. A run still making progress then gets another block of the same size, up to 1000 rounds in all, unless `AGENT_LOOP_AUTO_EXTEND_ITERATIONS` is `false`. An agent's own value wins.
+- **Max Iterations** is the number of tool-calling rounds after which an agent is asked to wrap up: 300 by default, up to 1000. A run still making progress then gets another block of the same size, up to 1000 rounds in all, unless `AGENT_LOOP_AUTO_EXTEND_ITERATIONS` is `false`. An agent's own value wins, else that of its fleet.
 - **Link to Agent** makes an enabled company-managed agent answer in the assistant's place, with its own model, tools and persona. Only an agent every user can chat with can be linked. On XTM One, the assistant is linked to the **CTEM Assistant**.
 
 **Workspace knowledge** sets how much of a workspace's sources agents receive whole (15 % of the context window by default), and after how many quiet minutes a conversation becomes searchable (30 by default). It shows with the Enterprise Edition only.
@@ -246,7 +246,7 @@ Nine sections, each with its own address under `/settings/security/`:
 
 **Quotas** holds the agentic limits: how many agentic executions (a chat turn, an assignment run, a background task) people may run per day, month and year. Requires the Enterprise Edition.
 
-- **The platform-wide cap** comes from your license, or from the included allowance of a connected Enterprise Edition platform: 30 a day, 100 a month and 300 a year.
+- **The platform-wide cap** comes from your license, or from the included allowance of a connected Enterprise Edition platform: 3,000 a year, with no daily or monthly ceiling. A license already issued keeps the ceilings it carries.
 - **A limit per user, per group or on a user** is what one person may spend. `0` stops them. An empty field inherits: the user's own limit, then their groups', then the default per user. **Unlimited** lifts the limit.
 - **A person in several groups** gets the most permissive group limit.
 - **Requests with no account** (a public chat widget, an anonymous channel user, the platform MCP key) count against the platform-wide cap only.
@@ -272,6 +272,8 @@ A change to the two switches applies within seconds, to the traces written from 
 - **The badge** counts the models read, or reads **Last read failed**, with the error below, or **Not read yet**.
 
 The card cannot be changed while AI is switched off. See [Language models](/deploy/configure/xtm-one/#language-models) for the network access it needs.
+
+**Reprice $0 traces**, in the same section, gives a cost to the traces whose model had no price when they ran. It runs in the background, and the card waits for it: **Sync now** and the field are disabled until the section reads **Traces repriced** or **Trace repricing failed**. See [Follow what agents do and what they cost](/xtm-one/administer/observability/).
 
 **Storage & retention** (`/settings/usage/storage`) decides how long each category of stored file is kept. Its table shows, per category, how many files and how much space it holds today, and in **Last sweep** how many files the last sweep deleted:
 

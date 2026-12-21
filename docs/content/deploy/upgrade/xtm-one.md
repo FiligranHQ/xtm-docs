@@ -6,7 +6,7 @@ products:
   - xtm-one
 personas: [platform-engineer]
 owner: docs-xtm-one
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-20
 migrated_from:
   - xtm-one:/deployment/upgrade/
 ---
@@ -34,6 +34,8 @@ A version reads `1.YYMMDD.patch`, such as `1.261112.0`: the date of the release,
 - From a version before 1.261215.0, with many CTEM findings: the findings pushes to OpenCTI, OpenCRQ and OpenAEV now read every open finding their filters select, instead of stopping at a fixed count. Give `xtm-one-worker` memory headroom, as [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit) describes, and watch the first runs, as [Watch the first findings pushes after 1.261215.0](#watch-the-first-findings-pushes-after-1-261215-0) describes.
 - A deployment that runs the `docker-compose.yml` of the XTM One repository, not xtm-docker, moves its object storage from Silo to RustFS with 1.261215.2, and must act before it starts: see [XTM One 1.261215.2](/deploy/upgrade/breaking-changes/#xtm-one-1-261215-2). xtm-docker already runs RustFS.
 - From 1.261216.1, the worker never stops claiming work because of its memory, and no longer reads `WORKER_MEMORY_SOFT_LIMIT_PERCENT` nor `WORKER_MEMORY_RESUME_PERCENT`: remove them from your override file, where they no longer change anything. A worker with a memory limit, such as on Kubernetes, needs a limit sized for its `WORKER_CONCURRENCY`, as [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit) describes. xtm-docker sets no memory limit on `xtm-one-worker`.
+- From 1.261220.1, the images of XTM One run as the user `1001`, in the group `0`, instead of root. A volume or a bind mount that `xtm-one` or `xtm-one-worker` writes to must be writable by that user or that group. A worker given `cap_add: [SYS_NICE]` for its Video Studio renders loses that capability: under Compose, set `ulimits: {nice: 40}` on it instead. To keep root, set `user: "0"` on the service under Compose, or `runAsUser: 0` on Kubernetes. xtm-docker mounts no volume on XTM One and sets no user: nothing changes there. [XTM One 1.261220.1](/deploy/upgrade/breaking-changes/#xtm-one-1-261220-1) lists the change.
+- From 1.261220.1, a worker with a CPU limit above 1 CPU, on a host with 2 CPUs or more, and no memory limit or one of 1.5 GiB or more, runs its CTEM background work in child processes. Each child opens its own pools of database connections: before you upgrade, count them against the `max_connections` of PostgreSQL, or set `BACKGROUND_WORK_PROCESS=off` on `xtm-one-worker`, as [Size the platform and the worker](/deploy/configure/xtm-one/#size-the-platform-and-the-worker) describes. The worker also reads `GC_WORKER_THAW_INTERVAL_SECONDS` instead of `GC_THAW_INTERVAL_SECONDS`: move a value set on `xtm-one-worker` to the new name. xtm-docker sets no CPU limit on `xtm-one-worker`, so its work stays in one process.
 
 ## Prepare the reverse proxy for 1.261112.0
 
@@ -93,13 +95,13 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
    `ls -lh backup/xtm_one.dump` shows a file that is not empty.
    :::
 
-2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261216.1`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
+2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261220.1`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
 
    :::verify
    ```bash
    docker compose config --images | grep -E '^(docker\.io/)?xtmone/'
    ```
-   It prints `docker.io/xtmone/platform:1.261216.1` and `docker.io/xtmone/worker:1.261216.1`.
+   It prints `docker.io/xtmone/platform:1.261220.1` and `docker.io/xtmone/worker:1.261220.1`.
    :::
 
 3. Download the images and restart XTM One.
@@ -138,6 +140,8 @@ From 1.261215.0, the platform image can migrate the database and exit: `python -
 
 A pod of the previous version that still runs after the migrations reads the database of the new one. For 1.261216.1, the migration `o5929orgcats02` drops the `organization_context_categories` column of the platform settings, the agents and the assignments. Until the rollout replaces it, a pod of 1.261215 fails its reads of these three tables. The category selections that column held are not kept, and a downgrade does not bring them back.
 
+The migrations of 1.261220.1 add tables, indexes and columns that can stay empty, and remove nothing that a pod of 1.261216.1 reads. The migration `e6248fcount01` reads every stored exposure finding once to count them: a database with many findings takes longer to migrate.
+
 In Docker Compose, the step shows a failed migration before the new platform and worker start. It replaces step 3 of [Upgrade XTM One in the XTM stack](#upgrade-xtm-one-in-the-xtm-stack), after the backup and the new version:
 
 :::steps
@@ -171,6 +175,28 @@ At each start of the worker, each repair logs one line, even when it has nothing
 ```bash
 docker compose logs xtm-one-worker | grep -E "CTEM .*repair"
 ```
+
+### Repairs of 1.261220.1
+
+XTM One 1.261220.1 brings twelve new repairs, and runs `ctem-gate-answer-repair` again with new rules. From an earlier version, the repairs of the versions you skip run in the same start, as [Repairs of 1.261216.1](#repairs-of-1-261216-1) and [Repairs of 1.261215](#repairs-of-1-261215) describe: a repair that two of these versions change runs once, with the rules of the new one. In the order they run:
+
+| Repair | What it changes |
+| --- | --- |
+| `ctem-has-cve-key-repair` | OpenCTI relates a CVE to one software per product, and XTM One recorded one signal per CVE and product family: a vendor with one software per hardware model gave many signals for one CVE. These signals fold into one signal per CVE, with every product in its evidence. A signal in a case, or one a person dismissed, is not folded. A folded signal outside a case goes back to **New**, and is decided again. When an organization fails, the repair tries again 6 hours later at the earliest. |
+| `ctem-has-lens-repair` | The OpenCTI signals that relate a software to a vulnerability move to the **World** lens when their software is nothing of your organization, and to the **Inside** lens when it is. |
+| `ctem-case-issue-fold` | The duplicate members of one case, with the same source, CVEs and assets, fold into the oldest. Their history rows go, and the history row of the member kept says how many signals joined. The signals stay linked to the case. |
+| `ctem-upgrade-member-repair` | In each open upgrade case, the signals on assets that do not run the product of the case move out, and go back to **New** to be decided again. The case gets the note `moved out (#6328):`, with how many members left and the product. A signal of a dependency, a signal that names no asset, and a case whose running assets cannot be read stay as they are, and no case is emptied. |
+| `ctem-case-gate-route-repair` | An open decision of a case routed to a team, that an agent sent to one person, moves to the team. A note on the card names the team and the person it waited for. |
+| `ctem-gate-answer-repair` | Runs again. A person's answer that accepts the risk on any decision of a case, not only on the accept and remediation decisions, closes its open case as **Accepted risk**, when the option or the words name the risk. A person's answer in their own words, with no option, of the last 30 days that nothing applied, asks the case to read it again, once: the newest answer of each open case not closed since. The agent of the case reads the words by their meaning, with their typos or in another language, and applies the decision they give. |
+| `ctem-aikido-bare-name-repair` | The Aikido signals left **Unmatched** on a repository named without its owner get the `owner/name` your inventory holds, and are decided again. |
+| `ctem-signal-source-repair` | The sources that agents wrote in their own words, such as the name of their run, move to the integration they name, else to the integration a control read, else to `xtm_one`: the **Source** filter of the **Signals** page no longer lists them one by one. The text written stays in the evidence of the signal. A source that an API caller or a webhook recorded stays as it is. |
+| `ctem-lookup-wait-repair` | The **Unmatched** signals decided without their OpenCTI read, those whose retries had stopped included, go back to **New**. They wait for OpenCTI, and are read again at once: from 1.261220.1, these retries never stop. A signal a person dismissed stays as it is. |
+| `ctem-mapped-cve-repair` | The CVE that the relevance analysis mapped an advisory ID of an open case to, such as a `GHSA-` or `AIKIDO-` ID, is recorded on the case: its header then gives the CVSS, KEV and EPSS. |
+| `ctem-unaffected-close-repair` | An operating system patch case that XTM One closed as not relevant, every member read as not affected, is decided again with the OS build of its assets and the findings still open at the source. It reopens when one of its members is exposed, with one history line that names them. Otherwise it stays closed. |
+| `ctem-case-device-id-repair` | The hosts that the decisions recorded as not in your inventory lose the device IDs of a directory, such as Entra or Intune, and the values your inventory now holds. A patch case closed while an evidence request asked about a host gets one history line that names the host and the request, and is not reopened. |
+| `ctem-threat-reach-backfill` | An open threat case opened on assets with no verified version closes as not relevant when each of its signals is now **Unmatched**. A case the Threat Relevance Analyst scored relevant, a case with a validation or a ticket, a demo case, and a case past **Waiting for decision** stay open. A case whose decision waits for a person gets that close as the recommended option of its decision instead. |
+
+The ticket sync changes too. A ticket that a relink to another ticket retired while it was still open or in progress, before 1.261220.1, is read again at the next sync, for its status only: when it is done, the re-test of the assets it covers starts. From 1.261220.1, a relink keeps the previous ticket followed, unless that ticket is gone.
 
 ### Repairs of 1.261216.1
 
@@ -248,7 +274,7 @@ An XTM One whose `PLATFORM_REGISTRATION_TOKEN` is `xtm-default-registration-toke
 :::
 
 :::example[Upgrade XTM One at Grand Meridian Hotels]
-On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261216.1`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
+On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261220.1`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
 
 ```nginx
 http2 on;
@@ -259,11 +285,11 @@ After `sudo nginx -t` and `sudo systemctl reload nginx`, the `curl` check prints
 ```bash
 OPENCTI_VERSION=7.261210.0
 OPENAEV_VERSION=3.261216.0
-XTM_ONE_VERSION=1.261216.1
+XTM_ONE_VERSION=1.261220.1
 OPENCRQ_VERSION=0.261216.0
 ```
 
-His override file still sets `OPENGRC_API_URL=http://opencrq:3002`: before the upgrade, he renames it `OPENCRQ_API_URL`, since XTM One 1.261214.0 no longer reads the old name. After the pinning commands, he runs `docker compose pull xtm-one xtm-one-worker`, stops XTM One, and runs `docker compose run --rm xtm-one python -m app.migrate`, which logs `Database schema migrated; the rollout can replace the pods`. After `docker compose up -d xtm-one xtm-one-worker`, the readiness answer is `"status":"ok"` two minutes later. In the log of `xtm-one-worker`, each `CTEM upgrade repair` line reads `ended in the worker`, no CTEM repair line reads `failed`, and the open patch cases of each CVE on the hotel laptops now stand as one case per CVE.
+His override file still sets `OPENGRC_API_URL=http://opencrq:3002`: before the upgrade, he renames it `OPENCRQ_API_URL`, since XTM One 1.261214.0 no longer reads the old name. It mounts no volume on XTM One and sets no CPU limit on `xtm-one-worker`, so the images that now run as the user `1001` and the background work of 1.261220.1 need nothing more. After the pinning commands, he runs `docker compose pull xtm-one xtm-one-worker`, stops XTM One, and runs `docker compose run --rm xtm-one python -m app.migrate`, which logs `Database schema migrated; the rollout can replace the pods`. After `docker compose up -d xtm-one xtm-one-worker`, the readiness answer is `"status":"ok"` two minutes later. In the log of `xtm-one-worker`, each `CTEM upgrade repair` line reads `ended in the worker`, no CTEM repair line reads `failed`, and the open patch cases of each CVE on the hotel laptops now stand as one case per CVE.
 :::
 
 ## What's next

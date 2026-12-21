@@ -5,7 +5,7 @@ doc_type: explanation
 products: [xtm-one]
 personas: [admin, platform-engineer]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-20
 migrated_from:
   - xtm-one:/administration/editions-and-licensing/
 ---
@@ -47,7 +47,7 @@ In the Community Edition, the locked areas stay in the menu with a lock, and hov
 
 Two ways, neither needs a redeployment:
 
-- **Connect a platform in Enterprise Edition.** Register an OpenCTI or OpenAEV instance that holds its own Enterprise Edition license: XTM One is in Enterprise Edition as soon as the registration is accepted. OpenCRQ sends no license when it registers, so registering it does not change the edition of XTM One. See [Connect the modules to each other](/deploy/configure/connect-modules/).
+- **Connect a platform in Enterprise Edition.** Register an OpenCTI or OpenAEV instance that holds its own Enterprise Edition license: XTM One is in Enterprise Edition as soon as the registration is accepted. An OpenAEV license issued under the product's former name counts too. OpenCRQ sends no license when it registers, so registering it does not change the edition of XTM One. See [Connect the modules to each other](/deploy/configure/connect-modules/).
 - **Install an XTM One license.** In :menu[Administration > Settings > Platform], copy the **Instance ID** from the card of that name at the top: Filigran needs it to issue the license. Then, in the **Enterprise License** card, click **Install License**, paste the license's PEM certificate and confirm. You can set it in `ENTERPRISE_LICENSE` instead, on the platform and on the worker, then restart: the variable wins over a license pasted in the interface. See the [XTM One configuration](/reference/xtm-one/configuration/#platform-mode).
 
 A license is refused when it was not issued by Filigran for XTM One, or has ended. After its end date, a standard license keeps working for a 90-day grace period, and the card warns **License expires within 3 months** beforehand; a trial license stops at its end date.
@@ -63,9 +63,9 @@ A license carries two things, and never switches a capability on or off:
 
 ### The included allowance
 
-When the Enterprise Edition comes from a connected instance and no XTM One license is installed, the deployment runs under an included allowance of 30 agentic executions per day, 100 per month and 300 per year, shared by all its users. It is sized to discover and try the agents, not for production. Installing a license replaces it with the license's capacity.
+When the Enterprise Edition comes from a connected instance and no XTM One license is installed, the deployment runs under an included allowance of 3,000 agentic executions a year, shared by all its users, with no daily or monthly ceiling. It is sized to discover and try the agents, not for production. Installing a license replaces it with the license's capacity.
 
-:menu[Administration > Settings > Usage and quotas > Quotas] shows which ceilings apply and where they come from, and lets you give users a default share and set overrides per group or per user within those ceilings.
+:menu[Administration > Settings > Usage and quotas > Quotas] shows which ceilings apply and where they come from, and lets you give users a default share and set overrides per group or per user within those ceilings. Under the included allowance, nothing caps a single day: a default share per user keeps a few people from spending the year's allowance in a few weeks.
 
 ## When the Enterprise Edition ends
 
@@ -88,8 +88,8 @@ When an XTM One license alone keeps the Enterprise Edition, and single sign-on o
 :::example[From a connected OpenCTI to a license of its own]
 Grand Meridian Hotels runs OpenCTI in Enterprise Edition. Marc Dupuis installs XTM One at https://xtm-one.grand-meridian.example, and Hélène Marchetti registers OpenCTI with it.
 
-- As soon as OpenCTI registers, the **Enterprise License** card reads that the Enterprise Edition is active through the connected platform, under the included allowance of 30 executions per day. Sophie Laurent builds **Velvet Harbor watcher** and the SOC tries **Night shift triage**.
-- After two weeks, the SOC uses the allowance by mid-morning. Hélène sends the **Instance ID** to Filigran and receives a license with a daily capacity sized for the three teams, and OpenAEV and OpenCRQ as **Sub-Licenses**.
+- As soon as OpenCTI registers, the **Enterprise License** card reads that the Enterprise Edition is active through the connected platform, under the included allowance. Sophie Laurent builds **Velvet Harbor watcher** and the SOC tries **Night shift triage**.
+- After a month, :menu[Administration > Settings > Usage and quotas > Quotas] shows a third of the year's allowance spent, mostly by the SOC. Hélène sends the **Instance ID** to Filigran and receives a license with a yearly capacity sized for the three teams, and OpenAEV and OpenCRQ as **Sub-Licenses**.
 - Marc keeps the license in the deployment's configuration rather than in the database. The reference deployment already passes `XTM_ONE_ENTERPRISE_LICENSE`, from `.env`, to `xtm-one` and `xtm-one-worker` as `ENTERPRISE_LICENSE`: he sets it in `.env` to the PEM certificate, between double quotes, and restarts.
 
   ```bash

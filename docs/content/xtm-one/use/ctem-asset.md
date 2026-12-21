@@ -44,7 +44,7 @@ The **CTEM owner** of an asset is an account or a team of XTM One: the one that 
 | **Inherited from** a group | The CTEM owner of the asset group of the asset. In two owned groups, the smallest one wins, the one with the fewest assets. |
 | **Default case owner** | The default case owner of the platform, when neither the asset nor its groups have a CTEM owner. |
 
-The fact reads **No owner** when none applies, and **Owner unknown** when XTM One could not read it. An account or a team removed since reads "Deleted account" or "Deleted team".
+The fact reads **No owner** when none applies, and **Owner unknown** when XTM One could not read it. An account deactivated or deleted since, or a team deleted since, no longer owns the asset. The fact then reads the CTEM owner of its smallest owned group, else the default case owner.
 
 To set the CTEM owner, as an administrator:
 
@@ -58,7 +58,7 @@ To set the CTEM owner, as an administrator:
 
 ### Its asset owner and device user
 
-Two other people can be named on an asset, for information only: neither routes a case nor receives a ticket. Each fact shows only when a source or a person gave a name, and its "i" says what it is for.
+Two other people can be named on an asset. The device user and an asset owner typed in XTM One are for information only: neither routes a case nor receives a ticket. An asset owner that a sync sends can do more: when it is the email of an active account or the name of a team, it also becomes the CTEM owner set on the asset, unless an administrator chose one. Each fact shows only when a source or a person gave a name, and its "i" says what it is for.
 
 | Fact | Who it is | Where it comes from |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ The **Software** section lists what runs on the asset, 25 rows per page: each **
 
 For a code repository, the section is **Dependencies**: each **Package** adds its **Package URL**, the identifier the matching of vulnerabilities reads.
 
-The **Sources** section lists the records merged into the asset: each **Source**, the ID of the asset there in **Its id there**, and **Last seen**. A record typed in XTM One reads **Entered by hand**. When XTM One knows the address of a record on its platform, an icon beside its ID, such as **Open in GitHub**, opens it in a new tab. Records of GitHub, GitLab, OpenCTI, OpenAEV, OpenCRQ, Microsoft Intune and Microsoft Defender for Endpoint have one.
+The **Sources** section lists the records merged into the asset: each **Source**, the ID of the asset there in **Its id there**, and **Last seen**. A record typed in XTM One reads **Entered by hand**. When XTM One knows the address of a record on its platform, an icon beside its ID, such as **Open in GitHub**, opens it in a new tab. Records of GitHub, GitLab, Snyk code repositories, Microsoft Intune and Microsoft Defender for Endpoint have one, and those of OpenCTI, OpenAEV and OpenCRQ when the platform is connected to XTM One.
 
 ::screenshot{id=xtm-one-ctem-asset-software alt="The Software, Cryptography and Sources sections of the Paris data center edge gateway: Add software and Import SBOM, the firewall operating system Example Networks Example Edge Gateway at version 11.1 with its Remove from this asset icon, no cryptographic component known yet, and the record entered by hand."}
 
@@ -184,7 +184,7 @@ XTM One confirms with "The two records are kept apart" and returns to the invent
 :::example[Julien checks the gateway behind a case]
 On Monday 13 April 2026, Julien Bernard, of the security operations center (SOC) of Grand Meridian Hotels, takes the case "Upgrade Example Networks Example Edge Gateway to a fixed version". Before the change, he opens the Paris data center edge gateway in :menu[CTEM > Inventory].
 
-The facts read **Network device**, **Very high**, internet-facing and **Production**. **CTEM owner** reads SOC, "Team, 2 members · Inherited from Paris data center": the case names his team to act. **Asset owner** reads Infrastructure team, accountable for the gateway: Julien warns them of the change window, but the case stays with the SOC. **Open cases** reads "No open case on this asset": the upgrade case comes from a vulnerability OpenCTI reads on the gateway's software, which names no host, so it shows on the case's page, where the gateway is among the affected assets. **Primary assets it supports** names the Guest booking platform: the gateway carries the online bookings of every hotel. **Asset groups** lists Paris data center, the group its **Asset group** fact names. In **Software**, Example Networks Example Edge Gateway reads version 11.1, entered by hand. Julien plans the upgrade outside the evening peak of bookings: once it is done, an administrator adds the fixed version by hand and removes 11.1.
+The facts read **Network device**, **Very high**, internet-facing and **Production**. **CTEM owner** reads SOC, "Team, 2 members · Inherited from Paris data center": the case names his team to act. **Asset owner** reads Infrastructure team, accountable for the gateway: Julien warns them of the change window, but the case stays with the SOC. **Open cases** reads "No open case on this asset": the upgrade case comes from a vulnerability OpenCTI reads on the gateway's software, which names no host, so it shows on the case's page, where the gateway is a row of the **Assets** table. **Primary assets it supports** names the Guest booking platform: the gateway carries the online bookings of every hotel. **Asset groups** lists Paris data center, the group its **Asset group** fact names. In **Software**, Example Networks Example Edge Gateway reads version 11.1, entered by hand. Julien plans the upgrade outside the evening peak of bookings: once it is done, an administrator adds the fixed version by hand and removes 11.1.
 :::
 
 ## What's next

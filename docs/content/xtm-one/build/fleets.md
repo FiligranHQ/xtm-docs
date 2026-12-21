@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-20
 edition: ee
 ---
 
@@ -103,7 +103,9 @@ Opening the setup switches nothing on: only its last confirmation does. The end 
 
 **Pause all** switches off every automation of the fleet that is on; the runs already started finish. **Resume** switches back on exactly those. On the Fleets page, select several fleets you manage to pause or resume them at once.
 
-A person can still answer a decision that a member of a paused or not set up fleet waits for. When none of that member's automations that take the answer is on, the answer is recorded but not applied, and the decision card reads **Answer recorded, not applied yet**. **Enable fleet**, **Resume**, or switching such an automation back on, applies each recorded answer once.
+A person can still answer a decision that a member of a paused or not set up fleet waits for, and XTM One applies the answer anyway. When no automation of that member takes it, XTM One starts a run of the member to apply it, as the person who answered, and notes that run on the work item. It starts 3 such runs at most for one answer.
+
+The answer waits only when the member is disabled, or when the account that owns it is deactivated, a company-managed member excepted. The toast then reads **Answer recorded, not applied yet**, with the reason. Enabling the member, reactivating the account or handing the work item to another agent applies the answer, once.
 
 :::warning
 **Pause every fleet automation**, on the Fleets page, is for administrators: it pauses the automations of every fleet at once, and the runs in flight continue. To stop every agent and every run now, use the emergency stop: [Stop every agent at once](/xtm-one/administer/emergency-stop/).
@@ -175,7 +177,7 @@ On **Approval**, **Human approval** sets which of the fleet's actions wait for a
 
 | Level | What waits |
 | --- | --- |
-| **Full human gates** | Every action that writes outside XTM One waits for approval. Drafts and reads need none. The level of every fleet created with **New fleet**, and the level the built-in fleets ship with. |
+| **Full human gates** | Every action the tab lists waits for approval, whatever its impact. Drafts and reads need none. The level of every fleet created with **New fleet**, and the level the built-in fleets ship with. |
 | **Medium** | Low-impact writes run without approval; launches and deployments still wait. |
 | **Low** | Only destructive actions and actions on production assets wait. |
 | **Full autonomous** | Nothing waits for approval. Every action is still logged and reported in **Operations**. |
@@ -216,7 +218,7 @@ A dismissal holds for 90 days at most, while the part of the member it is about 
 
 ### Let the orchestrator check the fleet's health every week
 
-Every fleet orchestrator, except Platform Health's, gets an automation named "Weekly fleet health check", unless the fleet does without it, switched off until you enable the fleet: **Enable fleet** lists it with the others. It runs on Mondays at 07:00 UTC, and only when the fleet has a health finding, so a healthy fleet costs no model call. The findings include a member whose latest run of the last 24 hours failed, leaving aside a run the platform interrupted, a schedule that let one of its times pass by more than an hour with nothing recorded, an overdue work item, a decision a person answered at least 15 minutes ago that no automation of its owner applied, a shared state entry over its size limit, a member that used, in the last day, at least 200,000 tokens and more than three times its daily average of the week before, and a member shared with people who run it without its owner's personal integrations, because the owner withholds them under **Lent to the people this agent is shared with** (see [Share it with a team](/xtm-one/build/agents/#share-it-with-a-team)). A schedule counts only the times it was on for, so a monthly schedule between two runs, or one switched back on after its time, is not reported.
+Every fleet orchestrator, except Platform Health's, gets an automation named "Weekly fleet health check", unless the fleet does without it, switched off until you enable the fleet: **Enable fleet** lists it with the others. It runs on Mondays at 07:00 UTC, and only when the fleet has a health finding, so a healthy fleet costs no model call. The findings include a member whose latest run of the last 24 hours failed, leaving aside a run the platform interrupted, a schedule that let one of its times pass by more than an hour with nothing recorded, an overdue work item, a decision a person answered at least 2 minutes ago that no run of its owner is applying, a shared state entry over its size limit, a member that used, in the last day, at least 200,000 tokens and more than three times its daily average of the week before, and a member shared with people who run it without its owner's personal integrations, because the owner withholds them under **Lent to the people this agent is shared with** (see [Share it with a team](/xtm-one/build/agents/#share-it-with-a-team)). A schedule counts only the times it was on for, so a monthly schedule between two runs, or one switched back on after its time, is not reported.
 
 The check also reports:
 
@@ -228,7 +230,7 @@ The check also reports:
 
 A work item late only because it waits on an open decision of its CTEM case is not reported: that decision gets a note that the item is late instead. An archive in the shared state is reported only past the hard size limit, as the platform bounds it.
 
-The orchestrator releases the work items still claimed by runs that ended, on its own. For everything else, it sends the fleet's owner one advisory, through the channel its automation names or else as a work item, and does not repeat a finding already sent. A decision overdue for a person is named in the advisory with a link to its card. Nobody reminds that person: the card, raised once when the decision was filed, is their only notice, and the orchestrator files no second decision about it.
+The orchestrator releases the work items still claimed by runs that ended, on its own. It also hands each answer that nothing applied to a run of the owner agent, unless that agent is disabled or its account deactivated. For everything else, it sends the fleet's owner one advisory, through the channel its automation names or else as a work item, and does not repeat a finding already sent. A decision overdue for a person is named in the advisory with a link to its card. Nobody reminds that person: the card, raised once when the decision was filed, is their only notice, and the orchestrator files no second decision about it.
 
 An overdue work item that waits on a blocker, on a person or on no owner gets a decision for you instead. Its options carry their value: "New due date: +3 days", "New due date: +7 days" or "New due date: +14 days", a new owner named, or a cancellation, and a date you type in your answer is read too. The orchestrator applies your answer to that work item, then says what it applied. When the item moved on since, it applies nothing; when your answer gives no readable date or agent, the decision comes back to you, naming what is missing.
 
@@ -261,11 +263,12 @@ Both switches are off by default, and cannot be changed while AI is off. Switchi
 
 ## Change, copy or delete a fleet
 
-- **Settings** opens **Fleet settings**: the name, description, icon and colour, the workspace, the orchestrator, **Exposed to other fleets**, **Visibility and sharing**, and **Run defaults**, what one run of a member may spend when the agent sets no limit of its own (the agent's own limit wins, see [Set what one agent run may spend](/xtm-one/use/run-budgets/)).
+- **Settings** opens **Fleet settings**: the name, description, icon and colour, the workspace, the orchestrator, **Exposed to other fleets**, **Visibility and sharing**, **Cost department** for an administrator, and **Run defaults**, what one run of a member may spend when the agent sets no limit of its own (the agent's own limit wins, see [Set what one agent run may spend](/xtm-one/use/run-budgets/)).
 - To share the fleet and its workspace in one step, ask the assistant of **Modify with AI**: name the people, by email, or the groups, and whether they view or edit. It adds them to both, and can also remove people, replace the whole list, or say who has access. Only an administrator, or the owner of the fleet's workspace, shares this way. A company-managed fleet that every user sees needs no sharing.
 - Adding a group or a person, in **Fleet settings** or through the assistant, needs the **Share with groups and people** capability. The grants already saved stay, whatever your roles.
 - An administrator can also ask the assistant of **Modify with AI** to make the fleet company-managed, or personal again. It refuses while a home member or the fleet's workspace is personal, and names them: make them company-managed first.
 - **Hide activity from non-admins**, in **Fleet settings**, is for administrators, on a company-managed fleet: the runs, traces, work items and shared state of its members and of its workspace become visible to administrators only. An administrator can still change it on a built-in fleet, whose other settings are read-only, except on Platform Health's fleet.
+- **Cost department**, in **Fleet settings**, is for administrators. It names the department that pays for the members' runs nobody started: assignments, webhooks, channels and fleet runs. A member agent that sets its own cost department keeps it. Left empty, the field reads **Each owner's**: that usage counts for the department of each agent's owner. The choice applies to the usage stored from then on. Past usage moves only after **Apply the mapping to history**, in :menu[Administration > Settings > Organization > Departments]: see [Set up the platform in Settings](/xtm-one/administer/settings/#organization). An administrator also sets it on a built-in fleet, except Platform Health's, or through the assistant of **Modify with AI**.
 - **Duplicate** makes a copy you own and can change, of any fleet you see, built-in ones included, except Platform Health's. Duplicate a built-in fleet to adapt it: the built-in one stays as Filigran ships it.
 - **Archive the fleet**, at the bottom of **Fleet settings**, hides it from the Fleets page and freezes its members. Turn on **Show archived** in the page's filters to find it, then **Restore the fleet** brings it back.
 - **Delete the fleet** deletes no agent: the members go back to being in no fleet, with their handovers and assignments, and the workspace is kept.

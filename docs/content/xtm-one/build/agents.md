@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti]
 personas: [ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-20
 edition: ee
 migrated_from:
   - xtm-one:/usage/agents/
@@ -18,7 +18,7 @@ An AI agent is an assistant focused on one job: its persona says what it does an
 ## Before you start
 
 - AI is switched on and the platform runs the Enterprise Edition. Otherwise **Create New Agent** shows why it is unavailable.
-- You hold the **Create agents** capability. Without it, the buttons that create an agent are hidden, such as **New Agent** and **Import**, and XTM One refuses to create, copy or import one. You get the capabilities of your groups' roles, else those of the platform default role, which holds them all until an administrator narrows it. Administrators hold every capability. See [How access works in XTM One](/xtm-one/concepts/access/).
+- You hold the **Create agents** capability. Without it, the buttons that create an agent are hidden, such as **New Agent** and **Import**, and XTM One refuses to create, copy or import one. You get the capabilities of your groups' roles, else those of the roles of the `All users` group, else those of the platform default role: `Default` at first, which holds every creation capability until an administrator narrows it. Administrators hold every capability. See [How access works in XTM One](/xtm-one/concepts/access/).
 - A new agent is private to its creator until shared. Only an administrator can make an agent **Company-managed agent** (open to every user, editable by administrators only).
 - The integrations the agent acts through are connected. An OpenCTI registered with XTM One is already an integration, named after the platform, for example **OpenCTI - Cyber Threat Intelligence Platform**: see [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
 - The knowledge bases it searches exist and hold their documents: see [Give agents your documents with knowledge bases](/xtm-one/build/knowledge-bases/).
@@ -247,6 +247,30 @@ An assignment woken by every event or every schedule often has nothing to do. Tw
 
 The card sets one check. From the chat, the General Assistant can add up to three more to it, in one of two ways: checks that must all pass, or alternatives, where the run goes ahead as soon as one check passes and is skipped only when every one fails. Saving the card keeps them. A skipped run's summary starts with "Skipped: gate check" and names each check that failed.
 
+## Charge its automatic runs to a department
+
+[Platform Insights](/xtm-one/use/platform-insights/) splits the cost of the models by department. A chat counts for the department of the person chatting. A run counts for the person who clicks **Run Now**, or for the person an administrator picked in **Run as**.
+
+The usage nobody started counts for the agent's **Cost department** instead. That is an assignment run acting as its owner, a webhook call or a channel bot's answer, with the agents they consult. Without one, it counts for the cost department of the [fleet](/xtm-one/build/fleets/#change-copy-or-delete-a-fleet) the agent belongs to, else for the owner's department.
+
+:::steps
+1. On the agent's page, open **Configuration** > **General**, and click **Edit**.
+2. In **Cost department**, after **Organization context**, pick the department. The list holds the departments of :menu[Administration > Settings > Organization > Departments]. Without any, it says to create them there.
+3. Click **Save**.
+:::
+
+Only administrators see **Cost department**, and only in edit mode. Clear the field to fall back on the fleet's, then the owner's department. Deleting the department in the settings clears it too. A built-in agent keeps its cost department across releases. The General Assistant can also set it by the department's name, when an administrator asks.
+
+The department is recorded with each usage when it happens, so a change counts from then on. To move the usage already stored, an administrator clicks **Apply the mapping to history** in the departments settings, then **Apply to history**. Every stored usage is then counted again with today's departments and cost departments. An agent with the **Platform Insights** tools can do it for an administrator, from a given day on. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
+
+:::example[Hélène Marchetti charges the weekly brief to the CTI team]
+Hélène Marchetti has created the departments from the org-unit groups **CTI team**, **SOC** and **Crisis cell**. On 4 May 2026, she asks the General Assistant for April's cost of the models per department. The cost of the **Weekly Velvet Harbor brief** lands in **Unassigned**: it runs as Sophie Laurent, its owner, who is in no group.
+
+The watcher belongs to **Velvet Harbor response**, which serves the three teams, so the fleet names no cost department. Hélène opens the watcher's **Configuration** > **General**, clicks **Edit**, picks **CTI team** in **Cost department** and clicks **Save**.
+
+The next Monday brief counts for the CTI team, while Sophie's own tests in the chat stay in **Unassigned**. Hélène then clicks **Apply the mapping to history** and **Apply to history**: the April briefs move to the CTI team too.
+:::
+
 ## Count what an agent produces
 
 To count an agent's work in ROI, declare the unit of work its runs deliver, such as one threat report triaged. Its finished runs then count in the **ROI** section of the agent's **Value** tab, on the [Value page](/xtm-one/use/value/) and in the **Outcomes** tab of [Observability](/xtm-one/administer/observability/). The catalog gives each unit the minutes it takes a person by hand and the hourly rate of the role: [How XTM One computes the value of agents' work](/xtm-one/concepts/value-methodology/) explains the figures. Declaring a unit and reading the figures start no run and call no model.
@@ -375,7 +399,7 @@ A few days later, the row reads "1 proposal awaits approval". In **Proposals and
 | Tab | What it is for |
 | --- | --- |
 | **Overview** | What the agent does and what is bound to it, at a glance, and its assignments. Its **Fleet** card names the [fleet](/xtm-one/build/fleets/) the agent belongs to, the agent it reports to and the fleets that connect it, with **Open the fleet** and how many of its automations are on; an agent in no fleet says **In no fleet: this agent is in the playground.** The **Improvement by Platform Health** row, at the bottom, opts the agent in to Platform Health and opens its proposals: see [Let Platform Health improve it](#let-platform-health-improve-it). |
-| **Configuration** | **General** (persona, guardrails, model, organization context, sharing), **Tooling** (built-in tools, integrations, MCP servers, custom tools), **Knowledge** (knowledge bases, memory, prompts, skills), **Channels & Bots**, which lets the agent answer in Slack, Microsoft Teams and other messaging apps ([Talk to agents from your messaging apps](/xtm-one/administer/channels/)), and **Outcomes**, the unit of work its runs count in ROI. A built-in tool this deployment switched off shows **Unavailable**. |
+| **Configuration** | **General** (persona, guardrails, model, organization context, cost department, sharing), **Tooling** (built-in tools, integrations, MCP servers, custom tools), **Knowledge** (knowledge bases, memory, prompts, skills), **Channels & Bots**, which lets the agent answer in Slack, Microsoft Teams and other messaging apps ([Talk to agents from your messaging apps](/xtm-one/administer/channels/)), and **Outcomes**, the unit of work its runs count in ROI. A built-in tool this deployment switched off shows **Unavailable**. |
 | **Value** | What the agent returns, then what one run may spend. Its **ROI** comes first ([Count what an agent produces](#count-what-an-agent-produces)), then the caps on a run's spend. Lowering a limit is open to whoever edits the agent; raising one above the platform's own is an administrator's. See [Limit what an agent run may spend](/xtm-one/use/run-budgets/). |
 | **Versioning** | Every version of the persona and the tracked settings, to compare and roll back. |
 | **Memory** | What the agent learned, for the people who can manage it. |

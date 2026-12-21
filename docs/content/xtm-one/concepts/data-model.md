@@ -17,7 +17,7 @@ XTM One keeps a small set of connected objects, and every screen is a view of th
 
 ## The agent and what it holds
 
-An agent bundles everything it needs to do one job. Its page, under :menu[Orchestration > Agents], shows it in tabs: **Overview**, **Configuration**, **Value**, **Versioning**, **Memory**, **Observability**, **Feedback**, **Chats**, **Delegations** and **Activity**, each shown to the people allowed to see it.
+An agent bundles everything it needs to do one job. Its page, under :menu[Orchestration > Agents], shows it in tabs: **Overview**, **Configuration**, **Value**, **Versioning**, **Memory**, **Observability**, **Feedback**, **Chats**, **Delegations**, **Evaluation** (administrators only) and **Activity**, each shown to the people allowed to see it.
 
 ::screenshot{id=xtm-one-data-model-agent-tabs alt="The agent Velvet Harbor watcher, owned by Sophie Laurent, open on its Configuration tab, between Overview and Value."}
 
@@ -67,7 +67,7 @@ Two kinds of relationships hold the model together, and they decide how far an e
 - **Linked**: the agent points to a resource that lives elsewhere. A picker or a card for a knowledge base, a prompt, a skill, an integration or an MCP server is a link. Changing the resource changes every agent that links it.
 - **Nested**: the configuration is stored inside the object you edit. An assignment, an agent's instructions, its channel settings, your profile's preferences are nested. Changing them changes that object only.
 
-Some values are inherited rather than set: an agent's temperature left empty runs at 0.7, the platform's default (a model that accepts no temperature gets none), and an agent's limit of tool-calling rounds left empty uses its fleet's, else the platform's. An empty field usually means "inherit", not "off". Who may see and change each object is the subject of [Who sees what: containers, scopes and nesting](/xtm-one/concepts/scopes/).
+Some values are inherited rather than set: an agent's temperature left empty runs at 0.7, the platform's default (a model that accepts no temperature gets none), and an agent's limit of tool-calling rounds left empty uses its fleet's, else the platform's. An agent's **Cost department**, which only an administrator sets, names the department its usage counts for when no person started it, such as an assignment run nobody triggered that acts as its owner, a webhook call or a channel bot's answer. Left empty, that usage counts for the cost department of the agent's fleet, else for the department of the owner it acts as ([Charge its automatic runs to a department](/xtm-one/build/agents/#charge-its-automatic-runs-to-a-department)). An empty field usually means "inherit", not "off". Who may see and change each object is the subject of [Who sees what: containers, scopes and nesting](/xtm-one/concepts/scopes/).
 
 :::example[One agent, seen from four screens]
 Sophie Laurent builds the agent `Velvet Harbor watcher` for the CTI team of Grand Meridian Hotels.
