@@ -32,7 +32,7 @@ XTM Hub is Filigran's place for the platforms of your organization, its trials a
 2. To register with another XTM Hub than the default one, type its address in **XTM Hub URL**: an `https` address, `http` only for an XTM Hub on the same machine. Empty, the platform registers with the default XTM Hub, whose address the field shows in grey.
 3. Click **Register on the XTM Hub**. The XTM Hub opens in a new window, and the card shows **Waiting for the XTM Hub window...** with **Cancel**.
 4. In the XTM Hub's window, log in and choose the organization to register the platform with.
-5. The window closes by itself, and XTM One says **This platform is registered with the XTM Hub**. The card now reads **Registered**, with the address of the **XTM Hub**, the date it was **Registered** and its **Last check**.
+5. The window closes by itself, and XTM One says **This platform is registered with the XTM Hub**. The card now reads **Registered**, with the address of the **XTM Hub**, the date it was **Registered** and its **Last successful check**.
 :::
 
 XTM One sends the XTM Hub the platform's identifier, address, name, version and edition. The XTM Hub answers with a platform token, which XTM One keeps only once the XTM Hub confirms it, encrypted and bound to that XTM Hub and to the platform's identifier. XTM One never shows, logs nor audits the token.
@@ -56,12 +56,24 @@ The registration gives no agent access to the XTM Hub. For agents to search the 
 
 Every hour, XTM One asks the XTM Hub whether it still knows the platform, and sends its edition again: a license installed or removed after the registration reaches the XTM Hub within the hour, without registering again. **Check now**, on the card, asks at once.
 
+**Last successful check**, on the card, is the date of the last check the XTM Hub confirmed. A check that fails leaves it as it was, so it tells you how long the platform has gone without the XTM Hub: the status shows the answer of the latest check.
+
 | Status | When | What to do |
 | --- | --- | --- |
 | **Registered** | The XTM Hub confirmed the registration at the last check. | Nothing. |
 | **Connectivity lost** | The XTM Hub did not confirm it, or could not be reached. The registration is kept and checked again every hour. | Check that the platform reaches the XTM Hub, on `XTM_HUB_API_URL` when it is set, then **Check now**. |
 | **Register again** | The platform's identifier changed since the registration: `PLATFORM_ID` set or changed afterwards, for example on the platform a database was restored or copied to. XTM One sends the XTM Hub nothing while the identifiers differ. | **Register on the XTM Hub**, as above, or set `PLATFORM_ID` back to the identifier the platform was registered with. |
 | **Not registered** | Never registered, or the registration was removed on the XTM Hub: XTM One then forgets it at the next check. | Register the platform. |
+
+## Get an email when the XTM Hub connection is lost
+
+XTM One emails its administrators when its XTM Hub registration reads **Connectivity lost** and its **Last successful check** is 24 hours old or more. A registration no check has confirmed yet counts from its **Registered** date. The hourly check or **Check now** sends the email, with the subject `XTM One lost its connection to the XTM Hub`, the date of the last successful check and the address of the XTM Hub. There is no notification in the platform.
+
+- **Who gets it**: every active account with the administrator role and an email address, in one message, in blind copy. The account of `ADMIN_EMAIL`, the platform's bootstrap account, never gets it. While it is the only administrator, XTM One sends nothing, and sends the email once another account becomes an administrator.
+- **How often**: once. XTM One keeps checking every hour, and sends another email only after the XTM Hub has confirmed the registration again, then gone 24 hours without confirming it. A new registration starts ready to send it.
+- **What to do**: its **Open the XTM Hub connection** button opens :menu[Administration > Settings > Platform] at the **XTM Hub** card. Check that the platform reaches the XTM Hub, then click **Check now**: the card reads **Registered** again.
+
+The email needs a mail server. Neither xtm-docker nor the module's Compose file sets one: until the platform engineer sets `SMTP_HOSTNAME`, XTM One sends nothing. A send that fails leaves the warning `The XTM Hub connectivity-loss email was not sent` in the log, at most once an hour, and the next check tries again, unless the message may have gone out: the warning then adds `(it may have been delivered)`, and XTM One does not send it twice. A failed email never fails the check. On an instance that loses its registration on purpose, such as a demo instance reset every day, `XTM_HUB_CONNECTIVITY_EMAIL_ENABLED=false` turns this email off, and only it: the hourly check and the status go on. See [Mail](/deploy/configure/xtm-one/#mail) and [XTM Hub registration](/reference/xtm-one/configuration/#xtm-hub-registration).
 
 ## Reach the XTM Hub on an internal address
 
@@ -104,6 +116,8 @@ A platform the XTM Hub deployed for a trial is registered without an administrat
 Hélène Marchetti, administrator of `https://xtm-one.grand-meridian.example`, wants the platform listed beside Grand Meridian's OpenCTI on the XTM Hub. She opens :menu[Administration > Settings > Platform], leaves **XTM Hub URL** empty, and clicks **Register on the XTM Hub**. In the XTM Hub's window, she logs in with her Grand Meridian account and chooses the organization `Grand Meridian Hotels`. The window closes, and the card reads **Registered**, with `https://hub.filigran.io` and today's date.
 
 Two weeks later, Marc Dupuis installs XTM One's Enterprise license. Within the hour, the hourly check tells the XTM Hub, which shows the platform in Enterprise Edition: nobody registers it again.
+
+In March, a change of the outbound proxy blocks `hub.filigran.io`. The card reads **Connectivity lost**, and its **Last successful check** stays on the hour before the change. A day later, Marc Dupuis gets the email `XTM One lost its connection to the XTM Hub`. He has the proxy opened again, follows **Open the XTM Hub connection** and clicks **Check now**: the card reads **Registered**, with a new **Last successful check**.
 :::
 
 ## What's next

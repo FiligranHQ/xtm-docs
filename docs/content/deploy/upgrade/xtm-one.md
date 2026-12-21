@@ -36,6 +36,7 @@ A version reads `1.YYMMDD.patch`, such as `1.261112.0`: the date of the release,
 - From 1.261216.1, the worker never stops claiming work because of its memory, and no longer reads `WORKER_MEMORY_SOFT_LIMIT_PERCENT` nor `WORKER_MEMORY_RESUME_PERCENT`: remove them from your override file, where they no longer change anything. A worker with a memory limit, such as on Kubernetes, needs a limit sized for its `WORKER_CONCURRENCY`, as [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit) describes. xtm-docker sets no memory limit on `xtm-one-worker`.
 - From 1.261220.1, the images of XTM One run as the user `1001`, in the group `0`, instead of root. A volume or a bind mount that `xtm-one` or `xtm-one-worker` writes to must be writable by that user or that group. A worker given `cap_add: [SYS_NICE]` for its Video Studio renders loses that capability: under Compose, set `ulimits: {nice: 40}` on it instead. To keep root, set `user: "0"` on the service under Compose, or `runAsUser: 0` on Kubernetes. xtm-docker mounts no volume on XTM One and sets no user: nothing changes there. [XTM One 1.261220.1](/deploy/upgrade/breaking-changes/#xtm-one-1-261220-1) lists the change.
 - From 1.261220.1, a worker with a CPU limit above 1 CPU, on a host with 2 CPUs or more, and no memory limit or one of 1.5 GiB or more, runs its CTEM background work in child processes. Each child opens its own pools of database connections: before you upgrade, count them against the `max_connections` of PostgreSQL, or set `BACKGROUND_WORK_PROCESS=off` on `xtm-one-worker`, as [Size the platform and the worker](/deploy/configure/xtm-one/#size-the-platform-and-the-worker) describes. The worker also reads `GC_WORKER_THAW_INTERVAL_SECONDS` instead of `GC_THAW_INTERVAL_SECONDS`: move a value set on `xtm-one-worker` to the new name. xtm-docker sets no CPU limit on `xtm-one-worker`, so its work stays in one process.
+- From 1.261221.0, XTM One emails its active administrators with an email address once when its registration with the XTM Hub has had no successful check for 24 hours, provided `SMTP_HOSTNAME` is set. The account of `ADMIN_EMAIL`, `XTM_ADMIN_EMAIL` in xtm-docker, never gets it: while it is the only administrator, nobody does. On an instance that loses its registration on purpose, such as a demo instance reset every day, set `XTM_HUB_CONNECTIVITY_EMAIL_ENABLED=false` on `xtm-one` and `xtm-one-worker`. xtm-docker sets no mail server, so XTM One sends nothing there until you set one. [XTM One 1.261221.0](/deploy/upgrade/breaking-changes/#xtm-one-1-261221-0) lists the change.
 
 ## Prepare the reverse proxy for 1.261112.0
 
@@ -95,13 +96,13 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
    `ls -lh backup/xtm_one.dump` shows a file that is not empty.
    :::
 
-2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261220.1`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
+2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261221.0`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
 
    :::verify
    ```bash
    docker compose config --images | grep -E '^(docker\.io/)?xtmone/'
    ```
-   It prints `docker.io/xtmone/platform:1.261220.1` and `docker.io/xtmone/worker:1.261220.1`.
+   It prints `docker.io/xtmone/platform:1.261221.0` and `docker.io/xtmone/worker:1.261221.0`.
    :::
 
 3. Download the images and restart XTM One.
@@ -142,6 +143,8 @@ A pod of the previous version that still runs after the migrations reads the dat
 
 The migrations of 1.261220.1 add tables, indexes and columns that can stay empty, and remove nothing that a pod of 1.261216.1 reads. The migration `e6248fcount01` reads every stored exposure finding once to count them: a database with many findings takes longer to migrate.
 
+The migration of 1.261221.0, `h3604hubmail01`, adds one column with a default to `xtm_hub_registrations`, the table of the XTM Hub registration: a pod of 1.261220.1 still reads and writes that table. The migration rewrites no row, but takes an exclusive lock on the table for a moment. It first ends the sessions of its own database user that hold a lock on the table, such as those of the pods of the previous version, then waits 5 seconds at most for its lock.
+
 In Docker Compose, the step shows a failed migration before the new platform and worker start. It replaces step 3 of [Upgrade XTM One in the XTM stack](#upgrade-xtm-one-in-the-xtm-stack), after the backup and the new version:
 
 :::steps
@@ -178,7 +181,7 @@ docker compose logs xtm-one-worker | grep -E "CTEM .*repair"
 
 ### Repairs of 1.261220.1
 
-XTM One 1.261220.1 brings twelve new repairs, and runs `ctem-gate-answer-repair` again with new rules. From an earlier version, the repairs of the versions you skip run in the same start, as [Repairs of 1.261216.1](#repairs-of-1-261216-1) and [Repairs of 1.261215](#repairs-of-1-261215) describe: a repair that two of these versions change runs once, with the rules of the new one. In the order they run:
+XTM One 1.261221.0 brings no new repair: from 1.261220.1, no repair runs again, and from an earlier version, the repairs of this section run at the first start. XTM One 1.261220.1 brings twelve new repairs, and runs `ctem-gate-answer-repair` again with new rules. From an earlier version, the repairs of the versions you skip run in the same start, as [Repairs of 1.261216.1](#repairs-of-1-261216-1) and [Repairs of 1.261215](#repairs-of-1-261215) describe: a repair that two of these versions change runs once, with the rules of the new one. In the order they run:
 
 | Repair | What it changes |
 | --- | --- |
@@ -274,7 +277,7 @@ An XTM One whose `PLATFORM_REGISTRATION_TOKEN` is `xtm-default-registration-toke
 :::
 
 :::example[Upgrade XTM One at Grand Meridian Hotels]
-On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261220.1`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
+On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261221.0`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
 
 ```nginx
 http2 on;
@@ -285,11 +288,11 @@ After `sudo nginx -t` and `sudo systemctl reload nginx`, the `curl` check prints
 ```bash
 OPENCTI_VERSION=7.261210.0
 OPENAEV_VERSION=3.261216.0
-XTM_ONE_VERSION=1.261220.1
+XTM_ONE_VERSION=1.261221.0
 OPENCRQ_VERSION=0.261216.0
 ```
 
-His override file still sets `OPENGRC_API_URL=http://opencrq:3002`: before the upgrade, he renames it `OPENCRQ_API_URL`, since XTM One 1.261214.0 no longer reads the old name. It mounts no volume on XTM One and sets no CPU limit on `xtm-one-worker`, so the images that now run as the user `1001` and the background work of 1.261220.1 need nothing more. After the pinning commands, he runs `docker compose pull xtm-one xtm-one-worker`, stops XTM One, and runs `docker compose run --rm xtm-one python -m app.migrate`, which logs `Database schema migrated; the rollout can replace the pods`. After `docker compose up -d xtm-one xtm-one-worker`, the readiness answer is `"status":"ok"` two minutes later. In the log of `xtm-one-worker`, each `CTEM upgrade repair` line reads `ended in the worker`, no CTEM repair line reads `failed`, and the open patch cases of each CVE on the hotel laptops now stand as one case per CVE.
+His override file still sets `OPENGRC_API_URL=http://opencrq:3002`: before the upgrade, he renames it `OPENCRQ_API_URL`, since XTM One 1.261214.0 no longer reads the old name. It mounts no volume on XTM One and sets no CPU limit on `xtm-one-worker`, so the images that now run as the user `1001` and the background work of 1.261220.1 need nothing more. The platform is registered with the XTM Hub and sends mail through the hotels' relay: he leaves `XTM_HUB_CONNECTIVITY_EMAIL_ENABLED` unset, so the administrators get an email when the XTM Hub has not confirmed the registration for 24 hours. After the pinning commands, he runs `docker compose pull xtm-one xtm-one-worker`, stops XTM One, and runs `docker compose run --rm xtm-one python -m app.migrate`, which logs `Database schema migrated; the rollout can replace the pods`. After `docker compose up -d xtm-one xtm-one-worker`, the readiness answer is `"status":"ok"` two minutes later. In the log of `xtm-one-worker`, each `CTEM upgrade repair` line reads `ended in the worker`, no CTEM repair line reads `failed`, and the open patch cases of each CVE on the hotel laptops now stand as one case per CVE.
 :::
 
 ## What's next

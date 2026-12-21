@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "1.261220.1",
-  "source": "XTM-One-Platform/xtm-one@ea26c66: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "version": "1.261221.0",
+  "source": "XTM-One-Platform/xtm-one@fa52112: backend/app/core/config.py, docs/docs/deployment/configuration.md",
   "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations** (or declared by the deployment in `XTM_INTEGRATIONS`), and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [
@@ -2007,6 +2007,15 @@
             "",
             "`empty (the XTM Hub URL)`",
             "The address XTM One's backend reaches the XTM Hub on, when it differs from the XTM Hub URL (an internal address), like `OPENCTI_API_URL` for OpenCTI. It replaces the XTM Hub URL for the calls XTM One makes itself: the reachability check (`HEAD /health`), the registration check and the verification of the platform token, including the automatic registration. The registration keeps the XTM Hub URL it was made with, which stays the address people and the product switcher use. It must be an absolute `https` URL, or an `http` one for an XTM Hub on this machine, without credentials, query or fragment, like a registration's XTM Hub URL: any other value is not called (the XTM Hub then reads as unreachable), does not fall back to the XTM Hub URL, and is logged as one fixed line, never its value. Never shown in the interface or returned by the API. The reachability check does not read the environment's proxy variables; the platform's outbound proxy rules apply to it as to the other outbound calls."
+          ]
+        },
+        {
+          "key": "XTM_HUB_CONNECTIVITY_EMAIL_ENABLED",
+          "cells": [
+            "`XTM_HUB_CONNECTIVITY_EMAIL_ENABLED`",
+            "",
+            "`true`",
+            "Whether XTM One emails its administrators when its XTM Hub registration has had no successful check for 24 hours, counted from the last successful check, or from the registration when there was none (`true` by default; the product's own `docker-compose.yml` passes it, xtm-docker does not, so its stack runs the default). The email, subject `XTM One lost its connection to the XTM Hub`, goes once, as one message with the active administrators in BCC, leaving out the `ADMIN_EMAIL` account, and only when SMTP is configured (`SMTP_HOSTNAME`); there is no notification in the bell. It goes again only after the XTM Hub has answered that the registration is active, then lost it for 24 hours more. Set it to `false` on an instance that loses its XTM Hub registration on purpose, such as a demo instance reset every day: it turns off the email only, and the hourly check and the registration status on the XTM Hub card go on."
           ]
         }
       ]

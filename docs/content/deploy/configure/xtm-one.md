@@ -34,7 +34,7 @@ With the Community Edition, XTM One starts and its screens open, but the chat an
 
 ## Finish the setup after the install
 
-Once the stack runs, with XTM One published on `127.0.0.1:8090` and a reverse proxy that serves `xtm-one.example.com` over HTTPS, these steps take XTM One from running to usable. Run their commands from the folder of the stack. Keep at hand an API key of a language model provider, or the address of a model served on your network, and a Filigran license certificate unless a registered OpenCTI or OpenAEV has one. xtm-docker builds the whole configuration of XTM One from `.env`. Three values decide what you cannot change later without trouble:
+These steps take XTM One from running to usable, once the stack runs as [Configure the stack](/deploy/install/docker-compose/#configure-the-stack) sets it, behind a reverse proxy that serves `xtm-one.example.com` over HTTPS. xtm-docker publishes XTM One on every interface, on `XTM_ONE_PORT`, the port of its public URL: `8090` in `.env.sample`, `443` behind the proxy. Step 6 of that section binds it to `127.0.0.1:8090` in `docker-compose.override.yml` instead, so that it leaves port 443 to the proxy. Run their commands from the folder of the stack. Keep at hand an API key of a language model provider, or the address of a model served on your network, and a Filigran license certificate unless a registered OpenCTI or OpenAEV has one. xtm-docker builds the whole configuration of XTM One from `.env`. Three values decide what you cannot change later without trouble:
 
 | Variable of `.env` | What it is |
 | --- | --- |
@@ -168,7 +168,7 @@ Any other variable goes in `docker-compose.override.yml`, under the `environment
 
 | Variable | Default | What to know |
 | --- | --- | --- |
-| `SECRET_KEY` | None | XTM One starts without one, and the **Security audit** reports an empty or short key as critical: set a random value of 32 characters or more, as `init-env.sh` of xtm-docker does. It signs the sessions and the tokens XTM One sends, and encrypts the credentials it stores: provider keys, integration secrets, OAuth tokens. Never change it once XTM One has started. Changed or lost, every stored credential becomes unreadable and every session ends, with no way back but the old value |
+| `SECRET_KEY` | None, `change-me-in-production-please` in the module | XTM One starts without one, and the **Security audit** reports an empty or short key as critical: set a random value of 32 characters or more, as `init-env.sh` of xtm-docker does. It signs the sessions and the tokens XTM One sends, and encrypts the credentials it stores: provider keys, integration secrets, OAuth tokens. Never change it once XTM One has started. Changed or lost, every stored credential becomes unreadable and every session ends, with no way back but the old value |
 | `ADMIN_EMAIL` | `admin@filigran.io` in the module | The administrator account. At every start, XTM One creates it or makes it an active administrator again |
 | `ADMIN_PASSWORD` | None, `change-me-in-production` in the module | The password of that account, applied again at every start. XTM One refuses neither a missing nor a weak one: always set your own. At most 72 bytes: a longer value stops the platform |
 | `ADMIN_TOKEN` | None | An API key for that account, for automation: it starts with `fcp-` and has 32 characters or more |
@@ -187,7 +187,7 @@ Because the administrator's password follows `.env` at every start, `.env` gives
 
 Without `FORWARDED_ALLOW_IPS` naming the proxy, XTM One sees every request as plain HTTP from the proxy's address: the audit log records that address for every person, the per-address rate limits of the sign-in and password reset count everyone as one client, and the agent-to-agent endpoints refuse every request with `403 https required`. XTM One reads `FORWARDED_ALLOW_IPS` when it starts: it is not a field of **Settings** > **Access and security**. It resolves no host name, and a network must have its host bits at zero (`10.42.0.0/16`, not `10.42.0.1/16`); it logs any other entry at start, and that entry trusts nobody. Behind several proxies, such as a load balancer then an ingress, list each one. `*` trusts every peer: use it only when nothing but the proxy reaches the container.
 
-Give XTM One its own host name, like the other platforms. Under `BASE_PATH`, the health endpoints and `/metrics` stay at the root of the container's port, and the prefix must not start with a path XTM One serves itself, such as `/api`, `/mcp` or `/xtm`: the platform refuses it at start. See the [URLs](/reference/xtm-one/configuration/#urls) of the reference.
+Give XTM One its own host name, like the other platforms. Under `BASE_PATH`, the health endpoints and `/metrics` stay at the root of the container's port, and the prefix must not start with a path XTM One serves itself, such as `/api`, `/mcp` or `/xtm`: the platform refuses it at start. With `BASE_PATH_MODE=auto`, it also refuses a prefix whose first segment is the first segment of one of its pages, such as `/chat`, `/settings` or `/redirect`: set `BASE_PATH_MODE=forwarded` for a proxy that keeps the prefix, `stripped` for one that removes it and sends `X-Forwarded-Prefix`, or choose another prefix. See the [URLs](/reference/xtm-one/configuration/#urls) of the reference.
 
 ## Client addresses in the audit trail
 
@@ -253,6 +253,7 @@ XTM One is in the Enterprise Edition with its own license, or when a registered 
 | `OPENCTI_API_URL`, `OPENAEV_API_URL`, `OPENCRQ_API_URL` | The URL each platform registers with | Where XTM One calls each platform, fetches its signing keys and, for OpenAEV, sends its callbacks. Every link people get stays on the registered public URL. A change applies at the platform's next registration, within 5 minutes |
 | `XTM_AUTH_ACCEPTED_AUDIENCES` | None | The URLs the platforms reach XTM One on when they differ from `BASE_URL`, comma-separated. A platform version that addresses its tokens to that URL is refused unless it is listed |
 | `XTM_HUB_API_URL` | None: the XTM Hub URL | The address XTM One's server calls the XTM Hub on, when it differs from the address people open, on both containers. An `https` address, `http` only for an XTM Hub on the same machine: XTM One calls nothing on any other value, and the XTM Hub then reads unreachable. See [Reach the XTM Hub on an internal address](/xtm-one/administer/xtm-hub/#reach-the-xtm-hub-on-an-internal-address) |
+| `XTM_HUB_CONNECTIVITY_EMAIL_ENABLED` | `true` | Whether XTM One emails its administrators once its registration with the XTM Hub has had no successful check for 24 hours. `false` turns off that email only: the hourly check and the status of the XTM Hub card go on. Set it to `false`, on both containers, on an instance that loses its registration on purpose, such as a demo instance reset every day. See [Mail](#mail) |
 
 XTM One no longer reads `OPENGRC_API_URL`, the former name of `OPENCRQ_API_URL`: a deployment that still sets it calls OpenCRQ on the URL OpenCRQ registers with. Rename the variable before you upgrade; xtm-docker already sets `OPENCRQ_API_URL`. XTM One also refuses a registration under a former identifier, `openbas` or `opengrc`, with a message that names the current one, `openaev` or `opencrq`.
 
@@ -351,7 +352,7 @@ After `docker compose up -d`, the TheHive integration's calls leave through that
 
 ## Mail
 
-XTM One sends invitations, password resets and announcements of model changes by email. Neither xtm-docker nor the module's Compose file passes it a mail server: until you set `SMTP_HOSTNAME`, XTM One sends nothing. It drops a person's own password reset request with a warning in its log, and refuses an administrator's invitation or password reset with HTTP 503. Through the API, `send_email=false` returns the link to copy instead.
+XTM One sends invitations, password resets, announcements of model changes and, to its administrators, the alert that it lost its connection to the XTM Hub by email. Neither xtm-docker nor the module's Compose file passes it a mail server: until you set `SMTP_HOSTNAME`, XTM One sends nothing. It drops a person's own password reset request with a warning in its log, skips the XTM Hub alert without one, and refuses an administrator's invitation or password reset with HTTP 503. Through the API, `send_email=false` returns the link to copy instead.
 
 | Variable | Default | What it sets |
 | --- | --- | --- |
@@ -362,6 +363,15 @@ XTM One sends invitations, password resets and announcements of model changes by
 | `SMTP_STARTTLS` | `true` | Upgrades the connection with STARTTLS, as port 587 expects. For a relay with TLS from the start, on port 465, set `SMTP_USE_TLS=true` |
 
 Set them on both containers. Unset, `SMTP_FROM_NAME` signs every email `Filigran XTM One`, whatever name the platform shows: set it to the name of your platform. The example at the end of this page reuses the mail settings of the stack.
+
+The XTM Hub alert, with the subject `XTM One lost its connection to the XTM Hub`, goes when the registration of XTM One with the XTM Hub reads **Connectivity lost** and its last successful check, or the registration itself when no check succeeded, is 24 hours old or more. The hourly check or **Check now** sends it, once:
+
+- XTM One sends one message to every active account with the administrator role and an email address, in BCC, under the header `To: undisclosed-recipients:;`. The account of `ADMIN_EMAIL` never gets it: while it is the only administrator, XTM One sends nothing, and sends once another account becomes an administrator.
+- XTM One sends it again only after the XTM Hub has answered the check again, then gone silent for another 24 hours. A new registration starts ready to send it.
+- Its **Open the XTM Hub connection** button opens **Settings** > **Platform** at the XTM Hub card, under `FRONTEND_URL`, the address of every link of XTM One's emails.
+- A send that fails leaves the warning `The XTM Hub connectivity-loss email was not sent` in the log, at most once an hour, and the next check tries again. When the connection to the relay broke while the message was on its way, the warning adds `(it may have been delivered)`, and XTM One does not send it twice. A failed email never fails the check.
+
+`XTM_HUB_CONNECTIVITY_EMAIL_ENABLED=false` turns this email off, and only it: see [Links to the other platforms](#links-to-the-other-platforms). It applies only while `PLATFORM_MODE` is `xtm_one` or `ai_disabled`. See [Connect XTM One to the XTM Hub](/xtm-one/administer/xtm-hub/) for the card and its status.
 
 ## Security headers
 
@@ -509,6 +519,10 @@ The worker of XTM One claims background jobs and assignment runs whatever its me
 The worker reads its container's memory limit from the cgroup, and counts the memory the container uses without the file cache the kernel can reclaim. Every 30 seconds, it records in Redis the share of the limit in use. When that share stays at 80 % or more for 10 minutes, :menu[Administration > Platform Health] reports **Worker memory high**, with the number of **Workers**, the highest **Memory used (%)** and how long it has been **High for**. Without a memory limit, the worker records no share and the check never reports: xtm-docker sets none on `xtm-one-worker`.
 
 A worker container killed at its limit stops without its shutdown step. At its next start, the worker logs `stopped without its shutdown step (OOMKilled or killed)`, with the share of memory it last reported. It recognizes its previous container by its host name, `HOSTNAME`, which a container keeps when Docker or Kubernetes restarts it. Platform Health then reports **Worker restarting**, on more than 3 starts in an hour or on one such stop. An assignment run of the last day that no worker started in time, or that restarts lost, and that nothing queued again, is listed under **Runs lost before start**, where an administrator can re-run it. See [Review what Platform Health finds and proposes for your agents](/xtm-one/administer/platform-health/). For both memory findings, give the worker a higher memory limit or a lower `WORKER_CONCURRENCY`, and read its memory for a leak.
+
+To follow the memory of each process over time, read the line every process of XTM One logs at the `info` level, the level of `XTM_ONE_LOG_LEVEL` in `.env.sample`, 10 minutes after it starts and then every 10 minutes, whatever its use. It starts with `Garbage collection policy 'worker': memory sample` on the worker and its child processes, and with `'web'` on the web processes of `xtm-one`. It gives the minutes since the process started, the resident memory of the process itself, the memory blocks its Python interpreter holds, the number of objects it has frozen out of garbage collection, and the memory of the container against its limit, `unknown` without a limit. The container counts the worker and its child processes together; the resident memory tells which one holds it. Blocks that grow with the resident memory, line after line, point to objects that stay alive.
+
+Under a memory limit, a process whose container reaches 85 % of the limit can collect its whole memory again. After such a collection, at most every 15 minutes, it counts its live objects by type and logs a line that starts with `Garbage collection policy 'worker': heap census after a memory collection`. The line gives the time the count took, the resident memory of the process, the objects tracked and the interpreter's blocks, then the 12 most numerous types after `largest types:`, each with its count. Without a memory limit, as in xtm-docker, no such collection runs, and no census either. Both lines stop with `GC_POLICY_ENABLED=false`, which leaves garbage collection to Python's defaults.
 
 XTM One no longer reads `WORKER_MEMORY_SOFT_LIMIT_PERCENT` and `WORKER_MEMORY_RESUME_PERCENT`, which paused the worker in earlier versions: remove them from `docker-compose.override.yml`.
 

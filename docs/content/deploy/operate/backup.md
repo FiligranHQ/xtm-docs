@@ -64,8 +64,10 @@ Elasticsearch writes snapshots to a folder declared in its `path.repo` setting. 
        environment:
          - path.repo=/usr/share/elasticsearch/snapshots
        volumes:
-         - ./es-snapshots:/usr/share/elasticsearch/snapshots
+         - ./es-snapshots:/usr/share/elasticsearch/snapshots:z
    ```
+
+   The `z` option relabels the folder for SELinux, as xtm-docker does for its own mounts. Without it, on an SELinux host such as Fedora or Red Hat Enterprise Linux, Elasticsearch cannot write to the folder.
 
 3. Recreate Elasticsearch, then register the repository under the name `xtm-backup`.
 
@@ -151,12 +153,12 @@ Run every command from the `xtm-docker` folder.
    set -a; . ./.env; set +a
    for v in s3data redisdata amqpdata rsakeys; do
      docker volume inspect "${COMPOSE_PROJECT_NAME}_$v" >/dev/null 2>&1 || continue
-     docker run --rm -v "${COMPOSE_PROJECT_NAME}_$v:/data:ro" -v "$PWD/backup:/backup" \
+     docker run --rm -v "${COMPOSE_PROJECT_NAME}_$v:/data:ro" -v "$PWD/backup:/backup:z" \
        alpine:3.20 tar -czf "/backup/$v.tar.gz" -C /data .
    done
    ```
 
-   The loop skips a volume that does not exist, such as one you removed in `docker-compose.override.yml`.
+   The loop skips a volume that does not exist, such as one you removed in `docker-compose.override.yml`. The `z` option lets the copy container write to `backup` on an SELinux host.
 
 7. Copy the secrets, the override file and the snapshot repository.
 
@@ -218,7 +220,7 @@ Restore before the platforms ever start on the new deployment. A platform that s
    set -a; . ./.env; set +a
    for v in s3data redisdata amqpdata rsakeys; do
      [ -f "backup/$v.tar.gz" ] || continue
-     docker run --rm -v "${COMPOSE_PROJECT_NAME}_$v:/data" -v "$PWD/backup:/backup:ro" \
+     docker run --rm -v "${COMPOSE_PROJECT_NAME}_$v:/data" -v "$PWD/backup:/backup:ro,z" \
        alpine:3.20 tar -xzf "/backup/$v.tar.gz" -C /data
    done
    ```

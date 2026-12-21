@@ -328,6 +328,8 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Email to the administrators when the XTM Hub connection is lost](#xtm-one-1-261221-0) | | 1.261221.0 |
+| [`last_check_at` of the XTM Hub registration is the last successful check](#xtm-one-1-261221-0) | | 1.261221.0 |
 | [Images run as the user 1001](#xtm-one-1-261220-1) | | 1.261220.1 |
 | [Background work in child processes of the worker](#xtm-one-1-261220-1) | | 1.261220.1 |
 | [Included agentic allowance of 3,000 a year](#xtm-one-1-261220-1) | | 1.261220.1 |
@@ -372,6 +374,18 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [New OpenSandbox images](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
+
+### XTM One 1.261221.0
+
+**Email to the administrators when the XTM Hub connection is lost.** The migration `h3604hubmail01` adds to the XTM Hub registration the flag of a new email. When the registration reads **Connectivity lost** and its last successful check is 24 hours old or more, XTM One emails its administrators once, in BCC. The account of `ADMIN_EMAIL` never gets it. XTM One sends it again only after the XTM Hub has confirmed the registration, then gone silent for another 24 hours:
+
+- XTM One sends nothing until `SMTP_HOSTNAME` is set. xtm-docker sets no mail server, so nothing changes there until you set one.
+- On an instance that loses its registration on purpose, such as a demo instance reset every day, set `XTM_HUB_CONNECTIVITY_EMAIL_ENABLED=false` on the platform and the worker. It turns off the email only: the hourly check and the status of the **XTM Hub** card go on.
+- In Copilot mode, XTM One sends no such email.
+
+See [Mail](/deploy/configure/xtm-one/#mail) for who gets the email and what it says.
+
+**`last_check_at` of the XTM Hub registration is the last successful check.** In `GET /api/v1/xtm-hub/registration`, only a check the XTM Hub confirms now updates `last_check_at`. A check that fails leaves it as it was, and `last_check_result` still holds the latest answer. The **XTM Hub** card of :menu[Administration > Settings > Platform] reads the same date, under **Last successful check** instead of **Last check**. A script that read `last_check_at` as the time of the latest check, whatever its answer, must read `last_check_result` for the answer. In Copilot mode, every check still updates `last_check_at`. See [Keep the registration alive](/xtm-one/administer/xtm-hub/#keep-the-registration-alive).
 
 ### XTM One 1.261220.1
 

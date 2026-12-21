@@ -238,6 +238,8 @@ An event an integration pushes to a busy assignment, such as a Slack event, a Mi
 
 ::screenshot{id=xtm-one-build-agents-assignment alt="The Overview of the assignment Weekly Velvet Harbor brief, shared by Sophie Laurent: Active, Scheduled on 0 6 * * 1 with 2 runs, an AI-generated label turned on, and every knowledge base of the agent read through RAG."}
 
+An assignment run that hands work to background tasks gathers their results the way a chat does. The agent merges the results of its finished tasks into one store of the run, `$collected`, with `collect_task_results`, and passes it whole to a write tool, such as `create_opencti_indicators_from_collected`, instead of retyping it. The store lasts two hours after its last change, so a run resumed after a pause still holds it. While the run holds it, a write call that carries a long collected field retyped with changes is refused and not run: the agent passes the field by its path, such as `$collected.rules[3].pattern`, and XTM One writes the collected text as it is. The run cannot pass its work on through a **Transfer** handover until the agent releases the data with `clear_collected`.
+
 ### Skip the runs with nothing to do
 
 An assignment woken by every event or every schedule often has nothing to do. Two gates, on its **Prompt & Bindings** tab, stop such a run before it spends anything. Click **Edit** on the **Action Prompt** card to set them:

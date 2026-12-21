@@ -129,7 +129,7 @@ With no accepted risk, the card says "No accepted risk with an expiry in the pri
 
 A duration under one hour reads "Under 1 hour". Under 48 hours it reads in hours, and beyond in days, both to one decimal. "Median of 4 cases" under the figure says how many cases reached that step. A step no case reached yet says "No case yet", never 0.
 
-**Closed on proof** is the share of resolved cases whose latest validation passes, such as "75%" over "3 of 4 resolved cases". A case resolved on written evidence alone does not count as proven. Nor does a case an agent closed at scoping as not relevant, such as a threat that scores under the **Threat relevance minimum** of the prioritization policy: it counts among the resolved cases, with no validation behind it. Before any case is resolved, it says "No resolved case yet".
+**Closed on proof** is the share of resolved cases whose latest validation passes, such as "75%" over "3 of 4 resolved cases". A case resolved on written evidence alone does not count as proven. Nor does a case an agent closed at scoping as not relevant, such as a threat that scores under the **Threat relevance minimum** of the prioritization policy: it counts among the resolved cases, with no validation behind it. An agent does not close a case that way while a fact no source could read might still lift its score to that minimum, unless a person answered a decision of the case: see [Follow the CTEM loop](/xtm-one/use/ctem-cases/#follow-the-ctem-loop). Before any case is resolved, it says "No resolved case yet".
 
 Before the first case, the card says "No case yet: the measures start with the first case the loop opens".
 
@@ -161,12 +161,12 @@ On Sunday 12 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels, prep
    | Accepted risk | Decision owner | What the page says |
    | --- | --- | --- |
    | `CVE-2023-4966` on the Madrid VPN gateway | Julien Bernard | "Expired 7 days ago", in red |
-   | `CVE-2024-3094` on the legacy build server | Marc Dupuis | "Expires in 18 days", in orange |
+   | `CVE-2024-3094` on the legacy build server | Marc Dupuis | "Expires in 18 days", its dot orange on the strip |
    | Front-desk printer firmware 2.1 in Paris | Hélène Marchetti | "Expires in 79 days" |
 
 5. In **Decisions and accepted risks**, she reads "No decision waiting and no accepted risk.": no case waits for the committee.
 
-She asks Julien Bernard to renew the Madrid decision or to patch the gateway before Monday. The committee then sees one commitment, one gap, and every accepted risk with its owner.
+She asks Julien Bernard to renew the Madrid decision or to patch the gateway before Monday. The committee then sees one commitment, one gap, and the accepted risks by expiry; the owners are on the **Accepted risks** card of the cases configuration.
 :::
 
 ## What's next

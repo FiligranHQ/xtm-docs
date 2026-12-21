@@ -159,7 +159,7 @@ XTM Composer drives Podman through its Docker-compatible API socket, rootful or 
 
 | Key under `opencti.daemon.podman` | Effect on the integration containers | Default |
 | --- | --- | --- |
-| `socket_path` | The Podman API socket, as a path or a `unix://` URL. Another scheme stops XTM Composer at start | The first socket that exists: `$XDG_RUNTIME_DIR/podman/podman.sock`, then `/run/user/<uid>/podman/podman.sock` (not for root), then `/run/podman/podman.sock` |
+| `socket_path` | The Podman API socket, as a path or a `unix://` URL. With another scheme, XTM Composer deploys none of the integrations of this platform; it exits only when it serves no other platform | The first socket that exists: `$XDG_RUNTIME_DIR/podman/podman.sock`, then `/run/user/<uid>/podman/podman.sock` (not for root), then `/run/podman/podman.sock` |
 | `network_mode` | The network they join, such as the network of the platform. Check it with `podman network inspect` | The default network of Podman |
 | `extra_hosts`, `dns`, `dns_search`, `privileged`, `cap_add`, `cap_drop`, `security_opt`, `userns_mode`, `pid_mode`, `ipc_mode`, `uts_mode`, `runtime`, `shm_size`, `sysctls`, `ulimits` | As in the Docker tab | The defaults of Podman |
 
@@ -233,7 +233,7 @@ Without a file, give the base as `OPENCTI__DAEMON__KUBERNETES__BASE_DEPLOYMENT_J
 :::tab[Docker Swarm]
 XTM Composer talks to `/var/run/docker.sock` on a Swarm manager node: there is no socket key. It creates one replicated service per integration, with one replica when the integration is started and none when it is stopped. The XTM stack runs on Docker Compose: use this engine when your platform runs on a Swarm cluster of your own.
 
-The `opencti.daemon.swarm` block is required with the `swarm` selector, even with a single key: without it, XTM Composer stops at start with `Missing swarm configuration`. Every key in it is optional. The types are in [XTM Composer: Docker Swarm](/reference/opencti/integration-settings/#xtm-composer-docker-swarm).
+The `opencti.daemon.swarm` block is required with the `swarm` selector, even with a single key: without it, XTM Composer deploys none of the integrations of this platform and prints `Missing swarm configuration`. It exits only when it serves no other platform. Every key in it is optional. The types are in [XTM Composer: Docker Swarm](/reference/opencti/integration-settings/#xtm-composer-docker-swarm).
 
 | Key under `opencti.daemon.swarm` | Effect on the integration services | Default |
 | --- | --- | --- |
@@ -297,7 +297,7 @@ XTM Composer creates the integration containers through the Portainer API, in on
 | `api` | The Portainer URL, with its port | `https://host.docker.internal:9443`, and `https://localhost:9443` for OpenAEV |
 | `api_key` | A Portainer access token of a user who manages containers in the environment. Give it as an environment variable | `ChangeMe` |
 | `env_id` | The ID of the environment: the number in its address in Portainer | `3` |
-| `env_type` | `docker`, the only type supported. Another value stops XTM Composer at start | `docker` |
+| `env_type` | `docker`, the only type supported. With another value, XTM Composer deploys none of the integrations of this platform; it exits only when it serves no other platform | `docker` |
 | `api_version` | The Docker API version of the calls. Lower it for an older Docker Engine | `v1.44` |
 | `stack` | A name set as the `com.docker.compose.project` label of each container, so that Portainer shows them in that stack | None, and `opencti-dev` for OpenAEV |
 | `network_mode` | The network the containers join, such as the network of the platform | None, and `opencti-dev_default` for OpenAEV |

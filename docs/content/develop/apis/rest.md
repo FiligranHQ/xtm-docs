@@ -140,9 +140,13 @@ XTM One answers an error with a JSON body whose `detail` says why.
 
 | Code | Meaning |
 | --- | --- |
+| `400` | The input is refused, and `detail` says why |
 | `401` | No key, or a revoked or expired one, or a deactivated user |
 | `403` | The key does not cover this surface or method, or the user lacks the permission |
 | `429` | The key or its user reached a rate limit or a quota |
+| `503` | XTM One, or a service it needs, cannot complete the request for now, and `detail` says why |
+
+Creating a work item, `POST /api/v1/work-items`, tells a script whether to send it again. A `503` reads "the work item could not be stored (transient backend error); nothing was created, a retry is safe": the database connection failed before the item was saved. A value the database refuses gets `400`, whose `detail` says that nothing was created and that the same request is refused the same way. A refused reference names its field and value, such as an `owner_agent_id` that is no agent of this instance: take an agent's `id` from `GET /api/v1/agents`.
 
 ## What's next
 

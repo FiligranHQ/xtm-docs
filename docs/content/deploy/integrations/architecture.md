@@ -67,7 +67,7 @@ XTM Composer pulls the image of an instance before it deploys it or applies a ne
 | The pull fails before a new configuration is applied | Keeps the container that runs, with its previous configuration. The logs of the instance say `[XTM Composer] Connector not updated, the previous deployment is kept`, followed by the image and the error |
 | On Kubernetes, a pod waits for its image (`ErrImagePull`, `ImagePullBackOff`, `InvalidImageName`, `ErrImageNeverPull`) | With no pod running, reports the instance as stopped, does not start it again and writes `Connector waiting for its image` in its logs. When the previous pod still runs, writes `Connector not updated, the previous deployment is kept`. Stopping the instance still scales the Deployment down |
 
-XTM Composer tries again at each pass, so the instance deploys or updates once the image is in the registry. Its own logs say `Cannot pull the workload image`. See [Troubleshoot XTM Composer](/deploy/integrations/troubleshoot/) for the usual causes.
+XTM Composer tries again at each pass, so the instance deploys or updates once the image is in the registry. On Docker, Podman, Docker Swarm and Portainer, its own logs then say `Cannot pull the workload image`, followed by `deployment canceled` or `refresh canceled`. On Kubernetes, XTM Composer pulls nothing and its own logs have no such line: read the events of the pod. See [Troubleshoot XTM Composer](/deploy/integrations/troubleshoot/) for the usual causes.
 
 ### When the tag points to a new image
 

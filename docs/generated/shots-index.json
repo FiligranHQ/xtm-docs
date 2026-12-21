@@ -4449,7 +4449,7 @@
   "xtm-one-agent-overview": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/808ae4e0eea334f6e257ff7b1478f76b5299c307c3b525e38435f0f6a4ee0bfe.webp",
         "dark": "/shots/45b424400b8a918a6bca8e6a35bdae3f422d7b3501ead9f041d8ecb5c670f9c2.webp",
         "captured_at": "2026-12-14"
@@ -4459,7 +4459,7 @@
   "xtm-one-administer-users": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/0a9880b1f8eb76eb0d5b357288b5066789a6fb8502fb6f0c4da39ef1b64764bb.webp",
         "dark": "/shots/d2fcef5a0969d25ef796baaa8cdcc84d25d017543800d56e785572a27ea8dd03.webp",
         "captured_at": "2026-12-11"
@@ -4469,7 +4469,7 @@
   "xtm-one-administer-new-user": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/a406118d37be760c146a15f769b6139509e37a7106c1cfd7e9cb7eb9d12fc296.webp",
         "dark": "/shots/8d7feaeb586a5252d61be93cbe0d93429b1ab167eefc74949d6e77d90f9facc1.webp",
         "captured_at": "2026-11-27"
@@ -4480,7 +4480,7 @@
     "product": "xtm-one",
     "since": "1.261119.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/3941fb6705398432e9a2791d2cf151ad154a783ae54e1d7cd24c232bfbfaa221.webp",
         "dark": "/shots/ef7ae1a17da1505bb60b89d6e7be712415024ffc004ce480e81402efcbfb2157.webp",
         "captured_at": "2026-11-27"
@@ -4491,7 +4491,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/0baea211df569a0ca2f35f9cf3e728f186c2c1dcc5aa81ee558ab8dff4c26dfa.webp",
         "dark": "/shots/7b22f24c53c9a7c5e76f38001c0fdd3b1478c49e31903b8350c426c7c7b76105.webp",
         "captured_at": "2026-12-11"
@@ -4502,7 +4502,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/c55a07131d1fda8e46eb9bcf980f4ebdf9ffb4a76202f2ca1135f3f8c0919419.webp",
         "dark": "/shots/188dbd68df5ef220058e524be601c7cea6a63768683fcd73f2b8ff7fdbfd66a9.webp",
         "captured_at": "2026-12-14"
@@ -4519,7 +4519,7 @@
     "product": "xtm-one",
     "since": "1.261214.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/6972b59aaaf68ea33601491d52b18c8575b0a8afbfa75302036a44386747b1dc.webp",
         "dark": "/shots/140c06bad79992d7fc423d42d096d7afbbe6731a68437b6459356c60bb85e82b.webp",
         "captured_at": "2026-12-14"
@@ -4530,7 +4530,7 @@
     "product": "xtm-one",
     "since": "1.261210.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/5337067433ad63c449568a36324ce9f87f3904a85477d76f964ad5ecd0341e82.webp",
         "dark": "/shots/f74dcd737a03f0fc734d9d7b5e917d3461c0554988ea5f73a039d15a1623d60c.webp",
         "captured_at": "2026-12-14"
@@ -4541,7 +4541,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/c064a016ae7136bf0fd7da3bfad814b3e8687bece57663fd75b6724609db9139.webp",
         "dark": "/shots/b0a337221732a0fc546c3350b22026f3169db68165c6c9617dc07bae4a531f64.webp",
         "captured_at": "2026-12-21"
@@ -4570,7 +4570,7 @@
     "product": "xtm-one",
     "since": "1.261214.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/028c8f0c793ee440dcd86528a11c49bbc64e7722f7ef7f732f0907c9246d84f3.webp",
         "dark": "/shots/efa0cbfc5b4a2cc74a92500675c8d57c1df26a0dd426f3614e93c90b1064750e.webp",
         "captured_at": "2026-12-21"
@@ -4581,7 +4581,7 @@
     "product": "xtm-one",
     "since": "1.261214.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/db4feb992ffe8e7f3450f72f4a56ce891e13239a5eebff4e94cec7ecba720afe.webp",
         "dark": "/shots/bf72be6edb4a5e5f9f9e18ea6a8bf6637e43d65293ddefb1a2795e5ab28820fb.webp",
         "captured_at": "2026-12-21"
@@ -4591,7 +4591,7 @@
   "xtm-one-administer-settings-parameters": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/bc6cc653828ac645b22ea0ab41b92a7c40dbb4a571c85b7994551bb99e8b560a.webp",
         "dark": "/shots/50daa6010f8d899de6e82b742715a90337f81809949be72910b7f5a8cd83a469.webp",
         "captured_at": "2026-11-12"
@@ -4602,7 +4602,7 @@
     "product": "xtm-one",
     "since": "1.261119.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/5a219453af0aef4cb3e03b7a3395b76eedfe67447a598a3587e0e4aea99dab06.webp",
         "dark": "/shots/2332b69bc8b27acb2bce51a1a79c7fe7bd0377e1b9b465cda46a28d6faacd287.webp",
         "captured_at": "2026-12-21"
@@ -4613,7 +4613,7 @@
     "product": "xtm-one",
     "since": "1.261119.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/8632a69411c680b065348c0da829a3845316f236432b720b4c15081dd00ab78d.webp",
         "dark": "/shots/330811b5778bcf99340d9cce793ec9ecbb73ca1e096665ad59cb5e0736a05426.webp",
         "captured_at": "2026-12-21"
@@ -4624,7 +4624,7 @@
     "product": "xtm-one",
     "since": "1.261119.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/6d24e3e529bd1bd46412109a3b61c0848ff085b2f94aeea9a340d1f72883245d.webp",
         "dark": "/shots/bba072efa9310bc44e7898279ba1b93c8b18e31c418238bfa5523b951a6f953f.webp",
         "captured_at": "2026-12-21"
@@ -4635,7 +4635,7 @@
     "product": "xtm-one",
     "since": "1.261119.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/70df2f35f4de1b2c6d587eda4f13865cc1f8a42f70a00e38a4742ece58e9da2a.webp",
         "dark": "/shots/6e2684bc38306f98ac4b0489bbfa8ff52a169b1e2bd386506196ff1d69c77fea.webp",
         "captured_at": "2026-11-27"
@@ -4646,7 +4646,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/9ada11a0e4edcf2010b8eddadcd011e553f057a4e4fe0671b664ed7c02a71aba.webp",
         "dark": "/shots/363e490caae89fadcdcda1d9bbc2f93fe19e4fc9daad3314703a613a2c27c771.webp",
         "captured_at": "2026-12-21"
@@ -4656,7 +4656,7 @@
   "xtm-one-administer-tool-approvals": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/40f8e4d749b85eeef0df5f92a5d5e9cda75e61c990c651140540d1cc71c50b8f.webp",
         "dark": "/shots/f7ce6d029c5eb784bf013973750f3486d0c0da3c654289bb516fb9b771c1b27b.webp",
         "captured_at": "2026-12-21"
@@ -4666,7 +4666,7 @@
   "xtm-one-build-overview-studio": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/b06d9cc83a24765525b4ee69f86f91dc668581ab06082ac53aaa14996f0ede75.webp",
         "dark": "/shots/0f80650c7d0cd8337a4966cf9ea94965836b45c683ff0669cf9b7adb45d5f6a8.webp",
         "captured_at": "2026-12-16"
@@ -4676,7 +4676,7 @@
   "xtm-one-build-agents-wizard-persona": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/fbd1bf4f76f3f9a9c39123d9e6a558e0d1dd13e1d44c87839d54d2fdba095a9e.webp",
         "dark": "/shots/1e4a0dddebff7794240cb075c5a34fa94582e0c1fb04f8b4e5201fa2971a7ccf.webp",
         "captured_at": "2026-12-14"
@@ -4686,7 +4686,7 @@
   "xtm-one-build-agents-assignment": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/3ec2afb51a86d7f7876cf4980c9273ac6f192196ae5b489ae0f42472ce17c1be.webp",
         "dark": "/shots/986ef765b2624bc29ef0e4dc5ff28375b7b94d5ae617359aa406478a7e78f30e.webp",
         "captured_at": "2026-12-11"
@@ -4697,7 +4697,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/8ea10f009e148991692b95c1c8d22983efe300c518a582007da289abbd8dcc53.webp",
         "dark": "/shots/59871a67db93d0ccfd082ec325b3bf47f6f414d8f789bd5d7afcfb74b226ed12.webp",
         "captured_at": "2026-12-14"
@@ -4708,7 +4708,7 @@
     "product": "xtm-one",
     "since": "1.261119.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/272b36f5f3c8b686a675660db8655189281aa76e93bfe2cfb4b7f421a5fc1de7.webp",
         "dark": "/shots/7bcbec1faf2111f294379c46e6d78c4a65a55af37c5b4bcd932d7e123fa20590.webp",
         "captured_at": "2026-12-14"
@@ -4719,7 +4719,7 @@
     "product": "xtm-one",
     "since": "1.261203.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/d9e060ed31725ecbc2dffa863ad072660e8c3fdfa0c71bb659d0635853f1a999.webp",
         "dark": "/shots/9740db4162e378b3d9129b32d4f5ef62f2d4df170bd8f0ae06d9acbc7af4578e.webp",
         "captured_at": "2026-12-21"
@@ -4730,7 +4730,7 @@
     "product": "xtm-one",
     "since": "1.261203.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/c217a6c73d3fe8e2047a8d4f7c41e18008a45ddb5e5c7445917bcab58853d5de.webp",
         "dark": "/shots/e44775a64a7a3926ff37776eadfee47bc0970894264940807f0f5b6fa2e088b1.webp",
         "captured_at": "2026-12-14"
@@ -4741,7 +4741,7 @@
     "product": "xtm-one",
     "since": "1.261210.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/814bf21394b17bd35acde13c709f87861b8b71a4253871be8203eccfd7063d9f.webp",
         "dark": "/shots/172aeb55071f271a7432402ebe54637abc61dbb379737e37582824bf7b4ff94f.webp",
         "captured_at": "2026-12-21"
@@ -4752,7 +4752,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/77e9d9164db89d7e7d6a60e432148b21dfcc0673029d733365c3e620331d3104.webp",
         "dark": "/shots/4ca4184dcc7cca6bf1e991024313970aa413c3c1a546d542b5454cf332fc10df.webp",
         "captured_at": "2026-12-21"
@@ -4763,7 +4763,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/b604c969fd5417a50a29d4fee0ffe86ae0348b9e4b616f6e047f2578e825d425.webp",
         "dark": "/shots/ed4756d2ebb2bf5674b22f649c1644d05317637d88fda5b90b870d8a759aacd1.webp",
         "captured_at": "2026-12-21"
@@ -4774,7 +4774,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/30bc6f6b3c0f23de3372b5dba3033e463d7838c55c1f8f8afaa6e94db8dba20e.webp",
         "dark": "/shots/03a9015cf2eef86f1499ec8aa13ccf263698ba16b290d8285c5e05f7f4cca112.webp",
         "captured_at": "2026-12-21"
@@ -4785,7 +4785,7 @@
     "product": "xtm-one",
     "since": "1.261116.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/a767e80d1d9fa4c809ec9339a7b3601dc23c0c19796103461de1973517597d7c.webp",
         "dark": "/shots/e312835f730be4b0530fd73cc3133cae2e38124fd4dc58531742a03300156132.webp",
         "captured_at": "2026-12-21"
@@ -4796,7 +4796,7 @@
     "product": "xtm-one",
     "since": "1.261203.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/73ab39f040d84477c1950f105943c5e3feda91e6c94a097add0bd5e485ee2e83.webp",
         "dark": "/shots/45c3b16e9f36f9872b6967c013766ba70528908a1030d19067e8ce3bc4cd2f9e.webp",
         "captured_at": "2026-12-21"
@@ -4807,7 +4807,7 @@
     "product": "xtm-one",
     "since": "1.261203.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/9fc5ab562313d981e988958ddaccd0bcc27e95011464f304cc49fc227d65d25a.webp",
         "dark": "/shots/bdf80a651044023b2de266f65a9154334763e1a18e7efde9db7d319160fe0b8f.webp",
         "captured_at": "2026-12-21"
@@ -4818,7 +4818,7 @@
     "product": "xtm-one",
     "since": "1.261119.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/3887e2d0dfca65f4c1c28a96385f87129563cece857e1f5ee298cff2d82f0753.webp",
         "dark": "/shots/bb041d127f4e176eddbc3d9c9825de958a5f426d1212dfaf7a02d8bccd23199e.webp",
         "captured_at": "2026-12-21"
@@ -4828,7 +4828,7 @@
   "xtm-one-build-knowledge-bases-documents": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/a14e63ae88c51d49b60a6e462431e7f73b7b9827b39038547031b4f3d2ef9b19.webp",
         "dark": "/shots/1a6c1d57cb1baf69ea4a512f9c741fa1fc2217ff4b0999ce23267753672b0c94.webp",
         "captured_at": "2026-11-27"
@@ -4838,7 +4838,7 @@
   "xtm-one-build-sharing-agent-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/0e32c6c35b52e0b1ca2632902a60a55999581bf465f5a45d1b388ce98b7d38ae.webp",
         "dark": "/shots/1609f2c337b56f0b4824a2e0925626688c7c5527df474ae04281be94048d3c4a.webp",
         "captured_at": "2026-12-21"
@@ -4849,7 +4849,7 @@
     "product": "xtm-one",
     "since": "1.261203.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/40ad4d0b03e3b2a45d3b2b569c0ca188c752ccdbe04816b2be1cdd3982a0f8ab.webp",
         "dark": "/shots/d9cb5d4254d7721ebf9946018be25b00073ec3b031b426406022d44bfba22f24.webp",
         "captured_at": "2026-12-21"
@@ -4859,7 +4859,7 @@
   "xtm-one-build-prompts-create": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/c2159797fcbe7548fd5d2d192f2ca299f5cefdf54e3a05ef50eab86e0bedaed6.webp",
         "dark": "/shots/1678a28d5edfb5fd15bacc80ca6b32fa1674e6f128a50702695ad335fdaa6655.webp",
         "captured_at": "2026-11-27"
@@ -4869,7 +4869,7 @@
   "xtm-one-channels-settings": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/713871b55eebf31a12fa5c3f1f7d82435f5569c52d06c759dbd72005c21d379c.webp",
         "dark": "/shots/8cc58a87dfc96026a75a449814cf9651763e9db095b630b20c318262540b8984.webp",
         "captured_at": "2026-12-21"
@@ -4879,7 +4879,7 @@
   "xtm-one-editions-license-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/0989c589aedb43b8dc20b13a02345bcf676f43d979d74d2fd549246790d34946.webp",
         "dark": "/shots/46f3fd25f33ad2eb5dff27f099fb915394b7421f86f464213be8eecd8c1cf1c2.webp",
         "captured_at": "2026-11-12"
@@ -4889,7 +4889,7 @@
   "xtm-one-data-model-agent-tabs": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/e63c7e30afdfae8259a65c1ff42b8b1ed1d84762b410f9513f4fca68ea23e42f.webp",
         "dark": "/shots/428ea1fa544db925aba241e179685be397b06acc192dbd53b9a5838fe836b074.webp",
         "captured_at": "2026-12-14"
@@ -4899,7 +4899,7 @@
   "xtm-one-scopes-sharing": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/724caef09e89349aef979f2915fa3ea5bbb7f9aaf0afa12c4971ea9a66d388ca.webp",
         "dark": "/shots/cc4edc2242217752460481734d99da7c02eebc5e53b11b5d1dbb61a62f0f49e7.webp",
         "captured_at": "2026-12-14"
@@ -4909,7 +4909,7 @@
   "xtm-one-dates-and-status-executions": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/824a79a781da73531738c1e4a99a4ea03f3c76f4f86493653cf25a14dfc0af63.webp",
         "dark": "/shots/bc001cb854a7a3602ef5e20468ca136010a1f3411f87145b49f9fe55a3e8f60c.webp",
         "captured_at": "2026-12-21"
@@ -4919,7 +4919,7 @@
   "xtm-one-dates-and-status-work-items": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/bedf23458fabf452cc6ff0c3ed501a59756dd2edd79889061b247c8579f3394b.webp",
         "dark": "/shots/6e2e0769eac765250bc94287f679a5d7ca94715e70007bc26e534d7ff1d75678.webp",
         "captured_at": "2026-12-21"
@@ -4929,7 +4929,7 @@
   "xtm-one-in-opencti-decay-guardian": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/e8b71a5999a36e1f6cecdf0e29b61e47eba42e52d390e1aee0799aa28ba11c2c.webp",
         "dark": "/shots/ffaab22d999a677301b61c42e1341c3ceffe4f3adab9f7701fe61832af0aa543.webp",
         "captured_at": "2026-12-11"
@@ -4940,7 +4940,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/2f517f962742a3986a5b958d9c2a0c11a2433fefab642322f77ba70703fbaba7.webp",
         "dark": "/shots/b9277ed48398e180f5d741848281bd6f26f470a0aeed8f7721cefba2307537c4.webp",
         "captured_at": "2026-12-21"
@@ -4951,7 +4951,7 @@
     "product": "xtm-one",
     "since": "1.261119.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/65455b9cdc240bc0cd1fa2b801f6b1e295ffcd1175b45b1f9bb95eaf4ee46b93.webp",
         "dark": "/shots/ec7aad536958a17ee4e9e5a6213cd15d7d8d608a8da890a11f254c6a15ba33a9.webp",
         "captured_at": "2026-12-21"
@@ -4961,7 +4961,7 @@
   "xtm-one-agentic-flow-schedule": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/4d8285c82e4ab506301f54e7f3ca1ea8ae8e3d7196ce4afe6f3c7981667ab7eb.webp",
         "dark": "/shots/37bdecf786c2129bef805d385fb1b3e00c4779e041b3bc1a5eb07b0680ca1b24.webp",
         "captured_at": "2026-12-21"
@@ -4971,7 +4971,7 @@
   "xtm-one-webhook-triggers-trigger-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/ad4d6fc649e98f8c537617dbe194b8fd49723f7628377ba0f763aa28d7187c5c.webp",
         "dark": "/shots/cdf3b7a21db15816170eb4749bd57861e63c7d013f18f9c0c2d1ebcd9a46a79d.webp",
         "captured_at": "2026-11-10"
@@ -4981,7 +4981,7 @@
   "xtm-one-run-budgets-tab": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/b0f3b50df47f3d90ecbe1d4ad08468c41e47e2a2dd888442a9fe286138e42790.webp",
         "dark": "/shots/a671f10e445efffa66105d38b0452af93570ca013108b3b11588865702f29b99.webp",
         "captured_at": "2026-12-14"
@@ -4991,7 +4991,7 @@
   "xtm-one-workspaces-list": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/d0d67caaf370e18668335f4b27aed26211be02121d7a339ced5c76d165e83565.webp",
         "dark": "/shots/b8553e8431e15220296d17bca99cbda1a1fc23c54c42efde7e7c212cac757632.webp",
         "captured_at": "2026-12-21"
@@ -5002,7 +5002,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/a4c4a1fd0f98381f8f8e51bdf699a019695bcfd48b3a51a4e5b7c30a90f1d9b7.webp",
         "dark": "/shots/ad095d96e128d50d63e7dccbf88a8c6b6bdeeb2c9603168612f52b7eb34e55c5.webp",
         "captured_at": "2026-12-21"
@@ -5012,7 +5012,7 @@
   "xtm-one-files-list": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/1f92cf8328c26a37e7ae50adf6972c800cbe4d8a742f747af23239ff502f148f.webp",
         "dark": "/shots/e2153cffb7845579ac82fbcc50639ddc1ec70f6e3b4b53af52a4b1a08e8304f9.webp",
         "captured_at": "2026-12-14"
@@ -5023,7 +5023,7 @@
     "product": "xtm-one",
     "since": "1.261112.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/583c27615fc5e81b1de1caa567f6c84766491fc593dce88ee6d45dfd5a273eb7.webp",
         "dark": "/shots/62b1ad0a4674521af0c80e06811cfe1253498f417e9c4a5fcd4562825a8644dc.webp",
         "captured_at": "2026-12-14"
@@ -5034,7 +5034,7 @@
     "product": "xtm-one",
     "since": "1.261112.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/a31012ed10d9b684b7034721c651d073303cf0440730b1dc49aa5a1feed599f6.webp",
         "dark": "/shots/3f540f4b9fb4734b46e427cbf2ff2e1feae16feebc59d699db906acb1a648efd.webp",
         "captured_at": "2026-12-14"
@@ -5044,8 +5044,8 @@
   "xtm-one-dashboard-command-center": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
-        "light": "/shots/769eea4fa6c160f332f84427805660d1327e9f4e6da31df741d4cb44eaf14491.webp",
+      "1.261221.0": {
+        "light": "/shots/4071d1091efb69c3b34e559c012311cab3cf9f055b87b37083864b24429fb618.webp",
         "dark": "/shots/865944f4cee8a4a63541ab55ce449e3e3a6fc323859ae6daefbd14eb0ca33aaa.webp",
         "captured_at": "2026-12-21"
       }
@@ -5055,7 +5055,7 @@
     "product": "xtm-one",
     "since": "1.261116.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/d4c8a8a8730beee5ac2743bb2e7998fc8da0acee5cb942e8066581304d24aad0.webp",
         "dark": "/shots/4857cedcb4eca54e926fc717710b4f1bbd86b52b353997c60e863790dbe1b7fb.webp",
         "captured_at": "2026-12-21"
@@ -5066,7 +5066,7 @@
     "product": "xtm-one",
     "since": "1.261116.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/237af19d2e22eaa05ed7bd5c155b67776778875eb562b7b52320bbe488a05eab.webp",
         "dark": "/shots/46307b69d7fbbade01abb36bfa731f5bb4a16371131e5a5b3f2263f2ba07c064.webp",
         "captured_at": "2026-12-21"
@@ -5077,7 +5077,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/645b89fe1878e16004ea2f204165f8f2499b690da6902307133634c64ff6684f.webp",
         "dark": "/shots/571185aa36a43b9aca2c8ff529d543d65ad116c3bf56b3b3617d9ec6a84bcf1b.webp",
         "captured_at": "2026-12-16"
@@ -5088,7 +5088,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/cb2843ccff0f07a8e31b680535eb4d9517a6a7d397a9bb110a819a9a6ff90a69.webp",
         "dark": "/shots/f99cb11005df756a04bf8c0688d4e0c1b983dac5460e053898547822b4d11d59.webp",
         "captured_at": "2026-12-21"
@@ -5099,7 +5099,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/eb78d6d6991673a01cb98aadbc9d40068c8b483af9aacec9e7e9f247dfb928b3.webp",
         "dark": "/shots/237d0a8c446aa1bb786aad75ec5ac9d8f9c659558481bd588b47e7660f945b0e.webp",
         "captured_at": "2026-12-21"
@@ -5110,7 +5110,7 @@
     "product": "xtm-one",
     "since": "1.261129.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/e461f077371251346ef3f49d27117f7ed78ee5bfc1071f52055da67baad8e72c.webp",
         "dark": "/shots/51b581178b2cebf7ad48f921d4fa8978c412b77f3e931623118fda88d8ba39ef.webp",
         "captured_at": "2026-12-21"
@@ -5121,7 +5121,7 @@
     "product": "xtm-one",
     "since": "1.261214.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/5a6a2dd489e446b858acbda9f7130252f28fd5884179e6d8b620ddcb805af489.webp",
         "dark": "/shots/1f6d0cc99f4897a573f8d31db2405265856f916375a87e8981979c67fbaffa77.webp",
         "captured_at": "2026-12-21"
@@ -5132,7 +5132,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/6f8c1135bd012f1cc7d9105da00269bca7355c6d940c5e13b50fc245142653b0.webp",
         "dark": "/shots/cb90916f3e7b43c1451431562737ed976fad01494f276cf0fe5579951bb4175e.webp",
         "captured_at": "2026-12-21"
@@ -5143,7 +5143,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/d274507ae8b14dc8f7a1a90695fb674d6d8910a84d2588ef86832a3327b311df.webp",
         "dark": "/shots/7b8b954dd5fcb6909e3d4fded4f5dda61df8725c4ff9f2a855df4b98c398a8f6.webp",
         "captured_at": "2026-12-21"
@@ -5154,7 +5154,7 @@
     "product": "xtm-one",
     "since": "1.261214.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/82cc8e336f077c5a9a13d47204c425b7d1c5b2db88880219ddf35f053b472a99.webp",
         "dark": "/shots/aba61a3f13b044eb970567bae4c861547cff2413911d808f833f0fa7c5cc2427.webp",
         "captured_at": "2026-12-21"
@@ -5165,7 +5165,7 @@
     "product": "xtm-one",
     "since": "1.261210.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/82cb4b8b43b116a2b5ef563ee3929dda8ea5077850a6c7a344a96b43e398363a.webp",
         "dark": "/shots/8c78537221d1d6facfe478cc89a213994d0d46d6952bd4f0a34069323ae680c0.webp",
         "captured_at": "2026-12-21"
@@ -5176,7 +5176,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/ed9ca5f22eea4d86782b8a46cf4e3d08dda1fdf69738403e3f67acd3c177e7fa.webp",
         "dark": "/shots/ea840d1f34afead9f38964ae8764f74b9ffaee689e818d3f6cc5a92f74db3eaf.webp",
         "captured_at": "2026-12-21"
@@ -5187,7 +5187,7 @@
     "product": "xtm-one",
     "since": "1.261210.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/7219db46ceb19696a0dd72731f517da94647ed65e7f658933bd64c5575bcda24.webp",
         "dark": "/shots/9b238af1b1ed9955f84e89bbc87207247ed130c125b124a615f83d97b69022cf.webp",
         "captured_at": "2026-12-21"
@@ -5198,7 +5198,7 @@
     "product": "xtm-one",
     "since": "1.261210.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/e65aea5ffd8320f24840a93e96556517aadec650fcd87437acddde3dfee429ef.webp",
         "dark": "/shots/7a5aac034ea5fe332761b076a91e92fbb20d3c94b5c1d98a2c3d372aae94c26e.webp",
         "captured_at": "2026-12-21"
@@ -5209,7 +5209,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/f7ac8f927064acef954f1fda4aae1d8cef68ad8c3d22d63a73e6f740ccfad807.webp",
         "dark": "/shots/66b0def84b09827583419f09ead8de2e3e5c5ffe1dc1cca081b69c9b2aca0195.webp",
         "captured_at": "2026-12-16"
@@ -5220,7 +5220,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/b9ad28291562888c5bf28849b039d3d1fbb03a22292d4d6e3a803474fb441818.webp",
         "dark": "/shots/533a5c00267d0aa925917861a7188c504076a03065275f2e433c1c09b84e4556.webp",
         "captured_at": "2026-12-16"
@@ -5230,7 +5230,7 @@
   "xtm-one-work-history-executions": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/0f85b330ab655f5b8abbfc0b3adcfebeca38c02c92dea72087f16069d546f6fc.webp",
         "dark": "/shots/dc156df610a4c9b2e2577457ed33e724cfab7acd0a0653d8665177966d1a761d.webp",
         "captured_at": "2026-12-21"
@@ -5241,7 +5241,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/a317b666ef536ffc545c5765f1f965c79ad35b85ac9b7fe239bd915256b213d8.webp",
         "dark": "/shots/5e1560a4412c3b7a610a43863e229eb3fb36c141e1b94522ba4bc5fef02fad57.webp",
         "captured_at": "2026-12-21"
@@ -5252,7 +5252,7 @@
     "product": "xtm-one",
     "since": "1.261126.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/58adaeb4bda10bb77ecd8ed872b69c691ca7f25f2aba9df5352ed42184dca535.webp",
         "dark": "/shots/08ee9d355606fd2dcb57e68d935d6b6602688ed045e214b3106fa282fc985ecc.webp",
         "captured_at": "2026-12-21"
@@ -5262,7 +5262,7 @@
   "xtm-one-profile-two-factor": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/1dce78ef7b8e70e737dc563d2936d3c96d15765ee426134e0e442d06b9b5f919.webp",
         "dark": "/shots/dd98ae542afbb87c0aca9448c137086f68e2d292a440f0481be4aa4edb031d78.webp",
         "captured_at": "2026-11-10"
@@ -5273,7 +5273,7 @@
     "product": "xtm-one",
     "since": "1.261210.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/7654341e07153be46c1219af293fb7a1923f86ee4c688fde22e5022ed6188676.webp",
         "dark": "/shots/9bdf27acb94d6eb9863af40dbc5a10d0b5c09c38856296ef6db30b3d122614da.webp",
         "captured_at": "2026-12-11"
@@ -5284,7 +5284,7 @@
     "product": "xtm-one",
     "since": "1.261119.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/d4bd02513870c78bcc565659045d3d140fe82cd00d96463f047b0f8bc71f7c01.webp",
         "dark": "/shots/bf9b6bf755838c5fe5cd993a4528913bba9a4da7bd0cbb5c45057c329e4362c1.webp",
         "captured_at": "2026-12-21"
@@ -5294,7 +5294,7 @@
   "xtm-one-chat-conversation": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/306f086916ef61bc9d6fe6d73a12c49668a2e51ecb035617963aa4489176da19.webp",
         "dark": "/shots/df4dcf024cd6dad8e3e0047f82e526c5bc828cc5ab0d7e3c37716e7a70de6a63.webp",
         "captured_at": "2026-12-21"
@@ -5305,7 +5305,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/284ae068eb37386c3be91328d4d4207d72de63dfaac30711e1f402f9ce1d8518.webp",
         "dark": "/shots/a9a119e79613a19af630a888c22a0acad8d12ae72e3d1feba2a12c18dd8b49f8.webp",
         "captured_at": "2026-12-21"
@@ -5316,7 +5316,7 @@
     "product": "xtm-one",
     "since": "1.261214.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/378361c8a625e0d68cee92bfda29797d0b731e990c70c7b4de9a10519b11eb8d.webp",
         "dark": "/shots/2eb84e45cece176fac4f412b6b9d490357b66714488a16e0b4653f51baae3d12.webp",
         "captured_at": "2026-12-21"
@@ -5326,7 +5326,7 @@
   "xtm-one-work-items-schedule-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/ca71c01c1b0c513ca6a8a91bb8f997c01c75af9dd62afe30dc65520af9639af8.webp",
         "dark": "/shots/b5e11dfc383186497547e0dbb97872838c77963f4e7640e40b987382d84bdcb4.webp",
         "captured_at": "2026-12-21"
@@ -5336,7 +5336,7 @@
   "xtm-one-build-agents-chat-test": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/8c3bb5320c4075feaf9a8d557cc538f9453aff127ac67c0ab6eebaa44dee67c4.webp",
         "dark": "/shots/dfd0d35d740f7f2eb6e4563e9ba2db2bd98e633d753fb7d1c2466167eaaa37b3.webp",
         "captured_at": "2026-12-21"
@@ -5346,7 +5346,7 @@
   "xtm-one-build-mcp-servers-presets": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/c548c2bfc17fdc7bd9b150579d66c097b9bb49d9b51f7ae92ddf796fb7d1c32f.webp",
         "dark": "/shots/e23004c3e3a4b87b777321c9f5d3e5951c43aa3cca5686388af313ab290481c9.webp",
         "captured_at": "2026-12-03"
@@ -5357,7 +5357,7 @@
     "product": "xtm-one",
     "since": "1.261119.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/9f31a8bf6cbcbed654adaeb9b39170be6e0cd012b651d51df107277ecba47584.webp",
         "dark": "/shots/5b829f8fb305aee7247594fa68763bf7521e374eec7f5f4396127276f469c9e3.webp",
         "captured_at": "2026-12-14"
@@ -5367,7 +5367,7 @@
   "xtm-one-administer-intents": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/c09f2e71d4738f287521912d514d5d5a9f62f3bcf02e752f7d1e670c220f8c79.webp",
         "dark": "/shots/2183a156cf494b13f31962a92cda9075f9f5d9de9bbb7d078a623ef745907001.webp",
         "captured_at": "2026-11-27"
@@ -5378,7 +5378,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/7cf6728fe5ac1750682031b5efa41e03c4c424d92c0bd757f0764add64805fba.webp",
         "dark": "/shots/5f67888477d2be037c404cd43ee41b9617c0125e05a056c8b680adcebe8d358a.webp",
         "captured_at": "2026-12-14"
@@ -5388,7 +5388,7 @@
   "xtm-one-build-agents-tool-scope": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/281c68a5bc190baaa532dc614656c1e6a5ae554cbf32ff2f268140f14852dc39.webp",
         "dark": "/shots/d36899a280b0ac7bb6282bba5ff0a2559c5ba4eca444cc36257175b57a8bd941.webp",
         "captured_at": "2026-12-21"
@@ -5398,7 +5398,7 @@
   "xtm-one-build-platform-mcp-servers-profile": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/92e72785f51992e2d68910edb71f8486fcafd10fd5228967bb2abf2e0d572afc.webp",
         "dark": "/shots/4de54357d55bc5dc36e2b1fe89f852962fa8f1a014bd40ee295e234ee6805eb4.webp",
         "captured_at": "2026-12-21"
@@ -5408,7 +5408,7 @@
   "xtm-one-profile-api-key": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/1b7cd65aa69c0154814a448edeaf133fb2dd89207eca5fc2ed5cea1e8b15d932.webp",
         "dark": "/shots/891f19a15b877ea66fa36083b453331e51b46d22a04e29adeff4a6790fe4c9a5.webp",
         "captured_at": "2026-12-21"
@@ -5418,7 +5418,7 @@
   "xtm-one-channels-telegram-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/8ca2419e229aeadfdf449eae39858c7b989480ec27a62cc5af55f7a741edb068.webp",
         "dark": "/shots/67b3b20622564c7d9ace08cdf9b71115dd4f828f077851e6fc5535d34d24391b.webp",
         "captured_at": "2026-12-21"
@@ -5428,7 +5428,7 @@
   "xtm-one-channels-discord-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/9051be6ad7aecb80799b46c55d5fccadb64f3e2abbdf109195338c06165e6e04.webp",
         "dark": "/shots/93d81330b589b7dbf1f19cd827213bf86d96d98a546809881079dc3cb1485041.webp",
         "captured_at": "2026-12-21"
@@ -5438,7 +5438,7 @@
   "xtm-one-channels-google-chat-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/99129b70c78441709f290ee8e52a3ff45dbe6016013a56c0904111d62f1db370.webp",
         "dark": "/shots/95bf1be16627dd37d49501d1e52ffa384fceeabe438659ad03d147b7bb6ca3e0.webp",
         "captured_at": "2026-12-21"
@@ -5448,7 +5448,7 @@
   "xtm-one-channels-whatsapp-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/6985c75e399a891c37e9de992901f77a557b266c95ea1e707d2b2bb7fbbc2b4d.webp",
         "dark": "/shots/cba6bc6c2e2d093239d8b9b7fd56a81de315ff1b2e9b514c9aa7a2bd77f87d09.webp",
         "captured_at": "2026-12-21"
@@ -5458,7 +5458,7 @@
   "xtm-one-channels-teams-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/3e6e70c931d201f731260c6a342abb1a6d764bbdc2cb1fa4f2033acbbda189d9.webp",
         "dark": "/shots/970001f6fe43f813d784d0a3f6f604e20a371375a98a4e049d7134c53d2a76e8.webp",
         "captured_at": "2026-12-21"
@@ -5468,7 +5468,7 @@
   "xtm-one-channels-slack-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/77f0a05b7b0d3c63d705948e9fbeb2ccde29f8023d162952a83c32c41b8dd28a.webp",
         "dark": "/shots/d7e200bed7730f671c94f22f836eaeeec1413b2a0625fc23e13f789a0bffda47.webp",
         "captured_at": "2026-12-21"
@@ -5478,7 +5478,7 @@
   "xtm-one-build-variables-board": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/6dca16efd9fe5e86aa87d032eb8a165fef4d970893be89308708f854b9033533.webp",
         "dark": "/shots/28525f8d613f459280af73fb17530a21d1a7d1aaaa6ddfb3c78b663600aa0439.webp",
         "captured_at": "2026-12-03"
@@ -5488,7 +5488,7 @@
   "xtm-one-build-tools-create": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/be815f01e8bbb80d8409ff647ddda124d782bd81387cb8d5ea88037244caa007.webp",
         "dark": "/shots/7f1aa30683e65f90ec4878f1878b601b0826e935a3ddeba0a6b3b9becf1bc89c.webp",
         "captured_at": "2026-12-21"
@@ -5499,7 +5499,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/658385e355fadd99bdb72a6ec4bceb023bccfa346be31ecff96291cb2df45ec0.webp",
         "dark": "/shots/aed67671f69f9b2a60a26052f8c683e321ef5d36b8a0e205824f9c8f779a74b8.webp",
         "captured_at": "2026-12-21"
@@ -5510,7 +5510,7 @@
     "product": "xtm-one",
     "since": "1.261116.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/4ad60fcb6b94cd7d9e0208c52db1ecda6f40eca739c0d3973e6e22e1d904425e.webp",
         "dark": "/shots/8c68e710801570503dbe0134e1c33a2aae08228bd4b4ca846bf7819a3167bbd3.webp",
         "captured_at": "2026-12-21"
@@ -5521,7 +5521,7 @@
     "product": "xtm-one",
     "since": "1.261210.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/c02604578297db928995ec3e07d81011a276670698c407ba65b1dcc8e76decfd.webp",
         "dark": "/shots/bb4902c36be1b5dcf4b73380fe4d9a9fe21b413a41cc9bf54989c07f7759afbf.webp",
         "captured_at": "2026-12-21"
@@ -5531,7 +5531,7 @@
   "xtm-one-build-skills-catalog": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/69454db7b7183cae6ae2d54a2be2a5fe4e2187233c656e9ebca70e907b232cff.webp",
         "dark": "/shots/cd133ee921f22dc4a808a6122658c39217694f7ecff3a7bc454bd96710c06d1c.webp",
         "captured_at": "2026-12-21"
@@ -5542,7 +5542,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/2829aeb877c8f79a6a3edbb52eb5f67793851efb38d39a8bad33d927ef5c06d3.webp",
         "dark": "/shots/69785f469c35a04e7dfb256d68abe84d78c7979af03ee1e2e1a8ddb9589eeb10.webp",
         "captured_at": "2026-11-17"
@@ -5553,7 +5553,7 @@
     "product": "xtm-one",
     "since": "1.261214.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/05602d37f6c17354e030c1458f4a8c99083f39fd497b5f991ebdf27c954fd4f3.webp",
         "dark": "/shots/22fba65dbecd1389f934ca6cf64f21fc4ac4495aaca60cddd4c7a342ea446c5b.webp",
         "captured_at": "2026-12-21"
@@ -5563,7 +5563,7 @@
   "xtm-one-build-integrations-list": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/7a570f8f297db1796cbf030d29769a019f8427cb8d1139ca6e84890e21b0fac7.webp",
         "dark": "/shots/efba2a4b90e702b22e28f5367af21e5a5dead5f916a1c1ed7fd941b07593e1bf.webp",
         "captured_at": "2026-12-14"
@@ -5573,7 +5573,7 @@
   "xtm-one-build-integrations-tools": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/3f38d7b9ee4a2035e673bd1d6b46e5034c42b33df2d3cc80eca89fa13dc1f39c.webp",
         "dark": "/shots/266f0f9df265fce30990590d97460a1044c13ede47181839c394fd9d5a02d243.webp",
         "captured_at": "2026-12-21"
@@ -5584,7 +5584,7 @@
     "product": "xtm-one",
     "since": "1.261119.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/f81016b1bdab8f962199c05ca69ce17d7e06154ecae7b5021180380a401f7471.webp",
         "dark": "/shots/bdbab012ba02af9f6921f22ea1ac3ab86cf9f0b95789bcf620a7ad49c656d9ca.webp",
         "captured_at": "2026-12-21"
@@ -5595,7 +5595,7 @@
     "product": "xtm-one",
     "since": "1.261112.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/f5eaaddaf0cd4deefc792d353a67ad6deab35e0d8aa2ff2d52e8927046384537.webp",
         "dark": "/shots/0f664a1c0bad31219a3fc2124f4d4343ebaa636b2232d07a7d09d12664514a35.webp",
         "captured_at": "2026-12-14"
@@ -5605,7 +5605,7 @@
   "xtm-one-running-without-ai-parameters": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/d1b72b3a2fcfd5e2fd94c3c4301a335f9df676d395d05f39f2e4fbb7a7831719.webp",
         "dark": "/shots/9f2626dbe82cf8b5101f21828015b63eeb990756d254338c334278ed8cde3ae1.webp",
         "captured_at": "2026-11-29"
@@ -5625,7 +5625,7 @@
   "xtm-one-observability-analytics": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/fa6d1a7f4bea20cf37c87785e019b82e93410a7e38617fa71f2890c6ffeaeece.webp",
         "dark": "/shots/d63c7393382ad4776e24704aa6c2e68135891b3ed378ab9b336f4ad0c46a8368.webp",
         "captured_at": "2026-11-27"
@@ -5636,7 +5636,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/29c269d18ef7a63f5c8120ee2f938bbfe5f56188bade587cedf383362d399524.webp",
         "dark": "/shots/3a8769ac99120a6dd0da787181532936312305e79545f71781f630e8f3d1827e.webp",
         "captured_at": "2026-12-21"
@@ -5647,7 +5647,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/48a028fbd3f557ac015305bfed24f5b0f2a9b2c1a7979c7ae5105a4c0637c058.webp",
         "dark": "/shots/c8d58f118a069f7ec251135ea0ed2b3ecb33c7662e0379c21ce2f9310e6324cd.webp",
         "captured_at": "2026-12-21"
@@ -5658,7 +5658,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/c246c77498995d2bfb3591f26396d9565f41304adb6d039cd0037a2a9d19aa9e.webp",
         "dark": "/shots/88823393738eed92b49c67f3921a00ae5d7c16a51fd2a35988d57735ed732552.webp",
         "captured_at": "2026-11-27"
@@ -5668,7 +5668,7 @@
   "xtm-one-observability-traces": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/a6158abbf8f5fa6bf364d8762612debaf7ee34a4d7407d5fcef0c0df057c6925.webp",
         "dark": "/shots/ea31bb9fe573a5c074fc5ac35f1d9b29a86079b33fa84173fe854466f4022f68.webp",
         "captured_at": "2026-12-11"
@@ -5678,7 +5678,7 @@
   "xtm-one-observability-trace-detail": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/702f44517628e2a8772d682d55b8f9f39584d34f06d1d765c85a53014ea970ce.webp",
         "dark": "/shots/73452b6b29866399b3920994698df424cfc57aa863e9866a35be1e560b1f6c22.webp",
         "captured_at": "2026-12-11"
@@ -5688,7 +5688,7 @@
   "xtm-one-observability-sessions": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/ba3c9f6a683cee992f869b0ffd20eb8c091f8fe56fb8bb6720a72258b1bb1466.webp",
         "dark": "/shots/16d06210105f49713abb619bbc10cec0600335c41cf25ef0c7f7aa6a5ce54b75.webp",
         "captured_at": "2026-12-11"
@@ -5698,7 +5698,7 @@
   "xtm-one-audit-logs-list": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/3ba28472bb1eea25a121c80f134b905a13051b819063205f73b4cd8f91a4dd07.webp",
         "dark": "/shots/71cb21a55b23b186300ff75088777aa1fb45fe6c0698261d02271ab3353adde9.webp",
         "captured_at": "2026-11-27"
@@ -5718,7 +5718,7 @@
   "xtm-one-settings-security-audit": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/54727fd24dbc55fa5379f61e944945110bf983754f705000e301722962f3222e.webp",
         "dark": "/shots/ed9c10c4b49a700808c5ed3b9030ea9562422921e52aa7ed27a82f0156973634.webp",
         "captured_at": "2026-12-21"
@@ -5728,7 +5728,7 @@
   "xtm-one-settings-ai-models": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/49c28f6f558139e3574d225decac2ae31e7954dcf29aa6954ea5a76bede02b72.webp",
         "dark": "/shots/22e40a82951be952b8bc2616dab498f57a5a11e45bd2ae29c77c425cc6ffd983.webp",
         "captured_at": "2026-12-21"
@@ -5738,7 +5738,7 @@
   "xtm-one-emergency-stop-token": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/d038f5a5c7a22c1cb623508c520c8b69f97edefeae323ba6c8124e694fae9ab6.webp",
         "dark": "/shots/d948d58d070c2bcb13c298d3cdded0c2bc9e0bc2ddc940a295c9c25837fbb144.webp",
         "captured_at": "2026-12-21"
@@ -5748,7 +5748,7 @@
   "xtm-one-emergency-stop-dialog": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/cb331e088895bea3d5e7553f8d11d6307d6cd6ee992129a7f24cd8036f479ac0.webp",
         "dark": "/shots/c2b0526a5ad78f6a71a31c5edc10ad5e0c5d969a2365530d73cee76b6eb5ade6.webp",
         "captured_at": "2026-12-21"
@@ -5758,7 +5758,7 @@
   "xtm-one-administer-sso-authentication": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/cb3e884a0781fdac10b8d6a012ec9398945e979390a2d04ede56fba5478664de.webp",
         "dark": "/shots/2c9ff5acf16eb67a78f6fb193c0f8115879bffbf20ae18538cab0ede88717229.webp",
         "captured_at": "2026-12-21"
@@ -5769,7 +5769,7 @@
     "product": "xtm-one",
     "since": "1.261210.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/f0884c34838add68ddc2910f02a18986ea4b3a2788df70b316da41e4a74b304c.webp",
         "dark": "/shots/c3ed438628deff3f297df6b2a6b6716c80a4cefcac0c64a9e0bb35225751936e.webp",
         "captured_at": "2026-12-21"
@@ -5779,7 +5779,7 @@
   "xtm-one-ai-catalog-agent": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/20654e44e5af9af9b964fba9e5a41fec0a6dd8f69f3fa8d41b7f1dfa4185cfd7.webp",
         "dark": "/shots/20654e44e5af9af9b964fba9e5a41fec0a6dd8f69f3fa8d41b7f1dfa4185cfd7.webp",
         "captured_at": "2026-12-14"
@@ -5789,7 +5789,7 @@
   "xtm-one-build-relays-enroll": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/bd2dbdb58306ea2ebf50fbad510c5c0f8dbbe48b55584110bc372b48f9b83174.webp",
         "dark": "/shots/cbadd4bb4daff1255a1e999c866379bd93fb50c0e60d8b1ab9a3cf1eba20b1eb.webp",
         "captured_at": "2026-12-11"
@@ -5799,7 +5799,7 @@
   "xtm-one-build-relays-list": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/d8b7003ded861433a0c3a2e8db11b2edc737cf700ada922d71924d71540794ad.webp",
         "dark": "/shots/242b4762350ff44e654ad36dcce8c776191a31d46ce4d458c142763cb27c12ec.webp",
         "captured_at": "2026-12-11"
@@ -5809,7 +5809,7 @@
   "xtm-one-build-runners-desktop": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/276c4d67753e5f2ea01df6094d475c4bc374a9b5892f1fc5816090db55a2274d.webp",
         "dark": "/shots/849dc2295ac006c18f45faf0301422ec80995f601e6267c65cf267d13f4baafc.webp",
         "captured_at": "2026-12-14"
@@ -5819,7 +5819,7 @@
   "xtm-one-build-templates-design": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/418c6410b08b9d47bf314fe1bd078812bb40f0a6a4ec2fa36eed4340bf581fd0.webp",
         "dark": "/shots/28ba0c01ac3a6be3b76a2a2b8292229b0bc43e9d058626205e3dbbedfa861c7f.webp",
         "captured_at": "2026-11-17"
@@ -5829,7 +5829,7 @@
   "xtm-one-build-browser-profiles-new": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/7a01264115ec865719abbc23beb7e9c87701344a46b389dcdf08652d9ac9076a.webp",
         "dark": "/shots/3a04c18bca75ed046de79326b43ab54b6fc34e5edf8d2cf6916ec92d3bbb605b.webp",
         "captured_at": "2026-11-30"
@@ -5839,7 +5839,7 @@
   "xtm-one-presentations-deck-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/de633ad88d9ef07ca8b3700da27cb90e7d90b9bd5c55ea8efa3ee106c0200925.webp",
         "dark": "/shots/de633ad88d9ef07ca8b3700da27cb90e7d90b9bd5c55ea8efa3ee106c0200925.webp",
         "captured_at": "2026-12-14"
@@ -5850,7 +5850,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/b234bd0d48a1e09cc9f778d34c1915c3787e125314414e80bef745e59bdd2f5f.webp",
         "dark": "/shots/b234bd0d48a1e09cc9f778d34c1915c3787e125314414e80bef745e59bdd2f5f.webp",
         "captured_at": "2026-12-02"
@@ -5861,7 +5861,7 @@
     "product": "xtm-one",
     "since": "1.261112.0",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/53ee212e7aeb106dfdfed83e4c9f12819986f0c7905c734d789e589894c7648a.webp",
         "dark": "/shots/b097e84193c195e961db5766836bb6560b21812235968a484040228e69268ab6.webp",
         "captured_at": "2026-12-14"
@@ -5872,7 +5872,7 @@
     "product": "xtm-one",
     "since": "1.261116.1",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/b05a841056d2502d5d01014872935df07286eee5aa17f59d0698a0690ba93918.webp",
         "dark": "/shots/b05a841056d2502d5d01014872935df07286eee5aa17f59d0698a0690ba93918.webp",
         "captured_at": "2026-12-14"
@@ -5883,7 +5883,7 @@
     "product": "xtm-one",
     "since": "1.261110.2",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/a08973c49c8ceeb73178e62b42cd765b48c30def4e7b214b794b8ef4890d3cb1.webp",
         "dark": "/shots/a08973c49c8ceeb73178e62b42cd765b48c30def4e7b214b794b8ef4890d3cb1.webp",
         "captured_at": "2026-12-02"
@@ -5893,7 +5893,7 @@
   "xtm-one-sandbox-workspace-code-run": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/dd5df8c26aafa183c4149f0c3c344292e412c0006d4c60546b92da53cb566773.webp",
         "dark": "/shots/bc7a28cb13f84e24a86c8db75dfe1b96d4b33d23a05623171cd0e8558fccdcd0.webp",
         "captured_at": "2026-12-21"
@@ -5903,7 +5903,7 @@
   "xtm-one-administer-secret-vaults": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/948c0398e4d0fcb771e149b62706be36814ca0b35f1c09596c9bf39514d20679.webp",
         "dark": "/shots/05698653f655752021581b5678779a0c62898856e2e530382b1d9fdb166a6055.webp",
         "captured_at": "2026-12-21"
@@ -6461,7 +6461,7 @@
   "xtm-one-platform-insights-chart": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/e09eeee5889228be8c70d34db473f9e9a2595435d488362ea276aa18b062f7b2.webp",
         "dark": "/shots/7bee6e6c8e776fd061a2dd72f5b01891306176ae7b7a054f5f563e0db9101ea2.webp",
         "captured_at": "2026-12-21"
@@ -6471,7 +6471,7 @@
   "xtm-one-presentations-chat-card": {
     "product": "xtm-one",
     "versions": {
-      "1.261220.1": {
+      "1.261221.0": {
         "light": "/shots/9b8de1ee9d317bc3e351ab371573cae6835004f1750b96210a4f5f037a283ff0.webp",
         "dark": "/shots/32571277abbf5a846e07b19502e626884a604509b6ad3d239e880824d3a417b9.webp",
         "captured_at": "2026-12-21"
