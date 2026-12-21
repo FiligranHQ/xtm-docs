@@ -89,13 +89,15 @@ Knowledge bases start read-only too: under **Configuration** > **Knowledge**, ea
 
 ## Choose what it knows about your organization
 
-An agent can start each chat and run with a short profile of your organization, and the tools to read the rest. The profile gives its name, sector, regions, size and risk appetite, then one line per category of the profile. A last line gives the size of your inventory: assets, software, asset groups and primary assets. The agent reads a category with `get_organization_context`, and your assets and software with the inventory tools, such as `search_assets` or `find_assets_running`. Nothing else is loaded into its prompt.
+An agent can start each chat and run with a short profile of your organization, and read the rest of the profile when its work needs it. The profile gives its name, sector, regions, size and risk appetite, then an index of the profile's categories, such as the primary assets and the PIRs, with the size of each and the fields not filled. The agent reads a category with `get_organization`. Nothing else of the profile is loaded into its prompt. The inventory and the CTEM settings are not categories of the profile: the agent reads them with their own tools.
+
+An agent bound to the **Inventory and findings** tools also starts with one line that gives the size of your inventory (assets, software, asset groups and primary assets) and names the functions that query it, such as `search_assets` or `find_assets_running`. That line comes with the tools, whatever the agent's organization context setting.
 
 Your administrator sets the default for every agent, on unless changed, in **Organization context in agents**, under :menu[Administration > Settings > Organization] (see [Choose what every agent receives](/xtm-one/administer/organization-profile/#choose-what-every-agent-receives)). Each agent can override it, and each assignment can override its agent.
 
 :::steps
 1. On the agent's page, open **Configuration** > **General**, and click **Edit**.
-2. In **Organization context**, choose **Inherit** to follow the platform, **Always** to give the agent the profile whatever the platform says, or **Off** to remove the profile and its reading tools. The line under the field says what is in effect and where it comes from, such as "On, from the platform".
+2. In **Organization context**, choose **Inherit** to follow the platform, **Always** to give the agent the profile whatever the platform says, or **Off** to remove the profile and `get_organization`. **Off** leaves the inventory line of an agent bound to **Inventory and findings**. The line under the field says what is in effect and where it comes from, such as "On, from the platform".
 3. Click **Save**.
 :::
 
@@ -231,6 +233,8 @@ An assignment is a task the agent runs on its own: a prompt, and a trigger that 
 A CTEM case that no automation works offers **Add a case automation**: pick the agent, and **Continue** opens this panel on its page. The panel comes filled with the name **Work CTEM cases** and the **Platform event** trigger on a case opened or reopened. Once created, its trigger reads **CTEM case**, as does any trigger on case events alone without a filter. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
 
 On the assignment's page, **Overview** holds the trigger, the run-as identity and the parameters. Under **Output visibility**, **Show as notification** (off by default) sends a bell notification when a run completes, and **Show in latest results** lists the result in the dashboard digest. Under **Safety & reliability**, **Simulate without executing actions** stubs every tool call, so the runs only describe their plan: use it to try an assignment that writes, and turn it off once the plan is right. **Prompt & Bindings** narrows the integrations and knowledge bases the assignment uses, **Channels & Bots** posts its result to a messaging channel, and **Activity** lists its runs. **Run Now** starts a run at once; **Pause** and **Resume** stop and restart its trigger.
+
+An event an integration pushes to a busy assignment, such as a Slack event, a Microsoft Graph notification or a provider's webhook, waits behind the runs no worker has started yet. When a started run holds every slot of the assignment, the event runs only if the deployment queues such events, which it does not by default (`INTEGRATION_EVENT_QUEUE_ENABLED`, see [Webhook delivery](/reference/xtm-one/configuration/#webhook-delivery) in the configuration reference). The event is then not lost: **Activity** lists a skipped run, "Skipped: the assignment was busy with a run already started and its event queue is off", and an administrator re-runs it from [Platform Health](/xtm-one/administer/platform-health/).
 
 ::screenshot{id=xtm-one-build-agents-assignment alt="The Overview of the assignment Weekly Velvet Harbor brief, shared by Sophie Laurent: Active, Scheduled on 0 6 * * 1 with 2 runs, an AI-generated label turned on, and every knowledge base of the agent read through RAG."}
 

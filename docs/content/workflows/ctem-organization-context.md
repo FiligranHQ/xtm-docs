@@ -33,7 +33,7 @@ The other platforms an organization can plug in, endpoint managers, EDR, a CMDB,
 ## What you need
 
 - **XTM One** in XTM One mode, with an administrator account to open Settings and to add syncs on the **Inventory sources** page; every reader of the inventory can read that page. See [Set up the organization profile agents read](/xtm-one/administer/organization-profile/).
-- **The platforms to feed the inventory**, connected as integrations with the account of the administrator who sets up the syncs: a sync reads a platform as that person. See [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
+- **The platforms to feed the inventory**, connected as integrations. A sync of another platform reads it with the account of the administrator who sets it up. A sync of OpenCTI, OpenAEV or OpenCRQ acts as the user picked in a field such as **Act in OpenCTI as**: that administrator by default, or any active user with the module connected. See [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
 - **OpenCRQ** connected, for the primary assets and the business services.
 
 ## How it unfolds
@@ -42,15 +42,15 @@ The story: Grand Meridian Hotels, a hotel group with a public booking site and o
 
 ### The organization profile says who you are and what you can lose
 
-Open :menu[Administration > Settings > Organization]. The profile is versioned: each save writes a new version, and the line under the title gives its number and save date. The **Identity** card holds the sector, the regions of operation and the size of the organization.
+Open :menu[Administration > Settings > Organization]. Each save updates the one profile in place and raises its revision; the audit log records who saved and which fields changed. No earlier version is kept. The **Identity** card holds the name, the sector, the regions of operation and the size of the organization, and the **Edit** button of its header opens the whole profile for editing.
 
-The money the loop weighs sits in the cases configuration: open :menu[CTEM > Cases], click **Configuration**, then the **Validation & Risk** tab. In **Risk appetite and costs**, the **Currency of the amounts** comes first, then the **Loaded hourly rate**, the **Risk tolerance per scenario** and the **Escalation threshold**, each an amount in that currency. The relevance of a signal is computed against this context, and the hourly rate turns the time saved by resolved work into the [value count](/xtm-one/use/value/) of XTM One ([step 1](/xtm-one/administer/organization-profile/)).
+The money the loop weighs sits in the cases configuration: open :menu[CTEM > Cases], click **Configuration**, then the **Validation & Risk** tab. In **Risk appetite and costs**, the **Currency of the amounts** comes first, then the **Loaded hourly rate**, the **Risk tolerance per scenario** and the **Escalation threshold**, each an amount in that currency. The relevance of a signal is computed against this context. The hourly rate values the time saved in the [value count](/xtm-one/use/value/) of XTM One, for every role with no rate of its own under **Rates by role**, when the value is shown in the profile's currency ([step 1](/xtm-one/administer/organization-profile/)).
 
 ### The sources say where the inventory comes from
 
-Open :menu[CTEM > Inventory] and click **Configuration**: the **Inventory sources** page opens. The **Sources and syncs** table gives each source with the sections it feeds, its direction, who it runs as, its schedule, its last run and its next run. To follow the journey, read the table; never click **Run all syncs** from this walkthrough, which runs every enabled sync at once.
+Open :menu[CTEM > Inventory] and click **Configuration**: the **Inventory sources** page opens. The **Sources and syncs** table gives each source with the sections it feeds, its direction, who it runs as, its schedule, its last run and its next run. To follow the journey, read the table; never click **Run all syncs** from this walkthrough: it queues every enabled sync that is not paused, and they run one after the other.
 
-**Add a sync** opens a wizard, with no AI in it: one section from one platform. Its first step chooses the direction, an import from a platform, or a push to a platform with XTM One as master where the platform supports it, and the section it feeds: assets, asset groups, software or primary assets. The next step lists the platforms an organization can plug in: endpoint managers, EDR, a CMDB, code hosts and the Filigran modules. Nothing is saved before **Import**, and rows typed by hand are kept; leaving the dialog saves nothing ([step 2](/xtm-one/use/ctem-inventory/)).
+**Add a sync** opens a wizard, with no AI in it: one section from one platform. Its first step chooses the direction, an import from a platform, or a push to a platform with XTM One as master where the platform supports it, and the section it feeds: assets, asset groups, software or primary assets. The next step lists the platforms an organization can plug in: endpoint managers, EDR, a CMDB, code hosts and the Filigran modules. Nothing is saved before the last button: **Import and keep in sync** on the default **Daily** schedule, **Import** on **Once**, **Save the sync** for a push. Rows typed by hand are kept, and leaving the dialog saves nothing ([step 2](/xtm-one/use/ctem-inventory/)).
 
 ### Asset matching merges the records of several sources into one asset
 
@@ -75,9 +75,9 @@ Click an asset to read everything known about it, its sources and the software i
 
 ### A software page answers where a vulnerability lands
 
-So a plain question has an answer: do we run this software, in which versions, and where. When a vulnerability names a software, type its name in **Search software by name or vendor** on the **Software** tab and open its row. The page lists its **Versions**, the assets it is **Installed on** and the **Sources** that reported it: the loop reads the same page to know which assets a signal reaches ([step 6](/xtm-one/use/ctem-software/)).
+So a plain question has an answer: do we run this software, in which versions, and where. When a vulnerability names a software, type its name in **Search software by name or vendor** on the **Software** tab and open its row. The page lists its **Versions**, the assets it is **Installed on** and the **Sources** that reported it: the loop reads the same page to know which assets a signal reaches. A product a source reports with its version at the end of its name, such as `Example Agent version 4.2.1`, is listed under its plain name, and that version stands in when the source reported none ([step 6](/xtm-one/use/ctem-software/)).
 
-Each signal then goes through the scope gate against this context: it stays **Unmatched**, is **Discarded**, goes to the **Watchlist**, or opens or joins a case.
+Each signal then goes through the scope gate against this context: it stays **Unmatched**, is **Discarded**, goes to the **Watchlist**, or opens or joins a case. The dates the sources last saw each asset count too: a signal about a host no inventory source has seen for longer than **Stale after (days)**, 14 by default, is **Discarded** until a source sees it again. That threshold sits with the outside lens on the **Exposure policy** tab of the cases configuration.
 
 ## The steps
 

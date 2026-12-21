@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -267,6 +267,9 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [The worker no longer pauses on its memory](#xtm-one-1-261216-1) | | 1.261216.1 |
+| [Organization context categories removed](#xtm-one-1-261216-1) | | 1.261216.1 |
+| [OpenSandbox images 0.10](#xtm-one-1-261216-1) | | 1.261216.1 |
 | [Object storage on RustFS in the module's Compose file](#xtm-one-1-261215-2) | | 1.261215.2 |
 | [The worker pauses its claims near its memory limit](#xtm-one-1-261215-2) | | 1.261215.2 |
 | [Asset owner and device user instead of `owner`](#xtm-one-1-261215-1) | | 1.261215.1 |
@@ -303,6 +306,34 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [New OpenSandbox images](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
+
+### XTM One 1.261216.1
+
+**The worker no longer pauses on its memory.** No migration. XTM One no longer reads `WORKER_MEMORY_SOFT_LIMIT_PERCENT` and `WORKER_MEMORY_RESUME_PERCENT`, added in 1.261215.2: the worker claims jobs and runs whatever its memory, and no longer logs `Worker memory at` or `Worker memory back to`. A value left in the environment changes nothing, and does not stop the start. Remove both from the platform and the worker, a `WORKER_MEMORY_SOFT_LIMIT_PERCENT=0` that turned the pause off included:
+
+- A worker under a memory limit, such as on Kubernetes, now keeps claiming up to that limit. Size the limit for its `WORKER_CONCURRENCY`, or lower the concurrency. xtm-docker and the module's Compose file set no memory limit on the worker, so nothing changes there.
+- `WORKER_CLAIM_RAMP_SECONDS`, `120`, stays: after a start, the worker still claims the assignment runs one slot first, then more over that time.
+
+Platform Health adds two checks. **Worker memory high** warns when a worker stays at 80% or more of its memory limit for 10 minutes. Its **Evidence** gives the number of **Workers**, the highest **Memory used (%)** and how long it has been **High for**. **Runs lost before start** lists the assignment runs of the last day that no worker started in time, or that worker restarts lost, and that nothing queued again. An administrator can re-run each one once, with **Re-run**. See [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit).
+
+The same release no longer drops in silence a delivery that a webhook or an integration's notification pushes to a busy assignment. When every run in flight of the assignment still waits for a worker, the delivery is queued behind them, whatever `INTEGRATION_EVENT_QUEUE_ENABLED` says. When a started run holds the slots and that queue is off, its default, the delivery is still not run, but XTM One records it as a `skipped` run, with the stop reason `overlap_suppressed` and the event `run.suppressed`. **Runs lost before start** lists it, and it can be re-run from there. No action is needed.
+
+**Organization context categories removed.** The migration `o5929orgcats02` drops the `organization_context_categories` column of the platform settings, the agents and the assignments, with the categories selected there. In 1.261215.2, XTM One already stored these selections without reading them, so the agents' prompts do not change. Update the scripts that send or read them:
+
+- `PUT /api/v1/organization/injection` takes `enabled` only, and ignores `categories`. `GET /api/v1/organization/injection` no longer answers `categories` and `available_categories`.
+- The agents and the assignments no longer answer `organization_context_categories`, and ignore it in a request.
+
+A process of 1.261215.2 that still runs after the migration fails its reads of these three tables until it is replaced: upgrade every `xtm-one` and `xtm-one-worker` container or pod together, as [Run the migrations before XTM One restarts](/deploy/upgrade/xtm-one/#run-the-migrations-before-xtm-one-restarts) describes. A downgrade adds the columns back, empty.
+
+The same release gives the line that sizes the inventory to every agent that holds the **Inventory and findings** tools, whatever its organization context setting: before, turning the organization context off removed that line too. The migration `f5951desc01` adds the description that a finding's source gives to the exposure findings: the findings already stored get it at their next delivery or sync. No action is needed for either.
+
+**OpenSandbox images 0.10.** No migration. By default, XTM One now asks the OpenSandbox server for `docker.io/xtmone/sandbox-python:0.10` and `docker.io/xtmone/sandbox-nodejs:0.10`, instead of `:0.9`. Only their base images, `python:3.14-slim` and `node:24-slim`, move to newer builds. Before you upgrade, check that the server can pull these images, or find them in its container engine. Otherwise, sandbox creation fails:
+
+- The published images run on `linux/amd64` only. On an arm64 host, build them under the new names, such as `backend/sandbox/build-image.sh docker.io/xtmone/sandbox-python:0.10`.
+- A deployment that sets `OPENSANDBOX_IMAGES` keeps the images it names. To stay on the previous ones, set `OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.9,nodejs:docker.io/xtmone/sandbox-nodejs:0.9` on the platform and the worker.
+- On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`: move it to the new image with the default.
+
+xtm-docker sets no images, so XTM One's defaults apply there too. See [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox).
 
 ### XTM One 1.261215.2
 
@@ -346,7 +377,7 @@ The development stack, `docker-compose.dev.yml`, keeps its files in a new `rustf
 - After a start, the worker claims the assignment runs one slot first, then up to all its slots over `WORKER_CLAIM_RAMP_SECONDS`, `120`. The runs a stopped worker left resume a few at a time. `0` claims them all at once.
 - The pause logs a `WARNING` that starts with `Worker memory at`, and the resume an `INFO` that starts with `Worker memory back to`.
 
-Platform Health adds the **Worker restarting** check, which warns on more than 3 worker starts in an hour or a stop without the shutdown step. See [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit).
+Platform Health adds the **Worker restarting** check, which warns on more than 3 worker starts in an hour or a stop without the shutdown step. See [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit). From 1.261216.1, the worker no longer pauses: see [XTM One 1.261216.1](#xtm-one-1-261216-1).
 
 ### XTM One 1.261215.1
 

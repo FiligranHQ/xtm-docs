@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "1.261215.2",
-  "source": "XTM-One-Platform/xtm-one@4a70d92: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "version": "1.261216.1",
+  "source": "XTM-One-Platform/xtm-one@53dc0ed: backend/app/core/config.py, docs/docs/deployment/configuration.md",
   "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations** (or declared by the deployment in `XTM_INTEGRATIONS`), and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [
@@ -980,24 +980,6 @@
             "",
             "`600`",
             "Longest run, in seconds, of a queued worker job. Document processing has its own, longer bound."
-          ]
-        },
-        {
-          "key": "WORKER_MEMORY_SOFT_LIMIT_PERCENT",
-          "cells": [
-            "`WORKER_MEMORY_SOFT_LIMIT_PERCENT`",
-            "",
-            "`70`",
-            "The share, in percent, of the worker container's memory limit at which the worker (`xtm-one-worker`) stops taking new work (70 by default, clamped between 0 and 100). Above it, the worker takes no new queued job and claims no new agent run, and logs a WARNING; what already runs keeps running, and queued work waits for a worker with room, never dropped. The memory counted is the container's working set (what its cgroup charges, less the reclaimable inactive file cache), the limit is read from the cgroup: without a memory limit, as in xtm-docker, which sets none, the worker never pauses. `0` turns it off. Lower it when Platform Health reports **Worker restarting** with stops without shutdown."
-          ]
-        },
-        {
-          "key": "WORKER_MEMORY_RESUME_PERCENT",
-          "cells": [
-            "`WORKER_MEMORY_RESUME_PERCENT`",
-            "",
-            "`60`",
-            "The share, in percent, of the worker container's memory limit below which a worker paused by `WORKER_MEMORY_SOFT_LIMIT_PERCENT` takes work again (60 by default), so it does not pause and resume on one threshold. A value above `WORKER_MEMORY_SOFT_LIMIT_PERCENT` is lowered to it. Keep it above 0: a paused worker only resumes below it."
           ]
         },
         {
@@ -2266,7 +2248,7 @@
             "`OPENSANDBOX_IMAGES`",
             "",
             "`python:docker.io/xtmone/sandbox-python:<version>,nodejs:docker.io/xtmone/sandbox-nodejs:<version>`",
-            "The container image of each kind of sandbox, as comma-separated `key:image` pairs, split on the first `:` of each entry so that an image with a registry port stays whole. XTM One defaults to the sandbox images published with the release, `docker.io/xtmone/sandbox-python:0.9` and `docker.io/xtmone/sandbox-nodejs:0.9`, published for `linux/amd64` only; xtm-docker sets `XTM_ONE_OPENSANDBOX_IMAGES`, which defaults to the same images at `0.4`. An override merges on top of the defaults, so overriding one key leaves the other on its default."
+            "The container image of each kind of sandbox, as comma-separated `key:image` pairs, split on the first `:` of each entry so that an image with a registry port stays whole. XTM One defaults to the sandbox images published with the release, `docker.io/xtmone/sandbox-python:0.10` and `docker.io/xtmone/sandbox-nodejs:0.10`, published for `linux/amd64` only; xtm-docker does not pass it, so its stack runs those defaults. An override merges on top of the defaults, so overriding one key leaves the other on its default."
           ]
         },
         {
@@ -5398,7 +5380,7 @@
             "`HOSTNAME`",
             "",
             "",
-            "The name a worker records its starts and its running mark under, for the **Worker restarting** check of Platform Health: a worker that starts and finds the mark of its host name still set counts the previous container as stopped without its shutdown step. Unset, the system host name is used. Container runtimes set it for each container: leave it unset."
+            "The name a worker records its starts, its running mark and its high-memory mark under, for the **Worker restarting** and **Worker memory high** checks of Platform Health: a worker that starts and finds the mark of its host name still set counts the previous container as stopped without its shutdown step. Unset, the system host name is used. Container runtimes set it for each container: leave it unset."
           ]
         }
       ]

@@ -45,10 +45,12 @@ Some options record your answer and keep the work item waiting on purpose, such 
 To answer in your own words:
 
 :::steps
-1. Click "Answer with text". The page shows the card **Waiting for your decision**: the question, its context, the options with the **Recommended** one, and the date to answer by. When the context is too long for the card, **Full context** opens the whole of it.
+1. Click "Answer with text". The page shows the card **Waiting for your decision**: the question, its context, the options with the **Recommended** one, and the date to answer by. The context keeps its lists, indentation and code blocks. When it is too long for the card, **Full context** opens the whole of it.
 2. Write under **Or answer in your own words**, then click **Send answer**. You can also click an option on the card.
 3. If the option asks you to confirm, click **Confirm:** and the option, or **Back**. An option answered by a value you type first opens its required field: **Confirm:** stays unavailable until you type the value.
 :::
+
+When the decision approves rules that an agent drafted, such as detection rules, the card shows them under the context, in **Drafted rules**. Each rule shows its title, else **Drafted rule**, its technique and its language, then its text with its indentation kept. A long rule scrolls inside its frame. **Copy** copies the text, then reads **Copied**. **Download** saves it in a file named after the title and the language, such as `encoded-powershell-launch-kql.kql`, or `.yml` for a Sigma rule. The context names each of these rules in one line ending with "shown as an artifact on this card." instead of repeating its text.
 
 When XTM One refuses an answer for a rule of the decision, such as a missing value, the card stays on the page and says why in red, such as "This answer needs the value typed in the text field: type it, then send again." or "Your answer was not recorded. Try again." Correct it if needed, then send it again or click the option again. A refusal of access replaces the card with a message of [When a link answers nothing](#when-a-link-answers-nothing) instead. There, "This answer link was sent to someone else." can also mean that XTM One does not let your account answer, such as without the Enterprise Edition. "This answer link is not valid." can also mean that the decision is not one you may answer.
 
@@ -68,12 +70,14 @@ Your own words, sent from "Answer with text" without an option, accept the risk 
 
 A link asks for neither a reason nor an expiry date, so XTM One takes them from your answer:
 
-- The reason is the words you typed, else the text under the label of the option, else the label.
+- The reason is the words you typed, else the reason the card proposes, else the label of the option. A decision that asks only whether to accept the risk proposes its context as the reason. The text under the label of the option says what the option does: it is never the reason.
 - The expiry date is the end of the day, in UTC, as many days ahead as the option names, such as "Accept the risk for 30 days", 90 at most: XTM One refuses an option that names more. Without a number, it is 90 days ahead.
 
 Only a person accepts a risk: an agent that answers in an administrator's place records the answer, never the accepted risk.
 
-Your own words that accept nothing go to the CTEM loop. When no other decision or evidence request of the case waits for a person, the case returns to **Analyzing**, and the loop reads your words to choose the next step. At its first start after an upgrade, XTM One applies the accepted risks answered earlier that their case never recorded, and returns to **Analyzing** an open case that still waits though all of its decisions are answered.
+Your own words that accept nothing go to the CTEM loop. So does an option that accepts the risk on any other decision, such as a mobilization decision filed before the upgrade: it accepts nothing. A new mobilization decision never offers one: accepting the risk gets a decision of its own. When no other decision or evidence request of the case waits for a person, the case returns to **Analyzing**. The loop then reads your answer to choose the next step. An evidence request that an agent reads, or that no connected source can read, waits for no person.
+
+At its first start after an upgrade, XTM One applies the accepted risks answered earlier that their case never recorded. It returns to **Analyzing** an open case that still waits though all of its decisions are answered. It also corrects the reason of a risk accepted earlier on a decision that asks only whether to accept it. When that reason is the label of the option or the text under it, the case takes the reason its card proposed. A note on the case then says "Accepted reason corrected: the card's proposed reason replaces the option text recorded at the accept.", followed by that reason.
 
 ## When the CTEM case moved to another version
 

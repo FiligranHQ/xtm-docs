@@ -19,7 +19,7 @@ This page moves XTM One to a new version. XTM One migrates its database on its o
 
 - **The platform migrates.** The first `xtm-one` process to start on the new version applies the migrations of the database, then creates or updates the built-in agents and content. Other processes and replicas wait for it, and run the steps that are left. `/api/health/ready` answers 503 until the start is complete. From 1.261215.0, you can also apply the migrations before the restart, as [Run the migrations before XTM One restarts](#run-the-migrations-before-xtm-one-restarts) describes.
 - **The worker waits, then resumes a few runs at a time.** `xtm-one-worker` waits for the migrations before it takes jobs. xtm-docker starts it once `xtm-one` is healthy. For the first 120 seconds after it starts (`WORKER_CLAIM_RAMP_SECONDS`), the worker claims one agent run, then more as time passes: the runs the previous worker left resume a few at a time, not all at once.
-- **One-time repairs run.** After the start, the worker runs each repair of the CTEM data that the new version brings, once, on one replica at a time. Expect a burst of case notes and refreshed decision cards on the first start: see [One-time repairs of 1.261215](#one-time-repairs-of-1-261215).
+- **One-time repairs run.** After the start, the worker runs each repair of the CTEM data that the new version brings, once, on one replica at a time. Expect a burst of case notes and refreshed decision cards on the first start: see [One-time repairs at the first start](#one-time-repairs-at-the-first-start).
 - **No step back.** A migration can change the schema in a way the previous version does not read. To go back, restore the database and the bucket from before the upgrade: see [Roll back](#roll-back).
 - **Same version on both containers.** Run `xtmone/platform` and `xtmone/worker` at the same tag.
 
@@ -33,6 +33,7 @@ A version reads `1.YYMMDD.patch`, such as `1.261112.0`: the date of the release,
 - Plan a few minutes without XTM One: chats and running assignments stop while `xtm-one` restarts.
 - From a version before 1.261215.0, with many CTEM findings: the findings pushes to OpenCTI, OpenCRQ and OpenAEV now read every open finding their filters select, instead of stopping at a fixed count. Give `xtm-one-worker` memory headroom, as [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit) describes, and watch the first runs, as [Watch the first findings pushes after 1.261215.0](#watch-the-first-findings-pushes-after-1-261215-0) describes.
 - A deployment that runs the `docker-compose.yml` of the XTM One repository, not xtm-docker, moves its object storage from Silo to RustFS with 1.261215.2, and must act before it starts: see [XTM One 1.261215.2](/deploy/upgrade/breaking-changes/#xtm-one-1-261215-2). xtm-docker already runs RustFS.
+- From 1.261216.1, the worker never stops claiming work because of its memory, and no longer reads `WORKER_MEMORY_SOFT_LIMIT_PERCENT` nor `WORKER_MEMORY_RESUME_PERCENT`: remove them from your override file, where they no longer change anything. A worker with a memory limit, such as on Kubernetes, needs a limit sized for its `WORKER_CONCURRENCY`, as [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit) describes. xtm-docker sets no memory limit on `xtm-one-worker`.
 
 ## Prepare the reverse proxy for 1.261112.0
 
@@ -92,13 +93,13 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
    `ls -lh backup/xtm_one.dump` shows a file that is not empty.
    :::
 
-2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261215.2`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
+2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261216.1`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
 
    :::verify
    ```bash
    docker compose config --images | grep -E '^(docker\.io/)?xtmone/'
    ```
-   It prints `docker.io/xtmone/platform:1.261215.2` and `docker.io/xtmone/worker:1.261215.2`.
+   It prints `docker.io/xtmone/platform:1.261216.1` and `docker.io/xtmone/worker:1.261216.1`.
    :::
 
 3. Download the images and restart XTM One.
@@ -129,11 +130,13 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
 
 If the start fails in a migration, the log names it. Do not apply or mark migrations by hand, other than with the command of [Run the migrations before XTM One restarts](#run-the-migrations-before-xtm-one-restarts), and do not start the previous version on the migrated database: [roll back](#roll-back), and keep the log for Filigran support.
 
-On a very large database, two settings bound the migrations, both in seconds: `MIGRATION_LOCK_TIMEOUT_SECONDS` (`300`), the longest a statement waits for a lock, and `MIGRATION_STATEMENT_TIMEOUT_SECONDS` (`1800`), the longest a statement runs. A statement that waits too long for a lock is tried up to six times, then the start fails on sustained lock contention. End the long transaction that holds the lock, or raise `MIGRATION_LOCK_TIMEOUT_SECONDS`. A statement that runs too long is tried once more, then the start fails with a message that names `MIGRATION_STATEMENT_TIMEOUT_SECONDS`. Set either on `xtm-one`, in `docker-compose.override.yml`.
+On a very large database, two settings bound the migrations, both in seconds: `MIGRATION_LOCK_TIMEOUT_SECONDS` (`300`), the longest a statement waits for a lock unless its migration sets its own bound, and `MIGRATION_STATEMENT_TIMEOUT_SECONDS` (`1800`), the longest a statement runs. Most schema changes set their own bound: they wait 5 seconds at most for a lock. A statement that waits too long for a lock is tried up to six times, then the start fails on sustained lock contention. End the long transaction that holds the lock: raising `MIGRATION_LOCK_TIMEOUT_SECONDS` helps only the migrations without their own bound. A statement that runs too long is tried once more, then the start fails with a message that names `MIGRATION_STATEMENT_TIMEOUT_SECONDS`. Set either on `xtm-one`, in `docker-compose.override.yml`.
 
 ## Run the migrations before XTM One restarts
 
 From 1.261215.0, the platform image can migrate the database and exit: `python -m app.migrate`. The command runs what the start of the platform runs for the migrations, with the same lock, the same retries while the database does not answer, and the same two timeouts, `MIGRATION_LOCK_TIMEOUT_SECONDS` and `MIGRATION_STATEMENT_TIMEOUT_SECONDS`. It runs nothing else: no web server, no built-in content, no scheduled work. It exits with `0` once the database is at the version of the image, and `1` on any failure. On Kubernetes, run it as a Helm `pre-upgrade` hook: a failed migration stops the upgrade before the platform and worker pods are replaced, and the release in place keeps running. The platform still migrates at its start, and after this step finds nothing to apply. An upgrade without this step goes as before.
+
+A pod of the previous version that still runs after the migrations reads the database of the new one. For 1.261216.1, the migration `o5929orgcats02` drops the `organization_context_categories` column of the platform settings, the agents and the assignments. Until the rollout replaces it, a pod of 1.261215 fails its reads of these three tables. The category selections that column held are not kept, and a downgrade does not bring them back.
 
 In Docker Compose, the step shows a failed migration before the new platform and worker start. It replaces step 3 of [Upgrade XTM One in the XTM stack](#upgrade-xtm-one-in-the-xtm-stack), after the backup and the new version:
 
@@ -159,15 +162,29 @@ In Docker Compose, the step shows a failed migration before the new platform and
 
 A failed migration logs `Database migration FAILED before the rollout:`, then the error, and `the rollout must stop here`, and the command exits with `1`. Do not start XTM One: [roll back](#roll-back), and keep the log for Filigran support.
 
-## One-time repairs of 1.261215
+## One-time repairs at the first start
 
-After an upgrade, `xtm-one-worker` repairs the CTEM data at its start. Each repair the new version brings runs once, after the one before, on one replica at a time. A repair that ends records it in Redis, and does not run again at the next starts. A deployment without a worker keeps them: when no worker holds the background work 90 seconds after its start, the `xtm-one` process runs them. Otherwise it logs `CTEM upgrade repairs left to the worker that holds the background work`.
+After an upgrade, `xtm-one-worker` repairs the CTEM data at its start. Each repair the new version brings runs once, after the one before, on one replica at a time. A repair that ends records its version in Redis, and does not run again at the next starts: a release that changes a repair gives it a new version, so it runs again once. A deployment without a worker keeps them: when no worker holds the background work 90 seconds after its start, the `xtm-one` process runs them. Otherwise it logs `CTEM upgrade repairs left to the worker that holds the background work`.
 
 At each start of the worker, each repair logs one line, even when it has nothing left to do: `CTEM upgrade repair ctem-split-fold-repair ended in the worker in 0.4s`. A repair that fails logs its own error line, such as `CTEM #5572 device case fold repair of <vertical> failed` or `CTEM family key repair 5677 failed on organization <id>`, and still logs its `ended` line. Only a repair that stops on an unexpected error logs `CTEM upgrade repair <name> failed in the worker:` and the error, before its `ended` line. To follow them, run this command and look for `failed` in what it prints:
 
 ```bash
 docker compose logs xtm-one-worker | grep -E "CTEM .*repair"
 ```
+
+### Repairs of 1.261216.1
+
+XTM One 1.261216.1 runs three repairs again, with new rules. From a version before 1.261215.0, the repairs of 1.261215 run in the same start, as [Repairs of 1.261215](#repairs-of-1-261215) describes.
+
+| Repair | What it changes |
+| --- | --- |
+| `ctem-gate-answer-repair` | A case closed as **Accepted risk** from the accept card, without a typed reason, recorded the text of the option clicked as its reason. When the card proposed a reason, that reason replaces it, with the case note `Accepted reason corrected: the card's proposed reason replaces the option text recorded at the accept.` An open case in **Waiting for decision** whose gates are all answered, and that waits only on an agent's read or a fact no source reads, moves to **Analyzing**. |
+| `ctem-device-case-fold-repair` | Each open case that folds the devices of one failing control is checked against the control's current read. The devices it shows healthy leave the case, those it lists again or newly come back or join. A case whose devices changed gets the note `Members reconciled with the current control read at upgrade (#5987)`, with how many devices moved, and its open decision is asked again, naming only the devices still failing. A case whose devices did not change is left as it is. |
+| `ctem-vulnerability-backfill` | An open vulnerability case in **New**, **Analyzing** or **Waiting for decision**, opened on an agent's signal that names a host without its running version, closes as not relevant when no installed software of the inventory gives that version either. A case whose decision waits for a person gets that close as the recommended option of its decision instead. |
+
+The ticket sync changes too. An open CTEM ticket that several open cases follow, in Jira, ServiceNow or GitHub Issues, is written again at its next sync as one ticket for all of them. Its summary names the oldest case and how many more, such as `(and 2 more CTEM cases)`, and its description holds one section per case. A ticket that each of its cases linked by hand keeps its description. A write that fails is tried again at the sync after.
+
+### Repairs of 1.261215
 
 The versions 1.261215 bring these repairs of the open CTEM cases:
 
@@ -231,7 +248,7 @@ An XTM One whose `PLATFORM_REGISTRATION_TOKEN` is `xtm-default-registration-toke
 :::
 
 :::example[Upgrade XTM One at Grand Meridian Hotels]
-On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261215.2`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
+On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261216.1`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
 
 ```nginx
 http2 on;
@@ -240,10 +257,10 @@ http2 on;
 After `sudo nginx -t` and `sudo systemctl reload nginx`, the `curl` check prints `2`. He dumps `xtm_one` to `backup/xtm_one.dump`, copies `.env`, and pins the versions:
 
 ```bash
-OPENCTI_VERSION=7.261030.1
-OPENAEV_VERSION=3.261029.0
-XTM_ONE_VERSION=1.261215.2
-OPENCRQ_VERSION=0.261210.0
+OPENCTI_VERSION=7.261210.0
+OPENAEV_VERSION=3.261216.0
+XTM_ONE_VERSION=1.261216.1
+OPENCRQ_VERSION=0.261216.0
 ```
 
 His override file still sets `OPENGRC_API_URL=http://opencrq:3002`: before the upgrade, he renames it `OPENCRQ_API_URL`, since XTM One 1.261214.0 no longer reads the old name. After the pinning commands, he runs `docker compose pull xtm-one xtm-one-worker`, stops XTM One, and runs `docker compose run --rm xtm-one python -m app.migrate`, which logs `Database schema migrated; the rollout can replace the pods`. After `docker compose up -d xtm-one xtm-one-worker`, the readiness answer is `"status":"ok"` two minutes later. In the log of `xtm-one-worker`, each `CTEM upgrade repair` line reads `ended in the worker`, no CTEM repair line reads `failed`, and the open patch cases of each CVE on the hotel laptops now stand as one case per CVE.

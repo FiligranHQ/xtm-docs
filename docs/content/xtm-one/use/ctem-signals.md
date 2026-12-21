@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-manager, soc-analyst, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 ---
 
 A signal is a change in your exposure: a new vulnerability on a software you run, a leaked credential, a host newly seen from the internet. The **Signals** page lists every signal your sources recorded, where it came from, and what the CTEM loop decided for it. You see which signals opened a case, which wait and why, and you triage the ones the loop set aside. Administrators add the integrations XTM One reads findings from, route them to the signal types they feed, and push their findings to the other modules of the XTM platform.
@@ -34,12 +34,12 @@ To show the pages to someone, read them; turn a switch or open the purge only wh
 
 ## Read the signals
 
-Open :menu[CTEM > Signals]. Each signal has a signal type, also called a trigger path: the kind of change it records, such as **New vulnerability on a running version**. The **Configuration** button, at the top right, opens **Signals configuration**. A red dot on it reads "A source or a trigger path is in error", and an amber dot "A webhook waits for its secret". Four cards sum up the signals. The first three open the list on their signals:
+Open :menu[CTEM > Signals]. Each signal has a signal type, also called a trigger path: the kind of change it records, such as **New vulnerability on a running version**. The **Configuration** button, at the top right, opens **Signals configuration**. A red dot on it reads "A source or a trigger path is in error", and an amber dot "A webhook waits for its secret". Four cards sum up the signals. **Unmatched** and **Signals with a case** open the list on their state; **Signals in 30 days** opens the list of every signal:
 
 | Card | What it counts |
 | --- | --- |
 | **Signals in 30 days** | The signals of the last 30 days. Below, the count of all signals |
-| **Unmatched** | The signals your inventory does not hold. Below, the count of new signals |
+| **Unmatched** | The signals the loop set aside: what they name is not in your inventory, no running version is proven, or a threat hunted for a PIR has no open case to join yet. Below, the count of new signals |
 | **Signals with a case** | The signals that opened or joined a case still open. Below, the count of open cases |
 | **Signal types connected** | The signal types with a source on, such as "4 of 12 signal types connected", with the logos of their sources. **Sources** opens the trigger paths of **Signals configuration** |
 
@@ -49,9 +49,9 @@ Above the table, the state filter gives each state with its count:
 | --- | --- |
 | **New** | The loop has not decided yet: the reason reads "Waiting for reconcile" |
 | **Confirmed** | The signal passed the scope gate and waits to open its case, for example while case opening is off |
-| **Unmatched** | The signal names nothing your inventory holds: "Not in your inventory". Or it matched a software by name only, with no running version proven: "Version not verified". Or it hits a threat hunted for a priority intelligence requirement (PIR), with no open case of that threat to join yet |
-| **Discarded** | Someone dismissed it, its source or other signals contradicted it, its account is disabled, or the policy excludes it. Also a vulnerability whose assets all run the product at or above its fix, and an alert on a temporary private fork GitHub opens for a security advisory |
-| **Watchlist** | The policy holds the signal: below a threshold such as the scope minimum or a CVSS minimum, an accepted risk, a third party none of your primary assets depends on, a missing score the policy holds, no internet exposure where the policy requires it, no risk scenario, or an unknown criticality. Also a mitigation regression of an OpenAEV scenario whose targets are not in your inventory, and a host a passive lookup sees again with nothing new since its case was resolved |
+| **Unmatched** | The signal names nothing your inventory holds: "Not in your inventory". Or no running version is proven: it matched a software by name only, or an agent recorded it on hosts without their version: "Version not verified". Or it hits a threat hunted for a priority intelligence requirement (PIR), with no open case of that threat to join yet |
+| **Discarded** | Someone dismissed it, its source or other signals contradicted it, its account is disabled, or the policy excludes it. Also a vulnerability whose assets all run the product at or above its fix, a host no source of your inventory saw within the stale threshold, and an alert on a temporary private fork GitHub opens for a security advisory |
+| **Watchlist** | The policy holds the signal: below a threshold such as the scope minimum or a CVSS minimum, an accepted risk, a third party none of your primary assets depends on, a missing score the policy holds, no internet exposure where the policy requires it, no risk scenario, or an unknown criticality. Also a mitigation regression of an OpenAEV scenario whose targets are not in your inventory, a device a person accepted as a risk for the same CVE or fix, and a signal seen again with nothing new since its case was resolved: a host a passive lookup still lists, or a case closed as not relevant to your organization or by a person's decision |
 | **Case opened** | The signal opened or joined a case that is still open |
 | **Case closed** | The signal opened or joined a case that is now closed: its **Case** reads "Case closed" |
 
@@ -68,6 +68,10 @@ The counts of the filters cover every signal, not only the page. Each option of 
 A link from the exposure funnel of the [dashboard](/xtm-one/use/dashboard/) opens the list on a stage of the funnel, with a line above the table such as "Exposure funnel stage: In scope", "Exposure funnel stage: Validated" or "Recorded since" and a time. **In scope** keeps the **Unmatched**, **Watchlist**, **Confirmed**, **Case opened** and **Case closed** signals, and **Validated** the last three. No state of the filter is selected then. **Clear** lifts the stage and the time, and keeps your other filters.
 
 The reason says why the loop stopped the signal, such as "Criticality Medium below the scope threshold High", or "Dismissed by" with a name. A signal matched on a software name only gives the number of assets it matched, and waits: "Becomes a case once an asset reports the affected product with its version". An asset sync that reads the software of devices with their running versions, such as the Microsoft Defender XDR one, decides these signals again, whatever source recorded them, oldest first. An open vulnerability finding of an endpoint source, on the same CVE and the same asset, also proves the running version. A vulnerability discarded because your assets run a fixed version reads "Not affected", with the number of assets: it "Becomes a case if an asset reports a version below the fix". The thresholds come from the [prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy). With no source connected, the table reads "No signal yet: no source is connected."
+
+A vulnerability that an agent records with the [CTEM tools](/xtm-one/build/tools/) on hosts, with no running version, waits as "Version not verified" too, even for a CVE on the CISA KEV list: the hosts it names are proven, not their version. A **New vulnerability on a running version** signal with no proof, whose primary asset is inferred only, opens its case at P2 at most, never P1: see [how cases are built](/xtm-one/use/ctem-cases/#how-cases-are-built).
+
+A signal about a host closes as not relevant when every source of your inventory last saw that host before the stale threshold: **Stale after (days)** in the [exposure policy](/xtm-one/use/ctem-inventory/#business-and-exposure-policy), 14 days by default. The reason names the host, the source and the days, such as "Not relevant: LYO-KIOSK-07 not seen by Microsoft Intune for 30 days (threshold 14 days)". A source XTM One does not know reads "its inventory source", and a host with no source recorded reads "any inventory source". The same device seen within the threshold, under another name or by another source, keeps the signal live. A new sighting of the host, or the next check after your inventory changes, decides the signal again: "Decided again once an inventory source sees this host". The **Blind spot or coverage gap**, **Stale or orphaned asset** and **Control or evidence decay** signals never close this way.
 
 ### Follow a signal through the loop
 
@@ -94,6 +98,15 @@ An OpenAEV signal about a new asset, on **Attack-surface drift**, is matched to 
 One attack surface pass sends at most 100 drift and new exposure signals to the scope gate, so that a burst, such as a provider added, does not open one case per host. The others go to **Watchlist**, held for review, and open no case. `CTEM_SURFACE_PASS_SIGNAL_CAP` sets the cap, and 0 removes it: see the [configuration reference](/reference/xtm-one/configuration/). Administrators send the held signals to the gate with `POST /api/v1/ctem-signals/attack-surface/release-pass-held` and `dry_run` set to `false`: the default dry run only counts them.
 
 A passive lookup, such as Shodan, Censys or the Google Threat Intelligence attack surface lookup, can keep listing a port for weeks after it closed. When its **New exposure** or **Attack-surface drift** signal falls on a case resolved as not exposed, fixed or closed by decision, it opens no new case if nothing is new. The signal goes to **Watchlist**: "Seen again by a passive lookup with nothing new since its case was resolved". It "Becomes a case on a new port, service or CVE, an active read showing it open, or a sighting past the quiet period". The quiet period lasts 90 days by default from the proof that resolved the case: `resolved_sighting_window_days`, in the attack surface pass of the organization profile, sets it. The resolved case records the sighting in its history, without changing its state.
+
+Whatever its source, a signal with nothing new opens no case either on the CVE or fix of a case closed as not relevant or by decision. It goes to **Watchlist**:
+
+- "Seen again with nothing new since its case was closed as not relevant to your organization", when the relevance of its threat stayed below the **Threat relevance minimum** of the [prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
+- "Seen again with nothing new since a person closed its case by decision", for a device or a subject the case already holds.
+
+Something new opens a case: the signal "Becomes a case if it is known exploited, matches a PIR, is proven exploitable, its CVSS rises by 1.0 or more, or its EPSS rises by 0.1 or more", over the highest scores of the case. A score the case never recorded counts as new, and so does, after a decision, a fixed version the case never named. The resolved case records the sighting in its history, without changing its state.
+
+A device a person accepted as a risk on a case joins no other case for the same CVE or fix while the acceptance lasts. Its signal goes to **Watchlist** with the owner and the end date of the acceptance, and the accepted case records the sighting. A device of a case accepted as a whole is held the same way, unless its signal brings something new.
 
 A delivery of a source that XTM One cannot record within its retries is kept apart, never deleted. Administrators list these deliveries with `GET /api/v1/ctem-signals/signal-inbox/dead-letters`, and record them again with `POST /api/v1/ctem-signals/signal-inbox/dead-letters/replay`, with `dry_run` set to `false` and the `ids` to replay, or none for all of them.
 
@@ -128,7 +141,7 @@ The **Overview** tab sums up the sources. Each tile opens its tab or its list:
 | **Findings, 30 days** | The open findings your sources read in the last 30 days, as the **Sources** tab counts them. Below, how many were first seen and how many of those are closed since |
 | **Destinations on** | The modules XTM One pushes findings to, and when it last pushed |
 
-A signal and a finding are not the same count. A finding is what a source read, counted once however often it reads it again. A signal is an event a trigger path recorded: a finding seen again can record a new one, and a finding no path takes records none. The title of each tile explains its count on hover.
+A signal and a finding are not the same count. A finding is what a source read, counted once however often it reads it again. A signal is an event a trigger path recorded: a finding seen again can record a new one, and a finding no path takes records none. A CVE or a threat whose evidence names no asset, such as a vulnerability from OpenCTI, records a signal and no finding. The title of each tile explains its count on hover.
 
 The chart card switches between **Signals** and **Findings**. **Signals per day by lens** stacks the signals of each of the last 30 days, in UTC, by **Inside**, **Outside** and **World**. **New findings per day by kind** stacks the findings your sources read for the first time each day, by **Vulnerabilities**, **Code flaws**, **Secrets**, **Misconfigurations** and **Exposures**. With none, it reads "No new finding in the last 30 days."
 

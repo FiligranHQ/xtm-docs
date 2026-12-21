@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [executive, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 ---
 
 A primary asset is what your business cannot lose, such as a booking platform or the guest data. Its page lists the assets of the inventory linked to it directly, the members of the asset groups linked to it, and the open cases that reach it. An asset that joins a group only by its membership rule is not listed. Read it to see what an exposure puts at risk, or what a fix protects.
@@ -15,7 +15,7 @@ A primary asset is what your business cannot lose, such as a booking platform or
 ## Before you start
 
 - The **Business** tab of :menu[CTEM > Inventory] lists the primary assets in **Primary assets and business services**. See [Where the primary assets come from](#where-the-primary-assets-come-from).
-- You open the pages of the primary assets as an administrator, or with a role that carries **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**. Every new account joins the `CTEM Viewers` group, whose `CTEM Viewer` role carries the two view capabilities. Anyone else who opens one lands on the home page. **Open cases** lists only the cases of which you see, in OpenCTI or OpenAEV, an issue that reaches the primary asset. Two people can read different cases on the same primary asset. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- You open the pages of the primary assets as an administrator, or with a role that carries **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**. Every new account joins the `CTEM Viewers` group, whose `CTEM Viewer` role carries the two view capabilities. Anyone else who opens one lands on the home page. **Open cases** lists the cases of which you see an issue that reaches the primary asset: a signal of XTM One, which everyone who opens the page sees, or an issue of OpenCTI or OpenAEV that your own account there can read. Two people can thus read different cases on the same primary asset. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 
 ## Open a primary asset
 

@@ -40,10 +40,10 @@ The configuration of the cases spreads over three tabs:
 
 The **Case owner routing** card of the **Response** tab lists the steps that give a new case its owner. The case takes the owner of the first step that finds one:
 
-1. **CTEM owner of the asset group**: the CTEM owner that most affected assets of the case share. Each asset brings the CTEM owner set on it, else the CTEM owner of its smallest owned asset group. On a tie, the CTEM owner of the most critical asset wins.
+1. **CTEM owner of the asset group**: the CTEM owner that most affected assets of the case share. Each asset brings the CTEM owner set on it, else the CTEM owner of its smallest owned asset group, else the default case owner. When more affected assets have no CTEM owner than any CTEM owner holds, the default case owner takes the case. On a tie, the owner of the most critical asset wins. XTM One counts hosts, not names: a host the issues name twice, such as `web-01` and `web-01.example.com`, or a host on two inventory assets not yet reconciled, counts once.
 2. **CTEM owner of the primary asset**: a primary asset gives no owner. This step counts only the open cases that an earlier version routed this way.
 3. **Default case owner**: the team or person set on this card.
-4. **CTEM decider**: the active members of the groups whose role carries **Decide on CTEM cases**. When only one such group has an active member, that group owns the case as a team. Otherwise, the oldest account among these members gets it, or the oldest active admin when no group decides.
+4. **CTEM decider**: the active members of the groups whose role carries **Decide on CTEM cases**. When only one such group has an active member, that group owns the case as a team. Otherwise, the oldest account among these members gets it, or the oldest active admin when no group decides. The bootstrap account of `ADMIN_EMAIL` gets it only when it is the only candidate.
 
 When no step finds an owner, the case stays **Unassigned**. Each step counts the open cases it routed. The last line counts the open cases a person assigned, and those with no routed owner.
 
@@ -88,7 +88,7 @@ The **Tickets behaviors** card of the **Response** tab sets where the ticket of 
 
 XTM One routes each asset of a case to the behavior of the team that is its CTEM owner. When that team has no behavior with an integration, or a person or nobody is the CTEM owner, the asset goes to the behavior of the team that owns the case, else to the Default. A case opens one ticket per behavior, never one per asset:
 
-- Once a team has a behavior with an integration, the ticket lists its affected assets by CTEM owner, and each asset the inventory holds links to its asset page. Over 50 assets, it attaches them as a CSV file.
+- Once a team has a behavior with an integration, the ticket lists its affected assets by CTEM owner, and each asset the inventory holds links to its asset page. Over 50 assets, it attaches them as a CSV file. On GitHub, the CSV goes in a comment of the issue, cut to the size of a comment.
 - A case with no asset takes the behavior of the team that owns the case, else the Default.
 - The Default starts empty: its **Name** shows **Not configured** and its **Integration** reads **None: cases stay in XTM One**. Its assets open no ticket.
 
@@ -102,6 +102,14 @@ The ticket takes the title of its case, and the severity goes to its priority. I
 - The last line gives the XTM One reference, the correlation the sync finds the ticket by.
 
 An open ticket that XTM One opened in the former layout is rewritten once in this one at its next sync. A ticket linked from outside XTM One keeps its text.
+
+Several open cases can follow one ticket, when a person relinks them to the same key or an agent records the same ticket on each. XTM One then writes one text for all of them, whichever case syncs it:
+
+- The title is the title of the oldest case, followed by "(and 2 more CTEM cases)" for three cases.
+- The text opens with "This ticket covers 3 XTM One CTEM cases, one section each. Each case closes on its own re-test; closing this ticket reaches every case below." Each case then has its own section, "Case:" and its title linked to its page, with its own "Why", "Steps", "Done when" and "Links". The approved steps and the affected assets stay on the page of each case.
+- The priority, the due date and the Jira fields are those of the most severe case. The labels add the correlation key of every case.
+
+A case resolved or closed as an accepted risk leaves a shared ticket instead of closing it: the ticket keeps its status, and a comment says which case no longer follows it and which ones still do. The text is then written again for the cases left, and a case left alone gets its own text back. An agent can take one case off the ticket the same way, by detaching the ticket from that case. A shared ticket that its owner closes without the work done leaves every case that follows it, each at its next sync. In Jira, an issue that is already in the status a case asks for takes no transition, so a second case never fails on the same move.
 
 To add or change a behavior:
 

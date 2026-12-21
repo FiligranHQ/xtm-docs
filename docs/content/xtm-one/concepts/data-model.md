@@ -52,7 +52,7 @@ How to build each one is in [What agents are made of](/xtm-one/concepts/agents/)
 | --- | --- | --- |
 | Conversation | Someone chats with an agent, in XTM One, in a messaging app or from another module | :menu[Chat], and the agent's **Chats** tab |
 | Workspace | Someone groups conversations on one topic, with the work items and shared state their agents build there | :menu[Work > Tasks], tab **Workspaces** |
-| Run | An assignment fires, a person starts one, a one-off action you scheduled comes due, an outside agent calls over agent-to-agent (A2A), or a conversation or a run hands work to another agent | :menu[Work > Operations], tab **Executions**; each run has its own page |
+| Run | An assignment fires, a person starts one, a one-off action you scheduled comes due, an outside agent calls over agent-to-agent (A2A), a conversation or a run hands work to another agent, or an administrator [re-runs a lost run](/xtm-one/administer/platform-health/#re-run-a-lost-assignment-run). An event an integration pushes to a busy assignment, and that XTM One could not queue, leaves a skipped run | :menu[Work > Operations], tab **Executions**; each run has its own page |
 | Background task | An agent delegates a task to another agent during a conversation or a run | :menu[Work > Operations], tab **Background Tasks** |
 | Work item | An agent records a piece of work to track across runs, such as a ticket to follow up | :menu[Work > Tasks], tab **Work Items**; each work item has its own page |
 | Files and presentations | An agent generates or receives a file, or builds a deck | :menu[Work > Files] and :menu[Work > Presentations] |

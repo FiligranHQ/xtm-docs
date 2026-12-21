@@ -6,7 +6,7 @@ products:
   - xtm-one
 personas: [admin, platform-engineer]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-16
 migrated_from:
   - xtm-one:/administration/settings/
 ---
@@ -99,9 +99,9 @@ When Paul Garnier leaves the SOC, Entra deactivates his account in its next cycl
 
 What agents know about your organization, and what the Value page counts their work with.
 
-**Profile** is the **Organization profile** every agent and fleet reads before it ranks, scopes or estimates. It is shared context: every user and every agent of the platform sees it, as its info bubble **About the organization profile** recalls. Agents cite the fields they used and name the ones not filled, never guess them. Each save is recorded in :menu[Administration > Audit logs], with the fields it changed.
+**Profile** is the organization profile every agent and fleet reads before it ranks, scopes or estimates. It is shared context: every signed-in user can read it. Agents cite the fields they used and name the ones not filled, never guess them. Each save is recorded in :menu[Administration > Audit logs], with the fields it changed.
 
-The page, at `/settings/organization`, holds **Identity** (name, size, sector, regions of operation), **Enterprise knowledge**, and **Organization context in agents**, which chooses how much of the profile every agent receives. Most addresses of the former tabs, such as `/settings/organization/profile/technology`, open it.
+The page, at `/settings/organization`, holds **Identity** (name, size, sector, regions of operation), whose **Edit** opens the profile's form, **Enterprise knowledge**, and **Organization context in agents**. That card chooses whether every agent set to Inherit starts with the organization's identity and can read the rest of the profile with `get_organization`. Most addresses of the former tabs, such as `/settings/organization/profile/technology`, open it.
 
 How cases are prioritized, routed and synced with your ticketing sits on :menu[CTEM > Cases], behind its **Configuration** button:
 

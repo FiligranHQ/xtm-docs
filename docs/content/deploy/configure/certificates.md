@@ -96,7 +96,7 @@ services:
 - A path Node.js cannot read makes it log `Ignoring extra certs from` with the path at start. The calls then fail as if the variable were unset.
 :::
 :::tab[XTM One]
-XTM One runs on Python and ignores `NODE_EXTRA_CA_CERTS`. Most of its HTTPS calls, such as those to OpenCRQ at `OPENCRQ_API_URL`, read the CA bundle named by `SSL_CERT_FILE`, or the folder named by `SSL_CERT_DIR`. Either replaces its default bundle of public CAs instead of adding to it. A few calls ignore both and trust only that default bundle: the calls to XTM Hub and to Supabase, and the **Test connection** of a custom integration. So does the fetch of the metadata document that an MCP client, such as VS Code, names when it signs in to XTM One.
+XTM One runs on Python and ignores `NODE_EXTRA_CA_CERTS`. Most of its HTTPS calls, such as those to OpenCRQ at `OPENCRQ_API_URL`, read the CA bundle named by `SSL_CERT_FILE`, or the folder named by `SSL_CERT_DIR`. Either replaces its default bundle of public CAs instead of adding to it. A few calls ignore both and trust only that default bundle: the calls to XTM Hub and to Supabase, and the **Test connection** of a custom integration. So does the fetch of the metadata document that an MCP client, such as VS Code, names when it signs in to XTM One. So does the `web_fetch` of an AI agent that reads the preview of a service started in its sandbox workspace, an `https://` address when `OPENSANDBOX_PROTOCOL` is `https`.
 
 In xtm-docker, XTM One calls OpenCRQ in plain HTTP, at `http://opencrq:3002`. Your CA matters once such an address is an `https://` one it signed. Build one file that holds a bundle of public CAs followed by your CA, so that the calls to public services keep working. Set it on both `xtm-one` and `xtm-one-worker`:
 
@@ -129,7 +129,7 @@ The web fetches of the AI agents have their own setting, `WEB_FETCH_TRUSTED_CA_C
 - the remote credentials provider of a service;
 - the other HTTPS calls that set no SSL verification of their own, such as a synchronization with a remote OpenCTI, or a CSV, RSS or TAXII feed. A JSON feed with no setting of its own checks the certificate whatever this value.
 
-A variable of the list above, when you set it, wins over `TLS__REJECT_UNAUTHORIZED`. Elasticsearch and OpenSearch keep `ELASTICSEARCH__SSL__REJECT_UNAUTHORIZED`, `true` by default. Redis, the OpenID Connect providers, the webhook notifiers and the calls to the AI provider always check certificates, whatever its value. So does a JSON feed, unless its own SSL verification is off.
+A variable of the list above, when you set it, wins over `TLS__REJECT_UNAUTHORIZED`. Elasticsearch and OpenSearch keep `ELASTICSEARCH__SSL__REJECT_UNAUTHORIZED`, `true` by default. Redis, the S3 file storage (with `MINIO__USE_SSL=true`), the OpenID Connect providers, the webhook notifiers and the calls to the AI provider always check certificates, whatever its value. So does a JSON feed, unless its own SSL verification is off.
 
 `TLS__REJECT_UNAUTHORIZED` is `false` by default, and OpenCTI logs a warning at each start while it is: `TLS certificate verification is disabled for the outgoing connections that do not set their own option`. xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides it: set `APP__APP_LOGS__LOGS_LEVEL=warn` to see it. A later version turns it on by default. Turn it on once your CA is trusted, so that the change of default does not cut a connection:
 

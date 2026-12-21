@@ -21,6 +21,7 @@ An agent sends what it needs to answer to the AI provider you configured, and ac
 A call to a model carries what the model needs to answer:
 
 - the agent's persona, instructions and guardrails;
+- when the organization context is on for the agent, your organization's identity from its profile (name, sector, regions, size, risk appetite) and the list of what else the profile holds, which the agent reads with `get_organization` when it needs it: see [Choose what every agent receives](/xtm-one/administer/organization-profile/#choose-what-every-agent-receives);
 - the conversation or the assignment's prompt, with the recent messages;
 - what the agent pulled in to answer: the passages of a knowledge base it retrieved, tool results, the payload of a trigger;
 - the definitions of the tools it may call.

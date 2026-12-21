@@ -5,19 +5,19 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-16
 ---
 
 Agents rank, scope and estimate with what they know of your organization: its sector and regions, its primary assets, its software, its risk appetite and costs. They read it in the organization profile. Who you are sits in :menu[Administration > Settings > Organization]. What you can lose, and the risks you accept, sit on the **Validation & Risk** tab of the cases configuration, behind the **Configuration** button of :menu[CTEM > Cases]. What you run sits on :menu[CTEM > Inventory]. This page fills the profile by hand, sets the risk appetite, the accepted risks and the prioritization policy, chooses how much of the profile every agent receives, and lets an agent update it.
 
-::screenshot{id=xtm-one-administer-organization-profile alt="The Organization profile of Grand Meridian Hotels on Settings > Organization: its title with Edit, the line that says every field of this page is filled and links to the fields not filled on Cases > Configuration > Validation & Risk, then the Identity card."}
+::screenshot{id=xtm-one-administer-organization-profile alt="The organization profile of Grand Meridian Hotels on Settings > Organization: the line that says every field of this page is filled and links to the fields not filled on Cases > Configuration > Validation & Risk, then the Identity card with its Edit."}
 
 ## Before you start
 
 - Your account is an administrator. Only administrators open Settings, and only they change the profile.
 - The cases configuration and the inventory are read by every user whose role carries a CTEM capability, and edited by administrators only. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - The profile is optional. XTM One creates your organization when it starts without one, so CTEM records the signals, findings and cases of your integrations before anyone fills the profile.
-- The profile is shared context. The info bubble next to its title, **About the organization profile**, says it: "Shared context: the whole profile is visible to every user and every agent of this XTM One platform."
+- The profile is shared context, never private to a team: every signed-in user of XTM One can read it, and agents read it as [Choose what every agent receives](#choose-what-every-agent-receives) describes.
 
 ## What the profile holds
 
@@ -36,9 +36,9 @@ Each card is one part of what agents read.
 
 The settings page is at `/settings/organization`. The addresses of its former tabs, such as `/settings/organization/profile/technology`, open it. The former address of the risk tab, `/settings/organization/profile/risk`, opens **Validation & Risk** for every user who reads the cases. Add `?card=` and a card's key to an address to open the page on that card.
 
-Agents read some fields of the profile as a contract: the organization name, sector, regions and size, the primary assets, the software, the PIRs, the two money thresholds, the hourly rate and the currency. Settings reports the fields of **Identity**, and **Validation & Risk** those of **Risk appetite and costs**. While fields are not filled, a line at the top of each page counts those of the page, or reads "Every field of this page is filled." when the missing ones sit elsewhere. It also links to those of the other page, such as "4 more on Cases > Configuration > Validation & Risk". Each page lists its own above its cards, under "Fields not filled, reported by every agent that needs them:". Click one to open the form on that field. Agents cite the fields they used and name the ones not filled; they never guess them.
+Agents read some fields of the profile as a contract: the organization name, sector, regions and size, the primary assets, the PIRs, the two money thresholds, the hourly rate and the currency. Settings reports the fields of **Identity**, and **Validation & Risk** those of **Risk appetite and costs**. While fields are not filled, a line at the top of each page counts those of the page, or reads "Every field of this page is filled." when the missing ones sit elsewhere. It also links to those of the other page, such as "4 more on Cases > Configuration > Validation & Risk". Each page lists its own above its cards, under "Fields not filled, reported by every agent that needs them:". Click one to open the form on that field. Agents cite the fields they used and name the ones not filled; they never guess them.
 
-**Edit**, at the top of the settings page, opens the form of **Identity**. On **Validation & Risk**, the **Edit** of **Risk appetite and costs** opens its form. **Save** at the bottom saves it, and XTM One confirms with "Organization profile saved". Reloading or closing the browser tab with an edit not saved asks you first. Moving to another page of XTM One does not: save or cancel before you leave. **Enterprise knowledge**, **Organization context in agents**, **Accepted risks** and **Reference exchange rates** have their own **Edit**, and save on their own. While one of them is open, the form's **Edit** waits: "Save or cancel the edit first."
+On the settings page, the **Edit** in the header of the **Identity** card opens its form. On **Validation & Risk**, the **Edit** of **Risk appetite and costs** opens its form. **Save** at the bottom saves it, and XTM One confirms with "Organization profile saved". Reloading or closing the browser tab with an edit not saved asks you first. Moving to another page of XTM One does not: save or cancel before you leave. **Enterprise knowledge**, **Organization context in agents**, **Accepted risks** and **Reference exchange rates** have their own **Edit**, and save on their own. On the settings page, while **Enterprise knowledge** is open, the **Edit** of **Identity** waits: "Save or cancel the edit first." The other three do not hold the form back: save or cancel them before you open it.
 
 Each save updates the profile in place and is recorded in :menu[Administration > Audit logs]. A save made by someone else, or by another card of the same page, after you opened the form is never overwritten: your **Save** is refused, "The organization profile was not saved", and nothing is saved. Cancel, then edit again from the current profile.
 
@@ -94,9 +94,11 @@ Agents search them on demand, each within the knowledge bases its user can read.
 
 **Organization context in agents**, on :menu[Administration > Settings > Organization], is the default of every agent and assignment. Click its **Edit** to change it.
 
-**Use organization context in every agent**, on by default, starts each agent with a summary of the profile: the name, sector, regions and size, the risk appetite, the currency and the reference rates, then the list of what else it can read and the fields not filled. An agent bound to the built-in tool group **Inventory and findings** also gets one line with the size of the inventory and the functions that query it. The rows themselves are not preloaded, except in an assignment run of a fleet member, which starts from the profile's fields, its primary assets and software included. Its assets, asset groups, prioritization policy and enterprise knowledge are only counted there, and read with `get_organization`.
+**Use organization context in every agent**, on by default, starts each agent with a summary of the profile: the name, sector, regions and size, the risk appetite, the currency and the reference rates, then the index of the categories it reads with `get_organization` and the fields not filled. The rows themselves are not preloaded, except in an assignment run of a fleet member, which starts from the profile's fields, its primary assets included. Its assets, asset groups, prioritization policy and enterprise knowledge are only counted there: the enterprise knowledge is read with `get_organization`, the assets with `search_assets`, the asset groups with `list_asset_groups` and the policy with `get_ctem_cases_settings`.
 
 An agent reads the rest of the profile with `get_organization`: the primary assets, the shipped products, the PIRs, the enterprise knowledge and the tracked organizations. The inventory and the CTEM settings are read with their own tools, such as `search_assets` and `search_software` of **Inventory and findings**, and `get_ctem_cases_settings`.
+
+The inventory is not part of the organization context. Every agent bound to the built-in tool group **Inventory and findings** starts each chat and run with one line: the size of the inventory and the functions that query it. That line follows the tool group, whatever the agent's **Organization context**: Off does not remove it, and this card does not add it.
 
 An agent's **Configuration** > **General**, and an assignment's parameters, set **Organization context** to Inherit, Always or Off. Inherit follows this card. Off also takes `get_organization` away. See [Create an agent](/xtm-one/build/agents/).
 
@@ -113,7 +115,7 @@ The rows of the inventory, its imports and its syncs are written by the tools of
 :::example[Grand Meridian Hotels sets its risk appetite]
 Hélène Marchetti, CISO of Grand Meridian Hotels, wants every agent to estimate in euros, and to leave aside a flaw the group already decided to live with.
 
-- On :menu[Administration > Settings > Organization], she clicks **Edit**, sets **Sector** to Hospitality, picks France and Spain in **Regions of operation**, and clicks **Save**.
+- On :menu[Administration > Settings > Organization], she clicks the **Edit** of the **Identity** card, sets **Sector** to Hospitality, picks France and Spain in **Regions of operation**, and clicks **Save**.
 - In **Enterprise knowledge**, she links "Grand Meridian security policies" as a **Runbook**.
 - In :menu[CTEM > Cases], she clicks **Configuration**, then **Validation & Risk**. She clicks **Edit** on **Risk appetite and costs**, sets **Currency of the amounts** to EUR, **Loaded hourly rate** to 85 and **Risk tolerance per scenario** to 250,000, then clicks **Save**.
 - On **Exposure policy**, she clicks the **Edit** of **Prioritization policy**, then **Use the recommended policy**.

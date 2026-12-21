@@ -19,7 +19,7 @@ The code interpreter runs Python for an AI agent: parse a log export, compute st
 
 - On XTM One, the code interpreter is off by default. An administrator turns it on in :menu[Administration > Settings > Access and security], under **Security options**, by switching off **Disable the code interpreter**. The variable `DISABLE_CODE_INTERPRETER`, when set, wins and locks the switch: see the **Security switches** section of the [configuration reference](/reference/xtm-one/configuration/).
 - The agent carries the **Code Interpreter** built-in tool, chosen in the **Built-in Tools** card of its configuration. With the General Assistant, switch it on for the conversation in **Session tools**.
-- When the sandbox runs on OpenSandbox, each code run counts toward your agentic quota, unless an administrator set `DISABLE_SANDBOX_QUOTA_USAGE=true`.
+- When the sandbox runs on OpenSandbox, each code run that completes, and each check or service the agent starts, counts toward your agentic quota, unless an administrator set `DISABLE_SANDBOX_QUOTA_USAGE=true`.
 - To run a repository's checks and start its services, see [Run the repository's checks](#run-the-repository-s-checks): the sandbox must run on OpenSandbox, with `CUSTOM_TOOL_SANDBOX=opensandbox` ([Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox)).
 
 ## What persists, and what does not
@@ -95,6 +95,8 @@ The GitHub integration adds the history. The checkout is written without it, and
 
 When XTM One runs its sandbox on OpenSandbox, `sandbox_run_command` runs a checkout's checks: its tests, linters and builds. It reads them from the repository's CI workflows (`.github/workflows`), its manifests and its `Makefile`; called without a check, it lists them. Each check runs in a container of its image, with no credential and no network beyond the domains of `OPENSANDBOX_NETWORK_ALLOW` and the package mirror of `SANDBOX_REGISTRY_MIRROR_URL`, when an administrator set them. With `affected=true`, it runs only the tests the changes touch. A declared check takes up to 600 seconds unless it sets its own `timeout`, a check read from the repository 600 to 1800 seconds by its kind. No check runs past `CODE_INTERPRETER_COMMAND_MAX_SECONDS`, 30 minutes by default, nor past an hour. A command still running when the call ends answers `running` with a `run_id`, which the agent checks again later, or stops.
 
+A check whose container goes away while it runs (a deploy of the sandbox server, a drained node, a command past the container's memory limit) is lost, and `sandbox_run_command` starts it again once in a new container when the agent next checks its `run_id`. While a check runs, XTM One copies the end of its output, and the report it has written so far, into its run directory of the workspace, `.xtm/runs/<run_id>/`, every 30 seconds and each time a call answers `running`. The answer about a lost check names the lost run, the cause the sandbox server gives when it gives one, and that output. A check that was itself started again after a loss, and is lost in turn within an hour of its start, is not started a third time: the answer says so, with its output and the cause, and the agent runs it again later, runs fewer tests, or lets the repository's CI check.
+
 A repository can declare its checks in `.xtm-one/checks.toml`, which then replaces what is read from its files, except the workflow lint (`actions-lint`): it is still added when the repository holds a workflow and declares no check of that name. For example:
 
 ```toml
@@ -139,7 +141,7 @@ globs = ["frontend/src/generated/*"]
 timeout = 30
 ```
 
-XTM One also reads the Claude Code hooks a repository carries: the `PreToolUse` and `PostToolUse` command hooks of `.claude/settings.json`, and those of the local plugins its `.claude-plugin/marketplace.json` names and the settings enable. `[hooks]` with `claude = false` in `.xtm-one/checks.toml` turns that reading off. A hook follows the Claude Code protocol: it reads the edit as JSON on its standard input; an exit code of 2, or a `deny` or `block` decision, refuses a `pre_edit` edit or reports the findings of a `post_edit` one.
+XTM One also reads the Claude Code hooks a repository carries: the `PreToolUse` and `PostToolUse` command hooks of `.claude/settings.json`, and those of the local plugins its `.claude-plugin/marketplace.json` names and the settings enable. `[hooks]` with `claude = false` in `.xtm-one/checks.toml` turns that reading off. A hook follows the Claude Code protocol: it reads the edit as JSON on its standard input; an exit code of 2, or a `deny` or `block` decision, refuses a `pre_edit` edit; an exit code of 2 or a `block` decision reports the findings of a `post_edit` one.
 
 A hook takes 60 seconds unless it sets its own `timeout`, at most 300 seconds, and never more than `CODE_INTERPRETER_COMMAND_MAX_SECONDS`. `.xtm-one/checks.toml` declares at most 16 hooks, and one call runs hooks on 20 of its files at most: the answer names the files left unchecked. A hook that cannot decide (it fails to start, runs past its timeout, exits with another code, or names an image the platform does not have) never stops the edit: the edit goes on, and the answer says which hook did not decide.
 

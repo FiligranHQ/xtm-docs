@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-16
 edition: ee
 ---
 
@@ -87,8 +87,10 @@ The **XTM One** card checks the platform itself, such as **No default model**, *
 
 - **Ticketing project not usable**, on the **XTM One** card, opens for one ticket behavior: its project does not exist or cannot be read, or its integration's account may not create issues in it. The ticket behaviors sit on the **Response** tab, behind the **Configuration** button of :menu[CTEM > Cases]: see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/). XTM One reads each project with its integration's account, so the gap shows before a case waits for its ticket. A credential that fails, or a ticketing system that cannot be reached, neither opens nor resolves it. A ticket behavior removed closes its finding.
 - **Findings destination failing**, on the **XTM One** card, opens for an outbound sync that pushes the exposure findings to a module. Its last push failed, the module rejected findings, the sync is paused, or no push succeeded in time: 3 hours for an hourly sync, 2 days for a daily one, 8 days for a weekly one. Its **Evidence** gives the **Destination**, the cause, **Findings pushed**, **Findings withdrawn**, **Findings rejected**, **Last good push** and the **Last error**. A module that does not take this push yet, "Module does not support this push yet", never opens it. Fix the module connection or the rights of the sync's run-as user, then run the sync again.
-- **Worker restarting**, on the **XTM One** card, opens when the worker started more than 3 times in the last hour, or once after a stop without its shutdown step, such as a container killed for lack of memory (OOMKilled). A stop without shutdown shows when a worker with the same host name starts again within 15 minutes. Its **Evidence** gives **Restarts in the last hour**, **Stops without shutdown** and the **Threshold**, 3. Under a container memory limit, it adds **Memory used at the last stop (%)**, the share of the limit the stopped worker last reported. Read the worker's container events. Give an OOMKilled worker a higher memory limit, or lower `WORKER_MEMORY_SOFT_LIMIT_PERCENT`, 70 by default, so that it stops taking work sooner: see [Performance](/reference/xtm-one/configuration/#performance) in the configuration reference.
+- **Worker restarting**, on the **XTM One** card, opens when the worker started more than 3 times in the last hour, or once after a stop without its shutdown step, such as a container killed for lack of memory (OOMKilled). A stop without shutdown shows when a worker with the same host name starts again within 15 minutes. Its **Evidence** gives **Restarts in the last hour**, **Stops without shutdown** and the **Threshold**, 3. Under a container memory limit, it adds **Memory used at the last stop (%)**, the share of the limit the stopped worker last reported. Read the worker's container events. Give an OOMKilled worker a higher memory limit or a lower `WORKER_CONCURRENCY`, 20 jobs at once by default, and read its memory for a leak. The deployment guide sizes both, in [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit).
+- **Worker memory high**, on the **XTM One** card, opens when a worker's memory stays at or above 80 % of its container memory limit for 10 minutes. The worker counts its memory without the file cache the kernel can reclaim, and keeps claiming work whatever that memory. A worker without a memory limit reports no share and never opens it: xtm-docker sets none on `xtm-one-worker`. A worker silent for 5 minutes no longer counts. Its **Evidence** gives the **Workers** above the line and the highest **Memory used (%)**, then **High for** and the **Threshold** as durations, such as "14 min" against "10 min". Give the worker a higher memory limit or a lower `WORKER_CONCURRENCY`, and read its memory over the last hours for a leak.
 - **Assignment queue waiting**, on the **XTM One** card, opens when the oldest queued assignment run has waited more than 10 minutes for a worker. Its **Evidence** gives the **Queued runs**, then the **Oldest wait** and the **Threshold** as durations, such as "12 min" against "10 min". A queue held behind a run that waits for a person's answer is left out of the oldest wait. Check that the workers run and do not restart (**Worker restarting**), then add workers or raise `MAX_CONCURRENT_RUNS` if they are only busy.
+- **Runs lost before start**, on the **XTM One** card, opens when an assignment run of the last 24 hours lost its trigger, and nothing queued it again. Its **Evidence** gives the number of **Runs**, and the open finding lists them under **Lost runs**, each with a **Re-run**: see [Re-run a lost assignment run](#re-run-a-lost-assignment-run).
 - **CTEM source signals not resolved**, on the **XTM One** card, opens one finding per signal source. Out of at least 5 CTEM signals the source recorded in the last 24 hours, half or more match no asset, primary asset, software or shipped product, and wait for validation. Its **Evidence** names the **Source** by its integration name, such as Aikido Security, with its **Signals** and **Unresolved signals**. Open :menu[CTEM > Signals] filtered on that source to read why. Often an asset sync does not bring the source's assets in, or the source names them by an identifier the inventory does not know. A source with no signal in 24 hours closes its finding.
 - **Schedule not firing**, on the **Agents** card, opens when an enabled schedule missed a slot due more than an hour ago, with nothing recorded for it. Its **Evidence** gives **Last triggered**, **Last re-enabled** and the **Missed slots**, counted up to 3. A slot due while the schedule was turned off never counts, and a monthly schedule between two slots is not late.
 
@@ -104,6 +106,35 @@ The **XTM One** card checks the platform itself, such as **No default model**, *
 :::
 
 The finding moves to **Dismissed findings** and leaves the score. When the dismissal lapses, the finding opens again if its check still fails. **Restore**, or **Restore all** on **Dismissed findings**, puts it back in the open list at once. The [audit logs](/xtm-one/administer/audit-logs/) record each dismissal and restore, such as "Dismissed Platform Health finding opencti.queue_depth".
+
+### Re-run a lost assignment run
+
+An assignment run is lost when its trigger is gone and nothing sends it again. Platform Health lists the lost runs of the last 24 hours in the finding **Runs lost before start**, on the **XTM One** card. A run is lost when:
+
+- No worker started it within its queue wait: 1 hour by default (`ORCHESTRATION_MAX_QUEUE_WAIT_SECONDS`), or the wait its assignment sets.
+- Worker restarts used up its deadline, and it never resumed.
+- An integration pushed its event to a busy assignment, such as a Slack event, a Microsoft Graph notification or a provider's webhook, and XTM One skipped it.
+
+An event pushed to a busy assignment waits behind the runs no worker has started yet. When a started run holds every slot of the assignment, XTM One queues the event only when `INTEGRATION_EVENT_QUEUE_ENABLED` is on. That setting is off by default, and xtm-docker leaves it off: see [Webhook delivery](/reference/xtm-one/configuration/#webhook-delivery) in the configuration reference. While it is off, XTM One records a skipped run, "Skipped: the assignment was busy with a run already started and its event queue is off". It also emits the platform event **Delivery not run, assignment busy**.
+
+A run XTM One already queued again on its own leaves the list, such as an event run replayed once after its wait ran out. Nothing in the list is re-run automatically: you decide whether its trigger still holds.
+
+:::steps
+
+1. Open :menu[Administration > Platform Health], and click the row **Runs lost before start** in **Open findings**.
+2. Read **Lost runs**, the 20 oldest lost runs. Each gives its trigger, such as **Scheduled**, **Webhook** or **Integration event**, then its assignment, which its name opens, then its correlation key or event. A run without either reads "Ended", followed by when it ended.
+3. Click **Re-run** on a run whose work is still needed. The button reads "Re-running", then the row says "Re-run queued".
+
+:::
+
+The re-run is a new run of the assignment, with the payload of the lost trigger, a fresh budget and a fresh queue wait. It runs as the lost run would have. Each lost run is re-run once, then leaves the list, and the finding resolves after two passing reads. The [audit logs](/xtm-one/administer/audit-logs/) record each re-run, with the identifiers of the lost run and of its new run.
+
+- When the run cannot be re-run, its row says "Not lost any more, or its assignment no longer runs". The run was already re-run, its assignment is deleted or disabled, its agent is disabled, or its owner is deactivated.
+- Any other failure shows "Could not re-run this run:" with the reason, and keeps **Re-run** to try again.
+- **Re-run** starts an agent run: it needs an administrator's account, and the Enterprise Edition with AI switched on. While AI cannot run, the runs stay listed without **Re-run**, and a line under the list says why.
+- A fleet that drives the assignment can also start that work again, by the correlation key the row gives.
+
+After a re-run, check that the workers take the runs: **Worker restarting** and **Assignment queue waiting** say when they do not.
 
 ### Let the Health Checkers read OpenCTI, OpenAEV and OpenCRQ
 
@@ -228,6 +259,17 @@ On a Monday of June 2026, the CTI team of Grand Meridian Hotels loads a year of 
 4. She clicks **Dismiss finding**.
 
 The **OpenCTI** card is back at 100. If more than 100,000 messages still wait the next Monday, the finding opens again.
+:::
+
+:::example[Re-run the Monday brief a worker outage lost]
+On a Monday of June 2026, the worker of XTM One at Grand Meridian Hotels is down from 07:50 to 09:10, in Paris: its container is killed for lack of memory at each start. No worker starts the **Weekly Velvet Harbor brief**, due at 08:00, within the hour its run may wait. Hélène Marchetti opens :menu[Administration > Platform Health] at 09:30.
+
+1. On **Overview**, the **XTM One** card reads 84: "0 critical, 2 warning, 0 info · -16 in 7 days".
+2. She clicks the row **Worker restarting**: **Stops without shutdown** reads 4. She asks the platform team to raise the worker's memory limit from 2 GiB to 4 GiB.
+3. She clicks the row **Runs lost before start**. **Evidence** gives **Runs** 1, and **Lost runs** gives the trigger **Scheduled**, the **Weekly Velvet Harbor brief** and when the run ended.
+4. The CTI team wants the brief before its weekly meeting: she clicks **Re-run**, and the row says "Re-run queued".
+
+The brief runs as Sophie Laurent, its owner, and reaches the CTI team a few minutes later. **Runs lost before start** resolves at the next two reads.
 :::
 
 ## What's next

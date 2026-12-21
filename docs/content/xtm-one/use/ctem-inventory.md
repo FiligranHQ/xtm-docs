@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 ---
 
 The inventory lists what your organization runs: one asset per real thing, even when several of your platforms know it. XTM One merges the records of several sources into one asset when they share an identifier, such as a serial number or a hostname, and you merge the others by hand. The CTEM loop reads the inventory: the [scope gate](/xtm-one/use/ctem-cases/#how-cases-are-built) weighs each signal by the criticality of the assets it touches, and the cases name the assets that run the affected software. Agents query the inventory to tie what they find to your assets.
@@ -68,6 +68,8 @@ The **CPE** column gives the Common Platform Enumeration (CPE) name of the softw
 
 One product is one software, whatever the vendor spelling of its sources, such as `Google LLC` and `Google, LLC`. Intune reports a Microsoft Store app by its package identity and the certificate that signs it. The inventory reads a readable name and vendor from them: `Microsoft.MicrosoftEdge.Stable` reads Microsoft Edge. A Store app and the classic install of the same product thus make one software.
 
+A source can also put the version in the name of the software, as Intune does for some Windows apps. The inventory reads `Ollama version 0.40.21` as the software `Ollama`, and takes `0.40.21` as the version of the install when the source reports none. Every version of the product is thus one software. An inventory built by an earlier release is rebuilt once in the background to fold these names.
+
 Type in **Search software by name or vendor** to find one. Filter the rows by **Type**, by **Origin**, **Synced** or **Entered by hand**, by **Source** and by **CPE state**. Administrators add a software that no source reports with **Add a software**, at the top right of the tab. They select rows and click **Delete** to remove software entered by hand: the synced software is skipped. With no software yet, the tab says "No software yet. It fills from the software your sources report and the software you add."
 
 ### Business and exposure policy
@@ -76,7 +78,7 @@ The **Business** tab holds **Primary assets and business services**, **Shipped p
 
 The rules of the CTEM loop sit on the **Exposure policy** tab of the cases configuration: open :menu[CTEM > Cases], then click **Configuration**. Everyone who reads the cases reads its cards, and administrators change each one with its own **Edit**. See [Read the cases configuration](/xtm-one/use/ctem-cases/#read-the-cases-configuration). Its cards:
 
-- **Owned domains and outside lens**: the **Owned domains** of your organization, also the scope of the leaked credentials at the scope gate, and its **Owned address ranges**, as IP addresses or CIDR ranges. The **Outside lens** watches them with an attack surface provider. Its **Pass cadence (hours)** is 24 by default. A host unseen for **Stale after (days)**, 14 by default, is a stale asset. Changing it decides nothing again by itself. To apply the new value to the stale asset signals without a case and to the open stale asset cases, an administrator calls `POST /api/v1/ctem-cases/rescope` with `dry_run` set to `false` and `stale_asset` in `trigger_path`.
+- **Owned domains and outside lens**: the **Owned domains** of your organization, also the scope of the leaked credentials at the scope gate, and its **Owned address ranges**, as IP addresses or CIDR ranges. The **Outside lens** watches them with an attack surface provider. Its **Pass cadence (hours)** is 24 by default. A host unseen for **Stale after (days)**, 14 by default, is a stale asset. A signal about a host that every source of the inventory last saw before that threshold closes as not relevant: a new sighting, or the next check after the inventory changes, decides it again. Changing the threshold decides nothing again by itself. To apply the new value to the stale asset signals without a case and to the open stale asset cases, an administrator calls `POST /api/v1/ctem-cases/rescope` with `dry_run` set to `false` and `stale_asset` in `trigger_path`.
 - **Prioritization policy**: the thresholds, the scope minimum, the **Threat relevance minimum**, the **Vulnerability severity minimum**, how to weigh **Development dependencies**, whether to **Hold signals with no score**, and the accepted risks. See [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
 - **Intelligence policy**: the priority intelligence requirements (PIRs) of every OpenCTI integration your company manages, refreshed every hour. An OpenCTI connected with a personal account gives none. Each PIR has a **Minimum score**, from 0 to 100, and an **Enabled in signals** switch. Click a PIR to read its **Question**, **Owner**, **Review cadence** and **Primary assets served**. Administrators click **Refresh now** to read the PIRs at once.
 - **Evidence health**: the OpenCRQ pass that finds decayed evidence and blind spots. **Evidence health pass** records them as signals. It is on by default when one OpenCRQ is connected. **Run as** gives the user the pass reads OpenCRQ as: by default, the owner of the integration. Administrators pick another one in **Act in OpenCRQ as**. **Re-test delay (days)** is 30 by default, and **Pass cadence (hours)** 24.
@@ -100,7 +102,7 @@ To add an asset by hand:
 
 To add a group, click **Add an asset group** on the **Asset groups** tab. Its **Name** must be unique. Give its **Description** and its **Criticality**: at the scope gate, an asset with no criticality of its own takes it when it names the group or matches its rule. Then give its **Exposure**, **Environment** and **CTEM owner**. In **Membership rule**, an asset that carries one of the **Tags**, is of one of the **Categories** or holds the **Name contains** text, case ignored, counts in the group at the scope gate; the page of the group does not list it. Without a rule, the group holds the assets that name it and, for a synced group, the members its source names.
 
-The menu of a row offers **Update** and **Delete**. To change several assets at once, select them and click **Update**: in "Update the selected assets", the fields left on **Keep as is** do not change, and **Remove the CTEM owner set on the rows** clears their own CTEM owner. An **Asset owner** left empty keeps the asset owner of each row. One update writes 1,000 assets at most, all at once. On the page of a group, **Update** changes it and **Delete** removes a group entered by hand: its assets stay in the inventory.
+The menu of a row offers **Update** and **Delete**. To change several assets at once, select them and click **Update**: in "Update the selected assets", the fields left on **Keep as is** do not change, and **Remove the CTEM owner set on the rows** clears their own CTEM owner. An **Asset owner** left empty keeps the asset owner of each row. One update writes 1,000 source records at most, a merged asset counting each of its records. A record that refuses the change is named with its reason, and the others are written. On the page of a group, **Update** changes it and **Delete** removes a group entered by hand: its assets stay in the inventory.
 
 A source owns the fields it syncs: they are locked, with "Set by the source that syncs this row." A synced row cannot be deleted: exclude it from its sync instead. **Delete** asks "Delete these entries?" first.
 
@@ -122,7 +124,7 @@ A run of an **Assets** sync that writes rows also decides again the [signals](/x
 
 When a scheduled run fails on a timeout, a busy platform or a dropped connection, the sync tries again after 5, 15, then 30 minutes. It never waits past its next scheduled run.
 
-The menu of a sync offers **Run now**, **Edit**, **Disable** or **Enable**, **View history** and **Delete**. In **Edit**, the field such as **Act in OpenCTI as** changes the user a sync runs as, from its next run. New filters are saved as they are, with **Save**: the next run applies them. Deleting a sync asks "Delete the sync of" the source first. For a scheduled import, **Keep the rows as they are**, then **Delete the sync**, stops it: it stays listed as **Once** with its rows. **Purge the rows it wrote** removes the sync and its rows. A sync that runs once is deleted with its rows. The rows a person wrote or another source also feeds stay.
+The menu of a sync offers **Run now**, **Edit**, **Disable** or **Enable**, **View history** and **Delete**. In **Edit**, the field such as **Act in OpenCTI as** changes the user a sync runs as, from its next run. New filters are saved as they are, with **Save**: the next run applies them. Deleting a sync asks "Delete the sync of" the source first. For a scheduled import, **Keep the rows as they are**, then **Delete the sync**, stops it: it stays listed as **Once** with its rows. **Purge the rows it wrote** removes the sync and its rows. A sync that runs once is deleted with its rows. The rows a person wrote or another source also feeds stay. A deleted sync leaves the **Sources and syncs** table at once, its last import with it, unless that import is still running.
 
 To import one section from a platform:
 
@@ -163,7 +165,7 @@ The **Asset matching** card, under the syncs table, sets which identifier merges
 
 ::screenshot{id=xtm-one-ctem-inventory-asset-matching alt="The Asset matching card with its Edit button: the identifiers, most reliable first, from 1. Serial number to 7. Hostname, then the source of each field, from Operating system to Device user, each with its order of sources."}
 
-**Identifiers, most reliable first** lists, by default, the **Serial number**, **Cloud resource ID**, **Repository**, **Device ID**, **MAC address**, **FQDN** and **Hostname**. Two records with different values of an earlier identifier never merge on a later one. The IP address never merges by itself.
+**Identifiers, most reliable first** lists, by default, the **Serial number**, **Cloud resource ID**, **Repository**, **Device ID**, **MAC address**, **FQDN** and **Hostname**. Two records with different values of an earlier identifier never merge on a later one. The MAC address is the exception: sources often see different network adapters of one machine, so different MAC addresses do not stop a merge on the FQDN or the hostname. The IP address never merges by itself.
 
 **Source of each field** gives, for each field, the order of the sources: a field shows the value of the first source that knows it. By default:
 
@@ -177,7 +179,7 @@ The **Asset matching** card, under the syncs table, sets which identifier merges
 | **Asset owner** | **Typed by a person**, OpenAEV, OpenCRQ, OpenCTI, **Any other source** |
 | **Device user** | **Endpoint manager**, **EDR**, **Any other source** |
 
-For a code repository, GitHub or GitLab comes first for **Internet facing**, then **Typed by a person**, OpenAEV and OpenCRQ. The source control knows whether the repository is public or archived, so a scan that sees nothing does not override it.
+For a code repository, the code platforms, GitHub, GitLab and Snyk, come first for **Internet facing**, then **Typed by a person**, OpenAEV and OpenCRQ. A code platform knows whether the repository is public or archived, so a scan that sees nothing does not override it.
 
 The environment, the group, the description and the business service are set by a person only.
 

@@ -19,13 +19,14 @@ XTM One reads the open issues with your own access, through the OpenCTI and Open
 - From OpenCTI, the vulnerabilities that affect a software of your organization, listed in the **Software** tab of :menu[CTEM > Inventory]. A software matches by its Common Platform Enumeration (CPE) name, or by its product and vendor. Without software, OpenCTI adds nothing.
 - From OpenAEV, the common vulnerabilities and exposures (CVE) findings still open and seen in the last 90 days.
 
-Each open issue becomes a signal: **New vulnerability on a running version** for OpenCTI, **Proven exploitable to a primary asset** for OpenAEV. XTM One ties the signal to your assets, asset groups, primary assets and software. A signal it cannot tie stays to validate. A signal that a verdict contradicts, or that your exposure policy excludes, is discarded.
+Each open issue becomes a signal: **New vulnerability on a running version** for OpenCTI, **Proven exploitable to a primary asset** for OpenAEV. XTM One ties the signal to your assets, asset groups, primary assets and software. A signal it cannot tie stays to validate. A signal that a verdict contradicts, or that your exposure policy excludes, is discarded. So is a signal about a host that no inventory source has seen for longer than **Stale after (days)**, 14 days by default, on the **Owned domains and outside lens** card. Such a signal is decided again once a source sees the host.
 
 The scope gate then weighs each signal:
 
 - Its criticality is the highest of the assets that run the software, the primary assets and the OpenCRQ risk scenarios it touches.
 - At or above the scope minimum of the [prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy), **High** by default, the signal is confirmed. Below it, or unknown, the signal goes to the watchlist. A threat hunted for a priority intelligence requirement (PIR) is the exception when it reaches no asset, or meets your software with no running version proven: its case opens at P3, the lowest severity, its reach unproven.
 - The other thresholds of the policy can also send a signal to the watchlist. Examples are a minimum Common Vulnerability Scoring System (CVSS) score, a minimum Exploit Prediction Scoring System (EPSS) score, or internet exposure.
+- A signal held only by a missing or low score, or as a development dependency, still joins the open case that already covers its fix. That case is an upgrade case whose target closes the signal too, or the patch case of its CVE, whatever fixed version the signal names. On a patch case, the signal takes the CVSS and EPSS scores that the case already holds.
 
 A confirmed signal opens the case of its fix, or joins the open case of that fix. XTM One finds the fix that closes each issue:
 
@@ -33,11 +34,11 @@ A confirmed signal opens the case of its fix, or joins the open case of that fix
 - Otherwise, the affected product gives an upgrade case, such as "Upgrade Example Networks Example Edge Gateway to a fixed version". When the fixed version is known, the name gives it.
 - A dependency alert that names a package and its fixed version gives one upgrade case per package, and per repository when the alert names one, such as "Upgrade lodash to 4.17.21 in booking-web". An alert on the same package that names another fixed version joins this case, and the case moves to the higher version.
 - An OpenAEV finding joins the OpenCTI case of the same CVE.
-- A device signal that names one CVE opens or joins the case of that CVE, such as "Patch CVE-2024-3400". When it also names the update that fixes the CVE, the next CVE of that update joins this case, on any device.
+- A device signal that names one CVE opens or joins the case of that CVE, such as "Patch CVE-2024-3400". It joins the open case of that CVE whatever fixed version it names. When it also names the update that fixes the CVE, the next CVE of that update joins this case, on any device.
 - A device signal that names several CVEs and the one update or fixed version that closes them joins the case of that update, with every device that needs it. Its title names the update, such as "Apply KB5036893 to Windows 11". Without a named update, the device keeps a case of its own.
 - An issue with no known fix opens no case.
 
-A patch case titled after its CVEs follows what it holds. It names up to three CVEs, past that their count and product, then its device, or the count of its devices. An example is "Patch CVE-2024-3400 and CVE-2024-21762 on 6 devices". A title that a person or an agent set is kept.
+A patch case titled after its CVEs follows what it holds. It names up to three CVEs, past that their count and product, then its device, or the count of its devices. A host named twice, such as `web-01` and `web-01.example.com`, counts once. An example is "Patch CVE-2024-3400 and CVE-2024-21762 on 6 devices". A title that a person or an agent set is kept.
 
 Signals of other kinds also open cases, such as **New exposure**, **Credential or secret leak** or **Blind spot or coverage gap**. You see a case when you can see at least one of its issues in OpenCTI or OpenAEV, or one of its signals. Its other issues count as restricted, without their details.
 
@@ -52,6 +53,8 @@ Any other **Control or evidence decay** signal joins one case per control, whate
 
 Every failing device is a member of the case. A signal that names none of these keeps a case for its device. A reading can count the failing devices without naming them. XTM One then reads them from the connected Microsoft Defender for Endpoint integration, for a configuration check or a sensor health state. The title of a configuration check case then counts them, such as "Restore the control Turn on Microsoft Defender Firewall (12 devices failing)".
 
+Each Defender read keeps the members in step with the control. A newly failing device joins the case. A member that the read no longer lists closes, and the **History** reads "recovered on the control read" with the read. A member closed this way reopens when a read lists it again. A read cut at the source limit, or one that would close every open member, closes nothing: the validation decides. XTM One ties each member to its inventory asset by the Defender device ID. On a sensor health case, the names of one device count once, and a device whose EDR sent an event in the last hour is left out.
+
 One note of the **History** gives the last read, such as "Microsoft Defender for Endpoint reports 12 devices failing scid-2070.", with when it was last tried, or why the read failed. XTM One reads Defender again after 30 minutes, or 10 minutes after a failed read. The read needs the `AdvancedQuery.Read.All` permission on the Defender integration. Without it, XTM One reads the configuration export, with the `Vulnerability.Read.All` permission that the Defender sync already uses.
 
 A **Blind spot or coverage gap** signal rolls up into one case per source and cause, such as "Restore OpenCRQ coverage: OS version unreadable on 12 devices" or "Restore OpenCRQ coverage: no source reports on 3 assets". The title keeps the count up to date. A device leaves the case once the XTM One inventory holds its OS version from another source, and the case resolves with the last one. When a person closes such a case as not relevant or dismissed, the blind spots of that cause that wait for a case are set aside too.
@@ -59,6 +62,14 @@ A **Blind spot or coverage gap** signal rolls up into one case per source and ca
 The sweep of the cases folds the open cases opened one per device into the case of their fix, control or cause. The case kept takes the most urgent severity and the earliest SLA of the cases folded in. Its open remediation decisions are cancelled, and the CTEM loop files one decision that names every member device. A decision already answered stays as it is. The **History** records the fold, such as "3 per-device case(s) folded into this case".
 
 A passive sighting, such as a Shodan or Censys lookup, opens no case when it brings nothing new on a resolved case. This holds for a case resolved as not exposed, as fixed or by a decision. The signal goes to the watchlist, and the resolved case records the sighting in its **History**. A new port, service or CVE opens a case again. So does an active read, or a sighting dated more than 90 days after the proof that closed the case.
+
+A fix that scoping closed as not relevant stays closed the same way, for active and passive signals alike. When the newest resolved case of a fix closed at scoping below the relevance bar, a later signal on that fix opens no case without a new fact. The signal goes to the watchlist, and the resolved case records it in its **History**. A new fact is one of these:
+
+- A proven exploitation.
+- A KEV entry or a PIR match that no member of the case carried.
+- A CVSS score 1.0 or more above the highest of the members, or an EPSS score 0.1 or more above it. A score that no member held counts as new.
+
+A case that a person closed by decision holds the signals of its members the same way. There, a host that is not a member of the case, or a fixed version that no member recorded, also counts as new.
 
 The priority is the more urgent of the severity of the signal and of the issues you can see:
 
@@ -74,9 +85,18 @@ A case a signal opens also carries the severity of the CTEM loop, P1, P2 or P3, 
 
 XTM One reads the issues again every 15 minutes by default. No screen sets this interval: an admin changes it through the organization profile API, in `cases_recompute.interval_minutes`, from 5 minutes to 24 hours. When you open the list after a longer time, it reads them for you.
 
-A read adds the new issues, and closes an issue only when your read shows it closed at the source. It never changes a status, an owner, a due date or a note. If OpenCTI or OpenAEV does not answer, a line names it with the time, and no case changes. Its link opens the integration.
+A read adds the new issues, and closes an issue only when your read shows it closed at the source. It never changes an owner, a due date or a note. It changes a status only to resolve a case whose issues all closed, or to reopen one whose issues open again. If OpenCTI or OpenAEV does not answer, a line names it with the time, and no case changes. Its link opens the integration.
 
-When every issue of a case is closed, **System** resolves the case, unless its risk is accepted or a validation is still pending. An upgrade case resolves when the inventory shows every asset on the fixed version or later. A resolved case whose issues open again returns to **New**. An accepted risk returns to **New** on its expiry date.
+When every issue of a case is closed, **System** resolves the case, unless its risk is accepted or a validation is still pending. An upgrade case resolves when the inventory shows every asset on the fixed version or later. A patch case also needs every member checked. A product a signal names without a fixed version keeps it open. So does a member outside the inventory, a name on several records, or an asset with no reading of the product.
+
+The sweep of the cases also resolves an open patch case as not relevant when none of its members is exposed any more. Each member must be one of these:
+
+- Not affected: the inventory reads none of the products of the case on its asset, or reads the fixed version or later.
+- Stale: no reading of the product, and no source has seen its asset for longer than **Stale after (days)**, 14 days by default. No other record of the same device was seen in that time.
+
+A member outside the inventory, on several records, or below, unknown or not comparable to the fixed version counts as exposed. A case with a validation plan stays open. The **History** gives the count, such as "no member affected: 3 not affected, 1 stale past 14 days". The open decisions and timers of the case are cancelled with that evidence. When the gate waits for a person, as at **Full human gates**, a stale member only proposes the close to that person.
+
+A resolved case whose issues open again returns to **New**. An accepted risk returns to **New** on its expiry date.
 
 ## Before you start
 
@@ -96,15 +116,15 @@ When every issue of a case is closed, **System** resolves the case, unless its r
 ::screenshot{id=xtm-one-ctem-cases-list alt="The Cases list of Hélène Marchetti on the Open scope: one Critical case, Upgrade Example Networks Example Edge Gateway to a fixed version, owned by the SOC team, with Group by at the top."}
 :::
 
-Each row gives the **Priority**, the **Fix**, the **Primary assets** it touches, whether an issue is in **KEV**, and the **Assets**. It also gives the **CTEM owner**, the **Due** date, the date **Created**, the **Last change**, the **Status** and who the case **Waits on**. **To validate**, next to the priority of an open case, means the running version is not verified yet. The **Issues**, **Signals** and **Age** columns are hidden by default, and **Due** is hidden on a narrow screen. The rows are sorted by **Last change**, newest first, 25 per page, and you can export them as CSV. Click the **Priority** header to sort by priority instead. A saved view or a link that sets no sort also opens on **Last change**.
+Each row gives the **Priority**, the **Fix**, the **Primary assets** it touches, whether an issue is in **KEV**, and the **Assets**. It also gives the **CTEM owner**, the **Due** date, the date **Created**, the **Last change**, the **Status** and who the case **Waits on**. **To validate**, next to the priority of an open case, means the running version is not verified yet. The **Issues**, **Signals** and **Age** columns are hidden by default. On a narrow screen, the **Primary assets**, **KEV**, **Assets**, **CTEM owner**, **Due** and **Created** columns are hidden too. The rows are sorted by **Last change**, newest first, 25 per page, and you can export them as CSV. Click the **Priority** header to sort by priority instead. A saved view or a link that sets no sort also opens on **Last change**.
 
 A primary asset is proven when a person or OpenCRQ linked it to the asset. It is inferred when an inventory rule, a name match or the evidence ties it. When a case reaches inferred primary assets only, **Primary assets** reads their count, such as "2 inferred".
 
 For a **New** case that the CTEM loop has not asked to work yet, **Waits on** gives its place in the queue of the loop, such as "CTEM loop: queued 3/12". On hover, it says when the loop asks, such as "Asked by the next pass.": the most urgent first, by severity, then SLA. Each pass asks at most 100 cases, and asks again after 15 minutes when no run takes the case. After 3 asks, **Waits on** reads **Not queued: asks spent**: start the case by hand. The queue needs an active CTEM loop fleet.
 
-When the CTEM loop puts off a case to a later check, **Waits on** reads "Next check" and the day, so the case never looks abandoned. On hover, it gives the time and the step the loop then takes. A check that falls after the SLA due date shows in a warning tone, with "(after the SLA due date)" on hover. The case page and the Kanban cards give the same line with a clock icon, followed by "after SLA" when it applies.
+When the CTEM loop puts off a case to a later check, **Waits on** reads "Next check" and the day, so the case never looks abandoned. On hover, it gives the time and the step the loop then takes. A check that falls after the SLA due date shows in a warning tone, with "(after the SLA due date)" on hover. Such a check does not count as a wait: when nothing moves the case, the sweep finds it stalled and the loop works it again. The case page and the Kanban cards give the same line with a clock icon, followed by "after SLA" when it applies.
 
-While the scoping of the CTEM loop finds the exposure unproven, the SLA of the case is indicative only. The case page and the Kanban cards read "Indicative SLA:" and the date, without a countdown. Such a case is never overdue, escalated or kept by **Overdue**. The SLA runs once the scoping proves the case affected. A case proven not affected never breaches its SLA either.
+While the scoping of the CTEM loop finds the exposure unproven, the SLA of the case is indicative only. The case page and the Kanban cards read "Indicative SLA:" and the date, without a countdown. Its SLA never breaches while the exposure is unproven. Its due date, set from that SLA, still counts in the list: past it, **Overdue** keeps the case. The SLA runs once the scoping proves the case affected. When the scoping proves the case not affected, a breach already recorded is cleared. A case left open after that verdict breaches its SLA like any other.
 
 **Closed** holds the resolved cases and the accepted risks. The cases in **Mitigated, watching** show in **All** only.
 
@@ -144,9 +164,9 @@ On the case page, **Start** opens **Start this case**: you become its owner if i
 
 When XTM One opens a case, it gives the case to the first owner it finds, in this order:
 
-1. The CTEM owner that most affected assets of the case share. Each asset brings the CTEM owner set on it, else the CTEM owner of its smallest owned asset group.
+1. The CTEM owner that most affected assets of the case share. Each asset brings the CTEM owner set on it, else the CTEM owner of its smallest owned asset group, else the default case owner. That default owner competes in this majority like any other. A host named twice, such as `web-01` and `web-01.example.com`, counts once.
 2. The default case owner, a person or a team that an admin sets on the **Case owner routing** card of the **Response** tab, else the email a platform engineer sets in `CTEM_CASE_DEFAULT_OWNER`.
-3. A person who decides CTEM: the active members of the groups whose role carries **Decide on CTEM cases**. When only one such group has an active member, the case goes to that group as a team. Otherwise, the oldest active member of these groups gets it, and an active admin only when no group has an active member.
+3. A person who decides CTEM: the active members of the groups whose role carries **Decide on CTEM cases**. When only one such group has an active member, the case goes to that group as a team. Otherwise, the oldest active member of these groups gets it, else the oldest active admin when no group has an active member. The bootstrap account of `ADMIN_EMAIL` gets it only when it is the only candidate.
 4. Nobody: the case stays **Unassigned**.
 
 A case has one owner: a team or a person. An owner written as an email gives the case to the active account of that email. An owner that names a platform group with an active member gives the case to the team. The case page then shows a team icon and the team name next to the owner: every member of the team sees the case as theirs. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem). The **CTEM owner** of an asset, set on its page or inherited from its group, routes the cases of that asset. The **Asset owner**, who is accountable for the asset, and the **Device user** that Intune or Defender reports are information only: they never route a case. See [Its CTEM owner](/xtm-one/use/ctem-asset/#its-ctem-owner).
@@ -161,11 +181,11 @@ An open case moves through the statuses of the CTEM loop. The CTEM loop agents m
 
 - **New**: a signal or a split opened the case, or it was reopened.
 - **Analyzing**: the triage has begun.
-- **Waiting for decision**: a step waits on a person. The **Waits on** column names who, and since when.
+- **Waiting for decision**: a step waits on a person. The **Waits on** column names who, and since when. A later move to another status ends the wait, such as a failed re-test that returns the case to **Remediating**. **Waits on** then names nobody until the loop files a new decision.
 - **Remediating**: a ticket, a plan or a change is under way.
 - **Validating**: the ticket is done and a re-test is pending. A failed re-test returns the case to **Remediating**.
 
-A passing re-test resolves the case. When it proves only a mitigation, the case moves to **Mitigated, watching**. A case with a validation plan closes only on a passing validation, unless a person decides. An agent closes a **Control or evidence decay** case only on a passing validation, or when a person answers to close it without a re-test.
+A passing re-test resolves the case. When it proves only a mitigation, the case moves to **Mitigated, watching**. A case with a validation plan closes only on a passing validation, unless a person decides. An agent closes a **Control or evidence decay** case only on a passing validation, or at scoping as not relevant. Otherwise, a person first answers a decision of the case: to close it without a re-test, as not exposed, or to reject and close it.
 
 A closed case waits on nobody. When a case moves to **Resolved**, **Mitigated, watching** or **Accepted risk**, its open decisions and work items are cancelled and its timers stop. This holds whether a person, an agent or XTM One closes it: XTM One resolves a case on a passing validation, or at opening when the inventory already shows every asset on the fixed version. When an agent or XTM One closes the case, an item that a run is working on stays with that run.
 
@@ -182,7 +202,7 @@ A vulnerability case matched on the versions your assets run is already proven b
 4. Confirm. The case moves to **Resolved**.
 :::
 
-A case is resolved only with evidence, unless a person answers a decision of the case with its option to reject and close: an agent then closes it as dismissed, without evidence or re-test. **Reopen**, on a closed case or one in **Mitigated, watching**, asks for a **Reason** and returns the case to **New**.
+A case is resolved only with evidence, unless it closes as dismissed, without evidence or re-test. A person sets that resolution through the API, or answers a decision of the case with its option to reject and close: an agent then closes it as dismissed. **Reopen**, on a closed case or one in **Mitigated, watching**, asks for a **Reason** and returns the case to **New**.
 
 ## Accept the risk
 
@@ -197,6 +217,8 @@ When you decide not to fix an exposure for now, accept its risk for a time. Only
 :::
 
 If the dialog answers that the expiry date is at most 90 days away, choose an earlier day.
+
+Until the acceptance expires, a later signal on a device accepted for the same CVE or the same fix joins no case. It goes to the watchlist, with the owner and the end date of the acceptance. The accepted case records the sighting in its **History**, and its status does not change. A member of a case accepted as a whole opens no twin case either, unless the signal brings a new fact, such as proven exploitation or a CVSS or EPSS rise.
 
 ## Split or merge cases
 
@@ -214,7 +236,7 @@ The new case takes the priority of the issues you moved, from their KEV, CVSS an
 
 A split case carries on the CTEM loop work of the case it comes from: the threat package with its analyst review, the validation scenario, the treatment plan, the expected loss, the tickets and the validation results. When the issues you split come from several cases, a part is copied only when those cases hold the same one. A note of the **History** names the source cases and the parts copied or left out. A source case left with no open issue folds into the new case at once: its fixes, signals, history and tickets move with it.
 
-To merge cases that share one fix, select two cases or more in the list, then click **Merge**. Choose the **Case to keep**: it keeps its status, owner, due date and history, and takes the issues, history and tickets of the others. It also takes the most urgent severity of all these cases, with the earliest SLA of that severity, so a merge never makes a case less urgent. Without a due date, it takes the earliest due date of the others. A note of the **History** records what it took. The other cases disappear, and later reads never reopen them. The **Audit logs** record each case merged away, by a person or an agent. On the case page, **Merge into another case**, in **More actions**, asks for the **Case to merge into**.
+To merge cases that share one fix, select two cases or more in the list, then click **Merge**. Choose the **Case to keep**: it keeps its status, owner, due date and history, and takes the issues, history and tickets of the others. It also takes the most urgent severity of all these cases, with the earliest SLA of that severity, so a merge never makes a case less urgent. Without a due date, it takes the earliest due date of the others. A note of the **History** records what it took. The other cases disappear, and later reads never reopen them. A merge, a fold, a split or a change of target version is recorded in the phase the case is in: it never moves the case back to discovery. The **Audit logs** record each case merged away, by a person or an agent. On the case page, **Merge into another case**, in **More actions**, asks for the **Case to merge into**.
 
 ## Pause case opening or delete cases
 
@@ -263,14 +285,16 @@ An upgrade case lists its **Running versions** and its **Affected assets**, side
 - When the advisories of a package case name vulnerable ranges, each version is read against them. A version outside every range reads **Not affected**, and hovering the status names the advisories. The card reads "Upgrade target:" with the version to reach, and counts the assets that still run a version inside a vulnerable range, and those that run the fix of their range or later.
 - A version that a conclusive validation read on the hosts has the source **Validation**. When no inventory source reports the product, the card reads, for example, "A conclusive validation read Example Edge Gateway on 2 assets in 1 version.", and these versions are not compared with the fixed version.
 
-**Affected assets** gives each asset with its **Open issues**, **KEV**, **Max CVSS** and **Running version**, read from the asset inventory. An asset known under other names reads "Also named" with them, and **Search asset** finds it by any of its names. On a patch case, the list holds the assets still exposed, so it shrinks as the assets are patched:
+**Affected assets** gives each asset with its **Open issues**, **KEV**, **Max CVSS** and **Running version**, read from the asset inventory. When a listed asset is known under other readable names, an **Other name** column follows **Asset**, and you can hide it. It leaves out bare identifiers, such as a GUID, a long hexadecimal ID or a number. A long list of names is cut, and hovering it gives them all. The CSV export keeps every name, and **Search asset** finds an asset by any of its names. On a patch case, the list holds the assets still exposed, so it shrinks as the assets are patched:
 
 - **Show fixed assets** adds the assets that the inventory reads on the fixed version or later.
 - An asset of the case that runs none of the affected products reads **Not affected: product not seen**. It is set apart, behind **Show assets not affected**, and left out of the count and of the ticket.
 - **Version synced** gives the date of the newest inventory reading. On hover, it names its source, and an older reading that disagrees. Without a reading of the product, it gives when each source last saw the asset.
-- The running version reads "Product not seen on this asset", "Not in the inventory", or "Several matches" when several inventory assets carry the name.
+- The running version reads "Product not seen on this asset", "Not in the inventory", or "Several matches" when several inventory assets carry the name. A name that matches no asset exactly is matched again without its apostrophes, hyphens and spaces: "Ana's Laptop" finds `Anas-Laptop`.
 
-**Named in evidence, not in inventory** lists the hosts that a source named in the evidence of a signal, but that no inventory record stands behind. They are blind spots until an inventory source reports them. Each row counts the signals that named the host, and its **Sources** gives the logo and name of their sources. A host known only by a raw device ID, such as a GUID, reads **Device with no name**, with the ID on hover. Type in **Search asset** to find a host by its name, its ID or its source. These assets do not count in **Assets**, and the card is hidden when there are none. A signal that names a machine by its MAC address or by an external reference, as an OpenAEV asset does, ties it to the inventory asset with that MAC address or external ID, whatever its name: that signal lists no asset here.
+**Named in evidence, not in inventory** lists the hosts that a source named in the evidence of a signal, but that no inventory record stands behind. They are blind spots until an inventory source reports them. Each row counts the signals that named the host, and its **Sources** gives the logo and name of their sources. Type in **Search asset** to find a host by its name or its source. These assets do not count in **Assets**.
+
+A host known only by a raw device ID, such as a GUID, is never a row. A line under the table counts the signals that name such devices, such as "3 signals from Microsoft Defender XDR name devices by their IDs only". When no named host remains, the card holds this line alone. The card is hidden when there is neither. A signal that names a machine by its MAC address or by an external reference, as an OpenAEV asset does, ties it to the inventory asset with that MAC address or external ID, whatever its name: that signal lists no asset here.
 
 **Findings** lists the exposure findings whose signal joined the case, the open ones first, 10 per page. Each row gives the **Finding**, its **Finding state**, the inventory **Asset**, the **Source**, the **Severity** and when it was **Last seen**. Type in **Search findings** to find one. Click a row to open the page of the finding, as described in [Its findings](/xtm-one/use/ctem-asset/#its-findings). The section is hidden when the case holds no finding, such as a case opened from an alert or a run.
 
@@ -282,15 +306,26 @@ When nothing works the case yet, a card offers three ways:
 - **Use your own fleet or agent**: **Add a case automation** hands the case to them.
 - **Work it yourself**: **Start** makes you the owner and moves the case to **Remediating**.
 
-Once the loop works the case, the **Waits for a decision** row of this card shows the step that waits on a person. A decision of another kind reads "Waiting for:" and its name. **Answer on this page** leads to the section that holds the decision, and **Open the decision** opens it over the case. Once you answer, the row reads "Decision recorded. The loop is applying it." When the automations of the CTEM loop fleet are off, for example after a factory reset, XTM One records the answer with **Answer recorded, not applied yet**, and applies it once the fleet is enabled. While no run has taken the case, a line counts the asks, such as "Asked 2 times, no run yet".
+Once the loop works the case, the **Waits for a decision** row of this card shows the step that waits on a person. A decision of another kind reads "Waiting for:" and its name. When no step waits but decision cards of the case do, the row names the oldest one, such as "Waiting for: Deploy rule 7 and 2 more", and the card reads **Waits for a person**. A hunt card of the PIR desk counts as such a wait, so the case is not taken as stalled. **Answer on this page** leads to the section that holds the decision, and **Open the decision** opens it over the case. Once you answer, the row reads "Decision recorded. The loop is applying it." When the automations of the CTEM loop fleet are off, for example after a factory reset, XTM One records the answer with **Answer recorded, not applied yet**, and applies it once the fleet is enabled. While no run has taken the case, a line counts the asks, such as "Asked 2 times, no run yet".
 
-The sections of the CTEM loop follow, in its order: **Scoping**, **How it would be exploited**, **Attack path and blast radius**, **Analyst review**, **Validation**, **Remediation decision**, **Treatment plan**, **Expected loss**, and **Mobilization**. A section fills in as the loop works the case, and stays hidden while empty. A section that needs OpenCTI, OpenAEV or OpenCRQ says so when that product is not connected.
+The sections of the CTEM loop follow, in its order: **How it would be exploited**, **Attack path and blast radius**, **Analyst review**, **Validation**, **Risk**, **Remediation** and **Decisions**. A section fills in as the loop works the case, and stays hidden while empty. A section that needs OpenCTI, OpenAEV or OpenCRQ says so when that product is not connected.
 
-- **Scoping** holds the decisions of the scoping step, such as **Close at scoping as not relevant**. This decision is for a threat case whose relevance is below the **Threat relevance minimum** of the [prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy), 50 by default. Its **Evidence requests** list the evidence asked on the assets, **Evidence requested** then **Evidence received**.
-- **Validation** says where each run validated the case, such as "Validated on 4 assets (case assets)". A case with 50 assets or fewer is validated on its own assets. For a broader case, see [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated). An older run reads "Scope not recorded", with its groups.
-- **Expected loss** gives what OpenCRQ prices for the risk scenarios of the case: **Before the fix**, **After the plan (simulated)**, and the **Loss avoided** between the two. Once the re-test passes and the scenarios are priced again, **After the re-test** replaces the simulation, with "Re-priced on" and the date. **Open the scenario in OpenCRQ** opens it. The CTEM loop agents record these figures. Without access to OpenCRQ, the section reads "Expected loss figures exist in OpenCRQ: restricted to OpenCRQ readers".
+- **Validation** says where each run validated the case, such as "Validated on 4 assets (case assets)". A case with 50 assets or fewer is validated on its own assets. For a broader case, see [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated). An older run reads "Scope not recorded", with its groups. A validation decision targets the assets of the case only: one that names another host is refused.
+- **Risk** gives the treatment plan, then what OpenCRQ prices for the risk scenarios of the case: **Before the fix**, **After the plan (simulated)**, and the **Loss avoided** between the two. Once the re-test passes and the scenarios are priced again, **After the re-test** replaces the simulation, with "Re-priced on" and the date. **Open the scenario in OpenCRQ** opens it. The CTEM loop agents record these figures. Without access to OpenCRQ, the section reads "Expected loss figures exist in OpenCRQ: restricted to OpenCRQ readers".
+- **Remediation** numbers its steps: **Fix chosen**, **Ticket**, **Production change** and **Re-test**. Each step shows only once it has content.
+- **Decisions** holds the decisions that no other section owns: those of scoping, such as **Close at scoping as not relevant**, and the decisions to close at the end of the loop. **Close at scoping as not relevant** is for a threat case whose relevance is below the **Threat relevance minimum** of the [prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy), 50 by default. Its **Evidence requests** list the evidence asked on the assets, **Evidence requested** then **Evidence received**.
 
-**Remediation decision** shows the options of the decision as cards, except while you can answer it, when the decision card lists them. Each card has the option as its title, then its facts, such as **Residual risk**, **Time to apply**, **Pre-approved runbook**, **Not priced** or **Before applying**. A chip warns when an option **Applies beyond this case** or is **Not undone by reopening the case**. Once the decision is answered, the chosen card reads **Chosen** and the others are dimmed. A free-text answer dims them all: its record reads **Answered in free text** in **Option chosen**, and quotes the **Answer given**. Every decision of the case then reads **Being applied** while a run applies it, or **Not applied** when that run failed.
+The **Fix chosen** step of **Remediation** shows the options of the remediation decision as cards, except while you can answer it, when the decision card lists them. Each card has the option as its title, then its facts, such as **Residual risk**, **Time to apply**, **Pre-approved runbook**, **Not priced** or **Before applying**. A chip warns when an option **Applies beyond this case** or is **Not undone by reopening the case**. Once the decision is answered, the chosen card reads **Chosen** and the others are dimmed. A free-text answer dims them all: its record reads **Answered in free text** in **Option chosen**, and quotes the **Answer given**. Every decision of the case then reads **Being applied** while a run applies it, or **Not applied** when that run failed.
+
+Other open decision cards of the case sit in the step of **Remediation** that they block:
+
+- **Fix chosen** holds the hunt card of the PIR desk, which asks whether the hunt package of the threat goes to the live graph.
+- **Production change** holds the production change of a detection rule and the cards on a detection gap.
+- **Re-test** holds the others, such as a failed execution to fix or accept before the next re-run.
+
+The step counts them, such as "2 decisions in this step, 1 waiting for you". Several cards read as tabs, each with the title of its decision or "Decision 1", and a dot marks a tab that waits. Each card gives its status, **Waiting** or **Being applied**, then what it asks, such as "How to close the detection gap the case found". Answer it in place. Without the right to, the card reads "Only an administrator or a member of a group whose role carries Decide on CTEM cases can answer this decision." When the card cannot be answered there, **Open card** opens it. Once answered, it reads "Decision recorded. The loop is applying it." until the loop has applied or cancelled it.
+
+The filing cards of the PIR desk are listed apart, under **Related intelligence**: "Intelligence drafts linked to this case. They are not decisions of the case." Each one gives its title, else "Intelligence draft", with **Open card**. They never make the case wait.
 
 ### Chat with the fleet about a case
 
@@ -331,7 +366,7 @@ The **Issues** table gives each issue with its **Source**, **CVSS**, **EPSS**, *
 The **History** groups every change by CTEM phase, with its actor: **System**, a person, or **Agent**. It records the creation, the signals and issues, the changes of status, owner and due date, the splits, the merges, the expected loss and the notes. An event about an issue or a signal names it, such as by its CVE. A note reads as formatted text, and its **References** list names the runs, work items, decisions and cases it cites. Other events include:
 
 - "Asked the loop to run again", when a person or a supervising run asks the CTEM loop to work the case again, such as after an approved re-scope.
-- "Asked for evidence", "Evidence received" and "Evidence request closed", with "Case closed by the platform" when the case closing ended the request. The **Evidence requests** of **Scoping** read the same.
+- "Asked for evidence", "Evidence received" and "Evidence request closed", with "Case closed by the platform" when the case closing ended the request. The **Evidence requests** of **Decisions** read the same.
 - On a post-quantum case, "Compliance deadline at risk" or "Compliance deadline overdue", with the requirement, its deadline and the endpoints that still owe it.
 
 If a link opens **Case not found**, the case does not exist, or none of its issues or signals is visible to you.
@@ -354,6 +389,8 @@ XTM One keeps the reference of the old ticket on the case, but no longer syncs i
 ## Let agents update cases
 
 This requires the Enterprise Edition with AI switched on. The built-in agents **Loop Orchestrator**, **Vuln Orchestrator**, **Remediation Coordinator** and **CTEM Mobilization Analyst** work on cases from the [chat](/xtm-one/use/chat/) or in their runs. They list and read cases, split, merge and update several at once. They change the owner, the due date, a note or the status, record tickets and validations, and decide the remediation.
+
+An agent note that says the case waits for a person is refused until the decision card of that wait exists.
 
 An agent can also rename a case whose title no longer fits, such as a patch title that names one device of many. The new title holds at most 200 characters and comes with a reason, and the **History** records the change with that reason. The open decisions of the case take the new title.
 

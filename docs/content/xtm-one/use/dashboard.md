@@ -99,7 +99,7 @@ When a case of a CTEM fleet closes, the CTEM loop fleet writes again the assessm
 - a new or re-scored exposure changes **Discovery** and **Prioritization**, and a new asset changes **Scoping**;
 - a test run changes **Validation**, and a fix, a ticket or a rule deployed changes **Remediation**.
 
-The analysts of **Validation** and **Remediation** read the case themselves first, and state it as of that read. What the case records, such as a run or a decision, wins over what they were told of it.
+The analyst of each of these stages reads the case itself first, and states it as of that read. What the case records, such as a run or a decision, wins over what they were told of it.
 
 A refresh of the stage assessment can fail on your access to a module: OpenCTI or OpenAEV refused your account while it read the stage, and it could not score it. The stage page then keeps the earlier assessment, without **Out of date**, and a line above it says why:
 
@@ -123,7 +123,13 @@ The last column, **Governance & Risk**, sets your exposure posture against its t
 
 The **Exposure Briefing Analyst** is a member of the CTEM loop fleet. While an administrator has paused that fleet, or turned the agent off, no new briefing is written, neither on your visit nor with **Generate my briefing**: the briefing on screen stays as it is, and no error shows. **Resume**, on the fleet's page, lets it write again: see [Run agents as a team with fleets](/xtm-one/build/fleets/#switch-its-automations-on).
 
-The analyst also reads the open cases you can see, the highest priority first, with the validations of up to five of them. A conclusive validation of a case outweighs the OpenAEV expectation score of the same simulation or asset. When OpenAEV scored a check as a success and a case citing that simulation holds a failed validation, the briefing reports the exposure the case recorded. It adds a **CTEM case** finding that names the conflict and links to the case. When a source cannot be read, the summary ends by naming it, and a finding of an earlier briefing from that source reads "not re-checked".
+The analyst also reads the open cases you can see, the highest priority first, with the validations of up to five of them. A conclusive validation of a case outweighs the OpenAEV expectation score of the same simulation or asset. When OpenAEV scored a check as a success and a case citing that simulation holds a failed validation, the briefing reports the exposure the case recorded. It adds a **CTEM case** finding that names the conflict and links to the case. When a source cannot be read, the summary ends by naming it, and a finding of an earlier briefing from that source reads "not re-checked". A module that refused your account, with a 401 or a 403 answer, counts as a source not read: the briefing never claims it read that module in full.
+
+The briefing's figures are yours, read with your own accounts in OpenCTI and OpenAEV. An empty read says what you can see, such as "no scenarios visible to you", never that the organization has none, and the briefing recommends no "first" scenario from it. The case figures come from a view of the cases that XTM One keeps for each reader:
+
+- When that view is out of date or partial, the briefing names the CTEM cases among the sources it could not read, with the view's age, such as "case view 58 hours old".
+- A case it cites is then read again, or its figures read "as of 58 hours ago". A partial count reads as a minimum.
+- XTM One never hands the analyst a view of the cases older than an hour: past that, it waits a moment for a new view, else gives a partial count that leaves out the cases it could not judge.
 
 While the organization profile was never saved, your briefing says **This briefing is generic**: the analyst cannot rank findings by your sector, regions, primary assets or software. An administrator gets **Set up organization context**, then generates the briefing again; anyone else reads that an administrator can set it up. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
 

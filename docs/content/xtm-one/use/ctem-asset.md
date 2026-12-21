@@ -40,7 +40,7 @@ The **CTEM owner** of an asset is an account or a team of XTM One: the one that 
 
 | Origin | The CTEM owner is |
 | --- | --- |
-| **Set on the asset** | The owner an administrator chose for this asset. |
+| **Set on the asset** | The owner an administrator chose for this asset, or the owner a source such as ServiceNow names, when that name is the email of an active account or the name of a team. A sync never replaces an administrator's choice. |
 | **Inherited from** a group | The CTEM owner of the asset group of the asset. In two owned groups, the smallest one wins, the one with the fewest assets. |
 | **Default case owner** | The default case owner of the platform, when neither the asset nor its groups have a CTEM owner. |
 
@@ -63,7 +63,7 @@ Two other people can be named on an asset, for information only: neither routes 
 | Fact | Who it is | Where it comes from |
 | --- | --- | --- |
 | **Asset owner** | The person or group accountable for the asset. | The **Asset owner** field of the asset's form, a CSV import, or a source that names one, such as OpenCRQ. A name an administrator types wins over a synced one. |
-| **Device user** | The person who uses the device. | An endpoint manager or an EDR: Microsoft Intune, Tanium, Microsoft Defender, CrowdStrike or SentinelOne. When several report one, the endpoint manager's wins. |
+| **Device user** | The person who uses the device. | Microsoft Intune or Microsoft Defender for Endpoint, when their sync has **Device user** on, or a CSV import. When Intune and Defender both report one, Intune's wins. |
 
 When the name matches a user or a group of your directory that the inventory holds, such as an Entra ID user, the fact links to the page of that identity, with "Account inactive" when its account is disabled or inactive. Otherwise, the name shows as the source sent it. The CTEM agents read both facts.
 
@@ -101,6 +101,7 @@ Click a row to open the page of the finding, a link you can share. Its header gi
 The **Software** section lists what runs on the asset, 25 rows per page: each **Software** with its **Version**, the component it is **Bundled in**, its **Sources** and when it was **Last seen**. **Version** reads **Unknown** when no source knows it. Click a row to open the page of the software.
 
 - A software reads under its readable name. When a source reported it under a raw vendor and product name, hover the name to read "Reported by the source as" that name.
+- A name that ends with its version after the word `version`, as Intune reports some Windows apps, reads as the product alone: `Ollama version 0.40.21` reads `Ollama`, and every version of it is one software. When the source gives no version of its own, the one in the name stands in. Hover the name to read the name the source reported.
 - The search box finds a software among all the rows of the asset, and the count then reads how many match, such as "3 of 120".
 - A software entered by hand has a trash icon, **Remove from this asset**, for administrators. See [Add software by hand](#add-software-by-hand).
 

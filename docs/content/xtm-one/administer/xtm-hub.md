@@ -50,7 +50,7 @@ When the browser blocks the window, XTM One says **The browser blocked the XTM H
 | The home dashboard | The XTM Hub pill of the overview, beside OpenCTI's, OpenAEV's and OpenCRQ's, gives the registration's health and opens the XTM Hub: see [Read the home dashboard](/xtm-one/use/dashboard/). |
 | :menu[Administration > Audit logs] | Each registration, each check that changed the status, and each registration forgotten, as `xtm_hub_registration`. |
 
-The registration gives no agent access to the XTM Hub. For agents to search the XTM Hub's public catalog, connect the XTM Hub integration: it needs no token. A personal XTM Hub API token adds the libraries its user reaches, private ones included, your organization's registered platforms and the download of resources; a read and write token adds publishing. See [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
+The registration gives no agent access to the XTM Hub. For agents to search the XTM Hub's public catalog, connect the XTM Hub integration: it needs no token. A personal XTM Hub API token adds the libraries its user reaches, private ones included, your organization's registered platforms and the download of resources; a read and write token adds publishing. An agent can narrow a search to the resources made for a module version, and it publishes a resource with the version it was made for. Both take two or three numbers, date-based versions such as `3.261216.0` for OpenAEV or `7.261210.0` for OpenCTI included. See [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
 
 ## Keep the registration alive
 
