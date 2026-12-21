@@ -18,7 +18,7 @@ This page moves XTM One to a new version. XTM One migrates its database on its o
 ## What happens during an upgrade
 
 - **The platform migrates.** The first `xtm-one` process to start on the new version applies the migrations of the database, then creates or updates the built-in agents and content. Other processes and replicas wait for it, and run the steps that are left. `/api/health/ready` answers 503 until the start is complete. From 1.261215.0, you can also apply the migrations before the restart, as [Run the migrations before XTM One restarts](#run-the-migrations-before-xtm-one-restarts) describes.
-- **The worker waits, then resumes a few runs at a time.** `xtm-one-worker` waits for the migrations before it takes jobs. xtm-docker starts it once `xtm-one` is healthy. For the first 120 seconds after it starts (`WORKER_CLAIM_RAMP_SECONDS`), the worker claims one agent run, then more as time passes: the runs the previous worker left resume a few at a time, not all at once.
+- **The worker waits, then resumes a few runs at a time.** `xtm-one-worker` waits for the migrations before it takes jobs. xtm-docker starts it once `xtm-one` is healthy. For the first 120 seconds after it starts (`WORKER_CLAIM_RAMP_SECONDS`), the worker claims one run of each kind at a time, such as an assignment or a Video Studio render, then more as time passes: the runs the previous worker left resume a few at a time, not all at once.
 - **One-time repairs run.** After the start, the worker runs each repair of the CTEM data that the new version brings, once, on one replica at a time. Expect a burst of case notes and refreshed decision cards on the first start: see [One-time repairs at the first start](#one-time-repairs-at-the-first-start).
 - **No step back.** A migration can change the schema in a way the previous version does not read. To go back, restore the database and the bucket from before the upgrade: see [Roll back](#roll-back).
 - **Same version on both containers.** Run `xtmone/platform` and `xtmone/worker` at the same tag.
@@ -96,13 +96,13 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
    `ls -lh backup/xtm_one.dump` shows a file that is not empty.
    :::
 
-2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261221.0`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
+2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261221.1`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
 
    :::verify
    ```bash
    docker compose config --images | grep -E '^(docker\.io/)?xtmone/'
    ```
-   It prints `docker.io/xtmone/platform:1.261221.0` and `docker.io/xtmone/worker:1.261221.0`.
+   It prints `docker.io/xtmone/platform:1.261221.1` and `docker.io/xtmone/worker:1.261221.1`.
    :::
 
 3. Download the images and restart XTM One.
@@ -181,7 +181,7 @@ docker compose logs xtm-one-worker | grep -E "CTEM .*repair"
 
 ### Repairs of 1.261220.1
 
-XTM One 1.261221.0 brings no new repair: from 1.261220.1, no repair runs again, and from an earlier version, the repairs of this section run at the first start. XTM One 1.261220.1 brings twelve new repairs, and runs `ctem-gate-answer-repair` again with new rules. From an earlier version, the repairs of the versions you skip run in the same start, as [Repairs of 1.261216.1](#repairs-of-1-261216-1) and [Repairs of 1.261215](#repairs-of-1-261215) describe: a repair that two of these versions change runs once, with the rules of the new one. In the order they run:
+XTM One 1.261221.0 and 1.261221.1 bring no new repair: from 1.261220.1, no repair runs again, and from an earlier version, the repairs of this section run at the first start. XTM One 1.261220.1 brings twelve new repairs, and runs `ctem-gate-answer-repair` again with new rules. From an earlier version, the repairs of the versions you skip run in the same start, as [Repairs of 1.261216.1](#repairs-of-1-261216-1) and [Repairs of 1.261215](#repairs-of-1-261215) describe: a repair that two of these versions change runs once, with the rules of the new one. In the order they run:
 
 | Repair | What it changes |
 | --- | --- |
@@ -277,7 +277,7 @@ An XTM One whose `PLATFORM_REGISTRATION_TOKEN` is `xtm-default-registration-toke
 :::
 
 :::example[Upgrade XTM One at Grand Meridian Hotels]
-On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261221.0`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
+On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261221.1`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
 
 ```nginx
 http2 on;
@@ -288,7 +288,7 @@ After `sudo nginx -t` and `sudo systemctl reload nginx`, the `curl` check prints
 ```bash
 OPENCTI_VERSION=7.261210.0
 OPENAEV_VERSION=3.261216.0
-XTM_ONE_VERSION=1.261221.0
+XTM_ONE_VERSION=1.261221.1
 OPENCRQ_VERSION=0.261216.0
 ```
 

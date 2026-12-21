@@ -58,7 +58,7 @@ The **Execution** tab follows the run, with a menu on the right:
 ::screenshot{id=openaev-simulations-mails alt="The Mails menu of the Execution tab: the inject Call the crisis cell to the bridge, sent to three persons, with its five mails, the three sent and the two replies of the crisis cell."}
 
 :::warning
-**Reset** deletes the results of the simulation: inject statuses, expectations, lessons learned answers, and its files. Its findings stay in :menu[Findings] with their dates, but leave its **Findings** tab until a new run finds them again. **Stop** keeps the results collected so far; on an [autonomous run](/openaev/use/attack-chaining/autonomous/), it also removes the injects that never started. To keep a run's results and run it again, launch a new simulation from the scenario instead.
+**Reset** deletes the results of the simulation: inject statuses, expectations, lessons learned answers, and its files. On a chained simulation, it also deletes its run and all its actions. Its findings stay in :menu[Findings] with their dates, but leave its **Findings** tab until a new run finds them again. **Stop** keeps the results collected so far; on an [autonomous run](/openaev/use/attack-chaining/autonomous/), it also removes the injects that never started. To keep a run's results and run it again, launch a new simulation from the scenario instead.
 :::
 
 ### Count the mails of a simulation
@@ -72,7 +72,7 @@ The **Distribution view** of the **Mails** menu counts the mails OpenAEV read fo
 The **Overview** tab has up to four parts:
 
 - **Information**: the fields of the simulation and its scenario.
-- **Results**: a gauge for each axis the injects expect, among **Prevention**, **Detection**, **Logging**, **Vulnerability** and **Human response**; greyed sample gauges until the simulation has an expectation. Each gauge reads its **Resilience**: the share of all its expectations that succeeded, pending ones included, so the figure rises while successes come in. Under the ring, the gauge counts its **Success**, **Partial**, **Failed** and **Pending** expectations. Its color goes from red below 25 to green from 75, and stays grey while every expectation is pending.
+- **Results**: a gauge for each axis the injects expect, among **Prevention**, **Detection**, **Logging**, **Vulnerability** and **Human response**; greyed sample gauges until the simulation has an expectation. Each gauge reads its **Resilience**: the share of all its expectations that succeeded, pending ones included, so the figure rises while successes come in. Under the ring, the gauge counts its **Success**, **Partial**, **Failed** and **Pending** expectations, only those it has. The **Human response** gauge counts a partial answer as **Pending**. A gauge's color goes from red below 25 to green from 75, and stays grey while every expectation is pending.
 - **Kill chain results**, when the injects carry attack patterns: the techniques of the injects on the matrix, colored by their results.
 - **Injects results**, once the simulation has started: each inject with its targets and its results; click one to open its details, its execution traces and what each security platform saw. See [Inject results](/openaev/use/injects/results/).
 

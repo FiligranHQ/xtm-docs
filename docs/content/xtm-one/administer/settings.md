@@ -79,7 +79,7 @@ What Microsoft Entra sends:
 | `active` (the default mapping) | Whether the account is active or deactivated |
 | `displayName`, `jobTitle`, `department` | The full name, the title and the department |
 
-The other attributes (phone numbers, addresses, manager) are accepted and ignored. When Entra creates a person whose email already has an account, created by single sign-on or by an administrator, XTM One links that account instead of creating a second one, and the **Users** list then shows the account comes from SCIM. To provision groups, turn on the group mappings in Entra: SCIM then only removes the members it added itself, never one an administrator or the SAML group sync added.
+The other attributes (phone numbers, addresses, manager) are accepted and ignored. When Entra creates a person whose email already has an account, created by single sign-on or by an administrator, XTM One links that account instead of creating a second one, and the **Users** list then shows the account comes from SCIM. To provision groups, turn on the group mappings in Entra: when it changes a group's members, SCIM only removes the members it added itself, never one an administrator or the SAML group sync added. A group Entra creates under the name of an existing group is linked to it, and when Entra deletes that group, XTM One deletes it, with all its memberships, whoever added them.
 
 When Entra disables, unassigns or deletes a person, XTM One deactivates the account at once, as **Disable** does on the person's page: sign-in is refused, the personal API keys are revoked, the runs stop, the private agents are disabled, the person's own credentials on integrations are deleted and their private integrations disconnected, and what the person shared moves to an administrator. The account itself is not deleted: a deletion in Entra also shows **Removed by the identity provider**. Reactivating the person in Entra gives back the agents and assignments that nobody marked in **Deactivation review** and that the administrator still holds. The revoked API keys, the deleted credentials and the stopped runs do not come back. See [How access works in XTM One](/xtm-one/concepts/access/).
 
@@ -198,6 +198,8 @@ Three choices on a provider card matter for governance:
 - **Without a gateway and without a model you pick**, the card reads **Provider defaults**: failover tries the default models of the other configured providers.
 - **A model you pick** wins over the gateway's, and so does one set by `DEFAULT_FALLBACK_MODEL`, which shows the **Env** badge.
 
+XTM One shapes each request to the model it calls. Claude Opus 5.6 (`claude-opus-5-6`) and Claude Sonnet 5.6 (`claude-sonnet-5-6`) run on the Claude API and on Amazon Bedrock, through a `global.` profile or a regional one. Both models always think, and XTM One sends them no temperature: the temperature an agent sets does not apply to them. When one of them declines a request that another model may answer, such as a cyber security request, XTM One asks the same provider again, before the **Fallback Model**: Claude Opus 4.8 for Opus 5.6, and Claude Sonnet 5.5, then Opus 4.8, for Sonnet 5.6. A model that provider does not serve is skipped.
+
 A model its provider is retiring carries a warning in the model pickers of Settings and of an agent's configuration. Its row reads "Retires on {date}, replaced by {replacement}", or "Retires on {date}", "Being retired, replaced by {replacement}" or "Being retired by its provider" when the provider gives less. Once picked, the field reads the model followed by ", retires on" and the date, or ", being retired". The **Fallback Model**, **Image Generation** and **Speech Generation** cards carry the same warning under the model they show, and the fallback line of **Image Generation**, **Speech Generation** and **Music Generation** reads "Fallback retires on {date}, replaced by {replacement}", "Fallback retires on {date}", "Fallback being retired, replaced by {replacement}" or "Fallback being retired by its provider". Only the Filigran AI Gateway reports retirements, dated in UTC; a gateway that does not answer within 3 seconds leaves the picker without its warnings. Move the default models, the fallbacks and the agents off a retiring model before its date.
 
 When every chat provider is configured but offers no model, the section says so: "The configured LLM providers offer no model". Agents and the features that call a model wait until one does. For a provider set by environment variables, it names the `LLM_PROVIDER_<NAME>_MODELS` variable to set before a restart, or `LLM_PROVIDER_MODELS_EDITABLE=true` to choose its models here; otherwise, select models on a provider of the section. See [AI providers](/reference/xtm-one/configuration/#ai-providers).
@@ -274,6 +276,19 @@ A change to the two switches applies within seconds, to the traces written from 
 The card cannot be changed while AI is switched off. See [Language models](/deploy/configure/xtm-one/#language-models) for the network access it needs.
 
 **Reprice $0 traces**, in the same section, gives a cost to the traces whose model had no price when they ran. It runs in the background, and the card waits for it: **Sync now** and the field are disabled until the section reads **Traces repriced** or **Trace repricing failed**. See [Follow what agents do and what they cost](/xtm-one/administer/observability/).
+
+**Manage model prices**, in the same section, opens **Model prices**: one row per provider and model id, with its input, output, cache read and cache write prices in US dollars per million tokens. A row marked **Seed** comes from the price list XTM One ships. XTM One applies that list again at every start while AI is switched on, and **Sync detected seed** applies it at once. **New row** adds a row of your own, marked **Custom**: costs use it before the shipped price of the same model, and no start or sync changes it. A **Seed** row you edit keeps its badge, so the next start puts the shipped price back.
+
+The shipped list prices Claude Opus 5.6 and Claude Sonnet 5.6 on the Claude API (provider `anthropic`) and on Amazon Bedrock (provider `bedrock`), in US dollars per million tokens:
+
+| Model | Input | Output | Cache read | Cache write |
+| --- | --- | --- | --- | --- |
+| `claude-opus-5-6`, and `global.anthropic.claude-opus-5-6` on Bedrock | 4 | 20 | 0.20 | 5 |
+| `anthropic.claude-opus-5-6` on Bedrock, regional, such as `eu.anthropic.claude-opus-5-6` | 4.40 | 22 | 0.22 | 5.50 |
+| `claude-sonnet-5-6`, and `global.anthropic.claude-sonnet-5-6` on Bedrock | 2 | 10 | 0.10 | 2.50 |
+| `anthropic.claude-sonnet-5-6` on Bedrock, regional | 2.20 | 11 | 0.11 | 2.75 |
+
+The cache read of Claude Sonnet 5.5 is now 0.10 per million tokens on the Claude API and on Bedrock `global.`, and 0.11 on Bedrock regional, half the former price. The traces already priced keep their cost: **Reprice $0 traces** only prices the traces that have none.
 
 **Storage & retention** (`/settings/usage/storage`) decides how long each category of stored file is kept. Its table shows, per category, how many files and how much space it holds today, and in **Last sweep** how many files the last sweep deleted:
 

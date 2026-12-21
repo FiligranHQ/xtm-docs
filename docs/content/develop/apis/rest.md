@@ -140,7 +140,8 @@ XTM One answers an error with a JSON body whose `detail` says why.
 
 | Code | Meaning |
 | --- | --- |
-| `400` | The input is refused, and `detail` says why |
+| `422` | The body or a parameter does not match the route's schema: `detail` lists each field at fault, with its location and the reason |
+| `400` | XTM One read the value and refuses it, and `detail` says why |
 | `401` | No key, or a revoked or expired one, or a deactivated user |
 | `403` | The key does not cover this surface or method, or the user lacks the permission |
 | `429` | The key or its user reached a rate limit or a quota |

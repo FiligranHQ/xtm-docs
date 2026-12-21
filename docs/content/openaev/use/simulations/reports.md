@@ -58,7 +58,7 @@ A report turns the results of OpenAEV into a document for people who never open 
 
    ::screenshot{id=openaev-reports-modules alt="The Modules step of Create a report: every module checked but Attack paths and Custom content, each with its description, and below them the Report structure with a Custom title (optional) for each section."}
 
-5. Click **Next**. On **Branding**, choose the **Theme**, the six colors and the **Logo (defaults to the platform logo)**. **Reset to platform defaults** goes back to the platform's theme.
+5. Click **Next**. On **Branding**, choose the **Theme**, the six colors and the **Logo (defaults to the platform logo)**. **Reset to platform defaults** puts the six colors back to the platform's colors for the **Theme** chosen; switching the **Theme** does it too.
 6. Click **Next**. On **Schedule**, turn on **Generate this report on a schedule** to add a first schedule now, or leave it off.
 7. Click **Create**.
 
@@ -70,11 +70,11 @@ The report opens on its **Preview** tab: the report as it will print, page by pa
 
 ## Generate it
 
-- **Generate now**, in the header, generates it in its default format; the arrow next to it, **Choose format**, offers the other one. The generation runs in the background, then **Download latest generation** downloads it.
-- The **Generations** tab lists every generation with its status, format, **Trigger**, **Manual** or scheduled, and dates. Download any of them: each one keeps the data of the moment it was generated.
+- **Generate now**, in the header, generates it in its default format, shown on the button; the arrow next to it, **Choose format**, offers **Generate PDF** and **Generate HTML**. The generation runs in the background, then **Download latest generation** downloads it.
+- The **Generations** tab lists every generation, newest first, with its status, format, **Trigger**, **Manual** or **Scheduled**, and dates. Click one that succeeded to download it: each one keeps the data of the moment it was generated.
 ::screenshot{id=openaev-reports-generations alt="The Generations tab of the report: one generation, Success, in PDF, triggered Manual, created and completed on April 12, 2026, with the download button in the header."}
 
-- On a scenario, a simulation, an atomic test, an endpoint, an asset group, a person or a team, the **Reports** button of the header lists the reports on it. **Generate report** creates one at once, named after the entity, in PDF over the last 30 days, when none exists yet.
+- On a scenario, a simulation, an atomic test, an endpoint, an asset group, a person or a team, the **Reports** button of the header lists its five most recently updated reports; **Browse all** opens the list of every report. **Generate report** generates the most recently updated one in its default format. When none exists yet, it creates one named after the entity, in PDF over the last 30 days, and generates it.
 
 ## Send it on a schedule
 

@@ -85,7 +85,7 @@ Raise **Inject execution threshold** when injects need more time, such as an Nma
 
 Lower **Jobs per agent poll** to spare busy endpoints, and raise it to run large simulations faster. An agent that **Agent queue threshold** skips gets the **AGENT_OVERLOADED** status (see [Inject status](/openaev/use/injects/status/)).
 
-**Agent auto-update** needs an Enterprise Edition license. With it, turn the switch off to keep agents on their version: the platform stops sending them upgrade jobs. Without it, the switch shows off and cannot change, yet agents always upgrade with the platform.
+**Agent auto-update** needs an Enterprise Edition license. With it, turn the switch off to keep agents on their version: the platform stops sending them upgrade jobs. Without it, the switch shows off and cannot change, and the platform ignores it: agents upgrade with the platform. Either way, an agent installed in a folder or as a service whose name is not a plain path or name gets no upgrade job, and the platform log warns `Upgrade job not created for agent`.
 
 **Default value** under a field means that nobody set it: it keeps the default of the platform configuration. A valid value set by an environment variable wins over the screen: its field shows an `env` marker and cannot change. A value out of the field's range, not a whole number, or other than `true` or `false` for **Agent auto-update** is ignored, with a warning in the platform log: the field keeps its value and stays editable. Hover the marker to read the name of the variable. Setting the key in `application.properties` changes the default only, which the screen can still override.
 

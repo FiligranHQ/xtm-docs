@@ -47,10 +47,10 @@ Elasticsearch needs more memory map areas than Linux allows by default. Elastics
    sudo sysctl -w vm.max_map_count=1048576
    ```
 
-3. Keep it after a restart.
+3. Keep it after a restart in a file of `/etc/sysctl.d`, as [Install with Docker Compose](/deploy/install/docker-compose/#prepare-the-host) does.
 
    ```bash
-   echo "vm.max_map_count=1048576" | sudo tee -a /etc/sysctl.conf
+   echo 'vm.max_map_count=1048576' | sudo tee /etc/sysctl.d/99-xtm-elasticsearch.conf
    ```
 
    :::verify
@@ -83,7 +83,7 @@ xtm-docker already sets these. Set them yourself when you run the services anoth
 | --- | --- | --- |
 | Elasticsearch | `thread_pool.search.queue_size=5000` | Filigran recommends it for OpenCTI on a new installation |
 | RabbitMQ | `max_message_size = 536870912` and `consumer_timeout = 86400000` in `rabbitmq.conf` | Filigran recommends them for OpenCTI on a new installation |
-| PostgreSQL | `max_connections=200` | OpenAEV opens up to 20 connections, XTM One up to 40 per process over its two web workers and its worker, plus 40 per child process the worker starts (with `BACKGROUND_WORK_PROCESS=auto`, the default: under a CPU limit of 2 CPUs or more, and no memory limit or one of 1.5 GiB or more; with `on`: always), and OpenCRQ about 50 at peak: more than the default of 100 |
+| PostgreSQL | `max_connections=200` | OpenAEV opens up to 20 connections, XTM One up to 40 per process over its two web workers and its worker, plus 40 per child process the worker starts (with `BACKGROUND_WORK_PROCESS=auto`, the default: under a CPU limit above 1 CPU (XTM One rounds it up: 1.5 counts as 2) on a host with 2 CPUs or more, and no memory limit or one of 1.5 GiB or more; with `on`: always), and OpenCRQ about 50 at peak: more than the default of 100 |
 | PostgreSQL | The `vector` extension in the `xtm_one` database, created by a superuser | pgvector is not a trusted extension, and the XTM One role is not a superuser. In xtm-docker, `xtm-one-db-init` creates it |
 | PostgreSQL in a container | At least 1 GB of shared memory: `shm_size: 1gb` in Docker Compose, a memory `emptyDir` on Kubernetes | Parallel queries pass their rows through `/dev/shm`: with the 64 MB a container gets by default, the large queries of OpenCRQ fail with `could not resize shared memory segment`. See [Configure OpenCRQ](/deploy/configure/opencrq/#database) |
 

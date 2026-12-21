@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "1.261221.0",
-  "source": "XTM-One-Platform/xtm-one@fa52112: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "version": "1.261221.1",
+  "source": "XTM-One-Platform/xtm-one@df2441a: backend/app/core/config.py, docs/docs/deployment/configuration.md",
   "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations** (or declared by the deployment in `XTM_INTEGRATIONS`), and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [

@@ -128,6 +128,8 @@ When the loop is on, **The CTEM loop is set up** offers **Send a test signal**, 
 
 Once the loop is on, it reminds the person a gate still waits on, each time its next check of the case falls due. It adds one note on the decision, naming it and its SLA, which the person reads on the decision card. A decision that one of the loop's desks owns gets that note through the desk's automation "Gate reminder". The desks are the **PIR Desk Orchestrator**, the **Detection Orchestrator** and the **Risk Desk Orchestrator**. This automation writes nothing on a decision already answered, done or cancelled, and never answers one. When the desk has no automation on to take the reminder, the loop cancels it. The loop's work item for the case then notes that it could not hand the reminder over, naming the decision and the person waited on. On a loop already on, a desk's "Gate reminder" follows one of its automations. It is on, as the same user, when "PIR match created", "Simulation finished" or "Weekly investment review" is on.
 
+The CTEM loop also goes on by itself when a step it held behind another work item is free again. A hold lifted, another member's decision done, or a gate or blocker cancelled sets the loop's work item back from blocked to open, with no person's answer. The automation "Work item released" of the **Loop Orchestrator** then takes the item. Its run claims it, and carries out the step it holds, or completes it with why it no longer applies, such as a case already closed. A validation launch first checks the case's validations and the scenario's last run, so it never launches twice. A step that cannot finish yet keeps the item blocked, with its reason. The items of one case run one at a time; those of up to 5 cases run side by side. A person's answer stays with the automation "Gate answered", and the re-test items with their own inbox. On a loop already on, "Work item released" follows "Case opened or reopened": after the upgrade, it is on, as the same user, when that automation is on.
+
 ### Start the setup over
 
 A fleet still being built can read **Paused** or **Partially on** after a few tries. To start over, ask the assistant of **Modify with AI** to set the fleet back to not set up. It says how many automations it would switch off, and acts only once you confirm. Every automation is then off and the fleet reads **Not set up** again, but nothing is deleted: **Enable fleet** switches them back on. The runs already started finish, and an automation an emergency stop holds stays as it is. The same people as for **Pause all** may do it: on a built-in fleet, an administrator only.
@@ -162,7 +164,7 @@ The Ticketing capability is not chosen on this card: it follows the ticketing ta
 The **Device management** capability, for the configuration and compliance policies of a workstation fix, such as Intune, is bound read-only: the members read the policies, and the tools that would change one are withheld from them. Removing the integration from a member removes the mark. To let a member push a policy, make the integration writable on it by asking the General Assistant in the chat, as for any [read-only integration](/xtm-one/build/agents/#give-it-only-the-opencti-tools-it-needs).
 
 :::steps
-1. In a capability's row, open **Choose an integration** and pick one integration, or several: Jira and ServiceNow for ticketing, for example. A built-in option, such as **XTM One inventory (built in)**, comes first when XTM One has one.
+1. In a capability's row, open **Choose an integration** and pick one integration, or several: two EDR integrations, for example. A built-in option, such as **XTM One inventory (built in)**, comes first when XTM One has one.
 2. When no integration of that kind exists yet, click **Connect one** to add it.
 3. Expand the row to see its members, each with its own choice. Pick another integration for a member: its row reads **Custom**, and **Reset to fleet choice** gives it the fleet's choice back.
 :::
@@ -180,9 +182,9 @@ On **Approval**, **Human approval** sets which of the fleet's actions wait for a
 | **Full human gates** | Every action the tab lists waits for approval, whatever its impact. Drafts and reads need none. The level of every fleet created with **New fleet**, and the level the built-in fleets ship with. |
 | **Medium** | Low-impact writes run without approval; launches and deployments still wait. |
 | **Low** | Only destructive actions and actions on production assets wait. |
-| **Full autonomous** | Nothing waits for approval. Every action is still logged and reported in **Operations**. |
+| **Full autonomous** | Nothing waits for approval, except two remediations of the CTEM loop: one that rates an OpenCRQ control capability beyond its case, and one whose expected loss is above the organization's **Escalation threshold**, or unknown. Every action is still logged and reported in **Operations**. |
 
-Each action the tab lists is on **Follows the level** until you change its setting. Set to **Always waits**, it waits at every level, **Full autonomous** included; set to **Always runs alone**, it never waits, whatever the level.
+Each action the tab lists is on **Follows the level** until you change its setting. Set to **Always waits**, it waits at every level, **Full autonomous** included; set to **Always runs alone**, it no longer waits for the level. The CTEM loop's remediation decision still waits in some cases. A fix that archives, decommissions or deletes an asset waits at any level but **Full autonomous**. A fix that rates an OpenCRQ control capability beyond its case always waits. One whose expected loss is above the **Escalation threshold**, or unknown, waits too, unless it is a pre-approved runbook: see [Set the risk appetite and costs](/xtm-one/administer/organization-profile/#set-the-risk-appetite-and-costs).
 
 Whoever manages the fleet can make it more supervised; only an administrator makes it more autonomous. To set the level of several fleets at once, select them on the Fleets page and click **Human approval...**.
 
@@ -307,14 +309,14 @@ She clicks **Transfer**, reads in **Before you save** which integrations Camille
 
 ## Move a fleet to another platform
 
-**Export**, under **More actions** on the fleet's page, downloads the fleet and its agents as one file, without any secret. Anyone who sees the fleet exports it, Platform Health's included. **Fleet exported** names the file.
+**Export**, under **More actions** on the fleet's page, downloads the fleet as one file, without any secret. The member agents you manage travel with their configuration, the others as a reference only: the import adopts an agent you manage under that reference, or lists the member under **This platform cannot resolve:**. Anyone who sees the fleet exports it, Platform Health's included. **Fleet exported** names the file.
 
-To create a fleet from that file, on this platform or another one:
+To create or update a fleet from that file, on this platform or another one:
 
 :::steps
 1. In :menu[Orchestration > Fleets], click **Import**.
 2. Click **Pick a fleet file, or drop one here**, and choose the `.json` or `.yaml` file, of 2 MB at most. XTM One checks it and writes nothing yet.
-3. Read the plan: each fleet, workspace, member and agent the import creates, adds, updates or leaves unchanged.
+3. Read the plan: each fleet, workspace, member and agent the import creates, adds, updates, removes or leaves unchanged. On a platform where you already own the fleet, the import updates it and takes out of it the members the file does not list; the agents themselves are kept.
 4. If XTM One lists what **This platform cannot resolve:**, turn on **Import the rest** to import the fleet without those references, and add them later. Turned off, nothing is imported while one is unresolved.
 5. Click **Import**. The fleet's page opens.
 :::

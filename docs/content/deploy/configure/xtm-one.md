@@ -120,7 +120,7 @@ To keep the provider in the configuration of the deployment instead, set its key
 ::screenshot{id=xtm-one-settings-ai-models alt="The Models section of Settings, tab AI and models: the provider set by the deployment carries its Env badge and is active, its model is the default of the agents, and the routing, fallback, embedding and decision models each have their own section."}
 
 :::verify
-Open **Chat** and ask "What can you do?". The **CTEM Assistant**, the default agent of every person, answers in a few seconds. An error that names the provider or the model means the key or the model is wrong.
+Open **Chat** and ask "What can you do?". The **CTEM Assistant**, the default agent of every person who has not chosen another, answers in a few seconds. An error that names the provider or the model means the key or the model is wrong.
 :::
 
 :::example[Bring XTM One into service at Grand Meridian Hotels]

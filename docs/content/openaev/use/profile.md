@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/administration/profile/
 ---
 
-Your profile holds what you decide for yourself in OpenAEV: your name, the theme and language of the interface, the dashboard **Home** opens on, the phone numbers and PGP key injects use when you are a target, your password and email address, and the token your scripts call the API with. Your theme, language and home dashboard are yours alone. Your name, organization, country and mobile phone number also show to the users who read teams and persons. Your notifications have their own page: see [Get notified of score drops and changes](/openaev/configure/notifications/).
+Your profile holds what you decide for yourself in OpenAEV: your name, the theme and language of the interface, the dashboard **Home** opens on, the phone numbers and PGP key injects use when you are a target, your password and email address, and the token your scripts call the API with. Your theme, language and home dashboard are yours alone. Your email address, name, organization, country and mobile phone number also show to the users who read teams and persons. Those who manage teams and persons also see, and can change, your landline number and PGP key. Your notifications have their own page: see [Get notified of score drops and changes](/openaev/configure/notifications/).
 
 ## Before you start
 
@@ -50,7 +50,7 @@ When a scenario targets a team you belong to, injects use the contact details of
 
 - **Phone number (mobile)** receives SMS injects.
 - **Phone number (landline)** is kept with your details.
-- **PGP public key** encrypts the email injects whose **Encrypt this email** switch is on. Without a key, such an inject cannot reach you.
+- **PGP public key** encrypts the **Send individual mails** injects whose **Encrypt this email** switch is on. Without a key, such an inject cannot reach you. An inject that also lists addresses in **Recipients** goes unencrypted to everyone, whatever the switch.
 
 Each phone number has a **Dial code** list next to it. Type a country's name or its code in the list to find it: it shows each country with its code, such as `France (+33)`. Then type the number without the dial code, in digits. OpenAEV saves the two together, such as `+33612345678`. An empty number takes the dial code of your **Country**. When you change the **Country**, a number that has the previous country's code takes the new one. A number typed without a dial code is refused with **Pick a dial code and use digits only**. A number saved before, in another format, stays valid as long as you do not change it.
 
@@ -84,7 +84,7 @@ Until you follow the link, your address does not change. Once you follow it, the
 
 **API access** shows your **Token key**. A script or an integration that calls the OpenAEV API sends it in the `Authorization` header, as `Bearer` followed by the token, and acts with your rights. **API specifications** opens the description of every endpoint.
 
-Click **RENEW** when the token may have leaked, or when someone who knew it leaves: OpenAEV deletes the token and creates a new one at once. Every script that used the old token stops working until you give it the new one.
+Click **RENEW** when the token may have leaked, or when someone who knew it leaves: OpenAEV deletes the token and creates a new one at once. Every script that used the old token stops working until you give it the new one. The default administrator's token comes from the setting `openaev.admin.token`, which the collectors, injectors and other XTM modules of the reference deployment use. To replace that token, change the setting and restart OpenAEV: each start sets the token back to the configured one.
 
 :::example[Point a reporting script at OpenAEV]
 The validation engineer of Grand Meridian Hotels sets **Country** to `France`: the **Dial code** of **Phone number (mobile)** shows `+33`. They type `612345678` and click **Update** in **Profile**: the SMS injects of the simulations that target their team reach `+33612345678`. In **User Experience**, they set **Language** to French, **Theme** to **Dark**, and **Home dashboard** to `Velvet Harbor replay`, then click **Update**. For the weekly report to Hélène Marchetti, the CISO, a script reads the simulations through the API, with the token stored in the variable `OPENAEV_TOKEN` of the script's vault:
@@ -95,7 +95,7 @@ curl -s https://openaev.example.com/api/exercises \
   -H "Content-Type: application/json"
 ```
 
-When the engineer leaves the team in March 2026, their successor clicks **RENEW** in their own profile and gives the script the new token: the script runs with the rights of the person who owns the token.
+When the engineer leaves the team in March 2026, their successor gives the script the **Token key** of their own profile: the script runs with the rights of the person who owns the token. The departed engineer's token keeps working until a platform administrator deletes their account.
 :::
 
 :::xtm-one[Use OpenAEV from an AI client]
