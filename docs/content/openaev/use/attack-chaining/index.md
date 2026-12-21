@@ -29,11 +29,11 @@ You choose the type when you create the scenario, or a simulation without a scen
 
 Chained scenarios and simulations require the Enterprise Edition: without it, the **Chained scenario** card shows an **EE** chip and opens the Enterprise Edition dialog. See [Editions](/start/editions/).
 
-::screenshot{id=openaev-attack-chaining-overview alt="The chained scenario Velvet Harbor path - front desk to booking database, not run yet: its tabs Overview, Scope, Logic, Attack Path, Execution, Findings, Graph and Statistics, and the Normal and Autonomous launch buttons."}
+::screenshot{id=openaev-attack-chaining-overview alt="The chained scenario Velvet Harbor path - front desk to booking database, not run yet: its tabs Overview, Scope, Logic, Attack Path, Execution, Findings, Graph and Statistics, the Normal and Autonomous launch buttons, and the button that counts what to fix before launch."}
 
 ## How a run unfolds
 
-When you launch a chained scenario, OpenAEV creates a simulation and starts its run:
+A chained scenario launches from **Normal** in its header, or the play icon **Launch now** while it is scheduled. Both open the launch check, a drawer that lists what blocks the launch, such as a scope that is missing, and what may make actions fail, each with its fix. **Launch now** (**Launch anyway** when a check may make actions fail) then creates a simulation and starts its run:
 
 1. The entries of the allow list and the scope variables become the first values of the run: the IP addresses, subnets, domains and endpoints the run may use.
 2. The actions that wait on no event start on the targets of the allow list: its endpoints, and for an action without a payload, such as a scan, its IP addresses, subnets and domains too. An action aimed at people, such as an email, goes to the teams and persons of the allow list, and only to those who are members of the scenario's tenant.
@@ -49,11 +49,29 @@ A launched simulation keeps the logic and the scope it started with: its **Logic
 
 | Safeguard | What it does |
 | --- | --- |
-| **Allow list** | A chained scenario cannot be launched without one, nor when its allow list lacks the kind of target its actions rely on: endpoints, asset groups, IP addresses, subnets or domains for an action on endpoints, teams or persons for an email. The launch button then stays disabled with **A chained scenario requires a defined scope.** A discovered IP address, domain or endpoint feeds the next steps only when the allow list allows it. The allow list restricts only the kinds it names: with no IP address or subnet it does not restrict discovered IP addresses, with no domain it does not restrict discovered domains, and with no endpoint it does not restrict discovered endpoints. Add what you allow of each kind, or deny what you don't |
+| **Allow list** | A chained scenario cannot be launched without one, nor when its allow list lacks the kind of target its actions rely on: endpoints, asset groups, IP addresses, subnets or domains for an action on endpoints, teams or persons for an email. The launch button then stays disabled with **A chained scenario requires a defined scope.**, and the header's **1 to fix before launch** opens the launch check on **Scope definition is required**. A discovered IP address, domain or endpoint feeds the next steps only when the allow list allows it. The allow list restricts only the kinds it names: with no IP address or subnet it does not restrict discovered IP addresses, with no domain it does not restrict discovered domains, and with no endpoint it does not restrict discovered endpoints. Add what you allow of each kind, or deny what you don't |
 | **Deny list** | Takes priority over the allow list: a target in both is never reached |
 | **Simulation time out** | Ends the run after a total duration, one hour for a new scenario. Paused time does not count |
 | **Simulation rate limit** | Caps how many injects start in a time window, to model a slow attacker or stay under a lockout threshold |
 | **Read-only logic once launched** | What ran stays the record of what ran |
+
+## Install a chained scenario from the catalogue
+
+The Filigran catalogue offers chained scenarios ready to run, in the **Available** tab of :menu[Scenarios]: filter **Type** on **Chained**. A chained scenario of the catalogue comes with its logic, but not with your targets, so you choose its scope when you install it. Installing takes **Manage assessment**; the card's **Launch** button, which installs and launches, also takes **Launch assessment**.
+
+1. On the card of the chained scenario, select **Install**, or **Launch** to launch it right after.
+2. In the drawer, add the targets the run may touch to the **Allow list**, and those it must never touch to the **Deny list**. The drawer's **Install** (or **Install and launch**) button stays disabled, with **Add at least one entry to the allow list.**, until the allow list holds an entry.
+3. Turn on **Simulation time out** and **Simulation rate limit** if the run needs them. Both start turned off in this drawer, the time out set to one hour.
+4. When the drawer lists missing integrations, enable them, then select **Check again**: the button stays disabled until none is missing.
+5. Select **Install**, or **Install and launch**.
+
+The installed scenario keeps the safe mode and the scope variables the catalogue package sets, and its **Scope** tab shows what you chose: change it there later. **Install** opens the scenario; **Install and launch** opens the launch check. See [Set the targets and limits of a chained scenario](/openaev/use/attack-chaining/scope/) for what each kind of entry allows.
+
+**Install all** and **Auto-install**, in the same tab, skip chained scenarios: each one waits until you install it with its scope. An installed chained scenario does not move to a newer catalogue version yet: it shows no **Update** button. To install a time-based scenario of the catalogue, see [Build a scenario](/openaev/use/scenarios/build/).
+
+:::example[Install a catalogue chain for Grand Meridian Hotels]
+Example CERT installs a chained scenario of the catalogue for Grand Meridian Hotels. In the install drawer, the **Allow list** gets the endpoints `booking-web-01` and `booking-db-01`, the **Deny list** stays empty, and **Simulation time out** is turned on at 1 hour. After **Install**, the scenario opens with that scope on its **Scope** tab, and **Normal** launches it inside those two servers only.
+:::
 
 ## Chained scenarios and the alternatives
 

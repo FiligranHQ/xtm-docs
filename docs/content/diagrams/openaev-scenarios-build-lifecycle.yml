@@ -10,10 +10,11 @@ lanes:
       - {id: manual, label: Injects by hand, icon: Wrench, note: "From the Threat Arsenal"}
       - {id: assistant, label: Scenario assistant, icon: Sparkles, note: "Targets and TTPs"}
       - {id: import, label: Import, icon: FileText, note: "Spreadsheet, file, XTM Hub"}
+      - {id: catalog, label: Filigran catalogue, icon: BookOpen, note: "Install, then update"}
   - label: Run
     tone: product
     nodes:
-      - {id: simulation, label: Simulations, icon: PlayCircle, note: "Launch or Scheduling"}
+      - {id: simulation, label: Simulations, icon: PlayCircle, note: "Launch check or Scheduling"}
   - label: Follow
     tone: product
     nodes:
@@ -22,5 +23,6 @@ edges:
   - {from: manual, to: scenario, label: add}
   - {from: assistant, to: scenario, label: generate}
   - {from: import, to: scenario, label: import}
+  - {from: catalog, to: scenario, label: install}
   - {from: scenario, to: simulation, label: copied at each run}
   - {from: simulation, to: overview, label: results}

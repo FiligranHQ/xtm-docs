@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -127,6 +127,12 @@ A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [AI target tokens replaced by credentials](#openaev-3-261221-0) | | 3.261221.0 |
+| [Existing accounts added to a tenant by a platform administrator only](#openaev-3-261221-0) | | 3.261221.0 |
+| [Document route `agent-file` removed](#openaev-3-261221-0) | | 3.261221.0 |
+| [Live streams limited per account](#openaev-3-261221-0) | | 3.261221.0 |
+| [XTM Hub collector on by default](#openaev-3-261221-0) | | 3.261221.0 |
+| [Catalog out of preview, its flag ignored](#openaev-3-261221-0) | | 3.261221.0 |
 | [Rate limiting on by default](#openaev-3-261216-0) | | 3.261216.0 |
 | [S3 settings renamed `openaev.s3`](#openaev-3-261216-0) | 3.261216.0 | |
 | [Graph and news feed always on, their flags ignored](#openaev-3-261210-0) | | 3.261210.0 |
@@ -147,6 +153,61 @@ A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the
 - **2.2.0**: OpenAEV 2.2.0 works only with OpenCTI 7, and OpenCTI 7 only with OpenAEV 2.2.0 or later. OpenAEV 2.2.1 works with older OpenCTI versions again.
 - **2.1.0**: two settings become mandatory, `openaev.admin.encryption_key` and `openaev.admin.encryption_salt`, to encrypt the secrets of the integrations stored in the database.
 - **2.0.0**: OpenBAS becomes OpenAEV. Images, configuration variables, the default bucket, queues and indices are renamed.
+
+### OpenAEV 3.261221.0
+
+**AI target tokens replaced by credentials.** The migration `V6_20261217100000000` adds a credential reference to the AI targets and drops the column of their API tokens. It does not move the tokens: an AI target that had one has no authentication after the upgrade. The migration `V6_20261217100100000` also removes `target_token` from the content of the injects. Before you upgrade, note the targets that have a token, and where to find each token. After the upgrade, create a credential for each token, of type `API` with the `API_TOKEN` authentication method, in the **Credentials** menu. Then choose it in **API token credential** on the target. The users who see that field need **Access credentials**. Update the scripts that write the AI targets, under `/api/ai_targets` and `/api/tenants/{tenantId}/ai_targets`:
+
+- `ai_target_credential` takes the ID of the credential. Another type of credential gets `400` with `An AI target needs an API token credential`.
+- A caller who cannot read the credential gets `403` with `The caller may not use this credential`.
+- `ai_target_token` is refused with `400` and `ai_target_token was removed: use ai_target_credential`.
+
+**Existing accounts added to a tenant by a platform administrator only.** No migration. When a request creates a user or a player of a tenant with the email of an existing account, OpenAEV now attaches that account only for a platform administrator. A platform administrator holds the administrator flag, or **Bypass (user has all rights)** in a group of the platform. Before, any caller with the right to create players attached the account. Another caller gets `403` with `This account can only be added to this tenant or changed by a platform administrator.` in two cases:
+
+- The account is not a member of the tenant yet.
+- The account is a platform administrator.
+
+The same applies to the creation and the upsert of players through the API. An upsert of a player who is already a member, and not a platform administrator, still works. The import of a scenario or a simulation file skips such players, and logs `Import skips the user entry` with its ID, at `info` level. The update and the deletion of a platform administrator, as a user or as a player, also need a platform administrator now, else they get `403`. Before you upgrade, run with a platform administrator's account the scripts and imports that add the same people to several tenants.
+
+**Document route `agent-file` removed.** No migration. `GET /api/tenants/{tenantId}/documents/{documentId}/agent-file` no longer exists. It was a temporary route that let a service account's token read the file of a document, for the implants. To read the document of an inject, call `POST /api/tenants/{tenantId}/injects/{injectId}/attachment/document`, with the document's ID in `attachment_id` and the authorization code of the inject in `authorisation`. Before you upgrade, move the scripts and integrations that call the former route to this one.
+
+**Live streams limited per account.** No migration. OpenAEV now limits the live streams an account keeps open, under `/api/stream` and `/api/tenants/{tenantId}/stream`. An account holds at most 50 streams on each OpenAEV node, across its tenants, and every open stream counts. One stream more gets `429` with `Retry-After: 30`, without the `RateLimit-*` headers and without a body. The interface then shows `Too many live update connections are open for this account. Live updates will resume automatically.`, and tries again after 30 seconds. A browser normally keeps one stream for each tenant, shared by its tabs. A browser that cannot share it between tabs opens one for each tab. Two keys set the limits, and each must be at least 1, else OpenAEV does not start:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `openaev.stream.max-per-principal` | `50` | Open streams of one account on one node |
+| `openaev.stream.buffer-size` | `1000` | Events queued for one stream. Past that, OpenAEV closes the stream, and the client reconnects and reloads its data |
+
+Before you upgrade, give its own account to each person or script that shares one, or raise the limit on the `openaev` service:
+
+```yaml
+services:
+  openaev:
+    environment:
+      - OPENAEV_STREAM_MAX-PER-PRINCIPAL=100
+```
+
+`openaev.ratelimit.enabled` does not turn this limit off. See [OpenAEV refuses requests with HTTP 429](/deploy/operate/troubleshoot/#openaev-refuses-requests-with-http-429) and the [openaev.stream block](/reference/openaev/configuration/#openaev-stream) of the configuration reference.
+
+**XTM Hub collector on by default.** No migration. The `application.properties` that OpenAEV ships now sets `openaev.xtm.hub.collector.enable` to `true`. xtm-docker does not set it, so the collector runs after the upgrade, every hour:
+
+- It checks that XTM Hub still knows each registered tenant. A tenant that XTM Hub no longer knows loses its registration, and OpenAEV logs `Platform was not found on XTM Hub for tenant` at `warn` level. With `openaev.xtm.hub.connectivity-email-enable` on, its default, the administrators get an email once the connection has been lost for more than 24 hours.
+- It reads the news feed of XTM Hub for the registered tenants, then deletes the news feed items older than 180 days, except the blog posts.
+
+Without a registered tenant, it reads no news feed, but still deletes the old items. It then logs `No tenant is registered on XTM Hub, the news feed items are not consumed` at `info` level. The `error` level of `io.openaev` hides its `warn` and `info` lines, unless you raise it: see [Raise the log level](/deploy/operate/troubleshoot/#raise-the-log-level). To keep it off, set it on the `openaev` service:
+
+```yaml
+services:
+  openaev:
+    environment:
+      - OPENAEV_XTM_HUB_COLLECTOR_ENABLE=false
+```
+
+`openaev.xtm.hub.collector.news-feed-cleanup-interval-value` and `-unit` set the age of the deleted items, 180 days by default. An invalid value keeps 180 days, with a warning. See the [openaev.xtm block](/reference/openaev/configuration/#openaev-xtm) of the configuration reference.
+
+**Catalog out of preview, its flag ignored.** No migration. The catalog of OpenAEV no longer waits for the `CATALOG` preview flag: its synchronization, installation, settings, versions and revocation always run. `CATALOG` left in `openaev.enabled-dev-features` (`OPENAEV_ENABLED-DEV-FEATURES`) does nothing. OpenAEV logs `Ignoring unknown feature flag in openaev.enabled-dev-features:` with the name, at `warn` level, which the `error` level of `io.openaev` hides: remove it from the variable. Each catalog release the scenarios collector brings now installs, in each tenant, the newer versions of its installed payloads, whatever its switches. Two **Auto-install** switches add the rest, both on by default. The one of the **Available** tab of the **Threat Arsenal** menu installs the payloads the tenant never installed. The one of the **Available** tab of the **Scenarios** menu installs the scenarios it never installed, with their payloads. Before you upgrade, turn off the switch of **Scenarios** in the tenants that must not receive these scenarios: the users with **Manage tenant settings** see it.
+
+The same release no longer stops the initialization of a tenant's integrations when the upload of a catalog logo to the S3 storage fails. OpenAEV still checks its bucket at start, and does not start while the S3 storage does not answer: see [The stack does not start](/deploy/operate/troubleshoot/#the-stack-does-not-start).
 
 ### OpenAEV 3.261216.0
 

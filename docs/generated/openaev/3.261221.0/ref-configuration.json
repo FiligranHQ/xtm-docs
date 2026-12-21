@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "3.261216.0",
-  "source": "OpenAEV-Platform/openaev@03b6d81 (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
+  "version": "3.261221.0",
+  "source": "OpenAEV-Platform/openaev@be8a34b (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
   "intro": "Every key OpenAEV reads at startup, from `application.properties` and from its code, grouped by block, with its environment variable: the key in upper case with each dot replaced by an underscore (`openaev.base-url` is `OPENAEV_BASE-URL`). **Shipped** says whether `application.properties` sets the key, shows it commented out, or leaves it to the code. A key also read under a former name keeps that name working: `openbas.*`, and `minio.*` for `openaev.s3.endpoint`, `port`, `bucket`, `access-key`, `access-secret` and `secure`.",
   "filter": "Filter keys, variables, descriptions",
   "sections": [
@@ -1926,6 +1926,15 @@
           ]
         },
         {
+          "key": "openaev.session-max-lifetime",
+          "cells": [
+            "`OPENAEV_SESSION-MAX-LIFETIME`",
+            "`0`",
+            "Set",
+            "Maximum age of a session, counted from its creation and never extended by activity, as a duration with a unit (`24h`, `PT24H`). A request on an older session is answered as a signed-out one, so the user signs in again, and a job deletes such sessions every minute; each one ends with a `session_expired` audit event whose reason is `absolute_lifetime`. Default `0`, no maximum: a session then expires only after `server.servlet.session.timeout` without activity. A negative value stops the startup."
+          ]
+        },
+        {
           "key": "openaev.unsecured-certificate",
           "cells": [
             "`OPENAEV_UNSECURED-CERTIFICATE`",
@@ -3604,6 +3613,35 @@
       ]
     },
     {
+      "title": "openaev.stream",
+      "columns": [
+        "Environment variable",
+        "Default",
+        "Shipped",
+        "Description"
+      ],
+      "rows": [
+        {
+          "key": "openaev.stream.buffer-size",
+          "cells": [
+            "`OPENAEV_STREAM_BUFFER-SIZE`",
+            "`1000`",
+            "Set",
+            "Number of events queued for one live update stream whose browser reads them too slowly. Beyond it, OpenAEV closes that stream with a warning in its logs, and the browser reconnects and reloads. Default `1000`; below `1`, the platform does not start."
+          ]
+        },
+        {
+          "key": "openaev.stream.max-per-principal",
+          "cells": [
+            "`OPENAEV_STREAM_MAX-PER-PRINCIPAL`",
+            "`50`",
+            "Set",
+            "Most live update streams one account holds open at once on each API node, across its tenants: every open stream counts, one on a tenant the account is not a member of included, and the tabs of one browser share one stream for each tenant. A stream beyond it is refused with HTTP 429 and `Retry-After: 30`: the interface shows **Too many live update connections are open for this account. Live updates will resume automatically.** and tries again 30 seconds later. Default `50`; below `1`, the platform does not start. The count is kept in the memory of each node, so several API nodes each allow this many."
+          ]
+        }
+      ]
+    },
+    {
       "title": "openaev.test-bench",
       "columns": [
         "Environment variable",
@@ -3723,9 +3761,9 @@
           "key": "openaev.xtm.hub.collector.enable",
           "cells": [
             "`OPENAEV_XTM_HUB_COLLECTOR_ENABLE`",
-            "`false`",
+            "`true`",
             "Set",
-            "Turns on the built-in XTM Hub collector, which checks the connection to XTM Hub and syncs its news feed. The platform ships `false`."
+            "Turns on the built-in XTM Hub collector, a background job of the platform that checks the connection to XTM Hub, syncs its news feed and cleans up the old news feed items. The platform ships `true`, and xtm-docker does not set it; `false` stops all three."
           ]
         },
         {
@@ -3735,6 +3773,24 @@
             "`b402f1f5-29ba-4ee3-b366-f0467754cf4e`",
             "Set",
             "ID under which OpenAEV registers its built-in XTM Hub collector; the platform ships `b402f1f5-29ba-4ee3-b366-f0467754cf4e`, keep it."
+          ]
+        },
+        {
+          "key": "openaev.xtm.hub.collector.news-feed-cleanup-interval-unit",
+          "cells": [
+            "`OPENAEV_XTM_HUB_COLLECTOR_NEWS-FEED-CLEANUP-INTERVAL-UNIT`",
+            "`days`",
+            "Commented out",
+            "Unit of `openaev.xtm.hub.collector.news-feed-cleanup-interval-value`: `seconds`, `minutes`, `hours`, `days`, `weeks`, `months` or `years`. Default `days`; commented out in the shipped file. An unknown unit, or a value that is not a positive whole number, makes the platform keep 180 days, with a warning at startup while the collector is on."
+          ]
+        },
+        {
+          "key": "openaev.xtm.hub.collector.news-feed-cleanup-interval-value",
+          "cells": [
+            "`OPENAEV_XTM_HUB_COLLECTOR_NEWS-FEED-CLEANUP-INTERVAL-VALUE`",
+            "`180`",
+            "Commented out",
+            "Age, in the unit of `openaev.xtm.hub.collector.news-feed-cleanup-interval-unit`, after which the XTM Hub news feed items are deleted for every user, counted from their date in XTM Hub; blog posts stay until XTM Hub removes them. The cleanup ends each news feed sync, while `openaev.xtm.hub.collector.enable` is `true`. Default `180`; commented out in the shipped file. A value that is not a positive whole number keeps 180 days, with a warning at startup."
           ]
         },
         {
@@ -4511,6 +4567,15 @@
             "`none`",
             "Set",
             "Whether Hibernate creates or alters the database schema at startup; the platform ships `none`, because the Flyway migrations manage the schema."
+          ]
+        },
+        {
+          "key": "spring.jpa.properties.hibernate.connection.handling_mode",
+          "cells": [
+            "`SPRING_JPA_PROPERTIES_HIBERNATE_CONNECTION_HANDLING_MODE`",
+            "`DELAYED_ACQUISITION_AND_RELEASE_AFTER_TRANSACTION`",
+            "Set",
+            "When Hibernate takes a connection of the database pool and gives it back. The platform ships `DELAYED_ACQUISITION_AND_RELEASE_AFTER_TRANSACTION`: a request takes a connection at its first query and gives it back at the end of each transaction, so a request kept open, such as a live update stream, holds none of the `spring.datasource.hikari.maximum-pool-size` connections. Keep it."
           ]
         },
         {

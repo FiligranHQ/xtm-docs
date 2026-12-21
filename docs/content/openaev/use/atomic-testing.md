@@ -43,6 +43,12 @@ An expectation you removed under **Inject expectations** comes back with **Add e
 
 ::screenshot{id=openaev-atomic-testing-create alt="The Create a new atomic test page: the actions of the Threat Arsenal to pick from, with the filters by domain and platform."}
 
+## Test another version of the payload
+
+The Threat Arsenal keeps the versions of a payload, such as each version Filigran publishes in its catalogue. The **Create a new atomic test** page lists an action once, at its latest installed version. When its payload has other installed versions, the panel of step 3 shows a **Version** list at the top, on the card of the action: the newest first, such as `v3 · Latest version`. Pick an earlier one to test it, for example to check whether your EDR blocks both versions of a loader. A revoked version is not offered. When the version you pick needs a field the previous one did not, and the field has no default value, the panel warns **This version needs values for**, followed by the fields to fill.
+
+On a test you can manage, **Update**, in the menu of the header, offers the same **Version** list. The version the test runs stays in it even when it is revoked, marked **Revoked**, so that you can move the test to another version. See [Build the actions of your threat arsenal](/openaev/use/threat-arsenal/).
+
 ## Stop a running atomic test
 
 While the test is **Queued**, **Pending** or **On-going**, you can stop it, for example when you launched it on the wrong endpoints.
@@ -63,6 +69,8 @@ The **Overview** tab scores the test like a simulation: a gauge per axis, and ea
 A prevention or a detection does not fail on a target where the payload never ran. When no security platform answered and the target received only errors that end its run, without a start, such as an agent that never picked up the job before the threshold, the expiration closes it as untested instead of **Not Prevented** or **Not Detected**: it gets no score, and its asset group counts only the tested endpoints. A payload that started and was then stopped, by the EDR for example, still fails when nothing answers.
 
 An atomic test waits a limited time for its agents to report, its execution threshold. The atomic test form has no field for it, unlike an inject of a scenario. The test follows the **Default execution threshold (minutes)** of its action's injector contract, when the contract sets one, else the platform's **Inject execution threshold**, 10 minutes by default. Past it, each agent that did not report gets a **Timeout** trace, and the test takes its final status. An action that runs without an agent, such as an Nmap scan of endpoints, traces each endpoint it sends to the injector with `Sent to the injector`: past the threshold, each endpoint the injector did not report on gets a **Timeout** trace of its own. When an external injector, such as Nmap, restarts while it runs the test, OpenAEV does not wait for the threshold: as soon as the restarted injector registers again, the test ends in **Error** with the trace `The injector <name> restarted at <time> while executing this inject: the execution was lost. Relaunch the inject.` To give a long action more time, such as an Nmap scan of a large network, run it as an inject of a scenario and set its **Execution threshold (minutes)**. See [Time limits](/openaev/use/injects/status/#time-limits).
+
+A revoked payload version does not run. When the version the test runs is revoked, by Filigran or by a user with **Revoke threat arsenal**, the test ends in **Error** with the trace `Payload revoked: <reason>`, such as `Payload revoked: Revoked by Filigran`. An agent that picks up the job after the revocation gets the same trace instead of the payload. Choose another version with **Update**, as [Test another version of the payload](#test-another-version-of-the-payload) shows, then relaunch.
 
 The header of the test names who ran it, **Launched by**, next to the start date, the end date and the duration of the run.
 

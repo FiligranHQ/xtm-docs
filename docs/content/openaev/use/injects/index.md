@@ -29,7 +29,7 @@ A scenario is the plan, and each simulation launched from it takes a copy of its
 
 1. Open the scenario or the simulation, then its **Injects** tab, and click **Create**. The **Create a new inject** picker opens on the actions of the Threat Arsenal. It lists only the actions whose injector is registered in your tenant: an action without one would fail at launch, so it does not show.
 2. Find the action: type in the search bar part of its name, of its payload's description, or a technique, by its ID (`T1555.003`) or its name (`Credentials from Web Browsers`), or a CVE ID. A parent technique also finds the actions of its sub-techniques: `Boot or Logon Autostart Execution`, like `T1547`, finds an action linked only to `T1547.001`. Or filter by **Domains**, **Platform**, **Status** or **Author**. Switch between **Grid view** and **List view** to compare **Attack patterns** and **Kill chain phase**.
-3. Click the action's card. Its configuration form opens.
+3. Click the action's card. Its configuration form opens. When the action's payload has several installed versions, the card at the top of the form has a **Version** list: see [Choose the version of the payload an inject runs](#choose-the-version-of-the-payload-an-inject-runs).
 4. Under **General**, give the inject a **Title**, and optionally a **Description** and **Tags**.
 5. Under **Scheduling**, set the **Days**, **Hours** and **Minutes** after the start of the simulation when the inject runs. The total of the three cannot be negative: OpenAEV refuses the inject with the message `inject_depends_duration: The value must be positive`, and does not save it.
 6. Under **Execution**, leave **Execution threshold (minutes)** on **Default**, or set how long this inject waits for its result: see [Set how long an inject waits for its result](#set-how-long-an-inject-waits-for-its-result).
@@ -64,6 +64,23 @@ The **HTTPS beacon** calls the look-alike booking domain and gives up after 5 se
 :::
 
 ::screenshot{id=openaev-injects-execution-threshold alt="The Execution section of the HTTPS beacon inject, between Scheduling and the targets: Execution threshold (minutes) set to 5, with the helper that says an empty field uses the injector contract default, then the platform setting."}
+
+## Choose the version of the payload an inject runs
+
+The Threat Arsenal keeps the versions of a payload: each version Filigran publishes in its catalogue, and, for a payload you created, a new version each time you save a change to its content. The **Create a new inject** picker lists an action once, at its latest installed version. An inject keeps the version it was created with: a newer version of the payload does not change it.
+
+When the action's payload has several installed versions, the card of the action, at the top of the inject's form, shows a **Version** list, the newest first, such as `v1.1.0 · Latest version` then `v1.0.0`:
+
+- When you create an inject, in a scenario or a simulation, pick an earlier version to run it instead of the latest. When the version you pick needs a field the previous one did not, and the field has no default value, the form warns **This version needs values for**, followed by the fields to fill.
+- On an inject of a scenario that you can manage, **Update** opens **Update the inject** with the same list. Pick another version and click **Update**: the simulations launched afterwards run it. The form of an inject of a simulation has no **Version** list: the inject keeps its version.
+
+A revoked version is not offered. The version the inject runs stays in the list even when it is revoked, marked **Revoked**, so that you can move the inject to another version. A revoked version does not run: the inject ends in **Error** with the trace `Payload revoked: <reason>`. See [A revoked payload version](/openaev/use/injects/status/#a-revoked-payload-version). To move at once every inject that runs a version, open the action in the Threat Arsenal: see [The Threat Arsenal](/openaev/use/threat-arsenal/).
+
+:::example[Run both versions of the Velvet Harbor loader]
+In **Velvet Harbor replay**, the `PowerShell loader` inject runs `v1.0.0` of **Velvet Harbor - booking attachment loader**. The validation engineer changes the command of that payload in the Threat Arsenal, to replay a variant of the loader: saving it makes `v1.1.0`, and `PowerShell loader` keeps `v1.0.0`.
+
+To check that Meridian EDR stops both, the engineer clicks **Create** in the **Injects** tab and picks the same action, which the picker shows at `v1.1.0`. Its card reads `v1.1.0 · Latest version`: the engineer keeps it, names the inject `PowerShell loader variant`, schedules it at 20 minutes on **Front desk workstations**, and clicks **Create**. The next simulation of the scenario runs `v1.0.0` at 15 minutes and `v1.1.0` at 20 minutes on the front-desk workstations.
+:::
 
 ## Manage the injects
 

@@ -51,6 +51,8 @@ An endpoint of the executors that send in batches can stay busy: another session
 
 Each implant works in its own folder, under `runtimes/` in the agent's folder, one per inject execution. Antivirus exclusions apply to `runtimes/` only, so the actions themselves can still be detected and blocked: that is what the simulation measures. An OpenAEV agent receives at most 5 jobs at each poll by default, the oldest first: **Jobs per agent poll** in the platform parameters, or `executor.openaev.agent.max-simultaneous-jobs`.
 
+An inject that carries documents or credentials gets an authorization code of its own when it starts. The platform passes it to the implants, in the command the executor runs, and to the external injector of the inject. With that code, they download the documents of the inject and read its credentials, and only while the inject runs. The platform keeps a hash of the code only, and deletes it when the execution of the inject ends.
+
 Installing executors on endpoints is in [How integrations run](/deploy/integrations/how-they-run/).
 
 ## Injectors

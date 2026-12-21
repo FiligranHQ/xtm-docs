@@ -1,6 +1,6 @@
 ---
 title: Collectors
-description: How an OpenAEV collector registers with its security platform, reads the expectations it has not answered, and writes verdicts and alert traces, as of OpenAEV 3.261216.0.
+description: How an OpenAEV collector registers with its security platform, reads the expectations it has not answered, and writes verdicts and alert traces, as of OpenAEV 3.261221.0.
 doc_type: explanation
 products:
   - openaev
@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/integrations/collectors/collectors/
 ---
 
-A collector is the OpenAEV integration that reads another system for the platform. Most collectors read a security tool, such as an endpoint detection and response (EDR) tool or a security information and event management (SIEM) system, to tell whether each attack of a simulation was detected or prevented. A collector is a program of its own, in any language, that only calls the REST API of the platform. This page explains that protocol as OpenAEV 3.261216.0 implements it: the registration and the security platform, the expectations a collector reads, the signatures it matches, and the verdicts it writes. To write one step by step, follow [Build an OpenAEV collector](/develop/build/collector/); to choose among the existing collectors, read [How collectors measure what your security tools saw](/openaev/use/collectors/).
+A collector is the OpenAEV integration that reads another system for the platform. Most collectors read a security tool, such as an endpoint detection and response (EDR) tool or a security information and event management (SIEM) system, to tell whether each attack of a simulation was detected or prevented. A collector is a program of its own, in any language, that only calls the REST API of the platform. This page explains that protocol as OpenAEV 3.261221.0 implements it: the registration and the security platform, the expectations a collector reads, the signatures it matches, and the verdicts it writes. To write one step by step, follow [Build an OpenAEV collector](/develop/build/collector/); to choose among the existing collectors, read [How collectors measure what your security tools saw](/openaev/use/collectors/).
 
 ::diagram{id=develop-integration-model-collectors}
 
@@ -29,6 +29,8 @@ Everything goes from the collector to OpenAEV: the platform never calls a collec
 
 Other collectors import reference data instead, such as MITRE ATT&CK, Atomic Red Team payloads, vulnerabilities, assets or players. They register the same way, then write through the API of what they import, and read no expectation.
 
+Filigran's catalogue of scenarios and payloads reaches a tenant from a collector too. The collector posts each release to `POST /api/tenants/<tenant id>/catalog/sync`, a multipart request with a `manifest` part, the JSON manifest of the release, and the `archives` parts that manifest lists. The manifest needs `schema_version` 1, a `repository` and a `release` named as a semantic version. OpenAEV applies a release once: the same release sent again changes nothing, and a release older than the last one applied is refused with a 400. An item that fails its checks is refused alone, listed under `refused` in the answer. A refused release or item sends the **Sync blocked** notification of the **Filigran catalog** resource. The call needs the `SYNC_CATALOG` capability, which OpenAEV grants to the `Catalog connectors` service account of each tenant, the account whose token goes to the integrations deployed from the catalog.
+
 ## The security platform
 
 A verdict carries the name of the collector that wrote it, and the security platform it speaks for, listed in :menu[Security platforms], gives the result its logo and its link. A collector creates or finds its platform with `POST /api/tenants/<tenant id>/security_platforms/upsert`:
@@ -44,7 +46,7 @@ The upsert looks for a platform with the same external reference, then with the 
 
 ## Registration
 
-The collector posts a multipart request to `POST /api/tenants/<tenant id>/collectors`, with the token of its user in `Authorization: Bearer <token>`. The `input` part is a JSON document with the content type `application/json`; an optional `icon` part, a PNG image, becomes its icon. Without the tenant in the path, the platform needs the user to belong to a single tenant, or the `X-Tenant-Ids` header to name one, and otherwise refuses the registration with a 400 `TENANT_WRITE_SCOPE`. The security platform upsert and the alert traces of [Writing the verdicts](#writing-the-verdicts) follow the same rule: they no longer fall back to the default tenant. Keep the tenant in the path of every call.
+The collector posts a multipart request to `POST /api/tenants/<tenant id>/collectors`, with the token of its user in `Authorization: Bearer <token>`. The `input` part is a JSON document with the content type `application/json`; an optional `icon` part, a PNG image, becomes its icon. When the platform cannot store the icon, it logs a warning and registers the collector all the same. Without the tenant in the path, the platform needs the user to belong to a single tenant, or the `X-Tenant-Ids` header to name one, and otherwise refuses the registration with a 400 `TENANT_WRITE_SCOPE`. The security platform upsert and the alert traces of [Writing the verdicts](#writing-the-verdicts) follow the same rule: they no longer fall back to the default tenant. Keep the tenant in the path of every call.
 
 | Field of `input` | Required | What it does |
 | --- | --- | --- |

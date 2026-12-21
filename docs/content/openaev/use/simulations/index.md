@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/usage/simulation/
 ---
 
-A simulation is one run of an attack or an exercise on your environment: its injects run at their time, your security tools and your teams react, and OpenAEV scores the result on four axes, prevention, detection, vulnerability and human response. Most simulations come from a scenario, launched by hand or on its schedule, so that successive runs can be compared. This page starts a simulation, follows it, and reads its results. To build what it runs, see [Build a scenario that replays an attack](/openaev/use/scenarios/build/).
+A simulation is one run of an attack or an exercise on your environment: its injects run at their time, your security tools and your teams react, and OpenAEV scores the result per type of expectation: prevention, detection, vulnerability, logging and human response. Most simulations come from a scenario, launched by hand or on its schedule, so that successive runs can be compared. This page starts a simulation, follows it, and reads its results. To build what it runs, see [Build a scenario that replays an attack](/openaev/use/scenarios/build/).
 
 ## Before you start
 
@@ -20,7 +20,7 @@ A simulation is one run of an attack or an exercise on your environment: its inj
 
 ## Start a simulation
 
-- **From a scenario**: click **Launch** in its header, or let its schedule create the simulations. Each simulation is a copy of the scenario at that moment. See [Launch or schedule it](/openaev/use/scenarios/build/#launch-or-schedule-it).
+- **From a scenario**: click **Launch** in its header, or let its schedule create the simulations. Each simulation is a copy of the scenario at that moment. **Launch** opens a drawer that checks the scenario first: injects on a revoked payload version, injects with no target, missing requirements and health checks, each with its fix. **Launch now** starts the simulation and opens it; it reads **Launch anyway** when a check may only make injects fail, and stays disabled while something blocks the launch. Targets you choose there with **Set targets** go to this simulation only, never to the scenario. See [Launch or schedule it](/openaev/use/scenarios/build/#launch-or-schedule-it).
 - **On its own**, for a one-off exercise: open :menu[Simulations], click **Create**, choose **Time-based simulation**, and fill in the same fields as a scenario, plus a **Start date (optional)** in the future. **Chained simulation** requires the Enterprise Edition.
 - **From a file**: click **Import a simulation** at the top of :menu[Simulations] and choose an export.
 
@@ -28,7 +28,7 @@ A simulation without a start date is a **Draft**; with one, it is **Scheduled** 
 
 Its header names who started it: **Scheduled by** while it waits for its start date, then **Launched by**. That is the user who clicked **Start now**, set its start date in **Scheduling**, or clicked **Launch** on the scenario. When a scenario's schedule creates the simulation, it is the user who set that schedule.
 
-Before you start it, you can still change it without touching the scenario: its injects on the **Injects** tab, and its teams, variables and media pressure articles in **Configuration**. Each inject keeps the **Execution threshold (minutes)** it had in the scenario; see [Follow it while it runs](#follow-it-while-it-runs). The teams of the platform and the documents are shared with the scenario: a change to one of them applies to both. A team created only for the scenario is a copy in the simulation.
+Before you start it, you can still change it without touching the scenario: its injects on the **Injects** tab, and its teams, variables and media pressure articles in **Configuration**. Each inject keeps the **Execution threshold (minutes)** it had in the scenario; see [Follow it while it runs](#follow-it-while-it-runs). When you add an inject whose payload has at least two installed versions that are not revoked, a list at the top of its form, such as `v2 · Latest version`, chooses the version it runs. The form of an inject already in the simulation does not offer it. See [Injects](/openaev/use/injects/). The teams of the platform and the documents are shared with the scenario: a change to one of them applies to both. A team created only for the scenario is a copy in the simulation.
 
 ## Follow it while it runs
 
@@ -72,7 +72,7 @@ The **Distribution view** of the **Mails** menu counts the mails OpenAEV read fo
 The **Overview** tab has up to four parts:
 
 - **Information**: the fields of the simulation and its scenario.
-- **Results**: a gauge for each axis the injects expect, among **Prevention**, **Detection**, **Vulnerability** and **Human response**; greyed sample gauges until the simulation has an expectation. Each gauge reads its **Resilience**: the share of all its expectations that succeeded, pending ones included, so the figure rises while successes come in. Under the ring, the gauge counts its **Success**, **Partial**, **Failed** and **Pending** expectations. Its color goes from red below 25 to green from 75, and stays grey while every expectation is pending.
+- **Results**: a gauge for each axis the injects expect, among **Prevention**, **Detection**, **Logging**, **Vulnerability** and **Human response**; greyed sample gauges until the simulation has an expectation. Each gauge reads its **Resilience**: the share of all its expectations that succeeded, pending ones included, so the figure rises while successes come in. Under the ring, the gauge counts its **Success**, **Partial**, **Failed** and **Pending** expectations. Its color goes from red below 25 to green from 75, and stays grey while every expectation is pending.
 - **Kill chain results**, when the injects carry attack patterns: the techniques of the injects on the matrix, colored by their results.
 - **Injects results**, once the simulation has started: each inject with its targets and its results; click one to open its details, its execution traces and what each security platform saw. See [Inject results](/openaev/use/injects/results/).
 
@@ -82,6 +82,7 @@ Each expectation counts as **Success** when its score reaches the expected score
 | --- | --- | --- | --- |
 | **Prevention** | Prevented | Partially Prevented | Not Prevented |
 | **Detection** | Detected | Partially Detected | Not Detected |
+| **Logging** | Logged | Partially Logged | Not Logged |
 | **Vulnerability** | Not vulnerable | Partially Vulnerable | Vulnerable |
 | **Human response** | Successful | Partial | Failed |
 

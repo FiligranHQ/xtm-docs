@@ -6,7 +6,7 @@ products:
   - suite
 personas: [platform-engineer]
 owner: docs-platform
-last_reviewed: 2026-10-31
+last_reviewed: 2026-12-21
 migrated_from:
   - opencti:/deployment/advanced/troubleshooting/
 ---
@@ -160,6 +160,7 @@ The JSON line holds the message of the error, its `cause`, and the `operation` a
 | OpenCRQ stops at start with `XTM One is required: set XTM_ONE__URL, XTM_ONE__TOKEN and XTM_ONE__PLATFORM_URL`, or `XTM One is required: set` followed by one of these variables | OpenCRQ does not start without its connection to XTM One: the three variables are missing, or the one the message names is missing or empty. xtm-docker sets the three on the `opencrq` service, and fills `XTM_ONE__TOKEN` from `PLATFORM_REGISTRATION_TOKEN`: give it a value in `.env`, as [Register the platforms with XTM One](/deploy/configure/connect-modules/#register-the-platforms-with-xtm-one) describes. See [Configure OpenCRQ](/deploy/configure/opencrq/) for the other settings |
 | OpenCRQ stops at start with `XTM_ONE__TOKEN was read as a number: all-digit and true/false values are converted, use a value with other characters`, or `was read as a boolean` | The registration token holds only digits, or is `true` or `false`: OpenCRQ reads such a value as a number or a boolean, and refuses it. Set `PLATFORM_REGISTRATION_TOKEN` to a value with other characters, such as the output of `openssl rand -hex 32`, the same on XTM One and every module |
 | OpenCRQ stops at start with `Invalid UUID` on the path `app.admin.token` | `APP__ADMIN__TOKEN` is set but is not a UUID version 4. xtm-docker sets it from `OPENCRQ_ADMIN_TOKEN` of `.env`, and the `ChangeMe` of `.env.sample` is not a UUID: replace it with one, such as the output of `uuidgen`, or let `init-env.sh` draw it. See [Sign in the first time and keep an emergency account](/deploy/configure/first-access/#opencrq) |
+| OpenAEV runs, but the built-in injectors and executors of its catalog, or the local secrets provider, show no logo | The S3 storage did not answer when OpenAEV started. From 3.261221.0, OpenAEV starts anyway, and logs `Failed to ensure catalog logo for` or `Failed to upload the local secrets provider icon for tenant` at `warn` level, which the `error` level of `io.openaev` hides. Check the storage with `docker compose ps rustfs` and its logs, then run `docker compose restart openaev`: OpenAEV uploads the missing logos at each start. Before 3.261221.0, an unreachable storage stopped the start |
 | The platforms run but do not see each other | Check the tokens. `PLATFORM_REGISTRATION_TOKEN` must be the same for XTM One, OpenCTI, OpenAEV and OpenCRQ, also when they run in separate deployments |
 
 ## OpenCTI ingestion errors
@@ -256,14 +257,17 @@ docker compose logs opencti | grep -E 'WebSocket subscribe failed|\[WEBSOCKET\]'
 
 OpenAEV limits the requests of each client by default. A client over its limit gets `429 Too Many Requests`, with the seconds to wait in `Retry-After`. The requests of a signed-in user or of a token count by user and by operation of the API, 300 a second. The requests without a session or a token count by client address, 10 a second, and also all together as one user, 300 a second for each operation. Each OpenAEV node counts on its own. See [Rate limiting on by default](/deploy/upgrade/breaking-changes/#openaev-3-261216-0).
 
+OpenAEV 3.261221.0 and later also limits the live streams each account keeps open, `/api/stream` and `/api/tenants/{tenantId}/stream`. An account holds at most 50 streams on each OpenAEV node, across its tenants. Every open stream counts, even one that only receives pings. One stream more gets `429` with `Retry-After: 30`, without the `RateLimit-*` headers. The interface then shows `Too many live update connections are open for this account. Live updates will resume automatically.`, and tries again after 30 seconds. Where the browser supports it, its tabs share one stream for each user and tenant; otherwise each tab opens its own. See [Live streams limited per account](/deploy/upgrade/breaking-changes/#openaev-3-261221-0).
+
 | Client that gets `429` | Fix |
 | --- | --- |
 | Users on the sign-in page, behind a reverse proxy | The proxy sends no `X-Forwarded-For` header, so every user who is not signed in counts as the address of the proxy. Make it send the header, as [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/#what-the-platforms-expect) describes |
 | People who open the links of an exercise from one network, such as the players of a simulation or the targets of a phishing campaign | Their pages call OpenAEV without a session, so everyone behind the same public address shares its 10 requests a second. Raise `OPENAEV_RATELIMIT_DEFAULT-RPS` on the `openaev` service |
 | A script or an integration that uses the token of an account | The clients of one account share its 300 requests a second for each operation. Give each client its own account, or raise `OPENAEV_RATELIMIT_AUTHENTICATED-RPS` on the `openaev` service |
-| Any client, behind a proxy that already limits the requests | Set `OPENAEV_RATELIMIT_ENABLED=false` on the `openaev` service, to leave the limit to the proxy |
+| Any client, behind a proxy that already limits the requests | Set `OPENAEV_RATELIMIT_ENABLED=false` on the `openaev` service, to leave the limit to the proxy. This key does not turn off the limit of live streams |
+| Many people who share one account, or a script that opens many live streams with one token | The streams of one account share its 50 on each node. Give each person or script its own account, or raise `OPENAEV_STREAM_MAX-PER-PRINCIPAL` on the `openaev` service |
 
-Then run `docker compose up -d openaev`. See the [openaev.ratelimit block](/reference/openaev/configuration/#openaev-ratelimit) of the configuration reference.
+Then run `docker compose up -d openaev`. See the [openaev.ratelimit block](/reference/openaev/configuration/#openaev-ratelimit) and the [openaev.stream block](/reference/openaev/configuration/#openaev-stream) of the configuration reference.
 
 ## Elasticsearch errors
 

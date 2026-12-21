@@ -15,7 +15,7 @@ migrated_from:
   - opencti:/deployment/advanced/security-configuration/
 ---
 
-The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, how OpenCRQ protects its sessions, the stdio MCP servers XTM One may start, the security settings of OpenCTI, and the rate limits and hostname resolution of OpenAEV, each with its key, its default and the value to choose.
+The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, how OpenCRQ protects its sessions, the stdio MCP servers XTM One may start, the security settings of OpenCTI, and the rate limits, sessions, live update streams and hostname resolution of OpenAEV, each with its key, its default and the value to choose.
 
 ::diagram{id=deploy-operate-harden}
 
@@ -521,6 +521,44 @@ xtm-docker sets none of these keys: OpenAEV runs with the defaults. The in-memor
 OpenAEV takes the client address from the first value of the `X-Forwarded-For` header, then from other forwarding headers such as `X-Real-IP`, and from the connection only when the request carries none of them. Behind a reverse proxy that sets none of these headers, every user shares the proxy's address, and the sign-in page of a busy instance answers `429`. Have the proxy of OpenAEV send the address of the client it sees in `X-Forwarded-For`, in place of any value the request already had: OpenAEV reads that header first, so a proxy that sets only `X-Real-IP` lets a client pick its own address. In Nginx, `proxy_set_header X-Forwarded-For $remote_addr;` in the location of OpenAEV. See [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
 
 Raise `openaev.ratelimit.default-rps` when many users sign in through one address that you cannot avoid, such as a corporate proxy: here, 20 requests a second, as in the block of [Tighten OpenAEV](#tighten-openaev). Keep the limits on unless a gateway in front of OpenAEV already limits the rate. See the [openaev.ratelimit block](/reference/openaev/configuration/#openaev-ratelimit) of the configuration reference.
+
+### Sessions in OpenAEV
+
+OpenAEV keeps the session of a signed-in user in PostgreSQL, and its id in the `openaev_session` cookie. A session ends once it stays idle for `server.servlet.session.timeout`, 24 hours by default, and each request of the session starts the count again: a user who works every day can keep the same session for weeks. `openaev.session-max-lifetime` ends a session at a fixed age, whatever its activity.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `server.servlet.session.timeout` (`SERVER_SERVLET_SESSION_TIMEOUT`) | `1440m` | Idle time after which a session ends. Each request of the session starts the count again |
+| `openaev.session-max-lifetime` (`OPENAEV_SESSION-MAX-LIFETIME`) | `0` | Longest a session lasts, counted from its creation and never extended by activity. `0` sets no maximum |
+
+xtm-docker sets neither key. Give `openaev.session-max-lifetime` a duration with its unit, such as `12h` or `PT12H`. A negative value stops OpenAEV at start, with `openaev.session-max-lifetime must not be negative`.
+
+Once a session is older than the maximum, OpenAEV answers its next request as a signed-out one, and the user signs in again. A job that runs every minute also deletes these sessions. A session already open when you set the key counts from its own creation: an older one ends at its next request. With the [audit log](/openaev/administer/audit-log/) on, each of these sessions is recorded as a `session_expired` event whose `context_data` has the `expiry_reason` `absolute_lifetime`.
+
+:::example[Make Example CERT's analysts sign in every working day]
+Example CERT's security policy asks every user of its OpenAEV to sign in again at least every 12 hours, and to be signed out after one idle hour:
+
+```yaml
+services:
+  openaev:
+    environment:
+      - OPENAEV_SESSION-MAX-LIFETIME=12h
+      - SERVER_SERVLET_SESSION_TIMEOUT=60m
+```
+
+After `docker compose up -d openaev`, an analyst who signs in at 8:00 and works all day is asked to sign in again at the first request after 20:00. An analyst who leaves the interface idle for an hour is asked sooner.
+:::
+
+### Live update streams in OpenAEV
+
+The interface of OpenAEV receives its live updates over a stream that stays open, `/api/tenants/{tenantId}/stream` for the tenant it shows; `/api/stream` streams the default tenant. OpenAEV limits the streams that one account holds at once on each node, across tenants: a stream beyond the limit is refused with `429 Too Many Requests` and a `Retry-After` of 30 seconds, and the interface shows **Too many live update connections are open for this account. Live updates will resume automatically.** Every open stream counts, those that scripts open with the account's token included.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `openaev.stream.max-per-principal` (`OPENAEV_STREAM_MAX-PER-PRINCIPAL`) | `50` | Streams one account holds at once on each OpenAEV node. The count is kept in the memory of each node |
+| `openaev.stream.buffer-size` (`OPENAEV_STREAM_BUFFER-SIZE`) | `1000` | Events queued for a client that reads slowly. Beyond it, OpenAEV closes the stream and logs `Stream closed: more than 1000 events queued`, with the user and the tenant, and the client reconnects |
+
+xtm-docker sets neither key. Both take a whole number of at least `1`: a lower value stops OpenAEV at start. Raise `openaev.stream.max-per-principal` only when one account rightly holds many streams, such as a shared account behind many screens.
 
 ### Hostname resolution of assets
 

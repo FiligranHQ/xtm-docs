@@ -1,23 +1,23 @@
 ---
 title: Build a scenario that replays an attack
-description: Create a scenario, fill it with injects by hand or with the scenario assistant, aim it at your assets and teams, then launch it or schedule it to follow your posture.
+description: Create a scenario or install one from the Filigran catalogue, fill it with injects, aim it at your assets and teams, then launch it after its launch check or schedule it.
 doc_type: how-to
 products:
   - openaev
 personas: [validation-engineer, exercise-planner]
 owner: docs-openaev
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-21
 migrated_from:
   - openaev:/usage/scenario/
 ---
 
-A scenario is the attack you want to replay, written once: its injects, the techniques they run, the assets and teams they reach, and when. Each launch copies it into a simulation, so the same scenario run every week shows whether your defenses get better or worse. This page creates a scenario, fills it, and launches or schedules it. How scenarios, simulations and injects relate is in [Scenarios and simulations](/openaev/concepts/scenarios-simulations/).
+A scenario is the attack you want to replay, written once: its injects, the techniques they run, the assets and teams they reach, and when. Each launch copies it into a simulation, so the same scenario run every week shows whether your defenses get better or worse. This page creates a scenario, or installs a ready-made one from the Filigran catalogue, fills it, launches or schedules it, and keeps an installed one up to date with the catalogue. How scenarios, simulations and injects relate is in [Scenarios and simulations](/openaev/concepts/scenarios-simulations/).
 
 ::diagram{id=openaev-scenarios-build-lifecycle}
 
 ## Before you start
 
-- Your role has **Manage assessment** to create and change a scenario, and **Launch assessment** to launch it. Scheduling it takes both. **Delete assessment** deletes it, with the articles of its **Media pressure**.
+- Your role has **Manage assessment** to create and change a scenario, or to install and update one from the catalogue, and **Launch assessment** to launch it. Scheduling it takes both. **Delete assessment** deletes it, with the articles of its **Media pressure**.
 - The assets to attack have an OpenAEV agent or another executor, and belong to asset groups: see [Assets](/openaev/use/targets/assets/). For tabletop and crisis exercises, the teams and persons exist: see [People](/openaev/use/targets/people/).
 
 ## Create the scenario
@@ -45,7 +45,7 @@ A scenario is the attack you want to replay, written once: its injects, the tech
 
 :::
 
-The scenario opens, on the scenario assistant when you selected it. A time-based scenario has the tabs **Overview**, **Injects**, **Tests**, **Execution**, **Findings** and **Statistics**, **Lessons learned** when it is enabled, **Graph** when your role has **Access assets**, and **Versions** for a scenario installed from the catalog. The **Findings** tab lists what the injects of all the scenario's simulations found, with the injectors that found each one under **Sources**: see [Review what your injects discovered](/openaev/use/findings/).
+The scenario opens, on the scenario assistant when you selected it. A time-based scenario has the tabs **Overview**, **Injects**, **Tests**, **Execution**, **Findings** and **Statistics**, **Lessons learned** when it is enabled, **Graph** when your role has **Access assets**, and **Versions** for a scenario installed from the Filigran catalogue. The **Findings** tab lists what the injects of all the scenario's simulations found, with the injectors that found each one under **Sources**: see [Review what your injects discovered](/openaev/use/findings/).
 
 ::screenshot{id=openaev-scenarios-create alt="The Create a new scenario panel over the scenarios list, where the three Velvet Harbor scenarios show: the choice between a chained scenario and a time-based scenario."}
 
@@ -83,20 +83,68 @@ With XTM One connected and the Enterprise Edition, **Suggest TTPs with XTM One**
 
 For injects that reach people, click **Configuration** in the header. The **Scenario configuration** panel has three tabs: **Teams**, the teams and persons the scenario targets; **Variables**, values that injects reuse; **Media pressure**, the articles injects publish. See [People](/openaev/use/targets/people/) and [Custom variables](/openaev/use/components/variables/).
 
+## Install a scenario from the Filigran catalogue
+
+Filigran publishes ready-to-run scenarios in a catalogue, and a collector of the tenant brings each new release of it to OpenAEV: see [The collectors](/openaev/use/collectors/#the-collectors). The **Available** tab of :menu[Scenarios] lists them, installed or not, as cards or as a table. A card gives the name, the author, the description, the **Version**, the number of **Injects**, the **Published** date and the platforms, with **Installed**, **Update available**, or the integrations it needs that your tenant lacks. The table has the columns **Name**, **Type**, **Category**, **Description**, **Platforms** and **Published**.
+
+- On the left, tick values under **Installation** (**Installed**, **Not installed**, **Update available**), **Type**, **Platform**, **Category** and **Author**. When no scenario matches your filters, **Reset filters** clears them.
+- Click a card to read the scenario before you install it: its version, number of injects and date, what is **Missing to run it**, its **Payloads** with their versions, and what is new in its version.
+- A scenario installed already offers **Open**, and **Update** when a newer version is out: see [Update or roll back a scenario from the catalogue](#update-or-roll-back-a-scenario-from-the-catalogue).
+
+To install a time-based scenario, your role has **Manage assessment**:
+
+:::steps
+
+1. On its card, click **Install**, or **Launch** to launch it right after, which also takes **Launch assessment**.
+2. When the drawer lists missing integrations, enable them, then click **Check again**: the install stays disabled until none is missing.
+3. Optionally, add targets: **Assets and asset groups** for the injects that run on endpoints, **Manual targets** for the injects that take addresses, such as `10.0.0.12, 10.20.0.0/24, app.example.com`, and **Teams and players** for the emails, SMS and challenges. They are added to every inject that takes this kind of target, and saved on the installed scenario.
+4. Click **Install**, or **Install and launch**.
+
+:::
+
+OpenAEV installs the scenario with its injects and the payload versions they run, and confirms `<name> v<version> installed`. **Install** opens the scenario; **Install and launch** opens its launch check. A scenario installed once is not installed again: its card offers **Open**. An installed scenario names the author the catalogue gives, not you. A chained scenario of the catalogue takes its scope when you install it: see [Install a chained scenario from the catalogue](/openaev/use/attack-chaining/#install-a-chained-scenario-from-the-catalogue).
+
+Two buttons of the tab act on the whole catalogue:
+
+- **Install all**, with **Manage assessment**, installs the latest version of every time-based scenario never installed, and reports `<count> scenarios installed`. It skips the chained scenarios, those that miss an integration, and those you installed then deleted.
+- **Auto-install**, with **Manage tenant settings**, installs each new Filigran scenario as soon as it is published. It is on by default. The **History** of a scenario installed this way names **Automatic** as its user.
+
+The catalogue starts empty, with **No catalog scenario yet**, until the collector brings its first release.
+
 ## Launch or schedule it
 
-- To run it now, click **Launch**, then **Confirm**. OpenAEV creates a simulation from the scenario, starts it and opens it.
+- To run it now, click **Launch**, then **Launch now** in the launch check that opens: see [Check a scenario before it launches](#check-a-scenario-before-it-launches). OpenAEV creates a simulation from the scenario, starts it and opens it.
 - To run it on a schedule, click **Scheduling**. Choose **Once**, **Hourly**, **Daily**, **Weekly** or **Monthly**, then the **Time**, or for **Hourly** the **Interval (hours)** and **At minute**, the **Day of week** or **Week of month** when they apply, a **Start date** and an **End date (optional)**, then **Save**. The dialog sums up the schedule in a sentence. **Only weekday** skips weekends for hourly and daily runs.
 
-A scheduled scenario reads **Scheduled** in its header and in the list. Its header also names the last user who set its schedule, **Scheduled by** and their name: the simulations of the schedule are launched in their name. A scenario that OpenCTI schedules from a security coverage names the account that sent the coverage, until someone sets its schedule by hand. OpenAEV creates each simulation a minute before its time, never before the **Start date**. **Stop** removes the schedule; **Launch now** runs it once more without changing it.
+A scheduled scenario reads **Scheduled** in its header and in the list. Its header also names the last user who set its schedule, **Scheduled by** and their name: the simulations of the schedule are launched in their name. A scenario that OpenCTI schedules from a security coverage names the account that sent the coverage, until someone sets its schedule by hand. OpenAEV creates each simulation a minute before its time, never before the **Start date**. **Stop** removes the schedule; **Launch now** runs it once more without changing it, after the launch check.
 
 Each simulation is a copy: changing its injects does not change the scenario, and changing the scenario changes only the simulations to come. Each inject keeps its schedule and its **Execution threshold (minutes)**. The teams of the platform and the documents are shared; a team created only for this scenario is copied into each simulation. See [Run a simulation and read its results](/openaev/use/simulations/).
 
 Without the Enterprise Edition, a launch fails when an inject would run through an executor that requires it, such as a third-party EDR.
 
+### Check a scenario before it launches
+
+The launch buttons of a scenario open its launch check: **Launch** in its header, or **Launch now** when it is scheduled, **Launch** on its card in :menu[Scenarios], and **Install and launch** from the catalogue. The check, titled with the name of the scenario, reads its enabled injects and sums up what it finds: **Ready to launch**, the number of things to fix before the scenario can launch, or the number of checks that may make injects fail.
+
+| What the check finds | Effect on the launch | Fix it with |
+| --- | --- | --- |
+| Injects with no target, such as **1 inject has no target** | Blocked | **Set targets** |
+| An integration the injects need that is not running, or missing on this platform | Blocked: the injects that need it cannot run | **Enable integration**, with **Manage tenant settings** |
+| For a chained scenario, a scope that is not ready | Blocked | Its **Scope** tab: see [Check the scope](/openaev/use/attack-chaining/scope/#check-the-scope) |
+| Injects that run a revoked payload version, such as **1 inject uses a revoked version** | Allowed, but they will fail | **Open the injects**, then, for each action, a version and **Move to this version**, or remove them |
+| A health check of the injects that fails, such as **Agent or executor**, **IMAP** or **Injectors** | Allowed, but injects may fail | The button of the check, such as **Setup an agent** or **Setup SMTP** |
+
+**Set targets** adds targets for this simulation only: the scenario keeps its own. Pick **Assets and asset groups** for the injects that run on endpoints, **Manual targets** for those that take addresses, and **Teams and players** for the emails, SMS and challenges. The list of the injects marks each one **Targeted** or **Missing target**, and the panel's **Launch** stays disabled until every inject that takes a target has one.
+
+After a fix, **Check again** runs the checks again. **Launch now**, or **Launch anyway** when only warnings remain, creates the simulation, starts it and opens it, with `New simulation successfully created and started`; a chained scenario opens on its attack path. A user who cannot change the scenario reads **Only someone who can edit this scenario can fix these**: ask a scenario owner or your administrator, then check again.
+
+Between launches, the header of the scenario shows what the check would find to the users who can change or launch it, such as **1 to fix before launch**, **1 to check before launch** or **1 inject will fail**. Click it to open the check. Nothing shows when the scenario is ready.
+
+::screenshot{id=openaev-scenarios-launch-check alt="The launch check of the scenario Velvet Harbor replay: what it found before the launch, with the buttons to check again, cancel or launch."}
+
 ## Read the overview
 
-The **Overview** shows the results of the latest simulation. Before the first run, it shows sample results, greyed, with **Launch simulation now**.
+The **Overview** shows the results of the latest simulation. Before the first run, it shows sample results, greyed, with **Launch simulation now**: this button asks **Confirm**, then launches without the launch check.
 
 - **Latest run posture**: a gauge per expectation type, prevention, detection, vulnerability and human response. Its ring splits the expectations into **Success**, **Partial**, **Failed** and **Pending**, and its **Resilience** is the share of successes among all of them, pending ones included, so it matches the green part of the ring. Its number turns green from 75%, amber from 50%, orange from 25%, and red below. While every expectation of a type is still pending, its gauge stays grey: no result yet, not a failure.
 - **Posture trend**: the scores of the successive simulations.
@@ -122,11 +170,11 @@ After the run of `Velvet Harbor path - booking web front to database`, the valid
 
 ## Find a scenario in the list
 
-:menu[Scenarios] counts the **Active** scenarios of the tenant, and shows them as cards, the most recently updated first. A card gives the type, the first domain, the name, the author, the description, the date of the **Last run**, **Never** before the first one, the status and the platforms; its menu offers **Duplicate**, **Export** and **Delete**. **List view** and **Grid view** switch between the cards and a table, and the browser remembers your choice. The table has the columns **Name**, **Author**, **Domains**, **Status**, **Platforms**, **Tags** and **Last run**.
+:menu[Scenarios] opens on three counts: the **Active** scenarios of the tenant, the catalogue scenarios **Not installed**, and the installed ones with **Updates available**. Click a count to open its list. The **Active** tab shows your scenarios as cards, the most recently updated first; the **Available** tab shows the catalogue: see [Install a scenario from the Filigran catalogue](#install-a-scenario-from-the-filigran-catalogue). A card gives the type, the first domain, the name, the author, the description, the **Version**, such as `v2`, and the **Source**, **Filigran** for a scenario of the catalogue or **Local**, the date of the **Last run**, **Never** before the first one, the status and the platforms, and **Launch** when your role has **Launch assessment**. An installed scenario with a newer version reads **Update available**, with **Update** for a role with **Manage assessment**; one whose version Filigran revoked reads **Version revoked**. The menu of the card offers **Duplicate**, **Export** and **Delete**, and **Roll back last update** after an update. **List view** and **Grid view** switch between the cards and a table, and the browser remembers your choice. The table has the columns **Name**, **Author**, **Domains**, **Status**, **Platforms**, **Tags** and **Last run**.
 
 - **Status** reads **Scheduled** for a scenario with a schedule, **Not planned** otherwise. **Last run** is the start of its latest simulation.
 - **Domains** are the [security domains](/openaev/concepts/security-domains/) of the actions of its injects.
-- **Author** is the person who created, imported or duplicated the scenario. For a scenario OpenCTI creates from a security coverage, it is the account that sent the coverage, the service account of OpenCTI's connector. A scenario from an earlier version may have **No author**.
+- **Author** is the person who created, imported or duplicated the scenario. For a scenario OpenCTI creates from a security coverage, it is the account that sent the coverage, the service account of OpenCTI's connector. For a scenario installed from the catalogue, it is the author the catalogue names. A scenario from an earlier version may have **No author**.
 
 To find a scenario:
 
@@ -136,7 +184,23 @@ To find a scenario:
 - **Export this list** downloads the scenarios shown as a CSV file.
 - In the table, tick scenarios, or the box of the header for all of them, then **Delete** to delete them at once. The boxes show with **Manage assessment**, and the delete needs **Delete assessment**.
 
-::screenshot{id=openaev-scenarios-list alt="The Scenarios page as cards: the Velvet Harbor scenarios and the front-desk phishing, with their domains, their last run and their platforms, and the facets on the left."}
+::screenshot{id=openaev-scenarios-list alt="The Active tab of the Scenarios page as cards, under the counts of active, not installed and updatable scenarios: the Velvet Harbor scenarios and the front-desk phishing, with their domains, version, source, last run and platforms, their Launch button, and the facets on the left."}
+
+## Update or roll back a scenario from the catalogue
+
+A time-based scenario installed from the Filigran catalogue keeps its versions in its **Versions** tab. A chained one does not move to a newer version yet. The tab has three panels:
+
+- **Versions**: each version of the catalogue, with its **Status**, such as **Current version**, **Latest version**, **Not installed**, **Deprecated**, **Revoked** or **No longer listed**, its **Changelog**, its **Published** date, and the number of **Simulations** run from the current one. A newer version offers **Update**, with **Manage assessment**.
+- **Revisions**: a copy of the scenario saved at each change, numbered `#1`, `#2`, with its **Reason**, **Installed**, **Before update** or **Before rollback**, its **Version**, **User** and **Date**. **Roll back to this revision** puts it back.
+- **History**: what happened to the scenario, such as **Installed**, **Updated**, **Rolled back**, **Revoked** or **Revocation lifted**, with the **User**, **Automatic** for the catalogue, and the **Date**.
+
+An update, from **Update** on the **Versions** tab or on the card, and a rollback, from **Roll back to this revision** or **Roll back last update** on the card, open a dialog that shows what applying it does before you apply it:
+
+- **What changes**: the version, such as `Version: v1 → v2`, the payload versions installed with it, the changelogs, the injects that **Will be added** or **Will be deleted**, and each field before and after. A version that runs a revoked payload version warns that its injects will fail.
+- **What stays**: your own edits, **Kept**, and the **Targets, teams, schedule and tags** of the scenario.
+- **What you need to do**: when Filigran changed things you edited, pick the version to keep for each, Filigran's or **Yours**, or **Edit** a value of your own; **Keep all mine** and **Take all** choose for all of them. For an inject Filigran removed and you changed, choose **Delete it** or **Keep it as my own inject**. The dialog also tells you when new injects need targets after the update, and when injects lose a dependency. Otherwise it reads **Nothing to decide before applying.**
+
+**Update**, or **Roll back**, applies it once every conflict has a choice, and confirms `Scenario updated to v<version>.` or `Scenario rolled back.`, with a link to roll back. Every update keeps a revision of the scenario before it: you can roll back later from **Versions**. When someone changed the scenario since the dialog opened, nothing is applied: **Show the latest preview** reloads it.
 
 ## Duplicate, export and import
 

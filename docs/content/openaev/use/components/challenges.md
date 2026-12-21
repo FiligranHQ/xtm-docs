@@ -35,7 +35,7 @@ A challenge belongs to its tenant, not to a scenario: several scenarios of the t
 4. Write the **Content**: the situation and the question, as the players read it.
 5. Optionally, set the **Score** the card shows the players, and the **Max number of attempts**. Leave the maximum empty to allow any number.
 6. Under **Documents**, add the evidence the players need, such as an alert export. See [Share files with your players](/openaev/use/components/documents/).
-7. Under **Flags**, choose the **Flag type** and type the **Value** of an answer you accept. Click **Add** for another accepted answer. A challenge needs at least one flag.
+7. Under **Flags**, choose the **Flag type** and type the **Value** of an answer you accept. Click the add icon (+) next to **Flags** for another accepted answer. A challenge needs at least one flag.
 8. Click **Create**.
 
 :::
@@ -75,6 +75,8 @@ The link of the email opens the player's challenges page, grouped by **Category*
 - **Flag is correct! It has been successfully submitted.** The player's expectation is met, with the full score of the expectation, 100 by default.
 - **Flag is not correct! Try again...** The attempt counts.
 - **Max attempts exceeded.** The player used all their attempts: their expectation fails, and the card takes no more answers.
+
+When the challenges page cannot load its challenges, such as for someone OpenAEV refuses, it shows **Error** and **An unknown error occurred. Please contact your administrator or the OpenAEV maintainers.** instead of loading without end. When a player reports this message, check that they belong to one of the simulation's teams.
 
 The **Score** of the challenge is what the card displays; the result in the simulation is the score of the inject's expectation. A player who never answers fails the expectation when it expires: after its **Expiration time**, 24 hours by default (`openaev.expectation.challenge.expiration-time` in the [configuration reference](/reference/openaev/configuration/#openaev-expectation)). Read the results on the inject: see [Expectations](/openaev/use/expectations/).
 

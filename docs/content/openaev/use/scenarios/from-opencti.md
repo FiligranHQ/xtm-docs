@@ -7,7 +7,7 @@ products:
   - opencti
 personas: [validation-engineer, soc-manager]
 owner: docs-openaev
-last_reviewed: 2026-11-07
+last_reviewed: 2026-12-21
 migrated_from:
   - openaev:/usage/scenario/security-coverage/
 ---
@@ -57,7 +57,7 @@ The platform tags of the scenario decide the targets. Each tag has a rule in :me
 
 OpenAEV then looks, for each technique and each asset group, for a payload that covers every platform and architecture of the group's endpoints. When the group runs Windows on x86_64 only, one payload for Windows x86_64 is enough. When a group mixes platforms or architectures and no payload covers them all, no inject runs on that group: at most, a placeholder names its most common platform and architecture. Keep one platform and architecture per asset group, as the default groups do.
 
-A coverage without **Platform(s) affinity** gives the scenario no tag, so its injects have no target: set the platforms in OpenCTI.
+A coverage without **Platform(s) affinity** gives the scenario no tag, so its injects have no target: set the platforms in OpenCTI. Until then, the launch check of the scenario blocks a launch by hand, and its **Set targets** adds targets for one simulation only: see [Check a scenario before it launches](/openaev/use/scenarios/build/#check-a-scenario-before-it-launches). The disabled placeholders do not count in the check.
 
 The simulations of the schedule are launched in the name of the scenario's **Scheduled by**, and run with that user's marking clearance. The connector's service account belongs to the **STIX bundle processors** group, which receives every marking of its tenant, so the scheduled simulations also reach marked targets.
 
@@ -86,7 +86,7 @@ The first simulation starts 2 minutes after the scenario is created. If you need
 
 Each simulation of the scenario runs like any other: see [Run a simulation and read its results](/openaev/use/simulations/). When a simulation has **Finished**, every expectation answered or expired, and no later simulation of the scenario exists, OpenAEV sends its results to the coverage a minute or two later:
 
-- a score per metric, prevention, detection, vulnerability and human response: the share of expectations met, from 0 to 100;
+- a score per metric, prevention, detection, vulnerability, logging and human response: the share of expectations met, from 0 to 100, a partial or pending expectation counting as not met;
 - a score for each attack pattern, domain name and file the injects tested, linked to the coverage by a **has covered** relationship;
 - a score per security platform that reported, such as your EDR, so OpenCTI shows which tool caught what;
 - the validity dates: from the start of the simulation to the start of the next simulation of the scenario, or to the next run its schedule plans.

@@ -23,7 +23,7 @@ The execution status says whether the action ran: the command started, crashed o
 
 | Where | What it shows |
 | --- | --- |
-| The header of an inject's result page | The status of the inject. When it is **Error** or **Partial**, its tooltip gives the first error message |
+| The header of an inject's result page | The status of the inject. When it is **Error** or **Partial**, its tooltip gives the message of the first trace of the inject as a whole, such as `Inject is now too old for execution`. For an inject sent to agents, that can be the notice `Distributing inject`: read the error of each agent in **Results by target** |
 | **Execution status** column of the **Injects results** list (simulation **Overview**) and of :menu[Atomic testings] | The status of each inject |
 | **Execution details** tab of an inject's result | The traces of the inject as a whole: the distribution to the agents, a late start, a timeout without agents |
 | **Execution** section of a target, in **Results by target** | The traces of that endpoint or agent, one line per step, with the status of each agent |
@@ -101,12 +101,14 @@ Results recorded by earlier versions can carry **Maybe prevented** or **Maybe pa
 
 ### The status of an agent
 
-OpenAEV reads every trace of one agent and keeps the first rule that applies:
+When the last trace of an agent brings no status of its own, OpenAEV reads every trace of that agent and keeps the first rule that applies:
 
 1. A step other than the prerequisites and the cleanup failed: the agent takes that error, such as **Command not found**. Two different errors give **Error**.
 2. A prerequisite check or installation failed: **Prerequisite failed**.
 3. The command succeeded and the cleanup failed: **Cleanup failed**.
 4. Every step succeeded: **Executed**.
+
+A step that reported a warning or an access denial counts as a success there, so these rules give **Executed**: **Executed with warning** and **Access denied** come only from the agent's own last trace. When no rule applies, such as a failed cleanup with no successful step, that trace stays **INFO** and the agent is not counted.
 
 ### The status of the inject
 
@@ -135,6 +137,15 @@ A validation engineer of Grand Meridian Hotels runs the PowerShell (T1059.001) a
 Three counted agents ran the action and one failed: the inject reads **Partial**. The Madrid block counts as a run, because the agent did try. Whether Meridian EDR prevented the loader in Madrid and detected it in Paris is read on the prevention and detection expectations, not here.
 :::
 
+## A revoked payload version
+
+A version of a payload can be revoked in a tenant: by Filigran, when its catalogue revokes a version it published, or by a user with **Revoke threat arsenal**, who gives a reason. An inject never runs a revoked version:
+
+- When OpenAEV starts an inject whose version is revoked, the inject ends in **Error** with the trace `Payload revoked: <reason>`, such as `Payload revoked: Revoked by Filigran`. No agent gets the job.
+- When the version is revoked after the inject started, an agent that picks up its job afterwards gets an **Error** trace with the same message instead of the payload. It counts as a failure.
+
+A disabled inject never starts, so its revoked version stops nothing. Before you launch a scenario, its launch check lists the injects on a revoked version: see [Launch or schedule it](/openaev/use/scenarios/build/#launch-or-schedule-it). To run the inject again, move it to another version of the payload: see [Choose the version of the payload an inject runs](/openaev/use/injects/#choose-the-version-of-the-payload-an-inject-runs).
+
 ## Time limits
 
 ### A start that comes too late
@@ -145,7 +156,7 @@ The grace period is 4 minutes, `openaev.scheduling.inject-staleness-threshold`, 
 
 ### Agents that do not report
 
-Once an inject is sent, OpenAEV waits for each targeted agent to report, or for the injector to report, on the whole inject or on each endpoint it was sent. The wait is 10 minutes by default, `INJECT_EXECUTION_THRESHOLD_MINUTES` (`inject.execution.threshold.minutes`, in the [configuration reference](/reference/openaev/configuration/#inject)). When it expires:
+Once an inject is sent, OpenAEV waits for each targeted agent to report, or for the injector to report, on the whole inject or on each endpoint it was sent. The wait is the inject's own **Execution threshold (minutes)**, else the default of its injector contract, else the **Inject execution threshold** of :menu[Settings > Parameters], 10 minutes by default (`INJECT_EXECUTION_THRESHOLD_MINUTES`, `inject.execution.threshold.minutes`, in the [configuration reference](/reference/openaev/configuration/#inject)). See [Set how long an inject waits for its result](/openaev/use/injects/#set-how-long-an-inject-waits-for-its-result). When it expires:
 
 - each agent that did not report gets a **Timeout** trace: `Agent <user> did not respond within the 10 minutes threshold.`;
 - an inject sent to an injector without an agent, such as an Nmap scan of endpoints, has traced each endpoint it sent with `Sent to the injector`: each endpoint the injector did not report on gets a **Timeout** trace: `The inject did not complete within the 10 minutes threshold and was marked as timed out.`;

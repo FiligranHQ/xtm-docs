@@ -18,7 +18,7 @@ XTM Hub is Filigran's place for ready-made content, trials and resources of the 
 
 - Your role has **Manage tenant settings** in the tenant. The **Admin** group of a tenant has it.
 - You have an account in XTM Hub, in the organization to connect to.
-- Both your browser and the platform reach XTM Hub, `https://hub.filigran.io` unless `openaev.xtm.hub.url` says otherwise. The integration is on by default, `openaev.xtm.hub.enable`. See the [openaev.xtm block](/reference/openaev/configuration/#openaev-xtm) of the configuration reference.
+- Both your browser and the platform reach XTM Hub, `https://hub.filigran.io` unless `openaev.xtm.hub.url` says otherwise. When the platform reaches XTM Hub on another address than your browser, set that address in `openaev.xtm.hub.override-api-url`. The integration is on by default, `openaev.xtm.hub.enable`. See the [openaev.xtm block](/reference/openaev/configuration/#openaev-xtm) of the configuration reference.
 
 ## Connect the tenant
 
@@ -50,7 +50,7 @@ The **Workspace** row shows once XTM Hub has sent the organization's name, when 
 
 OpenAEV checks the connection when an administrator of the tenant opens :menu[Settings > Filigran Experience]. Each check also sends the edition of the platform, Community or Enterprise, so XTM Hub shows the right one after a license change, without connecting again.
 
-To check every connection in the background, the platform engineer turns on `openaev.xtm.hub.collector.enable`, off by default. OpenAEV then checks every connected tenant every hour, `openaev.xtm.hub.collector.connectivity-check-interval` in seconds. A failed check turns the **Connection status** of the card to **Connectivity lost**. When XTM Hub answers that it no longer knows the tenant, OpenAEV removes the connection instead, and the card offers **Connect to XTM Hub** again.
+OpenAEV also checks every connected tenant in the background, every hour, `openaev.xtm.hub.collector.connectivity-check-interval` in seconds. The background check is on by default: `openaev.xtm.hub.collector.enable` is `true` in the platform, and xtm-docker does not set it. Setting it to `false` stops the background check, and with it the news of [Follow XTM Hub news in OpenAEV](#follow-xtm-hub-news-in-openaev). A failed check turns the **Connection status** of the card to **Connectivity lost**. When XTM Hub answers that it no longer knows the tenant, OpenAEV removes the connection instead, and the card offers **Connect to XTM Hub** again.
 
 When the connection stays lost for more than 24 hours after the last successful check, the background check emails the administrators of the tenant once, until the connection comes back. They are the users with **Manage tenant settings** or **Bypass (user has all rights)**. When every connected tenant has lost it for more than 24 hours, the platform administrators get an email too, once until a tenant reconnects. They are the bootstrap admin and the users with **Manage platform settings** or **Bypass (user has all rights)** in a platform role. Setting `openaev.xtm.hub.connectivity-email-enable` to `false` turns both emails off. The check of the **Filigran Experience** page sends no email.
 
@@ -64,7 +64,7 @@ When the tenant you work in is not connected, or its card reads **Connectivity l
 
 ## Follow XTM Hub news in OpenAEV
 
-XTM Hub publishes news for OpenAEV users: new scenarios in its library, blog posts and OpenAEV releases. OpenAEV fetches them only while the background check of [Keep the connection alive](#keep-the-connection-alive) is on, `openaev.xtm.hub.collector.enable`. It then fetches them every hour, `openaev.xtm.hub.collector.news-feed-interval` in seconds, with the token of a connected tenant, and gives each item to the users of the connected tenants who receive its kind of news. A user reads them while working in a connected tenant; the users of a tenant that is not connected receive none.
+XTM Hub publishes news for OpenAEV users: new scenarios in its library, blog posts and OpenAEV releases. OpenAEV fetches them while the background check of [Keep the connection alive](#keep-the-connection-alive) is on, as it is by default with `openaev.xtm.hub.collector.enable`. It fetches them every hour, `openaev.xtm.hub.collector.news-feed-interval` in seconds, with the token of a connected tenant, and gives each item to the users of the connected tenants who receive its kind of news. A user reads them while working in a connected tenant; the users of a tenant that is not connected receive none.
 
 Every user reads the news from the **News feed** button of the top bar, a megaphone with the count of unread items. It opens the **XTM Hub News Feed** page:
 
@@ -76,7 +76,9 @@ Every user reads the news from the **News feed** button of the top bar, a megaph
 
 Opening **Blogpost** or **Last releases** marks its items as read. A new item also pops up at the top right of the screen, with a button to open it in XTM Hub, on the Filigran blog or on GitHub; **Dismiss all** closes them. A new scenario of the XTM Hub library shows only that way, as **New scenario**. When you log in, your unread items pop up the same way.
 
-While the tenant is not connected, or its card reads **Connectivity lost**, the page says **XTM Hub is disconnected**. Users with **Manage tenant settings** get the **Connect product to XTM Hub** button there, and a banner at the top of every screen: **New feeds are available.** **Connect your product to access and deploy these feeds in one click.** Its **Connect Product** button opens :menu[Settings > Filigran Experience] to connect the tenant. The banner shows only while both your browser and the platform reach XTM Hub. Once you close it, it stays hidden for this tenant in this browser. When the platform cannot reach XTM Hub, connected tenant or not, the line under **XTM Hub is disconnected** reads **XTM Hub is unreachable and connection can't be established**, without the button.
+OpenAEV cleans up old news at the end of each fetch, for every user, read or not: it deletes the items dated more than 180 days ago in XTM Hub. Blog posts stay until XTM Hub removes them. The platform engineer changes the age with `openaev.xtm.hub.collector.news-feed-cleanup-interval-value` and its unit, `openaev.xtm.hub.collector.news-feed-cleanup-interval-unit`: `seconds`, `minutes`, `hours`, `days`, `weeks`, `months` or `years`. A value that is not a positive whole number, or an unknown unit, keeps 180 days. OpenAEV logs it at startup at `warn` level, which the `error` level the shipped `application.properties` sets for `io.openaev` hides: set `LOGGING_LEVEL_IO_OPENAEV=warn` to see it. See the [openaev.xtm block](/reference/openaev/configuration/#openaev-xtm) of the configuration reference.
+
+While the tenant is not connected, or its card reads **Connectivity lost**, the page says **XTM Hub is disconnected**. Users with **Manage tenant settings** get the **Connect product to XTM Hub** button there. While the tenant is not connected, they also get a banner at the top of every screen: **New feeds are available.** **Connect your product to access and deploy these feeds in one click.** A tenant whose card reads **Connectivity lost** does not show it. The banner's **Connect Product** button opens :menu[Settings > Filigran Experience] to connect the tenant. The banner shows only while both your browser and the platform reach XTM Hub. Once you close it, it stays hidden for this tenant in this browser. When the platform cannot reach XTM Hub, connected tenant or not, the line under **XTM Hub is disconnected** reads **XTM Hub is unreachable and connection can't be established**, without the button.
 
 ## Check the public key of a tenant
 
@@ -103,16 +105,17 @@ In :menu[Settings > Filigran Experience], click **Disconnect XTM Hub**, then **C
 :::example[Connect Grand Meridian's tenant to its XTM Hub organization]
 Grand Meridian Hotels wants the ready-made phishing and ransomware scenarios of XTM Hub in its own tenant of Example CERT's platform. The administrator of the tenant, working in the Grand Meridian Hotels tenant, opens :menu[Settings > Filigran Experience] and clicks **Connect to XTM Hub**, then **Continue**. In XTM Hub, she logs in with her Grand Meridian account and chooses the organization `Grand Meridian Hotels`. On the card, the **Connection status** reads **Connected** and the **Workspace** reads `Grand Meridian Hotels`. A scenario deployed from XTM Hub now lands in the Grand Meridian Hotels tenant only: Example CERT's own tenant, connected to Example CERT's organization, does not see it.
 
-The platform engineer of Example CERT adds, so that a lost connection does not go unnoticed:
+The platform engineer of Example CERT leaves the background check on, as it is by default, so that a lost connection does not go unnoticed. Example CERT keeps the news of its users for 90 days instead of 180:
 
 ```yaml
 services:
   openaev:
     environment:
-      OPENAEV_XTM_HUB_COLLECTOR_ENABLE: "true"
+      OPENAEV_XTM_HUB_COLLECTOR_NEWS-FEED-CLEANUP-INTERVAL-VALUE: "90"
+      OPENAEV_XTM_HUB_COLLECTOR_NEWS-FEED-CLEANUP-INTERVAL-UNIT: days
 ```
 
-The same setting brings the XTM Hub news: every hour, the users of the Grand Meridian Hotels tenant find the new blog posts, releases and scenarios behind the **News feed** button of the top bar.
+Every hour, the users of the Grand Meridian Hotels tenant find the new blog posts and releases behind the **News feed** button of the top bar, and the new scenarios pop up at the top right of the screen; the releases and scenario news older than 90 days leave their feed.
 :::
 
 ## What's next

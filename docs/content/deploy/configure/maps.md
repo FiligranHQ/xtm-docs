@@ -33,7 +33,7 @@ The country boundaries, the polygons that color countries in map widgets, are a 
 A custom file, when there is one, wins over the bundled one.
 
 :::only{opencti=">=7.261030"}
-Browsers keep each file for up to 5 minutes, so an upload or a deletion reaches every browser within that time.
+Browsers keep each file for up to 5 minutes, so an upload or a deletion reaches the tiles of every browser within that time. An open page also keeps the country boundaries it loaded for 5 minutes, so new boundaries take up to 10 minutes to show, except in the tab you uploaded from.
 :::
 
 :::only{opencti="<7.261030"}

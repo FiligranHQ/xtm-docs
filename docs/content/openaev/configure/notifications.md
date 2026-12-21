@@ -1,6 +1,6 @@
 ---
 title: Get notified of score drops and changes
-description: Set triggers that alert you in OpenAEV, by email or through a webhook when a scenario's score drops or a simulation, finding or asset changes, alone or as a digest.
+description: Set triggers that alert you in OpenAEV, by email or webhook, when a scenario's score drops, a simulation, finding or asset changes, a payload is revoked or the Filigran catalogue changes.
 doc_type: how-to
 products:
   - openaev
@@ -11,11 +11,11 @@ migrated_from:
   - openaev:/usage/notifications/
 ---
 
-OpenAEV tells you when something you follow happens, so you do not have to check every scenario after each run. A scenario scores lower than its previous simulation, a simulation of your exercise is updated, a finding appears. You set what to watch in triggers; each notification reaches you in the **Notification center**, by email, or in another tool through a webhook. This page subscribes to a scenario in one click, creates triggers and digests, reads the alerts, and, for administrators, sets the notifiers.
+OpenAEV tells you when something you follow happens, so you do not have to check every scenario after each run. A scenario scores lower than its previous simulation, a simulation of your exercise is updated, a finding appears, a payload your scenarios run is revoked, the Filigran catalogue brings new scenarios. You set what to watch in triggers; each notification reaches you in the **Notification center**, by email, or in another tool through a webhook. This page subscribes to a scenario in one click, creates triggers and digests, reads the alerts, and, for administrators, sets the notifiers.
 
 ## Before you start
 
-- In the interface, triggers are personal: every user creates their own, and they notify only them. Through the API, an administrator can also send a trigger to other users or to groups. To watch scenarios, simulations, injects, teams, players or vulnerabilities, no capability is needed; to watch findings, assets, payloads or the other types, your role must let you list them. A trigger only tells you about what you can read: see [Who gets notified](#who-gets-notified).
+- In the interface, triggers are personal: every user creates their own, and they notify only them. Through the API, an administrator can also send a trigger to other users or to groups. To watch scenarios, simulations, injects, teams, players or vulnerabilities, no capability is needed; to watch findings, assets, payloads or the other types, your role must let you list them; to watch the **Filigran catalog**, your role has **Access tenant settings**. A trigger only tells you about what you can read: see [Who gets notified](#who-gets-notified).
 - To subscribe from a scenario's page, your role has **Manage assessment**, or your group holds the scenario's **Manage+Delete** or **Launch** grant.
 - The notifiers you can choose are set by an administrator, with **Manage tenant settings**: see [Set the notifiers](#set-the-notifiers). Every tenant has two built-in notifiers: **User interface** and **Default mailer**.
 
@@ -23,7 +23,7 @@ OpenAEV tells you when something you follow happens, so you do not have to check
 
 ::diagram{id=openaev-notifications-flow}
 
-A **live trigger** watches one **Resource type**, such as **Scenario** or **Finding**, for the events you choose: **Create**, **Update**, **Delete**, for a scenario **Score degradation**, and for a simulation **Critical asset reached**. Each matching event sends a notification through the trigger's notifiers at once. A trigger with **Filters** is not told of deletions, except on scenarios, simulations and atomic tests (an **Inject** trigger).
+A **live trigger** watches one **Resource type**, such as **Scenario** or **Finding**, for the events you choose: **Create**, **Update**, **Delete**, for a scenario **Score degradation**, for a simulation **Critical asset reached**, and for scenarios, payloads and the **Filigran catalog** the events of [When a payload version or the Filigran catalogue changes](#when-a-payload-version-or-the-filigran-catalogue-changes). Each matching event sends a notification through the trigger's notifiers at once. A trigger with **Filters** is not told of deletions, except on scenarios, simulations and atomic tests (an **Inject** trigger).
 
 A **regular digest** watches nothing itself: it gathers what some of your live triggers caught, and sends it as one notification every hour, day, week or month. A period without any event sends nothing.
 
@@ -45,6 +45,26 @@ When a simulation of a time-based scenario ends on its own, OpenAEV compares its
 
 **Critical asset reached** concerns chained simulations, the ones that draw an attack path. When a chained simulation finishes on its own, OpenAEV reads its attack path. If an endpoint of the path is an asset whose **Criticality** is **High** or **Very high**, the event fires once for the simulation. A simulation you stop yourself raises nothing, nor a time-based one, which draws no attack path. The message names the simulation and the attack path, never the asset: `[simulation] Velvet Harbor chained run: attack path reached a critical asset`, followed by the address of the attack path in the API. Set the criticality of your assets as [Add the assets your simulations target](/openaev/use/targets/assets/) explains, and read the path as [Read how far a chained simulation got](/openaev/use/attack-chaining/attack-path-map/) shows.
 
+### When a payload version or the Filigran catalogue changes
+
+OpenAEV keeps versions of the payloads of its Threat Arsenal, receives the scenarios and payloads Filigran publishes in its catalogue, and stops a revoked payload version from running: see [Build the actions of your threat arsenal](/openaev/use/threat-arsenal/). Triggers on **Scenario**, **Payload** and **Filigran catalog** tell you when this affects what you run:
+
+| **Resource type** | Event | When it fires | What the message says |
+| --- | --- | --- | --- |
+| **Scenario** | **Revoked** | A catalogue release revokes a scenario you installed from the catalogue | The scenario's name, then `revoked by Filigran` |
+| **Scenario** | **Payload revoked** | A payload version that injects of the scenario run is revoked, by Filigran or by a user of your tenant | The scenario, the payload and its version, `revoked by Filigran` or the reason given, and how many injects can no longer run |
+| **Scenario** | **New action version available** | A newer version of a payload is installed and becomes the latest one, while injects of the scenario still run an older one | The scenario, the new version, and how many injects still run an older version |
+| **Payload** | **Revoked** | A version of the payload is revoked | The payload and its version, then `revoked by Filigran` or `revoked:` and the reason given |
+| **Payload** | **Revocation lifted** | A revoked version of the payload may run again | The payload and its version, then `revocation lifted` |
+| **Payload** | **Filigran update available** | The payload is your customized copy of a Filigran payload, and a newer Filigran version than the one it was built on is installed | Your copy, then the Filigran version available |
+| **Filigran catalog** | **Release received** | A catalogue release brings new scenarios, updates of scenarios you installed, or new actions. The first release a tenant receives fills the catalogue and sends nothing | The release, then what it brings: new scenarios and installed scenarios with an update, by name, and the number of new actions |
+| **Filigran catalog** | **Installed automatically** | **Auto-install** installed actions or scenarios of a release, or failed to install some | The release, the number of actions installed, the scenarios installed and the items that failed |
+| **Filigran catalog** | **Sync blocked** | OpenAEV refused a catalogue release, or some of its items | The release and the number of items refused, then one line per item with its version and the reason. For a release refused whole, the release, then `refused:` and the reason |
+
+For example, when a user revokes version 2 of the local payload `Velvet Harbor - booking database export`, with the reason `Exports real guest records`, a **Payload** trigger receives `[payload] Velvet Harbor - booking database export v2 revoked: Exports real guest records`, and a **Scenario** trigger on `Velvet Harbor replay`, whose two injects run that version, receives `[scenario] Velvet Harbor replay: Velvet Harbor - booking database export v2 revoked: Exports real guest records, 2 injects can no longer run`.
+
+A trigger on **Filigran catalog** has no **Filters**: it watches every release your tenant receives.
+
 ### Who gets notified
 
 A trigger notifies you only of what you can read. For each event, OpenAEV checks that your role, or a grant of your group, lets you read the object, as the rest of the interface does: an event on a scenario you cannot open never reaches you, in the interface, by email or by webhook. A digest checks each event again when it is sent.
@@ -58,7 +78,7 @@ When you lose access to a scenario or a simulation, because an administrator rem
 :::steps
 
 1. Open the scenario and click the bell with a plus sign in its header, **Subscribe to notifications on this entity**.
-2. OpenAEV creates a live trigger named **Instance trigger:** followed by the scenario's name. It watches this scenario only, for every event, **Score degradation** included, and notifies you in the **User interface**.
+2. OpenAEV creates a live trigger named **Instance trigger:** followed by the scenario's name. It watches this scenario only, for every event, **Score degradation**, **Revoked**, **Payload revoked** and **New action version available** included, and notifies you in the **User interface**.
 
 :::
 
@@ -71,13 +91,15 @@ The bell then shows a badge. Click it again, **Manage notifications on this enti
 1. Click the bell of the top bar, **Notifications**, then the **Triggers** tab of the **Notification center**.
 2. Click **Create Live trigger**.
 3. Fill in the **Name**: it shows on every notification the trigger sends.
-4. Choose the **Resource type**: **Scenario**, **Simulation**, **Inject**, **Finding**, **Asset**, **Asset group**, **Team**, **Player**, **Payload**, **Vulnerability**, **Security platform**, **Document** or **Challenge**.
-5. Check the events to watch: **Create**, **Update**, **Delete**, **Score degradation** for a scenario, and **Critical asset reached** for a simulation. Choose at least one.
-6. Optionally, add **Filters** to watch only some of these resources, for example the simulations with a given tag. Without filters, the trigger watches them all. With filters, it misses **Delete**, except on scenarios, simulations and atomic tests.
+4. Choose the **Resource type**: **Scenario**, **Simulation**, **Inject**, **Finding**, **Asset**, **Asset group**, **Team**, **Player**, **Payload**, **Vulnerability**, **Security platform**, **Document**, **Challenge** or **Filigran catalog**.
+5. Check the events to watch: **Create**, **Update**, **Delete**, **Score degradation** for a scenario, **Critical asset reached** for a simulation, and the events of [When a payload version or the Filigran catalogue changes](#when-a-payload-version-or-the-filigran-catalogue-changes) for a scenario, a payload or the **Filigran catalog**, which offers only its own three. Choose at least one.
+6. Optionally, add **Filters** to watch only some of these resources, for example the simulations with a given tag. Without filters, the trigger watches them all. With filters, it misses **Delete**, except on scenarios, simulations and atomic tests. The **Filigran catalog** has no filters.
 7. Choose one or more **Notifiers**.
 8. Click **Create**.
 
 :::
+
+::screenshot{id=openaev-notifications-trigger-catalog alt="The Create a live trigger panel with the Resource type Filigran catalog: its three events, Release received, Installed automatically and Sync blocked, and no Filters field."}
 
 On a **Finding**, a filter on the value of a sensitive finding, such as a credential, matches its masked form only. **Create** also fires for a finding that an outside source, such as XTM One, reports through the API without any inject. On a trigger without **Filters**, **Delete** fires when someone deletes a finding, from its page or from the list of :menu[Findings]: see [Review what your injects discovered](/openaev/use/findings/).
 
@@ -106,12 +128,12 @@ The **Triggers** tab lists your triggers with their **Name**, **Type**, **Resour
 
 The **Alerts** tab lists what your triggers sent to the **User interface**, the unread ones marked with a dot. Each line gives:
 
-- **Operation**: **Creation**, **Modification**, **Deletion**, **Score degradation**, **Critical asset reached**, or **Multiple** for a digest.
+- **Operation**: **Creation**, **Modification**, **Deletion**, **Score degradation**, **Critical asset reached**, one of the events of [When a payload version or the Filigran catalogue changes](#when-a-payload-version-or-the-filigran-catalogue-changes), or **Multiple** for a digest.
 - **Message**: what happened, without the resource type in brackets that starts the message, such as `[simulation]`, or for a digest, the number of events it holds. Hover a message cut short to read it whole.
 - **Original creation date**: when the notification reached the interface, so for a digest, when it was sent.
 - **Trigger name**: click it to list only that trigger's alerts.
 
-Click a line to open what it is about, which also marks it as read: the scenario whose score dropped, the finding that appeared, the simulation that reached a critical asset. A payload opens in the **Threat Arsenal**. A deletion opens nothing, nor a vulnerability, document or challenge. Click a digest to list its events in **Digest details**; each event opens what it is about, as a line does.
+Click a line to open what it is about, which also marks it as read: the scenario whose score dropped, the finding that appeared, the simulation that reached a critical asset. A payload opens in the **Threat Arsenal**, and an alert of the **Filigran catalog** opens its **Available** tab. A deletion opens nothing, nor a vulnerability, document or challenge. Click a digest to list its events in **Digest details**; each event opens what it is about, as a line does. Click a **Sync blocked** alert to read, in **Details**, each refused item with its version and the reason.
 
 **Mark all as read** clears the dots. Select lines to mark them as read or unread, or to delete them, together.
 
@@ -151,6 +173,8 @@ A second live trigger, `Front-desk simulations`, watches **Simulation** for **Cr
 On 16 January 2026, the replay after the EDR update scores 60% in prevention instead of 80%. One hour later, the engineer receives the email; the Monday summary repeats it with the four simulations of the week. Meanwhile, the exercise planner of the crisis exercise subscribes to the scenario **Velvet Harbor crisis night** with its bell, and sees each change of its timeline in their **Alerts**.
 
 The engineer also runs a chained scenario against the booking servers, whose database server has the **Criticality** **Very high**. A third live trigger, `Booking database reached`, watches **Simulation** for **Critical asset reached**, with **Default mailer**: the first chained run whose attack path gets to that server sends one email, and the engineer opens the attack path to see which step led there.
+
+Last, the engineer subscribes to `Velvet Harbor replay` with the bell of its header: the trigger watches **Payload revoked** and **New action version available** with the other events, and the engineer adds **Default mailer** to it. When a colleague revokes version 2 of `Velvet Harbor - booking database export` with the reason `Exports real guest records`, the engineer receives `[scenario] Velvet Harbor replay: Velvet Harbor - booking database export v2 revoked: Exports real guest records, 2 injects can no longer run`, and moves the two injects to another version before the next weekly run.
 :::
 
 ## What's next

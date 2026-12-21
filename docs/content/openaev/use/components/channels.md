@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/usage/components/channels/
 ---
 
-A channel is a fake media outlet: a newspaper, a social network or a TV channel, with its name, colors and logo. During a crisis exercise, players open the articles you publish on the page of their channel, which looks like the real thing. Create the channel once; every scenario of the platform can publish articles on it. This page creates a channel and gives it its look. Writing and publishing the articles is in [Publish fake press articles during an exercise](/openaev/use/components/media-pressure/).
+A channel is a fake media outlet: a newspaper, a social network or a TV channel, with its name, colors and logo. During a crisis exercise, players open the articles you publish on the page of their channel, which looks like the real thing. Create the channel once; every scenario of your tenant can publish articles on it. This page creates a channel and gives it its look. Writing and publishing the articles is in [Publish fake press articles during an exercise](/openaev/use/components/media-pressure/).
 
 ## Before you start
 
@@ -32,6 +32,8 @@ The channel gives the page its frame, the article gives the content. The **Type*
 
 The newest article comes first. Each player sees the logo and colors of the theme they use, dark or light.
 
+When the page of a channel cannot load, for example because its simulation was deleted, players see an **Error** message instead of the articles: "An unknown error occurred. Please contact your administrator or the OpenAEV maintainers." Check that the simulation and the channel still exist before you send the link again.
+
 ## Create a channel
 
 :::steps
@@ -50,8 +52,8 @@ The channel appears in the list with its **Type**, **Name** and **Subtitle**.
 :::steps
 
 1. Click the channel in the list. Its page opens with **Parameters**, **Branding** and a **Live preview**.
-2. Under **Parameters**, choose the **Header mode**: **Title only**, **Logo only**, or **Logo and title**. A new channel shows the title only.
-3. Pick the four colors, or type their hexadecimal codes, such as `#0b3d91`. **Primary color (dark)** and **Secondary color (dark)** serve players in the dark theme; **Primary color (light)** and **Secondary color (light)**, the light theme.
+2. Under **Parameters**, choose the **Header mode**: **Title only**, **Logo only**, or **Logo and title**. A new channel shows **Title only** in the field, but saves no header mode until your first **Update**: until then, players see its title, and its logo too once you set one.
+3. Pick the four colors, or type their hexadecimal codes, such as `#0b3d91`. The **Primary color** of each theme colors the channel's title on the players' page, in the dark or the light theme. The **Secondary color** only tints the **Live preview**: players do not see it.
 4. Click **Update**.
 5. Under **Branding**, click **Change logo** on the **Dark theme** tile, choose an image among the documents or upload one, then do the same on the **Light theme** tile. A logo is a PNG, JPEG, SVG or GIF file.
 
@@ -65,7 +67,7 @@ Changes apply at once to every article of the channel, in every scenario and sim
 
 ## Delete a channel
 
-**Delete**, in the menu of the channel's line, deletes the channel and every article written for it, in every scenario and simulation. To retire a channel that past exercises used, keep it and stop publishing on it.
+To delete a channel, open it and click **Delete** in the menu of its header: OpenAEV deletes the channel and every article written for it, in every scenario and simulation. To retire a channel that past exercises used, keep it and stop publishing on it.
 
 :::example[The newspaper of the Grand Meridian crisis night]
 For the crisis exercise of 9 January 2026, Example CERT wants the crisis cell of Grand Meridian Hotels to read a trade newspaper break the news of the guest records theft. The exercise planner creates the channel:

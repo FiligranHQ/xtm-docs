@@ -45,7 +45,7 @@ migrated_from:
 3. Click **Update**.
 :::
 
-::screenshot{id=openaev-parameters-overview alt="The Configuration card of the default tenant, with its platform name, Dark theme, Automatic language and the Technical scenario and Technical simulation dashboards, above the Starter pack dashboards card. Beside them, the OpenAEV platform card shows the tenant identifier, the version 3.261216.0 and the Enterprise Edition."}
+::screenshot{id=openaev-parameters-overview alt="The Configuration card of the default tenant, with its platform name, Dark theme, Automatic language and the Technical scenario and Technical simulation dashboards, above the Starter pack dashboards card. Beside them, the OpenAEV platform card shows the tenant identifier, the version 3.261221.0 and the Enterprise Edition."}
 
 The dashboards must exist in the tenant: build them first in **Dashboards**. The starter pack, which OpenAEV loads into each new tenant unless `openaev.starterpack.enabled` is `false` (see the [openaev.starterpack block](/reference/openaev/configuration/#openaev-starterpack)), brings the **Technical scenario** and **Technical simulation** dashboards and sets them as the defaults.
 

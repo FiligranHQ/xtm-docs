@@ -1,4 +1,4 @@
-title: Actions reach the Threat Arsenal from you, from injectors and from collectors, and every action can become a step of a test
+title: Actions reach the Threat Arsenal from you, from injectors, from collectors and from the Filigran catalogue, and every action can become a step of a test
 lanes:
   - label: Sources
     tone: external
@@ -6,6 +6,7 @@ lanes:
       - {id: you, label: You, icon: Users, note: Create or import}
       - {id: injectors, label: Injectors, icon: Crosshair, note: Their own actions}
       - {id: collectors, label: Collectors, icon: ShieldCheck, note: Such as Atomic Red Team}
+      - {id: catalogue, label: Filigran catalogue, icon: BookOpen, note: "Install, customize a copy"}
   - label: Threat Arsenal
     tone: product
     nodes:
@@ -20,6 +21,7 @@ edges:
   - {from: you, to: actions, label: every field}
   - {from: injectors, to: actions, label: "tags, domains editable"}
   - {from: collectors, to: actions, label: read-only}
+  - {from: catalogue, to: actions, label: "read-only, versioned"}
   - {from: actions, to: atomic, label: Run atomic test}
   - {from: actions, to: scenarios, label: Run a test}
   - {from: actions, to: chained, label: Add component}
