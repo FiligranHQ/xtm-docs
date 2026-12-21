@@ -159,7 +159,7 @@ The JSON line holds the message of the error, its `cause`, and the `operation` a
 | `openaev-db-init` fails, and OpenAEV does not start | Its logs say why: `OPENAEV_POSTGRES_PASSWORD` must be set, and `OPENAEV_POSTGRES_USER` must differ from `POSTGRES_USER`, `XTM_ONE_POSTGRES_USER` and `OPENCRQ_POSTGRES_USER`. A stack of generation 0 gets both from `upgrade/gen-0-to-1.sh`: see [Upgrade a stack of generation 0](/deploy/upgrade/#upgrade-a-stack-of-generation-0) |
 | OpenCRQ stops at start with `XTM One is required: set XTM_ONE__URL, XTM_ONE__TOKEN and XTM_ONE__PLATFORM_URL`, or `XTM One is required: set` followed by one of these variables | OpenCRQ does not start without its connection to XTM One: the three variables are missing, or the one the message names is missing or empty. xtm-docker sets the three on the `opencrq` service, and fills `XTM_ONE__TOKEN` from `PLATFORM_REGISTRATION_TOKEN`: give it a value in `.env`, as [Register the platforms with XTM One](/deploy/configure/connect-modules/#register-the-platforms-with-xtm-one) describes. See [Configure OpenCRQ](/deploy/configure/opencrq/) for the other settings |
 | OpenCRQ stops at start with `XTM_ONE__TOKEN was read as a number: all-digit and true/false values are converted, use a value with other characters`, or `was read as a boolean` | The registration token holds only digits, or is `true` or `false`: OpenCRQ reads such a value as a number or a boolean, and refuses it. Set `PLATFORM_REGISTRATION_TOKEN` to a value with other characters, such as the output of `openssl rand -hex 32`, the same on XTM One and every module |
-| OpenCRQ stops at start with `Invalid UUID` on the path `app.admin.token` | `APP__ADMIN__TOKEN` is set but is not a UUID version 4. xtm-docker sets it from `OPENCRQ_ADMIN_TOKEN` of `.env`, and the `00000000-0000-0000-0000-000000000000` of `.env.sample` is not a UUID version 4: replace it with one, such as the output of `uuidgen`. See [Sign in the first time and keep an emergency account](/deploy/configure/first-access/#opencrq) |
+| OpenCRQ stops at start with `Invalid UUID` on the path `app.admin.token` | `APP__ADMIN__TOKEN` is set but is not a UUID version 4. xtm-docker sets it from `OPENCRQ_ADMIN_TOKEN` of `.env`, and the `ChangeMe` of `.env.sample` is not a UUID: replace it with one, such as the output of `uuidgen`, or let `init-env.sh` draw it. See [Sign in the first time and keep an emergency account](/deploy/configure/first-access/#opencrq) |
 | The platforms run but do not see each other | Check the tokens. `PLATFORM_REGISTRATION_TOKEN` must be the same for XTM One, OpenCTI, OpenAEV and OpenCRQ, also when they run in separate deployments |
 
 ## OpenCTI ingestion errors
@@ -171,7 +171,7 @@ OpenCTI reports the errors of the bundles it could not write in the works of eac
 | Error | Meaning and fix |
 | --- | --- |
 | `MISSING_REFERENCE_ERROR`, `Element(s) not found` | An object refers to another one that does not exist, such as a relationship whose target is missing. It is raised after several retries, in case the missing object arrives in the meantime. It usually comes from a connector that produces inconsistent STIX 2.1 bundles |
-| `Cant upsert inferred entity. Too many entities resolved` | An inference rule produced an entity that matches several existing entities, such as two entities that share a name or an alias, and OpenCTI does not choose which one to update. Data from connectors does not raise it: OpenCTI updates one of the matching entities, and merges them only when the data asks for it (`update: true`) or when its STIX ID points to another of them. Merge the duplicates in the platform |
+| `Cant upsert inferred entity. Too many entities resolved` | An inference rule produced an entity that matches several existing entities, such as two entities that share a name or an alias, and OpenCTI does not choose which one to update. Data from connectors does not raise it: OpenCTI updates one of the matching entities, and merges them when the data asks for it (`update: true`), always for observables with hashes, such as files, or when its STIX ID points to another of them. Merge the duplicates in the platform |
 | `LOCK_ERROR`, `Execution timeout, too many concurrent call on the same entities` | Several workers changed the same entities at the same time and waited too long for each other. It depends on the throughput of Elasticsearch, the number of workers, the dependencies between the data and the merges. Lower the number of workers, then find the balance between workers, connectors and Elasticsearch sizing. See [Scale](/deploy/operate/scale/) |
 
 ### Data errors
@@ -211,6 +211,44 @@ services:
 ```
 
 Then run `docker compose up -d opencti`. See [Turn on the GraphQL CSRF prevention of OpenCTI](/deploy/configure/connect-modules/#turn-on-the-graphql-csrf-prevention-of-opencti).
+:::
+::::
+
+::::only{opencti=">=7.261215"}
+## OpenCTI logs failed WebSocket subscriptions
+
+The OpenCTI interface receives its live updates through GraphQL subscriptions, sent over a WebSocket on `/graphql`: the changes others make to the entity or the setting a user has open, and the messages of the platform. When OpenCTI cannot start one subscription, it refuses that subscription alone: the other subscriptions of the same WebSocket keep running. The interface then gets the error `INTERNAL_SUBSCRIPTION_ERROR`, `The subscription could not be started`, without its cause. A subscription refused because its session has ended gets its own code, such as `FORBIDDEN_ACCESS`.
+
+OpenCTI does not log each failure. It counts the failures by operation and error code, and 10 seconds after the first one, writes one `warn` line per pair, `[GRAPHQL] WebSocket subscribe failed`, then starts counting again:
+
+| Field | What it holds |
+| --- | --- |
+| `operation` | The name of the subscription: `<anonymous>` without a name, `<invalid>` for a name that is not a GraphQL name |
+| `code` | The error code sent to the interface |
+| `count`, `period_s` | The failures of the pair, and the length of the period, `10` seconds |
+| `sample_ip`, `sample_user_agent` | The address and the browser of the first failure of the pair |
+
+A period writes 20 lines at most. Past 20 pairs, the 19 most frequent keep their line, and `[GRAPHQL] WebSocket subscribe failed, other operations` adds up the others, with `omitted_pairs` and `overflow_count`. These lines hold neither the stack nor the cause, and the `request_id` the interface receives with `INTERNAL_SUBSCRIPTION_ERROR` is in no log line. Look at the lines written at the same moment: `[WEBSOCKET] Session cannot be read, socket closed for the client to try again` and `[WEBSOCKET] Session cannot be checked, socket closed for the client to try again` mean that the session store, Redis with `app:session_manager` at `shared`, did not answer. OpenCTI then closes the WebSocket with code `1013` (Try Again Later), without ending the session.
+
+With the `error` level xtm-docker sets, none of these lines shows: raise the level to `warn`, as [Raise the log level](#raise-the-log-level) describes. At `debug` level, OpenCTI also logs each subscription it accepts, as `[GRAPHQL] WebSocket subscribe` with its `operation`.
+
+:::example[Live updates stop for the analysts]
+Analysts of Example CERT report that, with the report on Velvet Harbor open, they no longer see the changes a colleague makes to it until they reload the page. Raise the level of the platform to `warn`:
+
+```yaml
+services:
+  opencti:
+    environment:
+      - APP__APP_LOGS__LOGS_LEVEL=warn
+```
+
+Run `docker compose up -d opencti`, then, from the `xtm-docker` folder, read the failures and the session lines:
+
+```bash
+docker compose logs opencti | grep -E 'WebSocket subscribe failed|\[WEBSOCKET\]'
+```
+
+`[WEBSOCKET]` lines point to Redis: check it with `docker compose ps redis` and its logs. Set the level back to `error` once you have found the cause.
 :::
 ::::
 

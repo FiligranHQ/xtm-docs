@@ -35,6 +35,10 @@ This page connects the modules of the XTM stack: OpenCTI, OpenAEV and OpenCRQ to
 
 XTM One calls each platform at the address of its `OPENCTI_API_URL`, `OPENAEV_API_URL` or `OPENCRQ_API_URL` variable, and at the public URL the platform registers with when that variable is unset. XTM One no longer reads `OPENGRC_API_URL`, the former name of `OPENCRQ_API_URL`: a deployment that sets it without `OPENCRQ_API_URL` gets its calls sent to the public URL of OpenCRQ. Rename it to `OPENCRQ_API_URL`.
 
+:::only{opencti=">=7.261215"}
+The **Run XTM One flow** step of an OpenCTI playbook uses the same link in both directions, with no setting of its own. OpenCTI starts an XTM One flow on the bundle of the playbook, at `XTM__XTM_ONE_URL`. XTM One then posts the end of the run back to OpenCTI, at the address it calls OpenCTI on followed by `/playbook/xtm-one-flow/callback`: `http://opencti:8080/playbook/xtm-one-flow/callback` in xtm-docker. The call carries a token that OpenCTI signed for that one step and accepts once. XTM One makes up to 8 attempts while OpenCTI does not answer. When no callback comes, OpenCTI asks XTM One about the run 15 minutes after it started, then every 15 minutes, and continues the playbook once the run has ended. After 7 days, it gives up, and the bundle leaves the step unmodified. See [Automate with playbooks](/opencti/use/automate/playbooks/).
+:::
+
 :::only{opencti="<7.260811"}
 This version of OpenCTI signs no short-lived token for XTM One. At each registration, it creates for every user with an email an API token named `XTM One`, which never expires, and sends it to XTM One, which calls OpenCTI with it. A revoked `XTM One` token is created again at the next registration.
 :::

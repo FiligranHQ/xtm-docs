@@ -18,7 +18,7 @@ migrated_from:
 
 ## Before you start
 
-- Install the `pycti` version of your platform, such as `pip install pycti==7.261210.0` for OpenCTI 7.261210.0. The library and the platform are released together, with the same version number.
+- Install the `pycti` version of your platform, such as `pip install pycti==7.261215.0` for OpenCTI 7.261215.0. The library and the platform are released together, with the same version number.
 - Put the platform URL and an API token in `OPENCTI_URL` and `OPENCTI_TOKEN`. Every call runs as the token's user: their capabilities, markings and confidence level apply, as in the interface.
 
 ## Connect
@@ -41,7 +41,7 @@ print(f"Connected to OpenCTI {me['about']['version']} as {me['me']['name']}")
 ```
 
 ```text
-Connected to OpenCTI 7.261210.0 as admin
+Connected to OpenCTI 7.261215.0 as admin
 ```
 
 The constructor also takes `ssl_verify`, `proxies`, `custom_headers` and `requests_timeout`, in seconds (300 by default). `log_level="error"` keeps the client quiet; its default, `info`, logs each call of the entity methods (`list`, `read`, `create`...), while `query()` logs nothing.
@@ -213,6 +213,16 @@ An object of the bundle can carry its labels in `labels`, in the `labels` of the
 
 :::only{opencti="<7.261127"}
 `pycti` reads the labels of one place only: `labels` (or the extension's when `labels` is absent), else `x_opencti_labels`, else `x_opencti_tags`. External references are read from `external_references` (or the extension's), else `x_opencti_external_references`. Put all of an object's labels in one place.
+:::
+
+An `x509-certificate` object of the bundle can carry its version 3 extensions, such as `key_usage`, `subject_alternative_name` or `crl_distribution_points`, as properties of the object itself.
+
+:::only{opencti=">=7.261215"}
+`pycti` also reads them from the `x509_v3_extensions` dictionary of STIX 2.1, where OpenCTI puts them when it exports a certificate. When an extension is in both places, the property of the object wins. The workers import the bundles of connectors with the same code, so a connector's certificates keep their extensions too.
+:::
+
+:::only{opencti="<7.261215"}
+`pycti` reads them only there: the extensions of an `x509_v3_extensions` dictionary, the STIX 2.1 form that OpenCTI exports, are dropped. Move them to the object before you import the bundle.
 :::
 
 ## Run your own GraphQL query

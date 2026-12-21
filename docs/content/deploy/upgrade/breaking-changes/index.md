@@ -420,7 +420,7 @@ The record keeps its `owner` column, so the previous release still runs on the m
 | `ticketing` | `/api/v1/cases` |
 | Every other segment: the assets, asset groups, software, primary assets, owners, sources, syncs, import, changes and the OpenCRQ sync | `/api/v1/inventory` |
 
-So `POST /api/v1/organization-context/assets/lookup` becomes `POST /api/v1/inventory/assets/lookup`. The exposure policy is under `/api/v1/exposure-policy`, and the ticket behaviors under `/api/v1/cases/ticket-behaviors`. `POST /api/v1/organization-context/setup-prompt` is removed. Update the scripts that call these routes. OpenCTI 7.261210.0, OpenAEV 3.261210.0 and OpenCRQ 0.261210.0 still look the assets of XTM One up at the former path, and fail: see [Compatibility matrix](/deploy/upgrade/compatibility/).
+So `POST /api/v1/organization-context/assets/lookup` becomes `POST /api/v1/inventory/assets/lookup`. The exposure policy is under `/api/v1/exposure-policy`, and the ticket behaviors under `/api/v1/cases/ticket-behaviors`. `POST /api/v1/organization-context/setup-prompt` is removed. Update the scripts that call these routes. OpenAEV 3.261210.0 and OpenCRQ 0.261210.0 still look the assets of XTM One up at the former path, and fail: see [Compatibility matrix](/deploy/upgrade/compatibility/).
 
 **A2A in protocol version 1.0 only.** No migration. XTM One now speaks only version 1.0 of the agent-to-agent (A2A) protocol, in both directions:
 

@@ -27,6 +27,10 @@ Some relationships in OpenCTI were written by no one: the rules engine deduced t
 Vulnerability propagation rules also give a vulnerability to the systems that use a vulnerable software and to the infrastructures that consist of it.
 :::
 
+:::only{opencti=">=7.261215"}
+Three more rules follow ownership, narratives and origins. An organization gets the vulnerabilities of the infrastructures it owns. What uses a sub-narrative also uses its parent narrative. An intrusion set, a campaign or an incident attributed to a threat actor originates from where that threat actor is located.
+:::
+
 ## How it works
 
 ::diagram{id=opencti-inferences-rule}
@@ -36,8 +40,8 @@ A rule is a statement of the form IF these relationships exist, THEN create this
 Three behaviors surprise people:
 
 1. **Inferred knowledge follows its facts.** When a relationship a rule relied on is deleted, the inferred relationship is deleted too. You cannot edit or delete an inferred relationship yourself; change the facts instead.
-2. **Inferred relationships combine their sources.** They carry the markings of all the facts they come from, and the average of their confidence levels.
-3. **One relationship can have several explanations.** When two rules, or the same rule from two sets of facts, lead to it, it stays as long as one explanation holds.
+2. **Inferred relationships combine their sources.** They carry the markings of all the facts they come from. Their confidence level does not come from those facts: an inferred relationship shows 100, the level of the rules engine.
+3. **One relationship can have several explanations.** When two rules, or the same rule from two sets of facts, lead to it, it stays as long as one explanation holds. The platform records up to 100 explanations per rule: beyond, the relationship can disappear while an explanation it did not record still holds.
 
 ## Recognize inferred knowledge
 
@@ -63,6 +67,16 @@ Three examples:
 | Usage propagation via attribution | A uses B, and A is attributed to C | C uses B |
 | Observables propagation in reports | A report contains an indicator based on an observable | The report also contains the observable and the relationship |
 
+:::only{opencti=">=7.261215"}
+Three rules extend the vulnerability and parent-child propagation categories. Like the others, each stays off until an administrator activates it:
+
+| Rule | Category | IF | THEN |
+| --- | --- | --- | --- |
+| Vulnerability propagation via infrastructure ownership | Vulnerability propagation | Organization A owns infrastructure B, and B has vulnerability C | A has C |
+| Usage propagation of parent narratives | Parent-child propagation | A uses narrative B, and B is a sub-narrative of narrative C | A uses C |
+| Origin propagation via attribution | Parent-child propagation | Intrusion set, campaign or incident A is attributed to threat actor B, and B is located at location C | A originates from C |
+:::
+
 Report propagation rules apply to reports only, not to other containers.
 
 :::example[Find Velvet Harbor among the threats against Europe]
@@ -76,7 +90,8 @@ The [inference rule reference](/reference/opencti/inference-rules/) lists every 
 | You want to | Use |
 | --- | --- |
 | Derive the same kind of relationship everywhere, always | An inference rule |
-| Apply a rule to some data only, or once | A playbook with **Apply predefined rule**, or a [background task](/opencti/use/automate/background-tasks/) |
+| Run the active rules again on some objects | A **Rule rescan** [background task](/opencti/use/automate/background-tasks/) |
+| Add the indicators, observables or neighbors of objects to a playbook's bundle | **Apply predefined rule** in a playbook, which uses its own rules, not the inference rules |
 | Add knowledge from an external source | An [enrichment connector](/opencti/use/enrich/connectors/) |
 
 ## What's next
@@ -84,4 +99,4 @@ The [inference rule reference](/reference/opencti/inference-rules/) lists every 
 - [Turn inference rules on or off](/opencti/configure/rules/), to activate rules and follow their progress.
 - The [inference rule reference](/reference/opencti/inference-rules/), every rule and its pattern.
 - [Work with graphs](/opencti/use/analyze/graphs/), where inferred knowledge is drawn.
-- [Automate with playbooks](/opencti/use/automate/playbooks/), to apply a rule to selected data.
+- [Automate with playbooks](/opencti/use/automate/playbooks/), to add related objects to a bundle with predefined rules.

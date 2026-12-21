@@ -128,6 +128,14 @@ An HTML document opens in the **Content** tab of the container, where you can ed
 When you start a PDF export from the **Content** tab, the tab shows it loading while it waits for its connector, and opens the file once the connector has written it.
 :::
 
+:::only{opencti=">=7.261215"}
+A PDF document whose content holds Japanese or Korean text is set in a Noto Sans font that has no italic style: its italic text prints upright.
+:::
+
+:::only{opencti="<7.261215"}
+A PDF document whose content holds Japanese or Korean text cannot be built when that content has italic text. Remove the italics in the HTML file before you export it to PDF.
+:::
+
 :::xtm-one[Write a report with AI]
 On reports, incident response cases and requests for information, the format step also offers **Ask AI (multiple formats supported)** when AI is available on your platform. It writes a text about the container in the tone, language and number of paragraphs you choose, as HTML, Markdown, plain text or JSON, and saves it as a new file or in the main content of the container. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 :::

@@ -1,8 +1,8 @@
 {
   "name": "metrics",
-  "version": "7.261210.0",
-  "source": "OpenCTI-Platform/opencti@5856c47 (opencti-platform/opencti-graphql/src/config/tracing.ts, opencti-platform/opencti-graphql/src/telemetry/TelemetryMeterManager.ts, opencti-platform/opencti-graphql/src/telemetry/platformHealthMetrics.ts)",
-  "intro": "The 17 OpenTelemetry metrics OpenCTI 7.261210.0 exposes to monitor a deployment, with the attributes each data point carries. Turn them on and collect them as [Metrics](/deploy/operate/metrics/) explains.",
+  "version": "7.261215.0",
+  "source": "OpenCTI-Platform/opencti@15b5151 (opencti-platform/opencti-graphql/src/config/tracing.ts, opencti-platform/opencti-graphql/src/telemetry/TelemetryMeterManager.ts, opencti-platform/opencti-graphql/src/telemetry/platformHealthMetrics.ts)",
+  "intro": "The 21 OpenTelemetry metrics OpenCTI 7.261215.0 exposes to monitor a deployment, with the attributes each data point carries. Turn them on and collect them as [Metrics](/deploy/operate/metrics/) explains.",
   "filter": "Filter metrics and attributes",
   "sections": [
     {
@@ -183,6 +183,46 @@
             "Gauge",
             "bytes (not declared)",
             "Total size of the files stored by the platform, summed from their indexed size",
+            "None"
+          ]
+        },
+        {
+          "key": "opencti_ws_socket_max_pending_subscribe",
+          "cells": [
+            "`opencti_ws_socket_max_pending_subscribe`",
+            "Histogram",
+            "Not set",
+            "Highest number of subscribe messages of a GraphQL WebSocket building their context at the same time, recorded when it closes",
+            "None"
+          ]
+        },
+        {
+          "key": "opencti_ws_socket_max_subscriptions",
+          "cells": [
+            "`opencti_ws_socket_max_subscriptions`",
+            "Histogram",
+            "Not set",
+            "Highest number of active subscriptions of a GraphQL WebSocket, recorded when it closes",
+            "None"
+          ]
+        },
+        {
+          "key": "opencti_ws_sockets",
+          "cells": [
+            "`opencti_ws_sockets`",
+            "Up-down counter",
+            "Not set",
+            "Number of open GraphQL WebSocket connections",
+            "None"
+          ]
+        },
+        {
+          "key": "opencti_ws_subscriptions",
+          "cells": [
+            "`opencti_ws_subscriptions`",
+            "Up-down counter",
+            "Not set",
+            "Number of active GraphQL WebSocket subscriptions",
             "None"
           ]
         }
@@ -836,6 +876,16 @@
             "Gauge",
             "`count`",
             "Number of playbook executions started",
+            "None"
+          ]
+        },
+        {
+          "key": "usage:opencti_playbook_xtm_one_flow_run_count",
+          "cells": [
+            "`opencti_playbook_xtm_one_flow_run_count`",
+            "Gauge",
+            "`count`",
+            "Number of playbook XTM One flow component runs",
             "None"
           ]
         },

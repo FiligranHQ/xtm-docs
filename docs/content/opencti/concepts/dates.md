@@ -49,6 +49,10 @@ The first two travel with the data when it is shared in Structured Threat Inform
 On the overview, **Modification date** is the STIX modification date, which first holds the source's date. In lists, filters and dashboards, **Modification date** is the platform's own date of last change. They differ for an object that has not changed since its import.
 :::
 
+:::only{opencti=">=7.261215"}
+How a date is written on screen, `14/01/2026` or `2026-01-14`, on 12 or 24 hours, follows the **Date format** and **Time format** of your [profile](/opencti/use/profile/), or those an administrator set in [Parameters](/opencti/configure/parameters/). The format changes the display only: the stored date, and the date shared in STIX 2.1, stay the same.
+:::
+
 ## Dates of the threat
 
 Some types carry dates that describe what happened, not when the data was written:

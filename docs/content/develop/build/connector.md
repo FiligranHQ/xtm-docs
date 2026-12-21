@@ -17,7 +17,7 @@ In this tutorial, you write the connector that imports the hospitality threat fe
 
 ## What you need
 
-- An OpenCTI 7.261210 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
+- An OpenCTI 7.261215 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
 - The API token of the user the connector will write as, in the `OPENCTI_TOKEN` variable of your shell. For a test, an administrator's token works; in production, give the connector its own user in the `Connectors` group ([Run an integration without XTM Composer](/deploy/integrations/manual/#create-a-token)).
 - Python 3.10 or later, and Docker for the last step.
 
@@ -49,7 +49,7 @@ Pin the libraries in `src/requirements.txt`, then install them in a virtual envi
 `src/requirements.txt`:
 
 ```text
-pycti==7.261210.0
+pycti==7.261215.0
 requests~=2.33
 ```
 

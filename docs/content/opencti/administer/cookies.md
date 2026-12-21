@@ -32,6 +32,10 @@ Both are needed for the platform to work; neither is used for anything but the s
 2. The browser sends the cookie with every request, and the server checks the session.
 3. Every request pushes the expiry back by `app:session_timeout`; in Redis, the stored session is pushed back at most every 2 minutes. The interface counts only clicks: after `app:session_timeout` without a click in any OpenCTI tab, it logs the user out, whatever requests it keeps sending.
 
+:::only{opencti=">=7.261215"}
+The live updates of the interface go through a GraphQL WebSocket, which sends the `opencti_session` cookie once, when it opens. OpenCTI reads the session then, and refuses the socket without a logged-in session. At each later subscription, it checks only that the session is still stored, and trusts a stored session for `app:graphql:ws:session_check_ttl` milliseconds, `5000` by default (`0` checks at every subscription). A session ended meanwhile (logout, killed, expired) closes the socket, and the next request of the interface returns to the login page.
+:::
+
 With several platform nodes, keep the shared session manager so every node sees the same sessions: see [Scale](/deploy/operate/scale/).
 
 ::::only{opencti=">=7.261127"}
@@ -74,6 +78,10 @@ An analyst who logs in at 8:00 and works all day is sent back to the login page 
 `app:session_max_lifetime`, `0` (no limit) by default, sets how long, in milliseconds, a session lasts after its login, whatever the activity: see [End sessions after a fixed time](#end-sessions-after-a-fixed-time).
 :::
 
+:::only{opencti=">=7.261215"}
+`app:graphql:ws:session_check_ttl`, `5000` by default, sets how long, in milliseconds, a WebSocket of the interface trusts that its session is still stored before it checks again. A negative or invalid value falls back to the default, with a warning in the logs. The key is in [Basic parameters](/reference/opencti/configuration/#basic-parameters); see [How the session cookie works](#how-the-session-cookie-works).
+:::
+
 The `app:session_*` keys are in [Basic parameters](/reference/opencti/configuration/#basic-parameters), the two `app:https_cert:*` keys in [Network and security](/reference/opencti/configuration/#network-and-security).
 
 :::warning
@@ -103,7 +111,7 @@ A session that reaches `app:session_max_lifetime` ends like an expired one, at i
 :::
 
 :::only{opencti=">=7.261204"}
-With **Logout when the last tab is closed** on in :menu[Settings > Security > Authentications], off by default, a session also ends once none of its browser tabs has been open for the **Grace period before logout**: 30 seconds by default, set by `app:session_presence:grace_period` in milliseconds. The cookie then no longer matches a session, as after an expiry. With sessions held in the memory of each node (`app:session_manager` other than `shared`) and several nodes serving the API, no session ends this way. See [Sessions](/deploy/operate/harden/#sessions).
+With **Logout when the last tab is closed** on in :menu[Settings > Security > Authentications], off by default, a session also ends once none of its browser tabs has been open for the **Grace period before logout**: 30 seconds by default, set by `app:session_presence:grace_period` in milliseconds. The cookie then no longer matches a session, as after an expiry. No session ends this way when the session presence manager is disabled on every node (`session_presence_manager:enabled`, `true` by default), nor with sessions held in the memory of each node (`app:session_manager` other than `shared`) and several nodes serving the API. See [Sessions](/deploy/operate/harden/#sessions).
 :::
 
 ## What's next

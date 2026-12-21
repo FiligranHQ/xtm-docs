@@ -28,7 +28,7 @@ Retention deletes for good. What a policy deletes does not go to the [trash](/op
 The **Scope** of a policy says what it deletes. The **Apply on** column of the list shows the filters of a knowledge policy, or what a policy without filters covers: **Everything** for a knowledge policy, **Global files** (the **Files contained in** Data/Import), **All workbenches**, **Knowledge history logs** or **Activity logs**.
 
 :::warning
-A knowledge policy that reads **Everything** has no filters: it deletes every entity and relationship of the platform, reports included, that has not been updated for its maximum retention. Check the **Apply on** column of every knowledge policy.
+A knowledge policy that reads **Everything** has no filters: it deletes every entity, observable, relationship and sighting of the platform, reports included, that has not been updated for its maximum retention. Labels, markings and external references stay. Check the **Apply on** column of every knowledge policy.
 :::
 
 :::only{opencti=">=7.260811"}
@@ -43,6 +43,14 @@ A knowledge policy that reads **Everything** has no filters: it deletes every en
 You create Knowledge policies, as many as you need. The other four scopes have one built-in policy each: **Global files retention**, **All workbenches retention**, **History retention** and **Activity retention**. On a new platform, they are set to 30 days and inactive. On an upgraded platform, **Global files retention** and **All workbenches retention** keep their duration and keep running if they had already run: check their **Status** column. Edit them and activate the ones you want. They cannot be deleted.
 
 Before you activate **Activity retention**, check how long your security policy requires you to keep logins and administration events: the policy deletes them from the platform for good. Forward them to your SIEM first if they must be kept longer.
+:::
+
+:::only{opencti=">=7.261215"}
+**History retention** also deletes the history entries written before OpenCTI 5.3.0, still found on platforms installed long ago. Earlier versions could not delete them, and they stayed in the **Remaining** count of the policy.
+:::
+
+:::only{opencti=">=7.260811 <7.261215"}
+On a platform installed before OpenCTI 5.3.0, **History retention** cannot delete the history entries written then: they stay in its **Remaining** count, which never reaches 0.
 :::
 
 :::only{opencti=">=7.261204"}
@@ -68,7 +76,7 @@ The retention manager never deletes an individual that stands for a user, the pl
 1. Open :menu[Settings > Customization > Retention policies] and click **Create Retention Policy**. The **Create a retention policy** panel opens.
 2. Give the policy a **Name** that says what it deletes, for example "Indicators older than a year".
 3. Choose the **Unit** (minutes, hours or days) and the **Maximum retention**: an object not updated for that long is deleted. The default is 31 days.
-4. Add filters to target the objects to delete, for example an entity type and a label. Without filters, the policy applies to every entity and relationship of the platform and reads **Everything** in the list.
+4. Add filters to target the objects to delete, for example an entity type and a label. Without filters, the policy applies to every entity, observable, relationship and sighting of the platform and reads **Everything** in the list.
 5. Click **Verify**. A message tells you how many elements the policy would delete now.
 6. Adjust the filters until the count is what you expect, then click **Create**. **Create** stays disabled until you verify.
 

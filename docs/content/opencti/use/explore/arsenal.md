@@ -100,6 +100,14 @@ A CVSS score that no source gave shows `-`, not 0: the **Temporal Score** of a v
 
 To record a severity yourself, create the vulnerability or open the CVSS tabs of its edit panel. Enter the vector string of your source in **CVSS2 Vector**, **CVSS3 Vector** or **CVSS4 Vector**, and leave **CVSS2 Score**, **CVSS3 Score** or **CVSS4 Score** empty: OpenCTI fills each metric from the vector and computes the base score and its severity. At creation, a score you type is kept as your source states it. Changing the vector later computes the score again, and changing one metric rewrites the vector. OpenCTI refuses a CVSS 3 vector that does not start with `CVSS:3.`, and a CVSS 4 vector that does not start with `CVSS:4.0/`.
 
+:::only{opencti=">=7.261215"}
+A CVSS 4.0 vector can also carry the environmental metrics (the security requirements `CR`, `IR` and `AR`, and the modified base metrics from `MAV` to `MSA`) and the supplemental metrics `S`, `AU`, `R`, `V`, `RE` and `U`, as vendor advisories often give it. OpenCTI accepts such a vector, for example `CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:A/CR:H/U:Red`, and keeps it whole in **CVSS4 Vector**. The **CVSS V4** tab shows that vector under **Vector**, but lists only the base metrics and **Exploit Maturity (E)** one by one. Changing one of them in the edit panel keeps the environmental and supplemental metrics in the vector. OpenCTI still refuses a metric it does not know, a value the metric does not take, or a metric given twice.
+:::
+
+:::only{opencti="<7.261215"}
+OpenCTI refuses a CVSS 4.0 vector that carries environmental or supplemental metrics, such as `CR:H` or `U:Red`: record the base metrics and **Exploit Maturity (E)** only.
+:::
+
 :::only{opencti=">=7.261030"}
 An **SSVC** tab adds the Stakeholder-Specific Vulnerability Categorization decision points. **SSVC Exploitation** says whether exploitation is **None**, at the **Proof of Concept** stage or **Active**. **SSVC Automatable** says whether an attacker can automate it, **Yes** or **No**. **SSVC Technical Impact** says whether the attacker gains **Partial** or **Total** control of the affected system.
 :::

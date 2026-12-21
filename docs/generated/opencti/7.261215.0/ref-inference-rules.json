@@ -1,8 +1,8 @@
 {
   "name": "inference-rules",
-  "version": "7.261210.0",
-  "source": "OpenCTI-Platform/opencti@5856c47 (opencti-platform/opencti-graphql/src/domain/rules.ts, opencti-platform/opencti-graphql/src/rules/*/*Definition.ts)",
-  "intro": "The 27 inference rules of the rules engine in OpenCTI 7.261210.0, grouped by category as on the Rules engine page, each with the **IF** / **THEN** pattern it applies. **Relation propagation testing rule** (`related_related`) only runs in development mode and is not listed. Turn rules on or off as [Rules engine](/opencti/configure/rules/) explains; how analysts read what they create is in [Inferences and reasoning](/opencti/use/enrich/inferences/).",
+  "version": "7.261215.0",
+  "source": "OpenCTI-Platform/opencti@15b5151 (opencti-platform/opencti-graphql/src/domain/rules.ts, opencti-platform/opencti-graphql/src/rules/*/*Definition.ts)",
+  "intro": "The 30 inference rules of the rules engine in OpenCTI 7.261215.0, grouped by category as on the Rules engine page, each with the **IF** / **THEN** pattern it applies. **Relation propagation testing rule** (`related_related`) only runs in development mode and is not listed. Turn rules on or off as [Rules engine](/opencti/configure/rules/) explains; how analysts read what they create is in [Inferences and reasoning](/opencti/use/enrich/inferences/).",
   "filter": "Filter rules, relationships and identifiers",
   "sections": [
     {
@@ -154,6 +154,24 @@
           ]
         },
         {
+          "key": "attribution_origin",
+          "cells": [
+            "Origin propagation via attribution",
+            "Propagate an origin from a threat actor to the entities attributed to it.",
+            "If **Entity A** *attributed to* **Threat actor B**, and **Threat actor B** *located at* **Location C**,<br>then create **Entity A** *originates from* **Location C**.",
+            "`attribution_origin`"
+          ]
+        },
+        {
+          "key": "parent_narrative_use",
+          "cells": [
+            "Usage propagation of parent narratives",
+            "Propagate a usage from a sub-narrative to its parent.",
+            "If **Entity A** *uses* **Narrative B**, and **Narrative B** *subnarrative of* **Narrative C**,<br>then create **Entity A** *uses* **Narrative C**.",
+            "`parent_narrative_use`"
+          ]
+        },
+        {
           "key": "parent_technique_use",
           "cells": [
             "Usage propagation of parent techniques",
@@ -301,6 +319,15 @@
             "Propagate Vulnerability to Infrastructure that consists of the Software.",
             "If **Infrastructure A** *consists of* **Software B**, and **Software B** *has* **Vulnerability C**,<br>then create **Infrastructure A** *has* **Vulnerability C**.",
             "`vulnerability_software_to_infra`"
+          ]
+        },
+        {
+          "key": "vulnerability_infra_to_organization",
+          "cells": [
+            "Vulnerability propagation via infrastructure ownership",
+            "Propagate a vulnerability from an infrastructure to the organizations owning it.",
+            "If **Organization A** *owns* **Infrastructure B**, and **Infrastructure B** *has* **Vulnerability C**,<br>then create **Organization A** *has* **Vulnerability C**.",
+            "`vulnerability_infra_to_organization`"
           ]
         },
         {

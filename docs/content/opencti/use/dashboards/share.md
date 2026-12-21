@@ -67,7 +67,7 @@ A number of relationships without a title reads **Relationships number**.
 1. Open the custom dashboard, open the actions menu (⋮) in its header and choose **Create a public dashboard**. You can also start from :menu[Dashboards > Public dashboards] with **Create Public Dashboard**, then choose the **Custom dashboard**.
 2. Enter a **Name**. It is shown on the public page and generates the **Public dashboard URI KEY**, the end of the link: lowercase, with dashes for spaces and no special characters. The key must be unique on the platform, so choose a name no other public dashboard uses.
 3. Leave **Enabled** on to make the link work right away.
-4. In **Max level markings**, choose the highest marking of each kind the widgets may show, for example `TLP:AMBER`. Data marked higher is left out. You only see the markings your groups allow you to share.
+4. In **Max level markings**, choose the highest marking of each kind the widgets may show, for example `TLP:AMBER` for TLP and `PAP:GREEN` for PAP. Data marked higher is left out, and so is data carrying a marking of a kind you leave empty: choose a level for every kind of marking your data carries. You only see the markings your groups allow you to share.
 
    :::only{opencti=">=7.261119"}
    Below, check the period and the variable values under **Published values**, as [Choose the published values](#choose-the-published-values) explains.
@@ -108,19 +108,14 @@ The CTI team wants the security managers of partner hotel chains, who have no ac
 - **Enabled**: on
 - **Max level markings**: `TLP:GREEN`
 
-The partners open `https://opencti.example.com/public/dashboard/hotel-sector-campaign-for-partners` without signing in. They see the widgets of the dashboard as they were when you created the public dashboard, computed on data marked up to `TLP:GREEN`: objects marked `TLP:AMBER` or higher are left out of every widget. When the campaign is over, choose **Disable public link** in :menu[Dashboards > Public dashboards].
+The partners open `https://opencti.example.com/public/dashboard/hotel-sector-campaign-for-partners` without signing in. They see the widgets of the dashboard as they were when you created the public dashboard, computed on data marked up to `TLP:GREEN`: objects marked `TLP:AMBER` or higher, or carrying a marking of another kind such as PAP, are left out of every widget. When the campaign is over, choose **Disable public link** in :menu[Dashboards > Public dashboards].
 :::
 
 The link has the form `https://<your platform>/public/dashboard/<URI key>`. Copy it with **Copy public link** and send it to your audience.
 
 ### Manage public dashboards
 
-:menu[Dashboards > Public dashboards] lists the public dashboards you can see, with their URI key, their source dashboard, whether they are enabled, who shared them and their allowed markings. The menu at the end of each line offers:
-
-- **Go to Original dashboard**;
-- **Copy public link**;
-- **Disable public link**, or **Enable public dashboard** to turn it back on;
-- **Delete**.
+:menu[Dashboards > Public dashboards] lists the public dashboards you can see, with their URI key, their source dashboard, whether they are enabled, who shared them and their allowed markings. The menu at the end of each line offers **Go to Original dashboard** and **Copy public link**. With **Manage public dashboards** and the **can manage** access level on its custom dashboard, it also offers **Disable public link** (or **Enable public dashboard** to turn it back on) and **Delete**.
 
 To delete several public dashboards at once, select them with their checkboxes and delete them from the toolbar. From a custom dashboard, **View associated public dashboards** in its actions menu opens this list filtered on it.
 
@@ -128,7 +123,7 @@ To delete several public dashboards at once, select them with their checkboxes a
 
 Export a dashboard or a widget to a JSON file to copy it to another platform, keep a backup, or attach it to a support request.
 
-**Export a dashboard** from the menu of its line in :menu[Dashboards > Custom dashboards] with **Export**, or from the export button in the dashboard header. **Export a widget** with **Export** in the widget's menu. The file is named after the date, the type and the name, for example `20261101_octi_dashboard_Hotel sector.json`.
+**Export a dashboard** from the menu of its line in :menu[Dashboards > Custom dashboards] with **Export**, or from the export button in the dashboard header. **Export a widget** with **Export** in the widget's menu. A dashboard file is named after the date and the dashboard, for example `20261101_octi_dashboard_Hotel sector.json`; a widget file after the date and the kind of widget, for example `20261101_octi_widget_line.json`.
 
 **Import a dashboard** with **Import dashboard** in :menu[Dashboards > Custom dashboards]. **Import a widget** into an open dashboard with **Import Widget** in its header.
 
@@ -136,6 +131,10 @@ Before you import, check that:
 
 - the file was exported from OpenCTI 5.12.16 or later, and is of the right type: a dashboard file for **Import dashboard**, a widget file for **Import Widget**;
 - the objects the filters refer to exist on the target platform. Filters keep their values as exported; a value missing on the target shows as deleted, and you remove it by hand.
+
+:::only{opencti=">=7.261215"}
+OpenCTI checks the filters of every widget of the file with your account, because the server runs them later, for instance for a public dashboard. An import is refused when a widget filters on an attribute that cannot be filtered on, or that your role may not filter on. The same check applies when you save a dashboard, duplicate it or create a public dashboard from it.
+:::
 
 Whoever imports a dashboard is its only member at first: share it again with **Manage access restriction**. To copy a dashboard on the same platform, use **Duplicate the dashboard** instead, as [Build dashboards](/opencti/use/dashboards/#duplicate-export-or-delete) explains.
 
@@ -147,7 +146,7 @@ A widget built on a saved filter exports the content of that filter, not a refer
 
 The XTM Hub hosts ready-made dashboards built by Filigran and the community.
 
-- Click **Import from Hub** in :menu[Dashboards > Custom dashboards] to browse them and download a JSON file to import. The button only shows when your platform can reach the XTM Hub.
+- Click **Import from Hub** in :menu[Dashboards > Custom dashboards] to browse them and download a JSON file to import. The button only shows when your browser reaches the XTM Hub.
 - If your platform is [registered with the XTM Hub](/opencti/configure/xtm-hub/), deploy a dashboard from the Hub straight to OpenCTI: choose the platform if you registered several, and OpenCTI creates the dashboard and opens it after a few seconds.
 
 ## What's next

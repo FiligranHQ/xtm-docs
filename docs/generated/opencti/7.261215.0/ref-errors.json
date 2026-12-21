@@ -1,8 +1,8 @@
 {
   "name": "errors",
-  "version": "7.261210.0",
-  "source": "OpenCTI-Platform/opencti@5856c47 (opencti-platform/opencti-graphql/src/config/errors.ts and every call of its constructors)",
-  "intro": "The 1010 error messages OpenCTI 7.261210.0 can answer to a user or an API client, by the area of the code that raises them. The GraphQL answer carries the message, the error type in `extensions.code` and the data attached in `extensions.data`; `{name}` marks a part computed at run time. Listed: the 23 error types `ACCESS_REQUIRED`, `ALREADY_DELETED_ERROR`, `AUTH_FAILURE`, `AUTH_REQUIRED`, `BAD_USER_INPUT_ERROR`, `CLIENT_ABORT_ERROR`, `DATABASE_ERROR`, `DRAFT_LOCKED`, `FORBIDDEN_ACCESS`, `FUNCTIONAL_ERROR`, `LOCK_ERROR`, `LTS_REQUIRED_ACTIVATION`, `MISSING_REFERENCE_ERROR`, `OTP_REQUIRED`, `OTP_REQUIRED_ACTIVATION`, `PASSWORD_CHANGE_REQUIRED`, `PASSWORD_CHANGE_THROTTLED`, `PASSWORD_RESET_EXPIRED`, `PASSWORD_REUSED`, `RESOURCE_NOT_FOUND`, `UNSUPPORTED_ERROR`, `VALIDATION_ERROR`, `WORK_NOT_ALIVE`. Left out: the server failures the code classes as technical with a status 500 (`ComplexSearchError`, `ConfigurationError`, `DatabaseError`, `FilesystemError`, `UnknownError`), the code of startup, migrations, background managers and inference rules (a few of their messages also answer the API, such as applying a rule or running a playbook on an entity), messages held entirely in a variable and developer guards (*unexpected*, *not implemented*, schema registration). Read the platform logs as [Troubleshooting](/deploy/operate/troubleshoot/) explains.",
+  "version": "7.261215.0",
+  "source": "OpenCTI-Platform/opencti@15b5151 (opencti-platform/opencti-graphql/src/config/errors.ts and every call of its constructors)",
+  "intro": "The 1040 error messages OpenCTI 7.261215.0 can answer to a user or an API client, by the area of the code that raises them. The GraphQL answer carries the message, the error type in `extensions.code` and the data attached in `extensions.data`; `{name}` marks a part computed at run time. Listed: the 23 error types `ACCESS_REQUIRED`, `ALREADY_DELETED_ERROR`, `AUTH_FAILURE`, `AUTH_REQUIRED`, `BAD_USER_INPUT_ERROR`, `CLIENT_ABORT_ERROR`, `DATABASE_ERROR`, `DRAFT_LOCKED`, `FORBIDDEN_ACCESS`, `FUNCTIONAL_ERROR`, `LOCK_ERROR`, `LTS_REQUIRED_ACTIVATION`, `MISSING_REFERENCE_ERROR`, `OTP_REQUIRED`, `OTP_REQUIRED_ACTIVATION`, `PASSWORD_CHANGE_REQUIRED`, `PASSWORD_CHANGE_THROTTLED`, `PASSWORD_RESET_EXPIRED`, `PASSWORD_REUSED`, `RESOURCE_NOT_FOUND`, `UNSUPPORTED_ERROR`, `VALIDATION_ERROR`, `WORK_NOT_ALIVE`. Left out: the server failures the code classes as technical with a status 500 (`ComplexSearchError`, `ConfigurationError`, `DatabaseError`, `FilesystemError`, `InternalSubscriptionError`, `UnknownError`), the code of startup, migrations, background managers and inference rules (a few of their messages also answer the API, such as applying a rule or running a playbook on an entity), messages held entirely in a variable and developer guards (*unexpected*, *not implemented*, schema registration). Read the platform logs as [Troubleshooting](/deploy/operate/troubleshoot/) explains.",
   "filter": "Filter messages, error types and functions",
   "sections": [
     {
@@ -149,6 +149,15 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|Cannot find the entity to change",
+          "cells": [
+            "Cannot find the entity to change",
+            "`FUNCTIONAL_ERROR`",
+            "`changeEntityType` (database/change-type), `stixDomainObjectChangeType` (domain/change-type)",
+            "`id`"
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|Cant find element to update",
           "cells": [
             "Cant find element to update",
@@ -216,7 +225,7 @@
           "cells": [
             "Execution timeout, too many concurrent call on the same entities",
             "`LOCK_ERROR`",
-            "`loadDraftElement` (database/engine), `createRelationRaw` (database/middleware), `draftInternalDeleteElement` (database/middleware) and 17 more",
+            "`changeEntityType` (database/change-type), `loadDraftElement` (database/engine), `createRelationRaw` (database/middleware) and 18 more",
             "`inputIds`, `participantIds`"
           ]
         },
@@ -378,7 +387,7 @@
           "cells": [
             "You must change your password before continuing.",
             "`PASSWORD_CHANGE_REQUIRED`",
-            "`authDirectiveTransformer` (graphql/authDirective), `onSubscribe` (graphql/graphql), `sessionLogin` (modules/user/user-domain) and 1 more",
+            "`authDirectiveTransformer` (graphql/authDirective), `buildExecutionArgs` (graphql/graphql), `sessionLogin` (modules/user/user-domain) and 1 more",
             ""
           ]
         },
@@ -445,6 +454,24 @@
             "`FUNCTIONAL_ERROR`",
             "`elAggregationRelationsCount` (database/engine)",
             "`field`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|An entity of this type already exists, and your confidence level is too low to update it",
+          "cells": [
+            "An entity of this type already exists, and your confidence level is too low to update it",
+            "`FUNCTIONAL_ERROR`",
+            "`checkChangeType` (database/change-type)",
+            "`doc_code: CHANGE_TYPE_TARGET_CONFIDENCE`, `existing_id`, `existing_name`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|An entity of this type already exists, merge into it instead",
+          "cells": [
+            "An entity of this type already exists, merge into it instead",
+            "`FUNCTIONAL_ERROR`",
+            "`checkChangeType` (database/change-type)",
+            "`doc_code: CHANGE_TYPE_TARGET_EXISTS`, `existing_id`, `existing_name`"
           ]
         },
         {
@@ -517,6 +544,42 @@
             "`FUNCTIONAL_ERROR`",
             "`mergeEntities` (database/middleware)",
             "`targetEntityId`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Cannot access the entity to change",
+          "cells": [
+            "Cannot access the entity to change",
+            "`FUNCTIONAL_ERROR`",
+            "`checkChangeTypeExecution` (database/change-type)",
+            "`id`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Cannot change the type of an entity in a draft",
+          "cells": [
+            "Cannot change the type of an entity in a draft",
+            "`FUNCTIONAL_ERROR`",
+            "`checkChangeTypeExecution` (database/change-type)",
+            ""
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Cannot change the type of an entity while a workflow transition is running",
+          "cells": [
+            "Cannot change the type of an entity while a workflow transition is running",
+            "`FUNCTIONAL_ERROR`",
+            "`checkChangeType` (database/change-type)",
+            "`id`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Cannot change the type of this entity into this type",
+          "cells": [
+            "Cannot change the type of this entity into this type",
+            "`FUNCTIONAL_ERROR`",
+            "`checkChangeType` (database/change-type)",
+            "`sourceType`, `targetType`"
           ]
         },
         {
@@ -598,6 +661,15 @@
             "`UNSUPPORTED_ERROR`",
             "`elMarkElementsAsDraftDelete` (database/engine)",
             "`elements`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Cannot find the relation to keep",
+          "cells": [
+            "Cannot find the relation to keep",
+            "`FUNCTIONAL_ERROR`",
+            "`mergeRelationsRaw` (database/middleware)",
+            "`survivorId`"
           ]
         },
         {
@@ -808,6 +880,42 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|Change of type is not enabled",
+          "cells": [
+            "Change of type is not enabled",
+            "`FUNCTIONAL_ERROR`",
+            "`checkChangeTypeExecution` (database/change-type)",
+            ""
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Change of type stopped: relations could not be converted",
+          "cells": [
+            "Change of type stopped: relations could not be converted",
+            "`FUNCTIONAL_ERROR`",
+            "`processGroup` (database/change-type)",
+            "`entityId`, `relationshipType`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Change of type stopped: the type of some relation ends could not be updated",
+          "cells": [
+            "Change of type stopped: the type of some relation ends could not be updated",
+            "`FUNCTIONAL_ERROR`",
+            "`updateConnectionsTypes` (database/change-type)",
+            "`entityId`"
+          ]
+        },
+        {
+          "key": "FORBIDDEN_ACCESS|Changing the type of an entity needs the merge permission",
+          "cells": [
+            "Changing the type of an entity needs the merge permission",
+            "`FORBIDDEN_ACCESS`",
+            "`checkChangeTypeExecution` (database/change-type)",
+            ""
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|Closing reason can only be changed through a workflow transition",
           "cells": [
             "Closing reason can only be changed through a workflow transition",
@@ -903,6 +1011,15 @@
             "Distribution entities does not support relation aggregation field",
             "`FUNCTIONAL_ERROR`",
             "`distributionEntities` (database/middleware), `distributionHistory` (database/middleware)",
+            "`field`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Distribution entities does not support this aggregation field",
+          "cells": [
+            "Distribution entities does not support this aggregation field",
+            "`FUNCTIONAL_ERROR`",
+            "`distributionHistory` (database/middleware)",
             "`field`"
           ]
         },
@@ -1303,6 +1420,15 @@
           ]
         },
         {
+          "key": "UNSUPPORTED_ERROR|Only STIX core relationships can be converted",
+          "cells": [
+            "Only STIX core relationships can be converted",
+            "`UNSUPPORTED_ERROR`",
+            "`resolveRelationConversion` (database/type-conversion)",
+            "`relationshipType`"
+          ]
+        },
+        {
           "key": "UNSUPPORTED_ERROR|Range filter must have only one field",
           "cells": [
             "Range filter must have only one field",
@@ -1334,7 +1460,7 @@
           "cells": [
             "Restricted entity already exists",
             "`UNSUPPORTED_ERROR`",
-            "`internalCreateEntityRaw` (database/middleware)",
+            "`throwRestrictedEntityExists` (database/middleware)",
             "`doc_code: RESTRICTED_ELEMENT`"
           ]
         },
@@ -1343,7 +1469,7 @@
           "cells": [
             "Restricted entity already exists, you can request access",
             "`ACCESS_REQUIRED`",
-            "`internalCreateEntityRaw` (database/middleware)",
+            "`throwRestrictedEntityExists` (database/middleware)",
             "`entityIds`"
           ]
         },
@@ -1381,6 +1507,15 @@
             "`FUNCTIONAL_ERROR`",
             "`checkRelationshipRef` (database/stix)",
             "`from`, `to`, `type`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The type of the entity changed in the meantime",
+          "cells": [
+            "The type of the entity changed in the meantime",
+            "`FUNCTIONAL_ERROR`",
+            "`changeEntityType` (database/change-type)",
+            "`entityType`, `fromType`, `id`"
           ]
         },
         {
@@ -1471,6 +1606,15 @@
             "`UNSUPPORTED_ERROR`",
             "`convertToStix_2_0` (database/stix-2-0-converter), `convertToStix_2_1` (database/stix-2-1-converter)",
             "`type`"
+          ]
+        },
+        {
+          "key": "UNSUPPORTED_ERROR|Type conversion not allowed",
+          "cells": [
+            "Type conversion not allowed",
+            "`UNSUPPORTED_ERROR`",
+            "`getDroppedRefs` (database/type-conversion), `resolveRelationConversion` (database/type-conversion)",
+            "`sourceType`, `targetType`"
           ]
         },
         {
@@ -1710,6 +1854,24 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|A change of type applies to a single entity, alone in its task",
+          "cells": [
+            "A change of type applies to a single entity, alone in its task",
+            "`FUNCTIONAL_ERROR`",
+            "`checkActionValidity` (domain/backgroundTask-common)",
+            ""
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|A change of type is requested with the changeType mutation",
+          "cells": [
+            "A change of type is requested with the changeType mutation",
+            "`FUNCTIONAL_ERROR`",
+            "`rejectChangeTypeAction` (domain/backgroundTask-common)",
+            ""
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|A single task cannot perform several actions on the same field if one action is a replace.",
           "cells": [
             "A single task cannot perform several actions on the same field if one action is a replace.",
@@ -1761,6 +1923,15 @@
             "`FUNCTIONAL_ERROR`",
             "`extractInfectedZipFile` (domain/stixCyberObservable)",
             ""
+          ]
+        },
+        {
+          "key": "BAD_USER_INPUT_ERROR|Attribute not allowed",
+          "cells": [
+            "Attribute not allowed",
+            "`BAD_USER_INPUT_ERROR`",
+            "`getRuntimeAttributeValues` (domain/attribute)",
+            "`attributeName`"
           ]
         },
         {
@@ -2895,7 +3066,7 @@
           "cells": [
             "Only subscriptions are allowed over WebSocket",
             "`BAD_USER_INPUT_ERROR`",
-            "`onSubscribe` (graphql/graphql)",
+            "`buildExecutionArgs` (graphql/graphql)",
             ""
           ]
         },
@@ -2914,6 +3085,15 @@
             "Too many requests",
             "`FUNCTIONAL_ERROR`",
             "`onLimit` (graphql/schema)",
+            ""
+          ]
+        },
+        {
+          "key": "BAD_USER_INPUT_ERROR|Unable to identify operation",
+          "cells": [
+            "Unable to identify operation",
+            "`BAD_USER_INPUT_ERROR`",
+            "`buildExecutionArgs` (graphql/graphql)",
             ""
           ]
         },
@@ -3005,7 +3185,7 @@
           "cells": [
             "User must be authenticated",
             "`FORBIDDEN_ACCESS`",
-            "`extractWsSessionContext` (http/httpServer)",
+            "`extractWsSessionContext` (http/httpServer), `assertWsSessionStored` (http/httpWsSession)",
             ""
           ]
         },
@@ -6750,12 +6930,30 @@
           ]
         },
         {
+          "key": "FORBIDDEN_ACCESS|Setting the creator requires the Manage credentials capability",
+          "cells": [
+            "Setting the creator requires the Manage credentials capability",
+            "`FORBIDDEN_ACCESS`",
+            "`assertCreatorActionsAllowed` (modules/playbook/components/manipulate-knowledge-component)",
+            ""
+          ]
+        },
+        {
           "key": "FORBIDDEN_ACCESS|The \"run as\" user must be yourself or a service account",
           "cells": [
             "The \"run as\" user must be yourself or a service account",
             "`FORBIDDEN_ACCESS`",
             "`assertRunAsUserAllowed` (modules/playbook/components/ai-agent-shared)",
             "`runAsUserId`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The creator can only be added or replaced",
+          "cells": [
+            "The creator can only be added or replaced",
+            "`FUNCTIONAL_ERROR`",
+            "`assertCreatorActionsAllowed` (modules/playbook/components/manipulate-knowledge-component)",
+            ""
           ]
         },
         {
@@ -6911,6 +7109,15 @@
             "`FUNCTIONAL_ERROR`",
             "`buildPublicBreakdownArgs` (modules/publicDashboard/publicDashboard-breakdown)",
             "`perspective`, `widgetId`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Time series breakdown does not support these types",
+          "cells": [
+            "Time series breakdown does not support these types",
+            "`FUNCTIONAL_ERROR`",
+            "`withPublicBreakdownRefusals` (modules/publicDashboard/publicDashboard-breakdown)",
+            ""
           ]
         },
         {
@@ -8846,6 +9053,15 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|Invalid filter, its values must be a list",
+          "cells": [
+            "Invalid filter, its values must be a list",
+            "`FUNCTIONAL_ERROR`",
+            "`filterValuesOf` (modules/workspace/workspace-utils)",
+            "`key`"
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|Invalid ids specified",
           "cells": [
             "Invalid ids specified",
@@ -9196,6 +9412,15 @@
           ]
         },
         {
+          "key": "BAD_USER_INPUT_ERROR|Incorrect types",
+          "cells": [
+            "Incorrect types",
+            "`BAD_USER_INPUT_ERROR`",
+            "`restrictTypes` (schema/stixCoreObject)",
+            "`types`"
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|Missing required elements for {type} creation ({missingKeys})",
           "cells": [
             "Missing required elements for {type} creation ({missingKeys})",
@@ -9378,6 +9603,15 @@
           ]
         },
         {
+          "key": "BAD_USER_INPUT_ERROR|Incorrect filter keys not filterable",
+          "cells": [
+            "Incorrect filter keys not filterable",
+            "`BAD_USER_INPUT_ERROR`",
+            "`checkApiFilterKey` (utils/filtering/filtering-utils)",
+            "`keys`"
+          ]
+        },
+        {
           "key": "UNSUPPORTED_ERROR|Incorrect filters format",
           "cells": [
             "Incorrect filters format",
@@ -9393,6 +9627,33 @@
             "`UNSUPPORTED_ERROR`",
             "`deriveBytes` (utils/platformCrypto)",
             "`derivationPath`"
+          ]
+        },
+        {
+          "key": "BAD_USER_INPUT_ERROR|Invalid distribution field",
+          "cells": [
+            "Invalid distribution field",
+            "`BAD_USER_INPUT_ERROR`",
+            "`checkApiDistributionField` (utils/filtering/filtering-utils)",
+            "`keys`"
+          ]
+        },
+        {
+          "key": "BAD_USER_INPUT_ERROR|Invalid filter group format",
+          "cells": [
+            "Invalid filter group format",
+            "`BAD_USER_INPUT_ERROR`",
+            "`checkApiFilterGroup` (utils/filtering/filtering-utils)",
+            ""
+          ]
+        },
+        {
+          "key": "BAD_USER_INPUT_ERROR|Invalid filter key format",
+          "cells": [
+            "Invalid filter key format",
+            "`BAD_USER_INPUT_ERROR`",
+            "`checkApiFilterGroup` (utils/filtering/filtering-utils), `checkApiFilterKey` (utils/filtering/filtering-utils)",
+            "`keys`"
           ]
         },
         {
@@ -9519,6 +9780,15 @@
             "`UNSUPPORTED_ERROR`",
             "`adaptFilterToRegardingOfFilterKey` (utils/filtering/filtering-completeSpecialFilterKeys)",
             "`key`, `type`"
+          ]
+        },
+        {
+          "key": "BAD_USER_INPUT_ERROR|Restricted filter keys",
+          "cells": [
+            "Restricted filter keys",
+            "`BAD_USER_INPUT_ERROR`",
+            "`checkRestrictedKey` (utils/filtering/filtering-utils)",
+            "`keys`"
           ]
         },
         {

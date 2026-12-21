@@ -1,7 +1,7 @@
 {
   "product": "opencti",
-  "version": "7.261210.0",
-  "source": "OpenCTI-Platform/opencti@5856c47",
+  "version": "7.261215.0",
+  "source": "OpenCTI-Platform/opencti@15b5151",
   "categories": {
     "start_playbook": "Entry points",
     "transform_and_enrich": "Transform and enrich",
@@ -450,7 +450,9 @@
         "From 7.261109, the Field list also offers the custom fields of the platform, by their label. Replace and remove work on every custom field; add only on a multiple selection list, option by option.",
         "From 7.261117, the Field list also offers Report types, with add, replace and remove. Its values come from the report types vocabulary, and only reports in scope are changed.",
         "From 7.261119, replacing the Status asks for an Entity type first, then lists only the statuses of that type's workflow. The step sets the status on the elements of that type and leaves the other types untouched. A Status action saved before 7.261119 has no entity type and still applies to every element in scope.",
-        "From 7.261210, a Status replace whose configuration sets `apply_transition_actions` to `true` goes through the published workflow of the element's type, for every entity type: the step moves the element to that status at once, without a transition, and runs the actions of the workflow on leaving the current status and on entering the new one. An element already in that status is left as is. A type without a published workflow, a status outside it, or a transition pending or failed on the element leaves the status unchanged, with a warning in the platform logs, and the step goes on with the next element. No field of the step sets this option: only a configuration written through the API carries it, and a Status set from the step's form stays a plain change of the attribute. Before 7.261210, the option was ignored."
+        "From 7.261210, a Status replace whose configuration sets `apply_transition_actions` to `true` goes through the published workflow of the element's type, for every entity type: the step moves the element to that status at once, without a transition, and runs the actions of the workflow on leaving the current status and on entering the new one. An element already in that status is left as is. A type without a published workflow, a status outside it, or a transition pending or failed on the element leaves the status unchanged, with a warning in the platform logs, and the step goes on with the next element. No field of the step sets this option: only a configuration written through the API carries it, and a Status set from the step's form stays a plain change of the attribute. Before 7.261210, the option was ignored.",
+        "From 7.261215, the Field list also offers Creator, with add and replace: add appends the user you pick to the creators of the element, replace makes that user its only creator. Choosing it requires the Manage credentials capability: without it, the platform refuses to save, import or duplicate a playbook whose step sets the creator.",
+        "From 7.261215, the Field list also offers Incident response type, Request for information types and Request for takedown types, with add, replace and remove. Their values come from the vocabulary of each case type, and only the incident responses, requests for information or requests for takedown in scope are changed."
       ],
       "requires": [],
       "see_also": [],
@@ -886,7 +888,8 @@
       "use_when": "later steps need related elements that are not in the triggering event.",
       "notes": [
         "You cannot chain two rules in the same playbook. The playbook stops at the second one.",
-        "Rules can be expensive on large containers."
+        "Rules can be expensive on large containers.",
+        "Before 7.261215, \"Resolve observables an indicator is based on\" added the indicator itself to the bundle instead of its observables."
       ],
       "requires": [],
       "see_also": [],
@@ -1279,6 +1282,67 @@
           "to": "/workflows/ai-assisted-intelligence/"
         }
       ],
+      "documented": true
+    },
+    {
+      "id": "PLAYBOOK_XTM_ONE_FLOW_COMPONENT",
+      "name": "Run XTM One flow",
+      "description": "Send the whole STIX bundle to an XTM One flow and continue with the bundle it returns",
+      "category": "transform_and_enrich",
+      "entryPoint": false,
+      "internal": false,
+      "ports": [
+        {
+          "id": "out",
+          "meaning": "at least one element was changed or matched"
+        },
+        {
+          "id": "unmodified",
+          "meaning": "nothing was changed and the bundle passes through as received"
+        }
+      ],
+      "fields": [
+        {
+          "key": "flow_id",
+          "label": "XTM One flow",
+          "type": "string",
+          "required": true,
+          "runtimeValues": true
+        },
+        {
+          "key": "run_as",
+          "label": "Run as",
+          "type": "object",
+          "required": false,
+          "default": "",
+          "runtimeValues": true
+        },
+        {
+          "key": "prompt",
+          "label": "Instructions (optional, sent with the STIX bundle)",
+          "type": "string",
+          "required": false,
+          "runtimeValues": false
+        }
+      ],
+      "runtimeOptions": true,
+      "file": "opencti-platform/opencti-graphql/src/modules/playbook/components/xtm-one-flow-component.ts",
+      "slug": "playbook-xtm-one-flow-component",
+      "category_title": "Transform and enrich",
+      "summary": "Sends the whole bundle to an XTM One flow and continues with the bundle the flow returns. The step waits for the flow to end before it goes on; when the flow returns no bundle, or cannot start, the bundle goes to unmodified.",
+      "use_when": "an XTM One flow, whose entry point is a connected platform trigger, must process everything the playbook gathered in one run.",
+      "notes": [
+        "XTM One flow lists the active flows whose entry point is a Connected platform trigger, as the platform's initial administrator sees them in XTM One. The flow receives the bundle and the instructions in one call, whatever the number of entities.",
+        "The flow runs as the user chosen in Run as, yourself or a service account. Left empty, or when that user cannot be loaded, it runs as the platform's initial administrator. XTM One refuses the run when this user may not run the flow from a platform.",
+        "The execution waits while the flow runs, which may take hours. XTM One posts the end of the run to the platform's `/playbook/xtm-one-flow/callback` path, with a token valid once and for this step only, and the playbook resumes there.",
+        "When that callback does not come, the platform asks XTM One about the run 15 minutes after it started, then every 15 minutes. After 7 days without an end, the step gives up and the bundle goes on unchanged through unmodified.",
+        "The final output of the flow must be a STIX bundle, raw or in a code block: its objects replace those of the bundle. Any other output, a failed or cancelled run, or a run that cannot start sends the bundle on unchanged through unmodified, and the execution trace shows the step as failed with the reason.",
+        "A playbook stopped while the flow runs drops the result of the flow."
+      ],
+      "requires": [
+        "XTM One (the component shows in the list only when XTM One is connected)"
+      ],
+      "see_also": [],
       "documented": true
     }
   ]

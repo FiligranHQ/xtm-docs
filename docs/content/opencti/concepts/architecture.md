@@ -77,9 +77,13 @@ The workflow status cleanup manager deletes the statuses that an [entity workflo
 In a cluster, a manager keeps running as long as one platform has it on. To stop a manager, turn it off in the configuration of every platform.
 :::
 
-:::xtm-one[Registration with XTM One]
+::::xtm-one[Registration with XTM One]
 The XTM One registration manager runs when `xtm:xtm_one_token` (`XTM__XTM_ONE_TOKEN`) is set. It registers the platform with XTM One at `xtm:xtm_one_url` (`XTM__XTM_ONE_URL`): `http://xtm-one:4000` in xtm-docker, which sets the token too, and `https://common.xtm1.filigran.io` when unset. It registers 30 seconds after start, then every 5 minutes, so XTM One always knows the platform. How to set it up is in [Connect the modules](/deploy/configure/connect-modules/).
+
+:::only{opencti=">=7.261215"}
+XTM One also calls the platform back. The **Run XTM One flow** step of a playbook starts a flow in XTM One, and the execution stops there. When the run ends, XTM One posts it to `/playbook/xtm-one-flow/callback`, at the address it calls OpenCTI on, and the playbook continues. Until then, the platform keeps in Redis the bundle the step sent. When no callback comes, the playbook manager asks XTM One about the run every 15 minutes, and continues the playbook once the run has ended. After 7 days, it gives up, and the bundle leaves the step unmodified. [Connect the modules](/deploy/configure/connect-modules/#the-links-and-their-settings) gives the address of each link.
 :::
+::::
 
 ## Connectors
 

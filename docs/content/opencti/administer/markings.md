@@ -16,7 +16,7 @@ Markings classify each object by sensitivity, such as TLP:AMBER or PAP:RED, and 
 
 ## Before you start
 
-- Your role has the **Manage marking definitions** capability to create markings, and **Manage credentials** to edit groups.
+- Your role has the **Manage marking definitions** capability to create markings, **Manage credentials** to edit groups, and **Manage customization** to turn on default markings on an entity type.
 - You have decided your classification scheme. OpenCTI ships the Traffic Light Protocol (TLP:CLEAR, TLP:GREEN, TLP:AMBER, TLP:AMBER+STRICT, TLP:RED) and the Permissible Actions Protocol (PAP:CLEAR, PAP:GREEN, PAP:AMBER, PAP:RED) as markings.
 
 ## How markings grant access
@@ -41,6 +41,8 @@ Many STIX producers mark their objects with the TLP 2.0 marking definitions that
 | TLP:RED | `marking-definition--e828b379-4e03-4974-9ac4-e53a884c97c1` |
 
 A new platform gives these ids to its TLP markings when it creates them; an upgraded platform adds them at its first start on this version. When another marking definition of the platform already holds one of these ids, for example a copy imported earlier from such a bundle, it keeps that id, and the migration logs a warning that names it.
+
+When one of these ids, or the id of a built-in TLP marking, answers to several elements of the platform, the migration skips it, logs a warning that names it with `failed to load`, and the platform starts. A skipped OASIS id is not added; a skipped built-in marking gets none of its OASIS ids.
 :::
 
 ## Create a marking
@@ -57,7 +59,7 @@ A new platform gives these ids to its TLP markings when it creates them; an upgr
 
 :::
 
-Only some users see data with the new marking: the members of the groups you allow it, of the groups allowed a higher marking of the same type, and of the groups automatically authorized to new markings (Administrators and Connectors on a new platform), and the users who bypass all capabilities.
+Only some users see data with the new marking: the members of the groups you allow it, of the groups allowed a marking of the same type with a higher or equal order, and of the groups automatically authorized to new markings (Administrators and Connectors on a new platform), and the users who bypass all capabilities.
 
 :::example[Keep partner reports to the CTI team]
 Grand Meridian Hotels receives reports from its partners under a non-disclosure agreement, and only its CTI team may read them.

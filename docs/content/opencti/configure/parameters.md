@@ -68,7 +68,7 @@ The **Appearance** card sets defaults for every user. Users can override the the
 
 - **Default theme**: one of the themes of the **Themes** card.
 - **Language**: **Automatic** follows the browser.
-- **Date format in tables** and **Time in tables**: how dates appear in lists.
+- **Date format** and **Time format**: how dates and times are written across the interface. See [Choose how dates are written](#choose-how-dates-are-written).
 - **Hidden entity types**: entity types removed from menus and creation forms, without restricting access.
 - **Remove Filigran logos** (Enterprise Edition): hides the Filigran logos of the interface.
 :::
@@ -80,6 +80,32 @@ The **Default theme**, **Language** and **Hidden entity types** fields of the **
 :::
 
 **Hidden entity types** removes entity types from menus and creation forms. It only declutters the interface. It is not access control: users can still read and write these types through the API. Groups and organizations can hide more types for their members; the list of types says so next to a type they already hide, for example (Hidden in Groups : Contractors), when your role also has the **Manage credentials** capability.
+
+:::only{opencti=">=7.261215"}
+## Choose how dates are written
+
+The **Date format** and **Time format** fields of the **Appearance** card set how OpenCTI writes dates for every user who keeps **Platform default** in their [profile](/opencti/use/profile/). They apply to most dates of the interface: those of lists, entity pages and widgets, the date fields of forms, and the history and activity messages. A month, a year or a relative date such as "3 minutes ago" keeps its own wording.
+
+| Field | Choices | Effect |
+| --- | --- | --- |
+| **Date format** | **Default**, `DD/MM/YYYY`, `DD.MM.YYYY`, `DD-MM-YYYY`, `MM/DD/YYYY`, **ISO 8601 (YYYY-MM-DD)** | **Default** keeps how each place writes its date in the user's language, such as `Apr 12, 2026` in an English list. A pattern writes every date with its digits in that order |
+| **Time format** | **Default**, `HH:mm`, `HH:mm:ss`, `h:mm AM/PM`, `h:mm:ss AM/PM` | **Default** keeps what each place shows: some dates have no time, others have seconds, on the clock of the language. A chosen time is added to every date, at that precision and on that clock |
+
+Under the fields, a line that starts with `Example:` writes 24 November 2026, 14:34:23 with the chosen formats, and updates as soon as a field changes. **ISO 8601 (YYYY-MM-DD)** always writes times on 24 hours, followed by the time zone offset of the browser: with a 12-hour time, only its precision is kept, and the card says **ISO 8601 always shows times on 24 hours.**
+
+A platform that had its time set to **Date only** in an earlier version shows **Default**: that choice no longer exists.
+
+::screenshot{id=opencti-parameters-date-format alt="The Appearance card of the parameters with the Date format and Time format fields under Language, and the example of a date written with the chosen formats below them."}
+
+:::example[Write dates the European way for Example CERT]
+Example CERT's analysts work with hotel chains across Europe and share screenshots of OpenCTI in their reports. The month-first dates and the AM/PM times of the English interface confuse the readers. The administrator opens :menu[Settings > Parameters] and, in the **Appearance** card, sets:
+
+- **Date format**: `DD/MM/YYYY`
+- **Time format**: `HH:mm`
+
+The line under the fields reads `Example: 24/11/2026 14:34`. Users who kept **Platform default** in their profile now see a report published on 12 April 2026 at 10:00, their time, as `12/04/2026 10:00` in lists, and the same format in the history of each entity. An analyst who prefers ISO 8601 can still choose it in their own profile.
+:::
+:::
 
 ## Post an announcement
 

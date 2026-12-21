@@ -82,6 +82,10 @@ For disinformation analysis, a narrative is the story an information operation p
 - **Sightings**, in the side menu of **Knowledge**, lists where the narrative was seen: a country, a sector, an organization.
 - **Create Sighting**, in that list, records a new place where the narrative was seen. The **Create a sighting** panel lists the most recently created places first: search a name to find another, click it, fill in the form and click **Create**.
 
+:::only{opencti=">=7.261215"}
+With the rule **Usage propagation of parent narratives** turned on, an entity that uses a subnarrative, such as an intrusion set or a channel, also shows as using its parent narrative, in the parent's **Knowledge**. The wand icon of that line names the rule in its tooltip. An administrator turns the rule on in :menu[Settings > Customization > Rules engine]: see [How OpenCTI infers new relationships](/opencti/use/enrich/inferences/).
+:::
+
 ## What's next
 
 - [Explore threats](/opencti/use/explore/threats/) to see the techniques of an actor on the matrix.

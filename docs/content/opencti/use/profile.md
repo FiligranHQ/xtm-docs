@@ -42,7 +42,7 @@ If you log in through single sign-on, the heading of the card says **external**.
 
 The **User experience** card changes the interface for you only.
 
-::screenshot{id=opencti-profile-user-experience alt="The User experience card of the profile, with the Theme, Language and Unit system fields, the date and time formats of tables, the two navigation switches and the Personal notifiers field."}
+::screenshot{id=opencti-profile-user-experience alt="The User experience card of the profile, with the Theme, Language and Unit system fields, the two navigation switches and the Personal notifiers field."}
 
 | Field | Choices | Effect |
 | --- | --- | --- |
@@ -54,7 +54,22 @@ The **User experience** card changes the interface for you only.
 
 The language changes the interface, not the knowledge: a report written in English stays in English.
 
-:::only{opencti=">=7.261030"}
+:::only{opencti=">=7.261215"}
+### Choose how your dates are written
+
+The **Date format** and **Time format** fields of the **User experience** card set how OpenCTI writes dates for you: in lists, on entity pages and widgets, in the date fields of forms, and in the history. A month, a year or a relative date such as "3 minutes ago" keeps its own wording. Both fields start on **Platform default**, the formats an administrator chose for everyone in [Choose how dates are written](/opencti/configure/parameters/#choose-how-dates-are-written).
+
+- **Date format**: **Platform default**, `DD/MM/YYYY`, `DD.MM.YYYY`, `DD-MM-YYYY`, `MM/DD/YYYY` or **ISO 8601 (YYYY-MM-DD)**. A pattern writes every date with its digits in that order, whatever your language.
+- **Time format**: **Platform default**, `HH:mm`, `HH:mm:ss`, `h:mm AM/PM` or `h:mm:ss AM/PM`. A time you choose is added to every date, at that precision and on that clock.
+
+Under each field, a line tells whether your choice follows the platform or replaces it, and names the platform's format: `Follows the platform: Default` while you keep **Platform default** on a platform left to its default, `Overrides the platform (DD/MM/YYYY)` once you choose another format on a platform set to `DD/MM/YYYY`. The line that starts with `Example:` writes 24 November 2026, 14:34:23 with the formats in force for you, and updates as soon as you change a field.
+
+**ISO 8601 (YYYY-MM-DD)** always writes times on 24 hours, followed by the offset of your browser's time zone, such as `2026-01-14 09:30+01:00`. With a 12-hour time, only its precision is kept, and the card says **ISO 8601 always shows times on 24 hours.** When neither you nor the platform chose a time, each place decides whether it shows one, on the clock of your language.
+
+A time you set to **Date only** in an earlier version now shows **Platform default**: that choice no longer exists, and your dates follow the platform's time format.
+:::
+
+:::only{opencti=">=7.261030 <7.261215"}
 Two more fields set how dates appear in lists and tables:
 
 - **Date format in tables**: **Platform default** keeps the format an administrator chose for the platform. **ISO 8601 (YYYY-MM-DD)** writes every date as `2026-01-14`, whatever your language.
@@ -230,7 +245,15 @@ The **Search shortcut** is the exception: it is kept in the browser, so it goes 
 Ana Duval joins the CTI team of Example CERT. She compares the timeline of the Velvet Harbor campaign with partner CERTs in other countries, and a script of hers pulls the new reports on the hospitality sector every Monday. On her profile, she sets:
 
 - **Language**: **Français**, her working language.
+
+:::only{opencti=">=7.261215"}
+- **Date format**: **ISO 8601 (YYYY-MM-DD)**, and **Time format**: `HH:mm`, so that a date reads `2026-01-14 09:30+01:00` everywhere in the interface, the way partners write it. The card says `Overrides the platform` under both fields.
+:::
+
+:::only{opencti=">=7.261030 <7.261215"}
 - **Date format in tables**: **ISO 8601 (YYYY-MM-DD)**, and **Time in tables**: **Hours and minutes (HH:mm)**, so that a date reads `2026-01-14 09:30+01:00` in every list, the way partners write it.
+:::
+
 - **Personal notifiers**: **User interface** only, without **Default mailer**: reports assigned to her show in the platform, not in her mailbox.
 - **Enable two-factor authentication**, scanned with the authenticator application of her phone.
 - In **API access**, **Generate Token** with the **Name** `Weekly hospitality report script` and the **Duration** **90 days**.

@@ -26,7 +26,7 @@ A PIR does not search the knowledge base once. The PIR manager reads the stream 
 
 ::diagram{id=opencti-pir-flagging}
 
-- **What gets flagged.** A campaign, intrusion set, threat actor or malware that **targets** one of the PIR locations or industries, through a relationship whose confidence reaches the PIR minimum. Relationships inferred by the rules engine count, so a threat that targets Spain also matches a PIR on Europe.
+- **What gets flagged.** A campaign, intrusion set, threat actor or malware that **targets** one of the PIR locations or industries, through a relationship whose confidence reaches the PIR minimum. Relationships inferred by the rules engine count: with the rule **Targeting propagation via location** activated, a threat that targets Spain, located in Europe, also matches a PIR on Europe.
 - **The score** is the share of criteria a threat matches. With two criteria, Europe and the energy sector, a malware that targets the energy sector only scores 50; one that targets both scores 100.
 - **Threats leave** when the relationships that matched are deleted or stop matching. The score drops first, then the threat leaves the PIR when nothing keeps it in.
 - **The rescan period** sets how far back in the stream the PIR starts reading at creation. A relationship older than that is ignored until it changes again.
@@ -41,7 +41,7 @@ You cannot change the criteria of a PIR after creation, so settle them with the 
 | **Minimum confidence of the relationship** | Leaves out relationships from sources you trust less. Too high, and the PIR misses early, single-source warnings; too low, and the analysts chase claims nobody confirmed |
 | **Rescan period (days)** | How much history the PIR starts with. **6 months** gives a first picture for a quarterly review; **No rescan** follows only what happens from now on |
 
-A PIR is visible to everyone who has **Access PIR**, and only its creator can change or delete it. To let others manage it, or to keep it to some people, click **Manage access restriction** in its header. The button shows only to a user who can manage the PIR and whose role also has **Manage credentials**.
+By default, a PIR is visible to everyone who has **Access PIR**, and only its creator and the platform administrators can change or delete it. To let others manage it, or to keep it to some people, click **Manage access restriction** in its header. The button shows only to a user who can manage the PIR and whose role also has **Manage credentials**.
 
 ## Create a PIR
 
@@ -85,7 +85,7 @@ Open the PIR from the list. Its tabs give four angles on the same threats:
 | Tab | What you get |
 | --- | --- |
 | **Overview** | The state of the PIR and its trends, for a briefing |
-| **Threats** | The flagged threats with their **Score** and **Last score evolution**, highest score first. Hover a score to see which criteria the threat matches. Fill the **Last score evolution** filter to see what changed this week |
+| **Threats** | The flagged threats with their **Score** and **Last score evolution**, highest score first. Hover a score to see which criteria the threat matches. Add the **Last PIR Score date** filter to see what changed this week |
 | **Analyses** | The reports and other containers that mention a flagged threat or a location or industry of the PIR: the reading list of your analysts |
 | **Activities** | Every event that matters to the PIR: a threat entering or leaving, a score going up or down, a relationship of a threat created or deleted, a threat added to or removed from a container |
 
@@ -107,6 +107,10 @@ The **Analyses** tab looks up containers from the first 5,000 flagged threats on
 
 :::only{opencti=">=7.261204"}
 The messages of the **Activities** tab and of the **News feed** write their dates and measures in the language, time zone and unit system of your profile, as the rest of your interface does.
+:::
+
+:::only{opencti=">=7.261215"}
+The dates in those messages also follow the **Date format** and the **Time format** of your [profile](/opencti/use/profile/#set-how-the-platform-looks-and-reads), or of the platform when your profile keeps **Platform default**.
 :::
 
 ### For risk managers and executives

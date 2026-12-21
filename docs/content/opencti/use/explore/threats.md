@@ -32,6 +32,10 @@ The four types connect through `attributed-to` relationships: a campaign is attr
 
 Attribution carries knowledge upward. When the inference rules **Usage propagation via attribution** and **Targeting propagation via attribution** are on, the actor inherits what its intrusion set uses and targets, as inferred relationships. See [How OpenCTI infers new relationships](/opencti/use/enrich/inferences/).
 
+:::only{opencti=">=7.261215"}
+Attribution also carries the origin of an actor down. With the rule **Origin propagation via attribution** turned on, an intrusion set, a campaign or an incident attributed to a threat actor located at a region, a country, an administrative area, a city or a position originates from that location too. The inferred `originates-from` relationship shows in the **All** entry of the threat's **Knowledge**, with the wand icon. Like every rule, it stays off until an administrator turns it on in :menu[Settings > Customization > Rules engine].
+:::
+
 ## Find the threats that target you
 
 :::steps

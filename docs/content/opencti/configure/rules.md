@@ -52,8 +52,8 @@ The **Victimology** of Harbor Syndicate now lists the sector and the two countri
 
 ## What happens when you switch a rule
 
-- **On**: a background task scans the whole knowledge base and creates what the rule infers from existing data. From then on, the rule runs each time an object or relationship that matches its conditions is created or changed.
-- **Off**: a background task deletes everything the rule created. Knowledge that users or connectors created is never touched.
+- **On**: a background task goes through the existing objects and relationships the rule starts from (not the inferred ones) and creates what the rule infers. From then on, the rule runs each time an object or relationship that matches its conditions is created or changed.
+- **Off**: a background task removes what the rule created. An inferred object or relationship that another active rule also explains stays, without this rule in its explanation. Knowledge that users or connectors created is never touched.
 
 Inferred objects and relationships are marked as inferred, and each one lists the rule and the facts it comes from. When a fact a rule relied on disappears, the rule removes what it inferred from it.
 
@@ -69,9 +69,23 @@ The page groups the rules by category, described with what they change for analy
 | --- | --- | --- |
 | Belonging propagation | A is part of B, and B is part of C | A is part of C |
 | Targeting propagation via attribution | A targets B, and A is attributed to C | C targets B |
-| Raise incident based on sighting | A non-revoked Indicator is sighted in an entity | An Incident linked to the Indicator and to the entity |
+| Raise incident based on sighting | A non-revoked Indicator is sighted in an identity (an organization, a sector, an individual, a system...) | An Incident related to the Indicator and targeting the identity |
 
 The [inference rule reference](/reference/opencti/inference-rules/) lists every rule of your version with its **IF** / **THEN** pattern and its identifier. The **Relation propagation testing rule**, which propagates "related to" across the whole graph, only runs in development mode.
+
+:::only{opencti=">=7.261215"}
+### Propagate origins, parent narratives and owned vulnerabilities
+
+Three rules carry origins, narratives and vulnerabilities to the entities analysts look at first. Like every rule, they stay off until you turn them on.
+
+| Rule | Category | If | Then |
+| --- | --- | --- | --- |
+| **Origin propagation via attribution** | **Parent-child propagation** | An Intrusion Set, a Campaign or an Incident is attributed to a Threat Actor Group or a Threat Actor Individual, located at a region, a country, an administrative area, a city or a position | The attributed entity originates from that location |
+| **Usage propagation of parent narratives** | **Parent-child propagation** | An entity uses Narrative B, and B is a sub-narrative of Narrative C | The entity uses Narrative C |
+| **Vulnerability propagation via infrastructure ownership** | **Vulnerability propagation** | Organization A owns Infrastructure B, and B has Vulnerability C | Organization A has Vulnerability C |
+
+**Origin propagation via attribution** goes down the attribution: the location of the threat actor becomes the origin of each intrusion set, campaign and incident attributed to it. Turn it on when the team records where threat actors are located and wants their operations to show it too.
+:::
 
 ## Choose the rules with the CTI team
 
@@ -80,13 +94,17 @@ A rule changes what every analyst sees: the page of a threat actor gains targets
 | Category | What analysts get | Turn it on when |
 | --- | --- | --- |
 | **Alerting** | Incidents raised from sightings of valid indicators, and sightings carried between an indicator and its observables | The SOC records sightings in OpenCTI and wants each one followed up |
-| **Correlation** | "Related to" relationships between entities that share an observable or an infrastructure | Analysts pivot on shared infrastructure. A common observable, such as a public DNS resolver, can relate many unrelated entities |
-| **Parent-child propagation** | Attributions, belongings, locations and usages carried up a chain, such as the techniques of an intrusion set shown on the threat actor it is attributed to | The team attributes intrusion sets to threat actors, or links sub-techniques, and wants the parent's page complete |
+| **Correlation** | "Related to" relationships between threat actor groups, intrusion sets, campaigns, incidents or malware that share an observable, and between an entity and the observables of an infrastructure it uses | Analysts pivot on shared infrastructure. A common observable, such as a public DNS resolver, can relate many unrelated entities |
+| **Parent-child propagation** | Attributions, belongings, locations and usages carried along a chain, mostly up to the parent, such as the techniques of an intrusion set shown on the threat actor it is attributed to | The team attributes intrusion sets to threat actors, or links sub-techniques, and wants the parent's page complete |
 | **Report propagation** | Objects implied by a report's content added to it, such as the parent location of a city or the indicators of an observable | Readers of a report should find the full context without opening each object |
 | **Victimology** | Targets carried to the attributed actor, to the parent organization or to the parent location | The team follows what an actor or a sector is targeted by at every level |
 
 :::only{opencti=">=7.261030"}
 **Vulnerability propagation** rules give systems and infrastructures the vulnerabilities of the software they use: turn them on when the platform tracks your own assets.
+:::
+
+:::only{opencti=">=7.261215"}
+**Vulnerability propagation via infrastructure ownership** also gives an organization the vulnerabilities of the infrastructures it owns, for example a member hotel chain recorded as owning a vulnerable booking server. **Parent-child propagation** gains the origins of threat actors, carried to what is attributed to them, and the narratives used through a sub-narrative, carried to the parent narrative.
 :::
 
 Tell analysts which rules are on. Inferred knowledge follows its sources: when an analyst corrects an attribution, what the rule inferred from it goes away too.
@@ -99,5 +117,5 @@ You cannot write your own rules, because of the effect a rule can have on the da
 
 - [Inferences](/opencti/use/enrich/inferences/), how analysts see and use inferred knowledge.
 - The [inference rule reference](/reference/opencti/inference-rules/), every rule and what it infers.
-- [Automate with playbooks](/opencti/use/automate/playbooks/), to apply one rule to selected data only.
+- [Automate with playbooks](/opencti/use/automate/playbooks/), whose **Apply predefined rule** step enriches selected data with rules of its own, such as first and last seen dates or the indicators of an observable, not the inference rules.
 - [Sensitive configuration](/opencti/administer/sensitive-configuration/), who may switch rules.

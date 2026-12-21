@@ -33,10 +33,14 @@ The same list also answers at `/dashboard/audits`.
 - Click a line to open **Activity raw detail**: the message of the event, the fields it changed with their old and new values, and the **Raw data**. On a line of knowledge history or on an extended event, **Instance context** gives a **View the element** link to the element concerned. Audit events have no such link.
 - Search the messages, and add filters, for example on the event type, the event scope or the user.
 - Tick **Include knowledge** to add the [knowledge history](/opencti/configure/activity/#three-kinds-of-records) and the extended events to the list: both are stored as history. The checkbox shows when you also have the **Access knowledge** capability; without it, the screen lists audit events only.
-- Export the list as CSV with the export button. The file holds the first 5,000 events of the list as it stands, with your filters, search and sorting: the 5,000 most recent with the default sorting by timestamp. It has one column per field: identifiers, type, scope, status, timestamp, user, element concerned, message and changes.
+- Export the list as CSV with the export button. The file holds the first 5,000 events of the list as it stands, with your filters, search and sorting: the 5,000 most recent with the default sorting by timestamp. It has one column per field: identifiers, type, scope, status, timestamp, link to the element (on knowledge history and extended events only), user, element concerned, message, origin of the request (`user_metadata`, as JSON: the headers listed in `app:audit_logs:trace_request_headers`), and changes.
 
 :::only{opencti=">=7.261204"}
 A message that gives a date or a measure of a change, such as a new end date or a height, writes it in the time zone of your browser and in the **Language** and **Unit system** of your profile. The list, **Activity raw detail** and the CSV export give the same text, so an auditor in New York and an administrator in Paris each read the dates at their own local time.
+:::
+
+:::only{opencti=">=7.261215"}
+These dates also follow the **Date format** and **Time format** of your [profile](/opencti/use/profile/#set-how-the-platform-looks-and-reads), or those of the [platform](/opencti/configure/parameters/#change-the-appearance) when your profile leaves them on **Platform default**. With **ISO 8601 (YYYY-MM-DD)** and `HH:mm`, a new end date reads `2026-01-14 09:30+01:00`, with the offset of your time zone. When neither your profile nor the platform sets a format, the date reads as in earlier versions, such as `January 14 2026, 9:30:00 AM` in English.
 :::
 
 :::only{opencti="<7.261204"}

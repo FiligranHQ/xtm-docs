@@ -81,6 +81,10 @@ Basic authentication also depends on **Allow API Basic authentication**, in the 
 Basic authentication cannot ask for a second factor. With `app:authentication:secure_by_default` (`APP__AUTHENTICATION__SECURE_BY_DEFAULT`) set to `true`, the API refuses it the same way to every account that two-factor authentication applies to. At `false`, the default, which xtm-docker keeps, the API accepts these accounts and logs a warning with the ID of the account, at most once an hour. Both log lines are at `warn` level: the `error` level xtm-docker sets hides them. Give the scripts of these accounts an API token.
 :::
 
+:::only{opencti=">=7.261215"}
+A WebSocket on `/graphql` reads the browser session once, when it opens. Without a valid session, OpenCTI closes it with code `4401` (Unauthorized) before any subscription, and a client such as `graphql-ws` does not reconnect: sign in again, then open a new WebSocket. When the session store does not answer, the code is `1013` (Try Again Later), and the client reconnects after a pause. Once the session ends, by a logout or a timeout, a later subscription fails with `FORBIDDEN_ACCESS` and closes the WebSocket with `4401`: OpenCTI trusts a session it has checked for 5 seconds by default, as [Sessions](/deploy/operate/harden/#sessions) explains. A subscription that OpenCTI cannot start for another reason fails alone with `INTERNAL_SUBSCRIPTION_ERROR`, `The subscription could not be started`, without its cause: the other subscriptions of the WebSocket keep running, and the platform logs count the failure, as [OpenCTI logs failed WebSocket subscriptions](/deploy/operate/troubleshoot/#opencti-logs-failed-websocket-subscriptions) explains.
+:::
+
 ## Query the reports on Velvet Harbor
 
 Most entity types have a list query named after the type in the plural (`reports`, `indicators`, `intrusionSets`) and a single-item query (`report`, `indicator`, `intrusionSet`). Lists are connections: the items are in `edges[].node`, and `pageInfo` describes the page.
@@ -339,6 +343,10 @@ With a filter key that does not exist, `object-label` instead of `objectLabel`:
 ```json
 {"errors":[{"message":"Incorrect filter keys not existing in any schema definition","locations":[{"line":1,"column":3}],"path":["reports"],"extensions":{"code":"BAD_USER_INPUT_ERROR","data":{"http_status":400,"genre":"BUSINESS","keys":["object-label"]},"request_id":"695c4eb0-98ec-4302-ac4a-8c9afc02b3fb"},"name":"BAD_USER_INPUT_ERROR"}],"data":{"reports":null}}
 ```
+
+:::only{opencti=">=7.261215"}
+A filter key that exists but that OpenCTI does not filter on, such as `x_opencti_files`, fails the same way with `Incorrect filter keys not filterable`. `user_email` fails with `Restricted filter keys` for a user without **Manage credentials** who administers no organization. [Keys and values](/develop/apis/filters/#keys-and-values) lists the keys OpenCTI refuses.
+:::
 
 The errors you meet first:
 

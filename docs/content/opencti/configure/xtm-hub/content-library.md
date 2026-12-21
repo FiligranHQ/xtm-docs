@@ -51,9 +51,13 @@ There are two ways in:
 - **From the XTM Hub.** Click deploy on an item. The XTM Hub opens OpenCTI on a deployment link. OpenCTI downloads the file from the XTM Hub, imports it and takes you to the result.
 - **From OpenCTI.** Screens that accept library content have an **Import from Hub** button, which opens the matching part of the library. You find it on the dashboards list and on the feed and synchronizer screens, for example. The button only shows when your browser reaches the XTM Hub.
 
-The import runs as you, so you need the right to create that kind of content: the capability for each kind is listed in [Who can deploy content](/opencti/configure/xtm-hub/#who-can-deploy-content). Without it, the import of a dashboard, a playbook or a custom view stops with a message saying you do not have the rights to create that content. A feed or a synchronizer form may still open: creating it then fails with the platform's generic permission error.
+The import runs as you, so you need the right to create that kind of content: the capability for each kind is listed in [Who can deploy content](/opencti/configure/xtm-hub/#who-can-deploy-content). Without it, the import of a dashboard, a playbook or a custom view stops with a message saying you do not have the rights to create that content. Playbooks also need an Enterprise Edition platform: on Community Edition, the import of a playbook fails whatever your capabilities. A feed form may still open with **Access ingestion**: creating the feed then fails with the platform's generic permission error. Without **Connectors API usage: register, ping, export push ...**, a synchronizer form does not open, and the error shows at once.
 
-When the platform is not connected, or has lost its connection, a **Connectivity lost** dialog says the XTM Hub connection is unavailable. With **Manage XTM Hub**, it offers **Reconnect**; otherwise it asks you to contact your administrator. When the download or the import fails, a message says so, such as **An error occurred while importing dashboard** or **An error occurred while importing playbook**, and you land back on the home page or on the list of that content.
+:::only{opencti=">=7.261215"}
+A playbook whose **Manipulate knowledge** step sets the creator of the entities also needs **Manage credentials**. Without it, the import of that playbook stops with **An error occurred while importing playbook** and the same message on the rights to create playbooks, and you land on the list of playbooks.
+:::
+
+When the platform is not connected, or has lost its connection, a link to a dashboard, a custom view, a playbook, a feed or a synchronizer opens a **Connectivity lost** dialog saying the XTM Hub connection is unavailable; a connector link still opens the connector's catalog page. With **Manage XTM Hub**, it offers **Reconnect**; otherwise it asks you to contact your administrator. When the download or the import fails, a message says so, such as **An error occurred while importing dashboard** or **An error occurred while importing playbook**, and you land back on the home page or on the list of that content.
 
 ## Check content before you use it
 

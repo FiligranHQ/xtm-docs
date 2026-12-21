@@ -257,6 +257,21 @@ The session presence metrics follow **Logout when the last tab is closed**, the 
 The result is the attribute `opencti.session_presence.result`, `opencti_session_presence_result` on the Prometheus endpoint. A check ends in `released` without a logout when the setting is off, or when several nodes serve the API with sessions held in memory (`app:session_manager` other than `shared`). The session presence manager runs the checks (`session_presence_manager:enabled`, on by default), on one node at a time under a lock, every 5 seconds: add the counter up across the nodes.
 :::
 
+:::only{opencti=">=7.261215"}
+### WebSocket subscription metrics
+
+The interface receives its live updates through GraphQL subscriptions, sent over WebSocket connections to `/graphql`. Four metrics follow these connections on each node, without any attribute: their number of series stays the same whatever the traffic.
+
+| Metric | Type | What it measures |
+| --- | --- | --- |
+| `opencti_ws_sockets` | Up-down counter | WebSocket connections open on this node |
+| `opencti_ws_subscriptions` | Up-down counter | Subscriptions active on this node: started, and not yet completed or failed |
+| `opencti_ws_socket_max_subscriptions` | Histogram | For each WebSocket connection, recorded when it closes, the highest number of subscriptions it had active at the same time. Bounds: 0, 1, 5, 10, 25, 50, 100, 250, 500, 1000 and 2500 |
+| `opencti_ws_socket_max_pending_subscribe` | Histogram | For each WebSocket connection, recorded when it closes, the highest number of its subscription requests that OpenCTI was preparing at the same time, reading the session and checking the query. Bounds: 0, 1, 5, 10, 25, 50, 100, 250, 500 and 1000 |
+
+An up-down counter goes up and down, and Prometheus reads it as a gauge, without `_total`. Each node counts its own connections: add them up across the nodes.
+:::
+
 :::only{opencti=">=7.261030"}
 ### Health and usage metrics
 
@@ -276,6 +291,25 @@ OpenCTI logs a dependency that stops answering as one outage, not one error for 
 ### Node.js runtime metrics
 
 OpenCTI also exports the standard Node.js metrics of its process: CPU, memory, heap, event loop lag and garbage collection, such as `process_resident_memory_bytes` and `nodejs_eventloop_lag_seconds`.
+
+### OpenCTI worker metrics
+
+Each OpenCTI worker serves its own metrics, on port `14270` once `WORKER_TELEMETRY_ENABLED` is `true`: see [Turn the metrics on](#turn-the-metrics-on). The [OpenCTI metrics reference](/reference/opencti/metrics/) lists the platform's only.
+
+| Metric | Type | What it measures |
+| --- | --- | --- |
+| `opencti_bundles_global_counter` | Counter | Bundles imported by the worker: see the paragraph under this table |
+| `opencti_bundles_processing_time_gauge` | Histogram | Time the worker spent on each message it could read, in seconds, whether it imported, split or failed it. A message that is not JSON is dropped without being timed. A histogram despite its name |
+| `opencti_max_ingestion_units` | Gauge | Messages the worker can process at the same time, from its configuration |
+| `opencti_running_ingestion_units` | Gauge | Messages the worker processes now |
+
+:::only{opencti=">=7.261215"}
+`opencti_bundles_global_counter` adds one for each message the worker imports: a bundle, or an event such as a deletion or a merge. A message counts once its import ends, even when some of its elements failed or were too large. A bundle of several elements that the worker splits and sends back to the queue counts only through its parts. A message whose import fails counts nothing.
+:::
+
+:::only{opencti="<7.261215"}
+`opencti_bundles_global_counter` does not count bundles: for a bundle, it adds the number of its elements imported, and for an event, such as a deletion or a merge, it adds 2. Read it as a measure of activity.
+:::
 
 ## OpenAEV metrics
 

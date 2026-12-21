@@ -84,22 +84,20 @@ The **Field** list of **Update** also offers the [custom fields](/opencti/config
 **Assignees** and **Participant** appear in the **Field** list of **Update** when every selected object is a report, an incident response, a request for information or a request for takedown.
 :::
 
+:::only{opencti=">=7.261215"}
+**Report types** appears in the **Field** list of **Update** when every selected object is a report, with **Add**, **Replace** or **Remove**. Its values come from the report types vocabulary, such as `threat-report` or `internal-report`: select the reports of Example CERT in :menu[Analyses > Reports], then **Replace** their **Report types** with `threat-report` in one task.
+:::
+
 :::only{opencti=">=7.261210"}
 When every selected object is of one type, **Replace** can change their status. If that type has a published workflow, choose **Workflow transition** in **Field**: **Values** lists the transitions every selected object can take, each with the status it leads to, and the comment, closing reason or organizations the transition asks for appear under it. **Status**, which sets a status directly, is then offered only to users with **Bypass all capabilities**, with **Apply transition actions** on by default. For a type without a published workflow, and inside a draft, **Status** sets the status directly. See [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
 :::
 
 **Add in container** on relationships also adds the source and the target of each relationship to the container, so the container shows both ends. Check **Also include first neighbours** to add, as well, the relationships of the selected objects and the objects at their other end.
 
-:::only{opencti=">=7.261207"}
 **Remove from the container** on relationships removes the relationships only: their source and target stay in the container.
-:::
 
 :::only{opencti=">=7.261210"}
 The relationships list of a report, a grouping or a case also shows the relationships linked to the container itself, which are not part of it. **Remove from the container** leaves them unchanged: **Launch a background task** says how many it skips, and **Launch** stays disabled when no selected relationship is part of the container.
-:::
-
-:::only{opencti="<7.261207"}
-**Remove from the container** on relationships also removes their source and target from the container.
 :::
 
 :::example[Label and share the Velvet Harbor indicators]

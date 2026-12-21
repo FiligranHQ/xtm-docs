@@ -19,7 +19,11 @@ OpenCTI sends anonymous usage telemetry to Filigran: counts and on/off flags tha
 
 - No threat intelligence: no names, descriptions, indicators, files or observables. Only counts.
 - No personal data: no user names, email addresses or IP addresses.
-- No configuration values: connectors are reported by name or catalog identity, never with their settings or the host of their registry.
+- No connector configuration: connectors are reported by name or catalog identity, never with their settings or the host of their registry.
+
+:::only{opencti=">=7.260811"}
+Two configuration values are sent: the AI provider type set in `ai:type`, when AI is enabled, and the deployment tags you set in `telemetry_manager:tags`.
+:::
 
 Filigran uses the data, aggregated and anonymized, to improve OpenCTI and its user experience, and for internal and external statistics.
 
@@ -98,7 +102,11 @@ The number of investigations is sent too, as `opencti_investigations_count`: eve
 :::
 
 :::only{opencti=">=7.261210"}
-The adoption of [entity workflows](/opencti/use/automate/entity-workflows/) is sent too. For each entity type that can hold a workflow, `opencti_workflow_enabled_by_entity_type` is 1 when a published global workflow, the one of the type's **Workflow** tab, governs the type and 0 otherwise: a workflow saved as a draft and never published counts 0, and a request access workflow does not count. `opencti_workflows_enabled_count` gives the number of types at 1. `opencti_workflow_publish_by_entity_type` counts the workflows published, by entity type and by scope, `global` or `request_access`: each hourly data point counts the publications since the previous one. Only the names of the entity types and the counts leave the platform, never the statuses or transitions of a workflow.
+The adoption of [entity workflows](/opencti/use/automate/entity-workflows/) is sent too. For each entity type that can hold a workflow, `opencti_workflow_enabled_by_entity_type` is 1 when a published global workflow, the one of the type's **Workflow** tab, governs the type and 0 otherwise: a workflow saved as a draft and never published counts 0, and a request access workflow does not count. `opencti_workflows_enabled_count` gives the number of types at 1. `opencti_workflow_publish_by_entity_type` counts the workflows published, by entity type and by scope, `global` or `request_access`: each hourly data point counts the publications since the count was last reset. The count resets after every data point except the first of each 6-hour export, so the publications of that first data point are counted again in the next one. Only the names of the entity types and the counts leave the platform, never the statuses or transitions of a workflow.
+:::
+
+:::only{opencti=">=7.261215"}
+The number of flow runs that the **Run XTM One flow** step of playbooks asks XTM One to start is sent too, as `opencti_playbook_xtm_one_flow_run_count`. Each hourly data point counts the requests since the count was last reset, whether XTM One starts the run or refuses it. The count resets after every data point except the first of each 6-hour export, so the requests of that first data point are counted again in the next one. Only the count leaves the platform, never the flow, its instructions or the bundle.
 :::
 
 The [Usage telemetry sent to Filigran](/reference/opencti/metrics/#usage-telemetry-sent-to-filigran) section of the metrics reference lists every value your version sends. Earlier versions send fewer.

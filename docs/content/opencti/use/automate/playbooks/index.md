@@ -51,7 +51,7 @@ Every playbook moves a **STIX 2.1 bundle**, a package of STIX objects, from one 
 
 Five rules explain most of what you will see:
 
-1. **One entry point.** A playbook starts in one of four ways: **Listen knowledge events** (as data is created, updated or deleted), **Listen PIR events** (as entities enter, change in or leave a priority intelligence requirement), **Query knowledge on a regular basis** (on a schedule), or **Available for manual enrollment / trigger** (when a user enrolls an entity).
+1. **One entry point.** A playbook starts in one of four ways: **Listen knowledge events** (as data is created, updated or deleted), **Listen PIR events** (as entities enter, change in or leave a priority intelligence requirement, or get linked to an entity of one), **Query knowledge on a regular basis** (on a schedule), or **Available for manual enrollment / trigger** (when a user enrolls an entity).
 2. **Outputs make branches.** A component sends the bundle to one of its outputs. **Match knowledge** uses `out` when something matched and `no-match` otherwise. A run that reaches an output with nothing attached stops there, without error. You can attach several branches to the same output.
 3. **Scope decides what a step touches.** Components that change data act on the main element unless you widen their scope, as described under this list.
 4. **Nothing is saved until Send for ingestion.** A branch that ends with a notifier or an email only informs. To save and notify, end one branch with **Send for ingestion** and another with the notifier.
@@ -62,7 +62,7 @@ Every step but the entry point hangs from the output of another step. OpenCTI re
 :::
 
 :::only{opencti=">=7.260811"}
-The scope is the **Apply to** setting: **Only main element in the bundle** (the default), **All elements in the bundle**, or **All except main element in the bundle**. **Apply with filters** narrows it further, for example to the IP addresses of the bundle.
+The scope is the **Apply to** setting: **Only main element in the bundle** (the default), **All elements in the bundle**, or **All except main element in the bundle**. **Apply when** narrows it further, for example to the IP addresses of the bundle.
 :::
 
 :::only{opencti="<7.260811"}
@@ -77,6 +77,12 @@ Playbooks work with [custom fields](/opencti/configure/taxonomies/#custom-fields
 
 :::only{opencti=">=7.261117"}
 **Manipulate knowledge** also sets the **Report types** of reports: **Add** a type, **Replace** them all, or **Remove** one. A playbook can type every report a partner feed brings as `threat-report`, so that analysts filter on it. The action leaves the other entities of the bundle untouched.
+:::
+
+:::only{opencti=">=7.261215"}
+The types of cases work the same way, each on its own kind of case: **Incident response type** on incident responses, for example `ransomware`, **Request for information types** on requests for information, and **Request for takedown types** on requests for takedown.
+
+**Manipulate knowledge** also sets the **Creator** of the elements in its scope, with **Add** or **Replace** only. Because the playbook writes as the platform's automation identity, this action is reserved to users with the **Manage credentials** capability: for the others, **Creator** is greyed out in the **Field** list, and OpenCTI refuses to save, import or duplicate a playbook that sets it.
 :::
 
 :::only{opencti=">=7.261119"}
@@ -127,6 +133,12 @@ OpenCTI waits up to 10 minutes for the agent's answer, enough for an agent that 
 
 :::only{opencti="<7.261117"}
 OpenCTI waits up to 5 minutes for the agent's answer. Past that, the step counts as one where the agent could not run.
+:::
+
+:::only{opencti=">=7.261215"}
+**Run XTM One flow** hands the bundle to a flow built in XTM One, for work that takes several agents or steps. A flow can run for hours: the execution waits at the step until XTM One reports the end of the run, then the STIX bundle the flow returns leaves through `out`. When the flow cannot start, fails or returns no STIX bundle, the bundle the step received leaves through `unmodified`, and the trace shows the step as failed with the reason. After 7 days without an end, OpenCTI gives up the same way. Stopping the playbook or deleting the step before the end does not cancel the run in XTM One: its result is dropped, and that execution ends at the step.
+
+The step has the same **Run as** setting. Its **XTM One flow** list offers the active flows that start from a connected platform, as the platform's initial administrator sees them in XTM One; the **Run as** account must be allowed to run the flow too, or XTM One refuses it. The component only shows in the list when XTM One is connected, and the agents of the flow count against your XTM One quota. [Create a playbook](/opencti/use/automate/playbooks/create/) describes its settings, and [Monitor and troubleshoot](/opencti/use/automate/playbooks/monitor/) the reasons a flow step fails.
 :::
 ::::
 :::::

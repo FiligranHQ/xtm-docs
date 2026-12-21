@@ -34,6 +34,10 @@ The global search finds them too: type `SIEM` for **Live streams**, `blocklist` 
 - A browser session whose password has expired cannot read a restricted feed either, including with **Open stream**: change the password first.
 :::
 
+:::only{opencti=">=7.261215"}
+- A browser session whose login is not complete, because its two-factor authentication is not validated yet or must still be activated, cannot read a restricted feed either: finish logging in first.
+:::
+
 ## Choose a kind of feed
 
 | | Live stream | CSV feed | TAXII collection |

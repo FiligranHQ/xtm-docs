@@ -101,6 +101,16 @@ The platform checks every key before it runs a query. A key that does not exist 
 {"errors":[{"message":"Incorrect filter keys not existing in any schema definition","path":["reports"],"extensions":{"code":"BAD_USER_INPUT_ERROR","data":{"http_status":400,"genre":"BUSINESS","keys":["object-label"]}}}],"data":{"reports":null}}
 ```
 
+::::only{opencti=">=7.261215"}
+OpenCTI also refuses a key that exists but that it does not filter on, with `Incorrect filter keys not filterable`:
+
+- an attribute the data model keeps out of filters, such as `x_opencti_files` or `i_attributes`, and the sub-fields of such an attribute, such as `x_opencti_files.name`;
+- a key with a wildcard (`*`), except the relationship keys, such as `rel_*` or `rel_object.*`;
+- the raw inputs of the history, `context_data.input` and its sub-fields.
+
+`user_email` is reserved to users with **Manage credentials** and to the administrators of an organization: for any other user, the query fails with `Restricted filter keys`. Both errors are `BAD_USER_INPUT_ERROR` and name the key in `extensions.data.keys`. The check covers every filter group the API receives, the groups nested in a `dynamic` value included. It also runs when a user saves a live stream, a CSV feed, a TAXII collection, a retention policy, a background task, a dashboard or a playbook whose entry point queries on a schedule: the filters they store are checked with the rights of that user.
+::::
+
 Values are checked less. Keys that point to other objects, such as `createdBy`, `objectMarking`, `objects` or `creator_id`, take the **internal ID** of those objects. A name or a STIX ID matches nothing, without an error: `createdBy` with `Example CERT`, or with the STIX ID `identity--ac6f7b3a-7aa5-558d-a1bd-4a4f52840f9e`, returns no report, while the internal ID `13a8c72c-08b2-4262-bfac-82ecd17bad4c` returns 13. Labels are the exception: `objectLabel` matches the label ID or its value, such as `hotel-sector`.
 
 Keys come in three kinds, all in the [filter keys reference](/reference/opencti/filter-keys/):
@@ -239,7 +249,7 @@ A result scored 80 in prevention and 30 in detection is left out: no single elem
 
 ## Filters on stream events
 
-Live streams, triggers and playbooks do not query the database: they test each event against the filter, on the STIX object the event carries. Only these keys work there:
+Live streams, triggers and the playbooks that start on events do not query the database: they test each event against the filter, on the STIX object the event carries. A playbook whose entry point queries on a schedule runs its filter on the database, with the keys of a query. Only these keys work on events:
 
 `entity_type`, `ids`, `representative`, `description`, `confidence`, `createdBy`, `creator_id`, `objectLabel`, `objectMarking`, `objectAssignee`, `objectParticipant`, `objectAuthorized`, `objects`, `workflow_id`, `revoked`, `priority`, `severity`, `indicator_types`, `pattern`, `pattern_type`, `x_opencti_score`, `x_opencti_detection`, `x_opencti_main_observable_type`, `report_types`, `response_types`, `information_types`, `takedown_types`, `note_types`, `incident_type`, `x_opencti_cisa_kev`, `x_opencti_epss_score`, `x_opencti_epss_percentile`, `x_opencti_cvss_base_score`, `x_opencti_cvss_base_severity`, `x_opencti_ssvc_exploitation`, `x_opencti_ssvc_automatable`, `x_opencti_ssvc_technical_impact`, `pir_score`, `fromId`, `fromTypes`, `toId`, `toTypes`, `connectedToId`, `connectedToId_sideEvents`.
 
@@ -251,7 +261,7 @@ Live streams, triggers and playbooks do not query the database: they test each e
 A custom field of the **Date** type takes on events the values a date takes in a query: a full date, such as `2026-01-15T00:00:00.000Z`, or a relative date, such as `now-7d` or `now-1d/d`, computed in UTC when the event is tested. `gt`, `gte`, `lt`, `lte` and `within` compare with them; `within` includes its two bounds. A relative date rounded to a unit (`/d`) is rounded up to the end of that unit for `gt`, `lte` and the end of a `within`, down to its start otherwise. `has_changed` and `not_has_changed` work on the field, and `nil`, or `eq` without values, keeps the objects that do not have it. With a custom field `x_opencti_cf_review_date`, a trigger filtered on `x_opencti_cf_review_date` `within` `now-7d` and `now` notifies on the events of the objects whose review date falls in the last seven days.
 ::::
 
-Saving a live stream, a trigger or a playbook with another key fails with `Stix filtering is not compatible with the provided filter key`, and the error data lists the keys allowed. `regardingOf` and the dynamic keys do not work on events.
+Saving a live stream, a trigger or a playbook that starts on events with another key fails with `Stix filtering is not compatible with the provided filter key`, and the error data lists the keys allowed. `regardingOf` and the dynamic keys do not work on events.
 
 ::::only{opencti=">=7.260811"}
 On events, the keys of attributes and relationships also accept `has_changed` and `not_has_changed`, without values. `objectAuthorized` and `pir_score` do not support them, and `connectedToId` and `connectedToId_sideEvents` never match with them. On an update, `has_changed` matches when the event changed the key; on a creation, when the key has a value. For example, `x_opencti_score` `has_changed` keeps the updates that change the score of an indicator and leaves out a label added to it.

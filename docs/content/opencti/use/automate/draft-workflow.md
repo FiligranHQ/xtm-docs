@@ -36,6 +36,10 @@ Without a workflow, any user who can validate drafts clicks **Approve draft** an
 | Statuses, transitions and the **Validate draft** action | Community and Enterprise |
 | Conditions, comments, organization sharing and authorized members actions | Enterprise Edition |
 
+:::only{opencti="<7.261215"}
+Without an Enterprise Edition license, a change to a workflow that already holds saved transitions can be refused with an Enterprise Edition error, even when no transition uses a comment, a condition or an action of the Enterprise Edition.
+:::
+
 ## Before you start
 
 - Your role has the **Manage customization** capability to edit the workflow.
@@ -112,7 +116,7 @@ The **Publish** button shows the state of your changes:
 
 A workflow can be published when:
 
-- it has exactly one starting status, a status no transition leads to;
+- it has at most one status no transition leads to, and that status is the starting one. When every status is reached by a transition, as with `Back to work` looping to `IN_PROGRESS`, the starting status does not change;
 - every status can be reached from the starting status through transitions, and every transition has a source and a target;
 - two transitions that leave the same status have different names;
 - at least one transition has the **Validate draft** action;

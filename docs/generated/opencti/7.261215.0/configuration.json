@@ -1,6 +1,6 @@
 {
-  "version": "7.261210.0",
-  "source": "OpenCTI-Platform/opencti@5856c47",
+  "version": "7.261215.0",
+  "source": "OpenCTI-Platform/opencti@15b5151",
   "themes": [
     "Basic parameters",
     "Network and security",
@@ -880,7 +880,7 @@
       "declared": true,
       "read": true,
       "files": [
-        "modules/disseminationList/disseminationList-domain.ts"
+        "modules/disseminationList/disseminationList-constants.ts"
       ],
       "default": 500,
       "theme": "Functional customization",
@@ -1243,6 +1243,19 @@
       "default": true,
       "theme": "Network and security",
       "description": "When `false`, the GraphQL API, over HTTP and WebSocket, hides the details of its errors. A failure of the platform (database, search engine, storage, unexpected error) answers `An unexpected error occurred` with its code only. An error caused by the request (authentication, rights, not found, validation, input) keeps its message, its code and its data, without their `cause`. Every error keeps its `request_id`, under which the platform logs the full error. `true` (default) returns the errors as they are, without the stack trace in production. Outside GraphQL (TAXII, CSV feeds, live streams, the other HTTP routes), a failure of the platform answers `An unexpected error occurred` whatever this key."
+    },
+    {
+      "key": "app:graphql:ws:session_check_ttl",
+      "env": "APP__GRAPHQL__WS__SESSION_CHECK_TTL",
+      "type": "number",
+      "declared": true,
+      "read": true,
+      "files": [
+        "http/httpWsSession.ts"
+      ],
+      "default": 5000,
+      "theme": "Basic parameters",
+      "description": "How long, in ms, a GraphQL WebSocket trusts that its session is still stored before it checks the session store again, at its next subscription (default `5000`). The WebSocket reads the session once, when it opens; a subscription that finds the session ended (logout, killed, expired) is refused and the socket closed. `0` checks at every subscription, with one more read of the session store each time. A negative or invalid value falls back to the default, with a warning in the logs. Lower it for an ended session to lose its live updates sooner; raise it to read the session store less often when many browser tabs subscribe."
     },
     {
       "key": "app:group_confidence_level:max_confidence_default",
@@ -6000,6 +6013,7 @@
         "manager/telemetryManager.ts",
         "manager/xtmOneRegistrationManager.ts",
         "modules/playbook/components/ai-agent-shared.ts",
+        "modules/playbook/components/xtm-one-flow-shared.ts",
         "modules/xtm/counterpart/xtmone/xtmone-client.ts",
         "modules/xtm/one/xtm-one-client.ts"
       ],

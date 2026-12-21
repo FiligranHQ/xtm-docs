@@ -334,6 +334,10 @@ Each change fits on one line, cut when it is long: hover the line to read the wh
 The dates and measures written in the messages follow your settings, as in **Most recent history** and the rest of the interface: dates in your language and in the time zone of your browser, and the height and weight of an individual threat actor in your unit system. See [Set how the platform looks and reads](/opencti/use/profile/#set-how-the-platform-looks-and-reads).
 :::
 
+:::only{opencti=">=7.261215"}
+These dates also follow the **Date format** and **Time format** of your profile, or the platform's when you keep **Platform default**. With **DD/MM/YYYY** and **HH:mm**, a date of January 9, 2026 at 2:10 AM reads `09/01/2026 02:10`. **ISO 8601 (YYYY-MM-DD)** adds the offset of the time zone and writes times on 24 hours. While both formats stay on their default, the dates read as before, such as `January 09 2026, 2:10:00 AM`.
+:::
+
 ## Display an identity as an author
 
 Organizations, individuals and systems are also the authors of knowledge. On their page, **Display as** switches between **Knowledge entity**, what is known about the identity, and **Author**, what it published. [Explore entities](/opencti/use/explore/entities/) explains both views and how to judge a source with them.

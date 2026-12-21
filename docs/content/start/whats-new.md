@@ -1,6 +1,6 @@
 ---
 title: What's new
-description: What OpenCTI 7.261210.0 brings to analysts, team leads, administrators and platform engineers coming from 7.260811 LTS, each change linked to the page that documents it.
+description: What OpenCTI 7.261215.0 brings to analysts, team leads, administrators and platform engineers coming from 7.260811 LTS, each change linked to the page that documents it.
 doc_type: reference
 products:
   - opencti
@@ -9,12 +9,12 @@ products:
   - opencrq
 personas: [admin, cti-analyst, platform-engineer]
 owner: docs-platform
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-15
 sidebar_position: 4
 ---
 
 ::::only{opencti=">=7.261210"}
-OpenCTI 7.261210.0, released in December 2026, is the latest release that this documentation describes. This page lists what it changes if you come from the 7.260811 long-term support (LTS) line, the changes of 7.261030, 7.261109, 7.261119, 7.261124, 7.261127, 7.261204 and 7.261207 included. The changes are grouped by who uses them, each with the page that documents it. It leaves out bug fixes and internal changes: the [OpenCTI release notes](https://github.com/OpenCTI-Platform/opencti/releases) on GitHub list every release since 7.260811.0, one by one.
+OpenCTI 7.261215.0, released in December 2026, is the latest release that this documentation describes. This page lists what it changes if you come from the 7.260811 long-term support (LTS) line, the changes of 7.261030, 7.261109, 7.261119, 7.261124, 7.261127, 7.261204, 7.261207 and 7.261210 included. The changes are grouped by who uses them, each with the page that documents it. It leaves out bug fixes and internal changes: the [OpenCTI release notes](https://github.com/OpenCTI-Platform/opencti/releases) on GitHub list every release since 7.260811.0, one by one.
 
 ::screenshot{id=opencti-entity-workflows-editor alt="The Workflow tab of the Incident response type shows its statuses, from NEW to CLOSED, linked by named transitions such as Submit for review, with the Publish button."}
 
@@ -61,6 +61,9 @@ OpenCTI 7.261210.0, released in December 2026, is the latest release that this d
 | Statuses counted across types | A widget that counts by status shows each status template once: the reports and the cases in `IN_PROGRESS` add up in one entry | [Create widgets](/opencti/use/dashboards/widgets/) |
 | Tasks and notes from forms | A task, a note or an opinion that a form adds is attached to the main entities of the submission, such as the case it belongs to | [Create knowledge with forms](/opencti/use/ingest/forms/#tasks-notes-and-opinions) |
 | Coverage scores in STIX | The scores of each tested entity travel in STIX, in `x_opencti_coverage`, with the relationship that links it to the security coverage: through exports, playbooks, and synchronization to an OpenCTI instance of this version or later | [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/) |
+| Dates in your format | **Date format** and **Time format**, in the **User experience** card of your profile, write your dates as `DD/MM/YYYY`, `DD.MM.YYYY`, `DD-MM-YYYY`, `MM/DD/YYYY` or **ISO 8601 (YYYY-MM-DD)**, with times such as `HH:mm` or `h:mm AM/PM`: in lists, entity pages, widgets, the date fields of forms and the history. **Platform default** follows the formats your administrator chose | [Set up your profile](/opencti/use/profile/#choose-how-your-dates-are-written) |
+| Three more inference rules | **Origin propagation via attribution** gives an intrusion set, a campaign or an incident the location of the threat actor it is attributed to as its origin. **Usage propagation of parent narratives** shows an entity that uses a sub-narrative as using the parent narrative too. **Vulnerability propagation via infrastructure ownership** gives an organization the vulnerabilities of the infrastructures it owns. Each stays off until an administrator turns it on in :menu[Settings > Customization > Rules engine] | [How OpenCTI infers new relationships](/opencti/use/enrich/inferences/), [Explore threats](/opencti/use/explore/threats/), [Explore techniques](/opencti/use/explore/techniques/), [Turn inference rules on or off](/opencti/configure/rules/) |
+| Whole CVSS 4.0 vectors | A CVSS 4.0 vector with environmental metrics, such as `CR:H`, or supplemental metrics, such as `U:Red`, is accepted and kept whole in **CVSS4 Vector**, as vendor advisories give it | [Explore arsenal](/opencti/use/explore/arsenal/) |
 
 :::xtm-one[XTM One in this release]
 **Choose AI agent**, beside **Ask AI** in the search bar, picks the XTM One agent that translates your question into filters. Exports generated with **Ask AI (multiple formats supported)** go through XTM One too. See [Search for knowledge](/opencti/use/explore/search/) and [Refine content with AI](/opencti/use/enrich/refine-content/).
@@ -123,6 +126,13 @@ OpenCTI 7.261210.0, released in December 2026, is the latest release that this d
 | Subcategories kept by synchronization | A platform synchronized from yours files each system subcategory under the same category, when both run this version or a later one | [Manage labels, vocabularies and templates](/opencti/configure/taxonomies/) |
 | Links to this documentation | `doc_uri`, in notifier templates, holds `https://filigran.io/docs/opencti/`, and **See the available variables** opens the title variables in this documentation | [Send notifications by email or webhook](/opencti/configure/notifiers/) |
 | Workflow adoption in usage telemetry | Whether each entity type has a published workflow, and how many workflows were published, go with the usage telemetry | [Usage telemetry and privacy](/opencti/configure/telemetry/) |
+| Date formats for the platform | **Date format** and **Time format**, in the **Appearance** card of the parameters, take patterns such as `DD/MM/YYYY` or `MM/DD/YYYY` and 12-hour times such as `h:mm AM/PM`, for every user who keeps **Platform default** in their profile | [Set the platform parameters](/opencti/configure/parameters/#choose-how-dates-are-written) |
+| Case types and creator in playbooks | **Manipulate knowledge** sets the **Incident response type** of incident responses, the **Request for information types** and the **Request for takedown types**, as it sets the **Report types** of reports. It also sets the **Creator** of the elements, with **Add** or **Replace**: only a user with **Manage credentials** can save a playbook that does | [Automate with playbooks](/opencti/use/automate/playbooks/) |
+| Report types in bulk | **Report types**, in the **Update** action of the toolbar, adds, replaces or removes the types of the selected reports in one task | [Change many objects at once](/opencti/use/automate/background-tasks/#run-a-bulk-action) |
+
+:::xtm-one[Run an XTM One flow from a playbook]
+**Run XTM One flow**, a new playbook step, sends the whole STIX bundle to a flow built in XTM One, for work that takes several agents or steps. You choose the **XTM One flow**, the **Run as** user and the **Instructions (optional, sent with the STIX bundle)**. The execution waits until XTM One reports the end of the run, then the bundle the flow returns leaves through `out`. A flow that cannot start, fails or returns no bundle, or that has not ended after 7 days, sends the bundle the step received to `unmodified`. The step shows only when XTM One is connected, and the **XTM One flow** list needs XTM One 1.261214.0 or later. See [Automate with playbooks](/opencti/use/automate/playbooks/), [Monitor and troubleshoot playbooks](/opencti/use/automate/playbooks/monitor/) and the [compatibility matrix](/deploy/upgrade/compatibility/).
+:::
 
 ## For platform engineers
 
@@ -172,12 +182,15 @@ OpenCTI 7.261210.0, released in December 2026, is the latest release that this d
 | Errors of listening connectors | pycti reports to the platform the exceptions that the callbacks of `listen()` and `listen_stream()` raise. A manifest with `"error_observability": true` marks the connector in the catalog | [Build an OpenCTI connector](/develop/build/connector/#report-a-failed-run), [Integration manifest](/develop/build/manifest/) |
 | Workflow status cleanup | The workflow status cleanup manager deletes, once a day, the statuses that a republished workflow dropped 30 days before and that nothing uses. `WORKFLOW_STATUS_CLEANUP_MANAGER__ENABLED` set to `false` turns it off | [How OpenCTI works](/opencti/concepts/architecture/#the-workflow-status-cleanup-manager) |
 | Activity triggers through the API | An update can no longer change the type or the scope of a trigger, and an activity trigger changes only through `triggerActivityFieldPatch` and `triggerActivityDelete` | [Get alerted on security events](/opencti/configure/activity/triggers/#change-or-delete-a-trigger) |
+| Session check of WebSockets | The WebSocket of the interface reads its session once, when it opens. At each subscription, OpenCTI checks that the session is still stored and trusts the answer for `APP__GRAPHQL__WS__SESSION_CHECK_TTL` milliseconds, `5000` by default: a session ended meanwhile, by a logout, an administrator or a timeout, closes the socket. `0` checks at every subscription, and a negative or invalid value falls back to `5000` with a warning | [Harden the deployment](/deploy/operate/harden/#sessions), [Scale: workers, platforms and clusters](/deploy/operate/scale/) |
+| Local login past a broken LDAP | With `APP__AUTHENTICATION__FORCE_LOCAL` set to `true`, the login form checks the local password before the LDAP providers, so a directory that does not answer no longer blocks a local account. A wrong local password then counts toward the account lockout only when every LDAP provider refuses the login too. Without the setting, an LDAP provider that fails with an error counts as a refusal, and the next provider is tried | [Manage login providers in the UI](/opencti/administer/authentications/#if-you-are-locked-out), [Sign in the first time and keep an emergency account](/deploy/configure/first-access/) |
+| Worker bundle counter | `opencti_bundles_global_counter` adds one for each message a worker imports, a bundle or an event such as a deletion. Before, it added the number of elements imported for a bundle, and 2 for an event: a dashboard built on it drops when you upgrade | [Observability metrics](/deploy/operate/metrics/#opencti-worker-metrics) |
 
 Before you upgrade, read [Breaking changes](/deploy/upgrade/breaking-changes/) and [Upgrade](/deploy/upgrade/).
 
 ## The other modules
 
-This documentation describes OpenAEV 3.261204.0, XTM One 1.261130.0 and OpenCRQ 0.261130.0 with OpenCTI 7.261210.0. OpenCRQ 0.261120.0 is the first public release of the cyber risk quantification module: it prices each risk of your register in money, from the threats you track in OpenCTI and the results of your OpenAEV simulations. Start with [OpenCRQ](/opencrq/), then [Finish the setup of OpenCRQ](/deploy/configure/opencrq/#finish-the-setup-after-the-install). Since 1.261112.0, XTM One streams its chat over HTTP instead of a WebSocket: the reverse proxy in front of it must serve HTTP/2 to browsers, without buffering `/api/` and with a read timeout above 15 seconds. See [XTM One 1.261112.0](/deploy/upgrade/breaking-changes/#xtm-one-1-261112-0). What each OpenAEV release changes is in the [OpenAEV release notes](https://github.com/OpenAEV-Platform/openaev/releases) on GitHub; which versions work together is in the [compatibility matrix](/deploy/upgrade/compatibility/).
+This documentation describes OpenAEV 3.261216.0, XTM One 1.261215.2 and OpenCRQ 0.261216.0 with OpenCTI 7.261215.0. OpenCRQ 0.261120.0 is the first public release of the cyber risk quantification module: it prices each risk of your register in money, from the threats you track in OpenCTI and the results of your OpenAEV simulations. Start with [OpenCRQ](/opencrq/), then [Finish the setup of OpenCRQ](/deploy/configure/opencrq/#finish-the-setup-after-the-install). Since 1.261112.0, XTM One streams its chat over HTTP instead of a WebSocket: the reverse proxy in front of it must serve HTTP/2 to browsers, without buffering `/api/` and with a read timeout above 15 seconds. See [XTM One 1.261112.0](/deploy/upgrade/breaking-changes/#xtm-one-1-261112-0). What each OpenAEV release changes is in the [OpenAEV release notes](https://github.com/OpenAEV-Platform/openaev/releases) on GitHub; which versions work together is in the [compatibility matrix](/deploy/upgrade/compatibility/).
 ::::
 
 ::::only{opencti="<7.261210"}

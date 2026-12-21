@@ -430,7 +430,9 @@
         "From 7.261109, the Field list also offers the custom fields of the platform, by their label. Replace and remove work on every custom field; add only on a multiple selection list, option by option.",
         "From 7.261117, the Field list also offers Report types, with add, replace and remove. Its values come from the report types vocabulary, and only reports in scope are changed.",
         "From 7.261119, replacing the Status asks for an Entity type first, then lists only the statuses of that type's workflow. The step sets the status on the elements of that type and leaves the other types untouched. A Status action saved before 7.261119 has no entity type and still applies to every element in scope.",
-        "From 7.261210, a Status replace whose configuration sets `apply_transition_actions` to `true` goes through the published workflow of the element's type, for every entity type: the step moves the element to that status at once, without a transition, and runs the actions of the workflow on leaving the current status and on entering the new one. An element already in that status is left as is. A type without a published workflow, a status outside it, or a transition pending or failed on the element leaves the status unchanged, with a warning in the platform logs, and the step goes on with the next element. No field of the step sets this option: only a configuration written through the API carries it, and a Status set from the step's form stays a plain change of the attribute. Before 7.261210, the option was ignored."
+        "From 7.261210, a Status replace whose configuration sets `apply_transition_actions` to `true` goes through the published workflow of the element's type, for every entity type: the step moves the element to that status at once, without a transition, and runs the actions of the workflow on leaving the current status and on entering the new one. An element already in that status is left as is. A type without a published workflow, a status outside it, or a transition pending or failed on the element leaves the status unchanged, with a warning in the platform logs, and the step goes on with the next element. No field of the step sets this option: only a configuration written through the API carries it, and a Status set from the step's form stays a plain change of the attribute. Before 7.261210, the option was ignored.",
+        "From 7.261215, the Field list also offers Creator, with add and replace: add appends the user you pick to the creators of the element, replace makes that user its only creator. Choosing it requires the Manage credentials capability: without it, the platform refuses to save, import or duplicate a playbook whose step sets the creator.",
+        "From 7.261215, the Field list also offers Incident response type, Request for information types and Request for takedown types, with add, replace and remove. Their values come from the vocabulary of each case type, and only the incident responses, requests for information or requests for takedown in scope are changed."
       ],
       "requires": [],
       "see_also": [],
@@ -802,7 +804,8 @@
       "use_when": "later steps need related elements that are not in the triggering event.",
       "notes": [
         "You cannot chain two rules in the same playbook. The playbook stops at the second one.",
-        "Rules can be expensive on large containers."
+        "Rules can be expensive on large containers.",
+        "Before 7.261215, \"Resolve observables an indicator is based on\" added the indicator itself to the bundle instead of its observables."
       ],
       "requires": [],
       "see_also": [],

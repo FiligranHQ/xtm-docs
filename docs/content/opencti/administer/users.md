@@ -53,7 +53,7 @@ Leo Martin joins the threat intelligence team of Grand Meridian Hotels, which si
 - **Don't add the user to the default groups**: on, so that Leo gets only the rights of CTI analysts.
 - **Enable user Max Confidence Level**: off, so that Leo inherits 75 from CTI analysts.
 
-The user page then shows the Analyst role, the CTI analysts group and a **Max Confidence Level** of 75: Leo can read and write knowledge up to TLP:AMBER.
+The user page then shows the Analyst role, the CTI analysts group and a **Max Confidence Level** of 75: what Leo creates gets a confidence of 75 at most, and he can update knowledge whose confidence is 75 or lower. The markings he can read are those the CTI analysts group allows.
 :::
 
 ::screenshot{id=opencti-users-user-page alt="The page of the user Ana Duval: her email address, 2FA state, API tokens and account status under Basic information, and her Analyst role, CTI analysts group and Max Confidence Level of 75 under Permissions."}
@@ -93,7 +93,7 @@ To make a user choose a new password at their next request, click **Force passwo
 :::
 
 :::only{opencti=">=7.261210"}
-A user whose password is due sets the new one on the login screen. Until they click **Update** there, their session can only change the password or log out, and saving it ends their other sessions. The date applies to the local password only: a single sign-on or LDAP user who gets a **Force password change date** from the toolbar changes it only after logging in with their local password, and the platform administrator never does.
+A user whose password is due sets the new one on the login screen. Until they click **Update** there, their session can only change the password or log out, and saving it ends their other sessions. The date applies to the local password only: OpenCTI refuses a **Force password change date** for a single sign-on or LDAP user, even from the toolbar, and the platform administrator never has to change it.
 :::
 
 ::::only{opencti=">=7.261117"}
@@ -278,6 +278,10 @@ Searches, reads and exports are recorded only for the users, groups and organiza
 
 :::only{opencti=">=7.261204"}
 OpenCTI writes the messages of the **History** tab and of the **History** card when you read them. The dates of a change follow the time zone of your browser and the language of your interface. Weights and heights follow the unit system of your profile, metric or imperial.
+:::
+
+:::only{opencti=">=7.261215"}
+The dates inside these messages, and in the **Latest exports** list of **Analytics**, also follow the **Date format** and **Time format** of your profile, or those of the platform when your profile keeps **Platform default**. With `DD/MM/YYYY` and `HH:mm`, a date of a change reads `14/01/2026 09:30`. When neither your profile nor the platform sets a format, it keeps the long form, such as `January 14 2026, 9:30:00 AM`. See [Set how the platform looks and reads](/opencti/use/profile/#set-how-the-platform-looks-and-reads).
 :::
 
 ## API tokens

@@ -1,8 +1,8 @@
 {
   "name": "filter-keys",
-  "version": "7.261210.0",
-  "source": "OpenCTI-Platform/opencti@5856c47 (95 files, including opencti-platform/opencti-graphql/src/domain/filterKeysSchema.ts and opencti-platform/opencti-graphql/src/utils/filtering/filtering-constants.ts)",
-  "intro": "The 23 operators and 561 filter keys a filter group accepts in OpenCTI 7.261210.0, in the API and in the filter menu of the interface. [Filters](/develop/apis/filters/) explains how to write a filter group.",
+  "version": "7.261215.0",
+  "source": "OpenCTI-Platform/opencti@15b5151 (95 files, including opencti-platform/opencti-graphql/src/domain/filterKeysSchema.ts and opencti-platform/opencti-graphql/src/utils/filtering/filtering-constants.ts)",
+  "intro": "The 23 operators and 562 filter keys a filter group accepts in OpenCTI 7.261215.0, in the API and in the filter menu of the interface. [Filters](/develop/apis/filters/) explains how to write a filter group.",
   "filter": "Filter keys, types and operators",
   "sections": [
     {
@@ -1030,6 +1030,15 @@
             "`X509-Certificate`",
             "`eq`, `not_eq`, `nil`, `not_nil`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `search`",
             "**Authority key identifier**. Value: short text."
+          ]
+        },
+        {
+          "key": "attr:authorized_authorities",
+          "cells": [
+            "`authorized_authorities`",
+            "`Organization`",
+            "`eq`, `not_eq`, `nil`, `not_nil`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `search`",
+            "**Authorized authorities**. Value: short text, several values."
           ]
         },
         {

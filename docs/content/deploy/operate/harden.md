@@ -91,7 +91,7 @@ Example CERT publishes OpenCRQ at `https://opencrq.example.com`, behind its reve
 
 A stdio MCP server is a command that XTM One starts as a process inside its own container, the platform's or the worker's, to give an AI agent its tools. `DISABLE_STDIO_MCP_SERVERS`, `true` by default and not set by xtm-docker, keeps XTM One from starting any of them, the saved ones included. Streamable HTTP and SSE servers, which XTM One reaches over the network, are not affected.
 
-While it is `true`, creating a stdio server, or switching a server to stdio, is refused. Testing a saved one, or refreshing its tools, fails with the message `stdio MCP servers are disabled on this platform. Use a Streamable HTTP or SSE server instead.`, and XTM One logs it at the `WARNING` level with `Refused to start stdio MCP server` and the server's name and id. In a chat or a run, XTM One leaves a saved stdio server out without starting it: the agent works without its tools and is told the server is disabled on this platform, and the log shows only an `INFO` line, `left out: stdio MCP servers are disabled`.
+While it is `true`, creating a stdio server, or switching a server to stdio, is refused. Testing a saved one, or refreshing its tools, fails with the message `Cannot start MCP server: stdio MCP servers are disabled on this platform. Use a Streamable HTTP or SSE server instead.`, and XTM One logs it at the `WARNING` level with `Refused to start stdio MCP server` and the server's name and id. In a chat or a run, XTM One leaves a saved stdio server out without starting it: the agent works without its tools and is told the server is disabled on this platform, and the log shows only an `INFO` line, `left out: stdio MCP servers are disabled`.
 
 The variable is read from the environment only: no field of **Settings** changes it. Keep it unset. If your agents need a stdio server, set it to `false` on both services of XTM One in `docker-compose.override.yml`:
 
@@ -365,6 +365,16 @@ Behind a reverse proxy, OpenCTI does not need certificates. When it serves HTTPS
 ### Sessions
 
 `app:session_timeout` ends a session that stays idle this many milliseconds: each request starts the count again. The default, `1200000`, is 20 minutes: set it to what your security policy requires. See [Cookies](/opencti/administer/cookies/).
+
+:::only{opencti=">=7.261215"}
+The interface receives its live updates over a WebSocket, which reads the session once, when it opens. Each time the interface subscribes to updates on it, OpenCTI checks that the session is still stored, and trusts a positive answer for `app:graphql:ws:session_check_ttl` (`APP__GRAPHQL__WS__SESSION_CHECK_TTL`) milliseconds, `5000` by default. After a logout, a session killed by an administrator or a session timeout, the first subscription checked refuses access and closes the WebSocket, and the client does not reconnect. `0` checks at every subscription, with one more read of the session store each time. A negative or invalid value falls back to `5000`, with a warning in the logs.
+
+```yaml
+- APP__GRAPHQL__WS__SESSION_CHECK_TTL=0
+```
+
+Here no subscription is accepted on a WebSocket whose session has ended, at the cost of a read of the session store for each subscription.
+:::
 
 :::only{opencti=">=7.261204"}
 OpenCTI can also end a session shortly after its user closes the last browser tab of the platform. An administrator turns on **Logout when the last tab is closed** in :menu[Settings > Security > Authentications]; it is off by default. See [Authentications](/opencti/administer/authentications/). Two keys of the deployment decide how it applies:

@@ -107,6 +107,18 @@ Its `out` output leads to a **Match knowledge** step on **Label** = `hotel-secto
 :::
 ::::
 
+::::only{opencti=">=7.261215"}
+:::xtm-one[Run an XTM One flow on the bundle]
+When the work takes several agents or steps, build it once as a flow in XTM One and call it from the playbook with **Run XTM One flow**. The step sends the whole STIX bundle to the flow, and the playbook carries on with the bundle the flow returns.
+
+- **XTM One flow**: the active XTM One flows that start with a **Connected platform** trigger, among those the platform administrator's account may run in XTM One. The list is empty when XTM One cannot be reached.
+- **Run as**: the user the flow runs as in XTM One, as for **Transform with AI agent**. Without one, the flow runs as the platform administrator. XTM One refuses the run when this user may not run the flow.
+- **Instructions (optional, sent with the STIX bundle)**: the text the flow receives with the bundle.
+
+The step starts the run, and the execution resumes when XTM One reports the end of the run, which can take hours; after 7 days without an end, the bundle leaves by `unmodified`. A flow that returns a STIX bundle sends it to `out`. A flow that fails, returns no bundle, or cannot start sends the bundle it received to `unmodified`: the execution trace shows the step as failed, with the reason. The step shows in the list only when your platform is connected to XTM One. See the [component reference](/reference/opencti/playbook-components/#playbook-xtm-one-flow-component).
+:::
+::::
+
 ## Check that it works
 
 :::steps
@@ -140,9 +152,13 @@ A **Match knowledge** or **Reduce knowledge** step that shows **Configuration re
 Once the playbook has run, a badge on each step that ran gives the result and the duration of its **Last execution**. Click a card to open its settings.
 
 - **Delete** a step from its menu. When steps follow it, choose **Delete this step only**, the default, to link them to the step before it, or delete them with it. Deleting the entry point deletes every step after it.
-- **Undo** and **Redo**, at the top right of the canvas, take back or replay your last 50 changes until you leave the page. Ctrl+Z and Shift+Ctrl+Z do the same, with ⌘ on macOS. Some changes cannot be undone and empty the history: deleting a step that has steps after it, whichever choice you make, or that several links reach; inserting a step on a link, unless it ends the playbook; replacing a component by one without an output that has steps after it.
+- **Undo** and **Redo**, at the top right of the canvas, take back or replay your last 50 changes until you leave the page. Ctrl+Z and Shift+Ctrl+Z do the same, with ⌘ on macOS. Some changes cannot be undone and empty the history: deleting a step that has steps after it, whichever choice you make, or that several links reach; inserting a step on a link, unless it ends the playbook; replacing a component by one without an output that has steps after it; moving a step that several links reach.
 - Drag an output onto a step, or the input of a step onto an output, to move that step and the steps after it under that output. OpenCTI refuses a link that would make a loop or leave a step without a parent.
 - **Vertical layout** and **Horizontal layout** draw the playbook from top to bottom or from left to right, and your browser remembers the choice for each playbook. **Fit view** brings the whole playbook into view. Press **?** on the canvas to list the keyboard shortcuts.
+
+:::only{opencti=">=7.261215"}
+A **Manipulate knowledge** step that sets the **Creator** shows that action read-only when your role lacks the **Manage credentials** capability, and OpenCTI refuses to save a step with such an action from you.
+:::
 
 :::example[Hand the triage over to a new duty analyst]
 Ana Duval goes on leave and Leo Martin takes the duty while `Triage new hospitality reports` is running. Barbara opens the playbook: it shows in view only. She turns on **Edit mode**, clicks the `Mark as in progress` card, replaces `Ana Duval` with `Leo Martin` in the **Assignees** action and clicks **Update**.
@@ -195,6 +211,10 @@ OpenCTI refuses to import or duplicate a playbook with more than one entry point
 
 :::only{opencti=">=7.261127"}
 It also refuses a playbook definition that does not hold the list of steps and links of the playbook, and a step saved without any settings.
+:::
+
+:::only{opencti=">=7.261215"}
+A playbook whose **Manipulate knowledge** step sets the **Creator** imports or duplicates only when your role has the **Manage credentials** capability, and that step can only add or replace the creator. The filters of a **Query knowledge on a regular basis** step are checked for you as well: a filter on a key you may not filter on makes the import or the duplication fail.
 :::
 
 ### From the XTM Hub

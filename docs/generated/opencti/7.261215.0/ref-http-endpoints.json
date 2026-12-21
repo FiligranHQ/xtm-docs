@@ -1,8 +1,8 @@
 {
   "name": "http-endpoints",
-  "version": "7.261210.0",
-  "source": "OpenCTI-Platform/opencti@5856c47 (opencti-platform/opencti-graphql/src/http, graphql/sseMiddleware.js and every file that adds a route)",
-  "intro": "The 59 HTTP endpoints OpenCTI 7.261210.0 serves, the GraphQL API included. Paths are relative to the base path (`app:base_path`, empty by default), except `/metrics` on the Prometheus port, and use the Express syntax: `:id` is one segment, `*file` the rest of the path. *Token or session* means an `Authorization: Bearer` header (an API token, or a JWT signed by OpenCTI or a trusted XTM platform), a Basic login or the cookie of a browser session; a rate limiter (`app:rate_protection`) applies to every request on the platform port, except WebSocket connections and the IPs and user agents its skip lists name. Share data through these endpoints as [Feeds, TAXII collections and streams](/opencti/use/share/feeds/) explains; probe the platform as [Health probes](/deploy/operate/health-probes/) explains.",
+  "version": "7.261215.0",
+  "source": "OpenCTI-Platform/opencti@15b5151 (opencti-platform/opencti-graphql/src/http, graphql/sseMiddleware.js and every file that adds a route)",
+  "intro": "The 61 HTTP endpoints OpenCTI 7.261215.0 serves, the GraphQL API included. Paths are relative to the base path (`app:base_path`, empty by default), except `/metrics` on the Prometheus port, and use the Express syntax: `:id` is one segment, `*file` the rest of the path. *Token or session* means an `Authorization: Bearer` header (an API token, or a JWT signed by OpenCTI or a trusted XTM platform), a Basic login or the cookie of a browser session; a rate limiter (`app:rate_protection`) applies to every request on the platform port, except WebSocket connections and the IPs and user agents its skip lists name. Share data through these endpoints as [Feeds, TAXII collections and streams](/opencti/use/share/feeds/) explains; probe the platform as [Health probes](/deploy/operate/health-probes/) explains.",
   "filter": "Filter endpoints and paths",
   "sections": [
     {
@@ -332,7 +332,7 @@
             "`/stream`",
             "The raw stream of every event of the platform (resume with the `from` parameter or the `Last-Event-ID` header).",
             "Token or session",
-            "Capability `BYPASS`; two-factor authentication validated"
+            "Capability `BYPASS`"
           ]
         },
         {
@@ -342,7 +342,7 @@
             "`/stream/:id`",
             "A live stream by its id, starting from a date or event id (`from`, `recover`, `no-dependencies` parameters); `live` is the global stream.",
             "Token or session, none when the live stream is public",
-            "Two-factor authentication validated; Capability `TAXIIAPI` and membership when the stream restricts its members, unless the stream is public; capability `BYPASS` for the global stream `live`"
+            "Capability `TAXIIAPI` and membership when the stream restricts its members, unless the stream is public; capability `BYPASS` for the global stream `live`"
           ]
         },
         {
@@ -352,7 +352,7 @@
             "`/stream/connection/:id`",
             "Kept for compatibility: checks that a stream connection belongs to the user.",
             "Token or session",
-            "Two-factor authentication validated"
+            ""
           ]
         }
       ]
@@ -457,6 +457,16 @@
             "Whether XTM One is configured, and its address, for the interface.",
             "Token or session",
             ""
+          ]
+        },
+        {
+          "key": "GET /chatbot/conversations/:conversationId/events",
+          "cells": [
+            "GET",
+            "`/chatbot/conversations/:conversationId/events`",
+            "The conversation's event stream (SSE), proxied to XTM One `GET /api/v1/platform/chat/conversations/{id}/events?client_id=<id>` (XTM-One-Platform/xtm-one#5560).",
+            "Token or session",
+            "A browser session, not an API token; Enterprise Edition license; AI terms accepted in the platform settings"
           ]
         },
         {
@@ -672,6 +682,16 @@
             "The map tiles of the dashboards: the uploaded custom file, else the bundled one (range requests).",
             "Public",
             "`app:enabled_ui` is `true`"
+          ]
+        },
+        {
+          "key": "POST /playbook/xtm-one-flow/callback",
+          "cells": [
+            "POST",
+            "`/playbook/xtm-one-flow/callback`",
+            "XTM One flow playbook step.",
+            "Public",
+            ""
           ]
         },
         {

@@ -73,6 +73,10 @@ The CISOs see how many hospitality reports were published in the last six months
 
 To start from a dashboard someone else built, import its JSON file with **Import dashboard**, or browse ready-made dashboards with **Import from Hub**, which only shows when your platform can reach the XTM Hub. See [Share dashboards](/opencti/use/dashboards/share/).
 
+:::only{opencti=">=7.261215"}
+OpenCTI checks the file before it creates anything. When it refuses one, the message says why, for example *Invalid filter, its values must be a list* for a file edited by hand where a filter lost its values: export the dashboard again from its platform, or fix the filter in the file. The same goes for a widget file in **Import Widget**.
+:::
+
 ## Set the period
 
 The period applies to every widget, each on the date chosen in its own **Date attribute**:
@@ -150,7 +154,7 @@ A new dashboard is visible to its creator only.
    - **can view**: open the dashboard. Give it to executives and to anyone who only reads.
    - **can edit**: also change the widgets, the layout and the period.
    - **can manage**: also delete it, publish it as a public dashboard and change who can access it.
-3. Save. At least one member keeps **can manage**.
+3. Save. At least one member keeps **can manage**, and one of them must be, or include, a user with the **Delete dashboards** capability: otherwise OpenCTI refuses the change with *It should have at least one valid member with admin access*.
 
 :::
 

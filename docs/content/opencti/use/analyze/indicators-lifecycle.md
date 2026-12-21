@@ -35,7 +35,7 @@ In the list, filter on **Revoked**, **Score**, **Valid until** or **Detection** 
 
 ## How long an indicator stays active
 
-OpenCTI picks a decay rule when the indicator is created and keeps it for the indicator's whole life. The built-in rules follow how fast each kind of value goes stale. Days count from **Valid from**:
+OpenCTI picks a decay rule when the indicator is created. It keeps it through your edits, but a source that sends the indicator again with a new score restarts it under the rule that matches at that moment. The built-in rules follow how fast each kind of value goes stale. Days count from **Valid from**:
 
 | Rule | Main observable of the indicator | Score 100 at creation | Score 80 at creation | Score 50 at creation |
 | --- | --- | --- | --- | --- |
@@ -52,16 +52,16 @@ The score changes only at the reaction points of the rule, 80 and 50 for most of
 
 **At creation**, OpenCTI:
 
-1. Picks the active decay rule that matches the indicator and stores it with the indicator. Changing or adding decay rules later only affects new indicators.
+1. Picks the active decay rule that matches the indicator and stores it with the indicator. Changing or adding decay rules later does not touch existing indicators, until a source sends one again with a new score: it then follows the rule that matches at that moment.
 2. Starts the score at the value the source gives, or 50.
 3. Sets **Valid from** to the date the source gives, or the creation date of the indicator, or now.
 4. Sets **Valid until** to the moment the score will reach the revoke score, replacing any date the source gave. An indicator created already revoked, because its validity is over, keeps its dates and gets no decay.
 
 :::only{opencti=">=7.261117"}
-A decay rule, or a decay exclusion rule, can also select indicators by a [custom field](/opencti/configure/taxonomies/#custom-fields) of the Indicator type. The value the source or the analyst gives when creating the indicator decides the rule: filling or changing the field afterwards does not change it.
+A decay rule, or a decay exclusion rule, can also select indicators by a [custom field](/opencti/configure/taxonomies/#custom-fields) of the Indicator type. The value the indicator has when it is created decides the rule. Filling or changing the field in the form afterwards does not change it; a source that sends the indicator again with a new score and a new value does.
 :::
 
-**Over time**, the decay manager checks every minute for indicators that reach a reaction point and lowers their score. When the score reaches the revoke score, the indicator is revoked: **Detection** becomes **No**, and every feed and stream that selects valid indicators drops it. A live stream sends the change as an update, so a connected SIEM can remove the indicator; a CSV feed or a TAXII collection leaves it out of the next download.
+**Over time**, the decay manager checks every minute for indicators that reach a reaction point and lowers their score. When the score reaches the revoke score, the indicator is revoked: **Detection** becomes **No**. A live stream that selects valid indicators sends a `delete` event, so a connected SIEM removes the indicator; a live stream without that filter sends an `update` with **Revoked** true. A CSV feed or a TAXII collection leaves it out of the next download.
 
 The **Sightings** tab lists where your tools saw the indicator, with **First seen**, **Last seen** and **Count**. Click **Create a sighting** to record a hit by hand, and set **False positive** on a sighting your investigation shows benign. A sighting, true or false positive, does not change the score: lower it or revoke the indicator yourself. Your tools can keep sighting a revoked indicator, but the rule **Raise incident based on sighting** only raises incidents for valid indicators.
 
@@ -79,7 +79,7 @@ When you or a source edit an indicator, the lifecycle reacts to its score and it
 | **Valid until** set in the future on a revoked indicator | The indicator is valid again and its decay restarts from the score its cycle started from. OpenCTI recomputes **Valid until** from the rule, so the date you typed is replaced |
 | **Valid until** set later on a valid indicator | The date changes, but the decay does not stop: the indicator is still revoked when its score reaches the revoke score |
 
-When a source sends an indicator that already exists (an upsert, see [Deduplication](/opencti/concepts/deduplication/)), a new score restarts the decay in the same way. A score that this source already set on the indicator leaves the score and the dates as they are, so a feed that resends the same indicator every day does not keep it alive.
+When a source sends an indicator that already exists (an upsert, see [Deduplication](/opencti/concepts/deduplication/)), a new score restarts the decay, counted from the **Valid from** the source sends: an old **Valid from** can leave little time before the next drop. A score that this source already set on the indicator leaves the score and the dates as they are, so a feed that resends the same indicator every day does not keep it alive.
 
 :::only{opencti=">=7.260811"}
 The same goes for a source that resends the indicator with its current score, such as a playbook that ingests it again.
@@ -118,18 +118,18 @@ The CTI team confirms that the domain still serves the fake booking page. Click 
 | You want to | Use |
 | --- | --- |
 | Make a kind of indicator expire faster or slower | A [decay rule](/opencti/configure/decay/) |
-| Keep some indicators valid with no decay, such as your own blocklist or your YARA rules | A [decay exclusion rule](/opencti/configure/decay/exclusions/). Like a decay rule, it is checked at creation only |
+| Keep some indicators valid with no decay, such as your own blocklist or your YARA rules | A [decay exclusion rule](/opencti/configure/decay/exclusions/). It is checked at creation, and again when a source sends the indicator, never on an analyst's edit |
 | Stop OpenCTI from creating indicators for known benign values | An [exclusion list](/opencti/configure/exclusion-lists/) |
 | Change the score of many indicators at once | A [background task](/opencti/use/automate/background-tasks/) or a [playbook](/opencti/use/automate/playbooks/) |
 
-An indicator under a decay exclusion rule shows its **Lifecycle** button in a warning color. The dialog names the rule, with **View rule** to open it.
+An indicator under a decay exclusion rule shows its **Lifecycle** button in a warning color. The dialog names the rule; users with **Manage customization** also get **View rule** to open it.
 
 :::only{opencti=">=7.261119"}
 An indicator under a decay exclusion rule keeps its score, and has no end date unless the source or the analyst gives a **Valid until** at creation. Without one, its **Valid until** shows `-`, also when a connector sends the field empty.
 :::
 
 :::only{opencti=">=7.261127"}
-When a source sends such an indicator again without a **Valid until**, the indicator keeps the end date it has, even with a new score. The end date goes only when the new **Valid from** falls after it, or when a synchronizer set to **Use perfect synchronization** sends the indicator: it replaces the end date with the one it receives.
+When a source sends such an indicator again without a **Valid until**, the indicator keeps the end date it has, even with a new score. The end date goes only when the new **Valid from** falls after it, or when a synchronizer set to **Use perfect synchronization** sends the indicator with a new score: it replaces the end date with the one it receives.
 :::
 
 ## What's next

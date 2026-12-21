@@ -30,12 +30,16 @@ OpenCTI never stores the same object twice. When you, a connector or a feed crea
 Every object has several identifiers, and a match on any of them is a match:
 
 - **The standard ID**, shown as **Standard STIX ID**. The platform computes it from the ID contributing properties of the type, listed in [Properties that identify entities](#properties-that-identify-entities) and [Properties that identify observables](#properties-that-identify-observables). The same properties always give the same ID, on every OpenCTI instance.
-- **Other STIX IDs**, shown as **Other STIX IDs**: the IDs the object had in the sources it came from, the standard IDs of the objects merged into it, and, for observables, their former standard IDs.
+- **Other STIX IDs**, shown as **Other STIX IDs**: the IDs the object had in the sources it came from, and the standard IDs of the objects merged into it. A file, an artifact or an X.509 certificate also holds there the IDs of its other hashes. An observable that gains an ID contributing property, such as the vendor of a Software, keeps its former standard ID there. An observable whose value is replaced keeps no former ID, and one that loses an ID contributing property gets its **Other STIX IDs** emptied.
 - **One ID per alias**, for types with aliases: the ID the object would have if the alias were its name.
 - **One ID per hash**, for files, artifacts and X.509 certificates.
 
 :::only{opencti=">=7.261127"}
 The built-in Traffic Light Protocol (TLP) markings, TLP:CLEAR, TLP:GREEN, TLP:AMBER, TLP:AMBER+STRICT and TLP:RED, also hold in **Other STIX IDs** the IDs of the OASIS TLP 2.0 marking definitions, which many STIX producers use. A partner's bundle that marks a report with the OASIS ID of TLP:AMBER gets your TLP:AMBER marking. The upgrade adds these IDs to existing platforms, except an ID that another object of your platform already holds.
+:::
+
+:::only{opencti=">=7.261215"}
+The upgrade also skips what it cannot tell apart, logs a warning and lets the platform start. When several objects of your platform answer to the ID of a built-in TLP marking, that marking gets no OASIS ID. When several objects answer to one OASIS ID, the marking gets its other OASIS IDs but not that one.
 :::
 
 Names are compared without case and without spaces around them: "Velvet Harbor" and "velvet harbor " give the same ID. Aliases, MITRE IDs and label values are compared the same way.
@@ -163,7 +167,7 @@ For administrators, three configuration keys change the matching, in [Functional
 | --- | --- | --- | --- |
 | `relations_deduplication:past_days` | `RELATIONS_DEDUPLICATION__PAST_DAYS` | 30 | How many days before the incoming dates still match |
 | `relations_deduplication:next_days` | `RELATIONS_DEDUPLICATION__NEXT_DAYS` | 30 | How many days after the incoming dates still match |
-| `relations_deduplication:created_by_based` | `RELATIONS_DEDUPLICATION__CREATED_BY_BASED` | false | When true, the date window only matches relationships of the same author: two sources keep two relationships |
+| `relations_deduplication:created_by_based` | `RELATIONS_DEDUPLICATION__CREATED_BY_BASED` | false | When true, an incoming relationship that has an author only matches the relationships of the same author: two sources keep two relationships. An incoming relationship without an author still matches any author, and a match by STIX ID ignores the author |
 | `relations_deduplication:types_overrides` | — | none | Per relationship type, such as `uses`, an object with its own `past_days`, `next_days` and `created_by_based`, used instead of the three keys above for that type: set all three in it |
 
 A wider window merges more periods into one relationship; a narrower one keeps distinct periods of activity apart but multiplies relationships.
@@ -174,13 +178,15 @@ When the platform updates an existing object, the [confidence levels](/opencti/c
 
 | Data | Incoming confidence equal or higher | Incoming confidence lower |
 | --- | --- | --- |
-| Single values, such as the description | Replaced by the incoming value, if it is not empty | Filled only if empty |
-| Lists, such as aliases | Incoming values added | Filled only if empty |
+| Single values the type lets a source update, such as the description | Replaced by the incoming value, if it is not empty | Filled only if empty |
+| Lists the type lets a source update, such as aliases | Incoming values added | Filled only if empty |
 | Labels and external references | Added | Added |
 | Markings and other references | Added; a reference that holds a single value, such as the parent directory of a file, is replaced. An object keeps one marking per type, the highest: TLP:AMBER replaces TLP:GREEN, never the reverse | Filled only if empty |
 | Author | Replaced only if the incoming confidence is strictly higher | Filled only if empty |
 | Confidence | Set to the incoming confidence | Kept |
 | Score, validity and revocation of an indicator | Updated, see [Indicator lifecycle](/opencti/use/analyze/indicators-lifecycle/) | Kept |
+
+Some values are only filled when empty, whatever the confidence: for example the **Objective** of a Campaign, the **Sophistication** of a Threat Actor Group, the **Tool version**, and the **First seen** and **Last seen** of an Infrastructure. Some lists too, such as the **Threat actor types**, **Tool types**, **Infrastructure types** or the **Capabilities** of a Malware.
 
 :::only{opencti=">=7.261119"}
 An incoming entity without a confidence keeps the stored confidence: the max confidence level of the user or connector that sends it only decides what else the entity can change. An incoming relationship without a confidence still takes that max confidence level.

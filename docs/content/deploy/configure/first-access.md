@@ -148,6 +148,11 @@ If local authentication was disabled and SSO no longer works:
    ```
 
 2. Run `docker compose up -d`. At start, OpenCTI turns local authentication back on and logs `[MIGRATION-SAFETY] No other provider available, forcing local_auth to enabled`, at the `warn` level: xtm-docker sets `APP__APP_LOGS__LOGS_LEVEL=error`, which hides it.
+
+   :::only{opencti=">=7.261215"}
+   While `APP__AUTHENTICATION__FORCE_LOCAL=true` is set, the sign-in form checks the local accounts first, then the LDAP providers. An LDAP provider that never answers or fails on its configuration, such as an invalid URL, no longer keeps the bootstrap admin out. For another account, a wrong local password counts toward the **Account lockout policy** only when every LDAP provider refuses the sign-in too.
+   :::
+
 3. Sign in with `XTM_ADMIN_EMAIL` and `OPENCTI_ADMIN_PASSWORD`, fix the SSO strategy, and check that the **Local** strategy is enabled.
 4. Remove the variable from `docker-compose.override.yml`, then run `docker compose up -d` again.
 

@@ -138,6 +138,10 @@ The rule engine, the task manager and the notification manager use resources in 
 Keep the sessions in Redis in a cluster, with `app:session_manager` at `shared`, the default. **Logout when the last tab is closed** then logs a session out whichever node serves its tabs. With sessions in the memory of each node, it logs no session out while several nodes serve the API. See [Sessions](/deploy/operate/harden/#sessions).
 :::
 
+:::only{opencti=">=7.261215"}
+Each signed-in browser tab keeps a WebSocket open on `/graphql` with the user node the load balancer sent it to, and receives its live updates over it. The node reads the session from Redis once, when the WebSocket opens. Before each new subscription, it only checks that the session is still stored, without queuing behind the other reads and writes of that session. A positive answer is trusted for `app:graphql:ws:session_check_ttl` (`APP__GRAPHQL__WS__SESSION_CHECK_TTL`), `5000` milliseconds by default; xtm-docker does not set it. A session logged out or killed through another node is caught by the first subscription checked once that time has passed: the node refuses it and closes the WebSocket. `0` checks at every subscription, at the cost of one more Redis read each time. When Redis does not answer the check, the node closes the WebSocket with code `1013` (Try Again Later), without ending the session. [WebSocket subscription metrics](/deploy/operate/metrics/#websocket-subscription-metrics) show how the WebSockets and their subscriptions spread across the user nodes.
+:::
+
 What each manager does is in [How OpenCTI works](/opencti/concepts/architecture/#managers). Each node needs its health probes behind the load balancer: see [Check that the platforms are healthy](/deploy/operate/health-probes/).
 
 These settings shape each node:

@@ -38,6 +38,10 @@ A strategy is either a **form** or a **button** on the login page. With a form, 
 
 All the form strategies share one login form. OpenCTI checks the email and password against each enabled LDAP provider, then against the local accounts, and logs the user in with the first that accepts them. A user unknown to the directory can therefore still log in with a local password while **Local** is on.
 
+:::only{opencti=">=7.261215"}
+An LDAP provider that fails with an error counts as a refusal: OpenCTI tries the next provider, then the local accounts, instead of failing the login. With `app:authentication:force_local` set to `true`, OpenCTI checks the local accounts first, so a directory that does not answer cannot block a local login with the right password. A wrong local password then counts toward the account lockout only when the LDAP providers refuse the login too.
+:::
+
 Prefer OIDC or SAML in production, and keep local login for emergency access. When it migrates a configuration file, OpenCTI turns the older Google, GitHub, Facebook and Auth0 strategies into OIDC providers. GitHub and Facebook are not OIDC providers: their migrated issuer is a placeholder that you must replace. Set new providers up as OIDC.
 
 ## How a login provisions the account
@@ -188,7 +192,7 @@ Three safety nets protect local login:
 - With **Local** off, the login form, when an LDAP provider shows it, still accepts the email and password of the platform administrator.
 
 :::only{opencti=">=7.261204"}
-The **Account lockout policy** of the **Local** settings locks a local account after repeated failed passwords, and never the platform administrator: that account stays the one that unlocks the other administrators. The policy counts the passwords OpenCTI checks itself: it never sets an account that logs in through SSO or LDAP to **Locked**, and never blocks such a login. Once other administrators exist, the **Local** settings advise disabling the platform administrator with `APP__ADMIN__EXTERNALLY_MANAGED=true`. [Lock accounts after failed logins](/opencti/administer/authentications/#lock-accounts-after-failed-logins) describes the policy.
+The **Account lockout policy** of the **Local** settings locks a local account after repeated failed passwords, and never the platform administrator: that account stays the one that unlocks the other administrators. The policy counts the passwords OpenCTI checks itself: it never sets an account that logs in through SSO or LDAP to **Locked**, and its failed passwords never block such a login. An account the policy set to **Locked** while it still logged in with a local password stays locked: OpenCTI refuses its login through SSO or LDAP until an administrator sets it back to **Active**. Once other administrators exist, the **Local** settings advise disabling the platform administrator with `APP__ADMIN__EXTERNALLY_MANAGED=true`. [Lock accounts after failed logins](/opencti/administer/authentications/#lock-accounts-after-failed-logins) describes the policy.
 :::
 
 If you are locked out anyway, [If you are locked out](/opencti/administer/authentications/#if-you-are-locked-out) gives the recovery steps with `app:authentication:force_local`.

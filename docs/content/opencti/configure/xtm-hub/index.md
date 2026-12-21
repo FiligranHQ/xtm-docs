@@ -198,11 +198,15 @@ A connected platform lets any user deploy XTM Hub content, but the import runs a
 | Content | Capability |
 | --- | --- |
 | Custom dashboards | **Create / Update dashboards** |
-| Playbooks | **Manage Playbooks** |
+| Playbooks | **Manage Playbooks**, on an Enterprise Edition platform |
 | Custom views | **Manage customization** |
 | CSV, RSS and TAXII feeds | **Manage ingestion** |
 | OpenCTI-to-OpenCTI synchronizers | **Connectors API usage: register, ping, export push ...** |
 | Connectors | **Connectors API usage: register, ping, export push ...**, on an Enterprise Edition platform with XTM Composer running; **Manage ingestion** shows the deploy button of the catalog |
+:::
+
+:::only{opencti=">=7.261215"}
+A playbook whose **Manipulate knowledge** step sets the creator of the entities also takes **Manage credentials**.
 :::
 
 :::only{opencti="<7.260811"}

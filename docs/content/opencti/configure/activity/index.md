@@ -54,6 +54,10 @@ Rules that surprise people:
 - **Messages of changes read in your own format.** OpenCTI writes the message of a knowledge change when you read it, everywhere: the events screen, the detail of an event, the CSV export, the **History** of an entity and the **History** tab of a user. The dates it quotes follow your **Language** and your browser's time zone, the heights and weights your **Unit system** ([your profile](/opencti/use/profile/#set-how-the-platform-looks-and-reads)). When an analyst changes the **Valid from** date of an indicator, auditors in Paris and New York each read the new date in their own local time.
 :::
 
+:::only{opencti=">=7.261215"}
+- **Dates of changes in your date and time formats.** The dates in the messages of knowledge changes also follow the **Date format** and **Time format** of your profile, or of the platform when your profile keeps **Platform default** ([Settings > Parameters](/opencti/configure/parameters/)). With the defaults, a date reads `January 14 2026, 9:30:00 AM`, as in earlier versions. With **ISO 8601 (YYYY-MM-DD)**, it reads `2026-01-14 09:30:00+01:00`: always on 24 hours, with its offset from UTC. With `DD/MM/YYYY` and **Time format** `HH:mm`, it reads `14/01/2026 09:30`.
+:::
+
 :::only{opencti="<7.261204"}
 - **Dates of changes in UTC in the lists.** In the events screen, its CSV export, the **History** of an entity and the **History** tab of a user, the dates in the messages of knowledge changes are in UTC and in English. The detail of an event shows them in your language and time zone.
 :::
