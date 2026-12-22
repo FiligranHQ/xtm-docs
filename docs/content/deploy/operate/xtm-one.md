@@ -60,7 +60,7 @@ While off, `/metrics` answers 404; without the right token, 401. Among the metri
 
 | Metric | What it measures |
 | --- | --- |
-| `xtmone_quota_usage` | A gauge of quota consumption, by `user_id`, `usage_type`, `model`, `period` (`daily`, `monthly`, `yearly`) and `platform_id`. It is computed again at each scrape |
+| `xtmone_quota_usage` | A gauge of quota consumption, by `user_id` (`_global` for the total of the whole platform), `usage_type`, `period` (`daily`, `monthly`, `yearly`) and `platform_id`; its `model` label is always `_total`. It is computed again at each scrape |
 | `csp_violation_reports_total` | The violations of the Content Security Policy that browsers reported, by `directive`, `disposition` (`report` or `enforce`) and `origin` (`page` or `extension`) |
 | `xtmone_assignment_*` | The dispatch of assignments, by `assignment_id`: the deliveries queued (`xtmone_assignment_queue_depth`) and the age of the oldest (`xtmone_assignment_queue_oldest_age_seconds`), the runs holding a slot (`xtmone_assignment_runs_active`) against `xtmone_assignment_concurrency_cap`, and the p95 of the wait from creation to start of the runs of the last 15 minutes (`xtmone_assignment_dispatch_lag_p95_seconds`) |
 | `xtmone_relay_group_*` | The relays of each relay group, enrolled and online, and the integrations and MCP servers routed through it |

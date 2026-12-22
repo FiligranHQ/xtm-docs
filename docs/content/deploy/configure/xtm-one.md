@@ -286,7 +286,7 @@ At each start, XTM One compares the list with what it created before:
 - **An integration a person created** under the same provider and name is never touched.
 - **An entry XTM One refuses**, such as an unknown provider, a missing key or a secret file it cannot read, is skipped, and the other entries apply. A list it cannot read applies nothing.
 
-XTM One logs the pass on `xtm-one`, and never a secret: `Declared integrations: 1 created (censys/Censys), 0 updated (), 0 unchanged` when it creates or updates an integration, `Declared integration refused: entry 2: …` for a refused entry, `Declared integrations not applied: …` for an unreadable list. A start that changes nothing logs no line. xtm-docker passes neither variable: add them to `docker-compose.override.yml`.
+XTM One logs the pass on `xtm-one`, and never a secret: `Declared integrations: 1 created (censys/Censys), 0 updated (), 0 unchanged` when it creates or updates an integration, `Declared integration refused: entry 2: …` for a refused entry, `Declared integrations not applied: …` for an unreadable list. A start that creates or updates nothing logs no `Declared integrations:` line, but a refused entry, and an entry left alone because a person created an integration with that provider and name (`Declared integration … left alone`), are logged again at every start. xtm-docker passes neither variable: add them to `docker-compose.override.yml`.
 
 :::example[Give a new XTM One its Censys integration from the deployment]
 Grand Meridian Hotels starts a second XTM One for its lab, which must feed the CTEM outside lens from Censys without anyone signing in first. Marc Dupuis, of IT operations, writes `integrations/integrations.json` next to `.env`:

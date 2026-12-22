@@ -45,7 +45,7 @@ XTM One is the AI layer at the center of the platform. Its AI agents work across
 | --- | --- |
 | `XTM_ADMIN_EMAIL` | The admin email of XTM One, OpenCTI and OpenAEV, one address so that XTM One finds their user |
 | `XTM_ONE_ADMIN_PASSWORD` | The password of the XTM One admin |
-| `XTM_ONE_SECRET_KEY` | A long random string, such as the output of `openssl rand -hex 32`. It signs sessions and tokens |
+| `XTM_ONE_SECRET_KEY` | A long random string of at least 32 characters, such as the output of `openssl rand -hex 32`. It signs sessions and tokens and encrypts the credentials XTM One stores: never change it once XTM One has started |
 | `XTM_ONE_POSTGRES_USER`, `XTM_ONE_POSTGRES_PASSWORD` | The PostgreSQL role `xtm-one-db-init` creates. It must differ from `POSTGRES_USER` |
 | `PLATFORM_REGISTRATION_TOKEN` | A long random string, the same for every platform connected to this XTM One |
 
@@ -58,7 +58,7 @@ The threat intelligence platform: it collects, structures and shares knowledge a
 | Variable | What to put |
 | --- | --- |
 | `XTM_ADMIN_EMAIL`, `OPENCTI_ADMIN_PASSWORD` | The first admin account |
-| `OPENCTI_ADMIN_TOKEN` | A UUIDv4, such as the output of `uuidgen`. The platform does not start with another format |
+| `OPENCTI_ADMIN_TOKEN` | A UUID, such as the output of `uuidgen`. The platform does not start with a value that is not a UUID |
 | `OPENCTI_ENCRYPTION_KEY` | A 32-byte base64 key, the output of `openssl rand -base64 32`, not a UUID |
 | `OPENCTI_HEALTHCHECK_ACCESS_KEY` | A random string that protects the health endpoint |
 | `OPENCTI_EXTERNAL_SCHEME`, `OPENCTI_HOST`, `OPENCTI_PORT` | The public URL of OpenCTI: `http`, `localhost` and `8080` by default |
@@ -95,7 +95,7 @@ The exposure validation platform: it runs scenarios and simulations to test how 
 | `SMTP_*` | The mail server OpenAEV sends emails through |
 | `OPENAEV_MAIL_IMAP_ENABLED` and `IMAP_*` | `true` and the IMAP mailbox OpenAEV reads, or `false` (the default in `.env.sample`) |
 
-The host port of OpenAEV is written in `modules/openaev.yml` (`"8081:8080"`), not in `.env`: to move it, replace the mapping in `docker-compose.override.yml` and change `OPENAEV_PORT` together. See [Network and ports](/deploy/plan/network/#ports-published-on-the-host).
+The host port of OpenAEV is written in `modules/openaev.yml` (`"8081:8080"`), not in `.env`: to move it, publish another port in `docker-compose.override.yml` under `ports: !override`, which replaces the mapping instead of adding to it, and change `OPENAEV_PORT` together. See [Network and ports](/deploy/plan/network/#ports-published-on-the-host).
 
 ### Default OpenAEV collectors and injectors
 
@@ -128,7 +128,7 @@ OpenCRQ quantifies cyber risk in money, from the threats of OpenCTI and the vali
 
 | Variable | What to put |
 | --- | --- |
-| `OPENCRQ_EXTERNAL_SCHEME`, `OPENCRQ_HOST`, `OPENCRQ_PORT` | The public URL of OpenCRQ, also its identity towards XTM One. The host publishes it on port 8082 whatever `OPENCRQ_PORT` says |
+| `OPENCRQ_EXTERNAL_SCHEME`, `OPENCRQ_HOST`, `OPENCRQ_PORT` | The public URL of OpenCRQ, also its identity towards XTM One. The host publishes OpenCRQ on `OPENCRQ_PORT`, 8082 by default |
 | `OPENCRQ_POSTGRES_USER`, `OPENCRQ_POSTGRES_PASSWORD` | Its PostgreSQL role, `opencrq` by default. It must differ from `POSTGRES_USER` and `XTM_ONE_POSTGRES_USER`; without the password, OpenCRQ does not start |
 | `OPENCRQ_ADMIN_TOKEN` | A UUIDv4, such as the output of `uuidgen`: the admin token of the OpenCRQ API. Another value, such as the placeholder of `.env.sample`, stops OpenCRQ at start |
 

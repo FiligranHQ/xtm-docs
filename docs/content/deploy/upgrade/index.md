@@ -211,7 +211,7 @@ Remove these lines once the platform is healthy. The configuration reference lis
 
 ### AI switch
 
-When you upgrade from a version released before September 2025, a migration sets the platform's generative AI setting from `ai:enabled` (`AI__ENABLED`): on when the key is unset or `true`, off when it is `false`. After that, without XTM One, you change it with the **Generative AI (AI Insight, NLQ)** switch of :menu[Settings > Filigran Experience], and `ai:enabled` must still be `true` for OpenCTI to reach its model. With XTM One registered, as in xtm-docker, that switch is hidden: the **XTM One (Agentic AI)** switch governs the AI features. The model itself is set as [Connect OpenCTI to your own language model](/deploy/configure/ai-extraction/#connect-opencti-to-your-own-language-model) describes.
+When you upgrade from a version released before September 2025, a migration sets the platform's generative AI setting from `ai:enabled` (`AI__ENABLED`): on when the key is unset or `true`, off when it is `false`. After that, on a platform with an Enterprise Edition license and without XTM One, you change it with the **Generative AI (AI Insight, NLQ)** switch of the **Enterprise Edition** card in :menu[Settings > Filigran Experience], and `ai:enabled` must still be `true` for OpenCTI to reach its model. With XTM One registered, as in xtm-docker, that switch is hidden: the **XTM One (Agentic AI)** switch governs the AI features. The model itself is set as [Connect OpenCTI to your own language model](/deploy/configure/ai-extraction/#connect-opencti-to-your-own-language-model) describes.
 
 ## Move to the shared PostgreSQL instance
 

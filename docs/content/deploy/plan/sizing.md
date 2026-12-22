@@ -93,7 +93,7 @@ No CPU or memory figures are documented yet for XTM One and its worker, nor for 
 | S3 storage | RustFS has no memory setting in xtm-docker: limit it with the memory limit of its container | Default |
 | OpenCRQ | The heaps of its two processes: 4,096 MB for the worker (`PROCESS_MANAGER__SPLIT__WORKER__MEMORY`) and 512 MB for the HTTP server (`PROCESS_MANAGER__SPLIT__HTTP__MEMORY`) | Default |
 | Workers, connectors, collectors, injectors | Python processes: limit their memory with the limits of their containers | No limit |
-| PostgreSQL | `max_connections`: OpenAEV opens up to 20 connections, XTM One up to 40 per process over its two web workers and its worker, plus 40 per child process the worker starts when `xtm-one-worker` has a CPU limit above 1 CPU (XTM One rounds it up: 1.5 counts as 2) and no memory limit or one of 1.5 GiB (1536 MiB) or more, OpenCRQ about 50 at peak | `200` |
+| PostgreSQL | `max_connections`: OpenAEV opens up to 20 connections, XTM One up to 40 per process over its two web workers and its worker, plus 40 per child process the worker starts: with `BACKGROUND_WORK_PROCESS=auto`, the default, when `xtm-one-worker` has a CPU limit above 1 CPU (XTM One rounds it up: 1.5 counts as 2) and no memory limit or one of 1.5 GiB (1536 MiB) or more; with `on`, under any limit; with `off`, never. The worker starts up to five of them: one for the CTEM passes and one to four for the signal inbox. OpenCRQ opens about 50 at peak | `200` |
 
 ## Workers
 

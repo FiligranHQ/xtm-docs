@@ -13,7 +13,7 @@ migrated_from:
   - openaev:/deployment/configuration/
 ---
 
-This page covers the services the XTM modules share: the search engine, Redis, RabbitMQ, S3 object storage, PostgreSQL and the mail server. For each one it says which module uses it, what xtm-docker sets, the settings you decide on to replace the bundled container with your own service, such as a managed cluster, to secure and to size it, and what to watch. Every other key is in the generated references: [OpenCTI configuration](/reference/opencti/configuration/) and [OpenAEV configuration](/reference/openaev/configuration/).
+This page covers the services the XTM modules share: the search engine, Redis, RabbitMQ, S3 object storage, PostgreSQL and the mail server. For each one it says which module uses it, what xtm-docker sets, the settings you decide on to replace the bundled container with your own service, such as a managed cluster, to secure and to size it, and what to watch. Every other key is in the generated references: [OpenCTI configuration](/reference/opencti/configuration/), [OpenAEV configuration](/reference/openaev/configuration/), [OpenCRQ configuration](/reference/opencrq/configuration/) and [XTM One configuration](/reference/xtm-one/configuration/).
 
 ## Before you start
 

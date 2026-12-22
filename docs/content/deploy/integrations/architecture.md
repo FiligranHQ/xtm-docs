@@ -144,7 +144,7 @@ The container gets the configuration of the instance as environment variables, p
 
 ## Secrets
 
-The platform encrypts every secret setting of an instance, such as an API key, with the public key XTM Composer registered. Only XTM Composer can decrypt it, right before it creates the container.
+The platform encrypts every secret setting of an instance, such as an API key, with the public key XTM Composer registered. Only XTM Composer can decrypt it: it decrypts the settings each time it fetches the instances, every `execute_schedule` seconds, and passes them to the container when it creates or updates it.
 
 Each encrypted value is Base64 text made of:
 

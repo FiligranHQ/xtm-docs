@@ -10,7 +10,7 @@ owner: docs-platform
 last_reviewed: 2026-10-31
 ---
 
-This tutorial starts the XTM platform on one machine with the official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), in about fifteen minutes. Two commands configure and start the whole stack: XTM One, at the center of the platform, with OpenCTI, OpenAEV, OpenCRQ, XTM Composer, their default integrations and the shared services. No module is optional. It is meant to try the platform or to develop against it, not for production.
+This tutorial starts the XTM platform on one machine with the official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), in about fifteen minutes. Two commands configure and start the whole stack: XTM One, at the center of the platform, with OpenCTI, OpenAEV, OpenCRQ, XTM Composer, their default integrations and the shared services. No module is optional: only the OpenSandbox server, where XTM One can run the code of its custom tools, waits for its `opensandbox` profile. It is meant to try the platform or to develop against it, not for production.
 
 ::diagram{id=deploy-quick-start}
 
@@ -23,7 +23,7 @@ The steps that set up the platform are commands, and the configuration and the s
 - Docker Engine 20.10 or later with Docker Compose 2.20.2 or later (the stack is split into included files): `docker compose version` answers. Podman works too, prepared as the Podman section of the [xtm-docker README](https://github.com/FiligranHQ/xtm-docker#podman) describes, with `podman compose` in place of `docker compose`.
 - On a Mac with an Apple chip: Docker Desktop with **Use Rosetta for x86_64/amd64 emulation** on. XTM One is published for Intel processors only and runs through emulation.
 - 32 GB of RAM for the whole platform, 64 GB for production, and 50 GB of free disk.
-- Git, to get the deployment. On Linux, raise the memory map limit of Elasticsearch once: `sudo sysctl -w vm.max_map_count=1048576`. Nothing else: the configuration is generated in a container, and the same commands work on Linux, macOS and Windows.
+- Git, to get the deployment. On Linux, raise the memory map limit of Elasticsearch with `sudo sysctl -w vm.max_map_count=1048576`, and keep it after a reboot with `echo 'vm.max_map_count = 1048576' | sudo tee /etc/sysctl.d/90-xtm-elasticsearch.conf`. Nothing else: the configuration is generated in a container, and the same commands work on Linux, macOS and Windows.
 - Free ports on the machine: 8080 (OpenCTI), 8081 (OpenAEV), 8082 (OpenCRQ), 8090 (XTM One), and 9200, 9000, 5672, 15672 and 6379 for the shared services.
 
 ## What the stack runs
@@ -48,7 +48,7 @@ Every module starts, with the shared services they use, and each platform answer
    docker compose -f init.yml run --rm init
    ```
 
-   A temporary container creates `.env` from `.env.sample`: a random value for every password, key and token, the users of the shared services, the socket of your container engine, and mail sent to `localhost` inside each container, where nothing receives it: no email goes out until you set your SMTP server in `.env`. It prints the admin email, `admin@filigran.io` until you change `XTM_ADMIN_EMAIL`, and the address and the admin password of each platform. Every secret stays in `.env`, which only you can read; the command never overwrites an existing `.env`.
+   A temporary container creates `.env` from `.env.sample`: a random value for every password, secret and token the stack needs to start, the users of the shared services and the socket of your container engine. It leaves empty what only you can give: the SMTP and IMAP accounts, the NVD API key of OpenAEV and the tokens of the OpenCTI export connectors. Mail goes to `localhost` inside the OpenCTI and OpenAEV containers, where nothing receives it. The SMTP settings of `.env` reach OpenAEV in full; OpenCTI takes only `SMTP_HOST`, on port 25 without an account, and XTM One and OpenCRQ get none: see [Mail server](/deploy/configure/shared-services/#mail-server). It prints the admin email, `admin@filigran.io` until you change `XTM_ADMIN_EMAIL`, and the address and the admin password of each platform. Every secret stays in `.env`, which only you can read; the command never overwrites an existing `.env`.
 
    :::verify
    ```bash
@@ -57,7 +57,7 @@ Every module starts, with the shared services they use, and each platform answer
    It prints nothing: the stack's configuration is complete.
    :::
 
-   If another program uses one of the ports above, change `OPENCTI_PORT`, `OPENCRQ_PORT` or `XTM_ONE_PORT` in `.env`. The ports of OpenAEV and the shared services move in `docker-compose.override.yml`, with `OPENAEV_PORT` set to match, as [Network and ports](/deploy/plan/network/#ports-published-on-the-host) shows.
+   If another program uses one of the ports above, change `OPENCTI_PORT`, `OPENCRQ_PORT` or `XTM_ONE_PORT` in `.env`. The ports of OpenAEV and the shared services move in `docker-compose.override.yml`, with `ports: !override`, which needs Docker Compose 2.24.4 or later, and `OPENAEV_PORT` set to match, as [Network and ports](/deploy/plan/network/#ports-published-on-the-host) shows.
 
 3. Start the platform.
 

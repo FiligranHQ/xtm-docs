@@ -224,7 +224,7 @@ A reverse proxy in front of the stack is the simpler way to serve HTTPS: see [Pu
 
 Behind a reverse proxy that serves HTTPS, set the secure cookies too: the browser then sends the session cookie over HTTPS only.
 
-OpenCRQ serves HTTPS on its own port too, with `HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_SERVER__HTTPS_CERT__CRT`: the paths or PEM contents of an unencrypted key and of its certificate. Its session cookie is always secure. In xtm-docker, `OPENCRQ_API_URL` on XTM One then has to start with `https://`, and OpenCRQ answers a plain HTTP request on that port with a redirection to HTTPS. See [HTTP and processes](/deploy/configure/opencrq/#http-and-processes).
+OpenCRQ serves HTTPS on its own port too, with `HTTP_SERVER__HTTPS_CERT__KEY` and `HTTP_SERVER__HTTPS_CERT__CRT`: the paths or PEM contents of an unencrypted key and of its certificate. Its session cookie is always secure. In xtm-docker, every internal address of OpenCRQ then has to start with `https://`: `OPENCRQ_API_URL` on XTM One, and the OpenCRQ `api-url` (`http://opencrq:3002/trpc`) in the `SPRING_APPLICATION_JSON` of OpenAEV. OpenCRQ answers a plain HTTP request on that port with a redirection to HTTPS. See [HTTP and processes](/deploy/configure/opencrq/#http-and-processes).
 
 OpenCTI needs to serve HTTPS itself for the **Client Certificate** login, which reads the user from the certificate the browser presents (see [Authentications](/opencti/administer/authentications/)). When that login is on at start, OpenCTI asks every client for a certificate:
 
