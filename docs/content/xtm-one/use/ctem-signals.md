@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-manager, soc-analyst, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 A signal is a change in your exposure: a new vulnerability on a software you run, a leaked credential, a host newly seen from the internet. The **Signals** page lists every signal your sources recorded, where it came from, and what the CTEM loop decided for it. You see which signals opened a case, which wait and why, and you triage the ones the loop set aside. Administrators add the integrations XTM One reads findings from, route them to the signal types they feed, and push their findings to the other modules of the XTM platform.
@@ -107,7 +107,9 @@ An Aikido webhook can name an issue by its identifier alone, and its repository 
 
 An OpenAEV signal about a new asset, on **Attack-surface drift**, is matched to your inventory by the asset's name, its hostname, its MAC addresses and its external reference in OpenAEV. Its IP addresses are never used: an address is shared and reused. An asset matched by its MAC address or its external reference is in your inventory, whatever its name. When an inventory sync brings in the assets of a source, the signals of that source left **Unmatched** with "Not in your inventory" are decided again.
 
-An inventory sync also decides again the **Watchlist** signals held for scope, and confirms 50 of them at most to open or join a case. The others stay held for the next sync. `CTEM_RECHECK_HELD_OPEN_CAP` sets that number, and 0 removes the cap: see the [configuration reference](/reference/xtm-one/configuration/). A vulnerability held on **Watchlist** for a missing score is decided again after 6 hours on hold, so a CVE that OpenCTI scores later can leave it.
+An inventory sync also decides again the **Watchlist** signals held for scope, and confirms 50 of them at most to open or join a case. The others stay held for the next sync. `CTEM_RECHECK_HELD_OPEN_CAP` sets that number, and 0 removes the cap: see the [configuration reference](/reference/xtm-one/configuration/).
+
+A vulnerability held on **Watchlist** for a missing score has its scores read again once it has been held for a day, since EPSS scores are published once a day. XTM One reads them in bulk from OpenCTI, the CVSS v4 score first, then v3, then v2, and asks OpenCRQ for the scores OpenCTI leaves empty. A signal now scored goes through the scope gate again, on today's policy, so a CVE that OpenCTI scores later can leave **Watchlist**. A signal still unscored stays held, and its scores are read again a day later.
 
 One attack surface pass sends at most 100 drift and new exposure signals to the scope gate, so that a burst, such as a provider added, does not open one case per host. The others go to **Watchlist**, held for review, and open no case. `CTEM_SURFACE_PASS_SIGNAL_CAP` sets the cap, and 0 removes it: see the [configuration reference](/reference/xtm-one/configuration/). Administrators send the held signals to the gate with `POST /api/v1/ctem-signals/attack-surface/release-pass-held` and `dry_run` set to `false`: the default dry run only counts them.
 
@@ -119,6 +121,8 @@ Whatever its source, a signal with nothing new opens no case either on the CVE o
 - "Seen again with nothing new since a person closed its case by decision", for a device or a subject the case already holds.
 
 Something new opens a case: the signal "Becomes a case if it is known exploited, matches a PIR, is proven exploitable, its CVSS rises by 1.0 or more, or its EPSS rises by 0.1 or more", over the highest scores of the case. A score the case never recorded counts as new, and so does, after a decision, a fixed version the case never named. The resolved case records the sighting in its history, without changing its state.
+
+On a case closed as not relevant, a score rises only over the highest score of the case from the same source: two sources that rate one flaw differently bring nothing new. A score counts as new there only when the case recorded none, from any source. A signal about a device that names several CVEs is held only when each of its CVEs was closed as not relevant, by its own case or by a case whose signals name it. One CVE that no such case weighed, or that an open case works on, opens a case. Each case that holds the signal records the sighting.
 
 A device a person accepted as a risk on a case joins no other case for the same CVE or fix while the acceptance lasts. Its signal goes to **Watchlist** with the owner and the end date of the acceptance, and the accepted case records the sighting. A device of a case accepted as a whole is held the same way, unless its signal brings something new: a known exploitation, a PIR match, a proof that it is exploitable, or a CVSS or EPSS rise. A fixed version that the case never named is not new there: the risk was accepted with its fix known.
 
@@ -356,7 +360,7 @@ A destination turned on pushes once a day, and its first run starts within minut
 
 Once a destination ran, its card gives the **Findings in scope**, **Findings pushed**, **Findings rejected**, **Skipped findings** and **Findings withdrawn** of its runs. OpenCRQ receives every finding again at each run, OpenCTI only those it does not hold, and OpenAEV's count leaves out those it refused. **Findings skipped, by reason** says why, such as a finding not on an asset of the inventory, or with no CVE. A failed run shows **Last run failed**: click it to read the cause. The counts stay those of the last finished run. A push to OpenCRQ that gets no answer, or a 502, 503 or 504 from a gateway in front of it, tries again after 2, 10 and 30 seconds. If those tries fail, the run stops at that page, no finding counts as rejected, and the next run starts again from that page.
 
-A run reads every finding in scope, page by page. Only 10 minutes spent reading stop it early: the card then says how many findings wait, such as "12.4K findings wait for the next run; nothing is withdrawn until all are read." The next run goes on from where the read stopped. A run that a restart of the platform cut reads "Interrupted at" with the time, and the time of its next try when one is set. Its counts stay those of the last run that finished.
+A run reads every finding in scope, page by page. Only 10 minutes spent reading stop it early: the card then says how many findings wait, such as "12.4K findings wait for the next run; nothing is withdrawn until all are read." The next run goes on from where the read stopped. A run that a restart of the platform cut reads "Interrupted at" with the time, and the time of its next try when one is set. Its counts stay those of the last run that finished. A run cut before its end, by a restart or a failure, keeps where it stopped: the next run goes on after the last page the module accepted, instead of the first finding.
 
 OpenAEV takes only the findings with a CVE, on an asset with a hostname, an IP or MAC address, or a cloud identifier. The others are skipped as **No CVE, not accepted by the module** or **Asset without an identifier**. OpenAEV finds the endpoint from these keys, or creates it, and adds each CVE as an occurrence whose source ends with "via XTM One". A CVE pushed again adds nothing, and a CVE withdrawn closes its occurrence. See [How OpenAEV recognizes what it already has](/openaev/concepts/deduplication/#findings-one-per-value-and-place).
 

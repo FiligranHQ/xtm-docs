@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "1.261221.1",
-  "source": "XTM-One-Platform/xtm-one@df2441a: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "version": "1.261222.0",
+  "source": "XTM-One-Platform/xtm-one@74415f7: backend/app/core/config.py, docs/docs/deployment/configuration.md",
   "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations** (or declared by the deployment in `XTM_INTEGRATIONS`), and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [
@@ -2394,7 +2394,7 @@
             "`INTEGRATION_EVENT_QUEUE_ENABLED`",
             "",
             "`false`",
-            "Pushed integration events - a Slack event, a Microsoft Graph or LinkedIn notification, a provider or agent webhook - that arrive while every slot of their assignment is taken. `false`: the overlap guard skips them, as it always did (a Slack message is still fetched by the poller). `true`: they are queued, past the queue cap with a warning if need be, and start as slots free. Polled events (email, Teams and Slack messages) are always queued, whatever this says - see below."
+            "Pushed integration events - a Slack event, a Microsoft Graph or LinkedIn notification, a provider or agent webhook - that arrive while every slot of their assignment is taken. `false`: the overlap guard skips them, as it always did (a Slack message is still fetched by the poller), except on the built-in assignments XTM One seeds, whose pushed events are always queued. `true`: they are queued, past the queue cap with a warning if need be, and start as slots free. Polled events (email, Teams and Slack messages) are always queued, whatever this says - see below."
           ]
         },
         {

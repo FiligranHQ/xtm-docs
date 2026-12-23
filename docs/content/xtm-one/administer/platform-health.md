@@ -114,9 +114,11 @@ An assignment run is lost when its trigger is gone and nothing sends it again. P
 
 - No worker started it within its queue wait: 1 hour by default (`ORCHESTRATION_MAX_QUEUE_WAIT_SECONDS`), or the wait its assignment sets.
 - Worker restarts used up its deadline, and it never resumed.
-- An integration pushed its event to a busy assignment, such as a Slack event, a Microsoft Graph notification or a provider's webhook, and XTM One skipped it.
+- An integration pushed its event to a busy assignment you added, such as a Slack event, a Microsoft Graph notification or a provider's webhook, and XTM One skipped it.
 
 An event pushed to a busy assignment waits behind the runs no worker has started yet. When a started run holds every slot of the assignment, XTM One queues the event only when `INTEGRATION_EVENT_QUEUE_ENABLED` is on. That setting is off by default, and xtm-docker leaves it off: see [Webhook delivery](/reference/xtm-one/configuration/#webhook-delivery) in the configuration reference. While it is off, XTM One records a skipped run, "Skipped: the assignment was busy with a run already started and its event queue is off". It also emits the platform event **Delivery not run, assignment busy**.
+
+The assignments XTM One seeds for its built-in agents, triggered by an integration event, always queue a pushed event, whatever `INTEGRATION_EVENT_QUEUE_ENABLED` says: being busy never makes them skip one. An assignment you add, to your own agent or to a built-in one, follows the setting.
 
 A run XTM One already queued again on its own leaves the list, such as an event run replayed once after its wait ran out. Nothing in the list is re-run automatically: you decide whether its trigger still holds.
 

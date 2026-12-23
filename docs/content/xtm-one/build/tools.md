@@ -88,6 +88,8 @@ An agent set up with one of the earlier, narrower tools, such as **Browser** or 
 
 An assignment can narrow the functions further for its own runs, never beyond the agent's: on its **Prompt & Bindings** tab, the **Built-in Tool Scope** card lists the agent's tools that keep more than one function. Click **Edit**, then a tool's button, choose in the same dialog, and click **Save**.
 
+A run that XTM One starts for one work item, to apply a person's answer or a **Re-check** or **Do it**, is the one exception. That run gets the **Coordination** functions to claim, read, note and complete that item, even when the agent lacks **Coordination** or its scope leaves them out. They refuse every other item, and the agent's configuration is not changed. An agent whose `tool_deny_list`, set through the API, names `claim_work_item`, `get_work_item` or `complete_work_item` gets no such run: an answer waits, and **Re-check** or **Do it** is refused, each saying why. So does a personal agent on a company-managed item, which it may only read. See [Read a work item](/xtm-one/use/work-history/#read-a-work-item).
+
 A function that a release adds to a tool is not given to an agent that a person narrowed to some of its functions: nothing is granted on its own. After the upgrade, the agent's owner gets one notification, under **Built-in tools**, naming the new functions and the agents left without them. It opens the first agent's **Tooling** section, where a notice reads, for example, "1 new built-in tool is outside this agent's allowlist" and lists each function by its identifier:
 
 - **Add** gives the function to the agent, and **Dismiss** leaves it out. With several functions, **Add all** and **Dismiss all** act on every one. Both need AI switched on.

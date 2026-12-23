@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -328,6 +328,11 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Pushed events of the built-in assignments queued](#xtm-one-1-261222-0) | | 1.261222.0 |
+| [A person's close applied from any decision of a case](#xtm-one-1-261222-0) | | 1.261222.0 |
+| [No more decisions to remove an overlapping detection change](#xtm-one-1-261222-0) | | 1.261222.0 |
+| [Tickets written outside the sync left as they are](#xtm-one-1-261222-0) | | 1.261222.0 |
+| [Three indexes built at the start](#xtm-one-1-261222-0) | | 1.261222.0 |
 | [Email to the administrators when the XTM Hub connection is lost](#xtm-one-1-261221-0) | | 1.261221.0 |
 | [`last_check_at` of the XTM Hub registration is the last successful check](#xtm-one-1-261221-0) | | 1.261221.0 |
 | [Images run as the user 1001](#xtm-one-1-261220-1) | | 1.261220.1 |
@@ -374,6 +379,37 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [New OpenSandbox images](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
+
+### XTM One 1.261222.0
+
+**Pushed events of the built-in assignments queued.** No migration. An event that an integration pushes to a busy built-in assignment now waits its turn, whatever `INTEGRATION_EVENT_QUEUE_ENABLED` says. A built-in assignment is one that XTM One seeds with its built-in agents and that an integration's event triggers, such as "PIR match created" of the PIR desk. Up to 1.261221.1, when a started run held its slots and that variable was off, its default, XTM One recorded the event as a `skipped` run, with the stop reason `overlap_suppressed`:
+
+- The event waits behind the runs of the assignment, past the queue cap if need be, and starts when a slot frees. These assignments still run one event at a time, unless their definition or an administrator sets another limit.
+- A later OpenCTI event about the same entity, or the same OpenAEV event about the same resource, adds no run while one still waits: the waiting run takes the latest payload. In OpenCTI, the creation and the updates of an entity count as one event, and its deletion as another. A trigger with a batch window, and an event about no entity or several, keep one run per event.
+- The assignments you add, an assignment added to a built-in agent included, keep following `INTEGRATION_EVENT_QUEUE_ENABLED`.
+
+No action is needed. **Runs lost before start**, in Platform Health, no longer lists such events for the built-in assignments. See [Webhook delivery](/reference/xtm-one/configuration/#webhook-delivery) in the configuration reference.
+
+**A person's close applied from any decision of a case.** No migration. An agent now applies a person's answer that closes a CTEM case, as not relevant or as an accepted risk, from any decision of that case. Up to 1.261221.1, it applied it only from the decisions of the CTEM loop's gates and from the evidence requests. On those other decisions, an answer that chooses another option never closes the case. An answer recorded before the upgrade, on a decision still open, can then be applied by the next run of the case. Before you upgrade, close each answered decision still open that a later decision of the same case contradicts: open its work item, then click **Cancel work item**. See [Work items](/xtm-one/use/work-history/).
+
+**No more decisions to remove an overlapping detection change.** No migration. The CTEM loop no longer files a decision to remove a detection change that repeats another one on the same techniques and assets. Such a decision reads "Production change: remove the duplicate detection change", with **Remove the duplicate** and **Keep both**. When an agent records an applied detection change, XTM One lists the other live changes of the case on the same technique and scope as facts, with no recommendation. A decision of this kind filed before the upgrade stays open, with the option it recommended when it was filed. Review each one by hand. See [The CTEM loop](/workflows/ctem-loop/).
+
+**Tickets written outside the sync left as they are.** No migration. The ticket sync of the CTEM cases now writes the title, the fields, the description and the status only of a ticket it created, in Jira, ServiceNow or GitHub Issues:
+
+- At its next sync, XTM One reads each ticket that an earlier version recorded without saying who wrote it. The ticket counts as created by the sync only when its description holds the XTM One reference line and the ticket carries the correlation of the sync. The correlation is a label that starts with `xtm-ctem-` in Jira and GitHub, and the `correlation_id` field in ServiceNow.
+- Any other ticket counts as written by a person. XTM One still reads its status, but leaves its text, its fields and its status as they are. The approved remediation steps reach it as one comment. When the case closes or opens again, a comment that starts with `XTM One:` says so, where XTM One changed the status before.
+- The description of a ticket the sync created stays too, when someone edited it since XTM One wrote it, or when it holds lines the new text would drop. The steps then arrive as one comment that starts with `XTM One left the description of this ticket as it is:`, followed by the reason.
+- A ticket that a person wrote, and that a change of owner moves to another team, gets a comment that points to the new ticket. Its owner closes it: XTM One no longer cancels it.
+
+A ticket written by a person no longer closes with its case: its owner closes it, or a workflow of your ticketing system does. See [Choose where tickets open](/xtm-one/use/ctem-cases-configuration/#choose-where-tickets-open).
+
+**Three indexes built at the start.** The migration `s6320scorei1` builds one index on `ctem_signals`, for the signals held for a missing score. The migration `e6303extidx01` builds two on `exposure_findings`, for the reads of the findings on a case page. Each index builds in place, with the start of `xtm-one` or with `python -m app.migrate`:
+
+- While an index builds, the reads of its table go on, and the writes to it wait. A database with many signals or findings takes longer to migrate.
+- Each build first ends the sessions of XTM One's own database user that hold a lock on the table, such as those of a pod of the previous version. It then waits 5 seconds at most for its lock, and runs 5 minutes at most.
+- A build that fails does not stop the start. XTM One logs `In-place build of`, the index, the table and the SQL to build it by hand, then builds the index again after the upgrade. A build that ends logs `Index <index> on <table> is ready`.
+
+A new installation creates the indexes with its tables. A downgrade drops them. See [Run the migrations before XTM One restarts](/deploy/upgrade/xtm-one/#run-the-migrations-before-xtm-one-restarts).
 
 ### XTM One 1.261221.0
 

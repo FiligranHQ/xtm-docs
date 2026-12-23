@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-22
 edition: ee
 ---
 
@@ -103,9 +103,16 @@ Opening the setup switches nothing on: only its last confirmation does. The end 
 
 **Pause all** switches off every automation of the fleet that is on; the runs already started finish. **Resume** switches back on exactly those. On the Fleets page, select several fleets you manage to pause or resume them at once.
 
-A person can still answer a decision that a member of a paused or not set up fleet waits for, and XTM One applies the answer anyway. When no automation of that member takes it, XTM One starts a run of the member to apply it, as the person who answered, and notes that run on the work item. It starts 3 such runs at most for one answer.
+A person can still answer a decision that a member of a paused or not set up fleet waits for, and XTM One applies the answer anyway. When no automation of that member takes it, XTM One starts a run of the member to apply it, as the person who answered, and notes that run on the work item. That run gets the tools to claim, read, note and complete that one work item, even when the member holds no work item tool of its own; its other tools stay as configured. XTM One starts 3 such runs at most for one answer. No further run starts once those runs ended without completing the item, or once the CTEM case records a change applied for that decision, so the change is never made twice. The work item then stays open with a note that starts with "ANSWER NEEDS A CHECK": check whether the change was made, then complete the item or hand it to another agent.
 
-The answer waits only when the member is disabled, or when the account that owns it is deactivated, a company-managed member excepted. The toast then reads **Answer recorded, not applied yet**, with the reason. Enabling the member, reactivating the account or handing the work item to another agent applies the answer, once.
+The answer waits in four cases only:
+
+- The member is disabled.
+- The account that owns the member is deactivated, a company-managed member excepted.
+- The member's tool deny list holds a tool that claims, reads or completes a work item.
+- The member is a personal agent and the work item is company-managed: a personal agent only reads it.
+
+The toast then reads **Answer recorded, not applied yet**, with the reason, such as "Night shift triage may only read this work item. Your answer is applied once the work item goes to a company-managed agent.". Enabling the member, reactivating the account, taking those tools off its deny list or handing the work item to another agent applies the answer, once. In the last two cases, a **Re-check**, **It's solved** or **Do it** that would start a run of the member is refused: the toast **Not sent** says what to change, such as "Its agent may only read this work item. Hand the item to a company-managed agent.".
 
 :::warning
 **Pause every fleet automation**, on the Fleets page, is for administrators: it pauses the automations of every fleet at once, and the runs in flight continue. To stop every agent and every run now, use the emergency stop: [Stop every agent at once](/xtm-one/administer/emergency-stop/).
@@ -162,6 +169,8 @@ The members of a fleet need tools, such as an asset inventory or a ticketing sys
 The Ticketing capability is not chosen on this card: it follows the ticketing targets of the CTEM cases, the integrations of the **Tickets behaviors** on the **Response** tab, behind the **Configuration** button of :menu[CTEM > Cases]. Its row offers no picker, only the link **Set in CTEM settings > Response > Ticketing targets**, and XTM One refuses a ticketing choice made for the fleet or a member. Changing a ticket behaviour's integration changes what the members file tickets through.
 
 The **Device management** capability, for the configuration and compliance policies of a workstation fix, such as Intune, is bound read-only: the members read the policies, and the tools that would change one are withheld from them. Removing the integration from a member removes the mark. To let a member push a policy, make the integration writable on it by asking the General Assistant in the chat, as for any [read-only integration](/xtm-one/build/agents/#give-it-only-the-opencti-tools-it-needs).
+
+The **Identity provider** capability, the directory of the organization such as Microsoft Entra ID or Okta, is bound read-only the same way: resetting a password, revoking sessions or changing a group's members stays your choice. On the CTEM loop, the members of the Mobilization role use it, the Remediation Coordinator among them. Before a device policy change assigned to a group, the Remediation Coordinator lists the members of that group and of every group whose policy sets the same control to another value, nested groups included. It pushes the change only when the group holds the intended devices and no other, none of them in a conflicting group. When neither it nor another member of the fleet holds an identity provider, the change stays proposed, not pushed, its group members written as not read. To fill the capability, connect Entra ID or Okta, then pick it in the row's **Choose an integration**.
 
 :::steps
 1. In a capability's row, open **Choose an integration** and pick one integration, or several: two EDR integrations, for example. A built-in option, such as **XTM One inventory (built in)**, comes first when XTM One has one.
@@ -226,13 +235,14 @@ The check also reports:
 
 - The members' runs of the last 24 hours that ended before any worker started them. An expired run that an event started is replayed once, else its event is lost: redo that work by hand. A schedule whose every run of the day ended so counts as a missed time.
 - A work item that a person sent to its owner's inbox, with **Re-check**, **It's solved** or **Do it**, at least 15 minutes ago, and that no automation took.
+- A decision a person answered that stays open while no further run starts for it: the runs started for the answer ended without completing it, or a change is already recorded for the decision. Read the item's note and its last run, check whether the change was made, then complete the item or hand it to another agent.
 - A decision a person answered at least 15 minutes ago that waits behind its owner's queue: a run for it is queued or running, or the owner's inbox takes it next. No automation is missing, so there is nothing to enable: if it stays, check the owner's queued runs and the platform's workers.
 - A shortage of the platform's workers, which nothing in the fleet fixes: an administrator checks the workers.
 - On a fleet whose automations follow CTEM cases, the case deliveries dropped because an automation's queue was full, and the CTEM passes that ran past their budget or decided nothing.
 
 A work item late only because it waits on an open decision of its CTEM case is not reported: that decision gets a note that the item is late instead. An archive in the shared state is reported only past the hard size limit, as the platform bounds it.
 
-The orchestrator releases the work items still claimed by runs that ended, on its own. It also hands each answer that nothing applied to a run of the owner agent, unless that agent is disabled or its account deactivated. For everything else, it sends the fleet's owner one advisory, through the channel its automation names or else as a work item, and does not repeat a finding already sent. A decision overdue for a person is named in the advisory with a link to its card. Nobody reminds that person: the card, raised once when the decision was filed, is their only notice, and the orchestrator files no second decision about it.
+The orchestrator releases the work items still claimed by runs that ended, on its own. It also hands each answer that nothing applied to a run of the owner agent, unless the answer waits for one of the reasons of [Switch its automations on](#switch-its-automations-on): the agent disabled, its account deactivated, its work item tools denied, or a personal agent on a company-managed item. For an answer no further run starts for, it only writes the note on the work item, when the last run left none. For everything else, it sends the fleet's owner one advisory, through the channel its automation names or else as a work item, and does not repeat a finding already sent. A decision overdue for a person is named in the advisory with a link to its card. Nobody reminds that person: the card, raised once when the decision was filed, is their only notice, and the orchestrator files no second decision about it.
 
 An overdue work item that waits on a blocker, on a person or on no owner gets a decision for you instead. Its options carry their value: "New due date: +3 days", "New due date: +7 days" or "New due date: +14 days", a new owner named, or a cancellation, and a date you type in your answer is read too. The orchestrator applies your answer to that work item, then says what it applied. When the item moved on since, it applies nothing; when your answer gives no readable date or agent, the decision comes back to you, naming what is missing.
 

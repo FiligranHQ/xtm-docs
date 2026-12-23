@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-22
 ---
 
 The inventory lists what your organization runs: one asset per real thing, even when several of your platforms know it. XTM One merges the records of several sources into one asset when they share an identifier, such as a serial number or a hostname, and you merge the others by hand. The CTEM loop reads the inventory: the [scope gate](/xtm-one/use/ctem-cases/#how-cases-are-built) weighs each signal by the criticality of the assets it touches, and the cases name the assets that run the affected software. Agents query the inventory to tie what they find to your assets.
@@ -66,7 +66,7 @@ Each row gives the **Software**, its **Type**, the **Assets** that run it, its *
 
 The **CPE** column gives the Common Platform Enumeration (CPE) name of the software, or how far it is resolved: **Set by hand**, **Reported by a source**, **High confidence**, **Medium confidence**, **Low confidence** or **Not resolved**. OpenCTI matches a software to its vulnerabilities by this CPE name, or by its product and vendor.
 
-One product is one software, whatever the vendor spelling of its sources, such as `Google LLC` and `Google, LLC`. Intune reports a Microsoft Store app by its package identity and the certificate that signs it. The inventory reads a readable name and vendor from them: `Microsoft.MicrosoftEdge.Stable` reads Microsoft Edge. A Store app and the classic install of the same product thus make one software.
+One product is one software when its sources spell the vendor with or without its company form, such as `Google LLC` and `Google, LLC`. A source that names no vendor joins the software of the one vendor known for that product. Intune reports a Microsoft Store app by its package identity and the certificate that signs it. The inventory reads a readable name and vendor from them: `Microsoft.MicrosoftEdge.Stable` reads Microsoft Edge. A Store app and the classic install of the same product thus make one software.
 
 A source can also put the version in the name of the software, as Intune does for some Windows apps. The inventory reads `Ollama version 0.40.21` as the software `Ollama`, and takes `0.40.21` as the version of the install when the source reports none. Every version of the product is thus one software. An inventory built by an earlier release is rebuilt once in the background to fold these names.
 
@@ -118,13 +118,13 @@ Click **Configuration**, at the top right of :menu[CTEM > Inventory], to open th
 
 For a sync of OpenCTI, OpenAEV or OpenCRQ, **Runs as** names the user it reads the platform as, or shows **Not set**. If that user is deactivated or loses the connection, the sync stops until you choose another one.
 
-Some runs change what the scope gate reads: the links of the primary assets from OpenCRQ, or the software that Intune, Defender, Tanium, GitHub or GitLab reports. After such a run, the scope gate decides again the signals it held on the watchlist for their scope. If this step fails, the rows still land, and the sync shows **Warning**: point at its last run to read why. A run that leaves held signals for later also shows **Warning**, with their count, such as "12 signals left for the next run".
+Some runs change what the scope gate reads: the links of the primary assets from OpenCRQ, or the software that Intune, Defender, Tanium, GitHub or GitLab reports. After such a run, the scope gate decides again the signals it held on the watchlist for their scope. If this step fails, or leaves held signals for later, the rows still land and the state of the sync does not change: those signals stay held.
 
 One run confirms at most 50 held signals, which then open or join cases. The others stay held, and the next run of the sync goes on from them. A platform engineer changes the number with `CTEM_RECHECK_HELD_OPEN_CAP`, where 0 or less removes the limit: see the [configuration reference](/reference/xtm-one/configuration/).
 
 XTM One saves the rows of a run before it decides the signals again, so a worker that stops never loses them. Deciding the signals takes at most 4 minutes per run: what is left waits for the next run.
 
-A run of an **Assets** sync that writes rows also decides again the [signals](/xtm-one/use/ctem-signals/#how-signals-are-recorded) of the same source left **Unmatched** with "Not in your inventory". An OpenAEV signal about an asset that OpenAEV has just created thus meets that asset once the next OpenAEV sync brings it in. A run that writes the software of devices also decides again the signals of any source whose subject was not resolved, when they name one of the products it wrote. If this step fails, the rows still land, and the next run of the sync takes those signals again.
+A run of an **Assets** sync that adds an asset also decides again the [signals](/xtm-one/use/ctem-signals/#how-signals-are-recorded) of the same source left **Unmatched** with "Not in your inventory". A run that only updates assets decides none of them again. An OpenAEV signal about an asset that OpenAEV has just created thus meets that asset once the next OpenAEV sync brings it in. A run that writes the software of devices also decides again the signals of any source whose subject was not resolved, when they name one of the products it wrote. If this step fails, the rows still land, and the next run of the sync takes those signals again.
 
 When a scheduled run fails on a timeout, a busy platform or a dropped connection, the sync tries again after 5, 15, then 30 minutes. It never waits past its next scheduled run. A scheduled sync with no finished run for too long runs again: after 3 hours for an hourly sync, 26 hours for a daily one and 8 days for a weekly one. XTM One retries it at most every 30 minutes, and also when a worker starts.
 
@@ -161,7 +161,7 @@ Each section lists only the platforms that fill it. Every platform fills **Asset
 
 The import keeps every entry typed by hand. A row of **Asset groups**, **Software** or **Primary assets** is skipped when another entry has its name, typed by hand or from any source: that entry stays as it is. An **Assets** row is skipped only when another row of the same source has its name. A synced asset named like one typed by hand is added beside it, and the two merge into one asset when they share an identifier.
 
-To push a section, choose **Push to a platform** in step 2. The steps become **What to push**, **Target platform**, **Filters** and **Schedule**, and **Save the sync** saves it. Each run writes the selected rows, whatever their number. Later runs update and remove only what the sync created. An **Assets** sync pushes to OpenCTI or OpenCRQ, and only its AI systems to OpenAEV. OpenCRQ receives them as supporting assets and matches the ones it already knows instead of adding them twice. It receives the asset owner of each one as its owner, never the device user. The supporting assets the sync withdraws leave OpenCRQ in batches of 200.
+To push a section, choose **Push to a platform** in step 2. The steps become **What to push**, **Target platform**, **Filters** and **Schedule**, and **Save the sync** saves it. Each run writes the selected rows, whatever their number. Later runs update and remove only what the sync created. An **Assets** sync pushes to OpenCTI or OpenCRQ, and only its AI systems to OpenAEV. OpenCRQ receives them as supporting assets and matches the ones it already knows instead of adding them twice. It receives the asset owner of each one as its owner, never the device user. An OpenCRQ that takes them also receives the **Operating system** and **OS version** of each asset, as the **Source of each field** order picks them. The documented OpenCRQ version takes neither: see [Constraints between modules](/deploy/upgrade/compatibility/#constraints-between-modules). The supporting assets the sync withdraws leave OpenCRQ in batches of 200.
 
 ### Choose how records merge
 
@@ -191,13 +191,13 @@ To change the matching, click **Edit** on the card. Turn each identifier on or o
 
 ### Map the CTEM owners a source suggests
 
-A source can name a CTEM owner for an asset or an asset group, as text. When that text matches the email of an account or the name of a team, XTM One takes it as the CTEM owner. Otherwise, administrators find the row in **Suggested CTEM owners to map**, at the bottom of the **Inventory sources** page, shown only while it lists rows.
+A source can name a CTEM owner for an asset or an asset group, as text. The text never replaces a CTEM owner a person set. Otherwise, when that text matches the email of an active account or the name of a team, XTM One takes it as the CTEM owner. When it matches neither, administrators find the row in **Suggested CTEM owners to map**, at the bottom of the **Inventory sources** page, shown only while it lists rows. A text from OpenAEV or OpenCRQ that matches neither is never listed: these platforms often send back the names XTM One pushed to them.
 
 Each row gives the **Asset or group**, the **Suggested CTEM owner** and "Suggested by" its source. Pick the team or the person it stands for in **Set CTEM owner**: it becomes the CTEM owner of the asset or the group, and the suggestion leaves the list. Select rows to dismiss them, or to restore dismissed ones. With nothing left, the card says "No suggested CTEM owner to map."
 
 ## Choose where a broad case is validated
 
-A case that names 50 assets at most is validated on its own assets, or on the validation sample group of each platform they run: the decision recommends the sample only when it covers every one of those platforms. On a broad case, with more assets or none listed, the person who validates it can choose a sample. The **Validation sample groups** card sets the OpenAEV asset group that sample runs on. It sits on the **Validation & Risk** tab of the cases configuration: open :menu[CTEM > Cases], then click **Configuration**.
+A case that names 50 assets at most is validated on its own assets, or on the validation sample group of each platform they run. The decision suggests the sample when it covers every one of those platforms, else the case's own assets. It recommends the sample when the agent recommends no option, and over any other run when the gate runs without a person. Otherwise, the agent's recommendation stands. On a broad case, with more assets or none listed, the person who validates it can choose a sample. The **Validation sample groups** card sets the OpenAEV asset group that sample runs on. It sits on the **Validation & Risk** tab of the cases configuration: open :menu[CTEM > Cases], then click **Configuration**.
 
 ::screenshot{id=xtm-one-ctem-inventory-validation-sample alt="The Validation sample groups card with its Edit button: its description, then the Windows, Linux, macOS and Generic rows, each with None: the agent samples 3 assets."}
 

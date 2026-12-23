@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-manager, soc-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-22
 no_screenshot: The page opens only from a signed link sent to one person for one open decision, which the capture cannot receive.
 ---
 
@@ -58,11 +58,20 @@ Under the card, **Open the source** opens what the decision is about in XTM One,
 
 ## When your answer waits for its agent
 
-XTM One applies an answer given with a link even when no automation of the agent that owns the work item takes it. Its fleet may be paused or not set up, for instance. XTM One then starts a run of that agent to apply your answer, acting as you. The **Details** of the work item carry a dated note under the note of your answer: it starts with "ANSWER SENT to" and the agent's name, and ends with the attempt, such as "(attempt 1 of 3)". XTM One starts 3 such runs at most for one answer.
+XTM One applies an answer given with a link even when no automation of the agent that owns the work item takes it. Its fleet may be paused or not set up, for instance. XTM One then starts a run of that agent to apply your answer, acting as you. That run gets the tools to claim, read, note and complete this one work item, even when the agent holds no work item tool of its own. The **Details** of the work item carry a dated note under the note of your answer: it starts with "ANSWER SENT to" and the agent's name, and ends with the attempt, such as "(attempt 1 of 3)". Once the run completes the item, the result of the item keeps what the run answered too.
 
-Your answer waits only while the agent cannot run: it is disabled, or the account that owns it is deactivated, a company-managed agent excepted. The page of the link still says "Your answer is recorded.", but the agent does not go on yet. The dated note then starts with "ANSWER NOT APPLIED YET:", followed by why the agent cannot run.
+XTM One starts 3 such runs at most for one answer. It starts no further run when the 3 runs did not complete the item, or when the case records a change applied by a run for this decision while the item is still open. The note then starts with "ANSWER NEEDS A CHECK:": check whether the change was made, so that it is never made twice, then complete the item or hand it to another agent.
 
-Do not answer again. Once the agent is enabled, its owner's account is reactivated or the work item is handed to another agent, XTM One applies your recorded answer, once. See [Run agents as a team with fleets](/xtm-one/build/fleets/#switch-its-automations-on).
+Your answer waits only while the agent cannot run, or cannot be given the tools of that run:
+
+- the agent is disabled;
+- the account that owns it is deactivated, a company-managed agent excepted;
+- the agent's tool deny list, set through the API, holds a tool that claims, reads or completes a work item;
+- the agent is a personal agent and the work item is company-managed: a personal agent may only read it.
+
+The page of the link still says "Your answer is recorded.", but the agent does not go on yet. The dated note then starts with "ANSWER NOT APPLIED YET:", followed by why the agent cannot run. An answer given on the decision card in XTM One gets the warning **Answer recorded, not applied yet** instead, with the same reason.
+
+Do not answer again. XTM One applies your recorded answer, once, as soon as the agent can take it: the agent is enabled, its owner's account is reactivated, those tools leave its deny list, or the work item is handed to another agent (a company-managed agent for a company-managed item). See [Run agents as a team with fleets](/xtm-one/build/fleets/#switch-its-automations-on).
 
 ## When your answer accepts the risk of a CTEM case
 
@@ -82,6 +91,18 @@ An option that names the risk, such as "Accept the risk for 30 days", accepts it
 Your own words that XTM One does not read as an accept go to the CTEM loop. When no other decision or evidence request of the case waits for a person, the case returns to **Analyzing**. The loop's agent then reads your words by their meaning, whatever their spelling, phrasing or language, and applies the decision they give, once. When they accept the risk, the case moves to **Accepted risk** in your name, with your words as the reason. An evidence request that an agent reads, or that no connected source can read, waits for no person.
 
 The first time XTM One starts on a version that brings a new repair of these answers, it applies, once, the accepted risks answered earlier that their case never recorded. It returns to **Analyzing** an open case that still waits though all of its decisions are answered. It also has the CTEM loop read again an answer a person gave in their own words in the last 30 days, when it is the newest answer of an open case. The loop applies the decision those words give, once, without asking the person again. It also corrects the reason of a risk accepted earlier on a decision that asks only whether to accept it. When that reason is the label of the option or the text under it, the case takes the reason its card proposed. A note on the case then says "Accepted reason corrected: the card's proposed reason replaces the option text recorded at the accept.", followed by that reason. Later restarts, and upgrades that bring no new repair, run none of this.
+
+## When your answer closes a CTEM case
+
+A close you choose on a decision of a CTEM case is your decision, whichever decision of the case asked it: a validation, a remediation, an evidence request or any other card the CTEM loop filed for the case. When you choose an option that closes the case, such as "Close as not relevant now" or "Not relevant, close the case", the CTEM loop's agent can close it as resolved, not relevant, in your name. Your answer stands for the re-test or the scoping proof that an agent's own close would need. The evidence of the close, in the case history, adds that the agent set it on your behalf, and names your decision.
+
+An option counts as the close only when it closes the case now:
+
+- An option that puts the close off or sets a condition, such as "Keep it open until patched, then close as not exposed", closes nothing now.
+- An option that refuses the close, such as "Do not close", and the close of something else, such as "Close port 443" or "Close the ticket", are not the close of the case.
+- On the gates of the CTEM loop and on its evidence requests, another option you chose leaves an agent's close to its own evidence. On any other decision of the case, the agent cannot close the case from another option you chose: XTM One refuses that close and names the option you answered.
+
+A close option you chose counts for a close as not relevant only. When a close as fixed, or a move to **Mitigated, watching**, waits for a passing re-test, your option does not stand for it. Your own words, sent from "Answer with text" and read by the agent, can.
 
 ## When the CTEM case moved to another version
 

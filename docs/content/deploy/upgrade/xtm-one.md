@@ -6,7 +6,7 @@ products:
   - xtm-one
 personas: [platform-engineer]
 owner: docs-xtm-one
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-22
 migrated_from:
   - xtm-one:/deployment/upgrade/
 ---
@@ -37,6 +37,8 @@ A version reads `1.YYMMDD.patch`, such as `1.261112.0`: the date of the release,
 - From 1.261220.1, the images of XTM One run as the user `1001`, in the group `0`, instead of root. A volume or a bind mount that `xtm-one` or `xtm-one-worker` writes to must be writable by that user or that group. A worker given `cap_add: [SYS_NICE]` for its Video Studio renders loses that capability: under Compose, set `ulimits: {nice: 40}` on it instead. To keep root, set `user: "0"` on the service under Compose, or `runAsUser: 0` on Kubernetes. xtm-docker mounts no volume on XTM One and sets no user: nothing changes there. [XTM One 1.261220.1](/deploy/upgrade/breaking-changes/#xtm-one-1-261220-1) lists the change.
 - From 1.261220.1, a worker with a CPU limit above 1 CPU, on a host with 2 CPUs or more, and no memory limit or one of 1.5 GiB or more, runs its CTEM background work in child processes. Each child opens its own pools of database connections: before you upgrade, count them against the `max_connections` of PostgreSQL, or set `BACKGROUND_WORK_PROCESS=off` on `xtm-one-worker`, as [Size the platform and the worker](/deploy/configure/xtm-one/#size-the-platform-and-the-worker) describes. The worker also reads `GC_WORKER_THAW_INTERVAL_SECONDS` instead of `GC_THAW_INTERVAL_SECONDS`: move a value set on `xtm-one-worker` to the new name. xtm-docker sets no CPU limit on `xtm-one-worker`, so its work stays in one process.
 - From 1.261221.0, XTM One emails its active administrators with an email address once when its registration with the XTM Hub has had no successful check for 24 hours, provided `SMTP_HOSTNAME` is set. The account of `ADMIN_EMAIL`, `XTM_ADMIN_EMAIL` in xtm-docker, never gets it: while it is the only administrator, nobody does. On an instance that loses its registration on purpose, such as a demo instance reset every day, set `XTM_HUB_CONNECTIVITY_EMAIL_ENABLED=false` on `xtm-one` and `xtm-one-worker`. xtm-docker sets no mail server, so XTM One sends nothing there until you set one. [XTM One 1.261221.0](/deploy/upgrade/breaking-changes/#xtm-one-1-261221-0) lists the change.
+- From 1.261222.0, an agent applies a person's answer that closes a CTEM case from any decision of that case. After the upgrade, a run can apply an answer that was waiting. Before you upgrade, cancel each answered decision still open that a later decision of its case contradicts: open its work item, then click **Cancel work item**. The decisions to remove an overlapping detection change stay open, with the option they recommended: review them by hand. [XTM One 1.261222.0](/deploy/upgrade/breaking-changes/#xtm-one-1-261222-0) lists the changes.
+- From 1.261222.0, agents can revoke an action of the OpenAEV threat arsenal, and lift its revocation. For that, the account of the OpenAEV integration needs **Revoke threat arsenal** (`REVOKE_THREAT_ARSENALS`) in its tenant, which the **Manager** role holds: see [How access works in OpenAEV](/openaev/concepts/access/).
 
 ## Prepare the reverse proxy for 1.261112.0
 
@@ -96,13 +98,13 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
    `ls -lh backup/xtm_one.dump` shows a file that is not empty.
    :::
 
-2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261221.1`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
+2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261222.0`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
 
    :::verify
    ```bash
    docker compose config --images | grep -E '^(docker\.io/)?xtmone/'
    ```
-   It prints `docker.io/xtmone/platform:1.261221.1` and `docker.io/xtmone/worker:1.261221.1`.
+   It prints `docker.io/xtmone/platform:1.261222.0` and `docker.io/xtmone/worker:1.261222.0`.
    :::
 
 3. Download the images and restart XTM One.
@@ -145,6 +147,8 @@ The migrations of 1.261220.1 add tables, indexes and columns that can stay empty
 
 The migration of 1.261221.0, `h3604hubmail01`, adds one column with a default to `xtm_hub_registrations`, the table of the XTM Hub registration: a pod of 1.261220.1 still reads and writes that table. The migration rewrites no row, but takes an exclusive lock on the table for a moment. It first ends the sessions of its own database user that hold a lock on the table, such as those of the pods of the previous version, then waits 5 seconds at most for its lock.
 
+The migrations of 1.261222.0 add indexes, and remove nothing that a pod of 1.261221.1 reads. `s6320scorei1` builds one index on `ctem_signals`, and `e6303extidx01` two on `exposure_findings`. Each index builds in place: the reads of its table go on, and the writes to it wait until the index is ready. Each build first ends the sessions of its own database user that hold a lock on the table, such as those of the pods of 1.261221.1. It then waits 5 seconds at most for its lock, and runs 5 minutes at most. A build that fails does not stop the migrations: XTM One logs `In-place build of`, the index and the SQL to build it by hand, then builds it again after the upgrade. A build that ends logs `Index <index> on <table> is ready`.
+
 In Docker Compose, the step shows a failed migration before the new platform and worker start. It replaces step 3 of [Upgrade XTM One in the XTM stack](#upgrade-xtm-one-in-the-xtm-stack), after the backup and the new version:
 
 :::steps
@@ -179,9 +183,21 @@ At each start of the worker, each repair logs one line, even when it has nothing
 docker compose logs xtm-one-worker | grep -E "CTEM .*repair"
 ```
 
+### Repairs of 1.261222.0
+
+XTM One 1.261222.0 brings one new repair, and runs no other repair again. From a version before 1.261220.1, the repairs of the versions you skip run in the same start, as [Repairs of 1.261220.1](#repairs-of-1-261220-1) describes.
+
+| Repair | What it changes |
+| --- | --- |
+| `ctem-merge-urgency-repair` | A merge gave the case left the most urgent priority and the earliest SLA of the cases it folded, even of a case proven not affected. An open case gets back the priority and the SLA it had before such a merge, with the case note `Priority put back: it came from a merged case proven not affected (#6450)`, followed by the old and new values. Its due date goes too, when it is still the one the merge gave, and so does an SLA breach recorded since the merge, when the SLA put back is still ahead. The repair skips a demo case, a case whose severity or SLA changed after the merge, a case merged or split again since, and a case that a more urgent signal joined since. It also skips a merge where XTM One cannot prove from its records that each folded case was not affected. |
+
+At the end, it logs one line, `CTEM #6450 merge urgency repair at upgrade:`, with how many cases it read, repaired, found changed since and could not prove. A repair that cannot run logs `CTEM merge urgency repair at upgrade not run:` and the error.
+
+The ticket sync changes too. At its next sync, XTM One reads each ticket that an earlier version recorded without saying who wrote it. It writes again only the tickets it can prove it created. Any other ticket stays as it is, and gets the approved remediation steps as one comment. [XTM One 1.261222.0](/deploy/upgrade/breaking-changes/#xtm-one-1-261222-0) lists the change.
+
 ### Repairs of 1.261220.1
 
-XTM One 1.261221.0 and 1.261221.1 bring no new repair: from 1.261220.1, no repair runs again, and from an earlier version, the repairs of this section run at the first start. XTM One 1.261220.1 brings twelve new repairs, and runs `ctem-gate-answer-repair` again with new rules. From an earlier version, the repairs of the versions you skip run in the same start, as [Repairs of 1.261216.1](#repairs-of-1-261216-1) and [Repairs of 1.261215](#repairs-of-1-261215) describe: a repair that two of these versions change runs once, with the rules of the new one. In the order they run:
+XTM One 1.261221.0 and 1.261221.1 bring no new repair. XTM One 1.261220.1 brings twelve new repairs, and runs `ctem-gate-answer-repair` again with new rules. From an earlier version, the repairs of the versions you skip run in the same start, as [Repairs of 1.261216.1](#repairs-of-1-261216-1) and [Repairs of 1.261215](#repairs-of-1-261215) describe: a repair that two of these versions change runs once, with the rules of the new one. In the order they run:
 
 | Repair | What it changes |
 | --- | --- |
@@ -233,7 +249,7 @@ Two other changes run once:
 
 ## Watch the first findings pushes after 1.261215.0
 
-From 1.261215.0, a run of the OpenCTI, OpenCRQ or OpenAEV destination of the CTEM signals reads every open finding its filters select, one page at a time, and sends each page before it reads the next. Before, a run stopped at 20,000 findings for OpenCTI, and at 50,000 for OpenCRQ and OpenAEV. Now only a read budget of 600 seconds cuts a run: the card of the destination then says how many findings wait for the next run, and that nothing is withdrawn until all are read. The next run goes on where the cut run stopped. When a restart of the worker cuts a run, the card says when, and when the next try starts.
+From 1.261215.0, a run of the OpenCTI, OpenCRQ or OpenAEV destination of the CTEM signals reads every open finding its filters select, one page at a time, and sends each page before it reads the next. Before, a run stopped at 20,000 findings for OpenCTI, and at 50,000 for OpenCRQ and OpenAEV. Now only a read budget of 600 seconds cuts a run: the card of the destination then says how many findings wait for the next run, and that nothing is withdrawn until all are read. The next run goes on where the cut run stopped. When a restart of the worker cuts a run, the card says when, and when the next try starts. From 1.261222.0, a page that fails to read, or a worker that stops, no longer loses the progress either: the next run goes on after the last page the module accepted. Up to 1.261221.1, it started again from the first finding.
 
 A run withdraws the findings that are fixed, gone or out of its filters only when it reads every finding, from the first. A cut run withdraws nothing, and neither does the run that resumes it. A capped run of 1.261214.0 withdrew nothing either: the first whole run after the upgrade can withdraw many findings at once.
 
@@ -277,7 +293,7 @@ An XTM One whose `PLATFORM_REGISTRATION_TOKEN` is `xtm-default-registration-toke
 :::
 
 :::example[Upgrade XTM One at Grand Meridian Hotels]
-On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261221.1`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
+On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261222.0`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
 
 ```nginx
 http2 on;
@@ -288,7 +304,7 @@ After `sudo nginx -t` and `sudo systemctl reload nginx`, the `curl` check prints
 ```bash
 OPENCTI_VERSION=7.261210.0
 OPENAEV_VERSION=3.261216.0
-XTM_ONE_VERSION=1.261221.1
+XTM_ONE_VERSION=1.261222.0
 OPENCRQ_VERSION=0.261216.0
 ```
 

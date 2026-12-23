@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-analyst, soc-manager, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-22
 no_screenshot: No source of the capture stack reports a finding, such as a scanner, an EDR, a cloud or a code source, so no finding page opens there.
 no_example: A worked example would follow a finding of a scanner, EDR, cloud or code source, which the demonstration platform does not run.
 ---

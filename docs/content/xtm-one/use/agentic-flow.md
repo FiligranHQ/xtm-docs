@@ -95,6 +95,8 @@ An agent can work with an agent outside the platform, at a partner or on another
 
 The tooltip of an outbound partner agent names its integration and the address of its agent card; a partner named after its integration, such as an inbound partner, shows that name alone. Click a partner to open its integration, and **Back to Agentic Flow** to come back. These arrows are not handovers: you cannot draw, change or remove one on the map, and the line under the graph counts neither the partners as agents nor their arrows as handovers. They come from binding the integration to the agent, on the agent's **Configuration** > **Tooling** or on the integration's page: see [Connect agents to your tools with integrations](/xtm-one/build/integrations/). The map draws a partner only when you can see its integration and the agent is on the graph, and none while AI is off. When partners are drawn, **Legend** explains them: **A2A partner outside the platform**.
 
+A task an inbound partner sends lists only part of the work items its agent can see: the items the partner's own tasks filed, through the runs they started and the consults and delegations of those runs, and the items of the agent's home fleet once **Partners read this agent's fleet** is on. The agent's work item listing says so in its answer, so that the agent never reads an empty list as proof that no other item exists.
+
 ## Change a handover from the map
 
 :::steps
