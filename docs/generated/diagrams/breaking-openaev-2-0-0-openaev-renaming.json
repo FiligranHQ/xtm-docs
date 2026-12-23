@@ -1,0 +1,59 @@
+{"hash": "f91a9e39a918b41f",
+"full": {
+  "width": 755, "height": 543,
+  "lanes": [
+    {"x":16,"y":24,"w":241,"h":496,"header":{"x":28,"y":35,"w":162.7,"h":14}},
+    {"x":451,"y":16,"w":288,"h":511,"header":{"x":463,"y":27,"w":148,"h":14}}
+  ],
+  "nodes": {
+    "old-images": {"x":28,"y":60,"w":217,"h":58,"note":["openbas/*"]},
+    "old-vars": {"x":28,"y":138,"w":217,"h":58,"note":["OPENBAS_* variables"]},
+    "old-bucket": {"x":28,"y":216,"w":217,"h":58,"note":["openbas"]},
+    "old-queues": {"x":28,"y":294,"w":217,"h":58,"note":["Prefix openbas"]},
+    "old-indices": {"x":28,"y":372,"w":217,"h":58,"note":["Prefix openbas"]},
+    "old-agents": {"x":28,"y":450,"w":217,"h":58,"note":["OpenBAS agent"]},
+    "new-images": {"x":463,"y":52,"w":264,"h":58,"note":["openaev/*, such as openaev/platform"]},
+    "new-vars": {"x":463,"y":130,"w":264,"h":58,"note":["OPENAEV_* variables"]},
+    "new-bucket": {"x":463,"y":208,"w":264,"h":73,"note":["openaev, or","OPENAEV_S3_BUCKET=openbas"]},
+    "new-queues": {"x":463,"y":301,"w":264,"h":58,"note":["Prefix openaev"]},
+    "new-indices": {"x":463,"y":379,"w":264,"h":58,"note":["Prefix openaev"]},
+    "new-agents": {"x":463,"y":457,"w":264,"h":58,"note":["OpenAEV agent"]}
+  },
+  "edges": [
+    {"points":[[245,89],[463,89]],"label":{"x":300,"y":78,"w":108,"h":20}},
+    {"points":[[245,167],[463,167]],"label":{"x":305,"y":156,"w":98,"h":20}},
+    {"points":[[245,245],[463,245]],"label":{"x":312,"y":234,"w":84,"h":20}},
+    {"points":[[245,323],[463,323]],"label":{"x":290,"y":312,"w":128,"h":20}},
+    {"points":[[245,401],[463,401]],"label":{"x":301.5,"y":390,"w":105,"h":20}},
+    {"points":[[245,479],[463,479]],"label":{"x":291,"y":468,"w":126,"h":20}}
+  ]
+},
+"mini": {
+  "width": 186.9, "height": 278,
+  "lanes": [
+    {"x":37.4,"y":4,"w":40,"h":270},
+    {"x":109.4,"y":4,"w":40,"h":270}
+  ],
+  "nodes": {
+    "old-images": {"x":44.4,"y":11,"w":26,"h":26},
+    "old-vars": {"x":44.4,"y":57,"w":26,"h":26},
+    "old-bucket": {"x":44.4,"y":103,"w":26,"h":26},
+    "old-queues": {"x":44.4,"y":149,"w":26,"h":26},
+    "old-indices": {"x":44.4,"y":195,"w":26,"h":26},
+    "old-agents": {"x":44.4,"y":241,"w":26,"h":26},
+    "new-images": {"x":116.4,"y":11,"w":26,"h":26},
+    "new-vars": {"x":116.4,"y":57,"w":26,"h":26},
+    "new-bucket": {"x":116.4,"y":103,"w":26,"h":26},
+    "new-queues": {"x":116.4,"y":149,"w":26,"h":26},
+    "new-indices": {"x":116.4,"y":195,"w":26,"h":26},
+    "new-agents": {"x":116.4,"y":241,"w":26,"h":26}
+  },
+  "edges": [
+    {"points":[[70.4,24],[116.4,24]]},
+    {"points":[[70.4,70],[116.4,70]]},
+    {"points":[[70.4,116],[116.4,116]]},
+    {"points":[[70.4,162],[116.4,162]]},
+    {"points":[[70.4,208],[116.4,208]]},
+    {"points":[[70.4,254],[116.4,254]]}
+  ]
+}}

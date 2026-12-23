@@ -1,0 +1,20 @@
+title: Your own CTEM program is an agent whose assignments start on a schedule, on a case event or on a CTEM signal
+lanes:
+  - label: You build
+    tone: product
+    nodes:
+      - {id: agent, label: Your agent, icon: Users, note: "Company-managed, outside the fleet", href: /xtm-one/build/agents/#the-agent-s-page}
+      - {id: assignment, label: New assignment, icon: ListChecks, note: "A prompt and a trigger", href: /xtm-one/build/agents/#give-it-recurring-work-with-an-assignment}
+      - {id: sentence, label: One sentence, icon: MessageSquare, note: "The assistant picks the trigger", href: /xtm-one/use/chat/}
+  - label: XTM One starts the runs
+    tone: core
+    nodes:
+      - {id: schedule, label: On a schedule, icon: Clock, note: "Daily, every 15 minutes, weekly"}
+      - {id: cases, label: On a case event, icon: Workflow, note: "Opened, owner changed, SLA breached"}
+      - {id: signals, label: On a CTEM signal, icon: LogoXTMOne, note: "Recorded or triaged", href: /xtm-one/use/ctem-signals/#read-the-signals}
+edges:
+  - {from: agent, to: assignment, label: adds}
+  - {from: sentence, to: assignment, label: writes}
+  - {from: assignment, to: schedule, label: trigger}
+  - {from: assignment, to: cases, label: trigger}
+  - {from: assignment, to: signals, label: trigger}

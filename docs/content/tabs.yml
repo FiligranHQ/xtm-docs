@@ -1,0 +1,63 @@
+# What each tab of a space holds, in a sentence or two: the subtitle of the tab's landing (/opencti/use/,
+# /deploy/plan/...), which the engine builds itself, listing the tab's pages. A landing is never written by
+# hand as docs/content/<space>/<tab>/index.md: the migration map does not know such a page, and factory:plan
+# refuses it. To change what a landing says, change its description here.
+#
+# Descriptions are per space, never shared: the same tab holds different things in different spaces
+# (OpenCTI's Use is not OpenCRQ's), and a description names what this space's tab holds. Tab names stay in
+# GROUP_LABELS (factory/src/migrate/plan.ts).
+#
+# factory:plan fails on a tab whose landing the engine builds without a description here, and on a
+# description of a tab its space does not have. A tab with its own page (docs/content/<space>/<tab>/index.md,
+# as /deploy/upgrade/) needs none: its page has its own description.
+#
+# How to write one (factory/STYLE.md):
+#   - Say what the reader finds there, from the pages the tab lists: check them under docs/content/<space>/<tab>/.
+#   - In a product space, Configure is the settings that shape how the module behaves and handles its data;
+#     Administer is who gets in, what they see, and keeping the instance running. Say which.
+#   - Plain words, the reader's vocabulary, no "every page of", nothing about the site itself.
+
+# Deploy and operate: the deployment of the whole XTM platform, for the platform engineer.
+deploy:
+  plan: What to decide before you deploy the XTM platform, from the modules and shared services it runs to the requirements, sizing, topology and network ports.
+  install: Ways to install the XTM platform, with Docker Compose, on an existing deployment, offline or with FIPS 140-3, and how to publish it over HTTPS.
+  configure: Settings that make a new deployment work, from the shared services and the connections between modules to the first sign-in, certificates, proxies and each module's deployment settings. The settings a module's users change in its interface are in that module's Configure tab.
+  integrations: How the integrations of OpenCTI and OpenAEV run, and how to deploy and manage them with XTM Composer, behind a proxy, from a private registry or without it.
+  operate: Tasks that keep the XTM platform running, including health checks, observability metrics, backups, scaling, Elasticsearch indices, hardening, troubleshooting and logs for support.
+
+opencti:
+  concepts: Key principles for how OpenCTI models and processes knowledge, including its architecture, data model, containers, deduplication, reliability and confidence, and the meaning of dates.
+  use: Everyday tasks for working with intelligence in OpenCTI, including ingestion, exploration, analysis, enrichment, automation and sharing.
+  configure: Settings that shape how OpenCTI behaves and handles data, including parameters, entity types, inference rules, retention, indicator decay, notifiers, mappers and activity logging.
+  administer: Controls for who can access OpenCTI and what they can see, including users, groups, roles, single sign-on, organizations, markings and security policies.
+
+openaev:
+  concepts: Key principles for how OpenAEV validates your defenses, from its architecture and how a scenario becomes a simulation to injects, expectations, findings and access.
+  use: Everyday tasks for testing your defenses with OpenAEV, including scenarios, simulations, atomic tests, agents on your endpoints, phishing and crisis exercises, and reading the results.
+  configure: Settings that shape how OpenAEV runs its tests, including autonomous attack chaining, default asset groups by scenario tag and notifications when a score drops.
+  administer: Controls for who can access OpenAEV and for keeping it running, including single sign-on, tenants, the login message, the audit log, shared taxonomies, telemetry and troubleshooting.
+
+opencrq:
+  concepts: Key principles for how OpenCRQ prices cyber risk, including risk scopes and assets, how sources merge, how its objects lead from a scope to its price, and its architecture.
+  use: Everyday tasks for quantifying cyber risk in OpenCRQ, from connecting your sources and building the attack surface to following threats and controls, pricing scenarios and deciding what to fund.
+  configure: Settings that shape how OpenCRQ computes risk, including platform parameters, file storage, how threats, controls and assets weigh, the catalogues it reads and asset tags.
+  administer: Controls for who can access OpenCRQ and for keeping it running, including users, groups, roles, tenants, service accounts, background jobs and usage telemetry.
+
+xtm-one:
+  concepts: Key principles for how XTM One and its agents work, including what agents know and are made of, who sees what, what to trust and how their value is measured.
+  use: Everyday work with XTM One's agents, from the chat, schedules and webhooks to shared workspaces and reviews, in XTM One or from OpenCTI, OpenAEV and OpenCRQ, and the CTEM loop's assets and exposures.
+  build: How to make agents for your organization, give them documents, prompts, skills and tools, connect them to your systems and MCP servers, and run them as teams.
+  administer: Controls for running XTM One safely, including settings, single sign-on, data protection and approvals, prompt-injection defense, secrets, audit, costs, editions and the organization profile agents read.
+
+# Integrate and extend: for developers.
+develop:
+  contribute: How to work on the code and the documentation of the XTM platform, from a development environment and a build from source to translations, database migrations and documentation pages.
+  build: How to build your own integrations, including an OpenCTI connector, an OpenAEV injector or collector, their manifest, and Python scripts that drive OpenCTI.
+
+# Reference: what to look up, as each module's code defines it.
+reference:
+  opencti: What to look up about OpenCTI, as its code defines it, including configuration, capabilities, data model, GraphQL schema, filter keys, inference and decay rules, audit events, metrics and errors.
+  openaev: What to look up about OpenAEV, as its code defines it, including configuration, capabilities, inject types, filter keys and its API.
+  composer: The configuration keys of XTM Composer, as its code defines them, with their defaults.
+  xtm-one: What to look up about XTM One, as its code defines it, including configuration, its API and the tools of its MCP servers.
+  opencrq: What to look up about OpenCRQ, as its code defines it, including configuration, API, capabilities, connectors, background processes, the control catalogue, loss drivers and attack outcomes.
