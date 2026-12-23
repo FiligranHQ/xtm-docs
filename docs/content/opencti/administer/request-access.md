@@ -78,6 +78,10 @@ When an Enterprise Edition platform is upgraded from a version before 7.261210, 
 
 :::
 
+:::only{opencti=">=7.261223"}
+The canvas of a workflow with statuses has **Zoom in**, **Zoom out**, **Fit view** and **Set full screen** buttons in its bottom-right corner. In full screen, the **Global** and **Request access** switch does not show: click **Leave full screen**, or press Escape, to go back to the other workflow of the type.
+:::
+
 OpenCTI publishes a request access workflow when it has exactly one **Approved** status and one **Declined** status, both reachable from the starting status, and no transition that leaves them. When a request enters the **Approved** status, OpenCTI shares the requested knowledge with the requesting organization: the **On enter actions** of that status show **Share requested entities on enter**, which you cannot turn off. While requests are in the **Approved** or **Declined** status, that status keeps its outcome. The **Publish** button reads **Published** once requests follow your last changes.
 
 :::example[Let the analysts of Example CERT answer access requests]

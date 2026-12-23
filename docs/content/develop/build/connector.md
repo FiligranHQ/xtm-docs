@@ -17,7 +17,7 @@ In this tutorial, you write the connector that imports the hospitality threat fe
 
 ## What you need
 
-- An OpenCTI 7.261215 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
+- An OpenCTI 7.261223 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
 - The API token of the user the connector will write as, in the `OPENCTI_TOKEN` variable of your shell. For a test, an administrator's token works; in production, give the connector its own user in the `Connectors` group ([Run an integration without XTM Composer](/deploy/integrations/manual/#create-a-token)).
 - Python 3.10 or later, and Docker for the last step.
 
@@ -49,7 +49,7 @@ Pin the libraries in `src/requirements.txt`, then install them in a virtual envi
 `src/requirements.txt`:
 
 ```text
-pycti==7.261215.0
+pycti==7.261223.0
 requests~=2.33
 ```
 
@@ -254,6 +254,14 @@ class Converter:
 - `helper.api.work.initiate_work()` opens a work, the record of one run that the **Works** tab of the connector shows; `send_stix2_bundle(bundle, work_id=...)` attaches the bundle to it; `to_processed()` closes it with a message.
 - `helper.schedule_iso()` runs `process()` at once, then every `CONNECTOR_DURATION_PERIOD`, an ISO 8601 duration. Before a run, it checks the connector's queue: when more than `CONNECTOR_QUEUE_THRESHOLD` megabytes (500) wait for the workers, it skips the run. The first run of a connector that keeps running starts without this check.
 
+:::only{opencti=">=7.261223"}
+A setting read with `required=True` and no default must be set somewhere. When neither the environment nor `config.yml` holds it, `get_config_variable()` raises `ValueError`, such as `The configuration HOSPITALITY_FEED_URL is required`: this connector prints the message and exits with the code 1, before it reads the feed.
+:::
+
+:::only{opencti="<7.261223"}
+With `required=True` and no default, `get_config_variable()` raises `ValueError` only for a setting set to an empty value. A setting set nowhere returns `None`, and the connector fails later, when it reads the feed.
+:::
+
 `src/main.py`:
 
 ```python
@@ -358,7 +366,7 @@ class FeedUnavailable(Exception):
 
 A run can also report errors without raising: `process()` returns a list of dictionaries with `code`, `message` and `criticity`, or calls `self.helper.connector_info.add_error(code, message, criticity)`. The helper logs and drops an error that is not valid, such as a criticity that is not an integer.
 
-An error of criticity 40 or more that `process()` returns or raises fails the run: the **Last run** date of the connector stays at the last run without such an error. An error added with `add_error()` is reported, but does not change the **Last run** date. The errors of a run replace those of the run before. The platform keeps the 20 most critical, one per code, and drops them 10 minutes after the last ping that sent them. Within a minute, the connector's page shows the errors in a banner, with their code and their message, URLs removed and cut at 200 characters: **This connector is degraded** for errors under 40, **This connector is not working** for 40 or more. When a banner holds several errors, the first one shows and a button, such as "Show 2 more", unfolds the others. To read their criticity, query the API with the **Access connectors** capability:
+An error of criticity 40 or more that `process()` returns or raises fails the run: the **Last run** date of the connector stays at the last run without such an error. An error added with `add_error()` is reported, but does not change the **Last run** date. The errors of a run replace those of the run before. The platform keeps the 20 most critical, one per code, and drops them 10 minutes after the last ping that sent them. Within a minute, the connector's page shows the errors in a banner, with their code and their message, URLs removed and cut at 200 characters: **This connector is degraded** for errors under 40, **This connector is not working** for 40 or more. When a banner holds several errors, the first one shows and a button, such as **Show more** (2), unfolds the others; **Show less** folds them again. To read their criticity, query the API with the **Access connectors** capability:
 
 ```graphql
 query {

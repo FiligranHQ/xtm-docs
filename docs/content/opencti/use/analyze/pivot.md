@@ -45,7 +45,7 @@ An investigation shared with you as **can view** opens read-only. So does any in
 
 :::
 
-You can also start from the graph of a container. Select entities, right-click one of them and choose **Start an investigation**: the investigation opens with the selected entities. The **Start an investigation** button in the page header starts one with every entity of the container instead.
+You can also start from the graph of a container. Select entities, right-click one of them and choose **Start an investigation**: the investigation opens with the selected entities. The **Start an investigation** button in the page header starts one with every entity of the container instead, except its notes and tasks.
 
 ## Expand along relationships
 
@@ -60,6 +60,10 @@ A counter on a node says how many of its relationships are not drawn yet. The nu
 
    :::only{opencti=">=7.261119"}
    **Reset filters**, on by default, clears the filters of the graph toolbar once the expansion is done, so that no filter hides what it brought in. Turn it off to keep your filters. The **Enrichment Results** dialog of an enrichment has the same switch.
+   :::
+
+   :::only{opencti=">=7.261223"}
+   The expansion dialog closes as soon as you click **Expand**, and a progress bar runs on the graph toolbar while OpenCTI fetches the relationships. **Expand** in the toolbar stays disabled until the expansion ends. When a request fails, OpenCTI shows **Sorry, an error occurred. Please try again.** and adds nothing to the graph.
    :::
 
 3. Repeat on the new entities that look relevant. Click an entity to read its details in the side panel without leaving the graph.
@@ -189,7 +193,7 @@ The image `Velvet Harbor techniques - Matrix view` goes into the briefing, with 
 
 When the graph tells a story worth keeping, keep it:
 
-- **Add it to a container.** Open the investigation menu, choose **Add to a container**, then pick an existing container or create one: a report, a grouping, an incident response, a request for information or a request for takedown. Every entity and relationship of the investigation goes into the container, and OpenCTI opens the container's knowledge graph.
+- **Add it to a container.** Open the investigation menu, choose **Add to a container**, then pick an existing container or create one: a report, a grouping, an incident response, a request for information or a request for takedown. Every entity and relationship of the investigation goes into the container, except its notes and tasks, and OpenCTI opens the container's knowledge graph.
 - **Export it.** The page header exports a PDF of the visible area, or a STIX 2.1 bundle in which all objects of the investigation are wrapped in a report. The graph toolbar exports a high-resolution image.
 
 :::only{opencti=">=7.261030"}

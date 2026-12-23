@@ -102,7 +102,11 @@ EOF
 Keep the token: the worker and your API calls use it. Every other key and its default is in the [OpenCTI configuration reference](/reference/opencti/configuration/).
 
 :::only{opencti=">=7.261127"}
-At start, the back end looks for known default credentials in its configuration. The development values of `default.json` are some: `guest` for RabbitMQ (`rabbitmq:username`, `rabbitmq:password`) and `ChangeMe` for the S3 storage (`minio:access_key`, `minio:secret_key`). With `app:credentials:secure_by_default` at `false`, its default, the back end logs a warning that names these keys, and starts. Keep it at `false` on your machine: at `true`, the back end refuses to start until they change, in `development.json` and in the development services alike.
+At start, the back end looks for known default credentials in its configuration. The development values of `default.json` are some: `guest` for RabbitMQ (`rabbitmq:username`, `rabbitmq:password`) and `ChangeMe` for the S3 storage (`s3:access_key`, `s3:secret_key`). With `app:credentials:secure_by_default` at `false`, its default, the back end logs a warning that names these keys, and starts. Keep it at `false` on your machine: at `true`, the back end refuses to start until they change, in `development.json` and in the development services alike.
+:::
+
+:::only{opencti=">=7.261223"}
+The S3 storage section of the configuration is `s3`, with the `S3__*` variables. A `development.json` that still sets the former `minio` section keeps working: the back end reads each `minio` key in place of its `s3` key, and logs `[FILE STORAGE] The minio configuration section is deprecated, rename it to s3` when it checks the storage at start. Rename the section to `s3` to remove the warning.
 :::
 
 ### Start the development services
@@ -118,24 +122,28 @@ At start, the back end looks for known default credentials in its configuration.
 
    With Podman, run `podman compose up -d`.
 
-2. Check what started. The ports match the defaults of `default.json`:
+2. Check what started. The ports match the defaults of `default.json`, except MailDev: to see the platform's emails in it, set `smtp:port` to `1025` in `development.json`.
 
    | Service | Image | Ports |
    | --- | --- | --- |
-   | Elasticsearch | `elasticsearch:8.19.25` | 9200 |
-   | Kibana | `kibana:8.19.25` | 5601 |
+   | Elasticsearch | `elasticsearch:8.19.26` | 9200 |
+   | Kibana | `kibana:8.19.26` | 5601 |
    | Redis | `redis:8.6.8` | 6379 |
-   | Redis Insight | `redislabs/redisinsight:3.10.1` | 5540 |
+   | Redis Insight | `redislabs/redisinsight:3.12.0` | 5540 |
    | RabbitMQ, with its management interface | `rabbitmq:4.3.6-management` | 5672, 15672 |
-   | Silo, S3-compatible storage | `pgsty/silo` | 9000, console 9001 |
+   | RustFS, S3-compatible storage | `rustfs/rustfs:1.0.7` | 9000, console 9001 |
    | MailDev, a fake SMTP server | `maildev/maildev:3.0.0` | SMTP 1025, web 1080 |
+:::
+
+:::only{opencti=">=7.261223"}
+The storage service of the development stack is RustFS, in the `opencti-dev-rustfs` container, with its files in the `rustfsdata` volume. It replaces Silo, the `opencti-dev-minio` container of the stack of 7.261215, and starts empty: the files uploaded to Silo are not carried over. In a clone that already ran the former stack, the `opencti-dev-minio` container still holds ports 9000 and 9001: start the services with `docker compose up -d --remove-orphans`, from `opencti-platform/opencti-dev`, to remove it.
 :::
 
 Profiles start more services when you need them:
 
 - `--profile opensearch`: OpenSearch on port 9201, instead of Elasticsearch.
 - `--profile keycloak`: an OpenID Connect and SAML provider on port 9999.
-- `--profile mokapi`: LDAP and CyberArk mocks.
+- `--profile mokapi`: mocks of LDAP, CyberArk and XTM One (the AI agent components of playbooks and the chatbot).
 - `--profile telemetry`: Jaeger, Prometheus, Grafana and Pyroscope.
 
 `opencti-platform/opencti-dev/README.md` gives the configuration each one needs.
@@ -188,7 +196,7 @@ The CI runs these checks on each pull request. Run them before you push.
 | Front end | `yarn check-ts`, `yarn lint`, `yarn knip --dependencies`, `yarn verify-translation`, `yarn check:utility-classes` | Types, ESLint rules, dependencies, translation files, utility classes |
 | Front end | `yarn test` | Unit tests (Vitest) |
 
-The root `yarn lint` runs the `lint` target of every part: `check-ts`, `lint` and `verify-translation` for the front end, `lint` for the back end. Front-end changes also go through the design system gates of `AGENTS.md`: run `node fds-migration/scripts/check-mui-regression.mjs --explain` before writing interface code.
+The root `yarn lint` runs the `lint` target of every part: `check-ts`, `lint` and `verify-translation` for the front end, `lint` for the back end, `check-ts`, `lint` and `knip --dependencies` for the custom ESLint rules. Front-end changes also go through the design system gates of `AGENTS.md`: run `node fds-migration/scripts/check-mui-regression.mjs --explain` before writing interface code.
 
 ### Run the back-end tests
 
@@ -203,6 +211,10 @@ Run the commands from `opencti-platform/opencti-graphql`, with the virtual envir
 | `yarn test:ci-rules-and-others` | Data injection, rules, `tests/21-integration`, TAXII and deprecated tests | Yes |
 | `yarn test:ci-integration-sync` | Integration and stream tests, and sync tests that need second platforms on port 4200 | Yes, and the CI stack |
 | `yarn test:dev` | Every suite, after wiping and seeding the test platform: the longest run | Yes |
+
+:::only{opencti=">=7.261223"}
+The Python test libraries of the back end are apart from its runtime libraries, and `yarn deps:venv` does not install them. Run `yarn install:python:test` once, from `opencti-platform/opencti-graphql` with the virtual environment active. It installs `src/python/requirements-test.txt`: the runtime libraries, `client-python` in editable mode, and `jsonpatch`, which the Python synchronizer of the sync tests (`tests/11-sync`) imports. The CI runs it before `test:ci-integration-sync` and `test:ci-rules-and-others`.
+:::
 
 To work on one integration test, initialize the test platform and load its sample data once, then run only your file as often as you need. `test:dev:resume` skips the cleanup and the initialization, so it starts in seconds:
 

@@ -31,6 +31,14 @@ Without a workflow, any user who can validate drafts clicks **Approve draft** an
 - **Conditions** on a transition decide who sees and triggers it. **Actions** run when the transition fires, or when a draft enters or leaves a status.
 - One workflow applies to all the drafts of the platform.
 
+:::only{opencti=">=7.261030"}
+Only users with the **Bypass all capabilities** capability can move a draft to another status without a transition, as described in [Move a draft through the workflow](#move-a-draft-through-the-workflow).
+:::
+
+:::only{opencti=">=7.261223"}
+While a workflow is published, a draft reaches the knowledge base only through a transition with the **Validate draft** action. OpenCTI refuses any other approval, for example from a script that calls the API, with the error `This draft must be approved through the draft workflow`.
+:::
+
 | Feature | Edition |
 | --- | --- |
 | Statuses, transitions and the **Validate draft** action | Community and Enterprise |
@@ -44,7 +52,13 @@ Without an Enterprise Edition license, a change to a workflow that already holds
 
 - Your role has the **Manage customization** capability to edit the workflow.
 - The status templates you need exist in :menu[Settings > Taxonomies > Status templates], for example `IN_REVIEW`, `APPROVED` and `DECLINED`.
-- The users who validate drafts have the **Delete knowledge** capability. A transition with the **Validate draft** action fails for anyone without it, even when its conditions let them see it.
+:::only{opencti=">=7.261223"}
+- The users who trigger a transition have the **Create / Update knowledge** capability and the **can edit** or **can manage** access to the draft. Every user has that access on a draft without authorized members. OpenCTI does not check their **Delete knowledge** capability for **Validate draft**: use **Conditions** to decide who sees it.
+:::
+
+:::only{opencti="<7.261223"}
+- The transition with the **Validate draft** action validates the draft for any user who can trigger it: use **Conditions** to decide who sees it.
+:::
 
 ## Design the workflow
 
@@ -62,6 +76,10 @@ Without an Enterprise Edition license, a change to a workflow that already holds
 :::
 
 Changes save as you go, but drafts keep following the published version until you publish again.
+
+:::only{opencti=">=7.261223"}
+A status template appears once in a workflow: when you choose the template of a status, the templates other statuses already use show greyed out. The buttons at the bottom right of the canvas zoom in and out, and **Fit view** frames the whole workflow. **Set full screen** lays the editor over the window, to work on a long workflow; **Leave full screen** or the Escape key brings it back.
+:::
 
 ## Restrict and automate transitions
 
@@ -99,9 +117,13 @@ Drafts of new Velvet Harbor indicators come from several analysts. Before anythi
 | `Reject` | `IN_REVIEW` | `DECLINED` | A CTI analyst | **Conditions**: **Is in group** = CTI analysts. **Enable comment** and **Required** on |
 | `Back to work` | `DECLINED` | `IN_PROGRESS` | The analyst who wrote the draft | No condition |
 
-On the `IN_REVIEW` status, under **On enter actions**, turn on **Update authorized members** and keep **Creators** with the manage level, then add the **CTI analysts** group, so reviewers can open the draft as soon as it is submitted.
+On the `IN_REVIEW` status, under **On enter actions**, turn on **Update authorized members** and keep **Creators** with **can manage**, then add the **CTI analysts** group with **can edit**, so reviewers can open and validate the draft as soon as it is submitted.
 
-A draft can only reach the knowledge base through `Approve`, and only a CTI analyst sees that button. A rejected draft carries the reviewer's comment back to its author, who fixes it and submits it again. The CTI analysts group needs the **Delete knowledge** capability for `Approve` to succeed.
+A draft can only reach the knowledge base through `Approve`, and only a CTI analyst sees that button. A rejected draft carries the reviewer's comment back to its author, who fixes it and submits it again.
+:::
+
+:::only{opencti=">=7.261223"}
+For `Approve` to succeed in this example, the **CTI analysts** group needs no **Delete knowledge** capability: the **can edit** access that the `IN_REVIEW` status gives covers the draft.
 :::
 
 ## Publish the workflow
@@ -122,6 +144,10 @@ A workflow can be published when:
 - at least one transition has the **Validate draft** action;
 - it keeps every status that drafts currently use. To remove such a status, first move those drafts to another status: filter the draft list on it and trigger a transition on each.
 
+:::only{opencti=">=7.261223"}
+A status you add to a saved workflow without any transition does not become the starting status, even in a workflow where every status is reached by a transition: the starting status stays, and the errors of the **Publish** button name the new status until you connect it or delete it.
+:::
+
 To undo your unpublished changes, open the workflow options menu and choose **Restore published version**. To start from an empty canvas, choose **Reset workflow**: this does not publish anything, and drafts keep following the published version.
 
 A status template used in a workflow cannot be deleted. Remove the status from the workflow, publish, then delete the template.
@@ -139,7 +165,7 @@ A status template used in a workflow cannot be deleted. Remove the status from t
 When a transition runs actions in the background, the toolbar shows it as pending with a progress counter. If an action fails, for example a share with an organization, the toolbar reports **Transition failed** with the error. A user with the **Bypass all capabilities** capability clicks **Clear** to release the draft, which can then take a transition again.
 
 :::only{opencti=">=7.261030"}
-Users with the **Bypass all capabilities** capability can also move a draft to any status directly from its status in the toolbar, with or without running the actions of the transition.
+Users with the **Bypass all capabilities** capability can also move a draft to any status directly from its status in the toolbar, with or without running the **On exit actions** of its current status and the **On enter actions** of the new one. The actions of a transition, **Validate draft** included, do not run.
 
 The status a draft shows follows its position in the workflow: when the two differ, for example after an interrupted transition, OpenCTI corrects the status the next time someone opens the draft. Platform administrators can turn this correction off by setting `workflow:disable_read_repair` (`WORKFLOW__DISABLE_READ_REPAIR`) to `true`; it is `false` by default. See [Technical customization](/reference/opencti/configuration/#technical-customization).
 :::

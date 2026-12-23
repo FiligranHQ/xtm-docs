@@ -12,14 +12,15 @@ migrated_from:
   - opencti:/usage/delete-restore/
 ---
 
-An entity, relationship or sighting you delete in OpenCTI goes to the trash, where anyone with the **Delete knowledge** capability can restore it, with its relationships and files, for 7 days by default. After that, or once someone deletes it permanently, it is gone. This page shows how to delete, restore and purge, what the trash does not keep, and how administrators change the delay.
+An entity, relationship or sighting you delete in OpenCTI goes to the trash, where a user with the **Delete knowledge** capability can restore it, with its relationships and files, for 7 days by default. After that, or once someone deletes it permanently, it is gone. This page shows how to delete, restore and purge, what the trash does not keep, and how administrators change the delay.
 
 | You deleted | Can you get it back? | Who can restore it | For how long |
 | --- | --- | --- | --- |
-| An entity, a relationship or a sighting, one at a time or in bulk | Yes, from :menu[Data > Trash], with its relationships and files | Any user with **Delete knowledge** who can see its markings, not only the person who deleted it | 7 days by default, as the administrator sets |
+| An entity, a relationship or a sighting, one at a time or in bulk | Yes, from :menu[Data > Trash], with its relationships and files | Any user with **Delete knowledge** who can see its markings and whose confidence level reaches the object's, not only the person who deleted it | 7 days by default, as the administrator sets |
 | An inferred relationship | No need: the rules engine creates it again while its facts hold | | |
 | A dashboard, an investigation, a setting or another platform object | No: it is deleted at once | | |
-| Knowledge deleted by a connector, by platform synchronization or by a retention policy | No: it is deleted at once | | |
+| Knowledge deleted by a connector or by platform synchronization | It depends on how it is deleted: a standard deletion goes to the trash, a forced deletion is permanent | When it is in the trash, as for your own deletions | 7 days by default |
+| Knowledge deleted by a retention policy | No: it is deleted at once | | |
 
 ## Before you start
 
@@ -39,7 +40,7 @@ In this version, **Trash** is an item of its own in the left bar, right below **
 
 Deleting an entity also deletes every relationship and reference attached to it. The deletion is final for the rest of the platform: it is written to the stream, so playbooks react to it and synchronized platforms delete the object too. The trash only keeps a copy you can restore.
 
-Not everything goes to the trash, as the table above shows. The **More information** button next to the **Trash** title recalls these rules on screen. Deleting a dashboard also deletes its public dashboards, with no way back.
+Not everything goes to the trash, as the table above shows. The **More information** button next to the **Trash** title summarizes these rules on screen, though a deletion by a connector or a synchronization can reach the trash too. Deleting a dashboard also deletes its public dashboards, with no way back.
 
 ## Delete knowledge
 
@@ -76,13 +77,17 @@ The line of `203.0.113.45` shows who deleted it and when. Open its menu, choose 
 
 ## When a restore fails
 
-A restore brings back the object and all its relationships in one pass, or nothing. It fails when:
+Before a restore, OpenCTI checks that the object and all its relationships can come back, and restores nothing when a check fails. It fails when:
 
 | The message says | What to do |
 | --- | --- |
 | A relationship targets deleted elements | The object at the other end is in the trash too. Restore it first, then retry |
 | A target element has been permanently deleted | The other end is gone for good. The object cannot be restored |
 | A duplicate entity or relationship exists | The same object was created again since the deletion. Merge or update that one instead |
+
+:::only{opencti="<7.261223"}
+In this version, a restore can also stop with `Cannot restore the cluster, cycle detected` when the relationships deleted with the object are attached to one another, such as a relationship that carries its own markings, labels or relationships. The check runs before anything is created, so the object stays in the trash, unchanged.
+:::
 
 Restoring one object never restores the other objects it was linked to: restore each of them yourself, in order. Avoid restoring an object with thousands of relationships, which puts the platform under heavy load.
 
@@ -118,7 +123,7 @@ Or in `config/production.json`:
 }
 ```
 
-After a restart, the trash manager purges an object 30 days after its deletion. The trash grows accordingly: it still holds every object deleted in the last month, with its relationships.
+After a restart, the garbage collection manager purges an object 30 days after its deletion. The trash grows accordingly: it still holds every object deleted in the last month, with its relationships.
 :::
 
 :::warning

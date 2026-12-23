@@ -1,6 +1,6 @@
 {
-  "version": "7.261215.0",
-  "source": "OpenCTI-Platform/opencti@15b5151",
+  "version": "7.261223.0",
+  "source": "OpenCTI-Platform/opencti@d508524",
   "themes": [
     "Basic parameters",
     "Network and security",
@@ -807,7 +807,7 @@
       ],
       "default": false,
       "theme": "Network and security",
-      "description": "Checks at every start that no setting still holds a known default credential: `app:admin:password` (unless `app:admin:externally_managed` is `true`), `app:health_access_key` (except the exact `ChangeMe`, which keeps `/health` off), the RabbitMQ user and password, the MinIO keys, the Elasticsearch or OpenSearch user and password (also when written in `elasticsearch:url`), and the Redis user and password (and the Sentinel ones with `redis:mode` set to `sentinel`). The values it looks for are `changeme` in any case, `guest` for RabbitMQ, `minioadmin` for MinIO, `elastic` and `admin` for the search engine, and `default` for the Redis user; a default user name only counts with a default password. Not checked: the MinIO keys with `minio:use_aws_role`, the search engine with `opensearch:region` or with `elasticsearch:api_key` (unless `elasticsearch:engine_client` is `opensearch`), and the fields a remote credentials provider fills (the MinIO keys it returns are checked once resolved). `false` by default for now: the platform logs a warning naming the settings, never their values; a later version turns it on by default. When `true`, the start stops with `Default credentials are configured, change them to start the platform`."
+      "description": "Checks at every start that no setting still holds a known default credential: `app:admin:password` (unless `app:admin:externally_managed` is `true`), `app:health_access_key` (except the exact `ChangeMe`, which keeps `/health` off), the RabbitMQ user and password, the S3 keys (`minio:access_key` and `minio:secret_key`; from 7.261223, `s3:access_key` and `s3:secret_key`, named under whichever name the platform reads), the Elasticsearch or OpenSearch user and password (also when written in `elasticsearch:url`), and the Redis user and password (and the Sentinel ones with `redis:mode` set to `sentinel`). The values it looks for are `changeme` in any case, `guest` for RabbitMQ, `minioadmin` for the S3 keys (and `rustfsadmin` from 7.261223), `elastic` and `admin` for the search engine, and `default` for the Redis user; a default user name only counts with a default password. Not checked: the S3 keys with `minio:use_aws_role` (`s3:use_aws_role` from 7.261223), the search engine with `opensearch:region` or with `elasticsearch:api_key` (unless `elasticsearch:engine_client` is `opensearch`), and the fields a remote credentials provider fills (the S3 keys it returns are checked once resolved). `false` by default for now: the platform logs a warning naming the settings, never their values; a later version turns it on by default. When `true`, the start stops with `Default credentials are configured, change them to start the platform`."
     },
     {
       "key": "app:crypto:master_seed",
@@ -1622,6 +1622,19 @@
       ],
       "theme": "Basic parameters",
       "description": "Maximum number of files uploaded in a single request."
+    },
+    {
+      "key": "app:meta_ref_bulk:requests_per_second",
+      "env": "APP__META_REF_BULK__REQUESTS_PER_SECOND",
+      "type": "number",
+      "declared": true,
+      "read": true,
+      "files": [
+        "database/meta-ref-bulk.ts"
+      ],
+      "default": 10000,
+      "theme": "Technical customization",
+      "description": "Throttle, in documents per second, of each update or delete by query that a label merge runs on Elasticsearch, to limit its load on the cluster (default `10000`). Behind the `LABEL_MERGE` feature flag."
     },
     {
       "key": "app:node_identifier",
@@ -3604,165 +3617,6 @@
       "description": "Number of bulk requests sent in parallel by the migration that re-indexes the `targets` relationships of regions, countries and sectors."
     },
     {
-      "key": "minio:access_key",
-      "env": "MINIO__ACCESS_KEY",
-      "type": "string",
-      "declared": true,
-      "read": true,
-      "files": [
-        "database/raw-file-storage.ts"
-      ],
-      "default": "ChangeMe",
-      "theme": "S3 Bucket",
-      "description": "Access key for the S3 Service."
-    },
-    {
-      "key": "minio:bucket_name",
-      "env": "MINIO__BUCKET_NAME",
-      "type": "string",
-      "declared": true,
-      "read": true,
-      "files": [
-        "database/raw-file-storage.ts"
-      ],
-      "default": "opencti-bucket",
-      "theme": "S3 Bucket",
-      "description": "S3 bucket name. Useful to change if you use AWS."
-    },
-    {
-      "key": "minio:bucket_region",
-      "env": "MINIO__BUCKET_REGION",
-      "type": "string",
-      "declared": true,
-      "read": true,
-      "files": [
-        "database/raw-file-storage.ts"
-      ],
-      "default": "us-east-1",
-      "theme": "S3 Bucket",
-      "description": "Region of the S3 bucket if you are using AWS. This parameter value can be omitted if you use Silo as an S3 Bucket Service."
-    },
-    {
-      "key": "minio:disable_checksum_validation",
-      "env": "MINIO__DISABLE_CHECKSUM_VALIDATION",
-      "type": "boolean",
-      "declared": true,
-      "read": true,
-      "files": [
-        "database/raw-file-storage.ts"
-      ],
-      "default": false,
-      "theme": "S3 Bucket",
-      "description": "When `true`, the S3 client computes and validates checksums only when the operation requires them, instead of whenever supported. Enable it for S3-compatible storage that rejects the newer checksum headers of the AWS SDK."
-    },
-    {
-      "key": "minio:endpoint",
-      "env": "MINIO__ENDPOINT",
-      "type": "string",
-      "declared": true,
-      "read": true,
-      "files": [
-        "database/raw-file-storage.ts"
-      ],
-      "default": "localhost",
-      "theme": "S3 Bucket",
-      "description": "Hostname of the S3 Service. Example if you use AWS Bucket S3: __s3.us-east-1.amazonaws.com__ (if `minio:bucket_region` value is _us-east-1_). This parameter value can be omitted if you use Silo as an S3 Bucket Service."
-    },
-    {
-      "key": "minio:excluded_files",
-      "env": "MINIO__EXCLUDED_FILES",
-      "type": "list",
-      "declared": true,
-      "read": true,
-      "files": [
-        "database/file-storage.ts",
-        "database/raw-file-storage.ts"
-      ],
-      "default": [
-        ".DS_Store"
-      ],
-      "theme": "S3 Bucket",
-      "description": "File names (case-insensitive) hidden when the platform lists files from the bucket."
-    },
-    {
-      "key": "minio:port",
-      "env": "MINIO__PORT",
-      "type": "number",
-      "declared": true,
-      "read": true,
-      "files": [
-        "database/raw-file-storage.ts"
-      ],
-      "default": 9000,
-      "theme": "S3 Bucket",
-      "description": "Port of the S3 Service. For AWS Bucket S3 over HTTPS, this value can be changed (usually __443__)."
-    },
-    {
-      "key": "minio:secret_key",
-      "env": "MINIO__SECRET_KEY",
-      "type": "string",
-      "declared": true,
-      "read": true,
-      "files": [
-        "database/raw-file-storage.ts"
-      ],
-      "default": "ChangeMe",
-      "theme": "S3 Bucket",
-      "description": "Secret key for the S3 Service."
-    },
-    {
-      "key": "minio:session_token",
-      "env": "MINIO__SESSION_TOKEN",
-      "type": "string",
-      "declared": false,
-      "read": true,
-      "files": [
-        "database/raw-file-storage.ts"
-      ],
-      "theme": "S3 Bucket",
-      "description": "Session token sent with `minio:access_key` and `minio:secret_key`, for temporary credentials (AWS STS)."
-    },
-    {
-      "key": "minio:use_aws_logs",
-      "env": "MINIO__USE_AWS_LOGS",
-      "type": "boolean",
-      "declared": false,
-      "read": true,
-      "files": [
-        "database/raw-file-storage.ts"
-      ],
-      "default": false,
-      "theme": "S3 Bucket",
-      "description": "When `true`, the debug messages of the AWS S3 client are written to the application log at `info` level. Use it to diagnose bucket connection issues."
-    },
-    {
-      "key": "minio:use_aws_role",
-      "env": "MINIO__USE_AWS_ROLE",
-      "type": "boolean",
-      "declared": true,
-      "read": true,
-      "files": [
-        "config/default-credentials.ts",
-        "database/raw-file-storage.ts"
-      ],
-      "default": false,
-      "theme": "S3 Bucket",
-      "description": "Indicates whether to use AWS role auto credentials. When this parameter is configured, the `minio:access_key` and `minio:secret_key` parameters are not necessary."
-    },
-    {
-      "key": "minio:use_ssl",
-      "env": "MINIO__USE_SSL",
-      "type": "boolean",
-      "declared": true,
-      "read": true,
-      "files": [
-        "database/raw-file-storage.ts"
-      ],
-      "default": false,
-      "theme": "S3 Bucket",
-      "description": "Indicates whether the S3 Service has TLS enabled. For AWS Bucket S3 over HTTPS, this value could be `true`."
-    },
-    {
       "key": "no_proxy",
       "env": "NO_PROXY",
       "type": "string",
@@ -5106,6 +4960,118 @@
       "default": 100,
       "theme": "Engines, Schedules and Managers",
       "description": "Maximum number of explanations a rule records on one inferred entity or relationship; once reached, new explanations from that rule are not added. Limits the size of heavily inferred elements."
+    },
+    {
+      "key": "s3:access_key",
+      "env": "S3__ACCESS_KEY",
+      "type": "string",
+      "declared": true,
+      "read": false,
+      "files": [],
+      "default": "ChangeMe",
+      "theme": "S3 Bucket",
+      "description": "Access key of the S3 service, not used with `s3:use_aws_role`. The default-credential check of `app:credentials:secure_by_default` reports it too when it holds a default value (`changeme`, `minioadmin` or `rustfsadmin`) beside a default secret key. Former name `minio:access_key`, still read."
+    },
+    {
+      "key": "s3:bucket_name",
+      "env": "S3__BUCKET_NAME",
+      "type": "string",
+      "declared": true,
+      "read": false,
+      "files": [],
+      "default": "opencti-bucket",
+      "theme": "S3 Bucket",
+      "description": "Bucket of the platform, created at start when missing. Former name `minio:bucket_name`, still read."
+    },
+    {
+      "key": "s3:bucket_region",
+      "env": "S3__BUCKET_REGION",
+      "type": "string",
+      "declared": true,
+      "read": false,
+      "files": [],
+      "default": "us-east-1",
+      "theme": "S3 Bucket",
+      "description": "Region of the bucket on AWS, also the region of the role with `s3:use_aws_role`. Former name `minio:bucket_region`, still read."
+    },
+    {
+      "key": "s3:disable_checksum_validation",
+      "env": "S3__DISABLE_CHECKSUM_VALIDATION",
+      "type": "boolean",
+      "declared": true,
+      "read": false,
+      "files": [],
+      "default": false,
+      "theme": "S3 Bucket",
+      "description": "When `true`, the S3 client computes and validates checksums only when the operation requires them, instead of whenever supported. Enable it for S3-compatible storage that rejects the newer checksum headers of the AWS SDK. Former name `minio:disable_checksum_validation`, still read."
+    },
+    {
+      "key": "s3:endpoint",
+      "env": "S3__ENDPOINT",
+      "type": "string",
+      "declared": true,
+      "read": false,
+      "files": [],
+      "default": "localhost",
+      "theme": "S3 Bucket",
+      "description": "Host name of the S3 service, such as `s3.eu-west-3.amazonaws.com`; with `s3.amazonaws.com`, the AWS SDK chooses the endpoint of the region itself. From 7.261223, the `s3` section replaces `minio`: each `minio:` name (`MINIO__` variable) is still read, the first source that sets either name winning (environment, command line, configuration file, default.json), the `s3` name within one source, with a `[FILE STORAGE]` warning at start that names the keys and variables, never their values. xtm-docker still sets `MINIO__ENDPOINT=rustfs` and the other `MINIO__` variables, read through these former names."
+    },
+    {
+      "key": "s3:excluded_files",
+      "env": "S3__EXCLUDED_FILES",
+      "type": "list",
+      "declared": true,
+      "read": false,
+      "files": [],
+      "default": [
+        ".DS_Store"
+      ],
+      "theme": "S3 Bucket",
+      "description": "File names (case-insensitive) hidden when the platform lists files from the bucket. Former name `minio:excluded_files`, still read."
+    },
+    {
+      "key": "s3:port",
+      "env": "S3__PORT",
+      "type": "number",
+      "declared": true,
+      "read": false,
+      "files": [],
+      "default": 9000,
+      "theme": "S3 Bucket",
+      "description": "Port of the S3 service, such as `443` for AWS over HTTPS. Former name `minio:port`, still read."
+    },
+    {
+      "key": "s3:secret_key",
+      "env": "S3__SECRET_KEY",
+      "type": "string",
+      "declared": true,
+      "read": false,
+      "files": [],
+      "default": "ChangeMe",
+      "theme": "S3 Bucket",
+      "description": "Secret key of the S3 service, not used with `s3:use_aws_role`. The default-credential check of `app:credentials:secure_by_default` reports a secret key `changeme`, `minioadmin` or `rustfsadmin`, whatever its case, under the name in use (`s3` or `minio`); with a remote credentials provider, it checks the keys the provider returns. Former name `minio:secret_key`, still read."
+    },
+    {
+      "key": "s3:use_aws_role",
+      "env": "S3__USE_AWS_ROLE",
+      "type": "boolean",
+      "declared": true,
+      "read": false,
+      "files": [],
+      "default": false,
+      "theme": "S3 Bucket",
+      "description": "`true` to take the credentials from the AWS role of the host instead of `s3:access_key` and `s3:secret_key`. Former name `minio:use_aws_role`, still read."
+    },
+    {
+      "key": "s3:use_ssl",
+      "env": "S3__USE_SSL",
+      "type": "boolean",
+      "declared": true,
+      "read": false,
+      "files": [],
+      "default": false,
+      "theme": "S3 Bucket",
+      "description": "`true` to reach the S3 service over HTTPS. Former name `minio:use_ssl`, still read."
     },
     {
       "key": "safe_ejs:idle_pool_size",

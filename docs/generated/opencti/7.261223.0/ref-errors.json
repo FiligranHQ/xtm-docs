@@ -1,8 +1,8 @@
 {
   "name": "errors",
-  "version": "7.261215.0",
-  "source": "OpenCTI-Platform/opencti@15b5151 (opencti-platform/opencti-graphql/src/config/errors.ts and every call of its constructors)",
-  "intro": "The 1040 error messages OpenCTI 7.261215.0 can answer to a user or an API client, by the area of the code that raises them. The GraphQL answer carries the message, the error type in `extensions.code` and the data attached in `extensions.data`; `{name}` marks a part computed at run time. Listed: the 23 error types `ACCESS_REQUIRED`, `ALREADY_DELETED_ERROR`, `AUTH_FAILURE`, `AUTH_REQUIRED`, `BAD_USER_INPUT_ERROR`, `CLIENT_ABORT_ERROR`, `DATABASE_ERROR`, `DRAFT_LOCKED`, `FORBIDDEN_ACCESS`, `FUNCTIONAL_ERROR`, `LOCK_ERROR`, `LTS_REQUIRED_ACTIVATION`, `MISSING_REFERENCE_ERROR`, `OTP_REQUIRED`, `OTP_REQUIRED_ACTIVATION`, `PASSWORD_CHANGE_REQUIRED`, `PASSWORD_CHANGE_THROTTLED`, `PASSWORD_RESET_EXPIRED`, `PASSWORD_REUSED`, `RESOURCE_NOT_FOUND`, `UNSUPPORTED_ERROR`, `VALIDATION_ERROR`, `WORK_NOT_ALIVE`. Left out: the server failures the code classes as technical with a status 500 (`ComplexSearchError`, `ConfigurationError`, `DatabaseError`, `FilesystemError`, `InternalSubscriptionError`, `UnknownError`), the code of startup, migrations, background managers and inference rules (a few of their messages also answer the API, such as applying a rule or running a playbook on an entity), messages held entirely in a variable and developer guards (*unexpected*, *not implemented*, schema registration). Read the platform logs as [Troubleshooting](/deploy/operate/troubleshoot/) explains.",
+  "version": "7.261223.0",
+  "source": "OpenCTI-Platform/opencti@d508524 (opencti-platform/opencti-graphql/src/config/errors.ts and every call of its constructors)",
+  "intro": "The 1073 error messages OpenCTI 7.261223.0 can answer to a user or an API client, by the area of the code that raises them. The GraphQL answer carries the message, the error type in `extensions.code` and the data attached in `extensions.data`; `{name}` marks a part computed at run time. Listed: the 23 error types `ACCESS_REQUIRED`, `ALREADY_DELETED_ERROR`, `AUTH_FAILURE`, `AUTH_REQUIRED`, `BAD_USER_INPUT_ERROR`, `CLIENT_ABORT_ERROR`, `DATABASE_ERROR`, `DRAFT_LOCKED`, `FORBIDDEN_ACCESS`, `FUNCTIONAL_ERROR`, `LOCK_ERROR`, `LTS_REQUIRED_ACTIVATION`, `MISSING_REFERENCE_ERROR`, `OTP_REQUIRED`, `OTP_REQUIRED_ACTIVATION`, `PASSWORD_CHANGE_REQUIRED`, `PASSWORD_CHANGE_THROTTLED`, `PASSWORD_RESET_EXPIRED`, `PASSWORD_REUSED`, `RESOURCE_NOT_FOUND`, `UNSUPPORTED_ERROR`, `VALIDATION_ERROR`, `WORK_NOT_ALIVE`. Left out: the server failures the code classes as technical with a status 500 (`ComplexSearchError`, `ConfigurationError`, `DatabaseError`, `FilesystemError`, `InternalSubscriptionError`, `UnknownError`), the code of startup, migrations, background managers and inference rules (a few of their messages also answer the API, such as applying a rule or running a playbook on an entity), messages held entirely in a variable and developer guards (*unexpected*, *not implemented*, schema registration). Read the platform logs as [Troubleshooting](/deploy/operate/troubleshoot/) explains.",
   "filter": "Filter messages, error types and functions",
   "sections": [
     {
@@ -140,6 +140,15 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|Cannot access the entity",
+          "cells": [
+            "Cannot access the entity",
+            "`FUNCTIONAL_ERROR`",
+            "`loadVisibleEntity` (database/change-type-preview), `stixDomainObjectChangeTypePreviewRelations` (domain/change-type)",
+            "`id`"
+          ]
+        },
+        {
           "key": "UNSUPPORTED_ERROR|Cannot delete non draft imports in draft",
           "cells": [
             "Cannot delete non draft imports in draft",
@@ -225,8 +234,17 @@
           "cells": [
             "Execution timeout, too many concurrent call on the same entities",
             "`LOCK_ERROR`",
-            "`changeEntityType` (database/change-type), `loadDraftElement` (database/engine), `createRelationRaw` (database/middleware) and 18 more",
+            "`applyQueuedRules` (database/change-type), `changeEntityType` (database/change-type), `loadDraftElement` (database/engine) and 20 more",
             "`inputIds`, `participantIds`"
+          ]
+        },
+        {
+          "key": "FORBIDDEN_ACCESS|Feature is disabled",
+          "cells": [
+            "Feature is disabled",
+            "`FORBIDDEN_ACCESS`",
+            "`makeFeatureFlagDirectiveTransformer` (graphql/featureFlagDirective), `checkAttributesFamilyEnabled` (modules/entitySetting/entitySetting-attributes-file)",
+            "`flags`, `type`"
           ]
         },
         {
@@ -254,6 +272,15 @@
             "`FUNCTIONAL_ERROR`",
             "`csvFeedAddInputFromImport` (modules/ingestion/ingestion-csv-domain), `csvMapperAddInputFromImport` (modules/internal/csvMapper/csvMapper-domain), `jsonMapperImport` (modules/internal/jsonMapper/jsonMapper-domain)",
             "`reason`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|No input given for field patch",
+          "cells": [
+            "No input given for field patch",
+            "`FUNCTIONAL_ERROR`",
+            "`fieldPatchDataTableView` (modules/dataTableView/dataTableView-domain), `fieldPatchSavedFilter` (modules/savedFilter/savedFilter-domain)",
+            "`input`"
           ]
         },
         {
@@ -329,6 +356,15 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|Unknown entity type",
+          "cells": [
+            "Unknown entity type",
+            "`FUNCTIONAL_ERROR`",
+            "`getSchemaAttributes` (domain/attribute), `findDataTableAttributes` (modules/dataTableView/dataTableView-attributes)",
+            "`entityType`"
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|Unsupported markdown embedded image mime type",
           "cells": [
             "Unsupported markdown embedded image mime type",
@@ -351,7 +387,7 @@
           "cells": [
             "You are not allowed to do this.",
             "`FORBIDDEN_ACCESS`",
-            "`createRelationRaw` (database/middleware), `deleteRelationsByFromAndTo` (database/middleware), `internalCreateEntityRaw` (database/middleware) and 42 more",
+            "`createRelationRaw` (database/middleware), `deleteRelationsByFromAndTo` (database/middleware), `internalCreateEntityRaw` (database/middleware) and 43 more",
             ""
           ]
         },
@@ -445,6 +481,15 @@
             "`FUNCTIONAL_ERROR`",
             "`buildLocalMustFilter` (database/engine-query-builder)",
             "`key`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|A merge preview is only for entities of different types",
+          "cells": [
+            "A merge preview is only for entities of different types",
+            "`FUNCTIONAL_ERROR`",
+            "`previewMerge` (database/change-type-preview)",
+            "`type`"
           ]
         },
         {
@@ -560,7 +605,7 @@
           "cells": [
             "Cannot change the type of an entity in a draft",
             "`FUNCTIONAL_ERROR`",
-            "`checkChangeTypeExecution` (database/change-type)",
+            "`checkChangeTypeAllowed` (database/change-type)",
             ""
           ]
         },
@@ -570,7 +615,7 @@
             "Cannot change the type of an entity while a workflow transition is running",
             "`FUNCTIONAL_ERROR`",
             "`checkChangeType` (database/change-type)",
-            "`id`"
+            "`doc_code: CHANGE_TYPE_WORKFLOW_PENDING`, `id`"
           ]
         },
         {
@@ -688,6 +733,15 @@
             "`UNSUPPORTED_ERROR`",
             "`moveAllFilesFromEntityToAnother` (database/file-storage)",
             ""
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Cannot merge an entity into itself",
+          "cells": [
+            "Cannot merge an entity into itself",
+            "`FUNCTIONAL_ERROR`",
+            "`previewMerge` (database/change-type-preview)",
+            "`id`"
           ]
         },
         {
@@ -884,7 +938,7 @@
           "cells": [
             "Change of type is not enabled",
             "`FUNCTIONAL_ERROR`",
-            "`checkChangeTypeExecution` (database/change-type)",
+            "`checkChangeTypeAllowed` (database/change-type)",
             ""
           ]
         },
@@ -911,7 +965,7 @@
           "cells": [
             "Changing the type of an entity needs the merge permission",
             "`FORBIDDEN_ACCESS`",
-            "`checkChangeTypeExecution` (database/change-type)",
+            "`checkChangeTypeAllowed` (database/change-type)",
             ""
           ]
         },
@@ -1645,6 +1699,15 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|Types from different groups can't be merged",
+          "cells": [
+            "Types from different groups can't be merged",
+            "`FUNCTIONAL_ERROR`",
+            "`previewMerge` (database/change-type-preview)",
+            "`sourceType`, `targetType`"
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|Unable to create connector work",
           "cells": [
             "Unable to create connector work",
@@ -1868,6 +1931,33 @@
             "A change of type is requested with the changeType mutation",
             "`FUNCTIONAL_ERROR`",
             "`rejectChangeTypeAction` (domain/backgroundTask-common)",
+            ""
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|A label merge is a background task of scope Settings",
+          "cells": [
+            "A label merge is a background task of scope Settings",
+            "`FUNCTIONAL_ERROR`",
+            "`checkActionValidity` (domain/backgroundTask-common)",
+            ""
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|A label merge is requested with the labelsMerge mutation",
+          "cells": [
+            "A label merge is requested with the labelsMerge mutation",
+            "`FUNCTIONAL_ERROR`",
+            "`rejectLabelMergeAction` (domain/backgroundTask-common)",
+            ""
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|A label merge keeps one label and merges others, alone in its task",
+          "cells": [
+            "A label merge keeps one label and merges others, alone in its task",
+            "`FUNCTIONAL_ERROR`",
+            "`checkActionValidity` (domain/backgroundTask-common)",
             ""
           ]
         },
@@ -2961,15 +3051,6 @@
           ]
         },
         {
-          "key": "FUNCTIONAL_ERROR|Unknown entity type",
-          "cells": [
-            "Unknown entity type",
-            "`FUNCTIONAL_ERROR`",
-            "`getSchemaAttributes` (domain/attribute)",
-            "`entityType`"
-          ]
-        },
-        {
           "key": "FORBIDDEN_ACCESS|You are not allowed to create kill chain phases.",
           "cells": [
             "You are not allowed to create kill chain phases.",
@@ -3041,15 +3122,6 @@
             "`VALIDATION_ERROR`",
             "`willSendResponse` (graphql/loggerPlugin)",
             "`field`, `source`"
-          ]
-        },
-        {
-          "key": "FORBIDDEN_ACCESS|Feature is disabled",
-          "cells": [
-            "Feature is disabled",
-            "`FORBIDDEN_ACCESS`",
-            "`makeFeatureFlagDirectiveTransformer` (graphql/featureFlagDirective)",
-            "`flags`"
           ]
         },
         {
@@ -4874,6 +4946,80 @@
       ]
     },
     {
+      "title": "modules/dataTableView",
+      "columns": [
+        "Message",
+        "Error type",
+        "Raised by",
+        "Data attached"
+      ],
+      "rows": [
+        {
+          "key": "FUNCTIONAL_ERROR|Table view cannot be found",
+          "cells": [
+            "Table view cannot be found",
+            "`FUNCTIONAL_ERROR`",
+            "`fieldPatchDataTableView` (modules/dataTableView/dataTableView-domain)",
+            "`id`"
+          ]
+        },
+        {
+          "key": "VALIDATION_ERROR|The table view is not valid: {reason}",
+          "cells": [
+            "The table view is not valid: {reason}",
+            "`VALIDATION_ERROR`",
+            "`invalid` (modules/dataTableView/dataTableView-domain)",
+            "`field`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|This attribute of a table view cannot be updated",
+          "cells": [
+            "This attribute of a table view cannot be updated",
+            "`FUNCTIONAL_ERROR`",
+            "`validatePatch` (modules/dataTableView/dataTableView-domain)",
+            "`key`"
+          ]
+        },
+        {
+          "key": "VALIDATION_ERROR|Too many attributes",
+          "cells": [
+            "Too many attributes",
+            "`VALIDATION_ERROR`",
+            "`findDataTableAttributeValues` (modules/dataTableView/dataTableView-attributes)",
+            "`field: attributes`, `max`"
+          ]
+        },
+        {
+          "key": "VALIDATION_ERROR|Too many rows",
+          "cells": [
+            "Too many rows",
+            "`VALIDATION_ERROR`",
+            "`findDataTableAttributeValues` (modules/dataTableView/dataTableView-attributes)",
+            "`field: ids`, `max`"
+          ]
+        },
+        {
+          "key": "FORBIDDEN_ACCESS|You do not have the permission to {action} this table view",
+          "cells": [
+            "You do not have the permission to {action} this table view",
+            "`FORBIDDEN_ACCESS`",
+            "`assertCanManage` (modules/dataTableView/dataTableView-domain)",
+            ""
+          ]
+        },
+        {
+          "key": "FORBIDDEN_ACCESS|You do not have the permission to delete this table view",
+          "cells": [
+            "You do not have the permission to delete this table view",
+            "`FORBIDDEN_ACCESS`",
+            "`deleteDataTableView` (modules/dataTableView/dataTableView-domain)",
+            ""
+          ]
+        }
+      ]
+    },
+    {
       "title": "modules/decayRule",
       "columns": [
         "Message",
@@ -5145,8 +5291,17 @@
           "cells": [
             "Draft workspace cannot be validated in this state",
             "`FUNCTIONAL_ERROR`",
-            "`validateDraftWorkspace` (modules/draftWorkspace/draftWorkspace-domain)",
+            "`publishDraftWorkspace` (modules/draftWorkspace/draftWorkspace-domain)",
             "`draftId`, `status`"
+          ]
+        },
+        {
+          "key": "FORBIDDEN_ACCESS|The draft status can only change by validating the draft",
+          "cells": [
+            "The draft status can only change by validating the draft",
+            "`FORBIDDEN_ACCESS`",
+            "`draftWorkspaceEditField` (modules/draftWorkspace/draftWorkspace-domain)",
+            ""
           ]
         },
         {
@@ -5155,6 +5310,15 @@
             "The workflow status of a draft can only be changed through a workflow transition",
             "`FUNCTIONAL_ERROR`",
             "`draftWorkspaceEditField` (modules/draftWorkspace/draftWorkspace-domain)",
+            "`draftId`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|This draft must be approved through the draft workflow",
+          "cells": [
+            "This draft must be approved through the draft workflow",
+            "`FUNCTIONAL_ERROR`",
+            "`validateDraftWorkspace` (modules/draftWorkspace/draftWorkspace-domain)",
             "`draftId`"
           ]
         },
@@ -5208,12 +5372,57 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|Entity type without attribute settings",
+          "cells": [
+            "Entity type without attribute settings",
+            "`FUNCTIONAL_ERROR`",
+            "`loadAttributesSetting` (modules/entitySetting/entitySetting-attributes-file)",
+            "`target_type`"
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|It should have at least one member with admin access",
           "cells": [
             "It should have at least one member with admin access",
             "`FUNCTIONAL_ERROR`",
-            "`entitySettingEditField` (modules/entitySetting/entitySetting-domain)",
+            "`checkDefaultAuthorizedMembers` (modules/entitySetting/entitySetting-domain)",
             ""
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The file holds the attribute settings of another entity type: {fileType}",
+          "cells": [
+            "The file holds the attribute settings of another entity type: {fileType}",
+            "`FUNCTIONAL_ERROR`",
+            "`importAttributesConfigurationFile` (modules/entitySetting/entitySetting-attributes-file)",
+            "`target_type`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The file is not a valid JSON file",
+          "cells": [
+            "The file is not a valid JSON file",
+            "`FUNCTIONAL_ERROR`",
+            "`readAttributesFile` (modules/entitySetting/entitySetting-attributes-file)",
+            ""
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The file is not an attribute settings export",
+          "cells": [
+            "The file is not an attribute settings export",
+            "`FUNCTIONAL_ERROR`",
+            "`readAttributesFile` (modules/entitySetting/entitySetting-attributes-file)",
+            "`reason`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The file is too large",
+          "cells": [
+            "The file is too large",
+            "`FUNCTIONAL_ERROR`",
+            "`readAttributesFile` (modules/entitySetting/entitySetting-attributes-file)",
+            "`limit`"
           ]
         },
         {
@@ -6398,6 +6607,89 @@
       ]
     },
     {
+      "title": "modules/label",
+      "columns": [
+        "Message",
+        "Error type",
+        "Raised by",
+        "Data attached"
+      ],
+      "rows": [
+        {
+          "key": "FUNCTIONAL_ERROR|A merge is in progress",
+          "cells": [
+            "A merge is in progress",
+            "`FUNCTIONAL_ERROR`",
+            "`checkLabelsNotMerging` (modules/label/label-merge-guard), `checkNoRunningLabelMerge` (modules/label/label-merge)",
+            "`labelIds`, `taskId`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|A merge takes 2 to 5 labels",
+          "cells": [
+            "A merge takes 2 to 5 labels",
+            "`FUNCTIONAL_ERROR`",
+            "`loadLabelsToMerge` (modules/label/label-merge)",
+            "`count`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|A previous merge into this label is not finished: merge its labels again first",
+          "cells": [
+            "A previous merge into this label is not finished: merge its labels again first",
+            "`FUNCTIONAL_ERROR`",
+            "`executeLabelMerge` (modules/label/label-merge)",
+            "`sourceIds`, `targetId`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Cannot access all the labels to merge",
+          "cells": [
+            "Cannot access all the labels to merge",
+            "`FUNCTIONAL_ERROR`",
+            "`mergeAsLabelMerge` (modules/label/label-merge)",
+            "`sourceIds`, `targetId`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Cannot find all the labels to merge",
+          "cells": [
+            "Cannot find all the labels to merge",
+            "`FUNCTIONAL_ERROR`",
+            "`loadLabelsToMerge` (modules/label/label-merge)",
+            "`ids`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Cannot find the label to keep",
+          "cells": [
+            "Cannot find the label to keep",
+            "`FUNCTIONAL_ERROR`",
+            "`executeLabelMerge` (modules/label/label-merge)",
+            "`targetId`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Labels cannot be merged in a draft",
+          "cells": [
+            "Labels cannot be merged in a draft",
+            "`FUNCTIONAL_ERROR`",
+            "`loadLabelsToMerge` (modules/label/label-merge), `mergeAsLabelMerge` (modules/label/label-merge)",
+            ""
+          ]
+        },
+        {
+          "key": "FORBIDDEN_ACCESS|You are not allowed to merge labels.",
+          "cells": [
+            "You are not allowed to merge labels.",
+            "`FORBIDDEN_ACCESS`",
+            "`mergeAsLabelMerge` (modules/label/label-merge)",
+            "`capability`"
+          ]
+        }
+      ]
+    },
+    {
       "title": "modules/metrics",
       "columns": [
         "Message",
@@ -7289,20 +7581,20 @@
           ]
         },
         {
-          "key": "FUNCTIONAL_ERROR|No input given for field patch",
-          "cells": [
-            "No input given for field patch",
-            "`FUNCTIONAL_ERROR`",
-            "`fieldPatchSavedFilter` (modules/savedFilter/savedFilter-domain)",
-            "`input`"
-          ]
-        },
-        {
           "key": "FUNCTIONAL_ERROR|Saved filter cannot be found",
           "cells": [
             "Saved filter cannot be found",
             "`FUNCTIONAL_ERROR`",
             "`fieldPatchSavedFilter` (modules/savedFilter/savedFilter-domain)",
+            "`id`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|Saved filter has invalid filters",
+          "cells": [
+            "Saved filter has invalid filters",
+            "`FUNCTIONAL_ERROR`",
+            "`exportSavedFilter` (modules/savedFilter/savedFilter-export)",
             "`id`"
           ]
         },
@@ -7830,6 +8122,15 @@
           ]
         },
         {
+          "key": "VALIDATION_ERROR|The view preferences are not valid: {reason}",
+          "cells": [
+            "The view preferences are not valid: {reason}",
+            "`VALIDATION_ERROR`",
+            "`invalid` (modules/user/user-viewPreferences)",
+            "`field: datatable_view_preferences`"
+          ]
+        },
+        {
           "key": "PASSWORD_REUSED|This password has already been used recently. Please choose a different one.",
           "cells": [
             "This password has already been used recently. Please choose a different one.",
@@ -8268,6 +8569,15 @@
           ]
         },
         {
+          "key": "FUNCTIONAL_ERROR|Another workflow already has this name",
+          "cells": [
+            "Another workflow already has this name",
+            "`FUNCTIONAL_ERROR`",
+            "`assertNoWorkflowNameConflict` (modules/workflow/domain/workflow-domain)",
+            "`entityType`, `name`, `scope`"
+          ]
+        },
+        {
           "key": "FUNCTIONAL_ERROR|Approved and Declined can only be reached or left through the workflow",
           "cells": [
             "Approved and Declined can only be reached or left through the workflow",
@@ -8616,6 +8926,15 @@
             "`FUNCTIONAL_ERROR`",
             "`clearWorkflowPendingState` (modules/workflow/domain/workflow-domain)",
             "`entityIds`"
+          ]
+        },
+        {
+          "key": "FUNCTIONAL_ERROR|The published workflow cannot be read",
+          "cells": [
+            "The published workflow cannot be read",
+            "`FUNCTIONAL_ERROR`",
+            "`exportConfigPresetWorkflow` (modules/workflow/workflow-export)",
+            "`scope`, `target_type`"
           ]
         },
         {

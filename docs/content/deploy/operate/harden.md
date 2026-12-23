@@ -488,6 +488,15 @@ Set it to `true` to refuse introspection even with the playground on. This key, 
 
 OpenCTI protects potentially malicious files, the artifacts, with a password: it opens with it the ZIP archives you import, and puts a file you download as an artifact in an encrypted ZIP archive. The password is `app:artifact_zip_password`, `infected` by default, the usual value for malware samples. Change it if your policy requires another one.
 
+:::only{opencti=">=7.261223"}
+### Tools in the OpenCTI image
+
+The `opencti/platform` image that xtm-docker runs holds Node.js, to run OpenCTI, and Python with the libraries OpenCTI checks and builds indicator patterns with: `parsuricata`, `yara-python`, `pysigma`, `eql`, `stix2` and `stix2-patterns`. It holds no package manager of Node.js: `npm`, `npx`, `corepack` and `yarn` are removed, so nothing in the container can download and run Node.js packages with them. It no longer holds `pycti`, the Python client of OpenCTI, either.
+
+- A Dockerfile that builds on `opencti/platform` and runs `npm` or `yarn` fails on this image.
+- A script that imports `pycti` no longer runs inside the `opencti` container. Run it in a container of its own, as the connectors and the worker run, with the `pycti` version of your platform.
+:::
+
 ## Tighten OpenAEV
 
 The settings below are keys of the OpenAEV configuration. Each one has an environment variable: the key in capitals, with `_` for each dot, such as `OPENAEV_RATELIMIT_ENABLED` for `openaev.ratelimit.enabled`. Set them on the `openaev` service:

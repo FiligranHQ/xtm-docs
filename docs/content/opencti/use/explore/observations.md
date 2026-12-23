@@ -25,7 +25,7 @@ The page of an IP address, a domain, a URL or a hash tells you in one screen how
 1. Paste the value into the search bar and open the observable, or open :menu[Observations > Observables], filter on **Entity type** and search the value.
 2. On **Overview**, read **Score** in **Basic information**: from 0 to 100, how malicious the sources consider the value. A value with no score and no link to a threat is not necessarily malicious: it can be one of your own servers.
 3. Read **Indicators composed with this observable**: the detection rules built on this value. When the list is empty, nothing is ready to push to your detection tools for it yet.
-4. Read **Latest created relationships**: the threats, infrastructures and other values it is linked to, such as the IP address a domain resolves to. **Latest containers about the object** lists the last reports, cases and observed data that hold it.
+4. Read **Latest created relationships**: the threats, infrastructures and other values it is linked to, such as the IP address a domain resolves to. **Latest containers about the object** lists the last eight reports, groupings, cases, tasks and observed data that hold it.
 5. For the full picture, open **Knowledge**: **Nested objects** lists the objects inside the value, such as the sender of an email message, and **Relations** lists its relationships, up to the first 200, with their **Confidence level**. **Analyses** lists every report and case that contains it, and **Sightings** where your security tools saw it.
 :::
 
@@ -62,12 +62,31 @@ The new indicator follows the decay rules of your platform and reaches the detec
 
 A sighting records that a value or an indicator was seen in a place you protect, with how many times and when. It is how OpenCTI answers "did this hit us?" later.
 
-:::steps
+::::steps
 1. On the observable or the indicator, open **Sightings** and click **Create Sighting**. The **Create a sighting** panel opens.
-2. Pick where it was seen: an organization, a sector, a location, a system or an individual.
+2. Pick where it was seen.
+
+   :::only{opencti="<7.261223"}
+   The panel lists organizations, sectors, locations, systems and individuals.
+   :::
+
+   :::only{opencti=">=7.261223"}
+   The panel lists organizations, sectors, locations, systems, individuals and security platforms. Pick a security platform, such as your EDR or your email gateway, to record which of your tools caught it. From an artifact, the list has no security platforms.
+   :::
+
 3. Fill **Count**, the number of times it was seen, and the **First seen** and **Last seen** dates. Leave **False positive** off unless the activity turned out to be legitimate.
 4. Click **Create**. The sighting shows in :menu[Events > Sightings] and on the page of the place it was seen.
+::::
+
+::::only{opencti=">=7.261223"}
+On the **Sightings** tab of the observable, a sighting at a security platform reads **Security platform** under **Entity type**. The security platform, in :menu[Entities > Security platforms], lists it on its own **Sightings** tab, where **Create Sighting** starts from the tool: you then pick what it caught, as from any other place.
+
+::screenshot{id=opencti-observations-sighting-security-platform alt="The Sightings tab of the domain booking-velvetharbor.example: one true positive sighting, seen 3 times at Meridian email gateway, of entity type Security platform, on January 8, 2026."}
+
+:::example[Record what the mail gateway quarantined]
+On the evening of January 8, 2026, the email gateway of Grand Meridian Hotels quarantined three booking requests with a link to `booking-velvetharbor.example`. Open the domain, then **Sightings**, and click **Create Sighting**. Search `Meridian` in the panel and click the security platform **Meridian email gateway**. Set **Count** to `3` and both dates to January 8, 2026, and click **Create**. The sighting shows on the **Sightings** tab of the domain and of Meridian email gateway: the next analyst who checks the domain sees which of your tools caught it, and when.
 :::
+::::
 
 A sighting can also start from the place it was seen. On the **Sightings** tab of an organization, a sector, a location, a system or an individual, **Create Sighting** opens the same panel. It lists what can be seen there, the latest created first: threat actors, intrusion sets, campaigns, malware, tools, vulnerabilities, indicators and observables. Search the value to find an older one.
 
@@ -105,10 +124,10 @@ A sample can harm the computer that opens it. Prefer **Encrypted archive**. The 
 The file is also listed under **Uploaded files** in the **Data** tab of the artifact. A click on its line does nothing there, and OpenCTI never opens it in the browser: **Download this file** and **Open in a new tab** both make you choose between **Encrypted archive** and **Raw file**. See [Data](/opencti/use/explore/#data).
 :::
 
-To add a sample, click **Create Artifact** in :menu[Observations > Artifacts] and upload the file. OpenCTI computes its hashes. A ZIP archive is unpacked and its first file becomes the artifact, so you can upload a sample in an archive protected with the platform archive password; Office documents are kept as they are.
+To add a sample, click **Create Artifact** in :menu[Observations > Artifacts] and upload the file. OpenCTI computes its hashes. A ZIP archive is unpacked and its first file becomes the artifact, so you can upload a sample in an archive protected with the platform archive password. When OpenCTI cannot recognize the type of that file, such as a script or a text file, or when it cannot open the archive, the archive itself becomes the artifact. Office documents are kept as they are.
 
 :::only{opencti=">=7.261030"}
-An archive whose content exceeds 100 MB is not unpacked: it is imported as is. Administrators change this limit with `app:artifact_zip_max_extracted_size` (`APP__ARTIFACT_ZIP_MAX_EXTRACTED_SIZE`, in bytes): see the [configuration reference](/reference/opencti/configuration/#functional-customization).
+An archive whose first file exceeds 100 MB once extracted is not unpacked: it is imported as is. Administrators change this limit with `app:artifact_zip_max_extracted_size` (`APP__ARTIFACT_ZIP_MAX_EXTRACTED_SIZE`, in bytes): see the [configuration reference](/reference/opencti/configuration/#functional-customization).
 :::
 
 :::only{opencti=">=7.260811"}

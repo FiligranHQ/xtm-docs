@@ -29,6 +29,10 @@ Connectors bring intelligence into OpenCTI from vendors, open source projects an
 **Create knowledge via Form Intake** also shows the forms and lets you fill them in, without **Create / Update knowledge**.
 :::
 
+:::only{opencti=">=7.261223"}
+A form opens on a page of its own, outside :menu[Integrations]: **Create / Update knowledge** or **Create knowledge via Form Intake** is enough to fill it in, even without access to the integrations. Listing the forms in the **Deployed** tab still needs one of the capabilities that open :menu[Integrations], such as **Access connectors** or **Access ingestion**. See [Collect knowledge with forms](/opencti/use/ingest/forms/).
+:::
+
 With an Enterprise Edition license but no XTM Composer registered, a banner, which you can dismiss, says that deploying requires the **Integration Manager**, and the deployment form is read-only. Without an Enterprise Edition license, **Deploy** carries the Enterprise Edition badge.
 
 ## What each kind of connector does
@@ -67,7 +71,7 @@ Each connector writes as one account, usually a service account. That account's 
 The **Deployment** filter separates the connectors XTM Composer can deploy, **Managed**, from those an administrator runs by hand, **Manual**. Only managed connectors show **Deploy**.
 :::
 
-**Sort by** orders the catalog by **Name (A-Z)**, **Most deployed** or **Verified first**. The view buttons switch between cards and lines. A count next to **Deploy** shows how many instances XTM Composer already runs; connectors started by hand are not counted.
+**Sort by** orders the catalog by **Name (A-Z)**, **Most deployed** or **Verified first**. The view buttons switch between cards and lines. A count next to **Deploy** shows how many instances were deployed with XTM Composer, started or stopped; connectors started by hand are not counted.
 
 :::only{opencti=">=7.261210"}
 A connector whose catalog entry says it reports its errors to OpenCTI shows an icon with the tooltip **This connector reports its errors to OpenCTI**. When it meets an error, its health gives the error's code and message: see [Spot an integration that stops working](#spot-an-integration-that-stops-working). Once XTM Composer deploys it, the **Deployed** tab shows the same icon on its card and its line.
@@ -169,6 +173,10 @@ The health shows in three places:
 - On each integration: a strip at the top of its card gives the first problem and leads to **Review**. In the lines view, the **Health status** column shows **Critical** or **Degraded**; hover over it to see since when, and every problem. The **Health status** filter on the left keeps the integrations in either state.
 - On the page of the connector, the feed or the synchronizer: a banner, such as "This connector is not working since" and the date, lists its problems. When there are several, the first one shows and a button unfolds the others.
 
+:::only{opencti=">=7.261223"}
+On a health banner with several problems, **Show more**, followed by the number of hidden problems in brackets, unfolds them; **Show less** folds them again.
+:::
+
 ::screenshot{id=opencti-ingest-connectors-health alt="On the page of the Hospitality threat feed connector, a red banner says the connector is not working, with No heartbeat received, and an orange one says it is degraded, with User is not a service account."}
 
 When a health stays critical, degraded or back to normal for the notification delay, 5 minutes by default, the platform records an `ingestion_health` event in the activity log. An administrator can receive these events by email through an [activity trigger](/opencti/configure/activity/triggers/) that uses the **Ingestion health default mailer** notifier. The [ingestion health manager](/opencti/concepts/architecture/#the-ingestion-health-manager) explains how the checks run.
@@ -205,7 +213,7 @@ A connector deployed with XTM Composer also shows **About this connector**: its 
 
 A connector keeps a **State**: a small record it saves after each run, such as the date of the last object it imported. At its next run, it reads the state and fetches only what is newer. **Details** shows the state and what follows from it:
 
-- **Last run**, read from the state when the connector saves it there, as **Last run (from State)**.
+- **Last run**, the time the connector reports for its last run. When it does not report one, the page reads it from the state, as **Last run (from State)**.
 - **Next run**, or **External schedule** when another tool starts the connector.
 - **Server capacity**: the size of the messages waiting in the connector's queue, against the limit it accepts. Above the limit, the connector shows **Buffering** and waits for the workers before it fetches more.
 - For a connector deployed with XTM Composer: its **Instance name** and, while it runs, its **Uptime**.
@@ -253,7 +261,7 @@ A connector deployed with XTM Composer also has a **Logs** tab with its recent o
 XTM Composer adds its own lines, which start with `[XTM Composer]`, so that a crash stays visible after the connector restarts:
 
 - When the container restarted, or ended with an error, a line at the end says how the previous run ended, such as `[XTM Composer] The previous container ended: reason OOMKilled, exit code 137, at 2026-01-12T03:14:08Z`. `OOMKilled` means the connector ran out of memory: ask the administrator to give it more. On Docker, Podman and Portainer, the line shows only while the container is not running; on Docker Swarm, never.
-- On Kubernetes, when the pod was replaced, for example after you update its options, the tab first shows up to 50 lines of the previous pod, under `[XTM Composer] Last lines of the previous pod:`, then those of the current one, under `[XTM Composer] Logs of the current pod:`. XTM Composer keeps these lines in memory: after it restarts, the tab shows the current pod only. When the container restarted inside its pod, the lines come from its previous run, under `container`. On Docker and Podman, a container XTM Composer recreates starts without them; Docker Swarm and Portainer never show them.
+- On Kubernetes, when the pod was replaced, for example after you update its options, the tab first shows up to 50 lines of the previous pod, under `[XTM Composer] Last lines of the previous pod:`, then those of the current one, under `[XTM Composer] Logs of the current pod:`. XTM Composer keeps these lines in memory: after it restarts, the tab shows the current pod only. When the container restarted inside its pod, the lines come from its previous run, under `container`. On Docker and Podman, a container XTM Composer recreates after you update its options starts without them. When someone removes the container outside XTM Composer, XTM Composer deploys it again, and the tab shows up to 50 lines of the removed one, under `[XTM Composer] Last lines of the previous container:`, until XTM Composer restarts. Docker Swarm and Portainer never show them.
 
 ## Act on a connector
 

@@ -10,7 +10,7 @@ owner: docs-opencti
 last_reviewed: 2026-11-01
 ---
 
-Your profile holds what you decide for yourself in OpenCTI: how the platform speaks and shows dates, how you hear about the work assigned to you, how your account is protected, and the API tokens your scripts and tools use to work as you. Nothing you set here changes what other users see. This page walks through each card of the profile, from your identity to the XTM One MCP server, and links to the pages that explain more.
+Your profile holds what you decide for yourself in OpenCTI: how the platform speaks and shows dates, how you hear about the work assigned to you, how your account is protected, and the API tokens your scripts and tools use to work as you. Your preferences change the interface for you only. Your name is the exception: other users see it, for example in the assignees and participants of a report or in the history of an object. This page walks through each card of the profile, from your identity to the XTM One MCP server, and links to the pages that explain more.
 
 ## Before you start
 
@@ -37,6 +37,10 @@ The **Profile** card holds who you are on the platform:
 - **Firstname**, **Lastname** and **Description**: free information about you.
 
 If you log in through single sign-on, the heading of the card says **external**. Your name and email address come from your identity provider: you cannot change them here, and the profile has no password to change.
+
+:::only{opencti=">=7.261223"}
+Each single sign-on login copies your name, first name and last name from your identity provider, and the **Profile** card shows them as soon as you are logged in. A **Firstname** or **Lastname** you type here lasts until your next login, and a provider that sends no name gives you your email address as **Name**.
+:::
 
 ## Set how the platform looks and reads
 
@@ -197,7 +201,7 @@ A token starts with `flgrn_octi_tkn_`. The list shows only its last four charact
 The list of the **API access** card follows the life of each token:
 
 - **Last Used** gives the last time a script used the token, or **Never used**. The date is updated about once a minute, not on every call.
-- **Expires At** gives its expiry date, or **Unlimited**. Seven days before that date, it shows **Expires soon**; after it, **Expired**, and OpenCTI refuses the token.
+- **Expires At** gives its expiry date, or **Unlimited**. Seven days before that date, it shows **Expires soon**. OpenCTI refuses the token from that date on, and the list shows **Expired** a day later.
 - **Revoke**, the icon at the end of the line, stops the token at once. Confirm with **Revoke** in the **Revoke API Token** dialog. A script that still uses it is refused at its next call.
 
 To renew a token before it expires, generate a new one, put it in the script, check that **Last Used** moves on the new token, then revoke the old one. Your tokens also stop working when your account is disabled, or when your roles lose **Allow token usage**. With an Enterprise Edition license, each token generated or revoked is recorded in the [activity log](/opencti/configure/activity/).

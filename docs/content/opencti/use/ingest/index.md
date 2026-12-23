@@ -50,7 +50,7 @@ These rules explain most of what you see:
 1. **Data appears after a delay.** A bundle waits in its queue until a worker is free. On a busy platform, data can take a while between the fetch and its display.
 2. **Data is written as a user.** Each connector and feed writes as one account: its service account, or the **User responsible for data creation**. That account's confidence level, markings and capabilities decide what the import can create or update, and it appears as the creator of the data.
 3. **Built-in feeds poll on a cycle.** The ingestion manager checks the running feeds every 30 seconds by default. A feed fetches when its **Schedule period** has passed, and RSS and CSV feeds wait at least 5 minutes between two fetches.
-4. **A busy feed waits for its queue.** While its queue still holds bundles, a feed does not fetch new data. Its status shows that it is buffering.
+4. **A busy feed waits for its queue.** While its queue still holds bundles, a feed does not fetch new data: it skips its runs until the workers have emptied the queue.
 5. **A feed remembers where it stopped.** Each feed keeps a state, such as the date of the last item or a pagination cursor, so the next run fetches only new data. **Reset state** starts again from the beginning.
 6. **A new feed is stopped.** Nothing is fetched or accepted until you start it.
 
@@ -66,14 +66,14 @@ Connectors and feeds share one screen, :menu[Integrations], with two tabs:
 
 ::screenshot{id=opencti-ingest-integrations-available alt="The Available tab of Integrations shows the Built-in ingestion cards, each with a Create button, above the connector cards of the catalog."}
 
-Click a feed in the **Deployed** tab to open its page. It shows the feed's configuration and its activity: the bundles in queue, the last and next run, and the current state, then each import with its errors.
+Click a feed in the **Deployed** tab to open its page. It shows the feed's configuration and its activity, such as the last and next run of a feed that polls, its current state, or the bundles in queue of an OpenCTI stream. The page of an RSS, TAXII, CSV or JSON feed also lists each import with its errors, for people with **Access connectors**. A form in the **Deployed** tab opens the form itself, to fill it in: see [Create knowledge with forms](/opencti/use/ingest/forms/).
 
 :::only{opencti=">=7.261210"}
 Creating a feed in :menu[Integrations] opens the new feed's page, where you start it. This holds for a feed created with a **Create** button, from a configuration file you import, or from a configuration deployed from the XTM Hub. Cancelling a deployment from the XTM Hub opens the **Deployed** tab, filtered on the kind of feed. A new form opens on its page only for people who can fill in forms: someone who only manages ingestion stays on the **Available** tab.
 :::
 
 :::only{opencti=">=7.261030"}
-The page has three tabs: **Overview**, **Works**, which lists each import with its errors, and **Logs**, which lists the recent fetches and their outcome. An OpenCTI stream has no **Works** tab.
+The page has three tabs: **Overview**, **Works**, which lists each import with its errors and needs **Access connectors**, and **Logs**, which lists the recent fetches and their outcome. An OpenCTI stream has no **Works** tab, and a TAXII Push collection's page has no tabs.
 :::
 ::::
 

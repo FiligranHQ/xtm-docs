@@ -201,6 +201,10 @@ In sentinel mode, OpenCTI asks the Sentinels listed in `REDIS__HOSTNAMES` for th
 | `REDIS__SENTINEL_UPDATE_SENTINELS` | `true` | `false` to use only the Sentinels of `REDIS__HOSTNAMES`, when the addresses the Sentinels announce are not reachable from OpenCTI |
 | `REDIS__SENTINEL_TLS` | `false` | See the warning below |
 
+:::only{opencti=">=7.261223"}
+Right after a failover, a connection of OpenCTI can still reach the former master, now a replica, which refuses every write with a `READONLY` error. With `REDIS__SENTINEL_ROLE=master`, OpenCTI then reconnects, asks the Sentinels for the new master, and sends the refused command again to it. With `slave`, OpenCTI does not reconnect on a `READONLY` error, which the replica it reads from returns to every write.
+:::
+
 :::warning
 In sentinel mode, OpenCTI passes no TLS settings to its Redis client: `REDIS__USE_SSL`, `REDIS__CA` and `REDIS__SENTINEL_TLS` do not encrypt the connections to the Sentinels or to the master. Keep them on a private network, or use single or cluster mode for TLS.
 :::
@@ -320,10 +324,46 @@ All settings of OpenCTI: [RabbitMQ](/reference/opencti/configuration/#rabbitmq).
 
 ## S3 object storage
 
-OpenCTI, OpenAEV, OpenCRQ and XTM One store their files in S3. The bundled `rustfs` service runs RustFS, an S3-compatible server, with the credentials `S3_ACCESS_KEY` and `S3_SECRET_KEY` of `.env`. Each platform uses its own bucket. The variables of OpenCTI keep the name of MinIO, which the products used first. OpenAEV names its own `OPENAEV_S3_*`, and still reads their former `MINIO_*` names. xtm-docker sets the MinIO names of both platforms to `rustfs` and to the same credentials.
+OpenCTI, OpenAEV, OpenCRQ and XTM One store their files in S3. The bundled `rustfs` service runs RustFS, an S3-compatible server, with the credentials `S3_ACCESS_KEY` and `S3_SECRET_KEY` of `.env`. Each platform uses its own bucket.
 
-::::tabs
-:::tab[OpenCTI]
+:::only{opencti=">=7.261223"}
+OpenCTI names its settings `S3__*`, and OpenAEV `OPENAEV_S3_*`. Both still read their former names, after MinIO, which the products used first: `MINIO__*` for OpenCTI, `MINIO_*` for OpenAEV. xtm-docker sets the former names of both platforms to `rustfs` and to the same credentials.
+:::
+
+:::only{opencti="<7.261223"}
+The variables of OpenCTI keep the name of MinIO, which the products used first. OpenAEV names its own `OPENAEV_S3_*`, and still reads their former `MINIO_*` names. xtm-docker sets the MinIO names of both platforms to `rustfs` and to the same credentials.
+:::
+
+:::::tabs
+::::tab[OpenCTI]
+:::only{opencti=">=7.261223"}
+| Variable | Default | Set it to |
+| --- | --- | --- |
+| `S3__ENDPOINT`, `S3__PORT` | `localhost`, `9000` | Your S3 service, such as `s3.eu-west-3.amazonaws.com` and `443` for AWS. With `s3.amazonaws.com`, the AWS SDK chooses the endpoint of the region itself. xtm-docker sets `MINIO__ENDPOINT=rustfs` and `MINIO__PORT=9000` |
+| `S3__USE_SSL` | `false` | `true` for HTTPS |
+| `S3__ACCESS_KEY`, `S3__SECRET_KEY` | `ChangeMe`, `ChangeMe` | The credentials of OpenCTI. xtm-docker sets `MINIO__ACCESS_KEY` and `MINIO__SECRET_KEY` to the `S3_ACCESS_KEY` and `S3_SECRET_KEY` of `.env` |
+| `s3:session_token` | | The session token of temporary credentials from AWS Security Token Service (STS), with the access and secret keys. OpenCTI reads it at start and does not renew it: restart it with new credentials before they expire, or prefer `S3__USE_AWS_ROLE` |
+| `S3__BUCKET_NAME` | `opencti-bucket` | The bucket of OpenCTI |
+| `S3__BUCKET_REGION` | `us-east-1` | The region of the bucket on AWS |
+| `S3__USE_AWS_ROLE` | `false` | `true` to take the credentials from the AWS role of the host instead of the access and secret keys |
+| `S3__DISABLE_CHECKSUM_VALIDATION` | `false` | `true` when an S3-compatible service rejects uploads because of the checksum headers recent AWS SDKs send. OpenCTI then sends checksums only when the operation requires them |
+| `s3:use_aws_logs` | `false` | `true` to write the debug messages of the S3 client to the log of OpenCTI, to diagnose a connection to the bucket |
+| `S3__EXCLUDED_FILES` | `[".DS_Store"]` | The file names OpenCTI hides when it lists the files of the bucket, case-insensitive |
+
+The `s3:session_token` and `s3:use_aws_logs` rows give the key of the configuration file. In the environment, write it in capitals after `S3` and two underscores, as the variables of the other rows.
+
+OpenCTI 7.261223.0 renames the `minio` section of its configuration to `s3`, and still reads the former names, such as `MINIO__ENDPOINT` or `minio.endpoint` in a configuration file. It decides each setting separately. The first source that sets either name wins: the environment variables first, then the command line, the configuration file, and the `default.json` packaged with OpenCTI last. Within one source, the `s3` name wins. At start, OpenCTI logs a warning that lists the settings concerned and their environment variables, never their values:
+
+| Warning | When |
+| --- | --- |
+| `[FILE STORAGE] The minio configuration section is deprecated, rename it to s3` | OpenCTI reads a setting from its former name |
+| `[FILE STORAGE] Former minio configuration ignored, the s3 name is set` | Both names are set, and the new one wins |
+| `[FILE STORAGE] s3 configuration ignored, a minio name of higher priority is set` | The new name is set in a source of lower priority than the former one, such as `s3.endpoint` in a configuration file while the environment sets `MINIO__ENDPOINT` |
+
+These warnings are at the `warn` level, which the `APP__APP_LOGS__LOGS_LEVEL=error` of xtm-docker hides. From OpenCTI 7.261223.0, the former names that `modules/opencti.yml` sets work as before, with the first warning at each start. xtm-docker pins `opencti/platform:7.261207.0`, which reads only the `MINIO__*` names: before you set the new names, pin the image to 7.261223.0 or later, as [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) shows, or set the `MINIO__*` names instead. To point OpenCTI to your own S3 service, set the `S3__*` names on the `opencti` service in `docker-compose.override.yml`. They are environment variables like the former names xtm-docker sets, so they win over them. A setting you leave out keeps the value of its former name, such as the RustFS credentials of `MINIO__ACCESS_KEY` and `MINIO__SECRET_KEY`: set each one your service needs.
+:::
+
+:::only{opencti="<7.261223"}
 | Variable | Default | Set it to |
 | --- | --- | --- |
 | `MINIO__ENDPOINT`, `MINIO__PORT` | `localhost`, `9000` | Your S3 service, such as `s3.eu-west-3.amazonaws.com` and `443` for AWS. With `s3.amazonaws.com`, the AWS SDK chooses the endpoint of the region itself |
@@ -336,10 +376,11 @@ OpenCTI, OpenAEV, OpenCRQ and XTM One store their files in S3. The bundled `rust
 | `MINIO__DISABLE_CHECKSUM_VALIDATION` | `false` | `true` when an S3-compatible service rejects uploads because of the checksum headers recent AWS SDKs send. OpenCTI then sends checksums only when the operation requires them |
 | `MINIO__USE_AWS_LOGS` | `false` | `true` to write the debug messages of the S3 client to the log of OpenCTI, to diagnose a connection to the bucket |
 | `MINIO__EXCLUDED_FILES` | `[".DS_Store"]` | The file names OpenCTI hides when it lists the files of the bucket, case-insensitive |
+:::
 
 All settings: [S3 Bucket](/reference/opencti/configuration/#s3-bucket).
-:::
-:::tab[OpenAEV]
+::::
+::::tab[OpenAEV]
 | Variable | Default | Set it to |
 | --- | --- | --- |
 | `OPENAEV_S3_ENDPOINT`, `OPENAEV_S3_PORT` | `localhost`, `9000` | Your S3 service. On AWS, the endpoint of the bucket's region, such as `s3.eu-west-3.amazonaws.com`, and `443`. xtm-docker sets `MINIO_ENDPOINT=rustfs` and leaves the port at `9000` |
@@ -378,8 +419,8 @@ services:
 After `docker compose up -d openaev`, the logs of `openaev` show `[S3] Former minio configuration ignored, the openaev.s3 name is set: [minio.endpoint, minio.access-key, minio.access-secret]`. OpenAEV creates the bucket at start when it is missing; it does not copy the files of the `openaev` bucket of RustFS.
 
 All settings: [openaev.s3](/reference/openaev/configuration/#openaev-s3).
-:::
-:::tab[XTM One]
+::::
+::::tab[XTM One]
 | Variable in `modules/xtm-one.yml` | Set from `.env` | Set it to |
 | --- | --- | --- |
 | `S3_ENDPOINT` | | Your S3 service, as `host:port`. xtm-docker sets `rustfs:9000` |
@@ -390,8 +431,8 @@ All settings: [openaev.s3](/reference/openaev/configuration/#openaev-s3).
 | `S3_USE_AWS_ROLE` | | `true` to take the credentials from the role of the host |
 
 Set them on `xtm-one` and `xtm-one-worker`.
-:::
-:::tab[OpenCRQ]
+::::
+::::tab[OpenCRQ]
 | Variable in `modules/opencrq.yml` | Set from `.env` | Set it to |
 | --- | --- | --- |
 | `FILE_STORAGE__ENDPOINT` | | The URL of your S3 service. xtm-docker sets `http://rustfs:9000` |
@@ -400,8 +441,8 @@ Set them on `xtm-one` and `xtm-one-worker`.
 | `FILE_STORAGE__REGION` | | The region of the bucket, `eu-west-3` by default |
 
 On your own S3 service, create the bucket first, and keep `opencrq-bucket-init` from starting, as the last step of [PostgreSQL](#postgresql) does for `opencrq-db-init`.
-:::
 ::::
+:::::
 
 ## PostgreSQL
 
@@ -574,18 +615,26 @@ services:
       - RABBITMQ__MANAGEMENT_SSL=true
       - RABBITMQ__MANAGEMENT_SSL_REJECT_UNAUTHORIZED=true
       - NODE_EXTRA_CA_CERTS=/opt/opencti/certs/internal-ca.pem
-      - MINIO__ENDPOINT=s3.amazonaws.com
-      - MINIO__PORT=443
-      - MINIO__USE_SSL=true
-      - MINIO__BUCKET_NAME=example-cert-opencti
-      - MINIO__BUCKET_REGION=eu-west-3
-      - MINIO__USE_AWS_ROLE=true
+      - S3__ENDPOINT=s3.amazonaws.com
+      - S3__PORT=443
+      - S3__USE_SSL=true
+      - S3__BUCKET_NAME=example-cert-opencti
+      - S3__BUCKET_REGION=eu-west-3
+      - S3__USE_AWS_ROLE=true
     depends_on:
       elasticsearch: !reset null
       redis: !reset null
       rabbitmq: !reset null
       rustfs: !reset null
 ```
+
+:::only{opencti="<7.261223"}
+This version of OpenCTI reads the S3 settings under their MinIO names only: write `MINIO__ENDPOINT`, `MINIO__PORT`, `MINIO__USE_SSL`, `MINIO__BUCKET_NAME`, `MINIO__BUCKET_REGION` and `MINIO__USE_AWS_ROLE` instead of the six `S3__*` lines.
+:::
+
+:::only{opencti=">=7.261223"}
+The `S3__ENDPOINT`, `S3__PORT` and `S3__USE_SSL` lines win over the `MINIO__*` names that xtm-docker sets for the same settings. With `APP__APP_LOGS__LOGS_LEVEL=warn`, the logs of `opencti` show `[FILE STORAGE] Former minio configuration ignored, the s3 name is set` for those three, and `[FILE STORAGE] The minio configuration section is deprecated, rename it to s3` for `minio:access_key` and `minio:secret_key`, which only xtm-docker sets. With `S3__USE_AWS_ROLE=true`, the S3 client of OpenCTI takes the credentials of the role of the host, not the RustFS keys that xtm-docker still sets in `MINIO__ACCESS_KEY` and `MINIO__SECRET_KEY`.
+:::
 
 :::only{opencti="<7.261109"}
 With the API key, add `ELASTICSEARCH__ENGINE_SELECTOR=elk` to the `environment` list, so that OpenCTI uses the Elasticsearch client from the start.
@@ -603,7 +652,7 @@ At each start, OpenCTI checks that the credentials it uses for its shared servic
 | Service | Settings checked | Reported when |
 | --- | --- | --- |
 | RabbitMQ | `RABBITMQ__USERNAME`, `RABBITMQ__PASSWORD` | The password is `guest` or `changeme`, as with the defaults of OpenCTI |
-| S3 storage | `MINIO__ACCESS_KEY`, `MINIO__SECRET_KEY` | The secret key is `minioadmin` or `changeme`, as with the defaults of OpenCTI. Not checked with `MINIO__USE_AWS_ROLE=true` |
+| S3 storage | `S3__ACCESS_KEY`, `S3__SECRET_KEY`, or their former names `MINIO__ACCESS_KEY`, `MINIO__SECRET_KEY` when OpenCTI reads those, as [S3 object storage](#s3-object-storage) describes. The warning names the setting OpenCTI reads, such as `s3:secret_key` or `minio:secret_key` | The secret key is `rustfsadmin`, the sample of RustFS, `minioadmin` or `changeme`, as with the defaults of OpenCTI. Not checked with `S3__USE_AWS_ROLE=true`, or its former name `MINIO__USE_AWS_ROLE` |
 | Elasticsearch or OpenSearch | `ELASTICSEARCH__USERNAME`, `ELASTICSEARCH__PASSWORD`, or a user and password written in `ELASTICSEARCH__URL` | The password is `changeme` or `admin`. Not checked with `OPENSEARCH__REGION`, nor with `ELASTICSEARCH__API_KEY` unless `ELASTICSEARCH__ENGINE_CLIENT=opensearch` |
 | Redis | `REDIS__USERNAME`, `REDIS__PASSWORD`, and in sentinel mode `REDIS__SENTINEL_USERNAME`, `REDIS__SENTINEL_PASSWORD` | The password is `changeme` |
 
@@ -630,7 +679,15 @@ services:
 
 ## Read the service credentials of OpenCTI from CyberArk
 
-When your policy forbids passwords in `.env`, OpenCTI can fetch the credentials of Elasticsearch, Redis and S3 storage from the CyberArk Central Credential Provider when it connects to them. Each service has its prefix: `ELASTICSEARCH`, `REDIS`, or `MINIO` for S3 storage.
+When your policy forbids passwords in `.env`, OpenCTI can fetch the credentials of Elasticsearch, Redis and S3 storage from the CyberArk Central Credential Provider when it connects to them. Each service has its prefix: `ELASTICSEARCH`, `REDIS`, and one for S3 storage.
+
+:::only{opencti=">=7.261223"}
+S3 storage takes the prefix `S3`, such as `S3__CREDENTIALS_PROVIDER__SELECTOR`. OpenCTI still reads the former prefix `MINIO`, for the provider settings as a whole: when a `MINIO__CREDENTIALS_PROVIDER__*` variable is set in a source of higher priority than the `S3` ones, or with no `S3` one, OpenCTI reads every provider setting of S3 storage under `MINIO`, and logs the warnings of [S3 object storage](#s3-object-storage).
+:::
+
+:::only{opencti="<7.261223"}
+S3 storage takes the prefix `MINIO`, such as `MINIO__CREDENTIALS_PROVIDER__SELECTOR`.
+:::
 
 | Variable | Default | Set it to |
 | --- | --- | --- |
@@ -649,7 +706,7 @@ The settings a secret can fill depend on the service:
 | --- | --- | --- |
 | Elasticsearch or OpenSearch | `ELASTICSEARCH` | `username` and `password`, or `apiKey` |
 | Redis | `REDIS` | `username` and `password`; with Sentinel, also `sentinelUsername` and `sentinelPassword` |
-| S3 storage | `MINIO` | `accessKeyId` and `secretAccessKey` |
+| S3 storage | The prefix of S3 storage, given at the start of this section | `accessKeyId` and `secretAccessKey` |
 
 For example, Example CERT keeps the Elasticsearch and Redis accounts of OpenCTI in the CyberArk safe `cti-platform`, each as its user name and password separated by `|`, because the passwords may contain a colon. Its Central Credential Provider accepts only clients with a certificate, signed like the provider's own certificate by the internal CA. The platform team stores the client certificate and its key, base64-encoded, in `.env` as `CYBERARK_CLIENT_CERT_B64` and `CYBERARK_CLIENT_KEY_B64` (for example with `base64 -w0 opencti-client.crt`), and adds to the `opencti` service in `docker-compose.override.yml`:
 

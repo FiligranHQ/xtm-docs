@@ -165,7 +165,7 @@ The secrets, addresses, mail and memory settings, the admin email, the published
    An integration that runs on another host, outside XTM Composer, needs to reach some of these services. See [Run an integration without XTM Composer](/deploy/integrations/manual/) before you close them.
    :::
 
-7. Check the versions. xtm-docker pins every image of the stack to the version it tests the stack with, so a version changes only when you `git pull` or check out another commit or tag of xtm-docker. At commit `81e87e5` of xtm-docker, which this documentation follows: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0` and XTM Composer `3.261127.0`. The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. To run other releases, such as the versions this documentation describes, OpenCTI `7.261215.0`, OpenAEV `3.261221.0`, XTM One `1.261222.0` and OpenCRQ `0.261222.0`, or an LTS line of OpenCTI, follow [Pin the image versions](#pin-the-image-versions). Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
+7. Check the versions. xtm-docker pins every image of the stack to the version it tests the stack with, so a version changes only when you `git pull` or check out another commit or tag of xtm-docker. At commit `81e87e5` of xtm-docker, which this documentation follows: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0` and XTM Composer `3.261127.0`. The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. To run other releases, such as the versions this documentation describes, OpenCTI `7.261223.0`, OpenAEV `3.261221.0`, XTM One `1.261222.0` and OpenCRQ `0.261222.0`, or an LTS line of OpenCTI, follow [Pin the image versions](#pin-the-image-versions). Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
 
 8. Size the OpenCTI workers. The worker writes the data that connectors send to OpenCTI; `modules/opencti.yml` starts 3 of them. For more throughput, set `replicas` of the `worker` service in `docker-compose.override.yml`: add the `worker` lines below under the `services:` key of the file, above the `# Pinned versions` line.
 
@@ -278,7 +278,7 @@ Apply the change with `docker compose up -d`: Docker Compose recreates the conta
 xtm-docker pins every image to a tested version. These commands replace the versions of the OpenCTI, OpenAEV, XTM One and OpenCRQ images, to stay on another release, such as an LTS line of OpenCTI. They write the image of each service, with the versions you set, at the end of `docker-compose.override.yml`. Run them again to change the versions: they replace that part of the file. Delete that part to go back to the versions of xtm-docker.
 
 ```bash
-OPENCTI_VERSION=7.261215.0
+OPENCTI_VERSION=7.261223.0
 OPENAEV_VERSION=3.261221.0
 XTM_ONE_VERSION=1.261222.0
 OPENCRQ_VERSION=0.261222.0
@@ -298,6 +298,10 @@ printf '%s\n' '# Pinned versions: keep this part last, the pinning commands rewr
 ```
 
 The `---` line starts a second part of the file, which Docker Compose merges like the first. Keep your other changes above the `# Pinned versions` line: the commands delete everything from that line to the end of the file.
+
+:::only{opencti=">=7.261223"}
+OpenCTI 7.261223.0 names its S3 storage settings `S3__*` instead of `MINIO__*`, and still reads the former names. The `MINIO__*` variables that `modules/opencti.yml` sets keep working on a pinned 7.261223.0: OpenCTI logs `[FILE STORAGE] The minio configuration section is deprecated, rename it to s3` at each start, a warning that xtm-docker's `APP__APP_LOGS__LOGS_LEVEL=error` hides. See [Configure the shared services](/deploy/configure/shared-services/).
+:::
 
 Pin OpenCRQ only forward. Once an OpenCRQ release has migrated the `opencrq` database, it records itself there, and an OpenCRQ image of an older release, from 0.261202.0 on, refuses that database. Its container restarts without becoming healthy, and its logs show `The database belongs to release …, newer than this process's …`. To go back to an older OpenCRQ, restore the backup of the database taken before the upgrade: see [Back up and restore](/deploy/operate/backup/).
 

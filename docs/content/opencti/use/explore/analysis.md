@@ -52,7 +52,7 @@ The list keeps two reports: **Velvet Harbor targets hotel booking systems**, pub
 
 It is often faster to start from the threat: its **Analyses** tab lists every report and case that contains it.
 
-The **Overview** of a report tells you how far to trust it and what else to read. **Entity details** gives its **Report types** and **Publication date**, the **Entities distribution** of what it contains, and the **Correlated containers**: other reports and cases that share objects with it, drawn as a graph by **Display the correlation graph**. **Basic information** gives the **Reliability (of author)** of its source, its **Confidence level**, and the **Assignees** and **Participants** who work on it.
+The **Overview** of a report tells you how far to trust it and what else to read. **Entity details** gives its **Report types** and **Publication date**, the **Entities distribution** of what it contains, and the **Correlated containers**: the other reports, groupings and cases that share an indicator or an observable with it, drawn as a graph by **Display the correlation graph**. **Basic information** gives the **Reliability** of the report, or the **Reliability (of author)** of its source when the report has none of its own, its **Confidence level**, and the **Assignees** and **Participants** who work on it.
 
 :::only{opencti=">=7.261210"}
 When an administrator has published a workflow for reports, the **Processing status** of **Basic information** shows where the report stands in it. With **Create / Update knowledge** and the right to edit the report, you move it on with the button of the transition it can take, or the **Next status** menu when it can take several, and a report closed with a reason shows its **Closing reason** below. Groupings and cases work the same way. See [Move an entity through its workflow](/opencti/use/automate/entity-workflows/#move-an-entity-through-its-workflow).
@@ -62,11 +62,11 @@ When an administrator has published a workflow for reports, the **Processing sta
 
 ## The tabs of a report
 
-A report opens on **Overview**. Its other tabs show the same content from other angles, and a grouping or a case has the same ones:
+A report opens on **Overview**. A grouping, an incident response, a request for information or a request for takedown has the same tabs; a feedback has only **Overview**, **Content**, **Data** and **History**. The other tabs of a report show the same content from other angles:
 
 | Tab | Its views | Use it to |
 | --- | --- | --- |
-| **Overview** | | Judge how far to trust the report and find the reports that share its objects, as above |
+| **Overview** | | Judge how far to trust the report and find the containers that share its indicators and observables, as above |
 | **Knowledge** | **Graph view**, **TimeLine view**, **Correlation view** and a matrix view | Read and build what the report contains: see [Read a report in its Knowledge tab](#read-a-report-in-its-knowledge-tab) |
 | **Content** | **Content view**, **Editor view**, **Content mapping view** | Read or edit the report's text and files, and link the words of the text to objects: see [Turn a report's text into knowledge](#turn-a-report-s-text-into-knowledge) |
 | **Entities** | | List the threats, victims, techniques and other entities of the report as a table, with search and filters |
@@ -135,7 +135,7 @@ The **Observables** tab lists what you can hunt for, with the type and value of 
 
 ::screenshot{id=opencti-analysis-report-observables alt="The Observables tab of the report Velvet Harbor targets hotel booking systems: its observables in a table, with their type and value."}
 
-Containers keep their history in **Data**, under the files, instead of a **History** tab.
+Reports, groupings, incident responses, requests for information and requests for takedown keep their history in **Data**, under the files, instead of a **History** tab.
 
 ## Turn a report's text into knowledge
 
@@ -143,7 +143,7 @@ The content mapping view links the words of a report to objects: select a passag
 
 :::steps
 1. Open the report, then **Content**, then **Content mapping view**. The description and main content are on the left, the objects of the report on the right, with the number of times each one is mapped.
-2. Select a word or a passage in the text and pick the object it refers to, or create one. The object joins the report and the text is highlighted.
+2. Select a word or a passage in the text and pick the object it refers to. The object joins the report and the text is highlighted. An object you create from that panel is only created: pick it in the list to map it.
 3. To let a connector propose objects, click **Ask new mapping**. This needs an analysis connector: when none is available, the button is greyed out and an icon next to it says so.
 4. When the analysis is complete, turn on **Show suggested mapping**. Remove the suggestions you do not want, then click **Validate** and confirm to add the others to the report.
 :::
@@ -177,16 +177,30 @@ A single source links the malware **Harbor Stealer** to Velvet Harbor, with a co
 
 An external reference points to a document outside OpenCTI: a vendor report, a blog post, a MITRE page. It has a **Source name**, an **External ID** and a **URL**. **Browse the link** opens the URL after a confirmation, since the page is outside the platform. The page of an external reference lists its **Linked objects**, every object that cites it, and the files attached to it. **Launch an import** runs an import connector on such a file, and **Enrichment** sends the reference to an enrichment connector that can fetch the document.
 
+:::only{opencti=">=7.261223"}
+The **External references** panel of an **Overview**, on a report or on any other object, relationship or sighting, lists the sources it cites, seven at first. **Show more**, followed by the number of references left in brackets, adds the next ten; once every reference shows, **Show less** folds the panel back to the first seven. The add button (+) of the panel opens **Add external references**, a table of the references of the platform with their **Source name**, **External ID**, **URL** and **Original creation date**, the most recent first: a click on a row attaches the reference to the object, or detaches it when its box is already checked. A reference you create from that panel is attached at once.
+
+::screenshot{id=opencti-analysis-report-external-references alt="The External references panel of the report Velvet Harbor targets hotel booking systems: its first seven sources, each with its URL, and the Show more (1) button below them."}
+:::
+
+:::only{opencti="<7.261223"}
+The **External references** panel of an object's **Overview** shows its first seven references; the arrow at the bottom of the panel unfolds the others, up to 200.
+:::
+
 ## Read a sandbox result
 
 A malware analysis records what a sandbox or an analyst found on a sample. Its **Details** give the **Product** that ran it, the **Report name**, the **Maliciousness** (`malicious`, `suspicious`, `benign` or `unknown`), the **Submission date**, when the **Analysis started** and **Analysis ended**, and the **Modules** used. When you record an analysis by hand, list them in **Modules (1 / line)**, one module per line. The **Version of the product**, **Configuration version**, **Analysis engine version** and **Analysis definition version** tell you whether two results are comparable. Below them come the sample analyzed and the observables found during the analysis. Its **Knowledge** tab lists the malware the analysis characterizes and the other objects linked to it. Malware analyses usually come from an enrichment connector, and the observables they cover list them in their **Malware analyses** panel.
 
 ## Restrict who sees a report
 
-Two actions in the actions menu (⋮) of a report, grouping or case limit its audience:
+Two actions in the actions menu (⋮) of a report, grouping or case limit its audience. Both need the Enterprise Edition, and **Manage access restriction** is unavailable in a draft:
 
 - **Share with an organization** gives users of another organization access to the container and its content, when organization segregation is on. See [Separate data between organizations](/opencti/administer/organizations/).
 - **Manage access restriction** restricts the container to chosen users, groups or organizations, with a level of access for each. See [Sharing models](/opencti/administer/sharing/).
+
+:::only{opencti="<7.260811"}
+**Share with an organization** is unavailable in a draft too.
+:::
 
 Markings stay the first control: a reader who lacks the marking of a report, such as TLP:AMBER, does not see it at all.
 

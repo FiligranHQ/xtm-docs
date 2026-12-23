@@ -243,7 +243,7 @@ The user page has three tabs: **Overview**, **Analytics** and **History**. Use t
 
 ### Overview
 
-- **Basic information**. For a user: the **Email address**, the **2FA state**, the **API Tokens**, **Firstname**, **Lastname**, **Account status** and **Account expiration date**. For a service account: **Account type**, **Account status**, **Account expiration date**, **API Tokens**, and who created it and when.
+- **Basic information**. For a user: the **Email address**, the **2FA state**, the **API Tokens**, **Firstname**, **Lastname**, **Account status** and **Account expiration date**. For a service account: **Account type**, **Account status**, **Account expiration date** and **API Tokens**.
   To reset the two-factor authentication of a user who lost their device, click the delete icon next to **2FA state**. The user can then set it up again.
 - **Permissions**: the **Roles**, **Groups** and **Organizations** the user gets, their open **Sessions**, their **Hidden entity types** and their effective **Max Confidence Level**. A tooltip next to the level says where it comes from: a group, the user, or **Bypass all capabilities**. Per-type levels follow, each marked **from group** with the group's name, or **from user**.
 - **Triggers and Digests**: the notifications sent to the user. The card is not shown for a service account.
@@ -252,6 +252,14 @@ The user page has three tabs: **Overview**, **Analytics** and **History**. Use t
 
 :::only{opencti=">=7.260811"}
 For a user, **Basic information** also shows **Password valid until**, the date the password must be changed.
+:::
+
+:::only{opencti=">=7.261223"}
+**Basic information** also shows **Created by** and **Creation date**, for a user as for a service account. **Created by** names the account that created this one, or `SYSTEM` when the platform created it itself, for example at a first single sign-on login. It shows `-` when the account that created it no longer exists.
+:::
+
+:::only{opencti="<7.261223"}
+For a service account, **Basic information** also shows its **Creation date**.
 :::
 
 :::only{opencti=">=7.261119"}

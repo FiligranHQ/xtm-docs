@@ -1,8 +1,8 @@
 {
   "name": "audit-events",
-  "version": "7.261215.0",
-  "source": "OpenCTI-Platform/opencti@15b5151 (opencti-platform/opencti-graphql/src: calls to publishUserAction, manager/activityListener.ts)",
-  "intro": "The 245 events OpenCTI 7.261215.0 publishes to its activity, with the message each one writes and the function that publishes it; {braces} mark a value of the event. The activity module records them only when Enterprise Edition is on: administration events for every user, extended events only for the users you listen to, directly or through their group or organization, as [Activity](/opencti/configure/activity/) explains; read them on the [Activity events](/opencti/configure/activity/events/) screen.",
+  "version": "7.261223.0",
+  "source": "OpenCTI-Platform/opencti@d508524 (opencti-platform/opencti-graphql/src: calls to publishUserAction, manager/activityListener.ts)",
+  "intro": "The 248 events OpenCTI 7.261223.0 publishes to its activity, with the message each one writes and the function that publishes it; {braces} mark a value of the event. The activity module records them only when Enterprise Edition is on: administration events for every user, extended events only for the users you listen to, directly or through their group or organization, as [Activity](/opencti/configure/activity/) explains; read them on the [Activity events](/opencti/configure/activity/events/) screen.",
   "filter": "Filter events, messages and functions",
   "sections": [
     {
@@ -2326,6 +2326,33 @@
         "Access"
       ],
       "rows": [
+        {
+          "key": "addDataTableView>createInternalObject:mutation.create:723d166e",
+          "cells": [
+            "`mutation` · `create`",
+            "creates Data Table View `{name}`",
+            "`addDataTableView` in `dataTableView-domain.ts`, through `createInternalObject`",
+            "Administration (always)"
+          ]
+        },
+        {
+          "key": "deleteDataTableView>deleteInternalObject:mutation.delete:38cb9c2d",
+          "cells": [
+            "`mutation` · `delete`",
+            "deletes Data Table View `{name}`",
+            "`deleteDataTableView` in `dataTableView-domain.ts`, through `deleteInternalObject`",
+            "Administration (always)"
+          ]
+        },
+        {
+          "key": "fieldPatchDataTableView:mutation.update:e4aeeba9",
+          "cells": [
+            "`mutation` · `update`",
+            "updates `{fields}` for table view `{name}`",
+            "`fieldPatchDataTableView` in `dataTableView-domain.ts`",
+            "Administration (always)"
+          ]
+        },
         {
           "key": "addIngestionDeduplicationRule:mutation.create:4bf3b763",
           "cells": [

@@ -35,7 +35,7 @@ Each entity and relationship type of OpenCTI has its own settings page: which at
 2. Click a type, for example **Report**.
 
    :::only{opencti=">=7.260811"}
-   The page shows the **Visibility** and **References** cards, which apply to every type, then tabs for the settings this type supports: **Workflow**, **Attributes**, **Templates**, **Overview Layout** and **Custom Views**.
+   The page shows the **Visibility** and **References** cards, on every type but **Draft**, then tabs for the settings this type supports: **Workflow**, **Attributes**, **Templates**, **Overview Layout** and **Custom Views**.
    :::
 
    :::only{opencti="<7.260811"}
@@ -113,7 +113,7 @@ services:
       APP__REFERENCE_ATTACHMENT: "true"   # every new external reference needs a file
 ```
 
-An analyst who creates the report "Velvet Harbor infrastructure moves to new hosting" finds **Report types** marked with an asterisk and already set to threat-report; they change it to incident only for incident write-ups. A CSV import of reports without a type also gets threat-report. When the analyst changes the severity of an incident, OpenCTI asks for the external reference behind the change, and a new reference needs the hotel's report attached. The connectors, whose role bypasses both checks, keep importing. Narrative and Channel no longer appear in the menus.
+An analyst who creates the report "Velvet Harbor infrastructure moves to new hosting" finds **Report types** marked with an asterisk and already set to threat-report; they change it to incident only for incident write-ups. A CSV import of reports without a type also gets threat-report. When the analyst changes the severity of an incident, OpenCTI asks for the external reference behind the change, and a new reference needs the hotel's report attached. The connectors' role bypasses enforced references, but not the attachment rule, which exempts only users with **Bypass all capabilities**. Narrative and Channel no longer appear in the menus.
 :::
 
 Default values apply wherever OpenCTI creates an object of this type without the attribute: creation forms, the API and connectors, and CSV and JSON imports that use a mapper. They do not apply when a creation matches an object that already exists, which OpenCTI updates instead. A mapper can set its own default, which wins over the one set here. See [Map CSV files to knowledge](/opencti/configure/mappers/csv/#fill-missing-values).
@@ -167,6 +167,10 @@ The **Workflow** tab holds the workflow that objects of this type follow: its st
 Once the workflow is published, a new object of the type starts in the starting status of the workflow. Its **Processing status** shows users with **Create / Update knowledge** the button of the transition it can take, or a **Next status** menu when it can take several, and the **Status** field of its edition form is read-only. A type without a published workflow keeps its legacy statuses: users pick any of them in the **Status** field. How teams use statuses day to day is in [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
 :::
 
+:::only{opencti=">=7.261223"}
+The workflow canvas has its view controls at the bottom right: **Zoom in**, **Zoom out**, and **Fit view**, which frames every status. **Set full screen** lays the editor over the whole window, for a workflow with many statuses; **Leave full screen** or the Escape key brings it back. In the **Status** field of a status, the templates that other statuses of the workflow already use are greyed out: each status of a workflow comes from its own template.
+:::
+
 :::only{opencti=">=7.261030"}
 The tab also has the **Entity status sync** switch, off by default. Turn it on when you receive this type from another OpenCTI instance through a [live stream](/opencti/use/ingest/streams/). Without it, OpenCTI keeps the internal reference of the remote status as it is, and that reference matches no local status. With it, OpenCTI applies the local status that has the same name:
 
@@ -182,6 +186,10 @@ In Enterprise Edition, the **Workflow** tab of some types also holds the setting
 
 :::only{opencti=">=7.261210"}
 In Enterprise Edition, the **Workflow** tab of the Request for information type holds a second workflow, for access requests: switch between **Global** and **Request access** above the canvas. See [Let users request access](/opencti/administer/request-access/).
+:::
+
+:::only{opencti=">=7.261223"}
+The switch between **Global** and **Request access** is hidden while the editor is in full screen: leave full screen to change workflow.
 :::
 
 ::::only{opencti=">=7.261210"}
@@ -217,26 +225,32 @@ A report Ana Duval creates now starts in `NEW`. Once it is in `IN_PROGRESS`, its
 
 ## Create FINTEL templates
 
-On container types, such as reports, groupings and cases, the **Templates** tab holds FINTEL templates: document models that turn a container into a finished intelligence file. Users pick a template when they generate a file from the container.
+:::only{opencti=">=7.260811"}
+On reports, groupings and cases (incident responses, requests for information, requests for takedown), and on threat actors, intrusion sets, campaigns, malware, vulnerabilities and incidents, the **Templates** tab holds FINTEL templates: document models that turn an object into a finished intelligence file. Users pick a template when they generate a file from the object.
+:::
+
+:::only{opencti="<7.260811"}
+On reports, groupings and cases (incident responses, requests for information, requests for takedown), the **FINTEL Templates** card holds FINTEL templates: document models that turn a container into a finished intelligence file. Users pick a template when they generate a file from the container.
+:::
 
 :::steps
 
-1. Open the **Templates** tab of a container type and click **Create a new template**, the **+** of the **FINTEL Templates** card.
+1. Open the **Templates** tab of one of these types and click **Create a new template**, the **+** of the **FINTEL Templates** card.
 2. Give the template a **Name**, leave **Template published** off until it is ready, and click **Create**. The template opens on the **Template Editor** tab.
 3. Write the content in the editor.
 4. Add the data the document shows, in the panel on the right:
-   - **Add attributes of the instance** picks attributes of the container, such as its name or publication date;
-   - **Add related data** builds a widget, a list or a chart of objects linked to the container, as in a [dashboard widget](/opencti/use/dashboards/).
+   - **Add attributes of the instance** picks attributes of the object, such as its name or creation date;
+   - **Add related data** builds a widget, a list or a chart of objects linked to the object, as in a [dashboard widget](/opencti/use/dashboards/).
 5. Copy the variable name of each widget and paste it where it belongs in the content.
-6. Open **Template Preview**, pick a container in **Entity**, and check the result.
+6. Open **Template Preview**, pick an object in **Entity**, and check the result.
 7. Click **Save template**, then turn on **Template published** to offer the template to users.
 
 :::
 
-Until you publish it, the template shows **Not published** next to its name and users cannot pick it. A widget that the content does not use shows a warning icon; only those can be deleted. **Import a template** loads a template exported from another platform. The row menu of a template exports or deletes it. The look of generated files, such as colors and logos, comes from its [fintel design](/opencti/configure/fintel-designs/).
+Until you publish it, the template shows **Not published** next to its name and users cannot pick it. A widget that the content does not call shows a warning icon. Any widget but the attributes of the instance can be deleted; OpenCTI warns before it deletes one the content uses. **Import a template** loads a template exported from another platform. The row menu of a template exports or deletes it. The look of generated files, such as colors and logos, comes from its [fintel design](/opencti/configure/fintel-designs/).
 
 :::only{opencti=">=7.260811"}
-The default template is already selected when a user generates a file from a container of this type. Turn on **Set as default** in the template form, or choose **Set as default** in its row menu; **Remove default** brings back an empty choice. A type has one default template at most: OpenCTI asks before it replaces the current one.
+The default template is already selected when a user generates a file from an object of this type. Turn on **Set as default** in the template form, or choose **Set as default** in its row menu; **Remove default** brings back an empty choice. A type has one default template at most: OpenCTI asks before it replaces the current one.
 :::
 
 :::only{opencti=">=7.261030"}

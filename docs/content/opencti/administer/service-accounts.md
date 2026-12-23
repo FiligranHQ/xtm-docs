@@ -66,13 +66,13 @@ Every enrichment the connector writes then shows IP reputation connector as its 
 ## How a service account differs from a user
 
 - **No password.** It cannot log in with the login form, only call the API with its token, and has no password to change. Leave its **Email address** empty, or give it one that none of your login providers (SSO, certificate, headers) returns.
-- **No email or in-app notifications.** It receives no email and no notification in the interface, and its page has no **Triggers and Digests**.
+- **No notifications.** It receives no notification, by email or in the interface, and its page has no **Triggers and Digests**. An email template you send it with **Send email**, on its page, still goes to its address.
 
-  :::only{opencti=">=7.261127"}
+  :::only{opencti=">=7.261119"}
   A trigger or a digest that names it directly as a recipient, not through a group or an organization, reaches it through a webhook notifier only: see [Notifiers](/opencti/configure/notifiers/).
   :::
 
-  :::only{opencti="<7.261127"}
+  :::only{opencti="<7.261119"}
   A trigger or a digest that names it as a recipient never reaches it.
   :::
 
@@ -104,17 +104,23 @@ Some integrations create their account themselves, for example a TAXII, RSS or C
 
 A connector started with `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true` works differently: it creates `[C] <connector name>` in the group named `Connectors`, plus the groups granted by default, whatever the **Default group for Service accounts**. Without a group of that name, it creates nothing and runs with the token of its `OPENCTI_TOKEN`.
 
+A connector that creates its own account finds it again by the address `<connector name>@connector.octi.filigran.io`, the name in lowercase with hyphens for spaces and other characters an address does not accept: `ip-reputation@connector.octi.filigran.io` for a connector named `IP reputation`. It runs with a token of that account named `Connector auto generated token`, without an expiry date. At each start, it revokes the token of that name and generates a new one, so the account keeps one such token. The connector uses its `OPENCTI_TOKEN` only to find the group and to create the account and its token: that token must belong to an account with **Manage credentials**.
+
+:::only{opencti="<7.261223"}
+On this version, the first start of the connector stops with a `KeyError: 'name'` error after it has created the account and its token. Start the connector again: it then finds the account and renews its token.
+:::
+
 ## Convert a user into a service account
 
 Open the user and click **Convert**, then **Convert** in the dialog.
 
 - **User to service account**: the password is deleted, so the account can no longer log in with the login form. It joins the platform organization. Its ID and tokens stay, so what it created keeps its author and integrations keep working. You can convert it back.
 
-  :::only{opencti=">=7.261127"}
-  It stops receiving emails and notifications in the interface. A trigger that names it as a recipient still reaches it through a webhook notifier: see [Notifiers](/opencti/configure/notifiers/).
+  :::only{opencti=">=7.261119"}
+  It stops receiving notifications, by email or in the interface. A trigger that names it as a recipient still reaches it through a webhook notifier: see [Notifiers](/opencti/configure/notifiers/).
   :::
 
-  :::only{opencti="<7.261127"}
+  :::only{opencti="<7.261119"}
   It stops receiving notifications.
   :::
 

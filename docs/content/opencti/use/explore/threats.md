@@ -33,7 +33,7 @@ The four types connect through `attributed-to` relationships: a campaign is attr
 Attribution carries knowledge upward. When the inference rules **Usage propagation via attribution** and **Targeting propagation via attribution** are on, the actor inherits what its intrusion set uses and targets, as inferred relationships. See [How OpenCTI infers new relationships](/opencti/use/enrich/inferences/).
 
 :::only{opencti=">=7.261215"}
-Attribution also carries the origin of an actor down. With the rule **Origin propagation via attribution** turned on, an intrusion set, a campaign or an incident attributed to a threat actor located at a region, a country, an administrative area, a city or a position originates from that location too. The inferred `originates-from` relationship shows in the **All** entry of the threat's **Knowledge**, with the wand icon. Like every rule, it stays off until an administrator turns it on in :menu[Settings > Customization > Rules engine].
+Attribution also carries the origin of an actor down. With the rule **Origin propagation via attribution** turned on, an intrusion set, a campaign or an incident attributed to a threat actor located at a region, a country, an administrative area, a city or a position originates from that location too. The inferred `originates-from` relationship shows in the **All** entry of the threat's **Knowledge**: switch to **Relationships view** to see its line with the wand icon. Like every rule, it stays off until an administrator turns it on in :menu[Settings > Customization > Rules engine].
 :::
 
 ## Find the threats that target you
@@ -136,6 +136,14 @@ A threat actor (individual) adds two cards to its **Overview** when they hold da
 - **Biographic Information**: **Eye Color**, **Hair Color**, **Height** and **Weight**. Height and weight can hold several measures, each with the date it was observed.
 
 Country of residence, citizenship and nationality are relationships to countries, not text. **Add country of residence**, **Add citizenship** and **Add nationality**, in the card, link the person to a country, so the link shows in **Knowledge** and in graphs. The other fields are edited in the **Demographics** and **Biographics** tabs of the edit panel.
+
+:::only{opencti=">=7.261223"}
+The place of birth is a country too, picked in the **Demographics** tab. To list the people born in a country, filter :menu[Threats > Threat actors (individual)] on **Place of birth**.
+:::
+
+:::only{opencti="<7.261223"}
+The place of birth is a country too, picked in the **Demographics** tab. To list the people born in a country, filter :menu[Threats > Threat actors (individual)] on **Born In**.
+:::
 
 To say that a person works for a group or an organization, create the relationship with **Create Relationship**. Pictures of threat actors and intrusion sets are managed in **Pictures Management**, in the **Data** tab.
 

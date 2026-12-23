@@ -1,8 +1,8 @@
 {
   "name": "filter-keys",
-  "version": "7.261215.0",
-  "source": "OpenCTI-Platform/opencti@15b5151 (95 files, including opencti-platform/opencti-graphql/src/domain/filterKeysSchema.ts and opencti-platform/opencti-graphql/src/utils/filtering/filtering-constants.ts)",
-  "intro": "The 23 operators and 562 filter keys a filter group accepts in OpenCTI 7.261215.0, in the API and in the filter menu of the interface. [Filters](/develop/apis/filters/) explains how to write a filter group.",
+  "version": "7.261223.0",
+  "source": "OpenCTI-Platform/opencti@d508524 (96 files, including opencti-platform/opencti-graphql/src/domain/filterKeysSchema.ts and opencti-platform/opencti-graphql/src/utils/filtering/filtering-constants.ts)",
+  "intro": "The 23 operators and 562 filter keys a filter group accepts in OpenCTI 7.261223.0, in the API and in the filter menu of the interface. [Filters](/develop/apis/filters/) explains how to write a filter group.",
   "filter": "Filter keys, types and operators",
   "sections": [
     {
@@ -538,7 +538,7 @@
           "key": "special:creator_id",
           "cells": [
             "`creator_id`",
-            "`Basic-Object`, `DeleteOperation`, `DraftWorkspace`, `SavedFilter`, `Security-Coverage`, `Security-Coverage-Result`, `basic-relationship`",
+            "`Basic-Object`, `DataTableView`, `DeleteOperation`, `DraftWorkspace`, `SavedFilter`, `Security-Coverage`, `Security-Coverage-Result`, `basic-relationship`",
             "`eq`, `not_eq`, `only_eq_to`, `not_only_eq_to`, `nil`, `not_nil`",
             "**Creators**. The users who created the element in the platform. Value: ID, several values. Accepts `@me` for the current user."
           ]
@@ -1137,7 +1137,7 @@
             "`bornIn`",
             "`Threat-Actor-Individual`",
             "`eq`, `not_eq`, `nil`, `not_nil`",
-            "**Born In**. Value: ID of `Country`."
+            "**Place of birth**. Value: ID of `Country`."
           ]
         },
         {
@@ -1450,7 +1450,7 @@
           "key": "attr:created_at",
           "cells": [
             "`created_at`",
-            "`Basic-Object`, `DeleteOperation`, `DraftWorkspace`, `SavedFilter`, `Security-Coverage`, `Security-Coverage-Result`, `basic-relationship`",
+            "`Basic-Object`, `DataTableView`, `DeleteOperation`, `DraftWorkspace`, `SavedFilter`, `Security-Coverage`, `Security-Coverage-Result`, `basic-relationship`",
             "`gt`, `gte`, `lt`, `lte`, `nil`, `not_nil`, `within`",
             "**Platform creation date**. Value: date."
           ]
@@ -3043,7 +3043,7 @@
           "key": "attr:name",
           "cells": [
             "`name`",
-            "`Administrative-Area`, `Attack-Pattern`, `AuthenticationProvider`, `Autonomous-System`, `Campaign`, `Capability`, `Case`, `Case-Rfi`, `Case-Rft`, `Case-Template`, `Channel`, `Connector`, `ConnectorManager`, `Course-Of-Action`, `CsvMapper`, `CustomFieldDefinition`, `CustomView`, `Data-Component`, `Data-Source`, `DecayExclusionRule`, `DecayRule`, `DisseminationList`, `DraftWorkspace`, `EmailTemplate`, `Event`, `ExclusionList`, `Feed`, `FintelDesign`, `FintelTemplate`, `Form`, `Group`, `Grouping`, `Identity`, `Incident`, `Indicator`, `Infrastructure`, `IngestionCsv`, `IngestionJson`, `IngestionRss`, `IngestionTaxii`, `IngestionTaxiiCollection`, `InternalFile`, `Intrusion-Set`, `JsonMapper`, `Language`, `Location`, `Malware`, `Mutex`, `Narrative`, `Notification`, `Notifier`, `Pir`, `Playbook`, `PublicDashboard`, `Report`, `RetentionRule`, `Role`, `SavedFilter`, `Software`, `StatusTemplate`, `StixFile`, `StreamCollection`, `Support-Package`, `Sync`, `Task`, `Task-Template`, `TaxiiCollection`, `Theme`, `Threat-Actor-Group`, `Threat-Actor-Individual`, `Tool`, `Trigger`, `User`, `Vocabulary`, `Vulnerability`, `Windows-Registry-Value-Type`, `WorkflowDefinition`, `Workspace`, `work`",
+            "`Administrative-Area`, `Attack-Pattern`, `AuthenticationProvider`, `Autonomous-System`, `Campaign`, `Capability`, `Case`, `Case-Rfi`, `Case-Rft`, `Case-Template`, `Channel`, `Connector`, `ConnectorManager`, `Course-Of-Action`, `CsvMapper`, `CustomFieldDefinition`, `CustomView`, `Data-Component`, `Data-Source`, `DataTableView`, `DecayExclusionRule`, `DecayRule`, `DisseminationList`, `DraftWorkspace`, `EmailTemplate`, `Event`, `ExclusionList`, `Feed`, `FintelDesign`, `FintelTemplate`, `Form`, `Group`, `Grouping`, `Identity`, `Incident`, `Indicator`, `Infrastructure`, `IngestionCsv`, `IngestionJson`, `IngestionRss`, `IngestionTaxii`, `IngestionTaxiiCollection`, `InternalFile`, `Intrusion-Set`, `JsonMapper`, `Language`, `Location`, `Malware`, `Mutex`, `Narrative`, `Notification`, `Notifier`, `Pir`, `Playbook`, `PublicDashboard`, `Report`, `RetentionRule`, `Role`, `SavedFilter`, `Software`, `StatusTemplate`, `StixFile`, `StreamCollection`, `Support-Package`, `Sync`, `Task`, `Task-Template`, `TaxiiCollection`, `Theme`, `Threat-Actor-Group`, `Threat-Actor-Individual`, `Tool`, `Trigger`, `User`, `Vocabulary`, `Vulnerability`, `Windows-Registry-Value-Type`, `WorkflowDefinition`, `Workspace`, `work`",
             "`eq`, `not_eq`, `nil`, `not_nil`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `search`",
             "**Name**. Value: short text."
           ]
@@ -3943,7 +3943,7 @@
           "key": "attr:scope",
           "cells": [
             "`scope`",
-            "`BackgroundTask`, `RetentionRule`",
+            "`BackgroundTask`, `DataTableView`, `RetentionRule`",
             "`eq`, `not_eq`, `nil`, `not_nil`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `search`",
             "**Scope**. Value: short text."
           ]

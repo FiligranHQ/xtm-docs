@@ -75,6 +75,7 @@ After **Save**, other users no longer find the case in lists or searches, even m
 - **Restriction replaces organization sharing.** Members of a restricted object see it even when it is not shared with their organization. On a restricted container, **Share with an organization** is disabled until you remove the restriction.
 - **No "everyone" with a platform organization.** When a platform main organization is set, you cannot grant access to all users on knowledge; name the groups or organizations instead.
 - **Not in drafts.** You cannot change the authorized members of an object from inside a draft.
+- **Drafts take can edit to approve.** On a restricted draft, **can edit** with the **Delete knowledge** capability is enough to approve or delete the draft; **can view** is not.
 - **Service accounts are not held back.** A [service account](/opencti/administer/service-accounts/) reads and changes every restricted object, even when it is not among its authorized members, so that integrations keep working on restricted reports and cases. It still needs the markings of the object. Give connectors a service account, never a person's account, or their writes on restricted objects fail.
 - **Organizations.** A restricted organization disappears, for users who are not its authorized members, from lists, author fields and sharing targets. Use it to hide organizations from one another when you segregate by organization.
 
@@ -88,7 +89,7 @@ A service account always gets **can edit**, even when it is listed with **can ma
 
 ### Find and lift restrictions
 
-Users with **Bypass all capabilities** see every restricted object in :menu[Data > Restriction > Restricted entities], with the date the restriction was set, and can remove a restriction there. The list needs an Enterprise Edition license. **Restricted drafts** does the same for drafts.
+Users with **Bypass all capabilities** see every restricted object in :menu[Data > Restriction > Restricted entities], with the date the restriction was set for reports, groupings and cases, and can remove a restriction there. The list needs an Enterprise Edition license. **Restricted drafts** does the same for drafts.
 
 A playbook can also set or remove restrictions in bulk, with **Manage access restrictions** and **Remove access restrictions**: see [Playbook components](/reference/opencti/playbook-components/).
 

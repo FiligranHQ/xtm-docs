@@ -26,7 +26,7 @@ Before you click, decide which object carries each piece of what you learned:
 | A document that gathers your analysis | A container: a report, a grouping or a case, which contains the entities and relationships it talks about |
 | An address, a domain or a file hash | An observable, and an Indicator when it serves detection |
 
-OpenCTI does not store the same object twice. If you create an entity that already exists, under its name or one of its aliases, the platform updates the existing one instead. See [Deduplication](/opencti/concepts/deduplication/).
+OpenCTI does not store the same object twice. Each type has fields that identify it: the name or an alias of a malware or an intrusion set, the name and publication date of a report. If you create an entity whose identifying fields match an existing one, the platform updates the existing one instead. See [Deduplication](/opencti/concepts/deduplication/).
 
 ## Before you start
 
@@ -65,11 +65,11 @@ For types that support it, such as Malware, you can create many entities that sh
 
 ## Create a relationship
 
-A relationship goes from one entity to another, and the type of relationship depends on both types: a malware **targets** a sector, an intrusion set **uses** a malware. The entity you start from is the source of the relationship, so start from the right one.
+A relationship goes from one entity to another, and the type of relationship depends on both types: a malware **targets** a sector, an intrusion set **uses** a malware. The entry of the **Knowledge** menu you start from sets the direction. From **Malwares** on an intrusion set, the intrusion set is the source of **uses**. From **Intrusion sets** on a malware, the malware is its target. The form shows both ends, and **Reverse** swaps them.
 
 :::steps
 
-1. Open the entity that is the source of the relationship and go to its **Knowledge** tab.
+1. Open one of the two entities and go to its **Knowledge** tab.
 2. In the menu on the right, choose the category of the target, for example **Victimology** to link a malware to a sector.
 3. Click the create button. A panel opens to find the targets.
 4. Search for the entities to link and select them. You can select several. If a target does not exist yet, create it from this panel.
@@ -79,7 +79,7 @@ A relationship goes from one entity to another, and the type of relationship dep
 
 :::
 
-**Create Relationship**, at the top of an entity, does the same from any screen of the entity, with every compatible type of target.
+**Create Relationship**, at the top right of an entity such as a malware or an intrusion set, does the same from any tab: on a tab of **Knowledge** it offers the target types of that tab, elsewhere every compatible type.
 
 ## Add objects to a container
 
@@ -133,7 +133,7 @@ The **Knowledge** tab of Velvet Harbor now shows that it uses the two new malwar
 - **A draft** holds anything you create until someone approves it. See [Prepare changes in a draft](/opencti/use/ingest/drafts/).
 
 :::xtm-one[Write descriptions with AI]
-When AI is available on your platform, text fields such as **Description** offer **Ask AI**: it can **Fix spelling & grammar**, **Make it shorter**, **Make it longer**, **Change tone** or **Summarize** what you wrote, and you keep or discard the result. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+When AI is available on your platform, text fields such as **Description** offer **Ask AI**: it can **Fix spelling & grammar**, **Make it shorter**, **Make it longer**, **Change tone**, **Summarize** or **Explain** what you wrote, and you keep or discard the result. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 :::
 
 ## Check that it works

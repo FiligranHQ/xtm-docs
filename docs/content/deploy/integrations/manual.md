@@ -35,7 +35,7 @@ Run each connector with its own user, so you can tell what each one wrote and li
 2. Add it to the `Connectors` group, or the administrator group for an export connector.
 3. Create an API token for it and copy it: it is the `OPENCTI_TOKEN` of the connector.
 
-A connector can also create its own user. With `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, it creates a service account named `[C] <CONNECTOR_NAME>` in the `Connectors` group, then runs with a token of that account. Its `OPENCTI_TOKEN` must then be allowed to create users. `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL` sets its confidence level, 50 by default. xtm-docker starts its datasets and MITRE ATT&CK connectors this way.
+A connector can also create its own user. With `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, it creates a service account named `[C] <CONNECTOR_NAME>` in the group named `Connectors`, or reuses it, then runs with a new token of that account at each start. Its `OPENCTI_TOKEN` must then be allowed to create users. Without a group of that name, the connector creates nothing and runs with its `OPENCTI_TOKEN`. `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL` sets its confidence level, 50 by default. xtm-docker starts its import, analysis, datasets and MITRE ATT&CK connectors this way (`connector-import-*`, `connector-analysis`, `connector-opencti`, `connector-mitre`).
 :::
 :::tab[OpenAEV]
 Collectors and injectors can share a token: use the admin token of OpenAEV (`OPENAEV_ADMIN_TOKEN` in the `.env` of xtm-docker) or the token of another administrator account. One account per integration is not needed.
@@ -182,7 +182,7 @@ These variables are read by OpenCTI connectors.
 An OpenCTI connector can skip RabbitMQ entirely.
 
 - `CONNECTOR_QUEUE_PROTOCOL=api` sends the bundles it produces to the OpenCTI API over HTTP instead of RabbitMQ (`amqp`, the default). It applies to import, enrichment and file import connectors. OpenCTI refuses a request larger than `app:max_payload_body_size` (`APP__MAX_PAYLOAD_BODY_SIZE`), `50mb` by default: raise it on the platform for a connector that sends large bundles.
-- `CONNECTOR_LISTEN_PROTOCOL=api` makes the connector receive its jobs over HTTP: it starts an HTTP server, and the OpenCTI workers call it. It applies to enrichment and export connectors.
+- `CONNECTOR_LISTEN_PROTOCOL=api` makes the connector receive its jobs over HTTP: it starts an HTTP server, and the OpenCTI workers call it. It applies to the connectors that receive jobs from the platform: enrichment, file import, analysis and export connectors.
 
 :::only{opencti=">=7.261119"}
 When the platform runs with `app:http:secure_by_default` (`APP__HTTP__SECURE_BY_DEFAULT`) set to `true`, an unset `app:max_payload_body_size` is `10mb` instead: set it on the platform before you send large bundles over HTTP. See [Secure HTTP defaults](/deploy/operate/harden/#secure-http-defaults).
@@ -192,7 +192,7 @@ When the platform runs with `app:http:secure_by_default` (`APP__HTTP__SECURE_BY_
 | --- | --- | --- |
 | `CONNECTOR_LISTEN_PROTOCOL_API_PORT` | `7070` | The port of the HTTP server |
 | `CONNECTOR_LISTEN_PROTOCOL_API_PATH` | `/api/callback` | The path the workers call |
-| `CONNECTOR_LISTEN_PROTOCOL_API_URI` | `http://127.0.0.1:7070` | The URL, without the path, at which the workers reach the connector |
+| `CONNECTOR_LISTEN_PROTOCOL_API_URI` | `http://127.0.0.1:7070`, `https://127.0.0.1:7070` with SSL | The URL, without the path, at which the workers reach the connector |
 | `CONNECTOR_LISTEN_PROTOCOL_API_SSL` | `false` | `true` to serve HTTPS, with `LISTEN_PROTOCOL_API_SSL_KEY`, `LISTEN_PROTOCOL_API_SSL_CERT` and `LISTEN_PROTOCOL_API_SSL_PASSPHRASE` |
 
 An enrichment connector with both set never connects to RabbitMQ. Set `CONNECTOR_LISTEN_PROTOCOL_API_URI` to an address the workers can reach, such as `http://connector-enrichment:7070` on the network of the stack.
@@ -210,6 +210,8 @@ The workers make these calls. Three settings of the `worker` service shape them:
 ## Check that it works
 
 The platform lists the integration with its status: :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Connectors] before 7.260811) in OpenCTI, with the messages waiting in its queue; **Integrations** > **Collectors** or **Integrations** > **Injectors** in OpenAEV. An integration that does not appear has not registered: read its logs for the platform URL or the token it could not use.
+
+An OpenCTI connector built on the Python helper (pycti) 7.261223 or later also stops at start when a setting its code requires, with no default, is set neither in its environment nor in `config.yml`. Its log then ends with a `ValueError` that names the variable, `The configuration` followed by the variable and `is required`: set it and start the connector again.
 
 ## What's next
 

@@ -44,7 +44,7 @@ The folder holds `docker-compose.yml`, which describes every service of the plat
 docker compose -f init.yml run --rm init
 ```
 
-A temporary container copies `.env.sample` to `.env` and gives every password, key and token a random value: OpenCTI does not start with the sample values. Mail goes to the local machine, so no mail server is needed. The command prints the administrator email, the address and the administrator password of each platform, and never overwrites an existing `.env`.
+A temporary container copies `.env.sample` to `.env` and gives every password, key and token a random value: OpenCTI does not start with the sample values. Mail goes to the local machine, so no mail server is needed. The command prints the administrator email, the address of each platform, and the administrator password of XTM One, OpenCTI and OpenAEV: you sign in to OpenCRQ through XTM One. It never overwrites an existing `.env`.
 
 Keep `.env` to yourself: it holds the administrator password, and anyone who can read it can take over the platform. The command makes it readable by you alone.
 
@@ -58,7 +58,7 @@ The deployment starts OpenCTI with its worker and ten connectors: file imports a
 ```bash
 docker compose config --services
 ```
-The list holds `opencti`, `worker`, `connector-mitre`, `connector-opencti` and eight other `connector-` services, `xtm-one` with its worker, `openaev`, `opencrq` with its two init jobs, `xtm-composer`, and the shared services: 32 services in all.
+The list holds `opencti`, `worker`, `connector-mitre`, `connector-opencti` and eight other `connector-` services, `xtm-one` with its worker and its database init job, `openaev` with its database init job, four `collector-` and two `injector-` services, `opencrq` with its two init jobs, `xtm-composer` with `rsa-key-generator`, which makes its key, and the five shared services: 33 services in all.
 :::
 
 ## Step 4: Start the stack

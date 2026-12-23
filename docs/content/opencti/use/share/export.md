@@ -17,7 +17,7 @@ Export turns what you know into a file you can hand over: a report as STIX 2.1 f
 ## Before you start
 
 - Your role has the **Generate knowledge export** capability, to create exports, and the **Download knowledge export** capability, to download them.
-- An export connector for the format you want runs on the platform, such as `ExportFileStix` for STIX 2.1, `ExportFileCsv` for CSV or `ExportFileTxt` for text. Your administrator deploys them from the [connector catalog](/opencti/use/ingest/connectors/). The formats offered are those of the running connectors.
+- An export connector for the format you want runs on the platform, such as `ExportFileStix2` for STIX 2.1, `ExportFileCsv` for CSV or `ExportFileTxt` for text. Your administrator deploys them from the [connector catalog](/opencti/use/ingest/connectors/). The formats offered are those of the running connectors.
 - You are not in a draft: exports are not available in drafts.
 
 ## Choose what the file contains
@@ -43,7 +43,7 @@ See [Markings](/opencti/administer/markings/) for maximum shareable markings.
    ::screenshot{id=opencti-share-export-format alt="The Generate an export window opens on the Format step, with one card per available format, such as PDF and HTML."}
 
 2. Choose the format.
-3. Choose the **Connector** that produces the file, and the **Export type**.
+3. Choose a **Connector** of that format and the **Export type**. Whichever connector you choose, every running connector of the format writes its own file.
 4. Set the **Content max marking definition levels** and the **File marking definition levels**.
 5. Click **Create**.
 
@@ -54,8 +54,8 @@ The export runs in the background. When it ends, the file appears in **Exported 
 :::example[Send the Velvet Harbor report to a partner CERT as STIX]
 Saltmarsh CERT asks for the report **Velvet Harbor targets hotel booking systems** to load it into its own tools, and your sharing agreement with them stops at TLP:GREEN. Open the report and click **Generate an export**:
 
-- Format: the STIX 2.1 format, `application/vnd.oasis.stix+json`.
-- **Connector**: the STIX export connector, such as `ExportFileStix`.
+- Format: **JSON** (`application/json`), the format of the STIX 2.1 export connector.
+- **Connector**: the STIX export connector, such as `ExportFileStix2`.
 - **Export type**: **Full export (entity and first neighbours)**, so the file carries the objects of the report with it.
 - **Content max marking definition levels**: **TLP:GREEN**.
 - **File marking definition levels**: **TLP:GREEN**.
@@ -87,7 +87,7 @@ In a STIX 2.1 file, the Common Vulnerability Scoring System (CVSS) vectors of a 
 :::example[Give the detection team the hotel-sector indicators as CSV]
 The SOC wants a spreadsheet of the indicators the CTI team tagged for the hospitality sector. In :menu[Observations > Indicators], add **Label**, operator **Equals**, value `hotel-sector`, and keep in the list only the columns the SOC needs. Click the export button, then **Generate an export**, and choose:
 
-- **Export format**: **CSV**
+- **Export format**: `text/csv`
 - **Content max marking definition levels**: **TLP:AMBER**, the highest level the SOC may receive.
 
 ::::only{opencti=">=7.260811"}
@@ -101,20 +101,31 @@ To export part of a container, such as the attack patterns and indicators of a r
 
 ## Generate a finished intelligence document
 
-In reports, groupings and cases, an Enterprise Edition platform can fill a fintel template with the container's data and produce an HTML or PDF document. Your administrator sets the templates per entity type in [entity type customization](/opencti/configure/entities/), and their look in [Brand your PDF reports](/opencti/configure/fintel-designs/).
+:::only{opencti=">=7.260811"}
+In reports, groupings and cases, and in threat actors, intrusion sets, campaigns, malware, vulnerabilities and incidents, an Enterprise Edition platform can fill a fintel template with the entity's data and produce an HTML or PDF document.
+:::
+
+:::only{opencti="<7.260811"}
+In reports, groupings and cases, an Enterprise Edition platform can fill a fintel template with the container's data and produce an HTML or PDF document.
+:::
+
+Your administrator sets the templates per entity type in [entity type customization](/opencti/configure/entities/), and their look in [Brand your PDF reports](/opencti/configure/fintel-designs/).
 
 :::steps
 
-1. Open the container and click **Generate an export**. You can also start from its **Content** tab.
-2. Choose **HTML** or **PDF**.
-3. Choose **Generate FINTEL from template** as the **Connector**, then the **Template**.
+1. Open the entity and click **Generate an export**. You can also start from its **Content** tab.
+2. Choose the format and the connector.
 
    ::::only{opencti=">=7.261030"}
-   For a PDF, you can also choose **HTML content files to PDF** with **Export as fintel** turned on, then the **Template**, the **Fintel design** and the **Page options**: **Include cover page**, **Include back page** and **Remove empty sections**.
+   For an HTML document, choose **HTML**, then **Generate FINTEL from template** as the **Connector**, then the **Template**. For a PDF, choose **PDF**, then **HTML content files to PDF** with **Export as fintel** turned on, then the **Template**, the **Fintel design** and the **Page options**: **Include cover page**, **Include back page** and **Remove empty sections**.
    ::::
 
-4. Enter the **Export file name**, the file markings and the **Content max marking definition levels**: a template can list the container's objects, such as its indicators, and this setting leaves out those marked higher.
-5. Click **Create**.
+   ::::only{opencti="<7.261030"}
+   Choose **HTML** or **PDF**, then **Generate FINTEL from template** as the **Connector**, then the **Template**.
+   ::::
+
+3. Enter the **Export file name**, the file markings and the **Content max marking definition levels**: a template can list the container's objects, such as its indicators, and this setting leaves out those marked higher.
+4. Click **Create**.
 
    ::::only{opencti=">=7.261210"}
    Your browser builds the document from the template: **Create** shows a loader until the file is saved, then the window closes. Keep the page open until then.
@@ -136,9 +147,15 @@ A PDF document whose content holds Japanese or Korean text is set in a Noto Sans
 A PDF document whose content holds Japanese or Korean text cannot be built when that content has italic text. Remove the italics in the HTML file before you export it to PDF.
 :::
 
-:::xtm-one[Write a report with AI]
-On reports, incident response cases and requests for information, the format step also offers **Ask AI (multiple formats supported)** when AI is available on your platform. It writes a text about the container in the tone, language and number of paragraphs you choose, as HTML, Markdown, plain text or JSON, and saves it as a new file or in the main content of the container. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+::::xtm-one[Write a report with AI]
+On reports, incident response cases and requests for information, the format step also offers **Ask AI (multiple formats supported)** when AI is enabled and configured on your platform. **Ask AI** requires the Enterprise Edition. It writes a text about the container in the tone, language and number of paragraphs you choose, as HTML, Markdown or plain text, and saves it as a new file or in the main content of the container.
+
+:::only{opencti=">=7.261223"}
+When XTM One is connected to your platform, an AI agent of XTM One writes the text, in HTML only.
 :::
+
+See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+::::
 
 ## Check that it works
 

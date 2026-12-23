@@ -67,8 +67,8 @@ Drafts follow a workflow of their own, with an action that sends their content t
 ## How workflows work
 
 - A **status** reuses a **status template**, a name and a color defined once in :menu[Settings > Taxonomies > Status templates]. The same template can serve several entity types, so `IN_PROGRESS` means the same everywhere.
-- A **transition** links two statuses and carries the name users click, such as `Submit for review`. An entity moves from one status to another only through a transition, so nobody skips a step you did not plan.
-- The starting status, the one no transition leads to, is the status of every new entity of the type.
+- A **transition** links two statuses and carries the name users click, such as `Submit for review`. An entity moves from one status to another only through a transition, so nobody skips a step you did not plan. Only users with the **Bypass all capabilities** capability can set any status.
+- The starting status is the status of every new entity of the type, unless the entity arrives with another status of the workflow, from a connector, the API or a synchronization. It is the one status no transition leads to, unless a loop leads back to it.
 - You edit a draft of the workflow. Entities follow the published version until you click **Publish** again.
 - Once a workflow is published, the **Processing status** of each entity shows its status and the transitions it can take, and the **Status** field of its edition form is read-only.
 
@@ -105,6 +105,10 @@ Workflows exist for domain objects, such as reports, cases, malware or intrusion
 
 Changes save as you go. The order of the statuses follows the transitions: there is no order to set. The canvas works as for drafts, see [Design the workflow](/opencti/use/automate/draft-workflow/#design-the-workflow).
 
+:::only{opencti=">=7.261223"}
+To design a workflow of many statuses, click **Set full screen** at the bottom right of the canvas, beside the zoom buttons and **Fit view**: the editor covers the window, and **Leave full screen** or the Escape key brings it back. On a request for information, the **Global** and **Request access** buttons, which switch between its two workflows, are hidden in full screen: leave it to switch.
+:::
+
 ## Set what a transition asks for
 
 Click a transition to set what users give when they trigger it.
@@ -122,7 +126,11 @@ The **Publish** button reads **Published**, in green, when entities follow the v
 - closing reasons are only on transitions into a final status;
 - it keeps every status that entities of the type currently have. To remove such a status, first move those entities to another status.
 
-Once the workflow is published, a new entity of the type starts in the starting status. An entity created before shows the starting status in its overview until someone moves it.
+:::only{opencti=">=7.261223"}
+A status you add to a saved workflow without any transition does not become its starting status, even when every status of the workflow is reached by a transition, as in a review loop. The errors of the **Publish** button name that status until you connect it or delete it.
+:::
+
+Once the workflow is published, a new entity of the type starts in the starting status. An entity created before keeps its status when that status is in the workflow. Otherwise its **Processing status** shows the starting status until someone moves it, with **Status out of sync with the workflow** when its old status is not in the workflow.
 
 To undo your unpublished changes, open **More workflow options** and choose **Restore published version**. **Reset workflow** starts again from an empty canvas, and entities keep following the published version.
 
@@ -141,7 +149,7 @@ The CTI team of Grand Meridian Hotels wants every incident response to be review
 
 3. Click **Publish**.
 
-Ana Duval opens the incident response *Booking system intrusion at a hotel chain* and clicks `Start investigation`. When her analysis is done, she clicks `Submit for review` and adds Leo Martin to its **Participants**. Leo Martin is notified and reads the case. He either sends it back with a comment, or clicks `Close` and picks `true-positive`. Nobody can close a case that was not reviewed.
+Ana Duval opens the incident response *Booking system intrusion at a hotel chain* and clicks `Start investigation`. When her analysis is done, she clicks `Submit for review` and adds Leo Martin to its **Participants**. Leo Martin is notified and reads the case. He either sends it back with a comment, or clicks `Close` and picks `true-positive`. Only a user with **Bypass all capabilities** can close a case that was not reviewed.
 :::
 
 ## Move an entity through its workflow
@@ -149,7 +157,7 @@ Ana Duval opens the incident response *Booking system intrusion at a hotel chain
 :::steps
 
 1. Open an entity of a type that has a published workflow. Its **Processing status**, in the overview, shows its current status.
-2. Click the transition button, or **Next status** when several transitions are available. A transition that runs actions shows how many it requires.
+2. Click the transition button, or **Next status** when several transitions are available: in that menu, a transition that runs actions shows how many it requires.
 3. If the transition asks for it, fill **Comment**, choose a **Closing reason** or the organizations to share with, and click **Confirm**.
 
 :::
@@ -163,7 +171,7 @@ To move many entities of one type at once, select them in a list and use **Workf
 ::::
 
 :::only{opencti=">=7.261030"}
-The **Entity status sync** switch, on the **Workflow** tab of the entity type, decides what happens to the status of entities that arrive through a stream synchronization from another OpenCTI instance, for example from a partner CERT. On, OpenCTI gives them the local status of the same name, such as `IN_PROGRESS`; off, which is the default, it drops their status. The switch is set per entity type, and is grayed out for the types it does not apply to.
+The **Entity status sync** switch, on the **Workflow** tab of the entity type, decides what happens to the status of entities that arrive through a stream synchronization from another OpenCTI instance, for example from a partner CERT. On, OpenCTI gives them the local status of the same name, such as `IN_PROGRESS`; off, which is the default, it keeps the reference of the remote status, which matches no local status. The switch is set per entity type, and is grayed out for the types it does not apply to.
 :::
 
 Requests for information of the request access type follow their own workflow, with the statuses to apply when a request is approved or declined. See [Let users request access](/opencti/administer/request-access/).
@@ -200,7 +208,7 @@ To follow the status of objects you are not assigned to, create a live trigger o
 
 ## For administrators
 
-Every change to an entity, a status change included, takes a lock on it, so that two users, or a user and a playbook, cannot change it at the same time. A change that cannot get the lock is retried, then fails. By default it is retried 100 times, every 250 milliseconds plus up to 100 milliseconds at random, so a change waits 30 to 35 seconds at most. These defaults suit almost every platform. Change them only when users report failed updates under heavy automation: the retry count, delay and jitter are the concurrency keys of [Technical customization](/reference/opencti/configuration/#technical-customization) in the configuration reference.
+Every change to an entity, a status change included, takes a lock on it, so that two users, or a user and a playbook, cannot change it at the same time. A change that cannot get the lock is retried, then fails. By default it is retried 100 times, every 250 milliseconds give or take up to 100 milliseconds at random, so a change waits about 25 seconds, 35 at most. These defaults suit almost every platform. Change them only when users report failed updates under heavy automation: the retry count, delay and jitter are the concurrency keys of [Technical customization](/reference/opencti/configuration/#technical-customization) in the configuration reference.
 
 :::only{opencti=">=7.261030"}
 The same section holds `workflow:disable_read_repair` (`WORKFLOW__DISABLE_READ_REPAIR`), `false` by default. It applies to the objects that follow a published workflow, such as drafts with the [draft workflow](/opencti/use/automate/draft-workflow/): when the status an object shows differs from its position in the workflow, for example after an interrupted transition, OpenCTI corrects the status the next time someone opens the object, at most once every five seconds per object. With `true`, OpenCTI no longer corrects it: an object whose status diverged keeps showing that status, and users may act on a stage the object has left. Keep the default, and turn it off only for the time you examine an object whose status keeps changing back.

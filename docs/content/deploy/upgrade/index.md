@@ -151,7 +151,7 @@ Elasticsearch 8 cannot read the data that Elasticsearch 9 writes: once the stack
 
    The script refuses to run while the stack runs, and does not start it. If it fails, run it again: each step checks whether it is done already. It does four steps, and writes `XTM_STACK_GEN=1` in `.env` once all of them succeed:
 
-   - In `.env`, it keeps every value you set, renames the keys that changed name, draws a value for the new keys, such as `OPENAEV_POSTGRES_PASSWORD`, and drops the keys that the stack no longer reads, such as `OPENCRQ_TENANT_ID`. It lists each change, and keeps a copy of the previous `.env` in `.env.<date>.bak`. If your platforms had different admin emails, `XTM_ADMIN_EMAIL` takes the one of XTM One.
+   - In `.env`, it keeps the values of the keys `.env.sample` lists, renames the keys that changed name, draws a value for the new keys, such as `OPENAEV_POSTGRES_PASSWORD`, and drops every key that `.env.sample` does not list, such as `OPENCRQ_TENANT_ID`, or a key your `docker-compose.override.yml` reads. It lists each change, and keeps a copy of the previous `.env` in `.env.<date>.bak`. If your platforms had different admin emails, `XTM_ADMIN_EMAIL` takes the one of XTM One.
    - It copies the PostgreSQL volume `pgsqlshareddata` to `pgdata`. `pgsqlshareddata` stays.
    - It gives the `s3data` volume, which MinIO or Silo wrote as root, to the user that runs RustFS.
    - It creates the PostgreSQL role of OpenAEV, and gives it the `openaev` database and its tables, which the superuser owned.
@@ -184,7 +184,7 @@ OpenCRQ's OpenCTI and OpenAEV connectors now feed the tenant every new OpenCRQ s
 
 ## Tune the OpenCTI migrations
 
-OpenCTI logs each data migration with the `[MIGRATION]` prefix, and runs each one once. Four of them read your configuration: the two below, and two that only run on an upgrade from a release older than August 2023, which read `app:enforce_references` and `app:account_statuses_default`.
+OpenCTI logs each data migration with the `[MIGRATION]` prefix, and runs each one once. Five of them read your configuration: the two below, the encryption of the ingestion and synchronizer credentials, which reads `app:encryption_key`, and two that only run on an upgrade from a release older than September 2023, which read `app:enforce_references` and `app:account_statuses_default`.
 
 ### Re-index of the targets relationships
 
@@ -277,7 +277,7 @@ An LTS release needs an LTS license key: see [Versioning and LTS](/deploy/upgrad
 
 | OpenCTI line | Release documented | Supported until |
 | --- | --- | --- |
-| Latest | 7.261215.0 | Replaced by each new release |
+| Latest | 7.261223.0 | Replaced by each new release |
 | 7.260811-lts | 7.260811.0-lts.1 | September 2027 |
 | 7.260309-lts | 7.260309.0-lts.8 | April 2027 |
 

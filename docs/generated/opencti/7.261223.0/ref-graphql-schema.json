@@ -1,8 +1,8 @@
 {
   "name": "graphql-schema",
-  "version": "7.261215.0",
-  "source": "OpenCTI-Platform/opencti@15b5151 (opencti-platform/opencti-graphql/config/schema/opencti.graphql and 80 module schemas in opencti-platform/opencti-graphql/src)",
-  "intro": "The public GraphQL API of OpenCTI 7.261215.0: its 461 queries, 520 mutations (and the 295 mutations of the objects they return), 28 subscriptions and the input types the mutations take, each with the access it requires: a capability, any authenticated user, or none for a public one. How to call the API, authenticate and explore the schema is in [GraphQL API](/develop/apis/graphql/); the capabilities are explained in [Roles and capabilities](/opencti/administer/roles/).",
+  "version": "7.261223.0",
+  "source": "OpenCTI-Platform/opencti@d508524 (opencti-platform/opencti-graphql/config/schema/opencti.graphql and 81 module schemas in opencti-platform/opencti-graphql/src)",
+  "intro": "The public GraphQL API of OpenCTI 7.261223.0: its 469 queries, 525 mutations (and the 295 mutations of the objects they return), 28 subscriptions and the input types the mutations take, each with the access it requires: a capability, any authenticated user, or none for a public one. How to call the API, authenticate and explore the schema is in [GraphQL API](/develop/apis/graphql/); the capabilities are explained in [Roles and capabilities](/opencti/administer/roles/).",
   "filter": "Filter queries, mutations, types and capabilities",
   "sections": [
     {
@@ -904,6 +904,33 @@
             "`first: Int`, `after: ID`, `orderBy: DataSourcesOrdering`, `orderMode: OrderingMode`, `filters: FilterGroup`, `search: String`",
             "`DataSourceConnection`",
             "Requires `KNOWLEDGE`."
+          ]
+        },
+        {
+          "key": "Query.dataTableAttributeValues",
+          "cells": [
+            "`dataTableAttributeValues`",
+            "`ids: [ID!]!`, `attributes: [String!]!`",
+            "`[DataTableRowAttributes!]!`",
+            "Requires `KNOWLEDGE`. Behind the feature flag `DATATABLE_COLUMNS`."
+          ]
+        },
+        {
+          "key": "Query.dataTableAttributes",
+          "cells": [
+            "`dataTableAttributes`",
+            "`entityType: String!`",
+            "`[DataTableAttributeDefinition!]!`",
+            "Requires `KNOWLEDGE`. Behind the feature flag `DATATABLE_COLUMNS`."
+          ]
+        },
+        {
+          "key": "Query.dataTableView",
+          "cells": [
+            "`dataTableView`",
+            "`id: ID!`",
+            "`DataTableView`",
+            "Any authenticated user. Behind the feature flag `DATATABLE_COLUMNS`."
           ]
         },
         {
@@ -1894,6 +1921,15 @@
             "`id: String!`",
             "`Label`",
             "Requires one of `KNOWLEDGE`, `SETTINGS_SETLABELS`."
+          ]
+        },
+        {
+          "key": "Query.labelMergePreview",
+          "cells": [
+            "`labelMergePreview`",
+            "`ids: [ID!]!`",
+            "`LabelMergePreview`",
+            "Requires `SETTINGS_SETLABELS`. Behind the feature flag `LABEL_MERGE`."
           ]
         },
         {
@@ -3337,6 +3373,33 @@
           ]
         },
         {
+          "key": "Query.stixDomainObjectChangeTypePreview",
+          "cells": [
+            "`stixDomainObjectChangeTypePreview`",
+            "`id: String!`, `newType: String!`",
+            "`TypeChangePreview`",
+            "Requires `KNOWLEDGE_KNUPDATE_KNMERGE`. Behind the feature flag `CROSS_TYPE_MERGE`."
+          ]
+        },
+        {
+          "key": "Query.stixDomainObjectChangeTypePreviewRelations",
+          "cells": [
+            "`stixDomainObjectChangeTypePreviewRelations`",
+            "`id: String!`, `relationshipType: String!`, `side: TypeChangePreviewSide!`, `otherType: String!`, `first: Int`, `after: ID`",
+            "`StixCoreRelationshipConnection`",
+            "Requires `KNOWLEDGE_KNUPDATE_KNMERGE`. Behind the feature flag `CROSS_TYPE_MERGE`."
+          ]
+        },
+        {
+          "key": "Query.stixDomainObjectChangeTypeTargets",
+          "cells": [
+            "`stixDomainObjectChangeTypeTargets`",
+            "`entityType: String!`",
+            "`[String!]!`",
+            "Requires `KNOWLEDGE_KNUPDATE_KNMERGE`. Behind the feature flag `CROSS_TYPE_MERGE`."
+          ]
+        },
+        {
           "key": "Query.stixDomainObjects",
           "cells": [
             "`stixDomainObjects`",
@@ -3361,6 +3424,15 @@
             "`first: Int`, `exportContext: ExportContext!`",
             "`FileConnection`",
             "Requires `KNOWLEDGE_KNGETEXPORT`."
+          ]
+        },
+        {
+          "key": "Query.stixDomainObjectsMergePreview",
+          "cells": [
+            "`stixDomainObjectsMergePreview`",
+            "`survivorId: String!`, `sourceId: String!`",
+            "`TypeChangePreview`",
+            "Requires `KNOWLEDGE_KNUPDATE_KNMERGE`. Behind the feature flag `CROSS_TYPE_MERGE`."
           ]
         },
         {
@@ -5575,6 +5647,33 @@
           ]
         },
         {
+          "key": "Mutation.dataTableViewAdd",
+          "cells": [
+            "`dataTableViewAdd`",
+            "`input: DataTableViewAddInput!`",
+            "`DataTableView`",
+            "Any authenticated user. Behind the feature flag `DATATABLE_COLUMNS`."
+          ]
+        },
+        {
+          "key": "Mutation.dataTableViewDelete",
+          "cells": [
+            "`dataTableViewDelete`",
+            "`id: ID!`",
+            "`ID`",
+            "Any authenticated user. Behind the feature flag `DATATABLE_COLUMNS`."
+          ]
+        },
+        {
+          "key": "Mutation.dataTableViewFieldPatch",
+          "cells": [
+            "`dataTableViewFieldPatch`",
+            "`id: ID!`, `input: [EditInput!]`",
+            "`DataTableView`",
+            "Any authenticated user. Behind the feature flag `DATATABLE_COLUMNS`."
+          ]
+        },
+        {
           "key": "Mutation.decayExclusionRuleAdd",
           "cells": [
             "`decayExclusionRuleAdd`",
@@ -5806,6 +5905,15 @@
             "`id: ID!`",
             "`Boolean`",
             "Requires `SETTINGS_SETACCESSES`."
+          ]
+        },
+        {
+          "key": "Mutation.entitySettingAttributesConfigurationImport",
+          "cells": [
+            "`entitySettingAttributesConfigurationImport`",
+            "`targetType: String!`, `file: Upload!`",
+            "`EntitySettingAttributesConfigurationImport!`",
+            "Requires `BYPASS`. Behind the feature flag `CONFIG_PRESET`."
           ]
         },
         {
@@ -7276,6 +7384,15 @@
             "`input: [EditInput]!`",
             "`Label`",
             "The access of `labelEdit`."
+          ]
+        },
+        {
+          "key": "Mutation.labelsMerge",
+          "cells": [
+            "`labelsMerge`",
+            "`ids: [ID!]!`",
+            "`ListTask`",
+            "Requires `SETTINGS_SETLABELS`. Behind the feature flag `LABEL_MERGE`."
           ]
         },
         {
@@ -12394,6 +12511,14 @@
           ]
         },
         {
+          "key": "input.DataTableViewAddInput",
+          "cells": [
+            "`DataTableViewAddInput`",
+            "`name: String!`, `scope: String!`, `columns: String!`, `order_by: String`, `order_mode: String`",
+            "`dataTableViewAdd`"
+          ]
+        },
+        {
           "key": "input.DecayExclusionRuleAddInput",
           "cells": [
             "`DecayExclusionRuleAddInput`",
@@ -12470,7 +12595,7 @@
           "cells": [
             "`EditInput`",
             "`key: String!`, `object_path: String`, `value: [Any]!`, `operation: EditOperation`",
-            "`administrativeAreaFieldPatch`, `attackPatternEdit.fieldPatch`, `campaignEdit.fieldPatch`, `caseTemplateFieldPatch` and 90 more"
+            "`administrativeAreaFieldPatch`, `attackPatternEdit.fieldPatch`, `campaignEdit.fieldPatch`, `caseTemplateFieldPatch` and 91 more"
           ]
         },
         {

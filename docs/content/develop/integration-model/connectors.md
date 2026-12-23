@@ -11,7 +11,7 @@ migrated_from:
   - opencti:/deployment/connectors/
 ---
 
-A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261215.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
+A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261223.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
 
 ::diagram{id=develop-integration-model-connectors}
 
@@ -46,7 +46,7 @@ When the callback of a platform-triggered connector raises, the helper closes th
 
 ## What the callback receives
 
-The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261215.0.
+The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261223.0.
 
 ::::tabs
 :::tab[Enrichment]
@@ -151,6 +151,16 @@ A start or end date your bundle leaves out no longer erases the one the object h
 :::
 
 So the confidence of the user a connector writes as is the ceiling of everything it imports: the connector's user, or the uploader for a file import, with the overrides per entity type of that user and its groups. With `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, the connector creates its own user at start: `[C] <CONNECTOR_NAME>`, in the `Connectors` group, with the maximum confidence level `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL` (50 by default in pycti; the xtm-docker stack sets 100, and 75 for MITRE ATT&CK). XTM Composer does the same from the catalog: its form proposes the `max_confidence_level` of the [manifest](/develop/build/manifest/).
+
+The helper creates that service account through the API, with the token in `OPENCTI_TOKEN`, and only when the platform has a group named `Connectors`; otherwise the connector runs as the user of that token. The helper finds the account again by its email: `CONNECTOR_NAME` in lowercase, with hyphens for the characters an email cannot hold, followed by `@connector.octi.filigran.io`. It gives the account an API token named `Connector auto generated token`, which the connector then uses.
+
+:::only{opencti=">=7.261223"}
+At each later start, the helper removes the account's `Connector auto generated token` and creates a new one, so the account keeps a single token of that name.
+:::
+
+:::only{opencti="<7.261223"}
+The first start, which creates the account, stops with a `KeyError: 'name'` once the account and its first token exist. Start the connector again: the helper finds the account, replaces its `Connector auto generated token` with a new one, and the connector runs.
+:::
 
 ## The settings that depend on the type
 

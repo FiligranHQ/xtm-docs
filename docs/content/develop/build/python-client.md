@@ -18,7 +18,7 @@ migrated_from:
 
 ## Before you start
 
-- Install the `pycti` version of your platform, such as `pip install pycti==7.261215.0` for OpenCTI 7.261215.0. The library and the platform are released together, with the same version number.
+- Install the `pycti` version of your platform, such as `pip install pycti==7.261223.0` for OpenCTI 7.261223.0. The library and the platform are released together, with the same version number.
 - Put the platform URL and an API token in `OPENCTI_URL` and `OPENCTI_TOKEN`. Every call runs as the token's user: their capabilities, markings and confidence level apply, as in the interface.
 
 ## Connect
@@ -41,7 +41,7 @@ print(f"Connected to OpenCTI {me['about']['version']} as {me['me']['name']}")
 ```
 
 ```text
-Connected to OpenCTI 7.261215.0 as admin
+Connected to OpenCTI 7.261223.0 as admin
 ```
 
 The constructor also takes `ssl_verify`, `proxies`, `custom_headers` and `requests_timeout`, in seconds (300 by default). `log_level="error"` keeps the client quiet; its default, `info`, logs each call of the entity methods (`list`, `read`, `create`...), while `query()` logs nothing.
@@ -156,7 +156,7 @@ Relationship: relationship--fb4d3042-a0dd-5079-9526-4d3ab0ed96e5
 
 ## Import a STIX bundle
 
-`client.stix2.import_bundle_from_json()` writes a whole STIX 2.1 bundle through the API, object by object, referenced objects first. It returns two lists: the objects it sent, and the objects it left out: those with as many references as its `objects_max_refs` argument or more (no limit by default), and those the platform still could not take after 100 retries because of timeouts, locks or connection errors. An object whose references are still missing after 4 retries, or that the platform refuses outright, is logged, as a warning for a known data error such as an invalid pattern and as an error otherwise, but stays in the first list: check the log. A relationship without its source or target, or a sighting without its references, is in neither list. It runs in your process, as the token's user: use it for a few hundred objects. For more, or on a schedule, a connector sends the bundle to the workers instead.
+`client.stix2.import_bundle_from_json()` writes a whole STIX 2.1 bundle through the API, object by object, referenced objects first. It returns two lists: the objects it sent, and the objects it left out: those with as many references as its `objects_max_refs` argument or more (no limit by default), and those the platform still could not take after 100 retries because of timeouts, locks or connection errors. An object whose references are still missing after 4 retries, or that the platform refuses outright, is logged, as a warning for a known data error such as an invalid pattern and as an error otherwise, but stays in the first list: check the log. A relationship without its source or target, a sighting without its references, or an object of a type `pycti` does not support, is in neither list. It runs in your process, as the token's user: use it for a few hundred objects. For more, or on a schedule, a connector sends the bundle to the workers instead.
 
 This example adds a note to the report "Velvet Harbor targets hotel booking systems":
 
@@ -235,7 +235,7 @@ When a variable holds a file, a `File` of `pycti.api.opencti_api_client` with it
 `pycti` adds the `apollo-require-preflight` header to these uploads. The platform requires it, or `x-apollo-operation-name`, on a multipart request when its GraphQL cross-site request forgery (CSRF) prevention is on: `app:graphql:csrf_prevention:enabled` (`APP__GRAPHQL__CSRF_PREVENTION__ENABLED`), which takes the value of `app:graphql:secure_by_default` when unset, so off by default and in xtm-docker. See [Network and security](/reference/opencti/configuration/#network-and-security). A script that uploads files with its own HTTP client sends one of the two headers: otherwise the platform refuses the upload with an HTTP 400 error.
 :::
 
-When the platform answers with an error, `query()` raises a `ValueError` whose argument is a dictionary: the error's `name`, its `error_message`, and the data the platform attached to it.
+When the platform answers with a GraphQL error, `query()` raises a `ValueError` whose argument is a dictionary: the error's `name`, its `error_message`, and the data the platform attached to it. When the HTTP response is not 200, such as a refused upload, the argument is the text of the response.
 
 :::only{opencti=">=7.261127"}
 The dictionary also holds `request_id`, the identifier the platform gives the request in its logs. When the platform hides the details of its internal errors (`app:graphql:show_error_details` set to `false`), `error_message` is generic: give the `request_id` to the platform administrator, who finds the full error in the logs.

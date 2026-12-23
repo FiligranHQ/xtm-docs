@@ -48,6 +48,10 @@ Prefer OIDC or SAML in production, and keep local login for emergency access. Wh
 
 OpenCTI trusts the IdP: it does not ask for a password, and it creates the account the first time someone logs in. Every login then refreshes the account from what the IdP returns.
 
+:::only{opencti=">=7.261223"}
+Each login writes the name, first name and last name the IdP returns into the account, and the user's profile shows them as soon as the login ends. When the IdP returns no name, the account takes the email as its name.
+:::
+
 ::diagram{id=admin-identity-sso-provisioning}
 
 Five rules explain most of what you will see:

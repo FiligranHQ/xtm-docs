@@ -99,6 +99,48 @@ The draft bar shows how many processes run in the draft, such as enrichments and
 The count of the draft bar includes the background tasks that every user started in the draft, not only yours, so **No processes running** means that no task of a colleague still changes the draft.
 :::
 
+## Remove a change from a draft
+
+Removing an object from a draft undoes what the draft did to it, and keeps the other changes of the draft. Use it to drop the wrong part of an import before you approve the rest. The knowledge base is not touched: only the draft changes.
+
+:::steps
+
+1. Open the draft and the tab that lists the object: **Entities**, **Observables**, **Relationships**, **Sightings** or **Containers**.
+2. Select the objects to remove.
+3. Click **Remove from draft** in the toolbar. The button shows when your role has **Create / Update knowledge**.
+4. Click **Launch** in **Launch a background task**, and follow the task in **Draft processes**.
+
+:::
+
+::screenshot{id=opencti-ingest-drafts-remove alt="The Observables tab of the draft Hotel IOC review lists two IPv4 addresses with the operation create; with 203.0.113.22 selected, the toolbar shows the Remove from draft button."}
+
+What the removal does depends on the operation of the object, which the first column of the list shows by its code, such as `update_linked` for Update linked (see [How a draft works](#how-a-draft-works)):
+
+| Operation | What removing it does |
+| --- | --- |
+| Create | Deletes the object from the draft, with the relationships created in the draft to or from it |
+| Update | Puts back the values the object has in the knowledge base. If a relationship created or deleted in the draft still links it, the object stays in the draft as `update_linked` |
+| Delete | Restores the object, and the relationships its deletion took with it, unless their other end is deleted in the draft too. While such a relationship remains, the object stays as `update_linked` |
+
+:::only{opencti=">=7.261223"}
+An object with the operation `update_linked` can be removed too: OpenCTI removes it when no relationship created or deleted in the draft links it any longer, and keeps it otherwise. Removing a created object or relationship, or a deletion, also removes from the draft the objects that were `update_linked` only because of it, so you do not clean them up one by one.
+:::
+
+:::only{opencti="<7.261223"}
+An object with the operation `update_linked` cannot be removed from the draft.
+:::
+
+An object with the operation `delete_linked` cannot be removed: remove the deletion it comes from instead.
+
+:::example[Drop an address that belongs to a booking provider]
+In the draft `Hotel IOC review`, a junior analyst created the IPv4 address `203.0.113.22` and linked it to the intrusion set Velvet Harbor with a `related-to` relationship. The **Entities** tab therefore lists Velvet Harbor with the operation `update_linked`. The senior analyst finds that the address belongs to a hotel booking provider.
+
+1. In the **Observables** tab of the draft, the senior analyst selects `203.0.113.22`.
+2. The analyst clicks **Remove from draft**, then **Launch**.
+
+The address and its relationship leave the draft, and so does Velvet Harbor, which nothing else of the draft links. In versions before 7.261223, Velvet Harbor stays in the **Entities** tab as `update_linked`; approval sends no change for it.
+:::
+
 ## Approve a draft
 
 :::steps
@@ -115,12 +157,12 @@ The draft becomes read-only and its content is sent for ingestion. Open the draf
 Your SOC blocks every indicator of the knowledge base with a score above 60. A junior analyst found new infrastructure of the Velvet Harbor phishing campaign and must not push it to the SOC before a senior analyst checks it.
 
 1. **Create Draft** with the **Name** `Hotel IOC review` and the **Description** `New indicators of the hotel-booking phishing campaign, before they reach the knowledge base.`
-2. In the draft, the junior analyst creates the IPv4 addresses `203.0.113.21` and `203.0.113.22` with a score of 70, and the indicator `frontdesk-booking-confirm.example` with a score of 85, all authored by Example CERT.
+2. In the draft, the junior analyst creates the IPv4 addresses `203.0.113.21` and `203.0.113.22` with a score of 70, and the indicator `frontdesk-booking-confirm.example` with a score of 85, all authored by Example CERT. The analyst links `203.0.113.22` to the intrusion set Velvet Harbor with a `related-to` relationship.
 3. Still in the draft, the analyst opens the report "Velvet Harbor targets hotel booking systems", adds the new domain to its description and the label `under-review`.
-4. The senior analyst opens the draft: its tabs list three objects with the operation Create and the report with Update. From version 7.260811, the **Review** tab also shows the new description of the report next to its **Original Value**.
-5. The senior analyst finds that `203.0.113.22` belongs to a hotel booking provider, deletes it from the draft, and clicks **Approve draft**, then **Approve**.
+4. The senior analyst opens the draft: its tabs list three objects and the relationship with the operation Create, the report with Update, and Velvet Harbor with Update linked. From version 7.260811, the **Review** tab also shows the new description of the report next to its **Original Value**.
+5. The senior analyst finds that `203.0.113.22` belongs to a hotel booking provider and removes it from the draft, as in [Remove a change from a draft](#remove-a-change-from-a-draft). Then the analyst clicks **Approve draft**, then **Approve**.
 
-Only the address `203.0.113.21`, the indicator and the change to the report reach the knowledge base, and the SOC starts blocking them. The provider's address never does.
+Only the address `203.0.113.21`, the indicator and the change to the report reach the knowledge base, and the SOC starts blocking them. The provider's address and its relationship never do.
 :::
 
 ::::only{opencti=">=7.260811"}
@@ -128,6 +170,10 @@ When your administrator has set up a [draft workflow](/opencti/use/automate/draf
 
 :::only{opencti=">=7.261204"}
 A validated draft shows `validated` in the **Status** column instead of a workflow status: once approved, it no longer moves through the workflow.
+:::
+
+:::only{opencti=">=7.261223"}
+While a draft workflow is published, only a transition with the **Validate draft** action approves a draft. Any other approval, such as a call to the API, fails with `This draft must be approved through the draft workflow`.
 :::
 ::::
 

@@ -35,7 +35,7 @@ Three more rules follow ownership, narratives and origins. An organization gets 
 
 ::diagram{id=opencti-inferences-rule}
 
-A rule is a statement of the form IF these relationships exist, THEN create this one. When an administrator activates a rule, the engine first applies it to all existing data, then to every change as it happens.
+A rule is a statement of the form IF these relationships exist, THEN create this one. When an administrator activates a rule, a background task first applies it to the existing knowledge that analysts and connectors entered, not to what rules inferred. The engine then applies it to every change as it happens. Both need the rules engine manager, which runs by default.
 
 Three behaviors surprise people:
 
@@ -46,10 +46,18 @@ Three behaviors surprise people:
 ## Recognize inferred knowledge
 
 - **In graphs**, an inferred relationship is a dashed line in the warning color, and an inferred entity carries a wand badge. See [Work with graphs](/opencti/use/analyze/graphs/).
-- **In lists**, a wand icon at the end of the line marks an inferred relationship.
+- **In lists**, a wand icon marks an inferred relationship: at the end of the line in the relationships of an entity, and in place of the type icon at the start of the line in :menu[Data > Relationships].
 - **On the relationship page**, the description reads **Inferred knowledge**, there is no edit button, and the **Inference explanation** section shows the rule and draws the facts that produced it.
 
+:::only{opencti=">=7.261030"}
+The **Relationships** tab of a container marks an inferred relationship the same way as :menu[Data > Relationships], with the wand in place of the type icon.
+:::
+
 ::screenshot{id=opencti-inferences-explanation alt="The page of an inferred targets relationship, with Inferred knowledge as its description and the Inference explanation section drawing the two relationships the rule used."}
+
+:::only{opencti=">=7.261223"}
+The **Inference explanation** section draws only the facts you can read. A fact deleted since, and not yet cleaned up by the rules engine, or one you are not allowed to see, is left out of the drawing.
+:::
 
 ## The inference rules
 
@@ -80,7 +88,7 @@ Three rules extend the vulnerability and parent-child propagation categories. Li
 Report propagation rules apply to reports only, not to other containers.
 
 :::example[Find Velvet Harbor among the threats against Europe]
-Your reports say that Velvet Harbor targets France and Spain, and nobody wrote that it targets Europe. An administrator has activated **Targeting propagation via location**. Open Velvet Harbor in :menu[Threats > Intrusion sets], then its **Knowledge** tab: a **targets** relationship to Europe shows with the wand icon. Open it: its description reads **Inferred knowledge**, and **Inference explanation** draws the facts behind it, Velvet Harbor targets France and Spain, both located in Europe. A colleague who lists the threats targeting Europe now finds Velvet Harbor. If an analyst deletes the targeting of France as wrong, the relationship to Europe stays, explained by Spain. It disappears only when no explanation is left, and inferences chain: Velvet Harbor also targets the booking database server of Grand Meridian Hotels, located in France, so the platform still infers that it targets France, and from there Europe.
+Your reports say that Velvet Harbor targets France and Spain, and nobody wrote that it targets Europe. An administrator has activated **Targeting propagation via location**. Open Velvet Harbor in :menu[Threats > Intrusion sets], then **Knowledge** and **Victimology**, and switch the list to its relationships view: a **targets** relationship to Europe shows with the wand icon. Open it: its description reads **Inferred knowledge**, and **Inference explanation** draws the facts behind it, Velvet Harbor targets France and Spain, both located in Europe. A colleague who lists the threats targeting Europe now finds Velvet Harbor. If an analyst deletes the targeting of France as wrong, the relationship to Europe stays, explained by Spain. It disappears only when no explanation is left, and inferences chain: Velvet Harbor also targets the booking database server of Grand Meridian Hotels, located in France, so the platform still infers that it targets France, and from there Europe.
 :::
 
 The [inference rule reference](/reference/opencti/inference-rules/) lists every rule of your version with what it infers.

@@ -1,8 +1,8 @@
 {
   "name": "integration-settings",
-  "version": "7.261215.0",
-  "source": "OpenCTI-Platform/opencti@15b5151 (client-python/pycti/api/opencti_api_client.py, client-python/pycti/connector/opencti_connector_helper.py, client-python/pycti/utils/opencti_stix2.py, opencti-worker/src/worker.py); FiligranHQ/xtm-composer@39ac611 (config/default.yaml, src/config/settings.rs, src/orchestrator/podman/mod.rs)",
-  "intro": "The settings OpenCTI 7.261215.0's integrations read: the 66 every connector shares through pycti, the 22 of the worker, pycti's own environment variables for both (4), and the 102 of XTM Composer. [Run an integration without XTM Composer](/deploy/integrations/manual/) and [Configure XTM Composer](/deploy/integrations/configure-composer/) explain how to set them.",
+  "version": "7.261223.0",
+  "source": "OpenCTI-Platform/opencti@d508524 (client-python/pycti/api/opencti_api_client.py, client-python/pycti/connector/opencti_connector_helper.py, client-python/pycti/utils/opencti_stix2.py, opencti-worker/src/worker.py); FiligranHQ/xtm-composer@39ac611 (config/default.yaml, src/config/settings.rs, src/orchestrator/podman/mod.rs)",
+  "intro": "The settings OpenCTI 7.261223.0's integrations read: the 66 every connector shares through pycti, the 22 of the worker, pycti's own environment variables for both (4), and the 102 of XTM Composer. [Run an integration without XTM Composer](/deploy/integrations/manual/) and [Configure XTM Composer](/deploy/integrations/configure-composer/) explain how to set them.",
   "filter": "Filter settings and variables",
   "sections": [
     {
@@ -66,7 +66,7 @@
           ]
         }
       ],
-      "text": "Every connector built on pycti reads these settings through its connector helper: the environment variable first, then the key of the configuration the connector gives it (its `config.yml`, usually), then the default; a variable set but empty gives the default. A connector adds its own settings, listed in its README."
+      "text": "Every connector built on pycti reads these settings through its connector helper: the environment variable first, then the key of the configuration the connector gives it (its `config.yml`, usually), then the default; a variable set but empty gives the default, except for a number, which then stops the connector with a `ValueError`. A connector adds its own settings, listed in its README."
     },
     {
       "title": "Connectors: connector settings",
@@ -805,7 +805,7 @@
           ]
         }
       ],
-      "text": "The worker reads these settings from its environment first, then from the `config.yml` next to `worker.py`, then the default; a variable set but empty gives the default."
+      "text": "The worker reads these settings from its environment first, then from the `config.yml` next to `worker.py`, then the default; a variable set but empty gives the default, except for a number, which then stops the worker with a `ValueError`."
     },
     {
       "title": "Worker: worker settings",

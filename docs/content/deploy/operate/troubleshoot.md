@@ -31,8 +31,8 @@ docker compose logs -f openaev xtm-one
 
 In production, keep the platforms at `error` or `warn` level; OpenCRQ has no level setting and always logs at `trace`. To investigate, raise the level of one service, then lower it again: debug logs are large. Set the variable in `docker-compose.override.yml`, as [Change the stack without editing docker-compose.yml](/deploy/install/docker-compose/#change-the-stack-without-editing-docker-compose-yml) describes, or in `.env` where the table says so, then run `docker compose up -d <service>`.
 
-::::tabs
-:::tab[OpenCTI]
+:::::tabs
+::::tab[OpenCTI]
 | Part | Variable | Values |
 | --- | --- | --- |
 | Platform | `APP__APP_LOGS__LOGS_LEVEL` | `error`, `warn`, `info`, `debug`. xtm-docker sets `error` |
@@ -47,8 +47,12 @@ services:
     environment:
       - APP__APP_LOGS__LOGS_LEVEL=info
 ```
+
+:::only{opencti=">=7.261223"}
+With the settings of xtm-docker, OpenCTI 7.261223.0 and later logs `[FILE STORAGE] The minio configuration section is deprecated, rename it to s3` at `warn` level at each start, with the `MINIO__*` variables it read: xtm-docker still sets the former names of the S3 settings, which keep working. The `error` level xtm-docker sets hides the line until you raise the level to `warn`. The image xtm-docker pins, 7.261207.0, doesn't log it. See [S3 object storage](/deploy/configure/shared-services/#s3-object-storage).
 :::
-:::tab[OpenAEV]
+::::
+::::tab[OpenAEV]
 OpenAEV takes the logging settings of Spring Boot. The `application.properties` it ships logs its own code, `io.openaev`, at `error` level, but a few of its parts at `warn` or `info` level, such as the checks of tenant isolation, the SSO return address, the S3 settings and the database migrations. To log its own code at debug level:
 
 ```yaml
@@ -59,14 +63,14 @@ services:
 ```
 
 With the settings of xtm-docker, OpenAEV 3.261216.0 and later logs `[S3] The minio configuration section is deprecated, rename it to openaev.s3: [minio.endpoint, minio.access-key, minio.access-secret]` at each start: xtm-docker still sets the former names of the S3 settings, which keep working. The image xtm-docker pins, 3.261207.1, doesn't log it yet. See [S3 settings renamed `openaev.s3`](/deploy/upgrade/breaking-changes/#openaev-3-261216-0).
-:::
-:::tab[XTM One]
-`XTM_ONE_LOG_LEVEL` in `.env` sets the level of `xtm-one` and `xtm-one-worker` (default `info`), and `XTM_ONE_LOG_FORMAT` their format (default `json`).
-:::
-:::tab[OpenCRQ]
-OpenCRQ has no log level setting. It always logs at its most detailed level, `trace`; its levels are `error`, `warn` and `trace`. Its image runs with `NODE_ENV=production`, where it writes JSON lines, each with its `level`.
-:::
 ::::
+::::tab[XTM One]
+`XTM_ONE_LOG_LEVEL` in `.env` sets the level of `xtm-one` and `xtm-one-worker` (default `info`), and `XTM_ONE_LOG_FORMAT` their format (default `json`).
+::::
+::::tab[OpenCRQ]
+OpenCRQ has no log level setting. It always logs at its most detailed level, `trace`; its levels are `error`, `warn` and `trace`. Its image runs with `NODE_ENV=production`, where it writes JSON lines, each with its `level`.
+::::
+:::::
 
 ## Control what OpenCTI logs
 
@@ -163,6 +167,10 @@ The JSON line holds the message of the error, its `cause`, and the `operation` a
 | OpenAEV runs, but the built-in injectors and executors of its catalog, or the local secrets provider, show no logo | The S3 storage did not answer when OpenAEV started. From 3.261221.0, OpenAEV starts anyway, and logs `Failed to ensure catalog logo for` or `Failed to upload the local secrets provider icon for tenant` at `warn` level, which the `error` level of `io.openaev` hides. Check the storage with `docker compose ps rustfs` and its logs, then run `docker compose restart openaev`: OpenAEV uploads the missing logos at each start. Before 3.261221.0, an unreachable storage stopped the start |
 | The platforms run but do not see each other | Check the tokens. `PLATFORM_REGISTRATION_TOKEN` must be the same for XTM One, OpenCTI, OpenAEV and OpenCRQ, also when they run in separate deployments |
 
+:::only{opencti=">=7.261223"}
+A connector built on pycti 7.261223.0 or later stops at start with a `ValueError` when a setting it requires has no default and is set neither in its environment nor in its `config.yml`. The message names the variable: `The configuration`, the name of the variable, then `is required`. With an earlier pycti, the connector started without a value for that setting. Set the variable on the service of the connector, then run `docker compose up -d` with the name of that service. See [Build an OpenCTI connector](/develop/build/connector/).
+:::
+
 ## OpenCTI ingestion errors
 
 OpenCTI reports the errors of the bundles it could not write in the works of each connector, with an error code.
@@ -172,7 +180,7 @@ OpenCTI reports the errors of the bundles it could not write in the works of eac
 | Error | Meaning and fix |
 | --- | --- |
 | `MISSING_REFERENCE_ERROR`, `Element(s) not found` | An object refers to another one that does not exist, such as a relationship whose target is missing. It is raised after several retries, in case the missing object arrives in the meantime. It usually comes from a connector that produces inconsistent STIX 2.1 bundles |
-| `Cant upsert inferred entity. Too many entities resolved` | An inference rule produced an entity that matches several existing entities, such as two entities that share a name or an alias, and OpenCTI does not choose which one to update. Data from connectors does not raise it: OpenCTI updates one of the matching entities, and merges them when the data asks for it (`update: true`), always for observables with hashes, such as files, or when its STIX ID points to another of them. Merge the duplicates in the platform |
+| `Cant upsert inferred entity. Too many entities resolved` | An inference rule produced an entity that matches several existing entities, such as two entities that share a name or an alias, and OpenCTI does not choose which one to update. Data from connectors does not raise it: OpenCTI updates one of the matching entities. It merges them always for observables with hashes, such as files. For another entity, it merges two of them when one has the identifier OpenCTI computes for the data and the STIX ID of the data points to another, and all of them when the data asks for it (`update: true`) and none has that identifier. Merge the duplicates in the platform |
 | `LOCK_ERROR`, `Execution timeout, too many concurrent call on the same entities` | Several workers changed the same entities at the same time and waited too long for each other. It depends on the throughput of Elasticsearch, the number of workers, the dependencies between the data and the merges. Lower the number of workers, then find the balance between workers, connectors and Elasticsearch sizing. See [Scale](/deploy/operate/scale/) |
 
 ### Data errors

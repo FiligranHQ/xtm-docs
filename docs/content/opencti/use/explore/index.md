@@ -50,6 +50,10 @@ A list shows the objects of one type that you can access. From a list you can:
 - **Act on several objects.** Select lines with their checkboxes to update, merge, enrich, share or delete them in one go. See [Change many objects at once](/opencti/use/automate/background-tasks/).
 - **Create** an object with the button at the top right, when your role has **Create / Update knowledge**. See [Create knowledge manually](/opencti/use/ingest/manual/).
 
+:::only{opencti=">=7.261223"}
+A date filter with the operator **Within** takes a **From** and a **To** date: pick one in the calendar, or type a relative date such as `now-30d`. The cross at the end of the field, **Clear**, empties it, so that you can type a relative date in place of a date you picked. A date you type is saved when you press Enter or leave the field, and the filter applies once both dates are valid and different.
+:::
+
 ## Read an entity page
 
 Click an object in a list to open its page. It opens on **Overview**, and each tab answers one question you ask of any piece of knowledge:
@@ -121,6 +125,14 @@ Administrators can add [custom views](/opencti/use/dashboards/custom-views/) to 
 - **External references**: links to the sources the object comes from.
 - **Most recent history**: the last changes, as in the **History** tab.
 - **Notes about this entity**: the free-text notes analysts wrote. **Write a note** adds one.
+
+:::only{opencti=">=7.261223"}
+**External references** lists the references created last in the platform first, seven at a time. **Show more**, followed by the number of references not shown yet, loads ten more; once all are shown, **Show less** folds the list back to the first seven. The page of a relationship and of a sighting list their external references the same way.
+:::
+
+:::only{opencti="<7.261223"}
+**External references** shows the first seven references; the arrow below the list shows the others, up to 200.
+:::
 
 **Basic information** is where you judge the object before you use it:
 

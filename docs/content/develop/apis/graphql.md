@@ -21,7 +21,7 @@ Everything the OpenCTI interface does goes through one GraphQL API, at `/graphql
 - The capabilities of the operations you call: **Access knowledge** to read, **Create / Update knowledge** to create and change, **Delete knowledge** to delete. The [GraphQL schema reference](/reference/opencti/graphql-schema/) gives the capability of every query and mutation.
 - `curl` and `jq` for the examples. Any HTTP client works: the API takes a JSON body over `POST`.
 
-A request sees only what its user sees: the markings, organizations and confidence level of the user apply to every query and mutation. For an integration, create a dedicated user: see [Create accounts for integrations](/opencti/administer/service-accounts/) explains, and use its token.
+A request sees only what its user sees: the markings and organizations of the user apply to every query and mutation, and the user's confidence level limits what a mutation can change. For an integration, create a dedicated user, as [Create accounts for integrations](/opencti/administer/service-accounts/) explains, and use its token.
 
 ## Get an API token
 
@@ -202,6 +202,10 @@ done
 ```
 
 Keep the same `orderBy` and `filters` on every page: the cursor holds the sort values of the last item, and only means something for the same query. To follow changes over time rather than read a full list, listen to a [live stream](/develop/apis/streams/) instead of polling.
+
+:::only{opencti=">=7.261223"}
+The external references of an object page the same way. `externalReferences`, on every entity, observable and container, and on relationships and sightings, takes `first` and `after` and returns a connection with its `pageInfo`. Without `first`, it returns 500 references. The references created last in OpenCTI come first, by `created_at`. To read every source of a report, select `externalReferences(first: 50, after: $after) { pageInfo { hasNextPage endCursor } edges { node { source_name url external_id } } }` on the report, then pass each `endCursor` as `after`, until `hasNextPage` is `false`.
+:::
 
 :::only{opencti=">=7.261127"}
 ## Check what a type accepts

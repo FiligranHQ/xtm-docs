@@ -125,7 +125,9 @@ An image on a moving tag (`latest`, `rolling`, or no tag) changes when its publi
 | `connector-opencti` | Loads the OpenCTI datasets: marking definitions, identities, locations |
 | `connector-mitre` | Loads MITRE ATT&CK |
 
-The import, analysis and dataset connectors (`connector-import-*`, `connector-analysis`, `connector-opencti`, `connector-mitre`) set `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, with a confidence level of 100, 75 for `connector-mitre`. At start, each one creates a service account named `[C] <connector name>` in the `Connectors` group, then runs with its token instead of the admin token.
+The import, analysis and dataset connectors (`connector-import-*`, `connector-analysis`, `connector-opencti`, `connector-mitre`) set `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, with a confidence level of 100, 75 for `connector-mitre`. At start, each one creates a service account named `[C] <connector name>` in the `Connectors` group, then runs with its token instead of the admin token. When no group is named `Connectors`, renamed or deleted, the connector creates no account and runs with the admin token.
+
+The Python helper (pycti) inside the connector image creates that account. At every later start, it removes the token named `Connector auto generated token` and creates a new one, so the account keeps one token. With pycti 7.261223 or later, the first start creates the account and runs at once. With an earlier pycti, such as the 7.261207.0 connector images xtm-docker pins, the first start stops with `KeyError: 'name'` once the account exists. Compose restarts the connector, and the second start runs with the account.
 
 The three export connectors keep a token of their own: an export connector acts as the user who asked for the export, and only an account with **Bypass all capabilities** can do so. Give each one the token of a service account in a group that has it, such as Administrators, in `CONNECTOR_EXPORT_FILE_STIX_TOKEN`, `CONNECTOR_EXPORT_FILE_CSV_TOKEN` and `CONNECTOR_EXPORT_FILE_TXT_TOKEN` of `.env`. Left empty, as in `.env.sample`, they use the admin token.
 :::

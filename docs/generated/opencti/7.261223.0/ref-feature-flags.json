@@ -1,8 +1,8 @@
 {
   "name": "feature-flags",
-  "version": "7.261215.0",
-  "source": "OpenCTI-Platform/opencti@15b5151 (opencti-platform/opencti-graphql/src/config/conf.js, opencti-platform/opencti-graphql/src/**/*.{ts,js,graphql}, opencti-platform/opencti-front/src/**/*.{ts,tsx,js,jsx})",
-  "intro": "The 10 feature flags of OpenCTI 7.261215.0: features still in development, hidden until `app:enabled_dev_features` lists them (see the [configuration reference](/reference/opencti/configuration/)). Reserved to development and not supported: a flagged feature can change or disappear in any release, so leave flags off in production; the guides describe the platform without them, and a feature is documented when a release removes its flag.",
+  "version": "7.261223.0",
+  "source": "OpenCTI-Platform/opencti@d508524 (opencti-platform/opencti-graphql/src/config/conf.js, opencti-platform/opencti-graphql/src/**/*.{ts,js,graphql}, opencti-platform/opencti-front/src/**/*.{ts,tsx,js,jsx})",
+  "intro": "The 13 feature flags of OpenCTI 7.261223.0: features still in development, hidden until `app:enabled_dev_features` lists them (see the [configuration reference](/reference/opencti/configuration/)). Reserved to development and not supported: a flagged feature can change or disappear in any release, so leave flags off in production; the guides describe the platform without them, and a feature is documented when a release removes its flag.",
   "filter": "Filter flags, API fields and screens",
   "sections": [
     {
@@ -28,17 +28,17 @@
           "cells": [
             "`CONFIG_PRESET`",
             "Configuration presets, to export and import bundles of platform configuration, and the bootstrap wizard that offers one to the first administrator of a new platform.",
-            "Back end (6 files), front (10 files)",
-            "Queries `configPresetExportableItems`, `configPresetExportableTypes`, `configPresetImportDryRunResult`, `configPresetImportItems`, `configPresetImportPreviewResult`, `configPresetImportRun`, `configPresetImportRunning`, `configPresetImportSession`<br>Mutations `configPresetExport`, `configPresetImport`, `configPresetImportDryRunStart`, `configPresetImportPreviewStart`, `configPresetImportSessionBackToSelection`, `configPresetImportSessionClear`, `configPresetImportSessionSave`, `configPresetImportStart`, `configPresetImportUpload`, `configPresetPartialImport`, `configPresetPartialImportPreview`<br>API fields `bootstrap_wizard_skipped` of `MeUser`<br>Attributes `bootstrap_wizard_skipped`, `platform_bootstrap_status`<br>Configuration `app:bootstrap_wizard:enabled`<br>Parts of `ConfigPresetBootstrapWizard`, `CustomViewsSettings`, `EntitySettingCustomOverview`, `Experience`, `FintelTemplatesManager`, `PlaybookCreation`, `ThemeImporter`, `WorkspaceCreation`, `useConfigPresetExportAccess`, `useConfigPresetPartialImportAccess`"
+            "Back end (7 files), front (13 files)",
+            "Queries `configPresetExportableItems`, `configPresetExportableTypes`, `configPresetImportDryRunResult`, `configPresetImportItems`, `configPresetImportPreviewResult`, `configPresetImportRun`, `configPresetImportRunning`, `configPresetImportSession`<br>Mutations `configPresetExport`, `configPresetImport`, `configPresetImportDryRunStart`, `configPresetImportPreviewStart`, `configPresetImportSessionBackToSelection`, `configPresetImportSessionClear`, `configPresetImportSessionSave`, `configPresetImportStart`, `configPresetImportUpload`, `configPresetPartialImport`, `configPresetPartialImportPreview`, `entitySettingAttributesConfigurationImport`<br>API fields `attributesConfigurationExport` of `EntitySetting`, `bootstrap_wizard_skipped` of `MeUser`<br>Attributes `bootstrap_wizard_skipped`, `platform_bootstrap_status`<br>Configuration `app:bootstrap_wizard:enabled`<br>Parts of `ConfigPresetBootstrapWizard`, `CustomViewsSettings`, `EntitySettingAttributesCard`, `EntitySettingCustomOverview`, `Experience`, `FintelTemplatesManager`, `PlaybookCreation`, `SavedFilterConfigPresetActions`, `ThemeImporter`, `WorkflowConfigPresetActions`, `WorkspaceCreation`, `useConfigPresetExportAccess`, `useConfigPresetPartialImportAccess`"
           ]
         },
         {
           "key": "CONFIG_PRESET_V2",
           "cells": [
             "`CONFIG_PRESET_V2`",
-            "Configuration presets added after the first version (the overview layouts, the dissemination lists): their families are neither exported nor imported without the flag",
-            "Back end (2 files), front (1 file)",
-            "Parts of `EntitySettingCustomOverview`"
+            "Configuration presets added after the first version (the overview layouts, the dissemination lists, the workflows): their families are neither exported nor imported without the flag",
+            "Back end (6 files), front (4 files)",
+            "Parts of `EntitySettingAttributesCard`, `EntitySettingCustomOverview`, `SavedFilterConfigPresetActions`, `WorkflowConfigPresetActions`"
           ]
         },
         {
@@ -46,8 +46,17 @@
           "cells": [
             "`CROSS_TYPE_MERGE`",
             "Merge entities of different types of the same group and change an entity's type in place",
-            "Back end (4 files)",
-            "Attributes `i_redirect_ids`"
+            "Back end (5 files), front (1 file)",
+            "Attributes `i_redirect_ids`, `task_resumed_by`<br>Parts of `StixDomainObjectHeader`"
+          ]
+        },
+        {
+          "key": "DATATABLE_COLUMNS",
+          "cells": [
+            "`DATATABLE_COLUMNS`",
+            "Saved columns of the entity lists (DataTable): the attributes users add as columns, kept in a private view per list",
+            "Back end (8 files), front (4 files)",
+            "Queries `dataTableAttributes`, `dataTableAttributeValues`, `dataTableView`<br>Mutations `dataTableViewAdd`, `dataTableViewDelete`, `dataTableViewFieldPatch`<br>API fields `datatable_view_preferences` of `MeUser`<br>Attributes `columns`, `datatable_view_preferences`, `name`, `order_by`, `order_mode`, `scope`<br>Parts of `DataTable`, `DataTableComponent`, `useDataTableAvailableColumns`, `useDataTableColumnsEnabled`"
           ]
         },
         {
@@ -93,6 +102,24 @@
             "The ingestion health of connectors and feeds, computed by the ingestion health manager, with health alerts on deployed connectors in **Integrations** and a health email notifier.",
             "Back end (1 file), front (1 file)",
             "Parts of `Settings`"
+          ]
+        },
+        {
+          "key": "INVESTIGATION_FROM_SELECTION",
+          "cells": [
+            "`INVESTIGATION_FROM_SELECTION`",
+            "A **Start an investigation** button in the selection toolbar of knowledge lists, which creates an investigation holding the selected elements (outside drafts, up to a maximum number of elements).",
+            "Front (1 file)",
+            "Parts of `DataTableToolBar`"
+          ]
+        },
+        {
+          "key": "LABEL_MERGE",
+          "cells": [
+            "`LABEL_MERGE`",
+            "Merge labels in bulk, including labels applied millions of times",
+            "Back end (3 files)",
+            "Back end behaviour in `backgroundTask-common`, `label-merge`, `label-merge-guard`"
           ]
         },
         {

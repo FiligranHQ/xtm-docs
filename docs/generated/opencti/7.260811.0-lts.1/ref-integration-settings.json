@@ -66,7 +66,7 @@
           ]
         }
       ],
-      "text": "Every connector built on pycti reads these settings through its connector helper: the environment variable first, then the key of the configuration the connector gives it (its `config.yml`, usually), then the default; a variable set but empty gives the default. A connector adds its own settings, listed in its README."
+      "text": "Every connector built on pycti reads these settings through its connector helper: the environment variable first, then the key of the configuration the connector gives it (its `config.yml`, usually), then the default; a variable set but empty gives the default, except for a number, which then stops the connector with a `ValueError`. A connector adds its own settings, listed in its README."
     },
     {
       "title": "Connectors: connector settings",
@@ -805,7 +805,7 @@
           ]
         }
       ],
-      "text": "The worker reads these settings from its environment first, then from the `config.yml` next to `worker.py`, then the default; a variable set but empty gives the default."
+      "text": "The worker reads these settings from its environment first, then from the `config.yml` next to `worker.py`, then the default; a variable set but empty gives the default, except for a number, which then stops the worker with a `ValueError`."
     },
     {
       "title": "Worker: worker settings",
