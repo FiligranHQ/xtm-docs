@@ -181,7 +181,33 @@ OpenCTI reports the errors of the bundles it could not write in the works of eac
 | --- | --- |
 | `MISSING_REFERENCE_ERROR`, `Element(s) not found` | An object refers to another one that does not exist, such as a relationship whose target is missing. It is raised after several retries, in case the missing object arrives in the meantime. It usually comes from a connector that produces inconsistent STIX 2.1 bundles |
 | `Cant upsert inferred entity. Too many entities resolved` | An inference rule produced an entity that matches several existing entities, such as two entities that share a name or an alias, and OpenCTI does not choose which one to update. Data from connectors does not raise it: OpenCTI updates one of the matching entities. It merges them always for observables with hashes, such as files. For another entity, it merges two of them when one has the identifier OpenCTI computes for the data and the STIX ID of the data points to another, and all of them when the data asks for it (`update: true`) and none has that identifier. Merge the duplicates in the platform |
-| `LOCK_ERROR`, `Execution timeout, too many concurrent call on the same entities` | Several workers changed the same entities at the same time and waited too long for each other. It depends on the throughput of Elasticsearch, the number of workers, the dependencies between the data and the merges. Lower the number of workers, then find the balance between workers, connectors and Elasticsearch sizing. See [Scale](/deploy/operate/scale/) |
+| `LOCK_ERROR`, `Execution timeout, too many concurrent call on the same entities` | Several workers changed the same entities at the same time and waited too long for each other. It depends on the number of workers, the dependencies between the data, the merges and the speed of the storage of Elasticsearch or OpenSearch. Slower writes make the workers hold their locks longer. Lower the number of workers, then find the balance between workers, connectors and Elasticsearch sizing. When the queues of the connectors keep growing after you add workers, [Find whether storage slows ingestion](#find-whether-storage-slows-ingestion) tells whether storage is one of the causes. See [Scale](/deploy/operate/scale/) |
+
+### Find whether storage slows ingestion
+
+The storage of Elasticsearch or OpenSearch is one possible cause when the queues of the OpenCTI connectors keep growing after you add workers. The others are the number of workers, the dependencies between the data and the merges. With slow storage, more workers wait longer for each other and raise more lock errors. The messages waiting in each queue show in [Connectors](/opencti/use/ingest/connectors/#follow-what-connectors-import). Check each data node:
+
+| What to check | Where | What it shows |
+| --- | --- | --- |
+| CPU usage of the data nodes | `_cat/nodes?v&h=name,node.role,cpu,load_1m` | The CPU and load of each node: a disk that is saturated while the CPU has room points to storage |
+| Rejections of the write thread pool | `_cat/thread_pool/write?v` | `queue` and `rejected` for each node: a `rejected` count that grows means the node refuses writes because its queue is full |
+| Disk utilization, wait times and input/output operations per second (IOPS) | `iostat -x 1` on the host of the data node, from the `sysstat` package | `%util` near 100, high `r_await` and `w_await` in milliseconds, and `r/s` plus `w/s`, the IOPS of the disk |
+| Lock contention | The OpenCTI platform logs | The lines `Execution timeout, too many concurrent call on the same entities` |
+
+In xtm-docker, from the `xtm-docker` folder:
+
+```bash
+docker compose exec elasticsearch curl -s 'http://localhost:9200/_cat/nodes?v&h=name,node.role,cpu,load_1m'
+docker compose exec elasticsearch curl -s 'http://localhost:9200/_cat/thread_pool/write?v'
+iostat -x 1
+docker compose logs opencti | grep 'too many concurrent call'
+```
+
+:::only{opencti=">=7.261127"}
+OpenCTI logs these lock errors at `warn` level, which the `error` level xtm-docker sets hides: raise the level to `warn` first, as [Raise the log level](#raise-the-log-level) describes.
+:::
+
+A data node whose disk stays saturated, with long wait times, points to storage: compare its IOPS with the guidance of [Disk speed for Elasticsearch and OpenSearch](/deploy/plan/sizing/#disk-speed-for-elasticsearch-and-opensearch).
 
 ### Data errors
 

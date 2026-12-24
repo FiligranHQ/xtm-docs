@@ -45,11 +45,17 @@ The minimum for each component on its own machine or container, as the OpenCTI a
 
 | Service | Needed by | CPU | RAM | Disk type | Disk space |
 | --- | --- | --- | --- | --- | --- |
-| Elasticsearch or OpenSearch | OpenCTI, OpenAEV | 2 cores | 8 GB or more | SSD | 16 GB or more |
+| Elasticsearch or OpenSearch | OpenCTI, OpenAEV | 2 cores | 8 GB or more | SSD, such as NVMe | 16 GB or more |
 | PostgreSQL | OpenAEV, OpenCRQ, XTM One | 2 cores | 8 GB or more | SSD | 16 GB or more |
 | Redis | OpenCTI, XTM One | 1 core | 1 GB or more | SSD | 16 GB or more |
 | RabbitMQ | OpenCTI, OpenAEV | 1 core | 512 MB or more | Standard | 2 GB or more |
 | S3 storage | OpenCTI, OpenAEV, OpenCRQ, XTM One | 1 core | 128 MB or more | SSD | 16 GB or more |
+
+### Disk speed for Elasticsearch and OpenSearch
+
+Elasticsearch and OpenSearch need SSD-class storage, such as NVMe disks: how fast OpenCTI ingests data often depends on how fast they write to disk. For an OpenCTI deployment of any size, start from about 1,000 sustained input/output operations per second (IOPS) on each data node. This figure is indicative guidance, not a guarantee: watch the disks under your own load. In tests with throttled disks, indexing was bound by the disk at 400 IOPS or less, and reached the target throughput of the test at around 800 IOPS.
+
+The figure applies to every OpenCTI index. OpenCTI reads the data of all ages, every generation of an index at once, and its lifecycle policy has a hot phase only, without warm or cold tiers: no OpenCTI index can move to slower disks as it ages. See [Manage Elasticsearch indices](/deploy/operate/rollover/). To check whether the disks slow ingestion, see [Find whether storage slows ingestion](/deploy/operate/troubleshoot/#find-whether-storage-slows-ingestion).
 
 ### Platforms and integrations
 
