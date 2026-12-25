@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/deployment/breaking-changes/2.3.4-csrf-token-enforcement/
 ---
 
-From OpenAEV 2.3.4, every `POST`, `PUT`, `PATCH` or `DELETE` call to the API must carry a valid Cross-Site Request Forgery (CSRF) token, unless it authenticates with its token in the `Authorization: Bearer` header and sends no cookie. A call that sends its token without the `Bearer` prefix is checked, and so is a call that sends any cookie, a session cookie or another, such as the affinity cookie of a load balancer. `GET` calls and sign-in are not checked; searches, which the API takes as `POST` (such as `/api/scenarios/search`), are. This page says what to upgrade together and how to check the result.
+From OpenAEV 2.3.4, every `POST`, `PUT`, `PATCH` or `DELETE` call to the API must carry a valid Cross-Site Request Forgery (CSRF) token, unless it authenticates with its token in the `Authorization: Bearer` header and sends no cookie. A call that sends its token without the `Bearer` prefix is checked, and so is a call that sends any cookie, a session cookie or another, such as the affinity cookie of a load balancer. `GET` calls are not checked, nor are sign-in, the health check and the public phishing-tracking and hosted landing pages (`/api/login`, `/api/health`, `/api/phishing/tracking/**`, `/api/hosted/**`). Searches, which the API takes as `POST` (such as `/api/scenarios/search`), are checked. This page says what to upgrade together and how to check the result.
 
 ::diagram{id=breaking-openaev-2-3-4-csrf-token-enforcement}
 

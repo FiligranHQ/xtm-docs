@@ -40,16 +40,16 @@ Each shared service can be a cluster you run or a managed service:
 | Elasticsearch | OpenSearch, and the AWS, GCP and Azure search services based on the Elasticsearch query language | Elasticsearch 9 and OpenSearch, which OpenAEV detects by asking the server at its URL (3.261029.0); Amazon OpenSearch Service with AWS signing (`ENGINE_ENGINE_AWS_MODE`) |
 | Redis | ElastiCache, Memorystore, and the AWS, GCP and Azure services based on the Redis protocol | Not used |
 | RabbitMQ | Amazon MQ, CloudAMQP, and the AWS, GCP and Azure services based on AMQP | No alternative documented |
-| S3 storage | Any service that follows the S3 standard | No alternative documented |
+| S3 storage | Any service that follows the S3 standard | Any service that follows the S3 standard, AWS S3 included, with access keys or the IAM role of the host (`OPENAEV_S3_USE-AWS-ROLE`) |
 | PostgreSQL | Not used | No alternative documented |
 
-XTM One needs PostgreSQL with the pgvector extension, Redis and S3 storage. No managed-service alternatives are documented for it yet.
+XTM One needs PostgreSQL with the pgvector extension, Redis and S3 storage. Its files can go to another S3 service, AWS S3 included: on AWS, set `S3_REGION`, and `S3_USE_AWS_ROLE` to use the role of the host. See [S3 object storage](/deploy/configure/shared-services/#s3-object-storage). No other managed service is documented for XTM One yet.
 
 ## Cluster
 
 OpenCTI scales horizontally: several platform instances connected to the same shared services, behind a load balancer, with more workers. Elasticsearch, Redis, RabbitMQ and S3 storage can each run in cluster mode. How to configure each of them, and how to split the platforms between users and ingestion, is in [Scale: workers, platforms and clusters](/deploy/operate/scale/).
 
-Clustering of OpenAEV and XTM One is not documented yet.
+XTM One scales its background jobs with more replicas of `xtm-one-worker`, which share the work, as [Size the platform and the worker](/deploy/configure/xtm-one/#size-the-platform-and-the-worker) shows. Clustering of OpenAEV is not documented yet.
 
 ## Kubernetes
 

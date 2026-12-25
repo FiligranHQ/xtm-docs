@@ -124,7 +124,7 @@ XTM Composer mounts the socket of the container engine of the host, `CONTAINER_E
 
 ## OpenCRQ
 
-OpenCRQ quantifies cyber risk in money, from the threats of OpenCTI and the validation results of OpenAEV, and registers with XTM One, without which it does not start. It connects to the shared PostgreSQL with a role of its own, which `opencrq-db-init` creates, and needs these values in `.env`:
+OpenCRQ quantifies cyber risk in money, from the threats of OpenCTI and the validation results of OpenAEV, and registers with XTM One. It does not start without the settings of XTM One, and xtm-docker starts it once XTM One is healthy. While XTM One does not answer, OpenCRQ keeps running without sign-in, and registers again every 5 minutes. It connects to the shared PostgreSQL with a role of its own, which `opencrq-db-init` creates, and needs these values in `.env`:
 
 | Variable | What to put |
 | --- | --- |

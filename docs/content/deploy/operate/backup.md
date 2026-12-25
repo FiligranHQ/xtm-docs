@@ -19,7 +19,7 @@ The data of the stack lives in six Docker volumes and one file. Their names star
 
 | What | Where | Holds | Backed up with |
 | --- | --- | --- | --- |
-| Elasticsearch | Volume `esdata` | The knowledge of OpenCTI and OpenAEV and its indices | A snapshot |
+| Elasticsearch | Volume `esdata` | The knowledge of OpenCTI, and the indices OpenAEV builds from its PostgreSQL database | A snapshot |
 | PostgreSQL | Volume `pgdata` | The `openaev`, `opencrq` and `xtm_one` databases | `pg_dump` |
 | S3 storage (RustFS) | Volume `s3data` | The files of OpenCTI, OpenAEV, OpenCRQ and XTM One | A copy of the volume |
 | Redis | Volume `redisdata` | Cache, sessions and live events | A copy of the volume |

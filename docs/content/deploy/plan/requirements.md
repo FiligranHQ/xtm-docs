@@ -73,7 +73,7 @@ The versions each module supports, and the version xtm-docker runs. A module mar
 | S3-compatible storage | RustFS 1.0.7 | Any S3-compatible service; MinIO RELEASE.2023-02 or later | MinIO RELEASE.2025-06-13T11-33-47Z or later | Used, no minimum version documented | Any S3-compatible service, its bucket created beforehand |
 | PostgreSQL | 17, with the pgvector extension | Not used | 17 or later | With the pgvector extension | 17 recommended, 16 at least; it creates the `unaccent` extension |
 
-The OpenAEV versions are the recommended ones: OpenAEV may work with earlier versions, but they are not supported. Since 3.261029.0, OpenAEV detects the search engine by asking the server at its URL, and works with Elasticsearch 8, Elasticsearch 9 or OpenSearch. OpenCTI also works with search, cache and queue services that speak the same protocols, such as managed cloud services: see [Topologies](/deploy/plan/topologies/).
+OpenAEV refuses to start on Elasticsearch 7 or earlier, and starts on an Elasticsearch 8 older than 8.19 with a warning in its log. For its other services, the OpenAEV versions are the recommended ones: OpenAEV may work with earlier versions, but they are not supported. Since 3.261029.0, OpenAEV detects the search engine by asking the server at its URL, and works with Elasticsearch 8, Elasticsearch 9 or OpenSearch. OpenCTI also works with search, cache and queue services that speak the same protocols, such as managed cloud services: see [Topologies](/deploy/plan/topologies/).
 
 ### Settings the shared services need
 

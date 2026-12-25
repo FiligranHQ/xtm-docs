@@ -20,7 +20,7 @@ The XTM platform runs as one stack. XTM One is at its center. OpenCTI, OpenAEV, 
 | Part | What it is | In xtm-docker |
 | --- | --- | --- |
 | Modules | The XTM applications: XTM One, OpenCTI, OpenAEV, OpenCRQ, XTM Composer and the default integrations | One Compose file per module, in `modules/`. Every module always starts |
-| Shared services | The search engine, queue, cache, file storage and database the modules keep their data in | One instance of each, one Compose file per service, in `infra/` |
+| Shared services | The search engine, queue, cache, file storage and database the modules keep their data in | One instance of each, one Compose file per service, in `infra/`, with the optional OpenSandbox server of XTM One |
 | Init jobs | Short tasks that prepare something for a module, then stop or wait | `openaev-db-init`, `xtm-one-db-init`, `opencrq-db-init`, `opencrq-bucket-init` and `rsa-key-generator` |
 
 ## The modules
@@ -57,7 +57,7 @@ XTM Composer deploys and runs integrations from the interface of OpenCTI and Ope
 | S3 storage (RustFS) | `rustfs` | Files, imports and exports | `infra/rustfs.yml` |
 | PostgreSQL with pgvector | `pgsql` | The databases of OpenAEV, OpenCRQ and XTM One | `infra/postgresql.yml` |
 
-Every shared service starts with the stack. Each module waits until the shared services it depends on are healthy before it starts.
+The five shared services start with the stack. `infra/` also holds `opensandbox.yml`, the OpenSandbox server where XTM One runs the code of its custom tools and code interpreter: it starts only with its profile (`COMPOSE_PROFILES=opensandbox` in `.env`), as [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox) describes. Each module waits until the shared services it depends on are healthy before it starts.
 
 ## Which module uses which service
 

@@ -82,7 +82,7 @@ Keep `manager.logger.directory` and `manager.logger.console` at their default, `
 | Key | Environment variable | Default | Set it to |
 | --- | --- | --- | --- |
 | `opencti.enable` | `OPENCTI__ENABLE` | `true` (`false` for `openaev`) | `true` to serve this platform |
-| `opencti.url` | `OPENCTI__URL` | `http://host.docker.internal:4000` | The URL of the platform, as XTM Composer and its integrations reach it. XTM Composer also gives it to every integration as `OPENCTI_URL` or `OPENAEV_URL` |
+| `opencti.url` | `OPENCTI__URL` | `http://host.docker.internal:4000` | The URL of the platform, as XTM Composer and its integrations reach it. When the platform is enabled, XTM Composer also gives it as `OPENCTI_URL` (`OPENAEV_URL` for OpenAEV) to every integration it deploys, of either platform |
 | `opencti.token` | `OPENCTI__TOKEN` | `ChangeMe` | An API token of the platform |
 | `opencti.unsecured_certificate` | `OPENCTI__UNSECURED_CERTIFICATE` | `false` | `true` to accept an invalid or self-signed certificate on the platform. Not for production |
 | `opencti.request_timeout` | `OPENCTI__REQUEST_TIMEOUT` | `30` | Seconds before a request to the platform times out |

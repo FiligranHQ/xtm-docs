@@ -607,7 +607,7 @@ The same release no longer reads `DECISION_LINK_PREVIOUS_SECRETS` and `WORK_ITEM
 
 So a person whose groups carry no CTEM role can now read the CTEM signals and cases. Nobody loses a right. A script that set the CTEM access of a group must now give it a role, in **Administration** > **Users and groups** > **Roles**. To limit reading to the groups that had it, take both views off the Default role after the upgrade. See [How access works in XTM One](/xtm-one/concepts/access/).
 
-The same release pushes assets to OpenCRQ only when OpenCRQ can match them with the assets it already holds, and pushes findings only with them. OpenCRQ 0.261210.0 cannot: see [Compatibility matrix](/deploy/upgrade/compatibility/). After the upgrade, XTM One runs each enabled OpenCRQ asset sync again once, reading every detail, so a host recorded twice merges into one asset. No action is needed.
+The same release pushes assets to OpenCRQ only when OpenCRQ can match them with the assets it already holds, and pushes findings only with them. OpenCRQ 0.261210.0 cannot: see [Compatibility matrix](/deploy/upgrade/compatibility/). After the upgrade, XTM One runs each enabled OpenCRQ asset sync that is not paused again once, reading every detail, so a host recorded twice merges into one asset. A paused sync reads every detail at its first run after an administrator saves it again.
 
 ### XTM One 1.261210.1
 

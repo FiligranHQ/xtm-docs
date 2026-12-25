@@ -127,7 +127,7 @@ This example runs the MITRE ATT&CK connector of OpenCTI in its own Compose proje
    ```bash
    docker compose logs --tail 20
    ```
-   The logs show the integration registering with the platform and no connection error. It appears in :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Connectors] before 7.260811) in OpenCTI, or in **Integrations** > **Collectors** or **Injectors** in OpenAEV.
+   The logs show the integration registering with the platform and no connection error. It appears in :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Monitoring] before 7.260811) in OpenCTI, or in **Integrations**, **Active** tab, in OpenAEV.
    :::
 :::::
 
@@ -204,12 +204,16 @@ The workers make these calls. Three settings of the `worker` service shape them:
 | `WORKER_LISTEN_API_SSL_VERIFY` | `false` | `true` makes the workers check the certificate of a connector that serves HTTPS |
 | `WORKER_LISTEN_API_HTTP_PROXY` | | A proxy for the calls to `http://` connectors |
 | `WORKER_LISTEN_API_HTTPS_PROXY` | | A proxy for the calls to `https://` connectors |
+
+:::only{opencti=">=7.261119"}
+When `WORKER_LISTEN_API_SSL_VERIFY` is unset, its default is the value of `OPENCTI_TLS_REJECT_UNAUTHORIZED`, `false` when that one is unset too: `OPENCTI_TLS_REJECT_UNAUTHORIZED=true` on the workers also turns this check on.
+:::
 ::::
 :::::
 
 ## Check that it works
 
-The platform lists the integration with its status: :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Connectors] before 7.260811) in OpenCTI, with the messages waiting in its queue; **Integrations** > **Collectors** or **Integrations** > **Injectors** in OpenAEV. An integration that does not appear has not registered: read its logs for the platform URL or the token it could not use.
+The platform lists the integration with its status: :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Monitoring] before 7.260811) in OpenCTI, with the messages waiting in its queue; **Integrations**, **Active** tab, in OpenAEV. An integration that does not appear has not registered: read its logs for the platform URL or the token it could not use.
 
 An OpenCTI connector built on the Python helper (pycti) 7.261223 or later also stops at start when a setting its code requires, with no default, is set neither in its environment nor in `config.yml`. Its log then ends with a `ValueError` that names the variable, `The configuration` followed by the variable and `is required`: set it and start the connector again.
 

@@ -68,7 +68,7 @@ It uses [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), where
 Sign in to each platform and open its catalog: :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connector catalog] before 7.260811) in OpenCTI; :menu[Integrations], **Available** tab in OpenAEV.
 
 :::verify
-The catalog no longer says that deploying requires the installation of the Integration Manager. If the **Deploy** button carries an Enterprise Edition chip, enter your license first: without it the platform shows no warning about XTM Composer either.
+The catalog no longer warns that some deployments require the installation of the Integration Manager. A warning you dismissed earlier stays hidden in this browser, whatever the state of XTM Composer: open **Deploy** on an integration to check instead. In OpenCTI, the form shows a **Create** button; in OpenAEV, it no longer says that deploying the integration requires the Integration Manager. If the **Deploy** button carries an Enterprise Edition chip, enter your license first: without it the platform shows no warning about XTM Composer either.
 :::
 
 ## Step 4: Deploy a first integration

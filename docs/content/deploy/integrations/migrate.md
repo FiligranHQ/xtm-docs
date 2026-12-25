@@ -36,7 +36,7 @@ The [default integrations of xtm-docker](/deploy/integrations/how-they-run/#the-
 :::
 
 ::::steps
-1. Open :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connector catalog] before 7.260811) and find the connector. A connector that is not in the catalog, or that the catalog shows without **Deploy**, cannot be managed by XTM Composer: keep running it by hand.
+1. Open :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connectors catalog] before 7.260811) and find the connector. A connector that is not in the catalog, or that the catalog shows without **Deploy**, cannot be managed by XTM Composer: keep running it by hand.
 2. Find the settings the connector needs. The connector page links to its code: its `__metadata__` folder has a `CONNECTOR_CONFIG_DOC.md` file that lists them. Match them with the values of your current configuration.
 3. Click **Deploy**, fill the form with those values and a new **Display name**, which gives the **Instance name**, then click **Create**.
 4. Click **Start** and wait for the status to change.

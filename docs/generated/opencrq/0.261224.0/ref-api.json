@@ -1,7 +1,7 @@
 {
   "name": "api",
-  "version": "0.261222.0",
-  "source": "OpenCRQ-Platform/opencrq@b9ee293 (back/trpc-procedures.json)",
+  "version": "0.261224.0",
+  "source": "OpenCRQ-Platform/opencrq@7704a87 (back/trpc-procedures.json)",
   "intro": "Every procedure of the OpenCRQ API: 491 (338 queries, 152 mutations, 1 subscription) in 56 namespaces and at the root. The API is [tRPC](https://trpc.io) over HTTP under `/trpc/<procedure>`: a query is a `GET` with its input as JSON in the `input` parameter, a mutation a `POST` with its input as the JSON body, sent with `Content-Type: application/json`, a subscription a `GET` that answers with a stream of server-sent events. A mutation whose body has another type is refused with `UNSUPPORTED_MEDIA_TYPE` (`A mutation body must be application/json`). A response carries `Cache-Control: no-store`, unless its route sets its own, so neither a browser nor a proxy keeps it. Authenticate with the session cookie of a signed-in user, or a service account's token in `Authorization: Bearer <token>`. A signed-in user names the tenant, by its UUID, in the `x-tenant-id` header for a procedure that reads or writes a tenant's data: a value that is not a UUID is refused with `BAD_REQUEST` (`Invalid x-tenant-id header`), and a tenant the user is not a member of with `FORBIDDEN` (reason `TENANT_ACCESS_DENIED`), unless the user is the super administrator. A token carries its service account's tenant. An input field marked `?` is optional, but a procedure that takes fields still needs its input object: send `{}` (`input={}` for a query) when you set none of them.",
   "filter": "Filter procedures and input fields",
   "sections": [
