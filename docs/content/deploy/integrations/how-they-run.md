@@ -24,7 +24,7 @@ An integration is a small program that connects OpenCTI or OpenAEV to another sy
 | Injector | OpenAEV | Runs injects: sends emails, runs scans, calls other tools | [Injectors](/develop/integration-model/injectors/) |
 | Executor | OpenAEV | Deploys and runs OpenAEV agents on endpoints | [Executors](/develop/integration-model/executors/) |
 
-The catalog of available integrations is the [XTM Hub integrations library](https://hub.filigran.io/cybersecurity-solutions/open-cti-integrations). Each platform also shows its own catalog: :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connector catalog] before 7.260811) in OpenCTI, **Integrations**, **Available** tab in OpenAEV.
+The catalog of available integrations is the [XTM Hub integrations library](https://hub.filigran.io/cybersecurity-solutions/open-cti-integrations). Each platform also shows its own catalog: :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connectors catalog] before 7.260811) in OpenCTI, **Integrations**, **Available** tab in OpenAEV.
 
 ### Built-in and external
 
@@ -147,7 +147,7 @@ The three export connectors keep a token of their own: an export connector acts 
 
 Each platform lists the integrations that registered with it, managed by XTM Composer or not:
 
-- OpenCTI: :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Connectors] before 7.260811) shows each connector, its status and the messages waiting in its RabbitMQ queue.
+- OpenCTI: :menu[Integrations], **Deployed** tab (:menu[Data > Ingestion > Monitoring] before 7.260811) shows each connector, its status and the messages waiting in its RabbitMQ queue.
 - OpenAEV: **Integrations**, **Active** tab shows each collector, injector, executor and secrets provider and its status. A built-in integration that runs as an instance shows the status of that instance: the **Expectations Expiration Manager** reads **Stopped** when the platform configuration sets `collector.expectations-expiration-manager.enable` to `false`, and **Running** otherwise.
 
 :::only{opencti=">=7.261210"}

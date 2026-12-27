@@ -437,7 +437,7 @@ Set them on `xtm-one` and `xtm-one-worker`.
 | --- | --- | --- |
 | `FILE_STORAGE__ENDPOINT` | | The URL of your S3 service. xtm-docker sets `http://rustfs:9000` |
 | `FILE_STORAGE__ACCESS_KEY`, `FILE_STORAGE__SECRET_KEY` | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | The credentials of OpenCRQ |
-| `FILE_STORAGE__BUCKET` | `OPENCRQ_S3_BUCKET`, `opencrq` by default | The bucket of OpenCRQ. In production OpenCRQ does not create it, and does not start while it is missing: in xtm-docker, the `opencrq-bucket-init` job creates it at every start |
+| `FILE_STORAGE__BUCKET` | `OPENCRQ_S3_BUCKET`, `opencrq` by default | The bucket of OpenCRQ. In production OpenCRQ does not create it, and does not start while it is missing: in xtm-docker, the `opencrq-bucket-init` job checks the bucket at every start and creates it when it is missing |
 | `FILE_STORAGE__REGION` | | The region of the bucket, `eu-west-3` by default |
 
 On your own S3 service, create the bucket first, and keep `opencrq-bucket-init` from starting, as the last step of [PostgreSQL](#postgresql) does for `opencrq-db-init`.

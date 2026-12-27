@@ -39,7 +39,7 @@ A finding is one flaw on one asset. When two integrations report the same CVE on
 
    ::screenshot{id=opencrq-findings-list alt="The All findings tab of Grand Meridian Hotels: one applicable finding, CVE-2024-3400 on the head-office VPN gateway, counted under Pending vector rather than in a band, its score pending."}
 
-2. Stay on **All findings** to see one line per asset and flaw, sorted by **Score**, the worst first. **Search findings...** keeps the findings whose CVE identifier or title, technique identifier or name, misconfiguration, check name or asset name holds what you type, such as `CVE-2024-3400`, `weak certificate` or `VPN`; when none does, the list reads **No finding matches this search.** The words of a weakness are not searched: type `weakness` to find every weakness that names no CVE. **Filter by state** shows the **Applicable** findings by default; choose **Set aside, no longer reported or not exposed** or **All states** to see the others. **Type** keeps the **Vulnerability**, **Control Response** or **Misconfiguration** findings; it reads **All types** by default. **Filter by source** keeps one integration, or **Set by user** for the CVEs attached by hand.
+2. Stay on **All findings** to see one line per asset and flaw, sorted by **Score**, the worst first. **Search findings...** keeps the findings whose CVE identifier or title, technique identifier or name, misconfiguration, check name or asset name holds what you type, such as `CVE-2024-3400`, `weak certificate` or `VPN`; when none does, the list reads **No finding matches this search.** The words of a weakness are not searched: type `weakness` to find every weakness that names no CVE. **Filter by state** shows the **Applicable** findings by default; choose **Set aside, no longer reported or not exposed** or **All states** to see the others. **Type** keeps the **Vulnerability**, **Control Response** or **Misconfiguration** findings; its menu marks **All types** by default. **Filter by source** keeps one integration, or **Set by user** for the CVEs attached by hand.
 3. Open **Unique findings** to see one line per flaw across the estate: a CVE with its **Worst finding**, its **Affected assets** and its **KEV / EPSS** reading. The misconfigurations stay out of it. Its **Score** is the worst asset's score, raised when the CVE reaches other assets at a close level, and capped at 100. **Search findings...** works here too, on the CVE or the technique only. Select a CVE to open its page across the estate, with the tabs **Overview**, **Assets**, **Attack**, **Remediation** and **Events**.
 4. Select a finding to open it. A vulnerability opens on **Overview**, with the tabs **Score**, **Attack**, **Controls**, **Remediation**, **Activity** and **Events**. A technique finding or a misconfiguration opens on a single page, without tabs.
 :::
@@ -68,7 +68,7 @@ An administrator sets the connectors: see [Connect OpenCTI with a Live Stream](/
 :::xtm-one[Open in XTM One a finding it pushed]
 On the page of a finding XTM One pushed, the **Across the XTM Platform** panel starts with an XTM One section. It reads **Found**, with the type **Finding**, and **Open in XTM One** opens the finding's page in XTM One in a new tab. Below it, a count such as "2 cases" heads the CTEM cases the finding joined, each a link. OpenCRQ reads them with your own XTM One account.
 
-XTM One 1.261214.0, the version this documentation describes, serves neither the finding's page nor its cases. **Open in XTM One** then reaches no page, and no case is listed. See [Compatibility matrix](/deploy/upgrade/compatibility/).
+XTM One 1.261222.0, the version this documentation describes, serves both the finding's page and its cases. An XTM One 1.261214.0 serves neither: **Open in XTM One** then reaches no page, and no case is listed. See [Compatibility matrix](/deploy/upgrade/compatibility/).
 :::
 
 ## Read how a finding weighs
@@ -126,7 +126,7 @@ A line can also read:
 
 When the asset carries the data of none of your harvest now, decrypt later scenarios, the card says that fixing it lowers none of their risk: link the asset to the primary assets whose data it transmits or stores. See [How a harvest now, decrypt later scenario is priced](/opencrq/concepts/how-risk-is-quantified/#how-a-harvest-now-decrypt-later-scenario-is-priced).
 
-A misconfiguration is reported only while the check still finds it: it is never **Not exposed**. You set it aside as you set a vulnerability aside.
+A misconfiguration of the post-quantum TLS check is reported only while the check still finds it: it is never **Not exposed**. You set it aside as you set a vulnerability aside.
 
 :::example[A legacy protocol on the booking site]
 The risk manager of Grand Meridian France prices a **Harvest Now, Decrypt Later** scenario on Guest records, and links booking.grand-meridian.example to them as **Transmits**, beside the Booking database server, which **Stores** them. OpenAEV's post-quantum TLS check reports two misconfigurations on port 443 of the site: **No hybrid post-quantum key exchange** and **Legacy TLS protocol accepted**. The site's verdict is **Failed**, and so is the database server's.
@@ -151,7 +151,7 @@ OpenCRQ files a weakness that names no CVE as a misconfiguration finding of its 
 
 A weakness has no score and measures no control. Its page has no **What fixing it is worth** card, and no scenario lists it under **Misconfigurations to fix first**. The cards of :menu[Findings], **Unique findings** and the dashboards leave it out, as they leave out every misconfiguration. On a supplier's endpoint, it stays out of the **Open misconfigurations** the supplier is asked to fix.
 
-A weakness reads **No longer reported** once OpenAEV stops reporting it, or once XTM One reports it fixed. You set it aside as you set a vulnerability aside.
+A weakness reads **No longer reported** once OpenAEV stops reporting it or XTM One withdraws it, and **Not exposed** while XTM One reports it fixed. You set it aside as you set a vulnerability aside.
 
 :::example[A weakness on the head-office VPN gateway]
 An OpenAEV simulation of Grand Meridian France runs a network scan against the Head-office VPN gateway. Its injector reports a weakness on the gateway that names no CVE. After the next synchronization, the validation engineer types `weakness` in **Search findings...** and finds it under the check `openaev-weakness`, with the injector's words beside it. Its page reads "Reported by OpenAEV in simulation" and the simulation's name. Once the network team fixes the gateway and the next simulation no longer reports it, the finding reads **No longer reported**.
@@ -165,7 +165,7 @@ When you know of a vulnerability no integration reports:
 1. Open the asset from :menu[Assets], then its **Findings** tab.
 2. Select **Create**. The **Attach a CVE** panel opens.
 3. In **CVE ID**, type the identifier in full, in the form `CVE-YYYY-NNNN`, such as `CVE-2024-3400`. Any published CVE identifier works, not only those the tenant already knows. Another form reads **Enter a CVE ID in the CVE-YYYY-NNNN format**, and a CVE the asset already carries reads **This CVE is already attached to this asset**.
-4. Select **Create**.
+4. Select **Save**.
 :::
 
 The finding is marked **Set by user** as its source. A CVE the tenant did not hold enters its scope with the finding, still without scores: the CVE sources fill it in on their next runs, and the finding shows **Pending vector** until then. When NVD has no record of the CVE, see [Spot a CVE that NVD has no record of](#spot-a-cve-that-nvd-has-no-record-of). Only a finding attached by hand can be deleted: on its page, open **More actions**, the ⋮ menu beside **Set aside** or **Mark applicable**, and select **Delete**. One an integration reports comes back at its next synchronization. A link to a finding that was deleted or that you can no longer read opens **Finding unavailable**, with **See all findings** back to the list. A link to the page of a CVE or a technique across the estate that OpenCRQ cannot find for you opens the same page, with **See all unique findings** back to **Unique findings**.
@@ -183,9 +183,9 @@ A finding you accept or that is not true should not count in your risk. Setting 
 4. Select **Set aside**. The finding leaves the default list; choose **All states** to find it again.
 :::
 
-Your decision stands over the integrations' reports. To undo it, select **Mark applicable**. When an integration still reports the finding, **Resync with connector** hands the state back to it: its next synchronization decides again.
+Your decision stands over the integrations' reports. To undo it, select **Mark applicable**. When a connector (OpenAEV or Microsoft Defender) still reports the finding, **Resync with connector** hands the state back to it: its next synchronization decides again. A finding only XTM One reports cannot be handed back.
 
-An integration sets a finding aside on its own when it no longer reports it (**No longer reported**), or when a test finds the technique cannot reach the asset (**Not exposed**). There is no "remediated" state: a fixed vulnerability is one no integration reports any more.
+An integration sets a finding aside on its own when it no longer reports it (**No longer reported**), or when a test finds the technique cannot reach the asset (**Not exposed**). There is no "remediated" state: a fixed vulnerability is one no integration reports any more, or one XTM One reports fixed, which reads **Not exposed**.
 
 :::example[CVE-2024-3400 on the head-office VPN gateway]
 OpenCTI streams Ember Tide as a threat to Grand Meridian: it targets CVE-2024-3400, the flaw it enters hotel chains through. The risk manager of Grand Meridian France attaches it to the Head-office VPN gateway, which is internet-facing and **High** in criticality: on the gateway's **Findings** tab, **Create**, then **CVE ID** CVE-2024-3400.

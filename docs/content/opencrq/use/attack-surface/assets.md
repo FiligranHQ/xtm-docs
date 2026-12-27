@@ -60,7 +60,7 @@ She leaves the declared **Medium** as it is: the findings on the workstations ar
 3. Enter the **Name** and, optionally, an **Owner** and a **Description**.
 4. Choose the **Exposure**, the **Category** (**Host** by default) and the **Criticality**. Each category in the list says what it covers.
 5. Choose a **Subcategory**, described in the list too, then fill the fields the category adds: a host takes a **Hostname**, a **Seen IP**, its **IP addresses**, a **Platform** and an **Operating system**; a web application takes its **URL**; an identity takes its **User principal name** and **Account name**.
-6. Add **Your tags** if you sort your estate by tag, then select **Create**.
+6. Add **Your tags** if you sort your estate by tag, then select **Create**. The field holds only the tags a person sets: the tags an integration or XTM One sets later show on the asset's page, never in this field.
 
    ::screenshot{id=opencrq-assets-create alt="The Create a new supporting asset panel, with Exposure on Unknown, Category on Host and Criticality on Unknown, then the Subcategory and the first host fields, Hostname and Seen IP."}
 :::
@@ -70,6 +70,8 @@ The asset opens on its **Overview**. Every value you set by hand carries the **S
 ## Correct an imported asset
 
 An integration sets the fields of the assets it imports, and updates them at each synchronization. To correct one, open the asset and select **Edit**: the value you set wins over the integration's and carries the **Set by user** mark, synchronization after synchronization. Each field's **What it means and how it is computed** button tells which rule or source the value comes from.
+
+Tags work differently: each source keeps its own, and none wins over another. The asset's page shows one chip per tag name, whoever set it: a person, an integration or XTM One. In **Edit**, **Your tags** lists only the tags a person set on the asset. A tag that only an integration reports or XTM One pushed is left out, as the field's helper text says: it follows its own sync, and saving the form neither removes it nor turns it into yours. A tag that a person also set shows in the field, and removing it there removes only the person's link: its chip stays while the integration or XTM One still sets it.
 
 To hand the asset back to its integrations, select **Resync with connectors** beside **Edit**, then **Resync**. The button shows only when a value was set by hand and an integration still observes the asset. Every field value you set by hand goes back to what the integrations report, and the next synchronization can update it again. Tags you added by hand stay.
 

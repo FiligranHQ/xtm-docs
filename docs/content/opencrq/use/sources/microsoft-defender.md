@@ -21,7 +21,7 @@ The connector writes **supporting assets** and **findings**. Each run reads ever
 - **Criticality** is the highest that applies: very high for a domain controller, a certificate services, federation services or Entra Connect server; high for a hypervisor or a backup server; the asset value set in Defender (very high, high or low); or one band below its primary user's (see **Primary users**): high under a very high account, medium under a high one, nothing under medium or below, as [The criticality a device takes from its user](/opencrq/concepts/asset-consolidation/#the-criticality-a-device-takes-from-its-user) explains. The user's criticality counts as the account shows it, raised by its business context included. A criticality set by hand on the device outranks them all. The role names no rule rates are written in the run's log.
 - The criticality the device shows, and its findings are scored with, can be higher still: the security needs of the primary assets it is directly linked to raise it, as [The criticality the asset shows](/opencrq/concepts/asset-consolidation/#the-criticality-the-asset-shows) explains.
 
-**Software vulnerabilities.** One finding per device and CVE, with the CVSS score Defender gives, whether an exploit is available, and the software that carries it. A CVE Defender stops reporting on a device is dismissed as **No longer reported by Microsoft Defender**. CVE details then come from the [public CVE sources](/opencrq/use/sources/vulnerability-sources/).
+**Software vulnerabilities.** One finding per device and CVE, with the CVSS score Defender gives, whether an exploit is available, and the software that carries it. When Defender stops reporting a CVE on a device it still lists, the finding is dismissed as **No longer reported by Microsoft Defender**, unless another integration still reports it or someone set the finding aside or marked it applicable by hand. A device that drops out of Defender keeps its findings as they were. CVE details then come from the [public CVE sources](/opencrq/use/sources/vulnerability-sources/).
 
 **Accounts.** The accounts Defender's identity inventory and logon events show over the last 30 days. Their criticality is the highest of:
 
@@ -33,7 +33,7 @@ Computer accounts, whose name ends in `$`, and service identities such as SYSTEM
 
 **Primary users.** The person each workstation is assigned to, from Intune first, then from the registered owner in Entra ID. Without these sources, the run succeeds and no workstation gets a primary user.
 
-A machine that OpenAEV also reports, or that XTM One pushes, becomes one asset when OpenCRQ recognizes it in both reports, such as through the same Defender device ID or the same fully qualified host name: see [How OpenCRQ recognizes one asset in two reports](/opencrq/concepts/asset-consolidation/#how-opencrq-recognizes-one-asset-in-two-reports) and [Import OpenAEV results](/opencrq/use/sources/openaev/).
+A machine that OpenAEV also reports, or that XTM One pushes, becomes one asset when OpenCRQ recognizes it in both reports, such as through the same Defender device ID, or the same fully qualified host name when no other machine of that name tells them apart. A placeholder serial number that firmware writes, such as `To be filled by O.E.M.`, never joins two machines: see [How OpenCRQ recognizes one asset in two reports](/opencrq/concepts/asset-consolidation/#how-opencrq-recognizes-one-asset-in-two-reports) and [Import OpenAEV results](/opencrq/use/sources/openaev/).
 
 ## Before you start
 

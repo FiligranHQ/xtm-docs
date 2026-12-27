@@ -46,7 +46,7 @@ XTM One is the AI layer at the center of the platform. Its AI agents work across
 | `XTM_ADMIN_EMAIL` | The admin email of XTM One, OpenCTI and OpenAEV, one address so that XTM One finds their user |
 | `XTM_ONE_ADMIN_PASSWORD` | The password of the XTM One admin |
 | `XTM_ONE_SECRET_KEY` | A long random string of at least 32 characters, such as the output of `openssl rand -hex 32`. It signs sessions and tokens and encrypts the credentials XTM One stores: never change it once XTM One has started |
-| `XTM_ONE_POSTGRES_USER`, `XTM_ONE_POSTGRES_PASSWORD` | The PostgreSQL role `xtm-one-db-init` creates. It must differ from `POSTGRES_USER` |
+| `XTM_ONE_POSTGRES_USER`, `XTM_ONE_POSTGRES_PASSWORD` | The PostgreSQL role `xtm-one-db-init` creates. It must differ from `POSTGRES_USER`, `OPENAEV_POSTGRES_USER` and `OPENCRQ_POSTGRES_USER` |
 | `PLATFORM_REGISTRATION_TOKEN` | A long random string, the same for every platform connected to this XTM One |
 
 XTM One images are published for `linux/amd64` only. On an ARM machine, such as a Mac with an Apple chip, they run through emulation: see [Requirements](/deploy/plan/requirements/).
@@ -129,7 +129,7 @@ OpenCRQ quantifies cyber risk in money, from the threats of OpenCTI and the vali
 | Variable | What to put |
 | --- | --- |
 | `OPENCRQ_EXTERNAL_SCHEME`, `OPENCRQ_HOST`, `OPENCRQ_PORT` | The public URL of OpenCRQ, also its identity towards XTM One. The host publishes OpenCRQ on `OPENCRQ_PORT`, 8082 by default |
-| `OPENCRQ_POSTGRES_USER`, `OPENCRQ_POSTGRES_PASSWORD` | Its PostgreSQL role, `opencrq` by default. It must differ from `POSTGRES_USER` and `XTM_ONE_POSTGRES_USER`; without the password, OpenCRQ does not start |
+| `OPENCRQ_POSTGRES_USER`, `OPENCRQ_POSTGRES_PASSWORD` | Its PostgreSQL role, `opencrq` by default. It must differ from `POSTGRES_USER`, `XTM_ONE_POSTGRES_USER` and `OPENAEV_POSTGRES_USER`; without the password, OpenCRQ does not start |
 | `OPENCRQ_ADMIN_TOKEN` | A UUIDv4, such as the output of `uuidgen`: the admin token of the OpenCRQ API. Another value, such as the placeholder of `.env.sample`, stops OpenCRQ at start |
 
 See [Finish the setup of OpenCRQ](/deploy/configure/opencrq/#finish-the-setup-after-the-install) for the first start and its first administrator.

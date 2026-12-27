@@ -67,7 +67,7 @@ Every integration you deploy needs an image with that tag. OpenAEV publishes no 
 
 ### Follow new images on a moving tag
 
-An integration whose image has the tag `latest`, `rolling` or no tag runs whatever image its publisher pushed last under that tag. The suffix does not count: `rolling-fips` moves too. The OpenAEV catalog names every image on `rolling`; the OpenCTI catalog names a version, which never moves.
+An integration whose image has the tag `latest`, `rolling` or no tag runs whatever image its publisher pushed last under that tag. The suffix does not count: `rolling-fips` moves too. The catalog of an OpenAEV release names its integration images on the version of that release, which never moves; an OpenAEV image built between releases names them on `rolling`. The OpenCTI catalog names a version.
 
 For a running integration on a moving tag, XTM Composer asks the registry which image the tag points to: at once, then every `manager.image_update_interval` seconds. When it changed, XTM Composer redeploys the integration on the new image; when that image cannot be pulled, the integration keeps running the previous one. xtm-docker sets neither key: XTM Composer looks up every 10 minutes and reports the image of its release, such as `filigran/xtm-composer:3.261127.0`.
 

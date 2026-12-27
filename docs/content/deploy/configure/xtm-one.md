@@ -13,7 +13,7 @@ migrated_from:
   - xtm-one:/deployment/security-headers/
 ---
 
-XTM One starts with the rest of the XTM stack, as [Install with Docker Compose](/deploy/install/docker-compose/) describes. This page first takes it from running to usable: the reverse proxy it trusts, the first sign-in, a language model and its edition. It then sets the configuration a deployment of XTM One decides on: its secrets, its public URL, the language models, its edition, its links to the other platforms, the integrations it declares, the proxy of chosen hosts, mail, the security headers of its pages, its sandbox and the package mirror of the sandbox, and the size of its processes. Every setting here is an environment variable of the `xtm-one` and `xtm-one-worker` containers, read when they start. Read the [XTM One configuration](/reference/xtm-one/configuration/) reference for every variable.
+XTM One starts with the rest of the XTM stack, as [Install with Docker Compose](/deploy/install/docker-compose/) describes. This page first takes it from running to usable: the reverse proxy it trusts, the first sign-in, a language model and its edition. It then sets the configuration a deployment of XTM One decides on: its secrets, its public URL, the language models, its edition, its links to the other platforms, the integrations it declares, the proxy of chosen hosts, mail, the security headers of its pages, its sandbox and the package mirror of the sandbox, and the size of its processes. Most settings here are environment variables of the `xtm-one` container, of `xtm-one-worker` or of both, read when they start: each section says which. Read the [XTM One configuration](/reference/xtm-one/configuration/) reference for every variable.
 
 ::diagram{id=xtm-one-deploy-configure-sources}
 
@@ -482,7 +482,7 @@ The worker then starts one child process for the CTEM passes and the syncs and, 
 When the event loop of a worker runs 1 second or more late, :menu[Administration > Platform Health] reports **Worker busy**, with the number of **Busy workers** and the longest **Event loop delay (seconds)**. The worker is alive, but its work waits behind a busy loop: its log names each stall of 1 second or more, in a warning that starts with `Event loop 'worker' stalled for`. Let the worker use more CPUs, through the child processes above, or add a replica.
 
 :::example[Send mail and serve the Grand Meridian intranet portal]
-Grand Meridian Hotels shows XTM One in its intranet portal, `https://portal.grand-meridian.example`, and wants invitations to reach new members of the SOC. Marc Dupuis, of IT operations, reuses the mail relay that `.env` already gives OpenAEV, gives the four-core host one more web process per core, raises the connections of `pgsql` to match, and adds to `docker-compose.override.yml`:
+Grand Meridian Hotels shows XTM One in its intranet portal, `https://portal.grand-meridian.example`, and wants invitations to reach new members of the SOC. Marc Dupuis, of IT operations, reuses the mail relay that `.env` already gives OpenAEV, TLS mode included: `SMTP_USE_TLS` takes `SMTP_SSL_ENABLE` and `SMTP_STARTTLS` takes `SMTP_STARTTLS_ENABLE`. Without them, XTM One upgrades with STARTTLS and fails on a relay that speaks TLS from the start. He gives the four-core host one more web process per core, raises the connections of `pgsql` to match, and adds to `docker-compose.override.yml`:
 
 ```yaml
 services:
@@ -492,6 +492,8 @@ services:
       - SMTP_PORT=${SMTP_PORT}
       - SMTP_USERNAME=${SMTP_USERNAME}
       - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - SMTP_USE_TLS=${SMTP_SSL_ENABLE}
+      - SMTP_STARTTLS=${SMTP_STARTTLS_ENABLE}
       - SMTP_FROM=xtm-one@grand-meridian.example
       - SMTP_FROM_NAME=XTM One
       - CONTENT_SECURITY_POLICY_MODE=enforce
@@ -503,6 +505,8 @@ services:
       - SMTP_PORT=${SMTP_PORT}
       - SMTP_USERNAME=${SMTP_USERNAME}
       - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - SMTP_USE_TLS=${SMTP_SSL_ENABLE}
+      - SMTP_STARTTLS=${SMTP_STARTTLS_ENABLE}
       - SMTP_FROM=xtm-one@grand-meridian.example
       - SMTP_FROM_NAME=XTM One
   pgsql:
