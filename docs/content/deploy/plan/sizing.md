@@ -1,14 +1,15 @@
 ---
 title: Sizing
-description: How much CPU, memory and disk the XTM stack needs, on one host with xtm-docker and component by component for production.
+description: How much CPU, memory and disk the XTM stack needs, on one host with xtm-docker and component by component, the 4 GB of each XTM One worker included.
 doc_type: reference
 products:
   - opencti
   - openaev
   - opencrq
+  - xtm-one
 personas: [platform-engineer]
 owner: docs-platform
-last_reviewed: 2026-10-31
+last_reviewed: 2026-12-29
 sidebar_position: 4
 ---
 
@@ -39,7 +40,7 @@ It prints `-Xms2G -Xmx2G` for `ELASTIC_MEMORY_SIZE=2G`.
 
 ## Each component, for production
 
-The minimum for each component on its own machine or container, as the OpenCTI and OpenAEV documentation give them, and for OpenCRQ from the defaults of its image. A service shared by several modules holds the data of all of them.
+The minimum for each component on its own machine or container, as the OpenCTI and OpenAEV documentation give them, for OpenCRQ from the defaults of its image, and for the worker of XTM One the minimum Filigran sets. A service shared by several modules holds the data of all of them.
 
 ### Shared services
 
@@ -78,9 +79,17 @@ The platforms, workers and integrations keep no data on disk: their state is in 
 
 The container runs two Node.js processes, the worker with a heap of 4,096 MB and the HTTP server with a heap of 512 MB, and a small process that supervises them. At peak, OpenCRQ opens about 50 PostgreSQL connections: count them in `max_connections`. See [Configure OpenCRQ](/deploy/configure/opencrq/#database).
 :::
+:::tab[XTM One]
+| Component | CPU | RAM |
+| --- | --- | --- |
+| XTM One platform, the `xtm-one` container | Not documented | Not documented |
+| Each worker, the `xtm-one-worker` container | Not documented | 4 GB or more |
+
+xtm-docker sets no memory limit on `xtm-one-worker`: leave each worker 4 GB of the host's RAM. Where you set a limit, on Docker or on Kubernetes, set 4 GB or more, and more for a higher `WORKER_CONCURRENCY`. See [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit).
+:::
 ::::
 
-No CPU or memory figures are documented yet for XTM One and its worker, nor for the Redis load XTM One adds. The PostgreSQL connections XTM One opens are counted in the table below.
+No CPU figure is documented yet for XTM One and its worker, nor a memory figure for the `xtm-one` container and for the Redis load XTM One adds. The PostgreSQL connections XTM One opens are counted in the table below.
 
 ## What decides the memory of each process
 
@@ -92,7 +101,8 @@ No CPU or memory figures are documented yet for XTM One and its worker, nor for 
 | RabbitMQ | RabbitMQ takes memory up to its own threshold: set it together with the memory limit of its container | Default |
 | S3 storage | RustFS has no memory setting in xtm-docker: limit it with the memory limit of its container | Default |
 | OpenCRQ | The heaps of its two processes: 4,096 MB for the worker (`PROCESS_MANAGER__SPLIT__WORKER__MEMORY`) and 512 MB for the HTTP server (`PROCESS_MANAGER__SPLIT__HTTP__MEMORY`) | Default |
-| Workers, connectors, collectors, injectors | Python processes: limit their memory with the limits of their containers | No limit |
+| XTM One worker | The memory limit of its container, 4 GB or more, and `WORKER_CONCURRENCY`, the jobs it runs at once: `20` by default | No limit, and the default `WORKER_CONCURRENCY` |
+| OpenCTI workers, connectors, collectors, injectors | Python processes: limit their memory with the limits of their containers | No limit |
 | PostgreSQL | `max_connections`: OpenAEV opens up to 20 connections, XTM One up to 40 per process over its two web workers and its worker, plus 40 per child process the worker starts: with `BACKGROUND_WORK_PROCESS=auto`, the default, when `xtm-one-worker` has a CPU limit above 1 CPU (XTM One rounds it up: 1.5 counts as 2) and no memory limit or one of 1.5 GiB (1536 MiB) or more; with `on`, under any limit; with `off`, never. The worker starts up to five of them: one for the CTEM passes and one to four for the signal inbox. OpenCRQ opens about 50 at peak | `200` |
 
 ## Workers

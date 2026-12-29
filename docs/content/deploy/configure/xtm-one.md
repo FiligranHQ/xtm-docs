@@ -518,7 +518,7 @@ With 4 web processes and one worker, XTM One takes up to 199 connections, OpenAE
 
 ## Keep the worker under its memory limit
 
-The worker of XTM One claims background jobs and assignment runs whatever its memory: it never pauses to stay under its container's limit. Two settings decide the memory it needs, the container's memory limit and `WORKER_CONCURRENCY`, the jobs it runs at once. Size them together, and lower `WORKER_CONCURRENCY` rather than let the container reach its limit. The claim ramp of `WORKER_CLAIM_RAMP_SECONDS` still spreads the assignment runs a worker claims in the first 2 minutes after its start, with or without a limit: see [Size the platform and the worker](#size-the-platform-and-the-worker).
+The worker of XTM One claims background jobs and assignment runs whatever its memory: it never pauses to stay under its container's limit. Each `xtm-one-worker` container needs 4 GB of RAM or more. Above that minimum, two settings decide the memory it needs, the container's memory limit and `WORKER_CONCURRENCY`, the jobs it runs at once. Size them together, and lower `WORKER_CONCURRENCY` rather than let the container reach its limit. The claim ramp of `WORKER_CLAIM_RAMP_SECONDS` still spreads the assignment runs a worker claims in the first 2 minutes after its start, with or without a limit: see [Size the platform and the worker](#size-the-platform-and-the-worker).
 
 The worker reads its container's memory limit from the cgroup, and counts the memory the container uses without the file cache the kernel can reclaim. Every 30 seconds, it records in Redis the share of the limit in use. When that share stays at 80 % or more for 10 minutes, :menu[Administration > Platform Health] reports **Worker memory high**, with the number of **Workers**, the highest **Memory used (%)** and how long it has been **High for**. Without a memory limit, the worker records no share and the check never reports: xtm-docker sets none on `xtm-one-worker`.
 
@@ -534,7 +534,7 @@ These lines, and the memory given back, stop with `GC_POLICY_ENABLED=false`, whi
 
 XTM One no longer reads `WORKER_MEMORY_SOFT_LIMIT_PERCENT` and `WORKER_MEMORY_RESUME_PERCENT`, which paused the worker in earlier versions: remove them from `docker-compose.override.yml`.
 
-To give `xtm-one-worker` a memory limit in xtm-docker, add to `docker-compose.override.yml`, then run `docker compose up -d`:
+xtm-docker does not enforce the 4 GB minimum: leave each worker that much of the host's RAM. To give `xtm-one-worker` a memory limit in xtm-docker, set 4 GB or more in `docker-compose.override.yml`, then run `docker compose up -d`:
 
 ```yaml
 services:
