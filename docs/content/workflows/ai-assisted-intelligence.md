@@ -10,6 +10,7 @@ products:
 personas: [cti-lead, ai-builder, cti-analyst]
 owner: docs-platform
 last_reviewed: 2026-11-09
+edition: ee
 ---
 
 At the end of this journey, XTM One AI agents do part of your CTI team's reading: inside an OpenCTI playbook, one agent labels each new report that is about your sector and another writes its summary for the team, while an assignment writes a brief every week. Every agent works with the rights of a real account, only the agents an administrator bound can be called, and every run leaves a trace in both modules. The CTI team lead drives it, with the AI agent builder who prepares the agents. The steps below are the pages to follow, in order.

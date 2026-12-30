@@ -27,9 +27,9 @@ At the end of this journey, two changes of your attack surface that no vulnerabi
 
 ## What you need
 
-- **XTM One** in the Enterprise Edition, with the CTEM menu, and an inventory fed by its sources: see [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
+- **XTM One**, in either edition, with the CTEM menu, and an inventory fed by its sources: see [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
 - **The outside lens** switched on in the exposure policy, with the owned domains and address ranges, and an attack surface provider: see [Business and exposure policy](/xtm-one/use/ctem-inventory/#business-and-exposure-policy).
-- **The CTEM loop fleet** set up and switched on, for the scoping and the recommendation: see [Set up the CTEM loop fleet and switch it on, in XTM One](/workflows/ctem-fleet-setup/).
+- **The CTEM loop fleet** set up and switched on, for the scoping and the recommendation: see [Set up the CTEM loop fleet and switch it on, in XTM One](/workflows/ctem-fleet-setup/). The fleet requires the Enterprise Edition with AI switched on; the signals and the cases do not.
 
 ## How it unfolds
 

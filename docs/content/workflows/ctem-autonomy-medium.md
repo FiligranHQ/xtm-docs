@@ -9,6 +9,7 @@ products:
 personas: [soc-manager, soc-analyst]
 owner: docs-suite
 last_reviewed: 2026-12-06
+edition: ee
 ---
 
 At the end of this journey, the CTEM loop fleet closes a case that is not relevant without asking anyone, and the case records that the policy allowed it. You lower the fleet's human approval one notch, from **Full human gates** to **Medium**. Two low-impact steps then run alone: closing a case at scoping as not relevant, and reviewing a threat package. Every step that writes outside XTM One, launches a scenario or accepts a risk still waits for a person.

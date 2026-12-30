@@ -9,6 +9,7 @@ products:
 personas: [ai-builder, soc-manager, admin]
 owner: docs-suite
 last_reviewed: 2026-12-06
+edition: ee
 ---
 
 At the end of this journey, your organization runs a CTEM program of its own, written as an agent, next to the CTEM loop fleet. The agent is company-managed and stays outside the fleet: the fleet keeps its gates and its level of human approval, and your agent adds the rhythm and the checks your team wants. Each piece of its work is an assignment, a prompt and a trigger, and the trigger says what starts it: a schedule, an event on a CTEM case, or a CTEM signal. You can write the agent by hand, or ask for it in one sentence.

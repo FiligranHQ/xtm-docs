@@ -9,6 +9,7 @@ products:
 personas: [platform-engineer]
 owner: docs-platform
 last_reviewed: 2026-11-27
+edition: ee
 migrated_from:
   - opencti:/deployment/integration-manager/registry-authentication/
   - openaev:/deployment/ecosystem/integration-manager/registry-authentification/

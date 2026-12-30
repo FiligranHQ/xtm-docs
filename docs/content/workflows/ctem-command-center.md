@@ -34,7 +34,8 @@ Each figure comes from where its data is:
 
 ## What you need
 
-- **XTM One** in the Enterprise Edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- **XTM One**, in either edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- For the CTEM loop fleet (step 4), the exposure briefing and the AI assessment of each stage: the Enterprise Edition. The posture, the stages and the funnel are computed without a model.
 - **OpenCTI and OpenAEV** connected to XTM One. A stage whose module is not connected shows no figure, and a button to connect it.
 
 ## How it unfolds

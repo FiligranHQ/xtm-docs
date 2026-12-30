@@ -9,6 +9,7 @@ products:
 personas: [soc-manager, soc-analyst]
 owner: docs-suite
 last_reviewed: 2026-12-06
+edition: ee
 ---
 
 At the end of this journey, the CTEM loop fleet has worked its first cases and every step that left XTM One waited for a person. At **Full human gates**, the fleet prepares each step of a case on its own: it reads the threat, scores its relevance, checks the versions the estate runs and drafts the next action. Each action that would write outside XTM One, or close a case, comes to you as one decision with its options and the option the fleet recommends. You answer, and the fleet goes on from your answer.

@@ -9,6 +9,7 @@ products:
 personas: [cti-analyst, cti-lead]
 owner: docs-suite
 last_reviewed: 2026-11-09
+edition: ee
 sidebar_position: 62
 ---
 

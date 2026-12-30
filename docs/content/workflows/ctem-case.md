@@ -32,7 +32,8 @@ Each part lives where its data is:
 
 ## What you need
 
-- **XTM One** in the Enterprise Edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- **XTM One**, in either edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- For the chat (step 5) and the fleet that can work the case: the Enterprise Edition, with AI switched on. The board, the case and **Work it yourself** need neither.
 - **OpenCTI** connected to XTM One, and **OpenAEV** for the findings: see [Connect an integration](/xtm-one/build/integrations/).
 - The inventory of what your organization runs: see [Give the CTEM loop the context of your organization, in XTM One](/workflows/ctem-organization-context/).
 

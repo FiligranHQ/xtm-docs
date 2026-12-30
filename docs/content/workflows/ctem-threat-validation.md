@@ -11,6 +11,7 @@ products:
 personas: [soc-manager, soc-analyst]
 owner: docs-suite
 last_reviewed: 2026-12-06
+edition: ee
 ---
 
 At the end of this journey, a threat the CTEM loop fleet would have closed has been tested against your defenses, on one machine, and the case closes only on proof. A vulnerability matched on the versions your assets run is already exposure: the inventory proves it, and no simulation is needed. A threat is different: nothing in the inventory says whether your defenses would see it, so the fleet has to prove it. It drafts the threat in OpenCTI, turns it into an OpenAEV scenario, runs it where you say, and brings the result back to the case and to OpenCRQ. Every step that runs something or changes production waits for a person.

@@ -11,6 +11,7 @@ products:
 personas: [admin, soc-manager]
 owner: docs-suite
 last_reviewed: 2026-12-06
+edition: ee
 ---
 
 At the end of this journey, the CTEM loop fleet of XTM One is on and works the cases. The fleet ships off: until an administrator sets it up, nothing it would do runs, and a case says that no active fleet owns it. The guided setup reads the context of the organization and the connected modules, chooses the tools the loop's agents act through, sets which actions wait for a person, and switches every automation on in one confirmation. From that switch on, the cases read **Owned by CTEM loop**.
