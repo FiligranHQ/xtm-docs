@@ -141,13 +141,13 @@ Administrators see **Update** and, for an asset entered by hand only, **Delete**
 
 ## Add software by hand
 
-Sources report most of the software of an asset. Add one by hand when no source reports it, so that the CTEM agents match its vulnerabilities. The **Dependencies** of a code repository come from its sync and its SBOMs only.
+Sources report most of the software of an asset. Add one by hand when no source reports it, so that XTM One matches its vulnerabilities, in every edition. The **Dependencies** of a code repository come from its sync and its SBOMs only.
 
 :::steps
 1. In the **Software** section, click **Add software**.
 2. In **Software**, search a software entered by hand, or pick **New software** to type one. A software that a source reports isn't in the list: it comes with its source.
-3. For a new software, fill **Product**, such as Kibana, and **Vendor**, such as Elastic. The CTEM agents match vulnerabilities on the vendor, the product and the version.
-4. Type the **Version** installed on the asset, such as 8.15.0. Left empty, the version is unknown, and the agents match the product alone.
+3. For a new software, fill **Product**, such as Kibana, and **Vendor**, such as Elastic. XTM One matches vulnerabilities on the vendor, the product and the version.
+4. Type the **Version** installed on the asset, such as 8.15.0. Left empty, the version is unknown, and XTM One matches the product alone.
 5. Click **Add**.
 :::
 

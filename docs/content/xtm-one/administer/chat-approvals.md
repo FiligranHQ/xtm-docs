@@ -4,6 +4,7 @@ description: Let an embedded chat or your own application show the approval prom
 doc_type: how-to
 products:
   - xtm-one
+edition: ee
 personas: [developer, admin]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
@@ -25,6 +26,7 @@ The bots of Slack, Microsoft Teams and the other messaging apps are such clients
 ## Before you start
 
 - Your client talks to the platform chat API, `/api/v1/platform/chat/`, directly or through the backend of a module. See [XTM One chat API](/develop/apis/chat/).
+- The chat needs the Enterprise Edition with AI switched on: otherwise XTM One refuses the message with a `403`. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - It can show a prompt in the middle of a streamed answer, and send a request while the stream stays open.
 
 ## Opt a client in

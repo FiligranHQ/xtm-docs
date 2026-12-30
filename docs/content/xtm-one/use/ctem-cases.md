@@ -124,7 +124,7 @@ A resolved case whose issues open again returns to **New**. An accepted risk ret
 - In :menu[CTEM > Inventory], list your software and the assets that run it, each with its criticality. The scope gate weighs the signals by them. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
 - The cases belong to your organization, which XTM One creates when it starts without one: they are recorded before anyone fills the [organization profile](/xtm-one/administer/organization-profile/).
 - To read cases, you need **View CTEM cases**. To change them, you need **Decide on CTEM cases** or the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
-- Cases call no model: they work with AI switched off, in every edition. Only the agents that update cases need the Enterprise Edition.
+- Cases call no model: they work with AI switched off, in every edition. Only the agents need the Enterprise Edition, those of the CTEM loop included. Without them, you move each case yourself: see [Work a case without agents](#work-a-case-without-agents).
 
 ## Open the cases
 
@@ -197,7 +197,7 @@ An owner that a person sets or clears is kept: XTM One never routes that case ag
 
 ### Follow the CTEM loop
 
-An open case moves through the statuses of the CTEM loop. The CTEM loop agents move it, or you do:
+An open case moves through the statuses of the CTEM loop. In the Enterprise Edition, the CTEM loop agents move it, or you do. In the Community Edition, you do:
 
 - **New**: a signal or a split opened the case, or it was reopened.
 - **Analyzing**: the triage has begun.
@@ -213,9 +213,25 @@ A person can choose to close the case as not relevant on any decision of the cas
 
 A closed case waits on nobody. When a case moves to **Resolved**, **Mitigated, watching** or **Accepted risk**, its open decisions and work items are cancelled and its timers stop. A PIR desk card that approves an intelligence draft goes back to the PIR desk instead. When the draft serves only this case, XTM One answers the card with its discard option. When the draft also serves another case, or the standing case of its PIR, the card stays open for it. This holds whether a person, an agent or XTM One closes it: XTM One resolves a case on a passing validation, or at opening when the inventory already shows every asset on the fixed version. When an agent or XTM One closes the case, an item that a run is working on stays with that run.
 
+### Work a case without agents
+
+In the Community Edition, or with AI switched off, no agent analyzes the case, files a decision or runs a re-test. You take it from the signal to the evidence yourself. This needs **Decide on CTEM cases** or the admin role:
+
+:::steps
+1. Open the case from the list. Read its issues, its signals and its **Assets** to decide what to fix.
+2. Click **Start**. You become the owner if the case has none, and it moves to **Remediating**.
+3. Click **Open a ticket** to hand the fix to the team that applies it. The button shows on an open case with no ticket, once [a ticketing integration is set](/xtm-one/use/ctem-cases-configuration/#choose-where-tickets-open). XTM One then follows the status of the ticket.
+4. Once the fix is applied, check it yourself, for example with a simulation in OpenAEV.
+5. Click **Resolve** and give your evidence: see [Resolve or reopen a case](#resolve-or-reopen-a-case). When you decide not to fix the exposure for now, [accept its risk](#accept-the-risk) instead.
+:::
+
+When the ticket is done, the **History** of the case records it. The case stays in **Remediating** until you resolve it.
+
+In the Enterprise Edition, the agents of the CTEM loop do this work: they scope the exposure, propose the remediation, open the ticket once the remediation is decided and run the re-test when the ticket is done. The fleet's [human approval level](/xtm-one/build/fleets/#choose-what-waits-for-a-person) sets which steps wait for you.
+
 ### Validate a threat case
 
-A vulnerability case matched on the versions your assets run is already proven by the inventory: a patch or upgrade case resolves only on remediation evidence, every in-scope asset at or above the fixed version, and a detection test recorded on it never resolves it. A threat case has no version to read: it is proven by testing it. When the fleet recommends closing a threat case at scoping, a person can answer the decision without closing it and ask the fleet to test the threat. The fleet then drafts the threat package in OpenCTI, has OpenAEV build a scenario from it and asks where to run it; the launch waits for a person at **Full human gates**. When the arsenal has no payload for some techniques, the case reads that the scenario is not playable, and the fleet asks whether to test by hand, drop the test or build the steps. A validation recorded as failed keeps the case open; a passing re-test resolves it, and its **History** keeps every run. The whole path is told in [Prove a threat against your defenses with the CTEM fleet](/workflows/ctem-threat-validation/).
+A vulnerability case matched on the versions your assets run is already proven by the inventory: a patch or upgrade case resolves only on remediation evidence, every in-scope asset at or above the fixed version, and a detection test recorded on it never resolves it. A threat case has no version to read: it is proven by testing it. In the Enterprise Edition, when the fleet recommends closing a threat case at scoping, a person can answer the decision without closing it and ask the fleet to test the threat. The fleet then drafts the threat package in OpenCTI, has OpenAEV build a scenario from it and asks where to run it; the launch waits for a person at **Full human gates**. When the arsenal has no payload for some techniques, the case reads that the scenario is not playable, and the fleet asks whether to test by hand, drop the test or build the steps. A validation recorded as failed keeps the case open; a passing re-test resolves it, and its **History** keeps every run. The whole path is told in [Prove a threat against your defenses with the CTEM fleet](/workflows/ctem-threat-validation/).
 
 ## Resolve or reopen a case
 
@@ -360,7 +376,7 @@ The table lists at most 500 assets, and **Assets not listed** counts the others.
 
 **Opened by** counts the signals of the case per source, such as "6 signals from Microsoft Defender XDR". **Show the signals** lists them by signal type, each with its source.
 
-When nothing works the case yet, a card offers three ways:
+When nothing works the case yet, a card offers three ways. The first two rely on agents, which need the Enterprise Edition. The third works in every edition:
 
 - **Use the built-in CTEM loop**: an admin gets **Set up the CTEM loop**. Anyone else gets **Open the CTEM loop fleet**, which opens the loop in [fleets](/xtm-one/build/fleets/), or the list of fleets when there is no loop.
 - **Use your own fleet or agent**: **Add a case automation** hands the case to them.
@@ -400,7 +416,7 @@ The filing cards of the PIR desk are listed apart, under **Related intelligence*
 
 ### Chat with the fleet about a case
 
-When an active fleet runs the case, **Chat**, on the case page, opens a new conversation with the orchestrator of that fleet. The conversation is bound to the case, so each of your questions carries it, and nothing is sent until you write. Hover **Chat** to read the name of the agent, such as "Chat about this case with Loop Orchestrator".
+The chat needs the Enterprise Edition. When an active fleet runs the case, **Chat**, on the case page, opens a new conversation with the orchestrator of that fleet. The conversation is bound to the case, so each of your questions carries it, and nothing is sent until you write. Hover **Chat** to read the name of the agent, such as "Chat about this case with Loop Orchestrator".
 
 The button is hidden when no fleet runs the case. It is disabled, with the reason on hover, when AI is turned off, when the fleet has no orchestrator, or when you cannot chat with its agent. An agent built for automations only cannot chat either. See [Ask the agents](/xtm-one/use/chat/).
 
@@ -510,5 +526,5 @@ She selects it, assigns it to Julien Bernard of the security operations center (
 - [Follow the funnel and the cases](/xtm-one/use/dashboard/#follow-the-funnel-and-the-cases) on the dashboard.
 - [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy) that sets the scope minimum and the SLA.
 - [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
-- [Ask the agents](/xtm-one/use/chat/) to prepare the fixes.
+- [Ask the agents](/xtm-one/use/chat/) to prepare the fixes, in the Enterprise Edition.
 - [Review what the agents did](/xtm-one/use/work-history/).

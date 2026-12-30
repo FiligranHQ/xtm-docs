@@ -17,7 +17,7 @@ The inventory lists what your organization runs: one asset per real thing, even 
 - Reading the inventory needs a role with a CTEM capability, **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**, or the admin role. Every new account joins `CTEM Viewers`, whose role gives the two view capabilities. The **CTEM** menu shows the inventory in XTM One mode; without a CTEM capability, its address `/ctem/inventory` sends you to the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - Every reader opens the **Inventory sources** page with **Configuration**, read only. Only administrators add, update, delete and merge entries, set their CTEM owners, and change the syncs and cards.
 - To feed the inventory from OpenCTI, OpenAEV or OpenCRQ, [connect the platform](/xtm-one/build/integrations/) with your own account. A sync of these platforms reads them as the user it runs as, yourself by default. That user needs no admin role. A sync of another platform reads it as the administrator who sets it up.
-- Imports and syncs call no model: they work with AI switched off.
+- The inventory works in every edition. Imports and syncs call no model: they work with AI switched off. Only the agents that query the inventory need the Enterprise Edition.
 
 ## Read the inventory
 

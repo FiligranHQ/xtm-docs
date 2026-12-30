@@ -14,6 +14,7 @@ The configuration of :menu[CTEM > Cases] holds the settings every case follows: 
 
 - To read the configuration, you need a CTEM capability: **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**. To edit it, you need the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - To open tickets, [connect a Jira, ServiceNow or GitHub integration](/xtm-one/build/integrations/) to XTM One. Without one, the cases stay in XTM One.
+- The routing and the tickets work in every edition. The agents that file decision cards and open tickets on their own need the Enterprise Edition. Without them, a person opens the ticket of a case with **Open a ticket**, on the case page: see [Work a case without agents](/xtm-one/use/ctem-cases/#work-a-case-without-agents).
 - Set the CTEM owners of your assets and asset groups in :menu[CTEM > Inventory]: they route the cases first. The asset owner and the device user of an asset never route a case. See [Its CTEM owner](/xtm-one/use/ctem-asset/#its-ctem-owner).
 
 ## Open the cases configuration

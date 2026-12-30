@@ -16,6 +16,7 @@ AI agents in XTM One rarely work alone: a triage agent asks the CTI agent for co
 
 ## Before you start
 
+- The page opens in every edition. The agents it shows run only in the Enterprise Edition with AI switched on: see [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - You see the agents shared with you, and the handovers between them.
 - To create, change or remove a handover, you can edit the agent the handover starts from (its owner, someone it is shared with for editing, or an administrator; only an administrator for a company-managed agent), and AI is switched on. The arrows of an agent you cannot edit, of the built-in agents in XTM One mode and of Platform Health's agents are read-only.
 

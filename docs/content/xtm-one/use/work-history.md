@@ -16,6 +16,8 @@ migrated_from:
 
 ## Before you start
 
+Both pages open in every edition. The agents whose work they record run only in the Enterprise Edition: see [What each edition of XTM One brings](/xtm-one/administer/editions/).
+
 You see your own runs and the runs of company-managed agents, unless an administrator hid an agent's activity from non-admins. The runs of an agent someone shared with you stay private to their owner, so **Shared** stays empty on **Executions**. Deleting runs and the administrator's clean-up depend on your rights.
 
 ## Find a run

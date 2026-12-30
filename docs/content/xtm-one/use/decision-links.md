@@ -3,6 +3,7 @@ title: Give your decision from a Teams message or an email
 description: Answer the decision an agent waits for with the signed links of its Microsoft Teams card, Google Chat message or email, and what the page of a link says when it answers nothing.
 doc_type: how-to
 products: [xtm-one]
+edition: ee
 personas: [soc-manager, soc-analyst]
 owner: docs-xtm-one
 last_reviewed: 2026-12-22
