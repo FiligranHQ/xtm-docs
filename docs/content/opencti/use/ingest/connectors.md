@@ -179,7 +179,7 @@ On a health banner with several problems, **Show more**, followed by the number 
 
 ::screenshot{id=opencti-ingest-connectors-health alt="On the page of the Hospitality threat feed connector, a red banner says the connector is not working, with No heartbeat received, and an orange one says it is degraded, with User is not a service account."}
 
-When a health stays critical, degraded or back to normal for the notification delay, 5 minutes by default, the platform records an `ingestion_health` event in the activity log. An administrator can receive these events by email through an [activity trigger](/opencti/configure/activity/triggers/) that uses the **Ingestion health default mailer** notifier. The [ingestion health manager](/opencti/concepts/architecture/#the-ingestion-health-manager) explains how the checks run.
+When a health stays critical, degraded or back to normal for the notification delay, 5 minutes by default, a platform with the Enterprise Edition records an `ingestion_health` event in the activity log. An administrator can receive these events by email through an [activity trigger](/opencti/configure/activity/triggers/) that uses the **Ingestion health default mailer** notifier. The [ingestion health manager](/opencti/concepts/architecture/#the-ingestion-health-manager) explains how the checks run.
 
 :::example[Find why the hospitality feed went quiet]
 On Monday morning, your analysts notice that no new report on the hospitality sector arrived over the weekend.

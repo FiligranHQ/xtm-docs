@@ -164,7 +164,7 @@ Once created, the action shows under **Endpoint**. The team switches to the **Li
 :::
 
 :::xtm-one[Generate rules and payloads with XTM One]
-With OpenAEV connected to XTM One, the **Remediation** tab generates detection rules for CrowdStrike and Splunk with AI, and an autonomous attack lets the orchestrator build a payload on demand for a technique your arsenal does not cover. See [Set the properties of an action](/openaev/use/threat-arsenal/action-properties/#detection-remediation-properties) and [Let AI run a penetration test](/openaev/use/attack-chaining/autonomous/).
+With the Enterprise Edition and OpenAEV connected to XTM One, the **Remediation** tab generates detection rules for CrowdStrike and Splunk with AI, and an autonomous attack lets the orchestrator build a payload on demand for a technique your arsenal does not cover. See [Set the properties of an action](/openaev/use/threat-arsenal/action-properties/#detection-remediation-properties) and [Let AI run a penetration test](/openaev/use/attack-chaining/autonomous/).
 :::
 
 ## What's next

@@ -133,7 +133,7 @@ The **Knowledge** tab of Velvet Harbor now shows that it uses the two new malwar
 - **A draft** holds anything you create until someone approves it. See [Prepare changes in a draft](/opencti/use/ingest/drafts/).
 
 :::xtm-one[Write descriptions with AI]
-When AI is available on your platform, text fields such as **Description** offer **Ask AI**: it can **Fix spelling & grammar**, **Make it shorter**, **Make it longer**, **Change tone**, **Summarize** or **Explain** what you wrote, and you keep or discard the result. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+With the Enterprise Edition and AI enabled on your platform, text fields such as **Description** offer **Ask AI**: it can **Fix spelling & grammar**, **Make it shorter**, **Make it longer**, **Change tone**, **Summarize** or **Explain** what you wrote, and you keep or discard the result. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 :::
 
 ## Check that it works

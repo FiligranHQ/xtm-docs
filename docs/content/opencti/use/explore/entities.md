@@ -80,7 +80,7 @@ Your hotel group asks which threats are after its sector. Open :menu[Entities > 
 **Top 10 threats targeting this entity** lists the intrusion sets Velvet Harbor and Ember Tide, the threat actor groups Copper Lantern and Harbor Syndicate, the campaigns Operation Night Desk, Operation Checkout Rush and Operation Low Season, and the malware Velvet Loader and Harbor Stealer. **Distribution of reports** shows a single author, Example CERT: before you brief management, look for a second source. In the side menu, **Organizations (2)** lists Grand Meridian Hotels, a member of the sector, and Example CERT, the CERT that serves it; **Incidents (1)** lists the intrusion at Grand Meridian Hotels. Open Velvet Harbor from **Intrusion sets** to read its techniques.
 :::
 
-**AI Insights** on a sector summarizes its activity and the reports about it: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/).
+**AI Insights** on a sector summarizes its activity and the reports about it. It requires the Enterprise Edition: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/).
 
 ### Stated and inferred targeting
 

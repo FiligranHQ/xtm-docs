@@ -119,7 +119,7 @@ When XTM One is connected, each tab of **AI Insights** is written by an XTM One 
 ::::
 
 :::xtm-one[Ask questions in a chat]
-**Ask Ariane**, in the top bar, answers questions about the knowledge of your platform in a chat, for example about a threat, a sector or the latest reports. It shows when an administrator has enabled the AI chat. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+**Ask Ariane**, in the top bar, answers questions about the knowledge of your platform in a chat, for example about a threat, a sector or the latest reports. It requires the Enterprise Edition, and an administrator who has enabled the AI chat. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 :::
 
 ## What's next

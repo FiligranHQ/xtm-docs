@@ -66,7 +66,7 @@ An incident also carries a **Score**, from 0 to 100, set by its source or by you
 
 **Latest containers about the object** lists the reports and cases that hold the incident, often the quickest way to its story. **Knowledge** opens on the diamond model, a timeline and the global kill chain, as for threats. Its side menu splits what is linked to the incident: **Attribution** for the threats it is attributed to, [**Victimology**](/opencti/use/explore/#victimology) for who and where it hit, then the malware, attack patterns, indicators and observables involved.
 
-**AI Insights** summarizes the incident: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). **Add Security coverage** measures with OpenAEV whether your defenses would stop the same attack: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
+**AI Insights** summarizes the incident. It requires the Enterprise Edition: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). **Add Security coverage** measures with OpenAEV whether your defenses would stop the same attack: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
 
 :::example[Find recent compromises at member hotels]
 In :menu[Events > Incidents], add three filters:

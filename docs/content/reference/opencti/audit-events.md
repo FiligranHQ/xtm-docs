@@ -5,6 +5,7 @@ sidebar_label: Audit events
 doc_type: reference
 products:
   - opencti
+edition: ee
 personas: [developer, admin]
 generated: true
 generator: opencti-reference:audit-events

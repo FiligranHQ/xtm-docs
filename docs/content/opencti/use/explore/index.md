@@ -155,7 +155,7 @@ The **Standard STIX ID** is the identifier OpenCTI computes from the object's ma
 
 [Reliability and confidence](/opencti/concepts/reliability-confidence/) explains the two scales, and [Meaning of dates](/opencti/concepts/dates/) explains every date. Administrators can change the order and width of these cards for each type: see [Customize entity types](/opencti/configure/entities/#rearrange-the-overview).
 
-Some types show buttons next to the tabs. **AI Insights** summarizes the object: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). On intrusion sets, campaigns, incidents, reports, groupings and incident responses, **Add Security coverage** tests whether your defenses detect them: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
+Some types show buttons next to the tabs. **AI Insights** summarizes the object. It requires the Enterprise Edition: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). On intrusion sets, campaigns, incidents, reports, groupings and incident responses, **Add Security coverage** tests whether your defenses detect them: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
 
 ### Knowledge
 

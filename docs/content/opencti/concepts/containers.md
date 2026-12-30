@@ -73,7 +73,7 @@ What travels with a container depends on how you restrict or share it:
 
 - **Markings** apply to each object on its own. A reader who lacks TLP:AMBER does not see a TLP:AMBER report, but may see the objects inside that carry other markings.
 - **Share with an organization** requires the Enterprise Edition. On a report, a grouping, an observed data or a case, it shares the container and all its content with the organization, and every object added later is shared too. See [Separate data between organizations](/opencti/administer/organizations/#share-knowledge-with-an-organization).
-- **Authorized members** restrict the container itself to chosen users, groups or organizations. See [Restrict one object to chosen people](/opencti/administer/sharing/).
+- **Authorized members** restrict the container itself to chosen users, groups or organizations. This requires the Enterprise Edition too. See [Restrict one object to chosen people](/opencti/administer/sharing/).
 
 How the three combine is in [How OpenCTI decides who sees what](/opencti/administer/segregation/), and how to send a report out of the platform is in [Export knowledge to a file](/opencti/use/share/export/).
 

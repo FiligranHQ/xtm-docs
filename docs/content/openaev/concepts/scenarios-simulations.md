@@ -82,7 +82,7 @@ The first simulation, on 14 January 2026, shows the loader blocked by Meridian E
 :::
 
 :::xtm-one[Build a scenario with AI]
-When OpenAEV is registered with XTM One, the **Scenario assistant** builds a time-based scenario from a threat report: it proposes the techniques to cover and generates their injects. For a chained scenario, **Generate with AI** lets the orchestrator design the attack path from an objective, templates, agents and a scope. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
+When OpenAEV is registered with XTM One and runs the Enterprise Edition, the **Scenario assistant** builds a time-based scenario from a threat report: it proposes the techniques to cover and generates their injects. For a chained scenario, **Generate with AI** lets the orchestrator design the attack path from an objective, templates, agents and a scope. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 
 ## What's next

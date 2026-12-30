@@ -216,7 +216,7 @@ The merge has no screen: it is a GraphQL API call, which needs **Bypass all capa
 
 :::
 
-Every run is written to a journal, kept 30 days: `userMergeJournal(mergeId: $mergeId)`, with the `merge_id` of the report, gives each step, its status and the number of objects it updated, even if your connection was cut. With activity logging, the activity log also records `merges user <source email> into user <target email>`.
+Every run is written to a journal, kept 30 days: `userMergeJournal(mergeId: $mergeId)`, with the `merge_id` of the report, gives each step, its status and the number of objects it updated, even if your connection was cut. With the Enterprise Edition, the activity log also records `merges user <source email> into user <target email>`.
 
 The source account cannot be deleted from the user page afterwards. When `userMergeSourceDeletionReadiness(sourceId: $source, targetId: $target)` returns `allowed: true`, delete it with `userMergeDeleteSource(sourceId: $source, targetId: $target)`. Otherwise its `blockers` say what remains. This cannot be undone.
 
@@ -282,7 +282,7 @@ Searches, reads and exports are recorded only for the users, groups and organiza
 
 ### History
 
-**History** lists every change the user made to the knowledge. With the **Access security activity** capability, it also lists their actions from the activity log, such as logins and exports. A change made with a commit message, when an entity type requires an external reference, shows an icon: click it, **View commit message**, to read the **Commit message**.
+**History** lists every change the user made to the knowledge. With the Enterprise Edition and the **Access security activity** capability, it also lists their actions from the activity log, such as logins and exports. A change made with a commit message, when an entity type requires an external reference, shows an icon: click it, **View commit message**, to read the **Commit message**.
 
 :::only{opencti=">=7.261204"}
 OpenCTI writes the messages of the **History** tab and of the **History** card when you read them. The dates of a change follow the time zone of your browser and the language of your interface. Weights and heights follow the unit system of your profile, metric or imperial.
@@ -345,11 +345,11 @@ Disabling or deleting a user ends their sessions on its own. End them by hand wh
 How long a session lasts is set by `app:session_timeout`, 20 minutes without activity by default. See [Cookies](/opencti/administer/cookies/). To limit how many sessions a user can open at the same time, set **Max concurrent sessions** in [Manage login providers in the UI](/opencti/administer/authentications/#set-platform-wide-login-policies): beyond it, a new login ends the oldest sessions of the user.
 
 :::only{opencti=">=7.261127"}
-To make every user log in again after a fixed time, whatever their activity, set `app:session_max_lifetime` (`APP__SESSION_MAX_LIFETIME`), in milliseconds from the login, `0` (no limit) by default. A session that reaches it ends at the user's next request, and the activity log records a logout. :menu[Settings > Security > Authentications] shows the value under **Maximum session lifetime**, read-only. See [Basic parameters](/reference/opencti/configuration/#basic-parameters).
+To make every user log in again after a fixed time, whatever their activity, set `app:session_max_lifetime` (`APP__SESSION_MAX_LIFETIME`), in milliseconds from the login, `0` (no limit) by default. A session that reaches it ends at the user's next request. With the Enterprise Edition, the activity log records a logout. :menu[Settings > Security > Authentications] shows the value under **Maximum session lifetime**, read-only. See [Basic parameters](/reference/opencti/configuration/#basic-parameters).
 :::
 
 :::only{opencti=">=7.261204"}
-To end a session when the user closes the last tab of OpenCTI, turn on **Logout when the last tab is closed** in :menu[Settings > Security > Authentications]. A session with no tab left for the **Grace period before logout**, 30 seconds by default (`app:session_presence:grace_period`), ends, and the activity log records a logout. See [Set platform-wide login policies](/opencti/administer/authentications/#set-platform-wide-login-policies).
+To end a session when the user closes the last tab of OpenCTI, turn on **Logout when the last tab is closed** in :menu[Settings > Security > Authentications]. A session with no tab left for the **Grace period before logout**, 30 seconds by default (`app:session_presence:grace_period`), ends. With the Enterprise Edition, the activity log records a logout. See [Set platform-wide login policies](/opencti/administer/authentications/#set-platform-wide-login-policies).
 :::
 
 ## Who sees which users

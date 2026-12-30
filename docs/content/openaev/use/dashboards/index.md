@@ -107,7 +107,7 @@ Then three widgets: a **Security Coverage** matrix of the detection expectations
 :::
 
 :::xtm-one[Turn your results into a report]
-When OpenAEV is registered with XTM One, **Ask Ariane** in the top bar can turn your results into a report or a deck for a review meeting, which you download as PDF or PowerPoint. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
+When OpenAEV is registered with XTM One and runs the Enterprise Edition, **Ask Ariane** in the top bar can turn your results into a report or a deck for a review meeting, which you download as PDF or PowerPoint. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 
 ## What's next

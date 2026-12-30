@@ -18,7 +18,7 @@ OpenCTI keeps one knowledge base and decides, object by object, who may see it. 
 | --- | --- | --- |
 | Hide data above a user's clearance | Markings | Analysts cleared up to TLP:AMBER never see TLP:RED reports |
 | Serve member organizations from one intelligence base | Organization sharing (Enterprise Edition) | An ISAC shares selected reports with each member company |
-| Keep one sensitive object to a few people | Authorized members | An incident response case visible to three named responders |
+| Keep one sensitive object to a few people | Authorized members (Enterprise Edition) | An incident response case visible to three named responders |
 
 ## How OpenCTI decides who sees an object
 
@@ -27,7 +27,7 @@ Every object is stored once. When a user opens a list or an object, OpenCTI runs
 ::diagram{id=admin-segregation-access}
 
 1. **Markings.** The user needs access to every marking on the object, not only one. Access comes from the groups of the user. A marking also opens the markings of the same type with a lower order: a group allowed TLP:AMBER sees TLP:GREEN and TLP:CLEAR. This check is always on. See [Restrict access with markings](/opencti/administer/markings/).
-2. **Authorized members.** When an object is restricted to a list of users, groups and organizations, only those members get through. See [Restrict one object to chosen people](/opencti/administer/sharing/).
+2. **Authorized members** (Enterprise Edition for knowledge and organizations). When an object is restricted to a list of users, groups and organizations, only those members get through. See [Restrict one object to chosen people](/opencti/administer/sharing/).
 3. **Organization sharing** (Enterprise Edition). It starts when you set a platform main organization in [Set platform security policies](/opencti/administer/policies/). Members of the main organization see all the data their markings allow. Members of other organizations see only what is shared with one of their organizations. An object restricted with authorized members skips this check: its members see it even when it is not shared with their organization. See [Separate data between organizations](/opencti/administer/organizations/).
 
 What surprises people:

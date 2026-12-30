@@ -178,7 +178,7 @@ When your web proxy or SIEM reports that it saw an indicator from OpenCTI, it cr
 
 ::::only{opencti=">=7.260811"}
 :::xtm-one[Cases with XTM One]
-On a case, **AI Insights** gives a summary of the case in its **Container summary** tab. When XTM One is connected, a playbook can hand a new case to an AI agent with **Send to AI agent**, as its last step. The agent works with its own tools: OpenCTI does not add its answer to the case and logs only its first 200 characters. To bring the agent's output back into the playbook, use **Transform with AI agent**. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+On a case, **AI Insights** gives a summary of the case in its **Container summary** tab. It requires the Enterprise Edition, as playbooks do. When XTM One is connected, a playbook can hand a new case to an AI agent with **Send to AI agent**, as its last step. The agent works with its own tools: OpenCTI does not add its answer to the case and logs only its first 200 characters. To bring the agent's output back into the playbook, use **Transform with AI agent**. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 :::
 ::::
 
