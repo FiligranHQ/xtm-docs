@@ -8,7 +8,7 @@ lanes:
     tone: product
     nodes:
       - {id: stack, label: Stack running, icon: Boxes, note: "xtm-docker, one host", href: /deploy/install/docker-compose/}
-      - {id: xtmone, label: XTM One usable, icon: LogoXTMOne, note: "Proxy, model, license", href: /deploy/configure/xtm-one/#finish-the-setup-after-the-install}
+      - {id: xtmone, label: XTM One usable, icon: LogoXTMOne, note: "Proxy, first sign-in", href: /deploy/configure/xtm-one/#finish-the-setup-after-the-install}
       - {id: opencrq, label: OpenCRQ signed in, icon: LogoOpenCRQ, note: "Through XTM One", href: /deploy/configure/opencrq/#sign-in-to-opencrq}
   - label: Connect
     tone: core
@@ -25,5 +25,5 @@ edges:
   - {from: stack, to: opencrq, label: database and bucket}
   - {from: xtmone, to: connect, label: registrations}
   - {from: opencrq, to: connect, label: registration}
-  - {from: connect, to: watch, label: one license}
+  - {from: connect, to: watch, label: connected stack}
   - {from: watch, to: upgrade, label: maintenance window}

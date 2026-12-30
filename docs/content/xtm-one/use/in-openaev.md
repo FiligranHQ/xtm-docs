@@ -32,7 +32,7 @@ XTM One is the AI of the XTM platform. In OpenAEV, it answers your questions abo
 
 Every answer is written by a language model and can be wrong. Check the techniques, rules and texts an agent proposes before you run them on your environment.
 
-## Ask Ariane, the assistant
+## Ask Ariane, the assistant :ee[]
 
 **Ask Ariane**, in the top bar, opens a chat with an XTM One agent about your OpenAEV data. It shows when XTM One is configured and the AI terms are not turned off, and it works with the Enterprise Edition once someone with **Manage platform settings** has accepted the Filigran AI Terms. Until then, other users read **Ask Ariane isn't activated yet. Please reach out to your administrator to enable this feature.**
 

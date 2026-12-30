@@ -9,6 +9,8 @@ products:
 personas: [platform-engineer]
 owner: docs-platform
 last_reviewed: 2026-11-27
+edition: ee
+ee_adds: "XTM Composer reports the status and the logs of each integration in the platform, next to its settings."
 migrated_from:
   - opencti:/deployment/integration-manager/troubleshooting/
   - openaev:/deployment/ecosystem/integration-manager/troubleshooting/

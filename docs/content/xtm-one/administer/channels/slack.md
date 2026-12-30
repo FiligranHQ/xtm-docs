@@ -7,6 +7,7 @@ personas: [admin, ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "An analyst asks an agent about an alert in the Slack thread where the team already works on it, and the answer lands there."
 migrated_from:
   - xtm-one:/administration/channels/slack/
 ---

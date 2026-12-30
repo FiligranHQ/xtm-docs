@@ -36,7 +36,7 @@ Each stage of the cycle lives where its data is:
 
 XTM One's **CTEM Command Center** scores the five stages from what OpenCTI and OpenAEV report; its lifecycle band names the fifth one **Remediation**, the stage this cycle calls mobilize. Its **Governance & Risk** column opens OpenCRQ, where the risk is priced in money.
 
-This cycle is the quarterly, budget side of CTEM, led from OpenCRQ by the risk manager. The same five stages also run case by case, every day, in the CTEM loop of XTM One: a signal opens a case, the CTEM loop fleet works it, and a person decides each step that waits. [CTEM end to end on XTM One](/workflows/ctem-end-to-end/) walks that loop stage by stage; its OpenCRQ stage is [Read the true risk of your exposure in money, with OpenCRQ and XTM One](/workflows/ctem-true-risk-in-money/).
+This cycle is the quarterly, budget side of CTEM, led from OpenCRQ by the risk manager. The same five stages also run case by case, every day, in the CTEM loop of XTM One: a signal opens a case, the CTEM loop fleet :ee[] works it, and a person decides each step that waits. Without a license, your team works the case itself. [CTEM end to end on XTM One](/workflows/ctem-end-to-end/) walks that loop stage by stage; its OpenCRQ stage is [Read the true risk of your exposure in money, with OpenCRQ and XTM One](/workflows/ctem-true-risk-in-money/).
 
 A risk register alone prices assumptions; a list of findings alone does not say which to fix first. In the cycle, threats and test results move the price, and the price orders the work. The model behind it is in [Risk scopes, primary assets and supporting assets](/opencrq/concepts/risk-scopes-and-assets/) and [How OpenCRQ quantifies risk](/opencrq/concepts/how-risk-is-quantified/).
 

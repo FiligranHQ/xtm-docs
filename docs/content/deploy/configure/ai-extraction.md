@@ -5,6 +5,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "A model you host extracts the entities and relationships of your reports, so analysts review what it found instead of typing it in."
 personas: [platform-engineer]
 owner: docs-platform
 last_reviewed: 2026-10-31

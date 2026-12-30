@@ -7,6 +7,7 @@ personas: [executive, soc-manager, admin]
 owner: docs-xtm-one
 last_reviewed: 2026-11-29
 edition: ee
+ee_adds: "You show the hours your agents saved, what they are worth and what they cost, with the computation behind every figure."
 ---
 
 The **Value** tab of :menu[Work > Tasks] answers the question a committee asks about AI agents: what is their work worth? It shows the hours of work your agents saved people, and what those hours are worth at the rate of the role that would have done them. It subtracts the AI cost, then gives the net value, the return on investment (ROI) and the payback. You read it for what you did or for the whole organization, by fleet, by agent or by unit of work, and export it as a CSV file or a PDF report. Every figure opens on how it is computed, so you can defend it.

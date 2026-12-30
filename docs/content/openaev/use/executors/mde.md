@@ -8,6 +8,7 @@ personas: [platform-engineer, validation-engineer]
 owner: docs-openaev
 last_reviewed: 2026-11-07
 edition: ee
+ee_adds: "Your simulations run through the Defender sensor already on your devices, with no OpenAEV agent to install."
 migrated_from:
   - openaev:/integrations/executors/mde/
 ---

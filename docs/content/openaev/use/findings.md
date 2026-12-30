@@ -80,7 +80,7 @@ A finding's page describes one value in one place, read by occurrence: each time
 - The same value on another asset is another finding: find it in :menu[Findings] with a search on the value.
 - The **Explore in graph** button of the header opens :menu[Graph] centered on the finding, with the asset it was found on and the injects that found it. It shows when your role has **Access assets**.
 - The **More actions** menu of the header deletes the finding: see [Delete findings](#delete-findings).
-- For a CVE, a **Vulnerability** panel adds its **CVSS Version 3.1** score, its **Status**, **Published** date, **Source** and **Description**, its weakness enumeration (CWE), its references, and, when it is in the catalog, the **CISA's Known Exploited Vulnerabilities Catalog** entry with its **Due Date** and **Required Action**. **View on NVD** opens it at the National Vulnerability Database. The **Remediation** guidance of the panel requires the Enterprise Edition.
+- For a CVE, a **Vulnerability** panel adds its **CVSS Version 3.1** score, its **Status**, **Published** date, **Source** and **Description**, its weakness enumeration (CWE), its references, and, when it is in the catalog, the **CISA's Known Exploited Vulnerabilities Catalog** entry with its **Due Date** and **Required Action**. **View on NVD** opens it at the National Vulnerability Database. The panel also gives **Remediation** guidance :ee[].
 
 ::screenshot{id=openaev-findings-detail-cve alt="The page of the CVE-2021-42013 finding: its Information with booking-web-01 as its target, the Vulnerability panel with a CVSS score of 9.8 Critical, its listing in CISA's Known Exploited Vulnerabilities catalog, its remediation and references, and the occurrences of the atomic test that found it."}
 

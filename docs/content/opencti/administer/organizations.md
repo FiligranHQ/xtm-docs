@@ -37,9 +37,9 @@ Organizations decide which objects a user sees; groups and roles decide what the
 
 :::
 
-## Turn on segregation
+## Turn on segregation :ee[]
 
-This needs an Enterprise Edition license: without it, **Platform organization** stays disabled.
+Without a license, **Platform organization** stays disabled.
 
 :::steps
 
@@ -53,9 +53,9 @@ This needs an Enterprise Edition license: without it, **Platform organization** 
 
 From then on, members of the main organization see all the data their markings allow. Members of other organizations only see what is shared with one of their organizations, the objects whose authorized members include them, and their own individual. Segregation never restricts organizations, sectors, locations, or objects such as labels and markings: members of every organization see them, within their markings. Service accounts count as members of the main organization without being listed among its users. The **Allow users to view users of other organizations** option of **Users visibility** turns off.
 
-## Delegate user management to organization administrators
+## Delegate user management to organization administrators :ee[]
 
-An organization administrator creates, edits and deletes the users of their organization, without access to the rest of the settings. The **Organizations admin** tab and **Grantable groups by Organization administrators** need an Enterprise Edition license.
+An organization administrator creates, edits and deletes the users of their organization, without access to the rest of the settings. Without a license, you cannot use the **Organizations admin** tab and **Grantable groups by Organization administrators**.
 
 :::steps
 
@@ -141,7 +141,7 @@ The hotel's analysts now land on Member hotel overview with the time range of th
 :::
 ::::
 
-## Share knowledge with an organization
+## Share knowledge with an organization :ee[]
 
 ### By hand
 

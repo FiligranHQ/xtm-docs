@@ -179,9 +179,9 @@ A colleague asks you to review the defenses tested against Velvet Harbor, and se
 :::
 ::::
 
-## Ask a question in plain language
+## Ask a question in plain language :ee[]
 
-**Ask AI** turns a question into filters. For example, *intrusion sets targeting the hospitality sector in Europe* becomes filters on the type, the targeted sector and the targeted region.
+**Ask AI** turns a question into filters. Without a license, you set the same filters by hand. For example, *intrusion sets targeting the hospitality sector in Europe* becomes filters on the type, the targeted sector and the targeted region.
 
 :::steps
 1. In the search bar, click **Ask AI**.
@@ -201,9 +201,9 @@ When XTM One is connected to the platform, an XTM One agent can translate your q
 To choose which XTM One agent translates your question, click **Choose AI agent**, the arrow next to **Ask AI**.
 :::
 
-## Search inside files
+## Search inside files :ee[]
 
-**Files search** extends a keyword search to the text of the files that file indexing has indexed: the files in the **Data** tab of objects, and those of :menu[Data > Import] only if the indexing settings include them, within the file types and the maximum size set there. It finds what was never turned into structured knowledge, for example a hostname that appears only in the PDF of a vendor report.
+Without a license, a search covers the knowledge only. **Files search** extends a keyword search to the text of the files that file indexing has indexed: the files in the **Data** tab of objects, and those of :menu[Data > Import] only if the indexing settings include them, within the file types and the maximum size set there. It finds what was never turned into structured knowledge, for example a hostname that appears only in the PDF of a vendor report.
 
 :::steps
 1. Search a keyword from the search bar.

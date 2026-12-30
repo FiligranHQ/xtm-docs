@@ -30,6 +30,7 @@ To show the pages to someone, read them; turn a switch or open the purge only wh
 - The **CTEM** menu shows in XTM One mode, to administrators and to users whose role carries a CTEM capability, such as **View CTEM signals**. Every new account joins the `CTEM Viewers` group. Anyone else who opens `/ctem/signals` lands on the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - Any CTEM right reads every signal and every tab of **Signals configuration**. To dismiss, restore or check signals again, you need **Decide on CTEM cases** or the admin role.
 - Only administrators add signals to the inventory, purge the signals, and turn case opening on or off. They alone add, pause, route and remove the sources, and turn the destinations on.
+- Signals call no model: the sources, the scope gate and the triage work in every edition, and with AI switched off. Only the agents that record or read signals need the Enterprise Edition.
 - Most signal types need a source: [connect OpenCTI, OpenAEV or OpenCRQ](/xtm-one/build/integrations/) to XTM One first.
 
 ## Read the signals
@@ -251,7 +252,7 @@ A source is a **Live listener**, a **Scheduled pass**, a **PIR playbook**, a **C
 | **Not set up** | No source is on, and one waits for an administrator to set it up |
 | **Off** | No source is on, and one is turned off |
 | **Not connected** | No integration of the path is connected to this platform, or every source of a connected one is off the path |
-| **Agents and API only** | The path has no integration source: agents and the API record it |
+| **Agents and API only** | The path has no integration source. The API records its signals in every edition, and so do agents :ee[] |
 
 A GitHub or Aikido listener counts as on only when one of its integrations can deliver a signed webhook. Until then it reads **Waiting for webhook**, and the path is never **Enabled** through it.
 
@@ -414,5 +415,5 @@ She clicks the row. **Loop trace** shows that the signal reached the Paris data 
 - [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/) in the cases.
 - [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/), so fewer signals stay unmatched.
 - [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy) that weighs the signals.
-- [Give an agent recurring work with an assignment](/xtm-one/build/agents/#give-it-recurring-work-with-an-assignment) that starts on a CTEM signal.
+- [Give an agent recurring work with an assignment](/xtm-one/build/agents/#give-it-recurring-work-with-an-assignment) that starts on a CTEM signal. :ee[]
 - [Follow the funnel and the cases](/xtm-one/use/dashboard/#follow-the-funnel-and-the-cases) on the dashboard.

@@ -40,7 +40,7 @@ A connector can also create its own user. With `CONNECTOR_AUTO_CREATE_SERVICE_AC
 :::tab[OpenAEV]
 Collectors and injectors can share a token: use the admin token of OpenAEV (`OPENAEV_ADMIN_TOKEN` in the `.env` of xtm-docker) or the token of another administrator account. One account per integration is not needed.
 
-With multi-tenancy, an Enterprise Edition feature, also set `OPENAEV_TENANT_ID` to the UUID of the tenant.
+With multi-tenancy :ee[], also set `OPENAEV_TENANT_ID` to the UUID of the tenant.
 :::
 ::::
 

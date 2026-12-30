@@ -7,6 +7,7 @@ personas: [ai-builder, admin]
 owner: docs-xtm-one
 last_reviewed: 2026-12-10
 edition: ee
+ee_adds: "Your agents use the tools of your other systems, each agent with only the ones its job calls for."
 migrated_from:
   - xtm-one:/usage/resources/mcp-servers/
   - xtm-one:/usage/resources/connect-mcp-server/

@@ -31,7 +31,7 @@ What passes between them: OpenCTI's reports go to the agent, read with the tools
 
 ## What you need
 
-- **XTM One in Enterprise Edition, with AI switched on.** Agents, the chat, knowledge bases, skills, assignments and webhook triggers are AI areas. Integrations, sharing and the work history are not: an integration is set up in either edition, and **Operations** stays readable with AI off. The Enterprise Edition comes from a registered OpenCTI, OpenAEV or OpenCRQ in Enterprise Edition, or from an XTM One license. Without a license, the agent runs on the included allowance: 3,000 agentic executions a year, shared by the whole deployment, with no daily or monthly ceiling. A Filigran license brings your own capacity. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
+- **XTM One in Enterprise Edition, with AI switched on.** Agents, the chat, knowledge bases, skills, assignments and webhook triggers are AI areas. Integrations, sharing and the work history are not: an integration is set up in either edition, and **Operations** stays readable with AI off. The Enterprise Edition comes from a registered OpenCTI or OpenAEV in Enterprise Edition, or from a license installed in XTM One. Without a license, the agent runs on the included allowance: 3,000 agentic executions a year, shared by the whole deployment, with no daily or monthly ceiling. A Filigran license brings your own capacity. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - **OpenCTI registered with XTM One.** A platform engineer sets the registration: see [Connect the modules to each other](/deploy/configure/connect-modules/#register-the-platforms-with-xtm-one).
 - **The same email in both modules** for everyone the agent works for. An XTM One account with no match in OpenCTI gets no knowledge.
 - **In XTM One**, an account that is not an administrator builds, tests and shares its own agent, knowledge base and skill with the capabilities of its groups' roles: **Create agents**, **Create knowledge bases**, **Create automations** (the assignments and the webhook trigger), **Share with groups and people** and **Chat with agents**. The built-in **Default** role holds each of these capabilities, and every account gets it through the **All users** group; a role from another of the account's groups takes its place, unless that role carries only CTEM capabilities. An administrator holds every capability, makes a resource company-managed, and raises a run budget above the platform's. The platform budget itself is set by a platform engineer in the deployment.
@@ -76,6 +76,8 @@ On Monday 13 April 2026 at 08:20, Sophie opens :menu[Work > Operations], filters
 Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
 
 ::journey-steps
+
+::try-enterprise[Your team gets an agent that reads your policies and OpenCTI, works on a schedule and leaves a record of every run.]
 
 ## Where to go next
 

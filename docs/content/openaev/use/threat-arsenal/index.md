@@ -44,7 +44,7 @@ Filter the list by **Domains**, **Platform**, **Status** and **Author** in the s
 2. On the **General** tab, set the **Name**, and add a **Description**, **Attack patterns**, **Tags**, **Domains** and the **Expectations** the action raises: **Prevention**, **Detection** and **Logging** by default, and **Vulnerability** when you add it. Under **Expected security platforms**, scope each one to the security platform types expected to fulfil it, or leave it empty for any. The platforms of **Logging** follow those of **Detection** until you change them.
 3. On the **Commands** tab, choose the **Type**: **Command Line** (a command run through an executor such as PowerShell or Bash), **Executable** (a binary run as its own process), **File Drop** (a file placed on the host without running it) or **DNS Resolution** (host names resolved to IP addresses). Set the **Architecture**, which only a **Command Line** or **Executable** action lets you choose (**x86_64** or **arm64** for an executable), and the **Platforms**. Then set what the type runs: the **Executor** and command of the **Attack command**, the **Executable file**, the **File to drop** or the **Hostname**. Add a cleanup executor and command to undo what the action leaves behind.
 4. On the **Output** tab, add output parsers to pull structured values from the raw output and, when you want, generate findings. See [Turn an action's output into findings](/openaev/use/threat-arsenal/output-parsers/). This tab is optional.
-5. On the **Remediation** tab, write the detection rules a security platform would use to catch the action. This tab requires the Enterprise Edition. See [Action properties](/openaev/use/threat-arsenal/action-properties/#detection-remediation-properties).
+5. On the **Remediation** tab :ee[], write the detection rules a security platform would use to catch the action. See [Action properties](/openaev/use/threat-arsenal/action-properties/#detection-remediation-properties).
 6. Create the action. It appears in the list, with the **Verified** status.
 :::
 
@@ -163,7 +163,7 @@ The validation team of Grand Meridian builds the step that looks for a saved boo
 Once created, the action shows under **Endpoint**. The team switches to the **List view**, selects it and three others, clicks **Run a test** and **Create a new scenario**: OpenAEV creates a time-based scenario with the four actions as injects, which the team then times from the front desk to the booking database.
 :::
 
-:::xtm-one[Generate rules and payloads with XTM One]
+:::xtm-one[Generate rules and payloads with XTM One :ee[]]
 With OpenAEV connected to XTM One, the **Remediation** tab generates detection rules for CrowdStrike and Splunk with AI, and an autonomous attack lets the orchestrator build a payload on demand for a technique your arsenal does not cover. See [Set the properties of an action](/openaev/use/threat-arsenal/action-properties/#detection-remediation-properties) and [Let AI run a penetration test](/openaev/use/attack-chaining/autonomous/).
 :::
 

@@ -125,7 +125,7 @@ The XTM Hub shares ready-made configurations for OpenCTI streams, TAXII feeds, R
 
 The [capability reference](/reference/opencti/capabilities/) lists these capabilities with the rest of each tree.
 
-Deploying a connector from the catalog also needs an Enterprise Edition license and XTM Composer: see [Deploy integrations with XTM Composer](/deploy/integrations/composer/).
+Deploying a connector from the catalog :ee[] also needs XTM Composer: see [Deploy integrations with XTM Composer](/deploy/integrations/composer/).
 
 ## One account and one author per source
 

@@ -9,6 +9,7 @@ personas: [validation-engineer, ai-builder]
 owner: docs-openaev
 last_reviewed: 2026-11-07
 edition: ee
+ee_adds: "You give an objective, and the orchestrator in XTM One plans the attack, runs it and adapts it to what it finds."
 migrated_from:
   - openaev:/usage/attack-chaining/autonomous/overview/
   - openaev:/usage/attack-chaining/autonomous/scenario-creation/

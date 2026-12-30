@@ -167,8 +167,8 @@ OpenCRQ prices it on 12 January, its TEF in **Auto** mode, read in the TEF catal
 When attacks rarely land, the mean can sit above the p90: nearly every world prices an expected loss close to zero, and a rare one tens of millions. The ransomware scenario beside it reads $254K with p10 and p90 both at $0, for that reason. For such a scenario, report the mean and the loss exceedance curve of its **Overview**, not the band.
 :::
 
-:::xtm-one[Ask XTM One to build or explain a scenario]
-With XTM One connected, an AI agent can create a risk scenario, run a CRQ simulation and read its latest run, for example to explain why the ALE of a scenario moved between two runs. It can also tell how a CVE, such as `CVE-2024-3094`, would be exploited on the scenario's supporting assets: up to 30 of them, highest impact first, each with its exposure, the ATT&CK techniques in attack order and the primary assets behind it. For each, it says whether a mapping names the CVE or OpenCRQ derived the techniques from the CVE's weakness or its CVSS vector.
+:::xtm-one[Ask XTM One to build or explain a scenario :ee[]]
+With the Enterprise Edition of XTM One, an AI agent can create a risk scenario, run a CRQ simulation and read its latest run, for example to explain why the ALE of a scenario moved between two runs. It can also tell how a CVE, such as `CVE-2024-3094`, would be exploited on the scenario's supporting assets: up to 30 of them, highest impact first, each with its exposure, the ATT&CK techniques in attack order and the primary assets behind it. For each, it says whether a mapping names the CVE or OpenCRQ derived the techniques from the CVE's weakness or its CVSS vector.
 
 When the agent asks before running tools, its changes to a scenario, its loss estimates or the risk tolerance wait for a person to approve them, unless a rule lets them run: see the [tool approvals](/xtm-one/administer/ai-governance/#approve-what-agents-do). The built-in agents of XTM One's built-in fleets never ask before running a tool: their fleet's [human approval level](/xtm-one/build/fleets/#choose-what-waits-for-a-person) sets what waits for a person.
 :::

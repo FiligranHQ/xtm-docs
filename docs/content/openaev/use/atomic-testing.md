@@ -97,7 +97,7 @@ A network scan such as Nmap or Nuclei can aim at addresses typed by hand instead
 - **Execution details**: the start date, end date and duration of the run, and the traces of the whole inject. The expectations of each target are in **Results by target**, with the command run on an endpoint and its output under **Execution** and **Terminal view**.
 - **Action details**: the payload that ran, for a payload action.
 - **Findings**: what the action found, such as open ports or credentials, one line per value and asset: its **Asset**, its **Sources**, and when it was **First seen** and **Last seen** there, by this test or another inject. **Sources** shows the icon of each injector that found it, with its name on hover, and the filters can keep the findings of one injector. The most recently seen come first by default. A port open on two endpoints makes two lines.
-- **Remediations**: the detection rules that would catch the action, for a payload action. It requires the Enterprise Edition.
+- **Remediations** :ee[]: the detection rules that would catch the action, for a payload action.
 
 :menu[Atomic testings] lists every test with its **Execution status**, its **Target** and its **Global score**, to see at a glance which techniques your tools handle.
 
@@ -126,8 +126,8 @@ After the night of 9 January 2026, the SOC of Grand Meridian Hotels added a Meri
 The first run reads **Prevention** 100 and **Detection** 100. On the morning a Meridian EDR update reverts the rule, the **Overview** shows **Not Prevented** on the workstations it reached, and the SOC knows before an attacker does.
 :::
 
-:::xtm-one[Get a detection rule for what was missed]
-With the Enterprise Edition, the **Remediations** tab of a payload action offers **Generate with AI** when XTM One is connected: an XTM One agent writes a detection rule for the action, for the security platforms that support it. Review it before you deploy it. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
+:::xtm-one[Get a detection rule for what was missed :ee[]]
+The **Remediations** tab of a payload action offers **Generate with AI** when XTM One is connected: an XTM One agent writes a detection rule for the action, for the security platforms that support it. Review it before you deploy it. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 
 ## What's next

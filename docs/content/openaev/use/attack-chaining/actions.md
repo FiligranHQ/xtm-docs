@@ -8,6 +8,7 @@ personas: [validation-engineer]
 owner: docs-openaev
 last_reviewed: 2026-11-07
 edition: ee
+ee_adds: "An action takes its arguments from what earlier steps found, instead of values typed in advance."
 migrated_from:
   - openaev:/usage/attack-chaining/action-selection/
 ---

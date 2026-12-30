@@ -12,7 +12,7 @@ migrated_from:
   - openaev:/administration/hub/
 ---
 
-XTM Hub is Filigran's place for ready-made content, trials and resources of the XTM platform. Once a tenant of OpenAEV is connected to your organization in XTM Hub, you deploy its scenarios into that tenant in one click, and its users get the news of XTM Hub in OpenAEV. This page connects a tenant, checks the connection and disconnects it. Each tenant connects on its own, to the XTM Hub organization you choose.
+XTM Hub is Filigran's place for ready-made content, trials and resources of the XTM platform. Once a tenant of OpenAEV is connected to your organization in XTM Hub, you deploy its scenarios into that tenant in one click, and its users get the news of XTM Hub in OpenAEV. This page connects a tenant, checks the connection and disconnects it. Each tenant connects on its own, to the XTM Hub organization you choose. The **Enterprise Edition** card of the same screen holds the license of the platform: see [Editions and licensing](/start/editions/).
 
 ## Before you start
 

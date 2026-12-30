@@ -155,7 +155,7 @@ The **Standard STIX ID** is the identifier OpenCTI computes from the object's ma
 
 [Reliability and confidence](/opencti/concepts/reliability-confidence/) explains the two scales, and [Meaning of dates](/opencti/concepts/dates/) explains every date. Administrators can change the order and width of these cards for each type: see [Customize entity types](/opencti/configure/entities/#rearrange-the-overview).
 
-Some types show buttons next to the tabs. **AI Insights** summarizes the object: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). On intrusion sets, campaigns, incidents, reports, groupings and incident responses, **Add Security coverage** tests whether your defenses detect them: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
+Some types show buttons next to the tabs. **AI Insights** :ee[] summarizes the object: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). On intrusion sets, campaigns, incidents, reports, groupings and incident responses, **Add Security coverage** tests whether your defenses detect them: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
 
 ### Knowledge
 
@@ -279,10 +279,10 @@ An object you are not allowed to see shows as **Restricted**: the relationship e
 **Content** holds the deliverables you write about the object, such as a briefing for your stakeholders, and the files you attach. The panel on the right lists them:
 
 - **Files**: the documents of the object. The upload button attaches a file; **Add a file** creates an empty one in **HTML**, **Markdown** or **Text** to write in the platform.
-- **Generated finished intelligence**: the documents produced from a FINTEL template of the type, a ready-made structure filled with the knowledge of the object. **Generate an export based on a template** creates one. This part requires the Enterprise Edition. See [Generate a finished intelligence document](/opencti/use/share/export/#generate-a-finished-intelligence-document).
+- **Generated finished intelligence** :ee[]: the documents produced from a FINTEL template of the type, a ready-made structure filled with the knowledge of the object. **Generate an export based on a template** creates one. See [Generate a finished intelligence document](/opencti/use/share/export/#generate-a-finished-intelligence-document).
 - **Mappable content**, on reports, groupings and cases: **Description & Main content**, the text of the container itself. Its menu offers **Generate a PDF export**.
 
-**Content view** previews the selected file, **Editor view** edits it, and **Save** keeps your changes. On a PDF or HTML file, **Disseminate** emails it to a dissemination list: it requires the Enterprise Edition and the **Disseminate files by email** capability. See [Send intelligence by email](/opencti/use/share/dissemination-lists/).
+**Content view** previews the selected file, **Editor view** edits it, and **Save** keeps your changes. On a PDF or HTML file, **Disseminate** :ee[] emails it to a dissemination list: it requires the **Disseminate files by email** capability. See [Send intelligence by email](/opencti/use/share/dissemination-lists/).
 
 :::only{opencti=">=7.261119"}
 **Files** lists the PDF, text, HTML, Markdown, PNG and JPEG files of the object, and its exports in PDF. A PNG or JPEG image, such as the screenshot of a phishing page, previews like a PDF: **Zoom in** and **Zoom out** resize it, and it cannot be edited. The menu of an image adds **Open in a new tab**, to see it at full size in the browser. A file that may be malicious, the file of an artifact or a program (`.exe`, `.dll`, `.pif`), is never opened: **Download file** and **Open in a new tab** ask you to choose between **Raw file** and **Encrypted archive**.

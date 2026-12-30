@@ -16,7 +16,7 @@ The **Authentications** screen holds every way users can log in to OpenCTI: the 
 
 ## Before you start
 
-- **Edition.** Every login provider other than **Local** needs an Enterprise Edition license: OIDC, SAML, LDAP, **HTTP headers** and **Client Certificate**. Without it, you can still create providers, but their **Status** shows the Enterprise Edition chip and OpenCTI refuses the logins that go through them. The local form, the password policy, two-factor authentication, sessions and the IP allow list work without the license. See [Editions and licensing](/start/editions/).
+- **Edition.** The **Local** provider works in every edition. The others need a license :ee[]: OIDC, SAML, LDAP, **HTTP headers** and **Client Certificate**. Without a license, you can still create providers, but their **Status** shows the Enterprise Edition chip and OpenCTI refuses the logins that go through them. The local form, the password policy, two-factor authentication, sessions and the IP allow list work without the license. See [Editions and licensing](/start/editions/).
 - **Capabilities.** **Manage authentication** opens the screen. It lets you create, edit and delete OIDC, SAML and LDAP providers, and edit the IP allow list. Some settings check another capability:
   - editing **Local**, **HTTP headers** and **Client Certificate**, and **Enforce two-factor authentication**, also needs **Manage credentials**;
   - **Max concurrent sessions (0 equals no maximum)** needs **Manage parameters**.
@@ -390,14 +390,14 @@ A session whose user has not entered their one-time code yet, or has not set up 
 :::
 
 :::only{opencti=">=7.261204"}
-**Logout when the last tab is closed**, under **Sessions**, ends a session once its user has closed every browser tab of the platform, for example by closing the browser. It is off by default. Each open tab keeps a WebSocket to the platform. When the last one closes, the session lasts the **Grace period before logout**, so that a page reload or a short network loss does not log the user out. The field shows `app:session_presence:grace_period` of the platform configuration, read-only: 30 seconds by default (see [Sessions](/deploy/operate/harden/#sessions)). A reverse proxy must forward the WebSocket on `/graphql`, or the tabs are not counted and no session ends this way: see [What the platforms expect](/deploy/install/reverse-proxy/#what-the-platforms-expect). The activity log records each of these logouts as `logout (last tab closed)`.
+**Logout when the last tab is closed**, under **Sessions**, ends a session once its user has closed every browser tab of the platform, for example by closing the browser. It is off by default. Each open tab keeps a WebSocket to the platform. When the last one closes, the session lasts the **Grace period before logout**, so that a page reload or a short network loss does not log the user out. The field shows `app:session_presence:grace_period` of the platform configuration, read-only: 30 seconds by default (see [Sessions](/deploy/operate/harden/#sessions)). A reverse proxy must forward the WebSocket on `/graphql`, or the tabs are not counted and no session ends this way: see [What the platforms expect](/deploy/install/reverse-proxy/#what-the-platforms-expect). With the Enterprise Edition, the activity log records each of these logouts as `logout (last tab closed)`.
 
 While the switch is on, a warning tells you when no session can be logged out this way:
 
 - **The session presence manager is disabled on every platform node: no session is logged out when its last tab is closed.** The session presence manager logs out the abandoned sessions: set `session_presence_manager:enabled` back to `true`, its default, on at least one node.
 - **Several platform nodes serve the API: no session is logged out when its last tab is closed.** The sessions are kept in the memory of each node, because `app:session_manager` is not `shared`, its default. Set it back to `shared`, or serve the API from a single node.
 
-**Last logins shown in the user profile (0 to hide them)** adds a **Last logins** card to the profile of every user, with the date and the authentication provider of their last successful logins, up to `50`. `0`, the default, hides the card. The field stays disabled without the Enterprise Edition, and only the logins made while the license was active show. See [Set up your profile](/opencti/use/profile/).
+**Last logins shown in the user profile (0 to hide them)** :ee[] adds a **Last logins** card to the profile of every user, with the date and the authentication provider of their last successful logins, up to `50`. `0`, the default, hides the card. Without a license, the field stays disabled, and only the logins made while the license was active show. See [Set up your profile](/opencti/use/profile/).
 :::
 
 :::only{opencti=">=7.260811"}

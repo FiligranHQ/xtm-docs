@@ -6,6 +6,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "People log in with their account of your identity provider, which also sets their groups, instead of a password kept in OpenCTI."
 personas: [admin, platform-engineer]
 owner: docs-opencti
 last_reviewed: 2026-11-01

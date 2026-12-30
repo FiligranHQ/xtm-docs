@@ -93,7 +93,7 @@ The Velvet Harbor simulation targets Grand Meridian's booking database servers t
 
 | Way | What you do | When to choose it |
 | --- | --- | --- |
-| [XTM Composer](/deploy/integrations/composer/) | Deploy, start, stop and configure integrations from the platform interface. XTM Composer runs the containers | Most deployments. It requires an Enterprise Edition license |
+| [XTM Composer](/deploy/integrations/composer/) :ee[] | Deploy, start, stop and configure integrations from the platform interface. XTM Composer runs the containers | Most deployments with a license |
 | The default integrations of xtm-docker | Nothing: they are part of the stack | The integrations every platform needs, always started with the stack |
 | [By hand](/deploy/integrations/manual/) | Add a service to a Compose file, or run the Python program | An integration that is not in the catalog, or a deployment without Enterprise Edition |
 

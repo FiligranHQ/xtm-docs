@@ -7,6 +7,7 @@ personas: [admin, ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "People ask an agent in a Telegram chat or group, and agents post messages, photos and polls there."
 migrated_from:
   - xtm-one:/administration/channels/telegram/
 ---

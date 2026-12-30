@@ -8,6 +8,7 @@ personas: [validation-engineer]
 owner: docs-openaev
 last_reviewed: 2026-11-07
 edition: ee
+ee_adds: "A step runs only when the attack really got there, instead of at a time set in advance."
 migrated_from:
   - openaev:/usage/attack-chaining/logic-creation/
 ---

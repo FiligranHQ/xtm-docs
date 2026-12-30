@@ -42,12 +42,11 @@ The categories are Global Crisis, Attack Scenario, Media Pressure, Data Exfiltra
 
 You choose the kind of scenario when you create it, in **Create a new scenario**:
 
-| | **Time-based scenario** | **Chained scenario** |
+| | **Time-based scenario** | **Chained scenario** :ee[] |
 | --- | --- | --- |
 | How it runs | Each inject starts at a fixed delay after the start of the simulation, on a timeline | Each step triggers the next possible steps, from the results of the previous ones: an attack path |
 | Tabs | **Overview**, **Injects**, **Tests**, **Execution**, **Findings**, **Statistics** | **Overview**, **Scope**, **Logic**, **Attack Path**, **Execution**, **Findings**, **Statistics** |
 | Use it for | Replaying a known threat step by step, a tabletop or crisis exercise, a phishing campaign | Following an attack across your network as far as it can go, inside a scope you authorize |
-| Edition | Every edition | Enterprise Edition |
 
 A time-based inject can still wait for another: it then runs only when the conditions on its parent are met, such as the parent being executed or one of its expectations failing. A chained scenario needs its **Scope** before it can launch. See [How a chained scenario works](/openaev/use/attack-chaining/).
 
@@ -81,7 +80,7 @@ The validation engineer of Grand Meridian Hotels creates the **Time-based scenar
 The first simulation, on 14 January 2026, shows the loader blocked by Meridian EDR on four workstations, and neither blocked nor detected on `fd-barcelona-03`. Once the EDR agent of that workstation is restarted, the simulation of 21 January shows it blocked everywhere. The scenario's **Statistics** tab shows both runs side by side, while each simulation keeps the result of its own week.
 :::
 
-:::xtm-one[Build a scenario with AI]
+:::xtm-one[Build a scenario with AI :ee[]]
 When OpenAEV is registered with XTM One, the **Scenario assistant** builds a time-based scenario from a threat report: it proposes the techniques to cover and generates their injects. For a chained scenario, **Generate with AI** lets the orchestrator design the attack path from an objective, templates, agents and a scope. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 

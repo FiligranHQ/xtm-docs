@@ -108,8 +108,8 @@ The SOC of Grand Meridian Hotels wants to know, every week, whether its defenses
 At the refresh, the placeholder of T1566.001 for Windows becomes `[T1566.001] Spearphishing Attachment - ...`. Each weekly simulation then sends its scores back to the coverage in OpenCTI, technique by technique, and the placeholders left show what the threat arsenal still misses.
 :::
 
-:::xtm-one[Ask XTM One about the results]
-With XTM One connected and the Enterprise Edition, **Ask Ariane** in OpenAEV reads the scenario and its simulations as you: ask it which techniques of Velvet Harbor Meridian EDR did not prevent, or to draft a readout of the last run for the CISO. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
+:::xtm-one[Ask XTM One about the results :ee[]]
+With XTM One connected, **Ask Ariane** in OpenAEV reads the scenario and its simulations as you: ask it which techniques of Velvet Harbor Meridian EDR did not prevent, or to draft a readout of the last run for the CISO. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 
 ## When the scenario does not appear

@@ -171,7 +171,7 @@ A Microsoft Defender XDR integration wakes the assignments that react to **Defen
 
 XTM One reads the hub only while an enabled assignment reacts to these alerts, over port 443. It starts with the newest alerts, without going back over older ones, and runs each alert once. An integration routed through a relay gets no alerts this way.
 
-## Bind it to an agent
+## Bind it to an agent :ee[]
 
 The agents that work with an integration need the Enterprise Edition. In the Community Edition, no agent can be created and none chats, but the integrations bound to an existing agent, such as a built-in assistant, stay editable.
 
@@ -212,7 +212,7 @@ An agent's binding works only while its owner can see the integration. When the 
 
 How sharing works for every resource is in [Share agents and resources](/xtm-one/build/sharing/).
 
-## Let a partner's agents work with yours over A2A
+## Let a partner's agents work with yours over A2A :ee[]
 
 An agent-to-agent (A2A) integration requires the Enterprise Edition, as chatting with agents does, and is never offered while AI is switched off. The A2A protocol lets an agent outside the platform, at a partner or on another XTM One, send work to one of your AI agents, or lets yours hand work to it. An A2A integration holds that trust: **OAuth A2A** for any partner that can run an OAuth exchange, **Foundry A2A** for Azure AI Foundry partners and **Google Agent Platform A2A** for Google partners. In the Community Edition, picking one of them in the catalog opens **Activate Enterprise Edition to unlock AI**.
 

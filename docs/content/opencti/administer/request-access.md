@@ -6,6 +6,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "When knowledge exists but is hidden from a user's organization, the user asks for it and a validator answers, instead of stopping at an error."
 personas: [admin, cti-analyst]
 owner: docs-opencti
 last_reviewed: 2026-11-01

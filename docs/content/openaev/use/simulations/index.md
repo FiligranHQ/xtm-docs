@@ -21,7 +21,7 @@ A simulation is one run of an attack or an exercise on your environment: its inj
 ## Start a simulation
 
 - **From a scenario**: click **Launch** in its header, or let its schedule create the simulations. A scenario with no results yet also offers **Launch simulation now** on its overview, or **Normal** for a chained scenario: both open the same check. Each simulation is a copy of the scenario at that moment. **Launch** opens a drawer that checks the scenario first: injects on a revoked payload version, injects with no target, missing requirements and health checks, each with its fix. **Launch now** starts the simulation and opens it; it reads **Launch anyway** when a check may only make injects fail, and stays disabled while something blocks the launch. Targets you choose there with **Set targets** go to this simulation only, never to the scenario. See [Launch or schedule it](/openaev/use/scenarios/build/#launch-or-schedule-it).
-- **On its own**, for a one-off exercise: open :menu[Simulations], click **Create**, choose **Time-based simulation**, and fill in the same fields as a scenario, plus a **Start date (optional)** in the future. **Chained simulation** requires the Enterprise Edition.
+- **On its own**, for a one-off exercise: open :menu[Simulations], click **Create**, choose **Time-based simulation**, and fill in the same fields as a scenario, plus a **Start date (optional)** in the future. Choose **Chained simulation** :ee[] for an attack where each step starts from what the previous one found.
 - **From a file**: click **Import a simulation** at the top of :menu[Simulations] and choose an export.
 
 A simulation without a start date is a **Draft**; with one, it is **Scheduled** and starts on its own. **Start now** starts it at the next full minute.
@@ -117,8 +117,8 @@ On Wednesday 11 February 2026 at 06:00, the scenario `Velvet Harbor replay` crea
 The **Results** gauges read **Prevention** 67 and **Detection** 100. The validation engineer opens the HTTPS beacon inject: Meridian EDR raised an alert on the command and control traffic but let it through. They send the inject's details to the SOC, which adds a blocking rule; next Wednesday's run shows whether **Prevention** reaches 100.
 :::
 
-:::xtm-one[Explain a run with XTM One]
-With XTM One connected and the Enterprise Edition, **Ask Ariane** in the top bar reads the simulation you are on, as you. Ask it which techniques were not prevented and why, or to turn the run into a readout or a slide deck for the CISO, which you download as PDF or PowerPoint. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
+:::xtm-one[Explain a run with XTM One :ee[]]
+With XTM One connected, **Ask Ariane** in the top bar reads the simulation you are on, as you. Ask it which techniques were not prevented and why, or to turn the run into a readout or a slide deck for the CISO, which you download as PDF or PowerPoint. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 
 ## Trace a simulation in the graph

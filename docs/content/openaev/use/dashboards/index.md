@@ -106,7 +106,7 @@ Grand Meridian Hotels runs `Velvet Harbor replay` every Wednesday. The SOC manag
 Then three widgets: a **Security Coverage** matrix of the detection expectations, a **Posture Radar** by security platform, and a **Line** of failed expectations over time. In :menu[Settings > Parameters], the administrator makes it the **Default simulation dashboard**. From then on, the **Statistics** tab of each new simulation opens on it, scoped to that run: on 21 January 2026, the SOC sees that the collection of guest records on the booking database server, Data from Local System (T1005), is still not detected.
 :::
 
-:::xtm-one[Turn your results into a report]
+:::xtm-one[Turn your results into a report :ee[]]
 When OpenAEV is registered with XTM One, **Ask Ariane** in the top bar can turn your results into a report or a deck for a review meeting, which you download as PDF or PowerPoint. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 

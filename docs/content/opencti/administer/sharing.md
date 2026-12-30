@@ -46,7 +46,7 @@ Authorized members add a check; they do not replace the others. A member still n
 | Organizations | Everyone |
 | Drafts | Everyone who can access drafts |
 
-Sharing dashboards and investigations works in Community Edition. Restricting knowledge objects and organizations needs an Enterprise Edition license: without it, the padlock is disabled.
+Sharing dashboards and investigations works in Community Edition. Restricting knowledge objects and organizations :ee[] needs a license: without it, the padlock is disabled.
 
 ### Restrict an object
 
@@ -89,12 +89,12 @@ A service account always gets **can edit**, even when it is listed with **can ma
 
 ### Find and lift restrictions
 
-Users with **Bypass all capabilities** see every restricted object in :menu[Data > Restriction > Restricted entities], with the date the restriction was set for reports, groupings and cases, and can remove a restriction there. The list needs an Enterprise Edition license. **Restricted drafts** does the same for drafts.
+Users with **Bypass all capabilities** see every restricted object in :menu[Data > Restriction > Restricted entities] :ee[], with the date the restriction was set for reports, groupings and cases, and can remove a restriction there. **Restricted drafts** does the same for drafts, in every edition.
 
 A playbook can also set or remove restrictions in bulk, with **Manage access restrictions** and **Remove access restrictions**: see [Playbook components](/reference/opencti/playbook-components/).
 
 :::only{opencti=">=7.261210"}
-A workflow can set or lift restrictions too. On reports, groupings, notes, incident responses, requests for information, requests for takedown and organizations, a transition can **Update authorized members** or **Remove access restriction**, and a status can do the same on enter or on exit. These actions require the Enterprise Edition. They can leave an object without a member with **can manage**: only users with **Bypass all capabilities** can then manage it. An object that gains or loses its restriction when its status changes comes from these actions: see [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
+A workflow can set or lift restrictions too. On reports, groupings, notes, incident responses, requests for information, requests for takedown and organizations, a transition can **Update authorized members** or **Remove access restriction**, and a status can do the same on enter or on exit. These actions :ee[] can leave an object without a member with **can manage**: only users with **Bypass all capabilities** can then manage it. An object that gains or loses its restriction when its status changes comes from these actions: see [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
 :::
 
 ## Authorized members and the alternatives

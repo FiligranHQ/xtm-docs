@@ -104,7 +104,7 @@ When the endpoint does not trust the platform's certificate, such as a certifica
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `executor.openaev.agent.max-simultaneous-jobs` | `5` | Jobs an agent runs at the same time, so a simulation does not overload the endpoint |
-| `executor.openaev.agent.auto-update-enabled` | `true` | When `false`, the platform stops sending upgrade jobs to its agents. It takes effect with an active Enterprise Edition license only |
+| `executor.openaev.agent.auto-update-enabled` :ee[] | `true` | When `false`, the platform stops sending upgrade jobs to its agents. Without a license, it has no effect |
 | `openaev.agent.queue-threshold` | `0` | Pending jobs above which an agent counts as overloaded. `0` turns the check off |
 
 The first two are in the [`executor.openaev` block](/reference/openaev/configuration/#executor-openaev), the third in the [`openaev.agent` block](/reference/openaev/configuration/#openaev-agent).

@@ -73,7 +73,7 @@ The fleet proposes a treatment plan that raises the Endpoint Detection and Respo
 
 ### The fix: detection rules, with their rollback
 
-On that evidence, the fleet proposes the fix: two detection rules in the EDR, on the tested laptop only, with no blocking. Applying a change on production through an integration is its own gate, so it waits. Julien Bernard of the SOC approves it. The fleet deploys the rules through the EDR integration and records them on the case as an applied change: the integration, what was pushed, the identifiers the EDR returned and the rollback. A change without its rollback is refused, and the applied change only moves the case to remediation: the re-test closes it ([step 8](/workflows/ctem-loop/#the-detection-reaches-production-with-its-rollback)).
+On that evidence, the fleet proposes the fix: two detection rules in the EDR, on the tested laptop only, with no blocking. Applying a change on production through an integration is its own gate, so it waits ([step 8](/xtm-one/build/fleets/#choose-what-waits-for-a-person)). Julien Bernard of the SOC approves it. The fleet deploys the rules through the EDR integration and records them on the case as an applied change: the integration, what was pushed, the identifiers the EDR returned and the rollback. A change without its rollback is refused, and the applied change only moves the case to remediation: the re-test closes it. See [how the detection reaches production](/workflows/ctem-loop/#the-detection-reaches-production-with-its-rollback).
 
 ### The re-test proves the detection, not the prevention
 
@@ -86,6 +86,8 @@ The fleet records the passing re-test, and the loop resolves the case. Its **His
 Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
 
 ::journey-steps
+
+::try-enterprise[The fleet builds and runs the test of a threat on one machine, and the case closes only on the proof.]
 
 ## Where to go next
 

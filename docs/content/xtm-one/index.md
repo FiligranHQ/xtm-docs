@@ -14,6 +14,8 @@ sidebar_position: 0
 XTM One is where the AI of the XTM platform lives. Its agents read what OpenCTI knows, what OpenAEV measures and what OpenCRQ prices, and they act: they summarize a week of reports, triage an alert with the night shift, draft a crisis briefing, write the detection rule a simulation showed missing. You talk to them in the chat or from Slack and Teams, give them recurring work, or call them from inside the other modules. Each agent reaches the data and tools you give it, plus your organization profile unless you turn its organization context off; it reads your asset inventory once you give it the **Inventory and findings** tools. Each call an agent makes to its language model leaves a trace while trace storage is on, as it is by default.
 :::
 
+The agents and the chat need a license :ee[]. Without one, XTM One signs people in, connects OpenCTI, OpenAEV and OpenCRQ, shows your exposure on the CTEM dashboards, and holds the signals and the cases your team works itself: see [What each edition of XTM One brings](/xtm-one/administer/editions/).
+
 ## Start here
 
 Pick your role: each tab gives your goal and the pages to read first, in order.
@@ -63,7 +65,7 @@ You see what AI does for the teams and keep it within bounds.
 :::
 ::::
 
-## Agents that work on their own
+## Agents that work on their own :ee[]
 
 ::::split
 :::column

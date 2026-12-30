@@ -3605,8 +3605,8 @@
     ]
   },
   "workflows": {
-    "done": 31,
-    "total": 31,
+    "done": 34,
+    "total": 34,
     "groups": [
       {
         "id": "ctem-end-to-end",
@@ -4195,6 +4195,60 @@
             "more": 0,
             "more_done": 0,
             "group": "deploy-the-suite"
+          }
+        ]
+      },
+      {
+        "id": "community-track-threats",
+        "label": "Track threats",
+        "pages": [
+          {
+            "target": "/workflows/community-track-threats/",
+            "title": "Track the threats that target your organization",
+            "doc_type": "journey",
+            "products": [
+              "opencti"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "community-track-threats"
+          }
+        ]
+      },
+      {
+        "id": "community-first-simulation",
+        "label": "First simulation",
+        "pages": [
+          {
+            "target": "/workflows/community-first-simulation/",
+            "title": "Test your defenses with a first simulation",
+            "doc_type": "journey",
+            "products": [
+              "openaev"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "community-first-simulation"
+          }
+        ]
+      },
+      {
+        "id": "community-price-exposure",
+        "label": "Price your exposure",
+        "pages": [
+          {
+            "target": "/workflows/community-price-exposure/",
+            "title": "Put a price on your exposure",
+            "doc_type": "journey",
+            "products": [
+              "opencrq"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "community-price-exposure"
           }
         ]
       },

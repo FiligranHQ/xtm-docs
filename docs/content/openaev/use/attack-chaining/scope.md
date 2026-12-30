@@ -8,6 +8,7 @@ personas: [validation-engineer]
 owner: docs-openaev
 last_reviewed: 2026-11-07
 edition: ee
+ee_adds: "An allow list, a deny list and a time out bound an attack that chooses its next steps itself."
 migrated_from:
   - openaev:/usage/attack-chaining/scope-definition/
 ---

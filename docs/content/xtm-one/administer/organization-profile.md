@@ -90,9 +90,9 @@ Click the card's **Edit**, then **Add an accepted risk**, fill the row, and clic
 
 Agents search them on demand, each within the knowledge bases its user can read. A knowledge base you cannot read shows **Not readable by you**.
 
-## Choose what every agent receives
+## Choose what every agent receives :ee[]
 
-**Organization context in agents**, on :menu[Administration > Settings > Organization], is the default of every agent and assignment. Click its **Edit** to change it.
+In the Community Edition, no agent runs to read the profile. The inventory, the scope gate and the cases use your prioritization policy all the same. **Organization context in agents**, on :menu[Administration > Settings > Organization], is the default of every agent and assignment. Click its **Edit** to change it.
 
 **Use organization context in every agent**, on by default, starts each agent with a summary of the profile: the name, sector, regions and size, the risk appetite, the currency and the reference rates, then the index of the categories it reads with `get_organization` and the fields not filled. The rows themselves are not preloaded, except in an assignment run of a fleet member, which starts from the profile's fields, its primary assets included. Its assets, asset groups, prioritization policy and enterprise knowledge are only counted there: the enterprise knowledge is read with `get_organization`, the assets with `search_assets`, the asset groups with `list_asset_groups` and the policy with `get_ctem_cases_settings`.
 
@@ -102,9 +102,9 @@ The inventory is not part of the organization context. Every agent bound to the 
 
 An agent's **Configuration** > **General**, and an assignment's parameters, set **Organization context** to Inherit, Always or Off. Inherit follows this card. Off also takes `get_organization` away. See [Create an agent](/xtm-one/build/agents/).
 
-## Let an agent maintain the profile
+## Let an agent maintain the profile :ee[]
 
-Every agent whose **Organization context** is not Off can update the profile with `update_organization`, even when it does not receive the summary, but only for an administrator. The tool checks, at each call, that the person the turn acts for is an administrator; for anyone else, each call is refused: "Refused: only an administrator can change the organization profile."
+An administrator edits the profile by hand in every edition. With the Enterprise Edition, every agent whose **Organization context** is not Off can update the profile with `update_organization`, even when it does not receive the summary, but only for an administrator. The tool checks, at each call, that the person the turn acts for is an administrator; for anyone else, each call is refused: "Refused: only an administrator can change the organization profile."
 
 - It changes the fields of your own profile, or of a [tracked organization](/xtm-one/administer/tracked-organizations/). A CTEM setting, such as the prioritization policy, is refused with the name of the tool that changes it.
 - It can name the revision of the profile it read. When someone saved the profile since, the call is refused and nothing is saved: the agent reads the profile again first. A call without a revision applies its changes to the current profile.

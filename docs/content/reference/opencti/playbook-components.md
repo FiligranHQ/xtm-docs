@@ -7,6 +7,7 @@ doc_type: reference
 products:
   - opencti
 edition: ee
+ee_adds: "These components run on new knowledge as it arrives, in the playbooks you draw."
 personas: [developer, cti-analyst, admin]
 generated: true
 generator: opencti-playbook-components

@@ -5,6 +5,7 @@ doc_type: how-to
 products:
   - openaev
 edition: ee
+ee_adds: "One platform holds a separate workspace for each customer or subsidiary, instead of a single one."
 personas: [admin, platform-engineer]
 owner: docs-openaev
 last_reviewed: 2026-11-07

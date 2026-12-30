@@ -67,7 +67,7 @@ When the list of attack patterns cannot load, its rows and pagination give way t
 :::steps
 1. Open :menu[Settings > Taxonomies > Vulnerabilities] and click **Create**.
 2. On the **General** tab, enter the **VULNERABILITY ID**, such as `CVE-2024-3400`, and its **CVSS Version 3.1** score. Both are fixed once the vulnerability exists. Add the **Description**, the dates and the status from the NVD, the entry of **CISA's Known Exploited Vulnerabilities Catalog**, the weaknesses (CWE) and the references.
-3. With the Enterprise Edition, on the **Remediation** tab, write the **Vulnerability Remediation**: what fixes it.
+3. On the **Remediation** tab :ee[], write the **Vulnerability Remediation**: what fixes it.
 4. Click **Create**.
 :::
 

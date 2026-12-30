@@ -42,7 +42,7 @@ While a workflow is published, a draft reaches the knowledge base only through a
 | Feature | Edition |
 | --- | --- |
 | Statuses, transitions and the **Validate draft** action | Community and Enterprise |
-| Conditions, comments, organization sharing and authorized members actions | Enterprise Edition |
+| Conditions, comments, organization sharing and authorized members actions | :ee[] |
 
 :::only{opencti="<7.261215"}
 Without an Enterprise Edition license, a change to a workflow that already holds saved transitions can be refused with an Enterprise Edition error, even when no transition uses a comment, a condition or an action of the Enterprise Edition.
@@ -81,9 +81,9 @@ Changes save as you go, but drafts keep following the published version until yo
 A status template appears once in a workflow: when you choose the template of a status, the templates other statuses already use show greyed out. The buttons at the bottom right of the canvas zoom in and out, and **Fit view** frames the whole workflow. **Set full screen** lays the editor over the window, to work on a long workflow; **Leave full screen** or the Escape key brings it back.
 :::
 
-## Restrict and automate transitions
+## Restrict and automate transitions :ee[]
 
-Open a transition to set what it requires and what it does. These settings need an Enterprise Edition license.
+Open a transition to set what it requires and what it does. Statuses and transitions work without a license; these settings do not.
 
 **Conditions.** Add filters under **Conditions** so the transition only shows to the right users or drafts: the user, their group or their organization, or attributes of the draft such as its name. A user who can open a draft but does not match the conditions does not see the transition. For example, show `Approve` to the group of senior analysts only.
 

@@ -5,8 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [executive, cti-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-11-10
-edition: ee
+last_reviewed: 2026-12-30
 ---
 
 When a deck of XTM One holds a live poll, the people in the room answer from their own phones. They scan the QR code or type the short link of the slide, and a page made for a phone shows the question. They need no account and no app, and their answers are anonymous. The results on the slide follow within two seconds. This page tells you what your audience does and sees, so you can guide them and answer when a phone shows a message. How to add the poll to a deck and drive it is in [Ask the room with a live poll](/xtm-one/use/presentations/#ask-the-room-with-a-live-poll).
@@ -15,7 +14,7 @@ When a deck of XTM One holds a live poll, the people in the room answer from the
 
 ## Before you start
 
-- **A deck with a live poll**: see [Ask the room with a live poll](/xtm-one/use/presentations/#ask-the-room-with-a-live-poll). Presentations need the Enterprise Edition.
+- **A deck with a live poll**: see [Ask the room with a live poll](/xtm-one/use/presentations/#ask-the-room-with-a-live-poll). Building the deck needs a license :ee[]; answering its poll needs no license and no account.
 - **Public presentation links stay on**, which is the default: the voting page is public. When an administrator turns **Public presentation links** off, every phone reads "This poll is not available". See [Show it to people without an account](/xtm-one/use/presentations/#show-it-to-people-without-an-account).
 - **Phones reach XTM One**: the short link is your platform's address, then `/v/` and the poll's code, such as `https://xtm-one.grand-meridian.example/v/HX4TQ`. When XTM One answers only on the company network, a phone on mobile data or on the guest Wi-Fi cannot open it.
 

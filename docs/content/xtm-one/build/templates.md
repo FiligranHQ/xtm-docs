@@ -7,6 +7,7 @@ personas: [ai-builder, admin]
 owner: docs-xtm-one
 last_reviewed: 2026-11-19
 edition: ee
+ee_adds: "The decks and reports your agents make carry your colors, typefaces and logos."
 migrated_from:
   - xtm-one:/usage/resources/templates/
 ---

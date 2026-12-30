@@ -8,6 +8,7 @@ doc_type: explanation
 products:
   - opencti
 edition: ee
+ee_adds: "New knowledge is filtered, enriched, assigned or shared as it arrives, instead of by hand or in a bulk task someone starts."
 personas: [cti-lead, cti-analyst, admin]
 owner: docs-opencti
 last_reviewed: 2026-11-01

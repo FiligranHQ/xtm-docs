@@ -7,6 +7,7 @@ personas: [admin, ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-12-16
 edition: ee
+ee_adds: "Agents find what weakens your agents and flows, test a better variant on a copy, and propose the change for you to decide."
 ---
 
 Platform Health is the supervisor built into XTM One. Its checks score the health of each module without any model call. A fleet of AI agents consolidates memories, diagnoses the agents and flows their managers opted in, measures a variant on sandbox copies, and proposes the change that earned it. On XTM One, its Health Checkers also read OpenCTI, OpenAEV and OpenCRQ through their integrations.

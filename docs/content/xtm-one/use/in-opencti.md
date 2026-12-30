@@ -42,7 +42,7 @@ In this version, only **Ask Ariane** uses XTM One. The other AI features of Open
 Every answer is written by a language model and can be wrong. Nothing an assistant proposes in a form changes the knowledge until you accept it; check names, dates and facts against the reports first.
 
 ::::only{opencti=">=7.260811"}
-## Ask Ariane, the assistant
+## Ask Ariane, the assistant :ee[]
 
 **Ask Ariane**, in the top bar, opens a chat with an XTM One agent about the knowledge of your platform. It shows when your role has the **Access knowledge** capability, the platform has an Enterprise Edition license, and an administrator has accepted the Filigran AI Terms.
 
@@ -222,7 +222,7 @@ Each run reports the indicators it examined, kept with their new score, left to 
 ::::
 
 :::only{opencti="<7.260811"}
-## Ask Ariane, the assistant
+## Ask Ariane, the assistant :ee[]
 
 **Ask Ariane**, in the top bar, opens a chat window about the knowledge of your platform. It shows when your role has the **Access knowledge** capability, the platform has an Enterprise Edition license, and an administrator has accepted the Filigran AI Terms. OpenCTI passes your question to the address set in `xtm:xtm_one_url`, with a token that lets the assistant read OpenCTI as you for one hour.
 

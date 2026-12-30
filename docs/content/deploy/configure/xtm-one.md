@@ -28,7 +28,7 @@ XTM One starts with the rest of the XTM stack, as [Install with Docker Compose](
 | Redis | The queue of background jobs, the live chat, locks, rate limits and quota counters. It holds working state, not your data | The shared `redis` service |
 | S3 storage | A bucket for uploaded documents, chat attachments, generated files and large trace payloads. XTM One creates it when it does not exist | The shared `rustfs` service, bucket `XTM_ONE_S3_BUCKET` (`xtm-one-files`) |
 | A language model | At least one provider XTM One reaches, such as OpenAI, Anthropic, Google Gemini, Mistral AI, Azure OpenAI or AWS Bedrock, or a model on your network through Ollama, LiteLLM or an OpenAI-compatible endpoint | None: you add it after the first sign-in |
-| An edition | AI agents and the chat run with the Enterprise Edition only: a Filigran license in XTM One, or a registered OpenCTI or OpenAEV that has one | `XTM_ONE_ENTERPRISE_LICENSE`, empty in `.env.sample` |
+| A license, for AI agents and the chat :ee[] | A Filigran license in XTM One, or a registered OpenCTI or OpenAEV that has one | `XTM_ONE_ENTERPRISE_LICENSE`, empty in `.env.sample` |
 
 With the Community Edition, XTM One starts and its screens open, but the chat and the agents stay off. The MCP servers of the registered platforms work in both editions. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
 
@@ -112,7 +112,7 @@ These steps take XTM One from running to usable, once the stack runs as [Configu
 :::steps
 1. Sign in at `https://xtm-one.example.com` with `XTM_ADMIN_EMAIL` and `XTM_ONE_ADMIN_PASSWORD`.
 2. Open **Settings** > **AI and models** > **Models**, click **Add Provider**, choose the provider, enter its API key and the models to offer. See [Set up the platform in Settings](/xtm-one/administer/settings/).
-3. Add the license: **Settings** > **Platform** > **Enterprise License**, or the certificate in `XTM_ONE_ENTERPRISE_LICENSE`, which then locks the field. Skip this step when a registered OpenCTI or OpenAEV has the Enterprise Edition.
+3. To run agents and the chat, add the license :ee[]: **Settings** > **Platform** > **Enterprise License**, or the certificate in `XTM_ONE_ENTERPRISE_LICENSE`, which then locks the field. Skip this step when a registered OpenCTI or OpenAEV has the Enterprise Edition.
 :::
 
 To keep the provider in the configuration of the deployment instead, set its key as a variable of the `xtm-one` service: `LLM_PROVIDER_<NAME>_API_KEY`, where `<NAME>` is the provider, such as `OPENAI`, `ANTHROPIC`, `GEMINI`, `MISTRAL`, `AZURE_OPENAI`, `BEDROCK`, `OPENROUTER`, `OLLAMA`, `LITELLM`, `CUSTOM_OPENAI` or `FILIGRAN_GATEWAY`. XTM One applies it at each start, and **Models** shows the provider with an **Env** badge. [Language models](#language-models) lists the variables that go with it.

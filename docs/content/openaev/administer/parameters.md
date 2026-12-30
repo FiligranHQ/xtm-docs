@@ -72,7 +72,7 @@ The **Execution and agents** card sets how long injects wait for their result an
    | **Inject execution threshold** | The minutes an inject waits for the result of each target, from its agents or from the injector it was sent to, before the target times out, when neither the inject nor its injector contract sets its own | 1 to 1440 | 10 |
    | **Jobs per agent poll** | The most jobs an agent receives each time it asks the platform for work | 1 to 100 | 5 |
    | **Agent queue threshold** | The pending jobs from which an agent counts as overloaded: new injects skip it. `0` turns the check off | 0 to 10000 | 0 |
-   | **Agent auto-update** | Whether agents upgrade when a new version of the platform is deployed | On or off | On |
+   | **Agent auto-update** :ee[] | Whether agents upgrade when a new version of the platform is deployed | On or off | On |
 
 2. Click **Update**.
 :::
@@ -85,7 +85,7 @@ Raise **Inject execution threshold** when injects need more time, such as an Nma
 
 Lower **Jobs per agent poll** to spare busy endpoints, and raise it to run large simulations faster. An agent that **Agent queue threshold** skips gets the **AGENT_OVERLOADED** status (see [Inject status](/openaev/use/injects/status/)).
 
-**Agent auto-update** needs an Enterprise Edition license. With it, turn the switch off to keep agents on their version: the platform stops sending them upgrade jobs. Without it, the switch shows off and cannot change, and the platform ignores it: agents upgrade with the platform. Either way, an agent installed in a folder or as a service whose name is not a plain path or name gets no upgrade job, and the platform log warns `Upgrade job not created for agent`.
+With a license, turn **Agent auto-update** off to keep agents on their version: the platform stops sending them upgrade jobs. Without it, the switch shows off and cannot change, and the platform ignores it: agents upgrade with the platform. Either way, an agent installed in a folder or as a service whose name is not a plain path or name gets no upgrade job, and the platform log warns `Upgrade job not created for agent`.
 
 **Default value** under a field means that nobody set it: it keeps the default of the platform configuration. A valid value set by an environment variable wins over the screen: its field shows an `env` marker and cannot change. A value out of the field's range, not a whole number, or other than `true` or `false` for **Agent auto-update** is ignored, with a warning in the platform log: the field keeps its value and stays editable. Hover the marker to read the name of the variable. Setting the key in `application.properties` changes the default only, which the screen can still override.
 
@@ -130,7 +130,7 @@ The **OpenAEV platform** card describes the deployment:
 | **Version** | The version of the platform. When the image was built with a commit (`OPENAEV_COMMIT`), hover it to see the **Commit hash**, and click it to copy both |
 | **Edition** | **Enterprise** or **Community** |
 | **AI Powered** | The AI provider of the platform, or **Disabled**. The row is hidden when `openaev.xtm.one.url` and `openaev.xtm.one.token` are both set, whether or not the registration with XTM One succeeds |
-| **Remove Filigran logos** | Hides the Filigran logos of the interface, for the whole platform |
+| **Remove Filigran logos** :ee[] | Hides the Filigran logos of the interface, for the whole platform |
 
 The **Tools** card lists the **JAVA Virtual Machine**, **PostgreSQL**, **RabbitMQ** and search engine versions, and whether the **Telemetry manager**, **SMTP** and **IMAP** are on. Only the bootstrap admin, set by `OPENAEV_ADMIN_EMAIL`, sees the versions: it alone carries the [administrator flag](/openaev/concepts/access/). Every other user, a member of an **Admin** group or an administrator mapped by single sign-on included, reads **Not applicable** for **JAVA Virtual Machine**, **PostgreSQL** and **RabbitMQ**, and sees no search engine row. **SMTP** reads **Disabled** when the platform cannot connect to its outgoing mail server (the [spring.mail block](/reference/openaev/configuration/#spring-mail)), and **IMAP** when incoming mail is off or unreachable (the [openaev.mail block](/reference/openaev/configuration/#openaev-mail)). The platform checks the SMTP server, and the IMAP server when incoming mail is on, right after it starts, then every 10 seconds, without holding up its start. A server that does not accept the connection within 5 seconds counts as unreachable: for SMTP, that delay is `spring.mail.properties.mail.smtp.connectiontimeout` (`SPRING_MAIL_PROPERTIES_MAIL_SMTP_CONNECTIONTIMEOUT`, `5000` milliseconds).
 

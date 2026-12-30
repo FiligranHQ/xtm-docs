@@ -42,7 +42,7 @@ A list of vulnerabilities alone does not say which one to fix first, who fixes i
 
 - **XTM One** in XTM One mode, with the CTEM menu. Reading signals and cases needs a role with **View CTEM signals** and **View CTEM cases**, which every account gets by default. Deciding needs **Decide on CTEM cases**, the capability of the built-in `CTEM Operator` role that the `CTEM Operators` group carries, or an administrator account. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - **An inventory** of your assets, primary assets and software in :menu[CTEM > Inventory]: the scope gate weighs each signal by them. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
-- **The agents of the loop** need the Enterprise Edition with AI switched on. Signals and cases work without AI.
+- **The agents of the loop** need the Enterprise Edition with AI switched on. Without it, XTM One still records the signals and opens the cases, and your team works each case itself.
 - **OpenCTI and OpenAEV** registered with XTM One for the signals and the validation, **OpenCRQ** for the money, and a **Jira** and a **Microsoft Defender** integration for the ticket and the detection. See [Connect the modules to each other](/deploy/configure/connect-modules/).
 
 ## How it unfolds
@@ -63,7 +63,7 @@ A decayed control is one case per control, or per the fleet-wide fix that restor
 
 A patch case whose every member the inventory reads as not affected, or as unseen past the stale threshold, closes as not relevant. It closes this way only when every open member is a signal. A case that resolves only on a passing re-test, or whose chosen remediation option names preconditions for its owner, stays open. A member stays exposed while its source still reports the finding open. An inventory that does not see the product never makes a member not affected when the member's own signal reports a running version. That signal also counts as a sighting, so a stalled inventory sync never makes the member stale. An open evidence request about a host outside the members keeps the case open. When the closing gate waits for a person, a close that rests on a stale member is proposed to that person instead. When cases are merged, the surviving case keeps its own phase and its own scoping verdict, and takes the most urgent severity among itself and the merged cases, with the earliest SLA among the cases at that severity. A merged case scoped proven not affected gives it neither its severity nor its SLA, nor its verdict: a surviving case with no verdict of its own takes the newest verdict of another merged case. A case a split creates takes the priority of the issues it moves. When a merged duplicate was waiting for a remediation decision, its card ends with the merge: the surviving case's open remediation decisions are withdrawn, except one a run is working on, and the loop files one decision naming every member again. Answers already given are kept.
 
-### Set up the loop and choose what waits
+### Set up the loop and choose what waits :ee[]
 
 Hélène runs **Set up the CTEM loop**: the organization context, the modules, the security stack (the integrations of each capability), the gates and autonomy, what the fleet will do, and the enable step, whose review names as whom the loop acts in each module before it switches the automations on. Nothing runs before that last step ([step 3](/xtm-one/build/fleets/)).
 
@@ -109,6 +109,8 @@ Every cost and expected loss a remediation option gives is read from OpenCRQ, an
 Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
 
 ::journey-steps
+
+::try-enterprise[Agents scope each case, recommend the fix, prepare the ticket and the test, and wait for your decision at each gate you keep.]
 
 ## Where to go next
 

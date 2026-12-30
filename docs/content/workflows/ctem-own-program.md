@@ -82,6 +82,8 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ::journey-steps
 
+::try-enterprise[An agent of your own runs the checks and reports your team wants, on your schedule, next to the CTEM loop fleet.]
+
 ## Where to go next
 
 - **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 14 of 15: previous, [surface cases](/workflows/ctem-surface-cases/); next, [measure the value](/workflows/ctem-measure-value/).

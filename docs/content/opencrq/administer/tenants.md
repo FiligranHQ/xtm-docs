@@ -6,6 +6,7 @@ doc_type: how-to
 products:
   - opencrq
 edition: ee
+ee_adds: "One OpenCRQ instance prices the risk of each subsidiary or customer in a tenant of its own, instead of a single tenant."
 personas: [admin, platform-engineer]
 owner: docs-opencrq
 last_reviewed: 2026-12-02

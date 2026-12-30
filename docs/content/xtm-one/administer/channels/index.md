@@ -7,6 +7,7 @@ personas: [admin, ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "Your teams ask an agent from the messaging app they already work in and read the answer in the thread, without opening XTM One."
 migrated_from:
   - xtm-one:/administration/channels/index/
 ---

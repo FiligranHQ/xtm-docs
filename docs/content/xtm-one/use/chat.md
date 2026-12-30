@@ -7,6 +7,7 @@ personas: [cti-analyst, soc-analyst]
 owner: docs-xtm-one
 last_reviewed: 2026-11-16
 edition: ee
+ee_adds: "You ask in plain language and an agent works with your documents, your tools and your platforms until it has the answer."
 migrated_from:
   - xtm-one:/usage/chat/
 ---

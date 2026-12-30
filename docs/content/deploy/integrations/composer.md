@@ -10,6 +10,7 @@ personas: [platform-engineer, admin]
 owner: docs-platform
 last_reviewed: 2026-11-27
 edition: ee
+ee_adds: "You deploy, update and stop integrations from the catalog of the platform, instead of writing a Compose service for each one."
 migrated_from:
   - opencti:/deployment/integration-manager/
   - openaev:/deployment/ecosystem/integration-manager/overview/

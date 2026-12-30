@@ -9,6 +9,7 @@ personas: [admin, ai-builder, validation-engineer]
 owner: docs-openaev
 last_reviewed: 2026-11-07
 edition: ee
+ee_adds: "You decide which specialist agents an AI-driven attack may consult, and how far each may go."
 migrated_from:
   - openaev:/usage/attack-chaining/autonomous/configuration/
 ---

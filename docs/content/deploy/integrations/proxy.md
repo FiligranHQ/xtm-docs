@@ -9,6 +9,8 @@ products:
 personas: [platform-engineer]
 owner: docs-platform
 last_reviewed: 2026-11-27
+edition: ee
+ee_adds: "You set the proxy once per platform, and the integrations deployed from the catalog use it."
 migrated_from:
   - opencti:/deployment/integration-manager/proxy-configuration/
   - openaev:/deployment/ecosystem/integration-manager/proxy-configuration/

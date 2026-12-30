@@ -75,7 +75,7 @@ Click a role in :menu[Settings > Security > Roles] to open its page. The list sh
 
 - **Basic information** gives the **Description** and the **Groups using this role**. Before you change or delete a role, check this list: every member of these groups is affected.
 - **Capabilities** lists what the role grants, parents included. **Allow modification of sensitive configuration** shows first when the role has it.
-- **Capabilities in Draft** lists what it grants in drafts only (Enterprise Edition).
+- **Capabilities in Draft** lists what it grants in drafts only: see [Capabilities in drafts](#capabilities-in-drafts).
 
 To delete a role, open the actions menu next to **Update** and choose **Delete**. The menu shows **Delete** only when your role also has **Delete knowledge**. The members of the groups that used it lose its capabilities at once.
 
@@ -107,16 +107,16 @@ An upgrade to 7.261109 adds two capabilities, and grants each to the roles that 
 | Capability | What it allows | Granted on upgrade to the roles with |
 | --- | --- | --- |
 | **Create knowledge via Form Intake**, under **Access knowledge** | Create knowledge by submitting a [form](/opencti/use/ingest/forms/), without **Create / Update knowledge**. It only creates: updating an object that already exists still needs **Create / Update knowledge**, and creating a label still needs **Manage labels** | **Create / Update knowledge**, outside and in drafts |
-| **Manage custom fields**, under **Access to admin functionalities** | Create, change and delete the [custom fields](/opencti/configure/taxonomies/#custom-fields) of the platform (Enterprise Edition). Adding them to entity types stays with **Manage customization** | **Manage customization** |
+| **Manage custom fields** :ee[], under **Access to admin functionalities** | Create, change and delete the [custom fields](/opencti/configure/taxonomies/#custom-fields) of the platform. Adding them to entity types stays with **Manage customization** | **Manage customization** |
 
 After the upgrade, uncheck them in the roles that should not keep them: for example, remove **Manage custom fields** from a role that customizes entity types but must not change the data model.
 :::
 
 The three roles are protected as sensitive configuration by default: only users allowed to change sensitive configuration can edit them. Create your own roles rather than widening Default: every new user joins the Default group unless you prevent it.
 
-## Capabilities in drafts
+## Capabilities in drafts :ee[]
 
-With an Enterprise Edition license, a role can give more rights inside drafts than outside, so analysts can prepare changes without touching the main knowledge base. Set them in the **Capabilities in Draft** tab of the role. A capability the role already has outside drafts shows as checked there: a role never has fewer rights in a draft.
+A role can give more rights inside drafts than outside, so analysts can prepare changes without touching the main knowledge base. Without a license, its rights are the same in both. Set them in the **Capabilities in Draft** tab of the role. A capability the role already has outside drafts shows as checked there: a role never has fewer rights in a draft.
 
 These capabilities can be added in drafts: **Access knowledge**, **Access to collaborative creation**, **Create / Update knowledge**, **Delete knowledge**, **Merge knowledge**, **Bypass enforced reference**, **Bypass mandatory fields**, **Upload knowledge files**, **Import knowledge**, **Ask for knowledge enrichment** and **Manage labels**.
 

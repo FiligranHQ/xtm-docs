@@ -8,6 +8,7 @@ personas: [validation-engineer, soc-manager]
 owner: docs-openaev
 last_reviewed: 2026-11-07
 edition: ee
+ee_adds: "You see which endpoints the attack reached and in what order, not only the result of each inject."
 migrated_from:
   - openaev:/usage/attack-chaining/attack-path-map/
 ---

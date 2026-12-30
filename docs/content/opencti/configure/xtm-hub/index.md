@@ -198,11 +198,11 @@ A connected platform lets any user deploy XTM Hub content, but the import runs a
 | Content | Capability |
 | --- | --- |
 | Custom dashboards | **Create / Update dashboards** |
-| Playbooks | **Manage Playbooks**, on an Enterprise Edition platform |
+| Playbooks :ee[] | **Manage Playbooks** |
 | Custom views | **Manage customization** |
 | CSV, RSS and TAXII feeds | **Manage ingestion** |
 | OpenCTI-to-OpenCTI synchronizers | **Connectors API usage: register, ping, export push ...** |
-| Connectors | **Connectors API usage: register, ping, export push ...**, on an Enterprise Edition platform with XTM Composer running; **Manage ingestion** shows the deploy button of the catalog |
+| Connectors :ee[] | **Connectors API usage: register, ping, export push ...**, with XTM Composer running; **Manage ingestion** shows the deploy button of the catalog |
 :::
 
 :::only{opencti=">=7.261215"}
@@ -215,7 +215,7 @@ A playbook whose **Manipulate knowledge** step sets the creator of the entities 
 | Custom dashboards | **Create / Update dashboards** |
 | CSV and TAXII feeds | **Manage ingestion** |
 | OpenCTI-to-OpenCTI synchronizers | **Connectors API usage: register, ping, export push ...** |
-| Connectors | **Connectors API usage: register, ping, export push ...**, on an Enterprise Edition platform with XTM Composer running; **Manage ingestion** shows the deploy button of the catalog |
+| Connectors :ee[] | **Connectors API usage: register, ping, export push ...**, with XTM Composer running; **Manage ingestion** shows the deploy button of the catalog |
 :::
 
 What each kind of content becomes, and what to check before using it, is in the [XTM Hub content library](/opencti/configure/xtm-hub/content-library/).

@@ -120,8 +120,8 @@ On 19 January, on the **Threat** tab of Ransomware on the Booking Platform, they
 The card reads 51.9 times the catalogue. The next run prices the scenario from a **TEF input** of 1.000 - 3.000 - 10.000 events/year. The data breach scenario beside it stays in **Auto**, at the catalogue's 0.046 to 0.24 attempts a year.
 :::
 
-:::xtm-one[Ask XTM One about a frequency]
-With XTM One connected, an AI agent can read a scenario's frequency, in either mode, and set a manual range, for example from the campaigns OpenCTI reports against your sector. When an XTM One administrator makes such tools ask first, the change waits for your approval in the chat that runs the agent: the chat of XTM One, or **Ask Ariane** in the Enterprise Edition. See [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
+:::xtm-one[Ask XTM One about a frequency :ee[]]
+With the Enterprise Edition of XTM One, an AI agent can read a scenario's frequency, in either mode, and set a manual range, for example from the campaigns OpenCTI reports against your sector. When an XTM One administrator makes such tools ask first, the change waits for your approval in the chat that runs the agent: the chat of XTM One, or **Ask Ariane** in the Enterprise Edition. See [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
 :::
 
 ## What's next

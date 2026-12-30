@@ -27,7 +27,7 @@ A scenario is the attack you want to replay, written once: its injects, the tech
 1. Open :menu[Scenarios] and click **Create**. The **Create a new scenario** panel opens.
 2. Choose the type:
    - **Time-based scenario**: each inject runs at a delay after the start. Use it for an attack replay, a phishing exercise or a crisis timeline.
-   - **Chained scenario**: each step starts the next according to the result of the previous one, across a scope of assets. It requires the Enterprise Edition. See [Chain attacks across your network](/openaev/use/attack-chaining/).
+   - **Chained scenario** :ee[]: each step starts the next according to the result of the previous one, across a scope of assets. See [Chain attacks across your network](/openaev/use/attack-chaining/).
 3. Under **General**, give a **Name**, the only required field. The other fields describe the scenario and filter the list:
 
    | Field | Default | Purpose |
@@ -75,8 +75,8 @@ For each technique, the assistant first looks for an action that runs on every p
 
 Each inject the assistant creates keeps the expectations of its action, with the platform's default expiration time for their type rather than the action's own: see [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires).
 
-:::xtm-one[Find the techniques of a threat report]
-With XTM One connected and the Enterprise Edition, **Suggest TTPs with XTM One** in the scenario assistant reads a text you paste, or up to five `.txt` or `.pdf` files, and adds the techniques it finds to your selection. Check them on the matrix before you click **Create injects**. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
+:::xtm-one[Find the techniques of a threat report :ee[]]
+With XTM One connected, **Suggest TTPs with XTM One** in the scenario assistant reads a text you paste, or up to five `.txt` or `.pdf` files, and adds the techniques it finds to your selection. Check them on the matrix before you click **Create injects**. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 
 ### Set the teams and variables

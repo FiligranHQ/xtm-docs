@@ -26,7 +26,7 @@ Open :menu[Settings > Security > Policies]. Every field is saved as soon as you 
 
 ## Set the platform main organization
 
-The **Platform main organization** card turns organization segregation on. It needs an Enterprise Edition license. Users of the main organization see all the data their markings allow; users of other organizations only see what is shared with their organization.
+The **Platform main organization** card :ee[] turns organization segregation on. Users of the main organization see all the data their markings allow; users of other organizations only see what is shared with their organization.
 
 :::warning
 This choice affects the whole platform. Once it is set, a user who belongs to no organization cannot log in, unless they have **Bypass all capabilities** or are a service account. Put every user in an organization before you set it. Knowledge shared with no organization becomes visible to members of the main organization only.

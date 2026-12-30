@@ -69,6 +69,8 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ::journey-steps
 
+::try-enterprise[OpenCTI generates the brief from your template and sends it to your list, instead of a document you lay out and email yourself.]
+
 ## Where to go next
 
 - [Automate threat intelligence](/workflows/automate-intelligence/), so that every new report on the sector is triaged before the next brief.

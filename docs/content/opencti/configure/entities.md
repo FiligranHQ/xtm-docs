@@ -121,16 +121,16 @@ Default values apply wherever OpenCTI creates an object of this type without the
 A few attributes behave differently:
 
 - **Markings**: there is no value to pick. **Activate/Deactivate default values** applies the default markings of the creator's group when an object is created without markings.
-- **Authorized members**: setting a default needs an Enterprise Edition license.
+- **Authorized members** :ee[]: without a license, you cannot set a default.
 
 ## Adjust the confidence scale
 
 Attributes with a scale, such as **Confidence**, have a **Scale configuration** section in the same panel. Pick a scale in **Selected scale template**, or change **Limits** and **Ticks** under **Customize scale** to name your own levels, then click **Update**. The scale changes how the levels read in forms and lists; a user still cannot set a confidence above their own maximum level. See [Reliability and confidence](/opencti/concepts/reliability-confidence/).
 
 ::::only{opencti=">=7.261109"}
-## Add custom fields to an entity type
+## Add custom fields to an entity type :ee[]
 
-A custom field, created in [Manage labels, vocabularies and templates](/opencti/configure/taxonomies/#custom-fields), appears in the forms of a type once you add it here. Adding, changing and removing a custom field requires the Enterprise Edition; whether it is mandatory and its default value are set per type.
+A custom field, created in [Manage labels, vocabularies and templates](/opencti/configure/taxonomies/#custom-fields), appears in the forms of a type once you add it here. Whether it is mandatory and its default value are set per type. Without a license, you cannot add, change or remove one.
 
 :::steps
 
@@ -162,7 +162,7 @@ The **Workflow** tab sets the processing statuses an object of this type moves t
 :::
 
 :::only{opencti=">=7.261210"}
-The **Workflow** tab holds the workflow that objects of this type follow: its statuses, which come from the status templates of :menu[Settings > Taxonomies > Status templates], and the transitions that move an object from one status to another. Build it on the canvas with **Add Status**, as for the [draft workflow](/opencti/use/automate/draft-workflow/#design-the-workflow), then click **Publish**. Changes save as a draft: objects follow the published version until you publish again. Statuses and transitions work in Community Edition; the conditions and actions of transitions, and the **On enter actions** and **On exit actions** of statuses, need an Enterprise Edition license.
+The **Workflow** tab holds the workflow that objects of this type follow: its statuses, which come from the status templates of :menu[Settings > Taxonomies > Status templates], and the transitions that move an object from one status to another. Build it on the canvas with **Add Status**, as for the [draft workflow](/opencti/use/automate/draft-workflow/#design-the-workflow), then click **Publish**. Changes save as a draft: objects follow the published version until you publish again. Statuses and transitions work in every edition. The conditions and actions of transitions, and the **On enter actions** and **On exit actions** of statuses, need a license :ee[].
 
 Once the workflow is published, a new object of the type starts in the starting status of the workflow. Its **Processing status** shows users with **Create / Update knowledge** the button of the transition it can take, or a **Next status** menu when it can take several, and the **Status** field of its edition form is read-only. A type without a published workflow keeps its legacy statuses: users pick any of them in the **Status** field. How teams use statuses day to day is in [Track the progress of reports and cases](/opencti/use/automate/entity-workflows/).
 :::
@@ -181,11 +181,11 @@ The option only affects objects received from a live stream. Both platforms need
 :::
 
 :::only{opencti="<7.261210"}
-In Enterprise Edition, the **Workflow** tab of some types also holds the settings of request access. See [Let users request access](/opencti/administer/request-access/).
+The **Workflow** tab of some types also holds the settings of request access :ee[]. See [Let users request access](/opencti/administer/request-access/).
 :::
 
 :::only{opencti=">=7.261210"}
-In Enterprise Edition, the **Workflow** tab of the Request for information type holds a second workflow, for access requests: switch between **Global** and **Request access** above the canvas. See [Let users request access](/opencti/administer/request-access/).
+The **Workflow** tab of the Request for information type holds a second workflow, for access requests :ee[]: switch between **Global** and **Request access** above the canvas. See [Let users request access](/opencti/administer/request-access/).
 :::
 
 :::only{opencti=">=7.261223"}
@@ -223,7 +223,7 @@ A report Ana Duval creates now starts in `NEW`. Once it is in `IN_PROGRESS`, its
 :::
 ::::
 
-## Create FINTEL templates
+## Create FINTEL templates :ee[]
 
 :::only{opencti=">=7.260811"}
 On reports, groupings and cases (incident responses, requests for information, requests for takedown), and on threat actors, intrusion sets, campaigns, malware, vulnerabilities and incidents, the **Templates** tab holds FINTEL templates: document models that turn an object into a finished intelligence file. Users pick a template when they generate a file from the object.

@@ -17,7 +17,7 @@ The **AI Catalog** is the library of AI resources published on your XTM One plat
 ## Before you start
 
 - An administrator has turned the catalog on with `AI_CATALOG_ENABLED=true`: see the **Advanced tuning** section of the [configuration reference](/reference/xtm-one/configuration/). Until then, the catalog is not offered.
-- Adding a resource to your account needs AI switched on.
+- Adding a resource to your account needs AI switched on. The agents that use it run only with a license :ee[]: see [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - Adding an agent takes the **Create agents** capability; adding an MCP server or a custom tool takes **Create integrations and tools**. The roles of your groups give them. The built-in `Default` role holds both, and every account carries it through the built-in `All users` group. A role from another of your groups that gives capabilities other than CTEM ones takes its place, and an administrator may narrow either. The catalog still shows **Add to my account** without them: XTM One refuses the copy and names the missing capability. See [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Browse and review

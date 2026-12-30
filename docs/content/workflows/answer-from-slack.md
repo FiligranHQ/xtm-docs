@@ -72,6 +72,8 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ::journey-steps
 
+::try-enterprise[Your SOC asks in Slack and gets an answer from OpenCTI and OpenAEV, instead of opening each platform to search.]
+
 ## Where to go next
 
 - [Build an AI agent your team can trust](/workflows/build-an-agent/): the agent that answers, with only the tools it needs.

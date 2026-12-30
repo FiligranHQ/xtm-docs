@@ -9,7 +9,6 @@ products:
   - opencti
   - openaev
 personas: [platform-engineer, admin, soc-manager]
-edition: ee
 owner: docs-platform
 last_reviewed: 2026-11-09
 ---
@@ -33,7 +32,7 @@ XTM Composer splits that work. The platforms know which integrations should run,
 
 ## What you need
 
-- An Enterprise Edition license on each platform you deploy integrations on: without it, the catalog is read-only.
+- An Enterprise Edition license on each platform you deploy integrations on: without it, the catalog is read-only, and you [run each integration by hand](/deploy/integrations/manual/).
 - A container engine XTM Composer can drive: Docker, Podman, Docker Swarm, Portainer or Kubernetes, with a network that reaches the platforms and the tools the integrations call.
 - HTTPS access from XTM Composer itself to the registry of the images, to see when a new image is pushed under a `rolling` or `latest` tag: for Docker Hub, `registry-1.docker.io` and `auth.docker.io`. A registry served over plain HTTP cannot be checked; `MANAGER__IMAGE_UPDATE_INTERVAL=0` turns the checks off. In an isolated network, a registry for the images and a proxy for the integrations: see [Pull integrations from a private registry](/deploy/integrations/private-registry/) and [Run integrations behind a proxy](/deploy/integrations/proxy/).
 - Capabilities:
@@ -67,6 +66,8 @@ The integrations also follow their images. The OpenAEV catalog deploys the **Cro
 Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
 
 ::journey-steps
+
+::try-enterprise[Each team deploys its own integrations from the catalog, without waiting for a new Compose service.]
 
 ## Where to go next
 

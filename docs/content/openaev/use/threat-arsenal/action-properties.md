@@ -17,7 +17,7 @@ This page documents every field of an action of the [Threat Arsenal](/openaev/us
 
 ::diagram{id=openaev-action-properties-tabs}
 
-The form has four tabs, **General**, **Commands**, **Output** and **Remediation**. The **Output** and **Remediation** tabs are optional, and **Remediation** requires the Enterprise Edition.
+The form has four tabs, **General**, **Commands**, **Output** and **Remediation**. The **Output** and **Remediation** tabs are optional.
 
 ## General properties
 
@@ -84,13 +84,11 @@ To scan with `nuclei`, write the command `nuclei -t #{asset-key}` and add a targ
 
 Set in the **Output** tab: the rules that pull structured values from the raw output and, optionally, generate findings. The fields of a rule are in [Turn an action's output into findings](/openaev/use/threat-arsenal/output-parsers/).
 
-## Detection remediation properties
+## Detection remediation properties :ee[]
 
 Set in the **Remediation** tab, which shows a sub-tab for each security platform integrated in the platform. A rule describes how that platform detects the action.
 
-:::tip[Enterprise Edition]
-The **Remediation** tab requires a valid Enterprise Edition license. The AI generation of rules works for **Command Line** and **DNS Resolution** actions, and for CrowdStrike and Splunk security platforms.
-:::
+Without a license, you cannot write rules here. With one, AI also generates them, for **Command Line** and **DNS Resolution** actions and for CrowdStrike and Splunk security platforms.
 
 Each rule carries a status:
 

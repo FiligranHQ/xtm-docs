@@ -75,9 +75,9 @@ Once the front-desk accounts are reset, the validation engineer asks for a weekl
 
 In OpenCRQ, the risk scenario `Data Breach on Guest Records` of Grand Meridian France was priced at $97K a year on 12 January ([step 6](/opencrq/use/quantify/risk-scenarios/)). OpenCRQ prices it again on its own when its findings, controls or threats change: its OpenAEV connector reads the finished simulations every hour by default. After multi-factor authentication reaches every front-desk account on 2 March, the next run falls to $33K, and its **Simulation History** keeps both.
 
-### Summarize it for the CISO
+### Summarize it for the CISO :ee[]
 
-**Ask Ariane** answers "Summarize for the CISO the case Booking system intrusion at a hotel chain: what happened on the night of 9 January, what we did, and what is still open". It reads the case, its tasks and the knowledge it holds with the rights of the person who asks ([step 7](/xtm-one/use/in-opencti/)). **AI Insights** on the case gives a summary of its content and activity. Check the names and dates of the answer against the case before it goes to the CISO.
+Without the Enterprise Edition, the analyst writes the summary from the case. With it, **Ask Ariane** answers "Summarize for the CISO the case Booking system intrusion at a hotel chain: what happened on the night of 9 January, what we did, and what is still open". It reads the case, its tasks and the knowledge it holds with the rights of the person who asks ([step 7](/xtm-one/use/in-opencti/)). **AI Insights** on the case gives a summary of its content and activity. Check the names and dates of the answer against the case before it goes to the CISO.
 
 ## The steps
 

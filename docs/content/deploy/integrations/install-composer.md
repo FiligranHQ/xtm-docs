@@ -10,6 +10,7 @@ personas: [platform-engineer]
 owner: docs-platform
 last_reviewed: 2026-10-31
 edition: ee
+ee_adds: "Once XTM Composer runs, a team adds a connector or a collector from the interface, without asking for a new container."
 migrated_from:
   - opencti:/deployment/integration-manager/installation/
   - openaev:/deployment/ecosystem/integration-manager/installation/

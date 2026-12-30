@@ -17,15 +17,15 @@ To run attack actions on an endpoint, OpenAEV needs an executor there: a program
 
 ## The executors
 
-| Executor | Runs implants through | Enterprise Edition | Set up |
-| --- | --- | --- | --- |
-| OpenAEV agent | The OpenAEV agent you install | No | [Install the OpenAEV agent on your endpoints](/openaev/use/agents/) |
-| CrowdStrike Falcon | Real Time Response custom scripts | Yes | [Run actions through CrowdStrike Falcon](/openaev/use/executors/crowdstrike/) |
-| Microsoft Defender for Endpoint | Live Response library scripts | Yes | [Run actions through Microsoft Defender for Endpoint](/openaev/use/executors/mde/) |
-| SentinelOne | Remote Ops scripts | Yes | [Run actions through SentinelOne](/openaev/use/executors/sentinelone/) |
-| Palo Alto Cortex | Agent Script Library scripts | Yes | [Run actions through Palo Alto Cortex](/openaev/use/executors/palo-alto-cortex/) |
-| Tanium | Tanium packages | Yes | [Run actions through Tanium](/openaev/use/executors/tanium/) |
-| Caldera | MITRE Caldera agents | No | [Run actions through Caldera](/openaev/use/executors/caldera/) |
+| Executor | Runs implants through | Set up |
+| --- | --- | --- |
+| OpenAEV agent | The OpenAEV agent you install | [Install the OpenAEV agent on your endpoints](/openaev/use/agents/) |
+| CrowdStrike Falcon :ee[] | Real Time Response custom scripts | [Run actions through CrowdStrike Falcon](/openaev/use/executors/crowdstrike/) |
+| Microsoft Defender for Endpoint :ee[] | Live Response library scripts | [Run actions through Microsoft Defender for Endpoint](/openaev/use/executors/mde/) |
+| SentinelOne :ee[] | Remote Ops scripts | [Run actions through SentinelOne](/openaev/use/executors/sentinelone/) |
+| Palo Alto Cortex :ee[] | Agent Script Library scripts | [Run actions through Palo Alto Cortex](/openaev/use/executors/palo-alto-cortex/) |
+| Tanium :ee[] | Tanium packages | [Run actions through Tanium](/openaev/use/executors/tanium/) |
+| Caldera | MITRE Caldera agents | [Run actions through Caldera](/openaev/use/executors/caldera/) |
 
 Every executor works on Windows, Linux and macOS. Without an Enterprise Edition license, the agents of an EDR executor show an **EE** chip on their endpoint's page, and the injects that target them fail with a `LICENSE RESTRICTION` trace.
 

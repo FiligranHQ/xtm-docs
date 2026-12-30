@@ -19,7 +19,7 @@ Connectors bring intelligence into OpenCTI from vendors, open source projects an
 | To | You need |
 | --- | --- |
 | See the connectors, their state and their works | The **Access connectors** capability |
-| Deploy a connector from the catalog | The **Manage ingestion** and **Connectors API usage: register, ping, export push ...** capabilities, an Enterprise Edition license, and XTM Composer running beside the platform. See [Deploy integrations with XTM Composer](/deploy/integrations/composer/) |
+| Deploy a connector from the catalog :ee[] | The **Manage ingestion** and **Connectors API usage: register, ping, export push ...** capabilities, and XTM Composer running beside the platform. See [Deploy integrations with XTM Composer](/deploy/integrations/composer/) |
 | Start, stop, reset or delete a connector, clear or delete its works | The **Manage connector state** capability |
 | Update the options of a connector deployed with XTM Composer | The **Manage connector state** and **Connectors API usage: register, ping, export push ...** capabilities |
 | See the [forms](/opencti/use/ingest/forms/) listed with the integrations, and open one to fill it in | The **Create / Update knowledge** capability |
@@ -179,7 +179,7 @@ On a health banner with several problems, **Show more**, followed by the number 
 
 ::screenshot{id=opencti-ingest-connectors-health alt="On the page of the Hospitality threat feed connector, a red banner says the connector is not working, with No heartbeat received, and an orange one says it is degraded, with User is not a service account."}
 
-When a health stays critical, degraded or back to normal for the notification delay, 5 minutes by default, the platform records an `ingestion_health` event in the activity log. An administrator can receive these events by email through an [activity trigger](/opencti/configure/activity/triggers/) that uses the **Ingestion health default mailer** notifier. The [ingestion health manager](/opencti/concepts/architecture/#the-ingestion-health-manager) explains how the checks run.
+When a health stays critical, degraded or back to normal for the notification delay, 5 minutes by default, a platform with the Enterprise Edition records an `ingestion_health` event in the activity log. An administrator can receive these events by email through an [activity trigger](/opencti/configure/activity/triggers/) that uses the **Ingestion health default mailer** notifier. The [ingestion health manager](/opencti/concepts/architecture/#the-ingestion-health-manager) explains how the checks run.
 
 :::example[Find why the hospitality feed went quiet]
 On Monday morning, your analysts notice that no new report on the hospitality sector arrived over the weekend.

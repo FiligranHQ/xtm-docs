@@ -6,6 +6,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "The PDF documents your team generates from its templates carry your logo and colors."
 personas: [cti-lead, admin, cti-analyst]
 owner: docs-opencti
 last_reviewed: 2026-11-01

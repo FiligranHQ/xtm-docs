@@ -71,7 +71,9 @@ OpenCRQ signs its users in through XTM One. At their first sign-in, an XTM One u
 
 In XTM One, keep **Local Registration** off, or limit new accounts to your domains with **Allowed email domains**, and do the same for the **On-the-fly user creation** of each single sign-on method. See [Decide who gets an account](/xtm-one/administer/sso/#decide-who-gets-an-account) in XTM One.
 
-Single sign-on requires the Enterprise Edition of XTM One. Without it, XTM One offers no identity provider and turns password sign-in on, and **Local Registration** stays on only where password sign-in and **Local Registration** were both on. **Allowed email domains** still apply: they then limit who gets an account. See [Single sign-on without the Enterprise Edition](/xtm-one/administer/sso/#single-sign-on-without-the-enterprise-edition).
+### Single sign-on in XTM One :ee[]
+
+Without the Enterprise Edition, XTM One offers no identity provider and turns password sign-in on, and **Local Registration** stays on only where password sign-in and **Local Registration** were both on. **Allowed email domains** still apply: they then limit who gets an account. See [Single sign-on without the Enterprise Edition](/xtm-one/administer/sso/#single-sign-on-without-the-enterprise-edition).
 
 ## Protect OpenCRQ sessions
 

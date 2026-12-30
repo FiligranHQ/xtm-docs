@@ -10,6 +10,7 @@ personas: [platform-engineer, evaluator]
 owner: docs-platform
 last_reviewed: 2026-10-31
 edition: ee
+ee_adds: "You deploy an integration by filling a form in the catalog, instead of writing its Compose service."
 migrated_from:
   - opencti:/deployment/integration-manager/quick-start/
   - openaev:/deployment/ecosystem/integration-manager/quick-start/

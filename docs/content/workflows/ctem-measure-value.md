@@ -8,7 +8,6 @@ products:
 personas: [executive, soc-manager, admin]
 owner: docs-suite
 last_reviewed: 2026-12-06
-edition: ee
 ---
 
 At the end of this journey, your organization knows what its CTEM agents and fleets are worth: each piece of work they finish counts as a unit of work, valued at the minutes a person would spend on it by hand, and the AI cost is taken off. You read the return of each fleet from its own runs, and the Value page puts every agent and fleet side by side.
@@ -65,6 +64,8 @@ While some minutes or rates are still the catalog's, the page says "Estimated: s
 Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
 
 ::journey-steps
+
+::try-enterprise[Read what the work of your agents is worth, in hours saved and in money, net of the AI cost.]
 
 ## Where to go next
 

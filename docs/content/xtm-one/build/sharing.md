@@ -120,7 +120,7 @@ The booking tools of **Night shift triage** come from the **Hotel booking platfo
 Julien Bernard builds **Escalation ticketer**, bound to `Jira SOC`, the Jira integration connected with his own account, and shares it with **SOC**, **Read only**. Under the sharing card, **Lent to the people this agent is shared with** shows **Jira** as **lent**: Paul Garnier's escalations open tickets as Julien. When the SOC moves to personal Jira accounts, Julien clicks **Switch to per-user**: Paul's escalations then open tickets with Paul's own Jira integration, and a SOC analyst with none gets no Jira tools from the agent.
 :::
 
-:::xtm-one[Share from the chat]
+:::xtm-one[Share from the chat :ee[]]
 The General Assistant shares an agent for you: "share the Night shift triage agent with the SOC group, read-only". It names only people who already have an account, says who the agent is shared with afterwards, each group with its number of members, and takes access away at once when you ask.
 
 It shares an integration, a knowledge base, a prompt or a skill the same way, with people and groups, at **Read only** or **Can configure**. It also gives a resource to another person: an agent when its owner or an administrator asks, the others when an administrator asks. When it gives away an agent, an integration or a knowledge base, ask it to let the former owner keep access: they keep **Can configure**.

@@ -7,6 +7,7 @@ personas: [admin, executive, auditor]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "You ask what the AI costs, who uses it and what changed, and get figures and a chart instead of reading several pages."
 migrated_from:
   - xtm-one:/usage/platform-insights/
 ---

@@ -79,6 +79,8 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ::journey-steps
 
+::try-enterprise[New reports reach your team already filtered, assigned and announced, instead of sorted by hand each morning.]
+
 ## Where to go next
 
 - [Put XTM One agents to work on your intelligence](/workflows/ai-assisted-intelligence/), to build the agent a playbook step calls and give it a weekly assignment.

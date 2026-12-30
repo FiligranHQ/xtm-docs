@@ -18,7 +18,7 @@ The Caldera executor runs OpenAEV implants through the agents of a [MITRE Calder
 ## Before you start
 
 - A Caldera server that OpenAEV reaches, and that the endpoints reach too, at an address of its own if needed. The steps below deploy one.
-- To deploy the executor in the interface: an Enterprise Edition license and the **Manage tenant settings** capability. Without Enterprise Edition, the executor can only come from the configuration of a new platform: see the example.
+- To deploy the executor in the interface :ee[]: the **Manage tenant settings** capability. Without a license, the executor can only come from the configuration of a new platform: see the example.
 - To install the agents: the **Install agent** capability, and administrator rights on the endpoints.
 
 ## Deploy Caldera

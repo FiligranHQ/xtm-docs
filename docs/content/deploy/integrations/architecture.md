@@ -9,6 +9,8 @@ products:
 personas: [platform-engineer]
 owner: docs-platform
 last_reviewed: 2026-11-27
+edition: ee
+ee_adds: "XTM Composer keeps the containers in line with what each platform lists, instead of you starting and updating each one by hand."
 migrated_from:
   - opencti:/deployment/integration-manager/architecture/
 ---

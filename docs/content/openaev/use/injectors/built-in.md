@@ -61,9 +61,9 @@ Runs the actions of the Threat Arsenal on endpoints: commands, executables, file
 
 ::screenshot{id=openaev-injector-email-contracts alt="The Email injector, started and built in, with its two inject types, Send individual mails and Send multi-recipients mail."}
 
-## Shipped with the platform, deployed from the catalog
+## Shipped with the platform, deployed from the catalog :ee[]
 
-These two run inside the platform too, but only once you deploy them from :menu[Integrations], **Available** tab. Deploying them requires an Enterprise Edition license and the **Manage tenant settings** capability. A platform that had them enabled in its configuration before turns them into deployed injectors at its first start.
+These two run inside the platform too, but only once you deploy them from :menu[Integrations], **Available** tab. Deploying them requires a license and the **Manage tenant settings** capability. A platform that had them enabled in its configuration before turns them into deployed injectors at its first start.
 
 | Injector | Inject types | Fields | Needs |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ For the crisis cell of Grand Meridian Hotels, the exercise planner turns the nig
 None of them needs a deployment: only the platform's mail server must be set.
 :::
 
-:::xtm-one[Write the injects with XTM One]
+:::xtm-one[Write the injects with XTM One :ee[]]
 When OpenAEV is connected to XTM One, AI agents can write the content of these injects: the messages of an email inject and the articles of a media pressure inject, from a short description of the situation. Connecting OpenAEV to XTM One is in [Connect the modules](/deploy/configure/connect-modules/).
 :::
 

@@ -27,7 +27,7 @@ XTM One is the AI of the XTM platform, and OpenCRQ cannot run without it: OpenCR
 
 Every answer is written by a language model and can be wrong. Check a figure an agent gives against the scenario's own page before you put it in front of a board.
 
-## Ask Ariane, the assistant
+## Ask Ariane, the assistant :ee[]
 
 :::note
 Ask Ariane requires the Enterprise Edition of OpenCRQ, which comes from the XTM license XTM One returns for your platform. In the Community Edition, the **Ask Ariane** button shows with an **EE** chip, and opens **Ask Ariane is an Enterprise Edition feature** instead of the chat. An administrator who can manage the platform also gets **Install the license in XTM One**. The button shows only once OpenCRQ is configured with XTM One.

@@ -7,6 +7,7 @@ personas: [cti-analyst, executive]
 owner: docs-xtm-one
 last_reviewed: 2026-12-10
 edition: ee
+ee_adds: "You describe the briefing you need, and an agent builds a deck you can edit, present and export to PowerPoint or PDF."
 migrated_from:
   - xtm-one:/usage/presentations/
 ---

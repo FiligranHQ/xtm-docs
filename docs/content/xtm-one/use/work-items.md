@@ -7,6 +7,7 @@ personas: [cti-analyst, soc-manager]
 owner: docs-xtm-one
 last_reviewed: 2026-12-14
 edition: ee
+ee_adds: "You ask an agent once, and it does the work at the time you gave, as you."
 migrated_from:
   - xtm-one:/usage/scheduled-work-items/
 ---

@@ -7,6 +7,7 @@ personas: [admin, ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "People reach an agent from an ordinary WhatsApp conversation, and agents send messages back."
 migrated_from:
   - xtm-one:/administration/channels/whatsapp/
 ---

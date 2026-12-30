@@ -7,6 +7,7 @@ personas: [ai-builder, soc-manager]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "An alert in your SIEM or a playbook in your SOAR starts an agent, with nobody to launch it."
 migrated_from:
   - xtm-one:/usage/webhook-triggers/
 ---

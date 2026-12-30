@@ -7,6 +7,7 @@ personas: [ai-builder, cti-analyst]
 owner: docs-xtm-one
 last_reviewed: 2026-12-14
 edition: ee
+ee_adds: "Your agents quote your own policies and procedures instead of guessing what an organization like yours does."
 migrated_from:
   - xtm-one:/usage/resources/knowledge-bases/
 ---

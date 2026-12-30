@@ -6,6 +6,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "You write the emails OpenCTI sends to its users and send them from the platform, to one user or to a selection."
 personas: [admin]
 owner: docs-opencti
 last_reviewed: 2026-11-01

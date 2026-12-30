@@ -7,6 +7,7 @@ personas: [ai-builder, developer, admin]
 owner: docs-xtm-one
 last_reviewed: 2026-12-20
 edition: ee
+ee_adds: "An agent parses a log export, computes statistics or tests a detection rule, and keeps its files from one step to the next."
 migrated_from:
   - xtm-one:/usage/sandbox-workspace/
 ---

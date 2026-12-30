@@ -61,7 +61,7 @@ Your hotel group runs most of its hotels in France. Open :menu[Locations > Count
 In **Knowledge**, the side menu lists **Velvet Harbor** under **Intrusion sets**, **Copper Lantern** and **Harbor Syndicate** under **Threat actors** and **Operation Night Desk** under **Campaigns**. **Organizations** lists **Grand Meridian Hotels**, located in France: one of your members sits in a targeted country.
 :::
 
-**AI Insights** on a region or a country summarizes the activity and the reports about it: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/).
+**AI Insights** :ee[] on a region or a country summarizes the activity and the reports about it: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/).
 
 ## Why a threat shows on a place it never targeted
 

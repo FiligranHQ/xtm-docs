@@ -6,6 +6,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "You are told when a login fails or a user tries something they may not do, on top of the alerts on knowledge that every edition has."
 personas: [admin]
 owner: docs-opencti
 last_reviewed: 2026-11-01

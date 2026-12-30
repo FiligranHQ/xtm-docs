@@ -70,7 +70,7 @@ When the administrator turns on the OpenAEV sources of the CTEM loop in XTM One,
 | Asset stale | An asset OpenAEV marks as stale |
 | Finding created, updated or deleted | A finding a scenario leaves, changes or clears |
 | Scenario score degraded | A scenario that scores lower than its previous simulation |
-| Critical asset reached | A chained simulation whose attack path reaches an asset of high criticality |
+| Critical asset reached :ee[] | A chained simulation whose attack path reaches an asset of high criticality |
 | Simulation finished | A simulation that ends, with its results |
 
 Read this tab, do not change it: XTM One owns these triggers, and an edit made in OpenAEV does not decide what the loop records ([step 4](/openaev/configure/notifications/)).

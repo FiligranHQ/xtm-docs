@@ -72,7 +72,7 @@ Adding the inject to a scenario, simulation or atomic test takes **Manage assess
 
 Phishing exercises are part of every edition. Only **Generate with AI**, which writes the landing page or the email for you, requires the Enterprise Edition and a platform connected to XTM One.
 
-:::xtm-one[Write the lure and the page with XTM One]
+:::xtm-one[Write the lure and the page with XTM One :ee[]]
 When OpenAEV is connected to XTM One, the landing page and email template editors show **Generate with AI**: an AI agent writes the page's HTML and CSS, or the email's subject and bodies, from a preset or your instructions, and refines what is already there. Connecting OpenAEV to XTM One is in [Connect the modules](/deploy/configure/connect-modules/).
 :::
 

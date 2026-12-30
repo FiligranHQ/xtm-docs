@@ -16,6 +16,7 @@ The **Governance & Risk** page of XTM One answers the questions a CISO gets from
 
 - XTM One runs as the XTM platform's command center, with OpenCTI or OpenAEV connected: the posture comes from them. See [Read the home dashboard](/xtm-one/use/dashboard/#what-you-see-depends-on-the-platform).
 - You are an administrator, or one of your groups carries a role with a CTEM capability: **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**. Every new account joins the `CTEM Viewers` group, whose **CTEM Viewer** role holds both view capabilities. Without a CTEM capability, the address of the page sends you to the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- The page works in every edition, and with AI switched off.
 - Only an administrator sets the posture target and edits the accepted risks of the prioritization policy.
 - The page reads the vertical you chose on the dashboard: **Cyber**, **FIMI** or **Fraud**.
 

@@ -34,7 +34,8 @@ Each figure comes from where its data is:
 
 ## What you need
 
-- **XTM One** in the Enterprise Edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- **XTM One**, in either edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- For the CTEM loop fleet (step 4), the exposure briefing and the AI assessment of each stage: the Enterprise Edition. The posture, the stages and the funnel are computed without a model.
 - **OpenCTI and OpenAEV** connected to XTM One. A stage whose module is not connected shows no figure, and a button to connect it.
 
 ## How it unfolds
@@ -57,9 +58,9 @@ Under the overview, one pill per module, OpenCTI, OpenAEV, OpenCRQ and the XTM H
 
 **Prioritization funnel** starts from the **Known vulnerabilities** OpenCTI holds and narrows them one layer at a time: **Relevant to you**, **Exploitable**, **Exposed**, **Business impact**, then **After policy**. It ends with the open cases, the vulnerabilities **In a case**, and the cases resolved in the last 30 days. Click a layer to open its list in OpenCTI, or the cases. A layer not configured yet is left out and counted under the widget: its link opens the tab of :menu[CTEM > Inventory] that sets it ([step 1](/xtm-one/use/dashboard/#follow-the-funnel-and-the-cases)). The cases are where the loop works one fix at a time ([step 3](/xtm-one/use/ctem-cases/)).
 
-### The CTEM loop fleet waits for its setup
+### The CTEM loop fleet waits for its setup :ee[]
 
-Open :menu[Orchestration > Fleets]. The **CTEM loop** fleet is built in: Filigran ships it with the platform. Before anyone sets it up, its card reads:
+Without the Enterprise Edition, the fleet does not run, and your team works each case itself. With it, open :menu[Orchestration > Fleets]. The **CTEM loop** fleet is built in: Filigran ships it with the platform. Before anyone sets it up, its card reads:
 
 | On the card | What it means |
 | --- | --- |

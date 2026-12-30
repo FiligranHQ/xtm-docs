@@ -16,6 +16,8 @@ migrated_from:
 
 ## Before you start
 
+Both pages open in every edition. The agents whose work they record run only with a license :ee[]: see [What each edition of XTM One brings](/xtm-one/administer/editions/).
+
 You see your own runs and the runs of company-managed agents, unless an administrator hid an agent's activity from non-admins. The runs of an agent someone shared with you stay private to their owner, so **Shared** stays empty on **Executions**. Deleting runs and the administrator's clean-up depend on your rights.
 
 ## Find a run
@@ -110,11 +112,11 @@ Once a run has completed or failed, the **Result** card asks **Was this result u
 
 When the run counts a unit of work for its agent, its assignment or its fleet, the **ROI outcome** row under the result records what a person made of it: **Accepted**, **Modified** or **Rejected**, with an optional note in **Note (optional)**. **Modified** asks for the **Review time**, the minutes spent checking or fixing the result, then **Save review**. Click the chosen outcome again to clear it. Until someone reviews it, "Unreviewed: counted as delivered in ROI until someone reviews it." The row shows to administrators, to the run's owner unless the run is company-managed, and to those who read the fleet's ROI. The figures it feeds are in [Follow what agents do and what they cost](/xtm-one/administer/observability/).
 
-## Follow delegated work
+## Follow delegated work :ee[]
 
 One run can start others when its agent hands work to another agent. In the list, such a run counts its delegation steps on its row, and a delegated run reads **Delegation** when it has no assignment. The run's page links its child runs and its parent: follow them to see where the work started, which agent took it over, and which parts succeeded or failed. How agents hand work to each other is drawn in [Follow how agents hand work to each other](/xtm-one/use/agentic-flow/).
 
-## Follow a task a partner's agent sent
+## Follow a task a partner's agent sent :ee[]
 
 An agent outside the platform, at a partner or on another XTM One, can send a task to one of your agents through an agent-to-agent (A2A) integration: see [Let a partner's agents work with yours over A2A](/xtm-one/build/integrations/#let-a-partner-s-agents-work-with-yours-over-a2a). Each task runs as a run of your agent. Its page shows where the task came from in its overview: **Source** reads **A2A**, with the **Client ID** the partner presented and the **A2A Provider**, the kind of integration the task came through, such as **OAuth A2A**.
 

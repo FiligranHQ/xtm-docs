@@ -8,6 +8,7 @@ personas: [admin]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "Jailbreaks, prompt injections and attempts to extract secrets meet rules that log or block them, for every agent at once."
 no_screenshot: XTM One screens are not captured yet; the screenshots of this page are proposed in capture/proposals/xone-administer.yml.
 migrated_from:
   - xtm-one:/administration/prompt-safety/

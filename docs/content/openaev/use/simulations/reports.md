@@ -108,8 +108,8 @@ Hélène Marchetti, CISO of Grand Meridian Hotels, wants each month the posture 
 On 12 April 2026, the engineer clicks **Generate now** to check the PDF before the first send. From then on, Hélène receives it on the first of each month: the booking database export that Meridian EDR blocked, the discovery on the web front that it only detected, the CVE and the database account that discovery found, then what the teams are fixing.
 :::
 
-:::xtm-one[Ask XTM One for a readout]
-With XTM One connected and the Enterprise Edition, **Ask Ariane** can also write a readout, a slide deck or a video from your OpenAEV data, in conversation, for a review meeting rather than a recurring report. You download it as PDF, PowerPoint or MP4 from its card. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
+:::xtm-one[Ask XTM One for a readout :ee[]]
+With XTM One connected, **Ask Ariane** can also write a readout, a slide deck or a video from your OpenAEV data, in conversation, for a review meeting rather than a recurring report. You download it as PDF, PowerPoint or MP4 from its card. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 
 ## What's next

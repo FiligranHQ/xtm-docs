@@ -82,7 +82,7 @@ Administrators set the default dashboards of a group or an organization in their
 They can also set the preset that dashboard opens on: with **Default dashboard**, your home page opens on the preset your organization, or else your group, set with it. Your own choice of a dashboard, with or without a preset, comes first. See [Separate data between organizations](/opencti/administer/organizations/).
 :::
 
-## Get an AI summary of an entity or a report
+## Get an AI summary of an entity or a report :ee[]
 
 **AI Insights** sits next to the tabs of an entity page, on **Overview**. It is available on:
 
@@ -118,8 +118,8 @@ When XTM One is connected, each tab of **AI Insights** is written by an XTM One 
 :::
 ::::
 
-:::xtm-one[Ask questions in a chat]
-**Ask Ariane**, in the top bar, answers questions about the knowledge of your platform in a chat, for example about a threat, a sector or the latest reports. It shows when an administrator has enabled the AI chat. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+:::xtm-one[Ask questions in a chat :ee[]]
+**Ask Ariane**, in the top bar, answers questions about the knowledge of your platform in a chat, for example about a threat, a sector or the latest reports. An administrator enables the AI chat first. See [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 :::
 
 ## What's next

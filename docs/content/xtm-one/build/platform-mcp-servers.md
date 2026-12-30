@@ -22,7 +22,7 @@ XTM One is also a Model Context Protocol (MCP) server. From an MCP client you al
 | `/mcp/opencti` | OpenCTI knowledge: search, entities, observables, indicators, relationships, reports and other containers, notes, labels, markings | As soon as an OpenCTI is registered with XTM One |
 | `/mcp/openaev` | OpenAEV: scenarios, simulations, injects, payloads, atomic tests, expectations, findings, assets, lessons learned | As soon as an OpenAEV is registered |
 | `/mcp/opencrq` | OpenCRQ: frameworks and requirements, control capabilities, assessments, risk scenarios, financial summaries, assets, vulnerabilities, treatment plans | As soon as an OpenCRQ is registered |
-| `/mcp/xtm` | XTM One itself: agent traces, agents, assignments, runs, knowledge bases, prompts, skills, custom tools, integrations, MCP servers, variables | Once an administrator enables it; requires the Enterprise Edition |
+| `/mcp/xtm` :ee[] | XTM One itself: agent traces, agents, assignments, runs, knowledge bases, prompts, skills, custom tools, integrations, MCP servers, variables | Once an administrator enables it; requires the Enterprise Edition |
 
 The three module servers, called the platform MCP servers, are available in the Community Edition: they call the modules' APIs and no language model. Each takes the full address of your instance, for example `https://xtm-one.grand-meridian.example/mcp/opencti`, and uses the MCP Streamable HTTP transport.
 

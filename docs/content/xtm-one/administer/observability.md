@@ -166,7 +166,7 @@ On Monday 13 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels, sees
 She asks Sophie to keep the larger model for the decks only, sets a [run budget](/xtm-one/use/run-budgets/) on **Crisis briefer**, and adds a fallback provider for the night. The next week, **Cost / trace** of **Crisis briefer** is back under $0.80, and **Top errors** shows no rate limit.
 :::
 
-:::xtm-one[Ask instead of reading]
+:::xtm-one[Ask instead of reading :ee[]]
 An agent with the **Platform Insights** tool answers the same questions in the chat, from the same figures: "graph the cost of the SOC's agents over the last 90 days". A group manager gets their team's figures, as on this page. See [Get answers about the platform's own activity](/xtm-one/use/platform-insights/).
 :::
 

@@ -32,7 +32,7 @@ A score tells you what was missed, not how to catch it. XTM One closes that gap:
 - **OpenAEV** with the Enterprise Edition: running actions through your EDR, deploying a collector from the catalog, and the **Remediation** tab of an action require it. With the Community Edition, install the OpenAEV agent on the endpoints, and run the collector yourself.
 - Your EDR's API key, and the two scripts or packages the executor needs in its console. See [Run actions through CrowdStrike Falcon](/openaev/use/executors/crowdstrike/), or the page of your EDR.
 - For a collector deployed from the catalog, a running XTM Composer: see [XTM Composer](/deploy/integrations/composer/).
-- **XTM One** with the Enterprise Edition and AI switched on, and OpenAEV registered with it, so that its integration exists. See [Connect the modules to each other](/deploy/configure/connect-modules/#register-the-platforms-with-xtm-one).
+- For the missing rule only: **XTM One** with the Enterprise Edition and AI switched on, and OpenAEV registered with it, so that its integration exists. Without it, the SOC writes the rule itself. See [Connect the modules to each other](/deploy/configure/connect-modules/#register-the-platforms-with-xtm-one).
 - The capabilities, by their label in OpenAEV's role editor:
   - **Manage tenant settings** to deploy the executor and the collector, and to choose the tenant's default dashboards.
   - **Manage threat arsenal** to build the actions.
@@ -44,7 +44,7 @@ A score tells you what was missed, not how to catch it. XTM One closes that gap:
 
 After the night of 9 January 2026, Grand Meridian Hotels wants to know each week whether Meridian EDR, its CrowdStrike Falcon deployment, still stops what Velvet Harbor did at the front desks.
 
-**Run through the EDR.** The validation engineer deploys the CrowdStrike Falcon executor. Every 20 minutes, it imports the endpoints of the Falcon host groups they chose, and each group that holds at least one endpoint becomes an asset group of the same name: `Front desk workstations`. The actions run with SYSTEM rights, as an attacker in full control of the machine, with nothing installed on the endpoints ([Run attacks through your EDR](/openaev/use/executors/)). When Falcon refuses an action or its API cannot be reached, the inject shows the reason as an error on the endpoint's agent, without waiting for its timeout.
+**Run through the EDR.** :ee[] The validation engineer deploys the CrowdStrike Falcon executor. Every 20 minutes, it imports the endpoints of the Falcon host groups they chose, and each group that holds at least one endpoint becomes an asset group of the same name: `Front desk workstations`. The actions run with SYSTEM rights, as an attacker in full control of the machine, with nothing installed on the endpoints ([Run attacks through your EDR](/openaev/use/executors/)). When Falcon refuses an action or its API cannot be reached, the inject shows the reason as an error on the endpoint's agent, without waiting for its timeout.
 
 **Build the attacker's actions.** In the Threat Arsenal, the engineer builds what Velvet Harbor ran: the PowerShell loader of the booking attachment (T1059.001), the collection of local guest records (T1005) and the HTTPS beacon (T1071.001). Each keeps the expectations a new action proposes, **Prevention**, **Detection** and **Logging** ([Build the attacker's actions](/openaev/use/threat-arsenal/)). An inject gets its Logging expectation only when a collector of the tenant answers logging: without one, its results show no **Logging** score ([When no security platform can answer](/openaev/use/expectations/#when-no-security-platform-can-answer)).
 
@@ -56,13 +56,15 @@ After the night of 9 January 2026, Grand Meridian Hotels wants to know each week
 
 **Follow the trend and get warned.** The dashboard `Velvet Harbor replay`, with its parameter `Weekly run`, becomes the tenant's **Default simulation dashboard**: each new simulation opens on it. On 21 January, it shows that Data from Local System (T1005) is still not detected ([Follow the trend](/openaev/use/dashboards/)). The live trigger `Velvet Harbor replay score drop` watches for **Score degradation**. One hour after a run ends, OpenAEV compares it with the previous one, on the injects both runs played, and, when prevention, detection or logging fell, sends an email through **Default mailer** ([Get warned of a drop](/openaev/configure/notifications/)).
 
-**Write the missing rule.** Sophie Laurent, the AI engineer, attached the skill `Write a Sigma rule` to the agent **Night shift triage**, shared with the group **SOC**. The agent reads OpenCTI and OpenAEV. The night shift asks it for a rule detecting the collection of guest records that the replay of 21 January missed. The trace shows the skill loaded, and the rule follows the team's conventions: its title starts with `GM -`, and it carries the ATT&CK tag of the technique ([Write the missing rule with an agent](/xtm-one/build/skills/)). The SOC reviews and deploys it; the next Wednesday's run shows whether it fires.
+**Write the missing rule.** :ee[] Sophie Laurent, the AI engineer, attached the skill `Write a Sigma rule` to the agent **Night shift triage**, shared with the group **SOC**. The agent reads OpenCTI and OpenAEV. The night shift asks it for a rule detecting the collection of guest records that the replay of 21 January missed. The trace shows the skill loaded, and the rule follows the team's conventions: its title starts with `GM -`, and it carries the ATT&CK tag of the technique ([Write the missing rule with an agent](/xtm-one/build/skills/)). The SOC reviews and deploys it; the next Wednesday's run shows whether it fires.
 
 ## The steps
 
 Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
 
 ::journey-steps
+
+::try-enterprise[Attacks run through the EDR you already have, with nothing to install on the endpoints, and an agent drafts the rule for what it missed.]
 
 ## Where to go next
 

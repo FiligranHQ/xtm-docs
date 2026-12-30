@@ -7,6 +7,7 @@ personas: [admin, ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "People ask an agent in a Discord channel or a direct message, and agents post their results there."
 migrated_from:
   - xtm-one:/administration/channels/discord/
 ---

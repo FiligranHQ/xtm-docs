@@ -7,6 +7,7 @@ products:
   - opencti
   - xtm-one
 edition: ee
+ee_adds: "You rewrite, summarize or explain a text, or turn a question into search filters, without leaving OpenCTI."
 personas: [cti-analyst, soc-analyst]
 owner: docs-opencti
 last_reviewed: 2026-11-01

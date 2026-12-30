@@ -20,8 +20,8 @@ An injector is the integration that delivers an inject: it sends the email to th
 | Kind | Where it runs | Examples | What you do |
 | --- | --- | --- | --- |
 | Built in | Inside the platform, always present | Email, Media pressure, Challenges, Manual, Phishing, OpenAEV Implant | Nothing, besides the platform's mail server: the email and phishing injectors send through it, and so do the media pressure and challenge injectors when they notify the players. See [Built-in injectors and their injects](/openaev/use/injectors/built-in/) |
-| From the catalog, in the platform | Inside the platform, once deployed | OpenCTI, OVHCloud SMS Platform | Deploy it from :menu[Integrations], with its settings. It requires an Enterprise Edition license |
-| External | As its own container or Python program | Nmap, Nuclei, HTTP query, Shodan, NetExec | Run it with XTM Composer from :menu[Integrations], which requires an Enterprise Edition license, or run it yourself |
+| From the catalog, in the platform :ee[] | Inside the platform, once deployed | OpenCTI, OVHCloud SMS Platform | Deploy it from :menu[Integrations], with its settings |
+| External | As its own container or Python program | Nmap, Nuclei, HTTP query, Shodan, NetExec | Run it with XTM Composer from :menu[Integrations] :ee[], or run it yourself |
 
 The catalog, in :menu[Integrations], **Available** tab, lists the external injectors the platform knows: reconnaissance (Censys, DNS Enumeration, Nmap, Shodan), vulnerability scanning (Nuclei), TLS posture (TLS and post-quantum readiness), attack simulation (HTTP query, Amazon Web Service, NetExec, Stratus Red Team), cloud security assessment (Prowler), communication (Microsoft Teams, Slack, email through Microsoft 365, Google Workspace or SMTP) and AI security (AI Red Team).
 

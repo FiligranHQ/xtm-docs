@@ -7,6 +7,7 @@ personas: [ai-builder, admin]
 owner: docs-xtm-one
 last_reviewed: 2026-11-16
 edition: ee
+ee_adds: "An agent answers from a real Microsoft Teams, Outlook, Gmail or WhatsApp account, under the rules you set for each audience."
 no_screenshot: "An agent account needs a Microsoft integration signed in as a work account, which the capture stack does not have: the diagram shows how an account decides, and the screenshots this page needs are proposed for capture."
 migrated_from:
   - xtm-one:/administration/channels/agent-accounts/

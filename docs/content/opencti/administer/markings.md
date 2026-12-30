@@ -116,9 +116,9 @@ For example, with TLP set to TLP:GREEN and Statement set to **Not shareable**, m
 
 Markings restrict by clearance. To restrict one object to named users, groups or organizations, use [authorized members](/opencti/administer/sharing/).
 
-The **Restricted entities** list, in :menu[Data > Restriction > Restricted entities], shows every entity restricted this way, with its **Restriction Date**, so that you can review them. Select entities and click **Remove access restriction** in the toolbar: they become visible again to everyone their markings, and their organizations, allow. Only users with **Bypass all capabilities** see :menu[Data > Restriction].
+The **Restricted entities** list :ee[], in :menu[Data > Restriction > Restricted entities], shows every entity restricted this way, with its **Restriction Date**, so that you can review them. Select entities and click **Remove access restriction** in the toolbar: they become visible again to everyone their markings, and their organizations, allow. Only users with **Bypass all capabilities** see :menu[Data > Restriction].
 
-The **Restricted entities** list needs an Enterprise Edition license: without it, :menu[Data > Restriction] shows only **Restricted drafts**. Markings themselves work without the license. See [Editions and licensing](/start/editions/).
+Without a license, :menu[Data > Restriction] shows only **Restricted drafts**. Markings themselves work without the license. See [Editions and licensing](/start/editions/).
 
 ::screenshot{id=opencti-markings-restricted-entities alt="The Restricted entities list of the Data Restriction screen, with the incident response case Front-desk account compromise at Grand Meridian Hotels, its author, its markings and its Restriction Date."}
 

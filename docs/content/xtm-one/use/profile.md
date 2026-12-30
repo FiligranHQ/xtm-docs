@@ -39,7 +39,7 @@ The **Profile** tab holds your name, title, email, time zone, theme, language an
 
 From then on, signing in asks for the code after your password, or after your identity provider: the second factor applies even when your company's provider does not enforce one. **Use a recovery code**, on the code screen, signs you in without your phone. **Recovery codes**, then **Generate new codes**, replaces your recovery codes. **Disable**, then **Disable two-factor**, asks for a current code (or a recovery code), plus your password when you have a local account; with single sign-on, the code alone. If you lose both your phone and your codes, ask an administrator to reset your enrollment.
 
-### Check your recent sign-ins
+### Check your recent sign-ins :ee[]
 
 The **Recent sign-ins** card of the **Profile** tab lists your last successful sign-ins to XTM One, the most recent first, so that you can spot one you did not make. It requires the Enterprise Edition. Each line gives the date and time, in your time zone, and how you signed in:
 

@@ -106,8 +106,8 @@ This glossary gives the words you meet across the XTM platform and its modules, 
 | Role | A named set of capabilities that decides what its users can do. See [Grant rights with roles](/opencti/administer/roles/) |
 | Service account | A user for a machine, such as a connector or a script, that authenticates with an API token only. See [Create accounts for integrations](/opencti/administer/service-accounts/) |
 | Single sign-on | Signing in through your identity provider, with OpenID Connect, SAML or LDAP. See [Configure single sign-on](/opencti/administer/sso/) |
-| Tenant (OpenAEV) | A separate space of an OpenAEV instance in multi-tenancy, an Enterprise Edition feature; an integration that serves one tenant names it in `OPENAEV_TENANT_ID`. Not an OpenCTI organization. See [Multi-tenancy](/openaev/administer/multi-tenancy/) |
-| Tenant (OpenCRQ) | Everything OpenCRQ knows about one organization: its risk scopes, scenarios, assets, members and integrations, none of which crosses to another tenant. More than one tenant requires the Enterprise Edition. See [Run several tenants in one platform](/opencrq/administer/tenants/) |
+| Tenant (OpenAEV) :ee[] | A separate space of an OpenAEV instance in multi-tenancy; an integration that serves one tenant names it in `OPENAEV_TENANT_ID`. Not an OpenCTI organization. See [Multi-tenancy](/openaev/administer/multi-tenancy/) |
+| Tenant (OpenCRQ) | Everything OpenCRQ knows about one organization: its risk scopes, scenarios, assets, members and integrations, none of which crosses to another tenant. The Community Edition serves one tenant, the Enterprise Edition several. See [Run several tenants in one platform](/opencrq/administer/tenants/) |
 
 ## OpenAEV and OpenCRQ
 

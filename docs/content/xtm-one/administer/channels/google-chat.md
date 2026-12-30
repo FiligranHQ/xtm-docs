@@ -7,6 +7,7 @@ personas: [admin, ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "People ask an agent in a Google Chat space and are answered with their own access rights, and agents post their results there."
 migrated_from:
   - xtm-one:/administration/channels/google-chat/
 ---

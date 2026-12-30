@@ -5,6 +5,7 @@ doc_type: how-to
 products:
   - openaev
 edition: ee
+ee_adds: "Every login, change and refused access is recorded with who did it and from where, to a file or to your log collector."
 personas: [platform-engineer, admin]
 owner: docs-openaev
 last_reviewed: 2026-11-09

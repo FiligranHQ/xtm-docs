@@ -6,6 +6,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "You choose whose reads, downloads and exports are recorded, and send the audit log to your own log pipeline."
 personas: [admin, platform-engineer]
 owner: docs-opencti
 last_reviewed: 2026-11-01

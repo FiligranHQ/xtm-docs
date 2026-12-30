@@ -20,7 +20,7 @@ A runner connects out to XTM One and pulls the commands sent to its machine. XTM
 
 - Runners are on by default. A platform engineer can remove them with `RUNNERS_ENABLED=false`, or cap the machines per user and the commands running at once on one machine: see the [Runners and XTM One Desktop section of the configuration reference](/reference/xtm-one/configuration/#runners-and-xtm-one-desktop).
 - Everything starts on the XTM One Desktop page: open the user menu and choose **Get XTM One Desktop** (**My machines** inside the app).
-- The agent that will use the machine needs the **Computer Use (Runners)** built-in tool, and agents need the Enterprise Edition with AI switched on.
+- The agent that will use the machine needs the **Computer Use (Runners)** built-in tool, and agents need a license :ee[] with AI switched on.
 
 ## Enroll a machine
 

@@ -7,6 +7,7 @@ personas: [ai-builder, admin]
 owner: docs-xtm-one
 last_reviewed: 2026-12-22
 edition: ee
+ee_adds: "Several agents share a job and hand work to each other, and you choose which of their actions wait for a person."
 ---
 
 A fleet is a team of agents. Its agents hand work to each other, and it works in one workspace, which keeps everything they produce. This page creates a fleet from agents you built, reads what its page shows, switches its automations on, and chooses which of its actions wait for a person's approval. The platform also ships ready-made fleets: you turn them on the same way.

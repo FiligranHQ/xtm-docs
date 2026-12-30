@@ -101,6 +101,8 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ::journey-steps
 
+::try-enterprise[Agents work the cases XTM One opens, with the approvals you choose. In the Community Edition, your team works each case itself.]
+
 ## Where to go next
 
 - **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 9 of 15: previous, [cases](/workflows/ctem-case/); next, [first decisions](/workflows/ctem-first-decisions/).

@@ -7,6 +7,7 @@ personas: [ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-12-20
 edition: ee
+ee_adds: "You give a recurring job to an agent that works with your tools and your knowledge, on demand or on a schedule."
 migrated_from:
   - xtm-one:/usage/agents/
 ---

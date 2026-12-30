@@ -64,6 +64,8 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ::journey-steps
 
+::try-enterprise[The fleet scopes each case and drafts the next step, and you approve or refuse, instead of starting from a blank case.]
+
 ## Where to go next
 
 - **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 10 of 15: previous, [fleet setup](/workflows/ctem-fleet-setup/); next, [threat validation and re-test](/workflows/ctem-threat-validation/).

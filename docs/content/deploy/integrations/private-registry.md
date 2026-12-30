@@ -9,6 +9,8 @@ products:
 personas: [platform-engineer]
 owner: docs-platform
 last_reviewed: 2026-11-27
+edition: ee
+ee_adds: "The integrations your teams deploy from the catalog come from your own registry, instead of images you pull for each one."
 migrated_from:
   - opencti:/deployment/integration-manager/registry-authentication/
   - openaev:/deployment/ecosystem/integration-manager/registry-authentification/

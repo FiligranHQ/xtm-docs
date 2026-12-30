@@ -1,6 +1,6 @@
 ---
 title: Deploy the XTM platform
-description: Run OpenCTI, OpenAEV, OpenCRQ and XTM One side by side behind your reverse proxy, registered with each other around XTM One, sharing one license, and watched.
+description: Run OpenCTI, OpenAEV, OpenCRQ and XTM One side by side behind your reverse proxy, registered with each other around XTM One, and watched, with the Community or the Enterprise Edition.
 doc_type: journey
 journey: deploy-the-suite
 products:
@@ -14,32 +14,32 @@ last_reviewed: 2026-12-20
 sidebar_position: 63
 ---
 
-At the end of this journey, OpenCTI, OpenAEV, OpenCRQ and XTM One run on one host with the official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), behind your reverse proxy over HTTPS. Each platform has registered with XTM One with the same secret, XTM One works with their data as the person who asks, one Filigran license gives the platform its Enterprise Edition, and you know which endpoints and logs tell you it is healthy. A platform engineer drives it; an administrator takes over each platform once it answers. The steps below are the pages to follow, in order.
+At the end of this journey, OpenCTI, OpenAEV, OpenCRQ and XTM One run on one host with the official Docker deployment, [FiligranHQ/xtm-docker](https://github.com/FiligranHQ/xtm-docker), behind your reverse proxy over HTTPS. Each platform has registered with XTM One with the same secret, and you know which endpoints and logs tell you it is healthy. The stack runs with the Community or the Enterprise Edition. With the Enterprise Edition, one Filigran license covers the platform, and XTM One's agents work with the data of each module as the person who asks. A platform engineer drives it; an administrator takes over each platform once it answers. The steps below are the pages to follow, in order.
 
 ::diagram{id=journey-deploy-the-suite}
 
 ## Who takes part
 
 - **Platform engineers** plan the stack, prepare the host, install the modules, connect them, set the configuration of XTM One, monitor it and upgrade the stack (steps 1 to 8).
-- **Administrators** sign in first with the admin accounts of `.env`, add the language model and the license in XTM One (step 4), sign in to OpenCRQ through XTM One as its super administrator (step 5), then hand access to the teams.
+- **Administrators** sign in first with the admin accounts of `.env`, add the language model and the license in XTM One for the Enterprise Edition (step 4), sign in to OpenCRQ through XTM One as its super administrator (step 5), then hand access to the teams.
 
 ## Why it spans several modules
 
 The modules are built to run as one stack, with XTM One at its center:
 
 - **Shared services.** OpenCTI, OpenAEV, XTM One and OpenCRQ keep their data in one set of backing services: Elasticsearch, RabbitMQ, Redis, S3 storage (RustFS) and PostgreSQL with pgvector. Each module keeps to its own index prefix, bucket and database, so one instance of each service is enough.
-- **Registration.** OpenCTI, OpenAEV and OpenCRQ register with XTM One with one shared secret, `PLATFORM_REGISTRATION_TOKEN`, then register again every 5 minutes as a heartbeat. Once registered, XTM One agents work with their data, and their users get **Ask Ariane**, which OpenCRQ offers in its Enterprise Edition only.
+- **Registration.** OpenCTI, OpenAEV and OpenCRQ register with XTM One with one shared secret, `PLATFORM_REGISTRATION_TOKEN`, then register again every 5 minutes as a heartbeat. With the Enterprise Edition, XTM One agents then work with their data, and their users get **Ask Ariane**.
 - **Calls as a person.** XTM One calls each platform as the person who asks, and the platform applies that person's rights. The tokens of these calls name the public URL of their issuer, so the public URLs you set are also the identities of the modules.
 - **People matched across modules.** XTM One finds a person in OpenCTI and OpenAEV by email: the administrator's email must be the same in XTM One, OpenCTI and OpenAEV. OpenCRQ ties a person to their XTM One account at their first sign-in through XTM One: an account an administrator added by email goes to the XTM One user who signs in with that email, then OpenCRQ finds it by that tie alone.
-- **One license.** A Filigran license installed in XTM One travels back, in the registration answer, to the platforms it covers. Each platform verifies it, and takes the Enterprise Edition only when the license's sub-license for that module lists `global` or the id of that instance. XTM One itself counts a license issued from 17 November 2026 as covering every module, whatever its sub-licenses. While `PLATFORM_REGISTRATION_TOKEN` keeps its published default, `xtm-default-registration-token`, XTM One sends the license to no platform. The license decides the edition of OpenCRQ, where no license can be installed: only a Filigran license installed on OpenCRQ before 17 November 2026 still gives it the Enterprise Edition on its own, until it expires. An OpenCTI or OpenAEV with an Enterprise Edition license of its own also gives XTM One its Enterprise Edition.
+- **One license for the Enterprise Edition.** The Community Edition needs none. A Filigran license installed in XTM One travels back, in the registration answer, to the platforms it covers. Each platform verifies it, and takes the Enterprise Edition only when the license's sub-license for that module lists `global` or the id of that instance. XTM One itself counts a license issued from 17 November 2026 as covering every module, whatever its sub-licenses. While `PLATFORM_REGISTRATION_TOKEN` keeps its published default, `xtm-default-registration-token`, XTM One sends the license to no platform. The license decides the edition of OpenCRQ, where no license can be installed: only a Filigran license installed on OpenCRQ before 17 November 2026 still gives it the Enterprise Edition on its own, until it expires. An OpenCTI or OpenAEV with an Enterprise Edition license of its own also gives XTM One its Enterprise Edition.
 
-Installed apart, each module needs its own services, OpenCTI and OpenAEV need a license each, OpenCRQ does not start without XTM One, and no assistant reads across the modules. What each part is and which service it uses is in [The XTM stack: modules and shared services](/deploy/plan/architecture/); how a request carries a person's identity is in [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
+Installed apart, each module needs its own services, OpenCTI and OpenAEV need a license each for their Enterprise Edition, OpenCRQ does not start without XTM One, and no assistant reads across the modules. What each part is and which service it uses is in [The XTM stack: modules and shared services](/deploy/plan/architecture/); how a request carries a person's identity is in [XTM One in OpenCTI](/xtm-one/use/in-opencti/).
 
 ## What you need
 
 - A Linux host, `linux/amd64`, with Docker Engine 20.10 or later and Docker Compose 2.24.4 or later, 32 GB of RAM and 50 GB of free disk at least, 64 GB of RAM for production. See [Requirements](/deploy/plan/requirements/) and [Sizing](/deploy/plan/sizing/).
 - A host name per platform, and a reverse proxy that serves them over HTTPS: see [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
-- A Filigran license certificate for the Enterprise Edition, and the API key of a language model provider or the address of a model on your network.
+- For the Enterprise Edition, a Filigran license certificate, and the API key of a language model provider or the address of a model on your network. With the Community Edition, skip both: the four modules install, connect and upgrade the same way without them.
 - A mail relay for OpenCTI, OpenAEV and XTM One.
 - On the host, a shell account that runs `sudo` and Docker. In the modules, the admin accounts that `.env` creates are the first administrators: no role is needed before them.
 
@@ -61,7 +61,7 @@ In a clone of xtm-docker, `.env` gets fresh secrets for every password, key and 
 
 ### Make XTM One usable
 
-Behind the proxy, XTM One must know which address the proxy reaches it from: `FORWARDED_ALLOW_IPS=172.18.0.1`, the gateway of the stack's network, under `xtm-one` in the override file ([step 4](/deploy/configure/xtm-one/#finish-the-setup-after-the-install)). The proxy keeps requests open for 300 seconds, since an agent's answer can take minutes. `/api/health/ready` answers `"status":"ok"` once the start is complete and PostgreSQL, Redis and the S3 bucket answer. The administrator signs in, adds the language model in **Administration** > **Settings** > **AI and models** > **Models**, or the engineer sets it as `LLM_PROVIDER_ANTHROPIC_API_KEY`, and the license goes in **Administration** > **Settings** > **Platform**, with **Install License** on the **Enterprise License** card.
+Behind the proxy, XTM One must know which address the proxy reaches it from: `FORWARDED_ALLOW_IPS=172.18.0.1`, the gateway of the stack's network, under `xtm-one` in the override file ([step 4](/deploy/configure/xtm-one/#finish-the-setup-after-the-install)). The proxy keeps requests open for 300 seconds, since an agent's answer can take minutes. `/api/health/ready` answers `"status":"ok"` once the start is complete and PostgreSQL, Redis and the S3 bucket answer. The administrator signs in. For the Enterprise Edition, the administrator then adds the language model in **Administration** > **Settings** > **AI and models** > **Models**, or the engineer sets it as `LLM_PROVIDER_ANTHROPIC_API_KEY`, and the license goes in **Administration** > **Settings** > **Platform**, with **Install License** on the **Enterprise License** card.
 
 ### Add OpenCRQ
 

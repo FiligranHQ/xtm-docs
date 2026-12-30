@@ -52,13 +52,13 @@ The **Configuration** card holds:
 - **Sender email address**: the address notifications come from. When a sender is forced, in the [SMTP configuration](/opencti/administer/smtp/) or with the `smtp:forced_sender_email` key, the field is greyed out and the forced address is used.
 
 :::only{opencti=">=7.261030"}
-- **Google Analytics (v4)**, under **Third-party analytics** (Enterprise Edition): a measurement ID such as `G-XXXXXXXXXX`. To show a consent message at login, set it in [Set platform security policies](/opencti/administer/policies/).
+- **Google Analytics (v4)**, under **Third-party analytics** :ee[]: a measurement ID such as `G-XXXXXXXXXX`. To show a consent message at login, set it in [Set platform security policies](/opencti/administer/policies/).
 :::
 
 :::only{opencti="<7.261030"}
 - **Default theme**, **Language** and **Hidden entity types**, described in [Change the appearance](#change-the-appearance).
 
-The **Third-party analytics** card (Enterprise Edition) takes a **Google Analytics (v4)** measurement ID such as `G-XXXXXXXXXX`. To show a consent message at login, set it in [Set platform security policies](/opencti/administer/policies/).
+The **Third-party analytics** card :ee[] takes a **Google Analytics (v4)** measurement ID such as `G-XXXXXXXXXX`. To show a consent message at login, set it in [Set platform security policies](/opencti/administer/policies/).
 :::
 
 ## Change the appearance
@@ -70,13 +70,13 @@ The **Appearance** card sets defaults for every user. Users can override the the
 - **Language**: **Automatic** follows the browser.
 - **Date format** and **Time format**: how dates and times are written across the interface. See [Choose how dates are written](#choose-how-dates-are-written).
 - **Hidden entity types**: entity types removed from menus and creation forms, without restricting access.
-- **Remove Filigran logos** (Enterprise Edition): hides the Filigran logos of the interface.
+- **Remove Filigran logos** :ee[]: hides the Filigran logos of the interface.
 :::
 
 :::only{opencti="<7.261030"}
 The **Default theme**, **Language** and **Hidden entity types** fields of the **Configuration** card set defaults for every user. Users can override the theme and the language in their profile. **Language** set to **Automatic** follows the browser.
 
-**Remove Filigran logos** (Enterprise Edition), in the **OpenCTI platform** card, hides the Filigran logos of the interface.
+**Remove Filigran logos** :ee[], in the **OpenCTI platform** card, hides the Filigran logos of the interface.
 :::
 
 **Hidden entity types** removes entity types from menus and creation forms. It only declutters the interface. It is not access control: users can still read and write these types through the API. Groups and organizations can hide more types for their members; the list of types says so next to a type they already hide, for example (Hidden in Groups : Contractors), when your role also has the **Manage credentials** capability.

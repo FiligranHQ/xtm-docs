@@ -75,7 +75,7 @@ Drafts follow a workflow of their own, with an action that sends their content t
 | Feature | Edition |
 | --- | --- |
 | Statuses, transitions and closing reasons | Community and Enterprise |
-| Conditions, comments, organization sharing and authorized members actions | Enterprise Edition |
+| Conditions, comments, organization sharing and authorized members actions | :ee[] |
 
 A type without a published workflow keeps its legacy statuses, the statuses of versions before 7.261210: users pick any of them in the **Status** field, in any order, and OpenCTI no longer offers to add or change them. On a new platform, reports have the legacy statuses `NEW`, `IN_PROGRESS`, `ANALYZED` and `CLOSED`, and other types have no status until you design their workflow. How an upgrade, or the **Migrate statuses** button, turns legacy statuses into a workflow is in [Turn legacy statuses into a workflow](/opencti/configure/entities/#turn-legacy-statuses-into-a-workflow).
 
@@ -115,7 +115,7 @@ Click a transition to set what users give when they trigger it.
 
 **Closing reason.** On a transition into a final status, a status no transition leaves, turn on **Enable closing reason** to prompt users for the reason they close the entity, and **Required** to make it mandatory. Users pick the reason from the closing reason vocabulary: `true-positive`, `false-positive`, `duplicate`, `indeterminate` or `other`. The entity then shows its **Closing reason** under its status. This setting exists for domain objects and works in Community Edition.
 
-With an Enterprise Edition license, a transition can also show only to some users with **Conditions**, ask for a comment with **Enable comment**, share or unshare the entity with organizations, and change its authorized members; a status can run actions under **On enter actions** and **On exit actions**. These settings work as for drafts: see [Restrict and automate transitions](/opencti/use/automate/draft-workflow/#restrict-and-automate-transitions). Authorized members actions exist only for the types that have authorized members, such as reports, groupings, notes, cases and organizations.
+**Conditions, comments and actions** :ee[]. A transition can also show only to some users with **Conditions**, ask for a comment with **Enable comment**, share or unshare the entity with organizations, and change its authorized members; a status can run actions under **On enter actions** and **On exit actions**. These settings work as for drafts: see [Restrict and automate transitions](/opencti/use/automate/draft-workflow/#restrict-and-automate-transitions). Authorized members actions exist only for the types that have authorized members, such as reports, groupings, notes, cases and organizations.
 
 ## Publish the workflow
 
@@ -144,7 +144,7 @@ The CTI team of Grand Meridian Hotels wants every incident response to be review
    | --- | --- | --- | --- |
    | `Start investigation` | `NEW` | `IN_PROGRESS` | None |
    | `Submit for review` | `IN_PROGRESS` | `IN_REVIEW` | None |
-   | `Back to investigation` | `IN_REVIEW` | `IN_PROGRESS` | **Enable comment** and **Required** on (Enterprise Edition) |
+   | `Back to investigation` | `IN_REVIEW` | `IN_PROGRESS` | **Enable comment** and **Required** on :ee[] |
    | `Close` | `IN_REVIEW` | `CLOSED` | **Enable closing reason** and **Required** on |
 
 3. Click **Publish**.

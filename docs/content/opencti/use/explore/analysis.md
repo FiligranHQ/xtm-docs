@@ -191,9 +191,9 @@ The **External references** panel of an object's **Overview** shows its first se
 
 A malware analysis records what a sandbox or an analyst found on a sample. Its **Details** give the **Product** that ran it, the **Report name**, the **Maliciousness** (`malicious`, `suspicious`, `benign` or `unknown`), the **Submission date**, when the **Analysis started** and **Analysis ended**, and the **Modules** used. When you record an analysis by hand, list them in **Modules (1 / line)**, one module per line. The **Version of the product**, **Configuration version**, **Analysis engine version** and **Analysis definition version** tell you whether two results are comparable. Below them come the sample analyzed and the observables found during the analysis. Its **Knowledge** tab lists the malware the analysis characterizes and the other objects linked to it. Malware analyses usually come from an enrichment connector, and the observables they cover list them in their **Malware analyses** panel.
 
-## Restrict who sees a report
+## Restrict who sees a report :ee[]
 
-Two actions in the actions menu (⋮) of a report, grouping or case limit its audience. Both need the Enterprise Edition, and **Manage access restriction** is unavailable in a draft:
+Two actions in the actions menu (⋮) of a report, grouping or case limit its audience. Without a license, only its markings decide who sees it. **Manage access restriction** is unavailable in a draft:
 
 - **Share with an organization** gives users of another organization access to the container and its content, when organization segregation is on. See [Separate data between organizations](/opencti/administer/organizations/).
 - **Manage access restriction** restricts the container to chosen users, groups or organizations, with a level of access for each. See [Sharing models](/opencti/administer/sharing/).

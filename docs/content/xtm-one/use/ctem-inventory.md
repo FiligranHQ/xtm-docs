@@ -17,7 +17,7 @@ The inventory lists what your organization runs: one asset per real thing, even 
 - Reading the inventory needs a role with a CTEM capability, **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**, or the admin role. Every new account joins `CTEM Viewers`, whose role gives the two view capabilities. The **CTEM** menu shows the inventory in XTM One mode; without a CTEM capability, its address `/ctem/inventory` sends you to the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - Every reader opens the **Inventory sources** page with **Configuration**, read only. Only administrators add, update, delete and merge entries, set their CTEM owners, and change the syncs and cards.
 - To feed the inventory from OpenCTI, OpenAEV or OpenCRQ, [connect the platform](/xtm-one/build/integrations/) with your own account. A sync of these platforms reads them as the user it runs as, yourself by default. That user needs no admin role. A sync of another platform reads it as the administrator who sets it up.
-- Imports and syncs call no model: they work with AI switched off.
+- The inventory works in every edition. Imports and syncs call no model: they work with AI switched off. Only the agents that query the inventory need the Enterprise Edition.
 
 ## Read the inventory
 
@@ -195,9 +195,9 @@ A source can name a CTEM owner for an asset or an asset group, as text. The text
 
 Each row gives the **Asset or group**, the **Suggested CTEM owner** and "Suggested by" its source. Pick the team or the person it stands for in **Set CTEM owner**: it becomes the CTEM owner of the asset or the group, and the suggestion leaves the list. Select rows to dismiss them, or to restore dismissed ones. With nothing left, the card says "No suggested CTEM owner to map."
 
-## Choose where a broad case is validated
+## Choose where a broad case is validated :ee[]
 
-A case that names 50 assets at most is validated on its own assets, or on the validation sample group of each platform they run. The decision suggests the sample when it covers every one of those platforms, else the case's own assets. It recommends the sample when the agent recommends no option, and over any other run when the gate runs without a person. Otherwise, the agent's recommendation stands. On a broad case, with more assets or none listed, the person who validates it can choose a sample. The **Validation sample groups** card sets the OpenAEV asset group that sample runs on. It sits on the **Validation & Risk** tab of the cases configuration: open :menu[CTEM > Cases], then click **Configuration**.
+The agents of the CTEM loop use this choice when they validate a case. Without a license, you pick the assets yourself, in the simulation you launch from OpenAEV. A case that names 50 assets at most is validated on its own assets, or on the validation sample group of each platform they run. The decision suggests the sample when it covers every one of those platforms, else the case's own assets. It recommends the sample when the agent recommends no option, and over any other run when the gate runs without a person. Otherwise, the agent's recommendation stands. On a broad case, with more assets or none listed, the person who validates it can choose a sample. The **Validation sample groups** card sets the OpenAEV asset group that sample runs on. It sits on the **Validation & Risk** tab of the cases configuration: open :menu[CTEM > Cases], then click **Configuration**.
 
 ::screenshot{id=xtm-one-ctem-inventory-validation-sample alt="The Validation sample groups card with its Edit button: its description, then the Windows, Linux, macOS and Generic rows, each with None: the agent samples 3 assets."}
 

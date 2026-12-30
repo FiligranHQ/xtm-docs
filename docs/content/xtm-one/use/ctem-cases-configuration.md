@@ -14,6 +14,7 @@ The configuration of :menu[CTEM > Cases] holds the settings every case follows: 
 
 - To read the configuration, you need a CTEM capability: **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**. To edit it, you need the admin role. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - To open tickets, [connect a Jira, ServiceNow or GitHub integration](/xtm-one/build/integrations/) to XTM One. Without one, the cases stay in XTM One.
+- The routing and the tickets work in every edition. The agents that file decision cards and open tickets on their own need the Enterprise Edition. Without them, a person opens the ticket of a case with **Open a ticket**, on the case page: see [Work a case without agents](/xtm-one/use/ctem-cases/#work-a-case-without-agents).
 - Set the CTEM owners of your assets and asset groups in :menu[CTEM > Inventory]: they route the cases first. The asset owner and the device user of an asset never route a case. See [Its CTEM owner](/xtm-one/use/ctem-asset/#its-ctem-owner).
 
 ## Open the cases configuration
@@ -135,7 +136,7 @@ To add or change a behavior:
 3. In **Ticketing integration**, pick a connected Jira, ServiceNow or GitHub integration. On the Default, **Not set: cases stay in XTM One** leaves it empty.
 4. In **Ticketing project**, pick or type the Jira project key or the ServiceNow assignment group, such as `SEC`. For GitHub, choose in **Files in** between **This repository**, given in **Repository** as owner/name, and **The repository the finding is on**.
 5. Under **Ticket behaviour**, set how each ticket is filed and followed.
-6. Under **Ticket eligibility**, choose which devices the tickets of agents list.
+6. Under **Ticket eligibility**, choose which devices the tickets of agents list. :ee[]
 7. Click **Save**. The next case sync uses the behavior.
 :::
 
@@ -156,7 +157,7 @@ On save, XTM One checks the project with the credential of the integration. A pr
 
 The SLA only sets the due date of the ticket: a due date that passes asks nobody for a decision. While a case waits on its tickets, the CTEM loop asks its owner only on a new fact: a ticket closed, reopened or cancelled, an exposure that grows, a new exploitation, or a re-test that failed after the ticket closed. A ticket left unchanged for 7 days while the exposure is not reduced brings one decision at most, and the answer to keep waiting asks again 7 days later.
 
-**Ticket eligibility** applies to the tickets that agents open. A device left off a ticket stays on the case:
+**Ticket eligibility** applies to the tickets that agents open, so it changes nothing without a license. A device left off a ticket stays on the case:
 
 - **Devices seen within**: the number of days since an inventory source last saw the device. Left empty, there is no limit.
 - **Owner account enabled**: leaves off a device whose person has only inactive or disabled identities in the inventory. XTM One takes its device user, else its asset owner, and looks for the identities of that name. A device with no such identity stays on.

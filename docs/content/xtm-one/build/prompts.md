@@ -7,6 +7,7 @@ personas: [ai-builder, cti-analyst]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "Every analyst and every agent asks the same way, from wording your team wrote once."
 migrated_from:
   - xtm-one:/usage/resources/prompts/
 ---

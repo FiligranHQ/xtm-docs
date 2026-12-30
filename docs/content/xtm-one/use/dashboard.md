@@ -20,7 +20,7 @@ The home dashboard of XTM One, the **CTEM Command Center**, opens from :menu[Hom
 | --- | --- |
 | No OpenCTI or OpenAEV instance connected yet | A welcome page with **Connect OpenCTI** and **Connect OpenAEV**. An administrator connects them once, with a registration token: see [Set up the platform in Settings](/xtm-one/administer/settings/) |
 | Community Edition, a platform connected | A one-time presentation of what the Enterprise Edition adds, then the command center with its figures, without AI: see [When AI cannot run](#when-ai-cannot-run) |
-| Enterprise Edition, a platform connected | The full command center |
+| With a license, a platform connected :ee[] | The full command center, with your briefing, the assessment of each stage and the work of your agents |
 | AI switched off by an administrator | A page that says so: see [Run XTM One with AI switched off](/xtm-one/administer/running-without-ai/) |
 
 The top of the command center says which edition the platform runs, and each part says which connected module its figures come from. A part whose module is not connected shows no figure, and a button to connect it, such as **Connect OpenAEV**.
@@ -112,9 +112,9 @@ A stage card added with **Add a widget** says the same in a shorter line, such a
 
 The last column, **Governance & Risk**, sets your exposure posture against its target. It gives the two scores of the posture, measured and in your organization context, their change, and the posture target of the organization profile, or "No posture target yet". Once an OpenCRQ instance is registered, **Open in OpenCRQ** opens it, for the risk priced in money. While the posture has a measured score but none in your organization context, the column offers **Add organization context** instead. Click the column to open the **Governance & Risk** page: see [Follow your exposure posture against its target](/xtm-one/use/governance/). The **Governance & Risk** card that **Add a widget** offers on its own gives **Open Governance & Risk**, and **Open in OpenCRQ**, or **Connect OpenCRQ** while no OpenCRQ instance is registered.
 
-## Read your briefing
+## Read your briefing :ee[]
 
-**Exposure briefing** is written for you by the **Exposure Briefing Analyst** agent, scoped to what you can see in OpenCTI and OpenAEV. When AI can run, it is written again when you open the dashboard and yours is more than a day old. Its byline gives its agent and its age. **Out of date** marks it while the new one is written, and it stays on screen meanwhile. It gives:
+Without a license, the widget keeps a greyed sample, and the scores, the funnel and **Act now** still tell you where you stand. **Exposure briefing** is written for you by the **Exposure Briefing Analyst** agent, scoped to what you can see in OpenCTI and OpenAEV. When AI can run, it is written again when you open the dashboard and yours is more than a day old. Its byline gives its agent and its age. **Out of date** marks it while the new one is written, and it stays on screen meanwhile. It gives:
 
 - a headline, a summary and a **Cross-product insight**;
 - the top three **Key findings**, each with its source and its action: **OpenCTI**, **OpenAEV**, **Correlated** or **CTEM case**;
@@ -213,7 +213,7 @@ In **Cyber**, while **Known-exploited** is not tailored to your software, **Thes
 | --- | --- |
 | **Modules** | The events of the connected modules, such as a sync or a registration |
 | **Automations** | The runs of the agents' assignments, and the digests |
-| **Fleets** | The runs of the fleets, only when a fleet ran in the period |
+| **Fleets** :ee[] | The runs of the fleets, only when a fleet ran in the period |
 | **Outcomes** | What a run produced: the actions it took, a digest published |
 
 Click the point of a run, or of what it produced, to open the run; a point of **Modules** gives its details on hover. When a lane holds more than three points on one day, they become a count: click it to list them, then **Open run** on one. **All executions** opens every run: see [Review what agents did](/xtm-one/use/work-history/).

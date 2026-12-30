@@ -64,6 +64,8 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ::journey-steps
 
+::try-enterprise[Agents label and summarize each new report before an analyst opens it, and write the weekly brief.]
+
 ## Where to go next
 
 - [Automate threat intelligence](/workflows/automate-intelligence/), for the playbooks that filter, enrich and share intelligence without an agent.

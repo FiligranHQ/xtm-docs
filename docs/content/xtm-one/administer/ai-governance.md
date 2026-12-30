@@ -8,6 +8,7 @@ personas: [admin, ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "You decide what each agent may read and do, and an agent can stop before a sensitive tool call until a person approves it."
 migrated_from:
   - xtm-one:/administration/ai-governance/
 ---

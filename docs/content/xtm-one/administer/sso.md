@@ -18,12 +18,12 @@ XTM One signs people in with a local password, through OpenID Connect (OIDC) wit
 ## Before you start
 
 - Your account is an administrator.
-- XTM One is in Enterprise Edition, from a connected instance in Enterprise Edition or an XTM One license: see [Activate the Enterprise Edition](/xtm-one/administer/editions/#activate-the-enterprise-edition). Without it, the **Single Sign-On (SSO)** card reads "Single sign-on requires Enterprise Edition. Without a license no provider is offered and password sign-in stays on.", and the **OpenID Connect (OIDC)** and **SAML 2.0** switches cannot be turned on. See [Single sign-on without the Enterprise Edition](#single-sign-on-without-the-enterprise-edition).
+- For single sign-on and the login history, XTM One is in Enterprise Edition, from a connected instance in Enterprise Edition or an XTM One license: see [Activate the Enterprise Edition](/xtm-one/administer/editions/#activate-the-enterprise-edition). Without it, the **Single Sign-On (SSO)** card reads "Single sign-on requires Enterprise Edition. Without a license no provider is offered and password sign-in stays on.", and the **OpenID Connect (OIDC)** and **SAML 2.0** switches cannot be turned on. See [Single sign-on without the Enterprise Edition](#single-sign-on-without-the-enterprise-edition).
 - `BASE_URL` is the address people open XTM One at, `https://xtm-one.grand-meridian.example` for example: the addresses you register in the identity provider are built from it.
 - For OIDC, an application registered in your identity provider, with its client ID and client secret. For SAML, the metadata URL of your identity provider.
 - The client secret can be read from a vault instead of being stored: see [Keep secrets in your vault](/xtm-one/administer/secret-vaults/).
 
-## Connect OpenID Connect
+## Connect OpenID Connect :ee[]
 
 :::steps
 
@@ -50,7 +50,7 @@ A method switched on is saved only with its required fields, marked with an aste
 
 XTM One takes the email from the email claim or, when the provider sends none, from `preferred_username` (OIDC) or the NameID (SAML). Make sure that value is the person's real address: it matches and creates accounts. A sign-in with none of them is refused. The name and job title are updated from the provider's claims at each sign-in.
 
-## Connect SAML 2.0
+## Connect SAML 2.0 :ee[]
 
 :::steps
 
@@ -149,7 +149,7 @@ A sign-in opens a web session. Two settings of :menu[Administration > Settings >
 
 The variable wins over the field. A day or less for the lifetime and 5 to 30 minutes of idle time are what the **Security audit** counts as enforced. After a session ends, people using single sign-on choose their provider again on the sign-in page: XTM One never opens it on its own.
 
-## Show people their recent sign-ins
+## Show people their recent sign-ins :ee[]
 
 The login history lets each person check their own last successful sign-ins, in the **Recent sign-ins** card of **My Profile**, and report one they did not make. It requires the Enterprise Edition. The **Login history** card, under the single sign-on card of :menu[Administration > Settings > Access and security > Authentication], sets how many are shown, for everyone:
 

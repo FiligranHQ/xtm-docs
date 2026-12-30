@@ -8,6 +8,7 @@ personas: [validation-engineer, soc-manager]
 owner: docs-openaev
 last_reviewed: 2026-11-07
 edition: ee
+ee_adds: "Each step starts from what the previous one found, instead of a list of injects played at fixed times."
 migrated_from:
   - openaev:/usage/attack-chaining/overview/
 ---

@@ -32,7 +32,8 @@ Each part lives where its data is:
 
 ## What you need
 
-- **XTM One** in the Enterprise Edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- **XTM One**, in either edition, with an account that reads CTEM data: an administrator, or a member of a group with a CTEM right. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
+- For the chat (step 5) and the fleet that can work the case: the Enterprise Edition, with AI switched on. The board, the case and **Work it yourself** need neither.
 - **OpenCTI** connected to XTM One, and **OpenAEV** for the findings: see [Connect an integration](/xtm-one/build/integrations/).
 - The inventory of what your organization runs: see [Give the CTEM loop the context of your organization, in XTM One](/workflows/ctem-organization-context/).
 
@@ -67,13 +68,13 @@ From the **Issues** table, the link next to the CVE opens it in OpenCTI ([step 3
 
 When automations exist for the case but none is on, the page says "The automations that can work this case are switched off", names each one with its agent and fleet, and offers **Switch on**. It then gives three ways forward, none of them the default ([step 4](/xtm-one/use/ctem-cases/#read-a-case)):
 
-- **Use the built-in CTEM loop**: the CTEM loop fleet works every case end to end, with your gates, once it is set up. An administrator gets **Set up the CTEM loop**; anyone else gets **Open the CTEM loop fleet**.
-- **Use your own fleet or agent**: **Add a case automation** picks the agent that starts on the case events.
+- **Use the built-in CTEM loop** :ee[]: the CTEM loop fleet works every case end to end, with your gates, once it is set up. An administrator gets **Set up the CTEM loop**; anyone else gets **Open the CTEM loop fleet**.
+- **Use your own fleet or agent** :ee[]: **Add a case automation** picks the agent that starts on the case events.
 - **Work it yourself**: **Start** makes you the owner and moves the case to **Remediating**. You then resolve it with evidence, or accept the risk.
 
-### Ask the chat about the case
+### Ask the chat about the case :ee[]
 
-The analyst asks the [chat](/xtm-one/use/chat/) to explain the case ([step 5](/xtm-one/use/chat/)). The answer comes from the live data of the case, read with her own access: its priority and SLA, the assets that run an affected version, and the fixed versions of the browsers.
+Without the Enterprise Edition, the analyst reads these facts on the page of the case. With it, the analyst asks the [chat](/xtm-one/use/chat/) to explain the case ([step 5](/xtm-one/use/chat/)). The answer comes from the live data of the case, read with her own access: its priority and SLA, the assets that run an affected version, and the fixed versions of the browsers.
 
 ### The work has a value
 
@@ -88,6 +89,8 @@ The same CVE can open two cases today. A finding OpenAEV proved on one device op
 Each step opens its page; the first one starts the journey, and every page of it then shows where you are.
 
 ::journey-steps
+
+::try-enterprise[Agents scope each case and prepare its fix, and the chat explains it from its live data, with your own access.]
 
 ## Where to go next
 

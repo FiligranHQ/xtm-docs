@@ -106,8 +106,8 @@ Grand Meridian Hotels wants to know whether its front desks would fall for a lur
 The Threat Arsenal now holds **Phishing: EHS 2026 booking portal**. A night auditor who signs in with the shared `night.audit` account leaves a **Credentials** finding that reads `night.audit`, with no password, and lands on the intranet page that explains the exercise.
 :::
 
-:::xtm-one[Generate the page with XTM One]
-With OpenAEV connected to XTM One and an Enterprise Edition license, **Landing page content** shows **Generate with AI**. Choose an AI agent, start from a preset such as **Microsoft 365 sign-in**, **Corporate VPN portal** or **Match a specific brand**, add your own instructions, and the agent writes the HTML and the CSS. When the fields already hold content, it refines them rather than starting over. Nothing reaches the form until you accept the result.
+:::xtm-one[Generate the page with XTM One :ee[]]
+With OpenAEV connected to XTM One, **Landing page content** shows **Generate with AI**. Choose an AI agent, start from a preset such as **Microsoft 365 sign-in**, **Corporate VPN portal** or **Match a specific brand**, add your own instructions, and the agent writes the HTML and the CSS. When the fields already hold content, it refines them rather than starting over. Nothing reaches the form until you accept the result.
 :::
 
 ::screenshot{id=openaev-phishing-landing-page-detail alt="The page of the landing page EHS 2026 booking portal: what it captures, where it redirects, its preview, and the Create atomic test button that tries it on one target."}

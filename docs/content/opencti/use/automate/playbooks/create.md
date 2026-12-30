@@ -8,6 +8,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "Every new report that matches your filters is assigned and announced without anyone opening it."
 personas: [cti-lead, cti-analyst, admin]
 owner: docs-opencti
 last_reviewed: 2026-11-01

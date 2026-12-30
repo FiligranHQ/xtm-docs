@@ -7,6 +7,7 @@ personas: [cti-analyst, soc-analyst]
 owner: docs-xtm-one
 last_reviewed: 2026-12-10
 edition: ee
+ee_adds: "The agents of an investigation share the same instructions, documents and earlier conversations, and so does your team."
 migrated_from:
   - xtm-one:/usage/workspaces/
 ---

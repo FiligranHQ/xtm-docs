@@ -183,9 +183,9 @@ On the page of a template, the menu (⋮) of a task offers **Update**, **Unlink*
 When analysts create an incident response, a request for information or a request for takedown, they pick templates in **Default case templates** and the case gets their tasks. On an existing case, **Apply a new case template** adds the tasks of more templates. See [Cases](/opencti/use/analyze/cases/).
 
 :::::only{opencti=">=7.261109"}
-## Custom fields
+## Custom fields :ee[]
 
-Custom fields require the Enterprise Edition. A custom field adds to the data model a field your team needs and OpenCTI lacks, such as the impact of a threat on your members or the booking platform an attack targets. You define it once here, then add it to entity types in [Customize entity types](/opencti/configure/entities/#add-custom-fields-to-an-entity-type). Analysts then fill it in the creation and edition forms of those types, read it in the **Entity details** card, and filter, chart and update on it like a built-in field.
+A custom field adds to the data model a field your team needs and OpenCTI lacks, such as the impact of a threat on your members or the booking platform an attack targets. You define it once here, then add it to entity types in [Customize entity types](/opencti/configure/entities/#add-custom-fields-to-an-entity-type). Analysts then fill it in the creation and edition forms of those types, read it in the **Entity details** card, and filter, chart and update on it like a built-in field.
 
 Custom fields go on entities, relationships and sightings. Observables cannot hold them.
 

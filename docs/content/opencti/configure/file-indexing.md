@@ -6,6 +6,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "A search also looks inside the PDF, Word and Excel files stored in OpenCTI, not only at the knowledge around them."
 personas: [admin, platform-engineer]
 owner: docs-opencti
 last_reviewed: 2026-11-01

@@ -21,11 +21,11 @@ An executor is the OpenAEV integration that runs attack actions on endpoints: fo
 | --- | --- | --- |
 | OpenAEV agent | `openaev_agent` | It saves a job; the OpenAEV agent of the endpoint fetches its jobs from the API and runs them |
 | Caldera | `openaev_caldera_executor` | Through the Caldera agents of the endpoints |
-| CrowdStrike Falcon | `openaev_crowdstrike_executor` | A Real Time Response script, in batches |
-| Microsoft Defender for Endpoint | `openaev_mde_executor` | A Live Response script, in batches |
-| Palo Alto Cortex | `openaev_paloaltocortex_executor` | A script of the agent script library, in batches |
-| SentinelOne | `openaev_sentinelone_executor` | A Remote Ops script, in batches |
-| Tanium | `openaev_tanium` | A Tanium package, in batches |
+| CrowdStrike Falcon :ee[] | `openaev_crowdstrike_executor` | A Real Time Response script, in batches |
+| Microsoft Defender for Endpoint :ee[] | `openaev_mde_executor` | A Live Response script, in batches |
+| Palo Alto Cortex :ee[] | `openaev_paloaltocortex_executor` | A script of the agent script library, in batches |
+| SentinelOne :ee[] | `openaev_sentinelone_executor` | A Remote Ops script, in batches |
+| Tanium :ee[] | `openaev_tanium` | A Tanium package, in batches |
 
 The code of each one is in `openaev-api/src/main/java/io/openaev/executors/<name>/`, and its integration in `openaev-api/src/main/java/io/openaev/integration/impl/executors/<name>/`.
 

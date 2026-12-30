@@ -7,6 +7,7 @@ personas: [admin, ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-11-08
 edition: ee
+ee_adds: "People ask an agent in a Teams channel or chat, and agents post messages, cards and files there."
 migrated_from:
   - xtm-one:/administration/channels/microsoft-teams/
 ---

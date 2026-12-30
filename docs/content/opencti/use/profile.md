@@ -169,7 +169,7 @@ When an administrator turns on **Enforce two-factor authentication**, users who 
 If you lose your phone, ask an administrator to reset your two-factor authentication from your user account, as [Read the user page](/opencti/administer/users/#overview) describes. You then set it up again.
 
 :::only{opencti=">=7.261204"}
-## Check your last logins
+## Check your last logins :ee[]
 
 The **Last logins** card, under the **Authentication** card, lists your last successful logins to the platform, the newest first. Each line gives the **Date** of the login and the **Authentication provider** you logged in with, under the name the login page shows. A provider removed since then shows its identifier instead. Failed attempts are not listed.
 

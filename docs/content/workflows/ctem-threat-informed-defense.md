@@ -33,7 +33,7 @@ A threat feed alone does not say which threat matters to you. In this journey, t
 
 ## What you need
 
-- **OpenCTI** with an Enterprise Edition license, for PIRs, playbooks and the connector catalog. Reading a PIR needs **Access PIR**; the playbook list needs **Manage Playbooks**.
+- **OpenCTI**, with an Enterprise Edition license for PIRs, playbooks and deploying from the connector catalog. Without it, you run the connectors yourself, and the live trigger still hands its changes to XTM One. Reading a PIR needs **Access PIR**; the playbook list needs **Manage Playbooks**.
 - **XTM One** in XTM One mode, with OpenCTI connected as an integration. See [Connect the modules to each other](/deploy/configure/connect-modules/).
 - **An administrator of XTM One** to turn on the OpenCTI sources of the loop, and an OpenCTI user with the rights to create triggers and playbooks, whom XTM One runs them as. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/).
 
@@ -45,7 +45,7 @@ The story: Example CERT serves Grand Meridian Hotels, a hotel group whose priori
 
 Everything starts with what OpenCTI ingests. In :menu[Integrations], the **Deployed** tab lists the connectors and feeds the platform runs, grouped by type, each with its status and its last activity; the **Available** tab is the catalog to deploy new ones from, filtered by **Connector type** and **Use cases**. The team checks that each source delivers before trusting what the PIRs score ([step 1](/opencti/use/ingest/connectors/)).
 
-### A PIR scores the threats against your priorities
+### A PIR scores the threats against your priorities :ee[]
 
 A PIR states the question, here "which threats target hospitality in Europe, and France first of all?", as criteria: targeted locations and targeted industries. Its **Threats** tab lists the flagged threats, highest score first. The score is the share of criteria a threat matches, and it explains itself: hover a score to see which criteria the threat matches ([step 2](/opencti/use/analyze/pir/)).
 
@@ -57,7 +57,7 @@ A PIR states the question, here "which threats target hospitality in Europe, and
 
 The **Correlation view** of a report's **Knowledge** tab is computed: it draws the report's observables and indicators linked to the other containers that share them. The toolbar sits under the graph; the legend lists the types drawn with the number of entities of each, and a click on a type fades it or brings it back. Pick a hierarchical layout in the toolbar to read the links in the direction of the relationships. To present a report's graph without changing it, filter and pick a layout rather than drag nodes: in the force-directed layout, the positions you drag are saved ([step 5](/opencti/use/analyze/graphs/)).
 
-### Two PIR playbooks hand the scored threats to XTM One
+### Two PIR playbooks hand the scored threats to XTM One :ee[]
 
 When the administrator turns on the PIR playbook sources of the CTEM loop in XTM One, XTM One creates one running playbook per trigger path in :menu[Data > Processing > Automation]:
 

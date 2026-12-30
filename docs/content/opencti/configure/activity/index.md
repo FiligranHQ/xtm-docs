@@ -6,6 +6,7 @@ doc_type: explanation
 products:
   - opencti
 edition: ee
+ee_adds: "You see who logged in, changed a setting or exported a file. The Community Edition keeps the history of knowledge changes only."
 personas: [admin, auditor, executive]
 owner: docs-opencti
 last_reviewed: 2026-11-01

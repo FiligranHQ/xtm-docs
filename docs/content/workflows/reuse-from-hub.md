@@ -34,7 +34,7 @@ The library is a starting point, not a finished setup. Its content refers to lab
 
 - An XTM Hub account in your organization, for each person who connects a platform or deploys content.
 - Both the platforms and your browsers reach XTM Hub, `https://hub.filigran.io` unless your platforms are set to another address.
-- Playbooks from XTM Hub require OpenCTI 7.260811 or later.
+- Playbooks from XTM Hub require OpenCTI 7.260811 or later, and the Enterprise Edition of OpenCTI. Dashboards and scenarios deploy in either edition.
 - Capabilities:
   - in OpenCTI, **Manage XTM Hub** to connect the platform; to deploy, **Create / Update dashboards** for dashboards, **Manage Playbooks** for playbooks and **Manage ingestion** for feeds and connectors. See [Who can deploy content](/opencti/configure/xtm-hub/#who-can-deploy-content);
   - in OpenAEV, **Manage tenant settings** in the tenant to connect, **Manage assessment** to change a scenario and **Launch assessment** to run it.
@@ -50,7 +50,7 @@ The administrator connects OpenCTI from the **XTM Hub** card of :menu[Settings >
 
 ### Deploy and adapt in OpenCTI
 
-The CTI team lead reads what the library offers and where each item lands ([step 3](/opencti/configure/xtm-hub/content-library/)). The team lead picks a dashboard of the threats to a sector and deploys it: OpenCTI imports it with the team lead's rights and opens it. Its widgets go on the hospitality sector and the countries of the hotels, and the dashboard goes to the CTI team: a widget can look empty to someone with fewer markings ([step 4](/opencti/use/dashboards/share/)). The triage playbook arrives stopped: the team lead replaces the values it refers to that the platform does not have, such as the label `hotel-sector` instead of the author's, tests it on their own data with a **Creator** filter, then starts it ([step 5](/opencti/use/automate/playbooks/create/)).
+The CTI team lead reads what the library offers and where each item lands ([step 3](/opencti/configure/xtm-hub/content-library/)). The team lead picks a dashboard of the threats to a sector and deploys it: OpenCTI imports it with the team lead's rights and opens it. Its widgets go on the hospitality sector and the countries of the hotels, and the dashboard goes to the CTI team: a widget can look empty to someone with fewer markings ([step 4](/opencti/use/dashboards/share/)). The triage playbook :ee[] arrives stopped: the team lead replaces the values it refers to that the platform does not have, such as the label `hotel-sector` instead of the author's, tests it on their own data with a **Creator** filter, then starts it ([step 5](/opencti/use/automate/playbooks/create/)).
 
 ### Deploy and adapt in OpenAEV
 

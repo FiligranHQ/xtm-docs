@@ -7,6 +7,7 @@ personas: [ai-builder, admin]
 owner: docs-xtm-one
 last_reviewed: 2026-12-10
 edition: ee
+ee_adds: "You set the money, tokens, tool calls and time one agent run may use, and the run ends when it reaches any of them."
 migrated_from:
   - xtm-one:/usage/agent-budgets/
 ---

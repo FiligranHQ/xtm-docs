@@ -7,6 +7,7 @@ personas: [ai-builder]
 owner: docs-xtm-one
 last_reviewed: 2026-12-14
 edition: ee
+ee_adds: "Your agents follow your own written procedure for each kind of task, and load it only when a task calls for it."
 migrated_from:
   - xtm-one:/usage/resources/skills/
 ---

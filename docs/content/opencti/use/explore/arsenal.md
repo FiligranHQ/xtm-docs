@@ -63,7 +63,7 @@ A malware also has a **Score**, from 0 to 100, which your team or the source set
 A hotel chain found HarborGate backdoor on a booking server and asks whether Velvet Harbor is behind it. In :menu[Arsenal > Malware], open **HarborGate backdoor**: **Details** gives the types backdoor and remote-access-trojan, and **Is family** **Yes**. In **Knowledge**, **Last used by** shows Copper Lantern and Velvet Harbor, and **All threats (2)** lists both. **Analyses** shows one report on both, "HarborGate backdoor on booking servers". Answer: HarborGate is shared by two threats of the sector, so it does not attribute the intrusion on its own; look at the infrastructure and the techniques too.
 :::
 
-**AI Insights**, next to the tabs of a malware, rates its recent activity and forecasts how it may evolve. It requires the Enterprise Edition: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/).
+**AI Insights** :ee[], next to the tabs of a malware, rates its recent activity and forecasts how it may evolve: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/).
 
 ## Know a tool or a channel
 

@@ -8,8 +8,7 @@ products:
   - openaev
 personas: [admin, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
-edition: ee
+last_reviewed: 2026-12-30
 migrated_from:
   - xtm-one:/administration/intents/
 ---
@@ -30,7 +29,8 @@ An intent a platform declared and no agent is bound to shows **Unbound** in the 
 
 ## Before you start
 
-- XTM One runs the Enterprise Edition with AI switched on: **Intents** is an AI area.
+- AI is switched on. Every edition opens **Intents** and saves the bindings, so you can prepare them in the Community Edition, where its menu entry carries a lock.
+- The agents that answer a feature run only with a license :ee[].
 - The platform runs in its XTM One mode, `PLATFORM_MODE=xtm_one`, the default. Started in another mode, such as `copilot`, it routes no request through an intent: **Intents** is neither in the menu nor in the command palette (**Browse intents**), and `/intents` opens the home page.
 - Your account is an administrator, to set the bindings everyone follows.
 - The agent to bind is enabled, and company-managed or shared with at least one group. XTM One refuses a binding for everyone to a private agent, since it would reach the people of the connected module. See [Share agents and resources](/xtm-one/build/sharing/).
@@ -56,7 +56,7 @@ The agent now answers the feature in every module of that vertical, for the peop
 
 Some lists of the connected modules, which let the person choose an agent, only show the agents tagged with the module's name, `opencti` or `openaev`. Tag your agent to appear there.
 
-:::xtm-one[Bind an agent from the chat]
+:::xtm-one[Bind an agent from the chat :ee[]]
 The General Assistant, and any agent with the agent builder built-in tool, manages bindings too. Ask it "which intents is Velvet Harbor watcher bound to?" or "bind Velvet Harbor watcher to `cti.container_summary` for `cti`": it lists the agent's bindings with their vertical and priority, binds it, or removes a binding. It also says when no connected module can be offered the agent, because the agent is disabled or private. It acts as you, with the checks of this page: an administrator's binding applies to everyone, anyone else's is their own personal binding; a private agent is never bound for everyone, a locked binding is not overridden, and a **builtin** binding is neither changed nor removed. Each change is recorded in the audit logs.
 :::
 

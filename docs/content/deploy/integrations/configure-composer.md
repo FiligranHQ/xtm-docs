@@ -8,6 +8,7 @@ products:
   - openaev
 personas: [platform-engineer]
 edition: ee
+ee_adds: "One XTM Composer runs the integrations of OpenCTI and OpenAEV on your container engine, instead of a Compose file kept by hand."
 owner: docs-platform
 last_reviewed: 2026-11-27
 migrated_from:

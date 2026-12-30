@@ -135,7 +135,7 @@ An external red team replayed the Velvet Harbor attack against a hotel group in 
 
 ## Cover every new threat automatically
 
-With the Enterprise Edition, a [playbook](/opencti/use/automate/playbooks/) can create the coverage for you, so every new threat that matters to you is tested without anyone asking. Its coverage step takes the same settings as the form: **Coverage recurrence (every x)**, **Duration**, **Type affinity** and **Platform(s) affinity**, plus **Force manual coverage (prevent enrichment connectors from running)** to create the coverage without sending it to OpenAEV. A **Send for ingestion** step must follow it.
+A [playbook](/opencti/use/automate/playbooks/) :ee[] can create the coverage for you, so every new threat that matters to you is tested without anyone asking. Its coverage step takes the same settings as the form: **Coverage recurrence (every x)**, **Duration**, **Type affinity** and **Platform(s) affinity**, plus **Force manual coverage (prevent enrichment connectors from running)** to create the coverage without sending it to OpenAEV. A **Send for ingestion** step must follow it.
 
 :::example[Test every new Velvet Harbor report]
 The SOC wants a coverage for each new report about Velvet Harbor, tested every week on the Windows front desks. A team lead with **Manage Playbooks** builds a playbook with three components:

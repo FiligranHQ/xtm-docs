@@ -140,8 +140,8 @@ OpenCRQ keeps its figures current without a manual recompute: the background job
 
 To see the effect on one scenario at once, open it and run its simulation: [Build and price a risk scenario](/opencrq/use/quantify/risk-scenarios/).
 
-:::xtm-one[Change the settings with XTM One]
-XTM One agents read and update most settings of both pages, the threat relevance settings and the CRQ indicator settings, as the person who asks them: that person needs **Manage Security** in the tenant. Set **Assumed activity age (days)** and the phishing declaration (**People caught (%)**, **Campaign measured on**) on these pages. Ask Ariane, the assistant, needs the Enterprise Edition; an XTM One administrator can make the update tools wait for your approval before they run. See [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
+:::xtm-one[Change the settings with XTM One :ee[]]
+You change every setting by hand in both editions. With the Enterprise Edition of XTM One, its agents read and update most settings of both pages, the threat relevance settings and the CRQ indicator settings, as the person who asks them: that person needs **Manage Security** in the tenant. Set **Assumed activity age (days)** and the phishing declaration (**People caught (%)**, **Campaign measured on**) on these pages. Ask Ariane, the assistant, needs the Enterprise Edition; an XTM One administrator can make the update tools wait for your approval before they run. See [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/).
 :::
 
 ## What's next

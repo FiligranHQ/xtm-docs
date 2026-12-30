@@ -1,0 +1,23 @@
+title: Connectors bring intelligence into OpenCTI, the analyst reads the threats that target the sector, gets alerted, works a case, and OpenCTI publishes the indicators to the security tools
+lanes:
+  - label: Sources
+    tone: external
+    nodes:
+      - {id: sources, label: Your sources, icon: Boxes, note: "One connector each", href: /deploy/integrations/manual/}
+  - label: OpenCTI
+    tone: product
+    nodes:
+      - {id: sector, label: Your sector, icon: LogoOpenCTI, note: "Everything that targets it", href: /opencti/use/explore/entities/}
+      - {id: threat, label: Threat read, icon: Activity, note: "Victims, tools, techniques", href: /opencti/use/explore/threats/}
+      - {id: alert, label: Change alerted, icon: Clock, note: "Trigger or daily digest", href: /opencti/use/automate/notifications/}
+      - {id: case, label: Case worked, icon: ListChecks, note: "Evidence and tasks", href: /opencti/use/analyze/cases/}
+  - label: Your tools
+    tone: external
+    nodes:
+      - {id: tools, label: Indicators received, icon: ShieldCheck, note: "SIEM, EDR, firewall", href: /opencti/use/share/feeds/}
+edges:
+  - {from: sources, to: sector, label: intelligence}
+  - {from: sector, to: threat, label: targeted by}
+  - {from: threat, to: alert, label: watched}
+  - {from: alert, to: case, label: concerns you}
+  - {from: threat, to: tools, label: stream or feed}

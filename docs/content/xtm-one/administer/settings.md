@@ -42,7 +42,7 @@ Each tab and each of its sections has its own address, such as `/settings/usage/
 
 Every change made in Settings is recorded in :menu[Administration > Audit logs].
 
-## Provision accounts from Microsoft Entra
+## Provision accounts from Microsoft Entra :ee[]
 
 With SCIM provisioning, Microsoft Entra ID manages the XTM One accounts for you: it creates the account of each person you assign to the application, keeps their name, title and department current, adds them to groups, and deactivates the account when they leave. People still sign in through single sign-on: an account SCIM creates has no password, and it is a user account, never an administrator.
 
@@ -311,7 +311,7 @@ Shortening a retention, or giving days to a category kept **Never**, deletes fil
 
 ::screenshot{id=xtm-one-administer-settings-storage alt="The Storage & retention section of Settings > Usage and quotas: six categories of stored files, from Agent working files to Check pictures. Agent working files and Agent deliverables are kept 60 days after the last use, Check pictures 7 days after creation, the other three Never; each row gives its files and their size."}
 
-:::xtm-one[Ask what fills the storage, and purge it, from the chat]
+:::xtm-one[Ask what fills the storage, and purge it, from the chat :ee[]]
 The built-in tool suite **Platform Insights** lets an administrator's agent read what fills the object store, beyond the categories of this table. Ask "what fills the storage of the platform?": the agent starts a storage report, which a worker runs in the background, then reads its figures. They give the bytes and objects per category, such as the files of chat uploads, per working folder, and what no file accounts for, with its largest folders and objects. A report is kept one day.
 
 The same suite applies the retention now, without waiting for the sweeps: ask "purge the working storage older than 7 days". It deletes the check pictures, the media of recordings and AI shots no video uses, the figure stills of the video editor, the render and narration caches of Video Studio and the keyframes of its recordings, older than the days you give, and never anything younger than an hour. A file that a video, a presentation, a report or an open work item still uses is never deleted. The agent counts first, by default. A purge runs in the background while the agent reads its progress, unless it covers one category and at most 1,000 items.

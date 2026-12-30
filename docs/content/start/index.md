@@ -14,10 +14,12 @@ XTM One is at the center of the XTM platform. Its AI agents work across the modu
 
 The loop works like this: threats tracked in OpenCTI become scenarios in OpenAEV, simulation results update security coverage in OpenCTI, OpenCRQ turns both into the loss each risk can cause, and XTM One agents read, summarize and act at each step, under the governance you define.
 
+The agents need a license. Without one, OpenCTI, OpenAEV and OpenCRQ do their work with your team at each step, and XTM One signs people in, connects the modules and holds the cases your team works: see [the two editions side by side](/start/editions/).
+
 ## Choose your path
 
 :::cards
-  ::card[Agents, flows and governance, on their own and inside each module.]{icon=LogoXTMOne title="Put AI agents to work" href="/xtm-one/"}
+  ::card[Agents, flows and governance, on their own and inside each module.]{icon=LogoXTMOne title="Put AI agents to work :ee[]" href="/xtm-one/"}
   ::card[Explore, enrich and automate intelligence in OpenCTI.]{icon=LogoOpenCTI title="Work with threat intelligence" href="/opencti/"}
   ::card[Build scenarios and run simulations in OpenAEV.]{icon=LogoOpenAEV title="Validate your defenses" href="/openaev/"}
   ::card[Price each risk in money and fund what removes the most loss.]{icon=LogoOpenCRQ title="Quantify cyber risk" href="/opencrq/"}

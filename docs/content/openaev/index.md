@@ -108,7 +108,7 @@ A [chained scenario](/openaev/use/attack-chaining/) does not follow a fixed time
 :::
 ::::
 
-:::xtm-one[AI agents in OpenAEV]
+:::xtm-one[AI agents in OpenAEV :ee[]]
 **Ask Ariane** in the top bar answers questions on your scenarios and results. XTM One agents also generate the commands of an action from a technique, the detection rule that would have caught it, a phishing landing page from a brand, and drive autonomous attacks. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 

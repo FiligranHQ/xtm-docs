@@ -6,6 +6,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "Threats that match your priority are flagged and scored as their relationships arrive, instead of a search you run again."
 personas: [cti-lead, cti-analyst, risk-manager]
 owner: docs-opencti
 last_reviewed: 2026-11-01

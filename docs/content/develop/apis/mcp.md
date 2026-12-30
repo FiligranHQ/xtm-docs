@@ -26,9 +26,9 @@ Every endpoint is on the address of XTM One, such as `https://xtm-one.example.co
 | `/mcp/opencti` | OpenCTI (via XTM One) | OpenCTI knowledge: entities, observables, indicators, relationships, containers, notes, labels, markings | An OpenCTI is registered with XTM One | Community |
 | `/mcp/openaev` | OpenAEV (via XTM One) | OpenAEV scenarios, simulations, injects, payloads, atomic tests, expectations, findings, assets, content | An OpenAEV is registered | Community |
 | `/mcp/opencrq` | OpenCRQ (via XTM One) | OpenCRQ frameworks, controls, assessments, risk scenarios, prices, assets, findings, threats, treatment plans | An OpenCRQ is registered | Community |
-| `/mcp/user` | | The agents the user selected in their profile, or every agent they can see; one tool per agent | AI is on | Enterprise |
-| `/mcp/global` | | The agents an administrator exposes in :menu[Administration > Settings > Integrations > MCP Endpoint]; one tool per agent | AI is on | Enterprise |
-| `/mcp/xtm` | | XTM One itself: agents, assignments, runs and their traces, knowledge bases, prompts, skills, custom tools, integrations, MCP servers, variables | An administrator turns it on | Enterprise |
+| `/mcp/user` | | The agents the user selected in their profile, or every agent they can see; one tool per agent | AI is on | :ee[] |
+| `/mcp/global` | | The agents an administrator exposes in :menu[Administration > Settings > Integrations > MCP Endpoint]; one tool per agent | AI is on | :ee[] |
+| `/mcp/xtm` | | XTM One itself: agents, assignments, runs and their traces, knowledge bases, prompts, skills, custom tools, integrations, MCP servers, variables | An administrator turns it on | :ee[] |
 
 The server name carries the platform name of your branding in place of XTM One. The three module servers, the platform MCP servers, call the APIs of the modules and no language model. A module registered under its former identifier, `openbas` for OpenAEV or `opengrc` for OpenCRQ, is served at `/mcp/openaev` and `/mcp/opencrq` all the same.
 

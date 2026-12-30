@@ -29,7 +29,7 @@ At the end of this path, you have walked the whole continuous threat exposure ma
 ## What you need
 
 - **XTM One** in XTM One mode, with the CTEM menu, and **OpenCTI**, **OpenAEV** and **OpenCRQ** registered with it. See [Connect the modules to each other](/deploy/configure/connect-modules/).
-- The Enterprise Edition with AI switched on for the CTEM loop fleet and the Value page. Signals, the gate and the cases work without AI.
+- The Enterprise Edition with AI switched on for the stages with its badge: the CTEM loop fleet, your own agents and the Value page. Without it, XTM One still records the signals, gates them and opens the cases, and your team works each case itself.
 - Each journey below names what it needs in its own **What you need**.
 
 ## The stages, in order
@@ -68,19 +68,19 @@ The story of every journey is the same organization, Grand Meridian Hotels, a ho
 
 **What it achieves**: one case per fix, ranked by priority, each with its deadline, the signals that opened it, where it lands and why it is urgent, and the vulnerability one click away in OpenCTI. **Who acts**: the SOC manager. **Open**: [Follow one exposure as a case, from its signal to its fix, in XTM One](/workflows/ctem-case/).
 
-### 9. Fleet setup
+### 9. Fleet setup :ee[]
 
 **What it achieves**: the cases get a team. The CTEM loop fleet is a team of specialist agents led by an orchestrator; the guided setup reads the organization context and the modules, binds the security stack you already run, keeps the gates, and switches the automations on in one confirmation. **Who acts**: the administrator. **Open**: [Set up the CTEM loop fleet and switch it on, in XTM One](/workflows/ctem-fleet-setup/).
 
-### 10. First decisions
+### 10. First decisions :ee[]
 
 **What it achieves**: the fleet works the board on its own, and every step that writes outside XTM One or closes a case waits for a person, as one decision with its evidence, its options and the recommended one. A vulnerability the inventory already proves goes to a ticket; a threat case asks for the one fact it cannot read; a name match closes as not relevant. **Who acts**: the SOC manager answers. **Open**: [Answer the first decisions of the CTEM loop fleet, in XTM One](/workflows/ctem-first-decisions/).
 
-### 11. Threat validation and re-test
+### 11. Threat validation and re-test :ee[]
 
 **What it achieves**: proof. A threat is not proven by the inventory, so the fleet drafts the threat package in OpenCTI, OpenAEV builds and runs a safe scenario on the machines a person chooses, the result flows back to the case and to OpenCRQ as evidence on the control, a detection fix is approved with its rollback, and only a passing re-test closes the case. **Who acts**: the SOC manager decides; the SOC analyst reviews the package and the scenario. **Open**: [Prove a threat against your defenses with the CTEM fleet](/workflows/ctem-threat-validation/).
 
-### 12. Autonomy
+### 12. Autonomy :ee[]
 
 **What it achieves**: gates are where trust starts, not where they have to stay. Lowering the fleet's human approval one notch, to **Medium**, lets the low-impact steps run alone, recorded as validated by policy, while launching a test, choosing or mobilizing a fix, changing production and accepting a risk still wait. **Who acts**: whoever manages the fleet lowers the level; only an administrator raises it. **Open**: [Let the low-impact steps of the CTEM loop fleet run alone, in XTM One](/workflows/ctem-autonomy-medium/).
 
@@ -88,11 +88,11 @@ The story of every journey is the same organization, Grand Meridian Hotels, a ho
 
 **What it achieves**: beyond software flaws, the attack surface drifts and assets age. A host no earlier pass saw and an asset its source no longer sees become cases of their own, with an owner, a deadline and a fix that waits for a person. **Who acts**: the SOC manager. **Open**: [Turn attack-surface drift and stale assets into cases, in XTM One](/workflows/ctem-surface-cases/).
 
-### 14. Your own program
+### 14. Your own program :ee[]
 
 **What it achieves**: agents of your own watch the loop next to the built-in fleet. Each wakes on a CTEM signal, a case event or a schedule, and an agent asked for in one plain sentence is live with its trigger and its instructions. **Who acts**: the SOC manager or the administrator. **Open**: [Build your own CTEM program with an agent, in XTM One](/workflows/ctem-own-program/).
 
-### 15. Measure the value
+### 15. Measure the value :ee[]
 
 **What it achieves**: each piece of work an agent finishes counts as a unit of work against the time a person would spend on it, each fleet's return is read run by run, and the Value page compares every agent and fleet. **Who acts**: the administrator tunes the defaults; the executive reads the result. **Open**: [Measure how efficient your CTEM agents and fleets are, in XTM One](/workflows/ctem-measure-value/).
 
@@ -111,6 +111,8 @@ Walked end to end, the workflow gives five proofs, on one platform:
 Each step opens the journey of a stage; the first one starts the path, and every journey of it then shows where you are.
 
 ::journey-steps
+
+::try-enterprise[A fleet of agents works each case from its signal to its tested fix, asks you before each step you want to decide, and shows what its work is worth.]
 
 ## Where to go next
 

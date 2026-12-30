@@ -106,6 +106,8 @@ Grand Meridian Hotels runs OpenCTI in Enterprise Edition. Marc Dupuis installs X
   After the restart, **Agentic capacity** shows the license's figures, and the card's **Source** reads **Environment variable**.
 :::
 
+::try-enterprise[Put agents on the exposures you already follow: they read the signals, work the cases and brief you, and you keep the decisions.]
+
 ## What's next
 
 - [Run XTM One with AI switched off](/xtm-one/administer/running-without-ai/)

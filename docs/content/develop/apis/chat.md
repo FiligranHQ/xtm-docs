@@ -8,6 +8,7 @@ personas: [developer, platform-engineer]
 owner: docs-xtm-one
 last_reviewed: 2026-11-12
 edition: ee
+ee_adds: "Your code sends a question to an XTM One agent and streams its answer, with the rights of the person who asks."
 no_screenshot: "This page describes HTTP routes and the server-sent events they stream: the chat screen that uses them is described on the chat page."
 migrated_from:
   - xtm-one:/usage/chat-api/

@@ -23,7 +23,7 @@ This page sets up XTM Composer for development. You build it from source and run
 - Rust, through [rustup](https://rustup.rs). The crate uses the 2024 edition, so it needs Rust 1.85 or later. The CI tests with the current stable toolchain, and the release image builds with Rust 1.96.0.
 - Git, OpenSSL to generate the key, and Docker or Podman to run the connectors.
 - An OpenCTI running from source, as [Build and run from source](/develop/contribute/build-from-source/) describes, and the admin token of its `development.json`.
-- To deploy connectors from the OpenCTI catalog, an Enterprise Edition license on that platform: without it, the catalog is read-only.
+- To deploy connectors from the OpenCTI catalog :ee[], a license on that platform: without it, the catalog is read-only.
 - For the FIPS 140-3 build only (`--features fips`): Go, CMake, Perl, clang and the Linux headers, which the AWS-LC FIPS module needs to build.
 
 ## Find your way in the code

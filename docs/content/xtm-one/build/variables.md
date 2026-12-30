@@ -7,6 +7,7 @@ personas: [ai-builder, admin]
 owner: docs-xtm-one
 last_reviewed: 2026-12-14
 edition: ee
+ee_adds: "You change an address or rotate a key in one place, and every agent that refers to it follows."
 migrated_from:
   - xtm-one:/usage/resources/variables/
 ---

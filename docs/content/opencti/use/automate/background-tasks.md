@@ -57,8 +57,8 @@ Notifications have their own bulk actions: marking many alerts as read, unread o
    - send the objects to an **Enrichment** connector, or to **Indicators/observables generation**;
    - **Rule rescan** the objects so that inference rules run on them again;
    - **Add in container** or **Remove from the container**;
-   - **Share with organizations** or **Unshare with organizations** (Enterprise Edition);
-   - **Enroll in playbook**;
+   - **Share with organizations** or **Unshare with organizations** :ee[];
+   - **Enroll in playbook** :ee[];
    - **Merge** the selected entities into one;
    - delete the objects.
 4. Fill the action's form. With **Update**, click the **+** button under the first step to chain several changes in one task.

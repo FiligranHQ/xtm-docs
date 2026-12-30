@@ -6,6 +6,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "You send a finished document to a whole list from the report itself, in blind copy and logged, instead of downloading it and writing the email yourself."
 personas: [cti-analyst, admin]
 owner: docs-opencti
 last_reviewed: 2026-11-01

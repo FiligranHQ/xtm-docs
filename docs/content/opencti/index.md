@@ -92,7 +92,7 @@ A playbook processes intelligence as it arrives: it filters, enriches and change
 :::
 ::::
 
-:::xtm-one[AI agents in your playbooks]
+:::xtm-one[AI agents in your playbooks :ee[]]
 A playbook can hand a step that filters cannot express, such as reading a report's description, to an XTM One AI agent: the **Transform with AI agent** component returns the bundle, changed or not, and the playbook carries on. See [Create a playbook](/opencti/use/automate/playbooks/create/).
 :::
 

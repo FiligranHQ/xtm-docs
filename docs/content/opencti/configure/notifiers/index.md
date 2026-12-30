@@ -18,7 +18,7 @@ A notifier is the channel a notification goes through: the notification center o
 Two notifiers are built in and cannot be changed: **User interface**, which writes to the notification center, and **Default mailer**, which sends the standard OpenCTI email. Everything else is a custom notifier.
 
 :::only{opencti=">=7.261117"}
-A third built-in notifier, **Ingestion health default mailer**, sends ingestion health activity events to the recipient's email address. It cannot be changed either.
+A third built-in notifier, **Ingestion health default mailer**, sends ingestion health activity events to the recipient's email address. It cannot be changed either. The platform records these events with the Enterprise Edition only.
 :::
 
 ## Before you start

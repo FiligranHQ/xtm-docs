@@ -6,6 +6,7 @@ doc_type: reference
 products:
   - opencti
 edition: ee
+ee_adds: "Logins, administration changes and refused actions are listed on one screen, to filter and export, next to the history of knowledge."
 personas: [admin, auditor, soc-manager]
 owner: docs-opencti
 last_reviewed: 2026-11-01

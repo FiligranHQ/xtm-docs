@@ -75,8 +75,8 @@ Most lists of OpenAEV, such as the scenarios, the simulations or the assets, hav
 
 Your browser remembers the filters, the search and the sort of most lists, so you find them again when you come back, on the first page. They also go into the address of the page, in its `query` parameter: copy the address to share the filtered list with a colleague who has access to the same tenant.
 
-:::xtm-one[AI at each step]
-When OpenAEV is registered with XTM One and runs the Enterprise Edition, AI agents help at several steps. In the **Scenario assistant** of a time-based scenario, **Suggest TTPs with XTM One** reads a threat report, pasted or as .txt or .pdf files, and selects its techniques on the matrix; the assistant then generates the injects from them. **Generate with AI** designs a chained scenario from an objective, and **Ask Ariane** in the top bar answers questions on your results and turns them into a report or a deck. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
+:::xtm-one[AI at each step :ee[]]
+When OpenAEV is registered with XTM One, AI agents help at several steps. In the **Scenario assistant** of a time-based scenario, **Suggest TTPs with XTM One** reads a threat report, pasted or as .txt or .pdf files, and selects its techniques on the matrix; the assistant then generates the injects from them. **Generate with AI** designs a chained scenario from an objective, and **Ask Ariane** in the top bar answers questions on your results and turns them into a report or a deck. See [XTM One in OpenAEV](/xtm-one/use/in-openaev/).
 :::
 
 ## What's next

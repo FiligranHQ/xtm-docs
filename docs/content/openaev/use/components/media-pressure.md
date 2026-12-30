@@ -44,8 +44,8 @@ An article belongs to the scenario or the simulation it is written in, and only 
 
 The article appears in the list with its **Name**, **Author**, **Channel** and **Status**. **Not used in the context** means no inject publishes it yet. Click the eye icon, **Preview**, to see the channel's page as the players will.
 
-:::xtm-one[Draft the article with AI]
-With XTM One connected and the Enterprise Edition, **Ask AI** beside **Content** offers **Generate an article**. Describe the article in **Input (describe what you want)**, choose a tone, the **Author**, the **Number of paragraphs**, and add **Context**, such as the timeline of your scenario. The same menu fixes the spelling, shortens, lengthens or summarizes a draft. Read every word before the exercise: the players will.
+:::xtm-one[Draft the article with AI :ee[]]
+With XTM One connected, **Ask AI** beside **Content** offers **Generate an article**. Describe the article in **Input (describe what you want)**, choose a tone, the **Author**, the **Number of paragraphs**, and add **Context**, such as the timeline of your scenario. The same menu fixes the spelling, shortens, lengthens or summarizes a draft. Read every word before the exercise: the players will.
 :::
 
 ::screenshot{id=openaev-media-pressure-articles alt="The Media pressure tab of the Scenario configuration of Velvet Harbor crisis night: the article Guest records of Grand Meridian Hotels offered on a criminal forum, by the Investigations desk on Hotel Business Daily, not used yet by an inject."}

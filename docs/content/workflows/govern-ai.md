@@ -48,17 +48,17 @@ The story is the one of the step pages: in April 2026, after Velvet Harbor's fak
 
 XTM One went into Enterprise Edition as soon as Grand Meridian's OpenCTI, in Enterprise Edition, registered, under the included allowance of 3,000 agentic executions a year, shared by the whole deployment, with no daily or monthly ceiling. After a month, :menu[Administration > Settings > Usage and quotas > Quotas] showed a third of it spent, mostly by the SOC: Hélène installed an XTM One license with OpenAEV and OpenCRQ as **Sub-Licenses**, and Marc keeps it in `ENTERPRISE_LICENSE`, on the platform and the worker. See [Know what your edition brings](/xtm-one/administer/editions/).
 
-### Let only your people in, each with their team
+### Let only your people in, each with their team :ee[]
 
-Single sign-on requires the Enterprise Edition, which the registered OpenCTI already gives. Hélène connects Microsoft Entra ID through OpenID Connect, with **Allowed email domains** set to `grand-meridian.example`, **Automatically admin users** off, and **Local Authentication** kept on for the bootstrap account. A contractor outside the domain is refused. Marc bounds the sessions to a day, with 30 minutes of idle time. See [Sign in with your identity provider](/xtm-one/administer/sso/).
+Without the Enterprise Edition, everyone signs in with a password. Here, the registered OpenCTI already gives XTM One that edition. Hélène connects Microsoft Entra ID through OpenID Connect, with **Allowed email domains** set to `grand-meridian.example`, **Automatically admin users** off, and **Local Authentication** kept on for the bootstrap account. A contractor outside the domain is refused. Marc bounds the sessions to a day, with 30 minutes of idle time. See [Sign in with your identity provider](/xtm-one/administer/sso/).
 
 In XTM One, sharing decides what a person reaches, and the roles of the **Roles** tab of :menu[Administration > Users and groups] decide what the members of each group may create: agents, fleets, automations, integrations and tools, knowledge bases, shares, chats and API keys. Every account joins the built-in group `All users` at its creation, and that group carries the built-in **Default** role: every capability to create, and the reading of CTEM signals and cases, never the decision on a CTEM case. The role of `All users` counts only when no other group of the person gives a role of the same kind, one with capabilities to create or one with CTEM capabilities, so a narrower role you give a group is never widened by it. Hélène creates the groups **CTI team**, **SOC** and **Crisis cell**, makes Julien Bernard, the SOC manager, a manager of **SOC** so he follows its AI costs, and keeps **Crisis briefer** company-managed with **Restrict access** on **Crisis cell**. See [Give access with groups](/xtm-one/concepts/access/).
 
-### Make risky tools wait for a person
+### Make risky tools wait for a person :ee[]
 
 No agent asks before running its tools until whoever manages it sets it to **Ask**, or you turn on **Every agent asks by default**. Sophie sets **Night shift triage** to **Ask**; in :menu[Administration > Settings > Access and security > Tool approvals], Hélène checks that the reads of OpenCTI and OpenAEV run without asking while the creation of a Jira ticket asks first, and makes `code_interpreter` ask too. At 02:40, Paul approves in :menu[Work > Operations] the ticket the agent proposes; its OpenCTI searches never stopped. **Approval for connected platforms** decides, for each registered module, whether its tools that change data ask. See [Approve what agents do](/xtm-one/administer/ai-governance/).
 
-### Screen what reaches the agents
+### Screen what reaches the agents :ee[]
 
 Some OpenCTI reports quote the fake booking request word for word: a text written to manipulate its reader, which **Velvet Harbor watcher** reads. Hélène connects **Nova Prompt Safety**, company-managed, keeps the community rules on **Log** for a week, then switches to **Block** those whose matches were all attacks, and screens the results of the web fetch tool. Each match is a `security_alert` entry in **Audit logs**. See [Protect agents from prompt injection](/xtm-one/administer/prompt-safety/).
 

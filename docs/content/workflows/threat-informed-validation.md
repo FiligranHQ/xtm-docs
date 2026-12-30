@@ -64,7 +64,7 @@ The first simulation starts 2 minutes after the scenario is created, then every 
 
 ### Price the gap and tell the CISO
 
-Every hour, OpenCRQ reads the finished simulations: the Web Protocols result becomes a finding on the front-desk workstations, and the risk scenario Data Breach on Guest Records is priced again, the controls lowered on the techniques they did not stop ([step 8](/opencrq/use/sources/openaev/)). On the coverage or on the simulation, **Ask Ariane** answers "Summarize for the CISO how our front desks stand against Velvet Harbor, what is still missing, and what it costs" ([step 9](/xtm-one/use/in-openaev/)).
+Every hour, OpenCRQ reads the finished simulations: the Web Protocols result becomes a finding on the front-desk workstations, and the risk scenario Data Breach on Guest Records is priced again, the controls lowered on the techniques they did not stop ([step 8](/opencrq/use/sources/openaev/)). On the coverage or on the simulation, **Ask Ariane** :ee[] answers "Summarize for the CISO how our front desks stand against Velvet Harbor, what is still missing, and what it costs" ([step 9](/xtm-one/use/in-openaev/)).
 
 When the SOC blocks the command and control traffic, the next weekly simulation prevents Web Protocols: OpenCRQ dismisses the finding as **Not exposed**, prevented by the EDR in that simulation, and the scenario is priced again. Nobody restarts the journey: it runs until the **Duration** of the coverage ends.
 

@@ -56,6 +56,8 @@ Each step opens its page; the first one starts the journey, and every page of it
 
 ::journey-steps
 
+::try-enterprise[The fleet closes the cases that are not relevant on its own, and keeps asking you before anything it writes outside XTM One.]
+
 ## Where to go next
 
 - **In [CTEM end to end on XTM One](/workflows/ctem-end-to-end/)**, stage 12 of 15: previous, [threat validation and re-test](/workflows/ctem-threat-validation/); next, [surface cases](/workflows/ctem-surface-cases/).

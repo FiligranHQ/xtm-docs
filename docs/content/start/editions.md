@@ -1,6 +1,6 @@
 ---
 title: Editions and licensing
-description: What the Community and Enterprise Editions of the XTM modules include, how a Filigran license turns the Enterprise Edition on, and what happens when it expires.
+description: What the Community and Enterprise Editions of OpenCTI, OpenAEV, OpenCRQ and XTM One include, how a Filigran license turns the Enterprise Edition on, and what happens when it expires.
 doc_type: explanation
 products:
   - opencti
@@ -16,9 +16,22 @@ migrated_from:
   - openaev:/administration/enterprise/
 ---
 
-OpenCTI, OpenAEV and OpenCRQ each come in two editions. The Community Edition is free and open source. The Enterprise Edition adds features for organizations with demanding needs: automation, data segregation, single sign-on, audit, AI. Both editions are the same software and the same container images: a Filigran license turns the Enterprise Edition on, and nothing needs to be reinstalled. OpenCTI and OpenAEV take a license key from Filigran; OpenCRQ takes its license from XTM One only. When the license ends, the platform falls back to the Community Edition and keeps all its data. This page explains what each edition contains, how a license is applied, and what happens when it expires.
+OpenCTI, OpenAEV, OpenCRQ and XTM One each come in two editions. The Community Edition is free and open source. The Enterprise Edition adds the AI agents and what an organization needs to run at scale: automation, data segregation, single sign-on, audit. Both editions are the same software and the same container images: a Filigran license turns the Enterprise Edition on, and nothing needs to be reinstalled. One Filigran license, installed in XTM One, can cover the four modules. OpenCTI and OpenAEV also take a license of their own; OpenCRQ takes its license from XTM One only. When the license ends, the platform falls back to the Community Edition and keeps all its data. This page explains what each edition contains, how a license is applied, and what happens when it expires.
+
+::try-enterprise[See the difference on your own data: agents that work your cases, playbooks that sort new intelligence, tests through the EDR you already have. The trial is free, for one month.]
 
 ::diagram{id=start-editions-license}
+
+## The two editions side by side
+
+| Module | Community Edition | The Enterprise Edition adds |
+| --- | --- | --- |
+| **OpenCTI** | The knowledge graph, connectors you run yourself, investigations, cases, drafts, dashboards, live streams and feeds | [Playbooks](/opencti/use/automate/playbooks/) that work on new knowledge as it arrives, [priority intelligence requirements](/opencti/use/analyze/pir/) that score the threats that matter to you, segregation between organizations, finished documents sent by email, AI, single sign-on, the audit log |
+| **OpenAEV** | Scenarios, simulations and atomic tests through the OpenAEV agent, phishing and crisis exercises, findings, dashboards, collectors and injectors you run yourself | Tests through the [EDR you already have](/openaev/use/executors/), [chained and autonomous attacks](/openaev/use/attack-chaining/), scenarios and detection rules drafted by AI, several tenants, single sign-on, the audit log |
+| **OpenCRQ** | Risk scopes, risk scenarios priced in money, controls, treatment plans, dashboards, the imports from OpenCTI and OpenAEV, one tenant | [**Ask Ariane**](/xtm-one/use/in-opencrq/), which answers from your risk data, and [several tenants](/opencrq/administer/tenants/) |
+| **XTM One** | The exposure posture, the inventory, the signals, the scope gate and the cases of the CTEM loop, integrations, the MCP servers of the connected modules | [Agents](/xtm-one/build/agents/), the [chat](/xtm-one/use/chat/) and [fleets](/xtm-one/build/fleets/), including the CTEM loop fleet that works the cases with you, [the value of their work](/xtm-one/use/value/), single sign-on, SCIM provisioning |
+
+In OpenCTI and OpenAEV, the Enterprise Edition also deploys integrations from the catalog, with [XTM Composer](/deploy/integrations/composer/).
 
 ## One code base, two licenses
 
@@ -37,11 +50,11 @@ Filigran is the only provider of Enterprise Edition licenses.
 | --- | --- |
 | On-premises production use | An annual subscription, under a Filigran Enterprise agreement |
 | Filigran SaaS | Included, without anything to do |
-| Trying the Enterprise Edition | A free 30-day trial license, from the [Filigran trial page](https://filigran.io/enterprise-editions-trial/) |
+| Trying the Enterprise Edition | A free trial license, for one month, with **Start free trial** at the top of this page. Requested for XTM One, it covers the four modules |
 | Development, testing and research, such as building a connector or a partner integration | Free of charge, on request |
 | Charity organizations with NGO status | Free of charge, on request |
 
-To ask for any of them, [contact Filigran](https://filigran.io/contact/).
+To ask for any of the others, choose **Contact sales** at the top of this page.
 
 ## What the Enterprise Edition adds to OpenCTI
 
@@ -107,9 +120,21 @@ The Enterprise Edition of OpenCRQ adds two things, and nothing else needs it:
 - **Ask Ariane**, the assistant of the top bar, answered by an AI agent of XTM One: see [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/);
 - more than one tenant on one platform: see [Run several tenants in one platform](/opencrq/administer/tenants/).
 
-OpenCRQ takes its Enterprise Edition from XTM One only. No license can be entered in OpenCRQ, neither in its interface nor in its configuration. Each time OpenCRQ registers with XTM One, every 5 minutes, XTM One returns the Filigran license installed there. OpenCRQ verifies it against the Filigran certificate authority built into its image. The license must sub-license OpenCRQ globally, or name this instance. A Filigran license installed on the platform before 17 November 2026 keeps working until it expires.
+OpenCRQ takes its Enterprise Edition from XTM One only. To try it, request a trial license for XTM One: it covers OpenCRQ once OpenCRQ is registered. No license can be entered in OpenCRQ, neither in its interface nor in its configuration. Each time OpenCRQ registers with XTM One, every 5 minutes, XTM One returns the Filigran license installed there. OpenCRQ verifies it against the Filigran certificate authority built into its image. The license must sub-license OpenCRQ globally, or name this instance. A Filigran license installed on the platform before 17 November 2026 keeps working until it expires.
 
 The **Filigran license** card of :menu[Settings > Parameters] shows the edition, the **License type**, **License valid until** and the **Source**: **Distributed by XTM One**, or **Installed on this instance**. How OpenCRQ checks the license, and how long a grant lasts, is in [Configure OpenCRQ](/deploy/configure/opencrq/#the-edition).
+
+## What the Enterprise Edition adds to XTM One
+
+The Enterprise Edition licenses everything agentic in XTM One, and three administration features:
+
+- agents and their assignments, the chat, fleets, knowledge bases, skills, and the bots of messaging apps;
+- the exposure briefing and the AI assessment of each stage of the CTEM Command Center;
+- [single sign-on](/xtm-one/administer/sso/), SCIM provisioning and the login history.
+
+The CTEM loop shows the difference. In the Community Edition, XTM One records the signals, decides which ones matter and opens the cases, and your team works them. In the Enterprise Edition, the agents of the CTEM loop fleet also scope each case, recommend a fix and prepare the next step, and wait for your approval where you ask for it.
+
+XTM One is in Enterprise Edition as soon as a Filigran license is installed in it, or an OpenCTI or OpenAEV with its own Enterprise Edition license is registered. [What each edition of XTM One brings](/xtm-one/administer/editions/) compares the two editions area by area, and explains how to install the license.
 
 ## Apply a license to OpenCTI
 

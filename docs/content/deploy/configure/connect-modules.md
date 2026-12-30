@@ -45,7 +45,7 @@ This version of OpenCTI signs no short-lived token for XTM One. At each registra
 
 ## Register the platforms with XTM One
 
-Each platform registers itself with XTM One, then registers again every 5 minutes: the registration is also its heartbeat. Once a platform is registered, XTM One can work with its data. Its users get the XTM One assistant in its interface in the Enterprise Edition of the platform only: OpenCTI, OpenAEV and OpenCRQ all refuse it in the Community Edition. OpenCTI also refuses it until an administrator accepts the Filigran AI Terms: see [Govern AI on the platform](/xtm-one/use/in-opencti/#govern-ai-on-the-platform).
+Each platform registers itself with XTM One, then registers again every 5 minutes: the registration is also its heartbeat. Once a platform is registered, XTM One can work with its data. Its users then get the XTM One assistant in its interface :ee[]: OpenCTI, OpenAEV and OpenCRQ all refuse it in the Community Edition. OpenCTI also refuses it until an administrator accepts the Filigran AI Terms: see [Govern AI on the platform](/xtm-one/use/in-opencti/#govern-ai-on-the-platform).
 
 :::steps
 1. Generate the registration token and put it in `.env`. OpenCTI, OpenAEV, OpenCRQ, `xtm-one` and `xtm-one-worker` all read this one variable, so the value is the same everywhere.

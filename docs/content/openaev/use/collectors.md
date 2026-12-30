@@ -53,7 +53,7 @@ The **Expectations Expiration Manager** shows as a built-in integration of each 
 
 Collectors other than the two built-in ones are Python programs, published as `openaev/collector-*` images. Run one in either of two ways:
 
-- **With XTM Composer**, from :menu[Integrations], **Available** tab: open the collector, click **Deploy**, fill in its settings and start it. This requires an Enterprise Edition license, the **Manage tenant settings** capability and a running [XTM Composer](/deploy/integrations/composer/). XTM Composer then runs the container and shows its logs.
+- **With XTM Composer** :ee[], from :menu[Integrations], **Available** tab: open the collector, click **Deploy**, fill in its settings and start it. This requires the **Manage tenant settings** capability and a running [XTM Composer](/deploy/integrations/composer/). XTM Composer then runs the container and shows its logs.
 - **Yourself**, with Docker or Python, with `OPENAEV_URL`, `OPENAEV_TOKEN` and a `COLLECTOR_ID` of your own, plus the settings of the collector in its `README.md`: see [Run an integration without XTM Composer](/deploy/integrations/manual/). With several tenants, also set `OPENAEV_TENANT_ID`.
 
 A collector registers with the platform along with its icon, which the platform keeps in its file storage. The two built-in collectors register in each tenant as the platform starts, and in a new tenant when it is created. When the file storage refuses an icon, the platform logs `Failed to upload icon for collector` and registers the collector all the same, so neither the platform's start nor the collector fails on it.
@@ -80,8 +80,8 @@ Meridian EDR, the endpoint detection of Grand Meridian Hotels, is CrowdStrike Fa
 The validation engineer runs the Velvet Harbor simulation on the front-desk workstations. Its PowerShell (T1059.001) inject runs on `fd-paris-01` at 02:14, through the implant `oaev-implant-<inject>-agent-<agent>`. Falcon raises a detection on `fd-paris-01` whose parent process is that implant, and kills the process. The CrowdStrike collector matches it on its next run: `fd-paris-01` reads **Detected** and **Prevented**, with the Falcon alert as evidence. On `fd-paris-02`, where the policy only detects, it reads **Detected**, and **Not Prevented** once the prevention expectation expires 1 hour later: a gap the SOC closes in the Falcon prevention policy.
 :::
 
-:::xtm-one[Turn an undetected attack into a detection rule]
-When OpenAEV is connected to XTM One, with an Enterprise Edition license, an AI agent you pick drafts the detection rules of a CrowdStrike or Splunk security platform from a payload: its command or DNS host name, platforms and attack techniques. It gives the rule your SOC was missing when a collector found nothing. Other security platforms are not supported, and only command and DNS resolution payloads are offered. The XTM One collector also imports the AI agents of XTM One as targets, so simulations can test them. Connecting OpenAEV to XTM One is in [Connect the modules](/deploy/configure/connect-modules/).
+:::xtm-one[Turn an undetected attack into a detection rule :ee[]]
+When OpenAEV is connected to XTM One, an AI agent you pick drafts the detection rules of a CrowdStrike or Splunk security platform from a payload: its command or DNS host name, platforms and attack techniques. It gives the rule your SOC was missing when a collector found nothing. Other security platforms are not supported, and only command and DNS resolution payloads are offered. The XTM One collector also imports the AI agents of XTM One as targets, so simulations can test them. Connecting OpenAEV to XTM One is in [Connect the modules](/deploy/configure/connect-modules/).
 :::
 
 ## What's next

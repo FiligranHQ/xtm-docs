@@ -8,6 +8,7 @@ doc_type: how-to
 products:
   - opencti
 edition: ee
+ee_adds: "You see what each automated run did, step by step, with the data every step produced."
 personas: [cti-lead, cti-analyst, admin]
 owner: docs-opencti
 last_reviewed: 2026-11-01

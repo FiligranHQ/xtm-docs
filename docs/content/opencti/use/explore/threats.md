@@ -153,7 +153,7 @@ Sources name threats differently, and OpenCTI only recognizes a threat it alread
 
 ## Summarize a threat
 
-**AI Insights**, next to the tabs of a threat, rates its recent activity, digests the reports about it and forecasts how it may evolve. It requires the Enterprise Edition: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). Intrusion sets and campaigns also offer **Add Security coverage**, to test with a simulation whether your defenses detect the threat: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
+**AI Insights** :ee[], next to the tabs of a threat, rates its recent activity, digests the reports about it and forecasts how it may evolve: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). Intrusion sets and campaigns also offer **Add Security coverage**, to test with a simulation whether your defenses detect the threat: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
 
 ::::only{opencti=">=7.260811"}
 :::xtm-one[Summarize a threat with XTM One]

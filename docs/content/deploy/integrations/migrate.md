@@ -10,6 +10,7 @@ personas: [platform-engineer, admin]
 owner: docs-platform
 last_reviewed: 2026-10-31
 edition: ee
+ee_adds: "You start, stop and update the integrations you ran by hand, and read their logs, from the interface of the platform."
 migrated_from:
   - opencti:/deployment/integration-manager/migration/
 ---

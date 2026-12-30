@@ -99,14 +99,14 @@ The CSV file lists the hotel-sector indicators, such as `reservations-velvet.exa
 
 To export part of a container, such as the attack patterns and indicators of a report for a detection team, open its **Entities** tab, select the objects, and export them the same way.
 
-## Generate a finished intelligence document
+## Generate a finished intelligence document :ee[]
 
 :::only{opencti=">=7.260811"}
-In reports, groupings and cases, and in threat actors, intrusion sets, campaigns, malware, vulnerabilities and incidents, an Enterprise Edition platform can fill a fintel template with the entity's data and produce an HTML or PDF document.
+In reports, groupings and cases, and in threat actors, intrusion sets, campaigns, malware, vulnerabilities and incidents, OpenCTI can fill a fintel template with the entity's data and produce an HTML or PDF document.
 :::
 
 :::only{opencti="<7.260811"}
-In reports, groupings and cases, an Enterprise Edition platform can fill a fintel template with the container's data and produce an HTML or PDF document.
+In reports, groupings and cases, OpenCTI can fill a fintel template with the container's data and produce an HTML or PDF document.
 :::
 
 Your administrator sets the templates per entity type in [entity type customization](/opencti/configure/entities/), and their look in [Brand your PDF reports](/opencti/configure/fintel-designs/).
@@ -147,8 +147,8 @@ A PDF document whose content holds Japanese or Korean text is set in a Noto Sans
 A PDF document whose content holds Japanese or Korean text cannot be built when that content has italic text. Remove the italics in the HTML file before you export it to PDF.
 :::
 
-::::xtm-one[Write a report with AI]
-On reports, incident response cases and requests for information, the format step also offers **Ask AI (multiple formats supported)** when AI is enabled and configured on your platform. **Ask AI** requires the Enterprise Edition. It writes a text about the container in the tone, language and number of paragraphs you choose, as HTML, Markdown or plain text, and saves it as a new file or in the main content of the container.
+::::xtm-one[Write a report with AI :ee[]]
+On reports, incident response cases and requests for information, the format step also offers **Ask AI (multiple formats supported)** when AI is enabled and configured on your platform. It writes a text about the container in the tone, language and number of paragraphs you choose, as HTML, Markdown or plain text, and saves it as a new file or in the main content of the container.
 
 :::only{opencti=">=7.261223"}
 When XTM One is connected to your platform, an AI agent of XTM One writes the text, in HTML only.

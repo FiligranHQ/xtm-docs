@@ -27,9 +27,9 @@ At the end of this journey, two changes of your attack surface that no vulnerabi
 
 ## What you need
 
-- **XTM One** in the Enterprise Edition, with the CTEM menu, and an inventory fed by its sources: see [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
+- **XTM One**, in either edition, with the CTEM menu, and an inventory fed by its sources: see [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
 - **The outside lens** switched on in the exposure policy, with the owned domains and address ranges, and an attack surface provider: see [Business and exposure policy](/xtm-one/use/ctem-inventory/#business-and-exposure-policy).
-- **The CTEM loop fleet** set up and switched on, for the scoping and the recommendation: see [Set up the CTEM loop fleet and switch it on, in XTM One](/workflows/ctem-fleet-setup/).
+- **The CTEM loop fleet** set up and switched on, for the scoping and the recommendation: see [Set up the CTEM loop fleet and switch it on, in XTM One](/workflows/ctem-fleet-setup/). The fleet requires the Enterprise Edition with AI switched on. Without it, the signals still open their cases, and your team scopes them and chooses the fix.
 
 ## How it unfolds
 
@@ -51,7 +51,7 @@ A host the inventory declares by the time the signal is decided opens no case wh
 
 A case resolved as fixed, as not exposed or by its owner's answer stays resolved when a passive lookup, such as an internet scanner's, keeps listing the host's old ports. For 90 days by default after the proof that closed the case, its newest passing validation or else its close, such a sighting opens no case: the signal waits on the **Watchlist**, and the resolved case records it in its history. A case the sweep resolved as not relevant has no such hold. A new port, service or CVE, an active read showing the host open, or a sighting after those 90 days opens a case again.
 
-### The fleet scopes the drift and recommends
+### The fleet scopes the drift and recommends :ee[]
 
 The case opens as "Close the exposure of booking-staging.grandmeridian.example", with its priority and its deadline from the policy. Since the declared host still answers, the next case sweep renames it "Exposure of a declared host", with the host, its record and 22/tcp. The fleet scopes it: the host is a cloud server of the staging platform that none of the inventory's syncs declared. The outside pass only sighted 22/tcp, and a passive sighting proves nothing about the port today. The scoping stays unproven, with 22/tcp listed as unconfirmed. The case is affected only once an active check reads the port open. Its evidence then names the tool, the target, the port and the date. The fleet chooses the route: a one-off check on the validation gate, a scan already running on the host, or a ticket to its owner. Here the fleet asks for a one-off check, the SOC manager approves it, and the check reads SSH open on 22/tcp.
 

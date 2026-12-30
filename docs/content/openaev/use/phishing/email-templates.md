@@ -100,8 +100,8 @@ from 12 to 15 March. The rooming list and the payment guarantee are in our booki
 The **Preview** shows `EHS 2026 Delegate Services <delegates@ehs2026.example>` as the sender. Each front-desk person will get this email with their own link to the booking portal.
 :::
 
-:::xtm-one[Generate the lure with XTM One]
-With OpenAEV connected to XTM One and an Enterprise Edition license, **Email content** shows **Generate with AI**. Choose an AI agent and a preset, such as **Password reset lure**, **Shared document invite** or **Match a specific brand**, or give your own instructions: the agent writes the subject, the HTML body with its `{{phishing_url}}` link, and a text body. Existing content is refined, and nothing reaches the form until you accept it.
+:::xtm-one[Generate the lure with XTM One :ee[]]
+With OpenAEV connected to XTM One, **Email content** shows **Generate with AI**. Choose an AI agent and a preset, such as **Password reset lure**, **Shared document invite** or **Match a specific brand**, or give your own instructions: the agent writes the subject, the HTML body with its `{{phishing_url}}` link, and a text body. Existing content is refined, and nothing reaches the form until you accept it.
 :::
 
 ## What's next

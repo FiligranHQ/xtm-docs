@@ -7,6 +7,7 @@ personas: [ai-builder, developer, admin]
 owner: docs-xtm-one
 last_reviewed: 2026-12-20
 edition: ee
+ee_adds: "Your agents do more than write text: they run Python, generate files, browse, and call the functions you write."
 migrated_from:
   - xtm-one:/usage/resources/tools/
 ---
