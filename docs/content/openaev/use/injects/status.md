@@ -161,7 +161,8 @@ Once an inject is sent, OpenAEV waits for each targeted agent to report, or for 
 - each agent that did not report gets a **Timeout** trace: `Agent <user> did not respond within the 10 minutes threshold.`;
 - an inject sent to an injector without an agent, such as an Nmap scan of endpoints, has traced each endpoint it sent with `Sent to the injector`: each endpoint the injector did not report on gets a **Timeout** trace: `The inject did not complete within the 10 minutes threshold and was marked as timed out.`;
 - an inject with neither agents nor endpoints gets one **Timeout** trace, with the same message;
-- OpenAEV computes the status of the inject.
+- OpenAEV computes the status of the inject;
+- OpenAEV reads again the prevention and detection expectations of the inject that already failed. Those whose target provably never ran the payload close as untested instead: see [When a payload never ran on its target](/openaev/use/expectations/#when-a-payload-never-ran-on-its-target).
 
 ### A report that comes after the timeout
 

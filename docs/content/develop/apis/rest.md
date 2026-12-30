@@ -8,7 +8,7 @@ products:
   - xtm-one
 personas: [developer, platform-engineer]
 owner: docs-platform
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-30
 sidebar_position: 2
 migrated_from:
   - openaev:/reference/apis/rest-api/
@@ -53,6 +53,8 @@ curl -s "$OPENAEV_URL/api/exercises" \
   -H "Authorization: Bearer $OPENAEV_TOKEN" \
   -H "Content-Type: application/json" | jq '.[0] | {exercise_id, exercise_name, exercise_status}'
 ```
+
+This list leaves the scores of the simulations out: its `exercise_global_score` is always empty. `POST /api/exercises/search` returns them, one page at a time.
 
 Send no cookie from a script, only the `Authorization` header. A request that carries any cookie, even one a load balancer set, is checked like a browser request, and its `POST`, `PUT` and `DELETE` need the cross-site request forgery (CSRF) token the interface sends.
 
@@ -104,16 +106,24 @@ The scenario appears in the tenant's list, owned by the user of the token, ready
 
 | Code | Meaning |
 | --- | --- |
-| `400` | The input is invalid: a validation error lists the fields at fault, other errors carry a `message` |
+| `400` | The input is invalid: a validation error lists the fields at fault, other errors carry a `message`, such as an archive past the import limits |
 | `401` | No token, or an unknown one |
 | `403` | The user lacks the capability or the grant, or does not belong to the tenant. A request that adds an existing account to a tenant, or changes a platform administrator, needs a platform administrator: otherwise, a user or player created with the email of an account outside the tenant gets `This account can only be added to this tenant or changed by a platform administrator.` |
 | `404` | The resource does not exist, or the user cannot see it |
 | `409` | The change conflicts with the stored data, or another request holds a lock on the resource. A duplicate that OpenAEV checks itself, such as a team name already used, gets `400` |
-| `429` | The request went over a rate limit, or opened one live stream too many: wait the number of seconds `Retry-After` gives, then send it again |
+| `429` | The request went over a rate limit, opened one live stream too many, or sent an archive to import while every import slot was taken. Wait the number of seconds `Retry-After` gives, or a moment when it gives none, then send it again |
 
 OpenAEV limits the rate of requests by default. A request with a valid token counts for its user, on each endpoint apart: 300 a second per user and per endpoint (`openaev.ratelimit.authenticated-rps`). A request without a valid user, such as a sign-in, counts for its client IP address: 10 a second across `/api`, `/login`, `/csrf`, `/oauth2`, `/saml2`, `/actuator` and `/xtm` (`openaev.ratelimit.default-rps`). A refused request gets `429` with the headers `RateLimit-Limit` (the requests allowed a second), `RateLimit-Remaining` and `RateLimit-Reset`, and `Retry-After`, both in seconds. A script that loops over many items, such as a bulk import, waits for `Retry-After` on a `429` instead of failing. The administrator sets the limits, or turns them off with `openaev.ratelimit.enabled`: see the [openaev.ratelimit block](/reference/openaev/configuration/#openaev-ratelimit) of the configuration reference.
 
 OpenAEV also limits the live streams each user keeps open, `GET /api/stream` and `GET /api/tenants/{tenantId}/stream`: 50 on each OpenAEV node, across the user's tenants (`openaev.stream.max-per-principal`). Every open stream counts, even one that only receives pings. One stream more gets `429` with `Retry-After: 30`, without a body or the `RateLimit-*` headers. `openaev.ratelimit.enabled` does not turn this limit off. A script that follows the stream keeps one open for each tenant, closes it when it ends, and waits for `Retry-After` before it reconnects. See the [openaev.stream block](/reference/openaev/configuration/#openaev-stream) of the configuration reference.
+
+OpenAEV imports at most 2 uploaded ZIP archives at once on each node, whoever sends them (`openaev.import.archive.max-concurrent-imports`). The limit covers these endpoints, and their variants under `/api/tenants/{tenantId}`:
+
+- `POST /api/scenarios/import` and `POST /api/exercises/import`, for a scenario or a simulation.
+- `POST /api/scenarios/{scenarioId}/injects/import`, `POST /api/exercises/{simulationId}/injects/import` and `POST /api/atomic-testings/import`, for injects.
+- `POST /api/threat_arsenals/import`, for a payload or an action, and `POST /api/custom-dashboards/import`, for a dashboard.
+
+One upload more gets `429` at once, with `Too many archive imports are running (at most 2 at once). Try again in a moment.` in `message`, and no `Retry-After`. An archive past the size or entry limits gets `400`, whose `message` names the limit, and nothing is imported. A script that imports several archives sends them one after the other, and sends one again a few seconds after a `429`. See the [openaev.import block](/reference/openaev/configuration/#openaev-import) of the configuration reference.
 
 ## Call the XTM One API
 

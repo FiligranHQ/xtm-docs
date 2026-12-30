@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/usage/atomic/
 ---
 
-An atomic test runs one action, such as a PowerShell payload or a phishing email, on the targets you pick, and scores it alone: was it prevented, was it detected. It answers a precise question in minutes, without a scenario: does the new EDR rule block this technique, does this payload work before I add it to a scenario. Scheduled, it replays the same action every day or week, so you know when a defense stops working. To replay a whole attack, build a scenario instead: see [Build a scenario that replays an attack](/openaev/use/scenarios/build/).
+An atomic test runs one action, such as a PowerShell payload or a phishing email, on the targets you pick, and scores it alone: was it prevented, was it detected, was it logged. It answers a precise question in minutes, without a scenario: does the new EDR rule block this technique, does this payload work before I add it to a scenario. Scheduled, it replays the same action every day or week, so you know when a defense stops working. To replay a whole attack, build a scenario instead: see [Build a scenario that replays an attack](/openaev/use/scenarios/build/).
 
 ::diagram{id=openaev-atomic-testing-flow}
 
@@ -29,7 +29,7 @@ An atomic test runs one action, such as a PowerShell payload or a phishing email
 2. Find the action: filter on the left by **Domains**, **Platform**, kill chain phase or author, or search by name or MITRE ATT&CK ID. **Grid view** and **List view** switch the display.
 3. Click the action. A panel opens with its **Title**, filled with the action's name.
 4. Fill in the targets and the content: the endpoints or asset groups for an action on endpoints, the **Targeted teams** for an email, and the **Inject data** the action needs, such as a command argument. When the action signs in with an account or a cloud access, the panel adds a field to pick it among your :menu[Credentials]: see [Credentials are not targets](/openaev/use/targets/#credentials-are-not-targets).
-5. Under **Inject expectations**, keep the expectations to score, such as prevention and detection.
+5. Under **Inject expectations**, keep the expectations to score, such as prevention, detection and logging.
 6. Click **Create**. The atomic test opens.
 7. Click **Launch now**, then **Confirm** in the dialog. The action runs at once.
 
@@ -64,9 +64,21 @@ The agents no longer receive the jobs still waiting for them, and the test ends 
 
 ## Read the result
 
-The **Overview** tab scores the test like a simulation: a gauge per axis, and each target with its results. The test is done when every expectation is answered or has expired: 1 hour by default for detection and prevention, as [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires) explains. See [Read the results](/openaev/use/simulations/#read-the-results).
+The **Overview** tab scores the test like a simulation: a gauge per axis, and each target with its results. The test is done when every expectation is answered or has expired: 1 hour by default for detection, prevention and logging, as [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires) explains. See [Read the results](/openaev/use/simulations/#read-the-results).
 
-A prevention or a detection does not fail on a target where the payload never ran. When no security platform answered and the target received only errors that end its run, without a start, such as an agent that never picked up the job before the threshold, the expiration closes it as untested instead of **Not Prevented** or **Not Detected**: it gets no score, and its asset group counts only the tested endpoints. A payload that started and was then stopped, by the EDR for example, still fails when nothing answers.
+A **Logging** score shows when the test has logging expectations. Logging checks whether a security platform recorded the action on the endpoint, even without raising an alert: the score reads **Logged**, **Partially Logged** or **Not Logged**. A logging expectation needs a collector of your tenant able to answer it for the security platforms it expects. Without one, OpenAEV creates no logging expectation at all, while a prevention or a detection without a collector fails at once.
+
+A prevention or a detection does not fail on a target where the payload never ran, or ran too late to be seen. OpenAEV closes it as untested instead of **Not Prevented** or **Not Detected**: it gets no score, and its asset group counts only the tested endpoints. The payload never ran when no security platform reported it prevented or detected, and one of these holds:
+
+- The target received only errors that end its run, without a start, such as an agent that never picked up the job before the threshold.
+- An action that runs without an agent, such as a scan, stopped on a failed prerequisite on that target, without any success.
+- PowerShell refused the syntax of every command of the payload, so no line of it ran.
+
+A **Not Detected** or **Not Prevented** that a collector reported counts for nothing then: a collector answers without knowing whether the payload ran. When the proof comes after that answer, such as the error that ends the target's run or its timeout, OpenAEV takes the failure back and closes the expectation as untested. A result a user entered by hand is kept.
+
+The payload ran too late when it started on the target less than 20 minutes before the expectation expired, or in the second half of a window shorter than 40 minutes: the security platforms had no time to report it. With the default hour, when a payload starts more than 40 minutes after the launch and no security platform answered by the expiration, the expectation closes as untested, with the result `Untested: ran too late`.
+
+A payload that started in time and was then stopped, by the EDR for example, still fails when nothing answers.
 
 An atomic test waits a limited time for its agents to report, its execution threshold. The atomic test form has no field for it, unlike an inject of a scenario. The test follows the **Default execution threshold (minutes)** of its action's injector contract, when the contract sets one, else the platform's **Inject execution threshold**, 10 minutes by default. Past it, each agent that did not report gets a **Timeout** trace, and the test takes its final status. An action that runs without an agent, such as an Nmap scan of endpoints, traces each endpoint it sends to the injector with `Sent to the injector`: past the threshold, each endpoint the injector did not report on gets a **Timeout** trace of its own. When an external injector, such as Nmap, restarts while it runs the test, OpenAEV does not wait for the threshold: as soon as the restarted injector registers again, the test ends in **Error** with the trace `The injector <name> restarted at <time> while executing this inject: the execution was lost. Relaunch the inject.` To give a long action more time, such as an Nmap scan of a large network, run it as an inject of a scenario and set its **Execution threshold (minutes)**. See [Time limits](/openaev/use/injects/status/#time-limits).
 
@@ -77,6 +89,8 @@ The header of the test names who ran it, **Launched by**, next to the start date
 ::screenshot{id=openaev-atomic-testing-booking-db alt="The atomic test Booking database export on booking-db-01: Prevented and Detected by Meridian EDR, its status Error because the EDR killed the payload as it ran, with who launched it, its start and end dates and its duration."}
 
 The **Targets** pane lists what the action aimed at, one tab per kind: **Asset groups**, **Teams**, **Assets**, **Persons**, **Agents**, and **Manual targets**. Click a target to read its expectations in **Results by target**. An action that aims at no target, such as an HTTP request, has nothing to list per target: the **Targets** pane reads **This inject has no target. Its results are in the Execution details tab.** Read its traces there.
+
+In **Results by target**, the answer of a security platform that prevented, detected or logged the action gives the number of its alerts, in the **Alerts** column, or for a logging expectation, of its log events, in the **Log events** column. Click the number to read them: its tooltip reads **Show alerts** or **Show log events**. When the collector found more than it sent, the number ends with a plus sign, such as `25+`, and the list holds only what it sent. A target an injector reaches without an agent, such as an endpoint that Nmap or NetExec scans, shows its number and its list too.
 
 A network scan such as Nmap or Nuclei can aim at addresses typed by hand instead of assets: **Type of targets** set to **Manual**, and the IP addresses, subnets or hostnames in **Manual targets (comma-separated)**. The **Manual targets** tab lists each of them once, in the order typed. A manual target carries no expectation and no execution trace of its own, since the scan reports for all of them at once: read what it found in the **Findings** tab.
 
@@ -106,7 +120,7 @@ After the night of 9 January 2026, the SOC of Grand Meridian Hotels added a Meri
 | Action | **Velvet Harbor - booking attachment loader**, the PowerShell (T1059.001) action of the Threat Arsenal that replays the loader |
 | **Title** | `Velvet Harbor loader on the front desks` |
 | Asset groups | `Front desk workstations` |
-| **Inject expectations** | Prevention and detection |
+| **Inject expectations** | Prevention and detection: the rule blocks and alerts, so remove logging |
 | **Scheduling** | **Daily**, **Time** 03:00, from 15 January 2026 |
 
 The first run reads **Prevention** 100 and **Detection** 100. On the morning a Meridian EDR update reverts the rule, the **Overview** shows **Not Prevented** on the workstations it reached, and the SOC knows before an attacker does.

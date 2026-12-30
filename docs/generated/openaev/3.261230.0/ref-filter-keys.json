@@ -1,8 +1,8 @@
 {
   "name": "filter-keys",
-  "version": "3.261221.0",
-  "source": "OpenAEV-Platform/openaev@be8a34b (openaev-model/src/main/java/io/openaev/database/model, openaev-model/src/main/java/io/openaev/engine/model, @Queryable)",
-  "intro": "The 445 filter keys OpenAEV 3.261221.0 accepts: in the filter menus of its lists and in the `filterGroup` of its search endpoints (one section per object), and in the filters of the dashboard widgets (one section per kind of document). A filter is `{\"key\", \"operator\", \"mode\", \"values\"}`; the 14 operators are `eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`. **Operators** lists those the interface offers for the key; **Also** says whether the key sorts a list (sort) and whether `textSearch` searches it (text search). [Filters](/develop/apis/filters/#openaev-filters) explains the format.",
+  "version": "3.261230.0",
+  "source": "OpenAEV-Platform/openaev@cd75802 (openaev-model/src/main/java/io/openaev/database/model, openaev-model/src/main/java/io/openaev/engine/model, @Queryable)",
+  "intro": "The 447 filter keys OpenAEV 3.261230.0 accepts: in the filter menus of its lists and in the `filterGroup` of its search endpoints (one section per object), and in the filters of the dashboard widgets (one section per kind of document). A filter is `{\"key\", \"operator\", \"mode\", \"values\"}`; the 14 operators are `eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, `gt`, `gte`, `lt`, `lte`, `empty`, `not_empty`. **Operators** lists those the interface offers for the key; **Also** says whether the key sorts a list (sort) and whether `textSearch` searches it (text search). [Filters](/develop/apis/filters/#openaev-filters) explains the format.",
   "filter": "Filter keys, objects, values",
   "sections": [
     {
@@ -538,6 +538,29 @@
             "Tags",
             "Values the platform lists",
             "`contains`, `not_contains`, `empty`, `not_empty`",
+            "sort, text search"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Attack pattern",
+      "text": "Schema: `POST /api/schemas/AttackPattern?filterableOnly=true`.",
+      "columns": [
+        "Key",
+        "Label in the interface",
+        "Value",
+        "Operators",
+        "Also"
+      ],
+      "rows": [
+        {
+          "key": "jpa:AttackPattern:attack_pattern_external_id",
+          "cells": [
+            "`attack_pattern_external_id`",
+            "External ID",
+            "Text",
+            "`eq`, `not_eq`, `contains`, `not_contains`, `starts_with`, `not_starts_with`",
             "sort, text search"
           ]
         }
@@ -3063,6 +3086,16 @@
             "An identifier, listed by the platform",
             "`eq`, `not_eq`, `empty`, `not_empty`",
             ""
+          ]
+        },
+        {
+          "key": "jpa:User:user_type",
+          "cells": [
+            "`user_type`",
+            "",
+            "One of `STANDARD`, `SERVICE`",
+            "`eq`, `not_eq`, `empty`, `not_empty`",
+            "sort"
           ]
         }
       ]

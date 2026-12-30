@@ -13,13 +13,13 @@ migrated_from:
   - opencti:/usage/security-coverage/
 ---
 
-A security coverage tells the SOC, for one threat, how much of its attack patterns and vulnerabilities the defenses prevent and detect: which ATT&CK techniques of Velvet Harbor your EDR blocks, which ones your SIEM sees, and which ones nothing catches. OpenAEV can test them on your assets on a schedule and send the scores back to OpenCTI, so the coverage stays current as your defenses change; or you enter the results of tests run elsewhere, such as a red team exercise. OpenAEV sends a score for each technique it tests but none for each vulnerability: score vulnerabilities with the results of your own tests. This page shows how the two modules stay in sync, how to create a coverage by hand or automatically, and how to read the scores.
+A security coverage tells the SOC, for one threat, how much of its attack patterns and vulnerabilities the defenses prevent and detect: which ATT&CK techniques of Velvet Harbor your EDR blocks, which ones your SIEM sees, and which ones nothing catches. OpenAEV can test them on your assets on a schedule and send the scores back to OpenCTI, so the coverage stays current as your defenses change; or you enter the results of tests run elsewhere, such as a red team exercise. OpenAEV sends a score for each technique, indicator and artifact it tests, and for each security platform that answered its expectations, but none for vulnerabilities: score vulnerabilities with the results of your own tests. This page shows how the two modules stay in sync, how to create a coverage by hand or automatically, and how to read the scores.
 
 ## How automated coverage works
 
 ::diagram{id=opencti-security-coverage-loop}
 
-OpenCTI sends the coverage and the threat to OpenAEV as a Structured Threat Information Expression (STIX) bundle, through the OpenAEV connector. OpenAEV builds a scenario with one inject per technique it can test on your assets, runs it at the recurrence you set, and sends the results of the last simulation back.
+OpenCTI sends the coverage and the threat to OpenAEV as a Structured Threat Information Expression (STIX) bundle, through the OpenAEV connector. OpenAEV builds a scenario with one inject per technique when one action fits every platform of your assets. Otherwise, it adds an inject, or a placeholder, for the platforms that action leaves out. It runs the scenario at the recurrence you set, and sends the results of the last simulation back.
 
 OpenAEV sends the results of a simulation once every expectation of its injects has an answer or has expired. By default, an expectation of these injects waits one hour for your security platforms to answer: see [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires).
 
@@ -82,14 +82,14 @@ He clicks **Create**. OpenAEV builds a scenario tagged `security coverage: windo
 
 :::steps
 
-1. On the **Select entities to test** step, pick the attack patterns, vulnerabilities, indicators, artifacts or security platforms you tested. The entities of the covered threat are offered first.
+1. On the **Select entities to test** step, pick the attack patterns, vulnerabilities, indicators, artifacts or security platforms you tested. The list offers only the entities of the covered threat: the objects of a report, grouping or incident response, or the entities the threat uses or targets.
 2. On the **Coverage Result details** step, set the **Coverage validity period**, then add a score from 0 to 100 for each metric you measured: prevention, detection or vulnerability. Add a **Source external link** to the test report if you have one.
 3. Click **Create**. OpenCTI links each tested entity to the result in a background task, so the results can take a moment to appear.
 
 :::
 
 :::only{opencti=">=7.261204"}
-The **Coverage name** list also offers `logging`, for whether your security platforms recorded the attacks in their logs. OpenAEV sends a logging score too when the injects of its scenario expect logs. **Coverage information** gives the metric a gauge of its own.
+The **Coverage name** list also offers `logging`, for whether your security platforms recorded the attacks in their logs. OpenAEV sends a logging score too when the injects of its scenario expect logs, as the actions of its Threat Arsenal do by default. A collector of the tenant must answer logging for the expected security platforms: without one, OpenAEV creates no logging expectation and sends no logging score, see [When no security platform can answer](/openaev/use/expectations/#when-no-security-platform-can-answer). **Coverage information** gives the metric a gauge of its own.
 :::
 
 :::example[Record a red team exercise on Velvet Harbor techniques]
@@ -184,7 +184,7 @@ The coverage of the report "Velvet Harbor targets hotel booking systems" holds t
 ::::
 
 ::::only{opencti=">=7.261030"}
-The **Result** tab lists each tested entity with its type, name, labels and markings, its coverage score and the result it comes from. Pick a result in **Security coverage results** when there are several. A score shows how much an entity was involved in the OpenAEV scenario, so it can be partial when some injects did not run, when placeholders were not resolved, or when the platform of the assets does not support an action. Hover the **Info** icon above the list for this reminder.
+The **Result** tab lists each tested entity with its type, name, labels and markings, its coverage score and the result it comes from. To keep the entities of one result, filter the list on its **Source entity**. A score shows how much an entity was involved in the OpenAEV scenario, so it can be partial when some injects did not run, when placeholders were not resolved, or when the platform of the assets does not support an action. Hover the **Info** icon above the list for this reminder.
 ::::
 
 :::only{opencti=">=7.261127"}

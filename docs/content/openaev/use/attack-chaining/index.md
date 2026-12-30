@@ -18,7 +18,7 @@ A chained scenario runs an attack the way an intruder does: it starts with one s
 
 ::diagram{id=openaev-attack-chaining-cycle}
 
-You choose the type when you create the scenario, or a simulation without a scenario: **Chained scenario** (or **Chained simulation**) instead of **Time-based scenario**. A chained scenario has its own tabs, **Overview**, **Scope**, **Logic**, **Attack Path**, **Execution**, **Findings**, **Lessons learned** (when lessons learned are enabled), **Graph** and **Statistics**, in place of **Injects** and **Tests**. **Graph** shows when your role has **Access assets**: see [Trace the runs of a scenario in the graph](/openaev/use/scenarios/build/#trace-the-runs-of-a-scenario-in-the-graph).
+You choose the type when you create the scenario, or a simulation without a scenario: **Chained scenario** (or **Chained simulation**) instead of **Time-based scenario** (or **Time-based simulation**). A chained scenario has its own tabs, **Overview**, **Scope**, **Logic**, **Attack Path**, **Execution**, **Findings**, **Lessons learned** (when lessons learned are enabled), **Graph** and **Statistics**, in place of **Injects** and **Tests**. **Graph** shows when your role has **Access assets**: see [Trace the runs of a scenario in the graph](/openaev/use/scenarios/build/#trace-the-runs-of-a-scenario-in-the-graph).
 
 | Part | What it is | Where you set it |
 | --- | --- | --- |
@@ -33,10 +33,10 @@ Chained scenarios and simulations require the Enterprise Edition: without it, th
 
 ## How a run unfolds
 
-A chained scenario launches from **Normal** in its header, or the play icon **Launch now** while it is scheduled. Both open the launch check, a drawer that lists what blocks the launch, such as a scope that is missing, and what may make actions fail, each with its fix. **Launch now** (**Launch anyway** when a check may make actions fail) then creates a simulation and starts its run:
+A chained scenario launches from **Normal**, in its header or on the overview of a scenario that has not run yet, or from the play icon **Launch now** while it is scheduled. Each opens the launch check, a drawer that lists what blocks the launch, such as a scope that is missing, and what may make actions fail, each with its fix. **Launch now** (**Launch anyway** when a check may make actions fail) then creates a simulation and starts its run:
 
 1. The entries of the allow list and the scope variables become the first values of the run: the IP addresses, subnets, domains and endpoints the run may use.
-2. The actions that wait on no event start on the targets of the allow list: its endpoints, and for an action without a payload, such as a scan, its IP addresses, subnets and domains too. An action aimed at people, such as an email, goes to the teams and persons of the allow list, and only to those who are members of the scenario's tenant.
+2. The actions that wait on no event start on the targets of the allow list: its endpoints, and for an action without a payload, such as a scan, its IP addresses, subnets and domains too. An action aimed at people, such as an email, goes to the teams chosen in its drawer among those of the allow list, or, when it names none, to the teams and persons of the allow list. In both cases it reaches only members of the scenario's tenant, and never a person of the deny list.
 3. When an action ends, OpenAEV keeps the ports, hosts, accounts or vulnerabilities its output parsers extracted. Its execution status and expectation results show on the attack path, but no event can test them. A value that the scope does not allow, such as an IP address of the deny list, is dropped.
 4. Every event checks its conditions against those values. An event whose conditions hold triggers the actions linked to it, once for each combination of values they can use.
 5. The run ends when no action is left to run, when you stop it, or at its time out.
@@ -70,7 +70,7 @@ The installed scenario keeps the safe mode and the scope variables the catalogue
 **Install all** and **Auto-install**, in the same tab, skip chained scenarios: each one waits until you install it with its scope. An installed chained scenario does not move to a newer catalogue version yet: it shows no **Update** button. To install a time-based scenario of the catalogue, see [Build a scenario](/openaev/use/scenarios/build/).
 
 :::example[Install a catalogue chain for Grand Meridian Hotels]
-Example CERT installs a chained scenario of the catalogue for Grand Meridian Hotels. In the install drawer, the **Allow list** gets the endpoints `booking-web-01` and `booking-db-01`, the **Deny list** stays empty, and **Simulation time out** is turned on at 1 hour. After **Install**, the scenario opens with that scope on its **Scope** tab, and **Normal** launches it inside those two servers only.
+Example CERT installs a chained scenario of the catalogue for Grand Meridian Hotels. In the install drawer, the **Allow list** gets the endpoints `booking-web-01` and `booking-db-01`, the **Deny list** stays empty, and **Simulation time out** is turned on at 1 hour. After **Install**, the scenario opens with that scope on its **Scope** tab, and **Normal** launches it on those two servers. A scan of the chain also reaches the IP addresses it discovers, since the allow list names no IP address: add their subnet to the allow list to bound them.
 :::
 
 ## Chained scenarios and the alternatives

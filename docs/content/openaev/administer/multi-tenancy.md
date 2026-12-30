@@ -37,7 +37,7 @@ A user of one tenant sees nothing of the others. One account can belong to sever
 
 ## Rename the default tenant
 
-Every platform starts with a default tenant named **First default tenant auto created to rename**. It holds what existed before multi-tenancy, it cannot be deleted, and the integrations that set no tenant work in it.
+Every platform starts with a default tenant named **First default tenant auto created to rename**. It holds what existed before multi-tenancy, it cannot be deleted, and the integrations that set no tenant often work in it: see [Connect the integrations of a tenant](#connect-the-integrations-of-a-tenant).
 
 :::steps
 1. Open :menu[Settings > Security], then choose **Platform** in the switch at the top of the right menu.
@@ -64,6 +64,8 @@ A user works in a tenant once they are attached to it and belong to one of its g
 - **From the tenant.** Switch to the tenant, open :menu[Settings > Security > Users] with **This tenant**, and click **Create**. An email address that already has an account attaches that account to the tenant; a new one creates the account and sends a reset code by email. This needs **Manage tenant users, groups and roles** in the tenant, not a platform role.
 - **From the platform.** With the **Platform** scope, open **Users**, open a user's menu, choose **Update**, and add the tenant to **Tenants**. Removing a tenant from the list detaches the user and removes them from that tenant's groups.
 
+The **Create** form of both scopes starts on **Standard user**. **Service account** creates an account that never signs in with a password: OpenAEV sends it no reset code, and the form leaves out the phone numbers, the PGP public key and the organization. The type cannot change once the account exists, and the users list marks a service account with its own icon. See [How access works in OpenAEV](/openaev/concepts/access/).
+
 Then open :menu[Settings > Security > Groups] in the tenant and use **Manage users** on the group that fits. Single sign-on can do both at each login: see [Configure single sign-on](/openaev/administer/sso/#send-users-to-the-right-tenant).
 
 ## Open a tenant
@@ -78,7 +80,7 @@ Each tenant has its own integrations, and its **Tenant identifier**, under :menu
 
 - **Built-in injectors and collectors** are registered for every new tenant: nothing to do.
 - **Integrations deployed by XTM Composer** from the tenant's **Integrations** screen get the tenant identifier automatically.
-- **Integrations you run yourself** need `OPENAEV_TENANT_ID` next to `OPENAEV_URL` and `OPENAEV_TOKEN`. Without it they work in the default tenant, like the collectors xtm-docker starts: a new tenant gets no MITRE ATT&CK attack patterns and no NVD vulnerabilities until a collector runs for it. See [Run an integration without XTM Composer](/deploy/integrations/manual/).
+- **Integrations you run yourself** need `OPENAEV_TENANT_ID` next to `OPENAEV_URL` and `OPENAEV_TOKEN`. Without it, an integration works in the only tenant of the user whose token it uses. When that user belongs to several tenants, it works in the default tenant, like the collectors xtm-docker starts with the admin token, and OpenAEV refuses its calls that act on one tenant when that user does not belong to the default tenant. So a new tenant gets no MITRE ATT&CK attack patterns and no NVD vulnerabilities until a collector runs for it. See [Run an integration without XTM Composer](/deploy/integrations/manual/).
 - **The link to OpenCTI** is configured per tenant, with the keys `openaev.xtm.opencti.<tenant identifier>.*`. See [Link OpenCTI and OpenAEV](/deploy/configure/connect-modules/#link-opencti-and-openaev).
 
 ## Delete or reactivate a tenant

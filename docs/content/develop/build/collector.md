@@ -1,6 +1,6 @@
 ---
 title: Build an OpenAEV collector
-description: Write an OpenAEV collector in Python that matches the detection and prevention expectations of your simulations with the alerts of your security tool, run it, and read its verdicts.
+description: Write an OpenAEV collector in Python that answers the detection, prevention and logging expectations of your simulations from your security tool, run it, and read its verdicts.
 doc_type: how-to
 products:
   - openaev
@@ -11,13 +11,13 @@ migrated_from:
   - openaev:/development/collectors/
 ---
 
-This page builds a collector for a security tool OpenAEV has no collector for: the alert store of the Grand Meridian Hotels security operations center (SOC), **Meridian SOC**, which gathers the alerts of the endpoints with their process tree. At each run, the collector reads the detection and prevention expectations nobody answered for it, looks for the alerts of each one, and marks it **Detected** or **Prevented**, with the alerts as evidence. It calls the REST API of the platform only, in about 140 lines of Python. Read [Collectors](/develop/integration-model/collectors/) first for the protocol it follows.
+This page builds a collector for a security tool OpenAEV has no collector for: the alert store of the Grand Meridian Hotels security operations center (SOC), **Meridian SOC**, which gathers the alerts of the endpoints with their process tree. At each run, the collector reads the detection and prevention expectations nobody answered for it, looks for the alerts of each one, and marks it **Detected** or **Prevented**, with the alerts as evidence. It calls the REST API of the platform only, in about 140 lines of Python, and about 50 more to answer the Logging expectations with the raw events of the store. Read [Collectors](/develop/integration-model/collectors/) first for the protocol it follows.
 
 ::diagram{id=develop-build-collector}
 
 ## Before you start
 
-- An OpenAEV 3.261221.0 platform, here at `https://openaev.example.com`, and the identifier of the tenant the collector serves: the address of the interface shows it after the host, and a platform with one tenant has the default tenant, `2cffad3a-0001-4078-b0e2-ef74274022c3`.
+- An OpenAEV 3.261230.0 platform, here at `https://openaev.example.com`, and the identifier of the tenant the collector serves: the address of the interface shows it after the host, and a platform with one tenant has the default tenant, `2cffad3a-0001-4078-b0e2-ef74274022c3`.
 - A user for the collector, with a role that grants **Manage tenant settings**, **Manage security platforms** and **Manage assessment**, and its API token from its profile.
 - Injects that run through an implant, with the OpenAEV agent or an executor of your EDR, and that carry **Detection** or **Prevention** expectations: the collector matches the name of the implant's process.
 - The API of your tool. Here, `https://alerts.example.com/api/alerts?parent_process=<name>` returns the alerts whose process tree holds that name, each with `id`, `title`, `action` (`blocked` or `detected`), `created_at` and `url`.
@@ -102,9 +102,9 @@ def register(security_platform_id: str) -> None:
 
 ## Match the expectations with the alerts
 
-Each pending expectation carries signatures. `parent_process_name` is the name of the implant's process for this inject and this agent, `oaev-implant-<inject>-agent-<agent>`: an alert whose process tree holds it belongs to this inject on this endpoint. A detection expectation is met by any such alert; a prevention expectation by an alert whose action was blocked, and missed when the alerts show the action ran unblocked. An expectation without alerts stays pending until it expires. The platform then closes it as **Not Detected** or **Not Prevented**, or as untested when the traces of the inject show that the payload never ran on the endpoint: see [Expectations](/openaev/use/expectations/).
+Each pending expectation carries signatures. `parent_process_name` is the name of the implant's process for this inject and this agent, `oaev-implant-<inject>-agent-<agent>`: an alert whose process tree holds it belongs to this inject on this endpoint. A detection expectation is met by any such alert; a prevention expectation by an alert whose action was blocked, and missed when the alerts show the action ran unblocked. An expectation without alerts stays pending until it expires. The platform then closes it as **Not Detected** or **Not Prevented**, or as untested when the traces of the inject show that the payload never ran on the endpoint, or started too late for a security tool to report on it: see [Expectations](/openaev/use/expectations/). A `false` verdict on a payload that never ran does not count either: the collector cannot know whether the payload ran, so the platform replaces its verdict with an untested line. A `true` verdict always counts.
 
-Each alert goes to the platform as a trace, with its name, its link and its date. `inject_expectation_trace_metadata` adds text details: `event_id`, which tells apart alerts of the same name, and `host`. The list of alerts of a result shows them under the alert's name; without `host`, it shows the host name of the alert's link.
+Each alert goes to the platform as a trace, with its name, its link and its date. `inject_expectation_trace_metadata` adds text details: `event_id`, which tells apart alerts of the same name, and `host`. The list of alerts of a result shows them under the alert's name; without `host`, it shows the host name of the alert's link. A collector that sends only part of the alerts it found adds `"truncated": "true"`, a string, to the metadata of one of them: the count of the result then reads `50+` instead of `50`.
 
 `src/main.py`, second part:
 
@@ -239,6 +239,79 @@ The PowerShell loader of the simulation (T1059.001) runs on `fd-paris-01` and `f
 - An HTTP 403 means the user's role lacks the capability the call needs. With `TENANT_ACCESS_DENIED` in the body, it means the user is not a member of the tenant in the path.
 - An HTTP 429 means the user sent more requests a second to one endpoint than the rate limit allows, 300 by default (`openaev.ratelimit.authenticated-rps`). Wait the number of seconds of the `Retry-After` header before the next call.
 - An HTTP 404 `Inject expectation not found` on the traces means one of the expectations of the batch is unknown, or belongs to another tenant than the one in the path: the platform wrote none of the batch's alerts.
+
+## Answer the Logging expectations
+
+A Logging expectation asks whether the attack left raw events in the tool, whatever its alerts say. The Meridian SOC collector can answer it from the event store of the SOC: here, `https://alerts.example.com/api/events?process=<name>&limit=50` returns up to 50 `events` whose process tree holds that name, each with `id`, `name`, `created_at` and `url`, and `has_more` when it found more.
+
+OpenAEV creates a Logging expectation on an endpoint only when a collector of the tenant declares that it answers Logging, with a security platform of a type the expectation expects when it names some: without one, the inject has no Logging result at all, rather than a **Not Logged** that nothing measured. The collector declares it in its registration, which replaces the list at each run. Add the list to `register()`:
+
+```python
+        "collector_supported_expectation_types": ["DETECTION", "PREVENTION", "LOGGING"],
+```
+
+Then the collector reads its Logging expectations from their own route. On endpoints with an agent, it gets only those of the injects that ran after it declared Logging: each was prepared for the collectors able to answer it then. `inject_expectation_trace_match_type` tells how an event matched: `marker` when it carries the marker of the execution, such as the implant's process name, `source_ip` or `target_ip` when only an address of the endpoint, or of the target, within the window of the attack. The list of log events shows it as **Marker**, **Source IP** or **Target IP**.
+
+`src/main.py`, third part, before `run_once()`:
+
+```python
+def logging_expectations() -> list[dict]:
+    response = requests.get(
+        f"{API}/injects/expectations/logging/{COLLECTOR_ID}", headers=HEADERS, timeout=60
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def events_for(process_name: str) -> dict:
+    response = requests.get(
+        f"{ALERTS_API_URL}/events",
+        headers={"Authorization": f"Bearer {ALERTS_API_TOKEN}"},
+        params={"process": process_name, "limit": 50},
+        timeout=30,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def logging_verdicts() -> tuple[dict, list[dict]]:
+    verdicts, traces = {}, []
+    for expectation in logging_expectations():
+        process_name = implant_process(expectation)
+        found = events_for(process_name) if process_name else {"events": []}
+        if not found["events"]:
+            continue
+        expectation_id = expectation["inject_expectation_id"]
+        verdicts[expectation_id] = {
+            "collector_id": COLLECTOR_ID,
+            "is_success": True,
+            "metadata": {"event_id": str(found["events"][0]["id"])},
+        }
+        truncated = {"truncated": "true"} if found.get("has_more") else {}
+        traces += [
+            {
+                "inject_expectation_trace_expectation": expectation_id,
+                "inject_expectation_trace_source_id": COLLECTOR_ID,
+                "inject_expectation_trace_alert_name": event["name"],
+                "inject_expectation_trace_alert_link": event["url"],
+                "inject_expectation_trace_date": event["created_at"],
+                "inject_expectation_trace_match_type": "marker",
+                "inject_expectation_trace_metadata": {"event_id": str(event["id"]), **truncated},
+            }
+            for event in found["events"]
+        ]
+    return verdicts, traces
+```
+
+In `run_once()`, add them to the verdicts and traces of the alerts, after the loop and before the two calls that send them:
+
+```python
+    logging_results, logging_traces = logging_verdicts()
+    verdicts.update(logging_results)
+    traces += logging_traces
+```
+
+An expectation without events stays pending until it expires, then reads **Not Logged**. In the example of [Run it](#run-it), the event store holds 120 events of the loader's process on `fd-paris-02`: its **Logging** result reads **Logged**, under **Meridian SOC**, with `50+` log events.
 
 ## Package it
 

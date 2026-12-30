@@ -6,7 +6,7 @@ products:
   - suite
 personas: [platform-engineer]
 owner: docs-platform
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-30
 migrated_from:
   - opencti:/deployment/advanced/troubleshooting/
 ---
@@ -267,15 +267,42 @@ OpenAEV limits the requests of each client by default. A client over its limit g
 
 OpenAEV 3.261221.0 and later also limits the live streams each account keeps open, `/api/stream` and `/api/tenants/{tenantId}/stream`. An account holds at most 50 streams on each OpenAEV node, across its tenants. Every open stream counts, even one that only receives pings. One stream more gets `429` with `Retry-After: 30`, without the `RateLimit-*` headers. The interface then shows `Too many live update connections are open for this account. Live updates will resume automatically.`, and tries again after 30 seconds. Where the browser supports it, its tabs share one stream for each user and tenant; otherwise each tab opens its own. See [Live streams limited per account](/deploy/upgrade/breaking-changes/#openaev-3-261221-0).
 
+OpenAEV 3.261230.0 and later also imports at most 2 uploaded archives at once on each node: scenarios, simulations, injects, payloads, actions of the threat arsenal and custom dashboards. Each import holds its slot until it ends. One upload more gets `429` at once, with `Too many archive imports are running (at most 2 at once). Try again in a moment.`, which the interface shows. This answer carries neither `Retry-After` nor the `RateLimit-*` headers. See [Archive imports limited](/deploy/upgrade/breaking-changes/#openaev-3-261230-0).
+
 | Client that gets `429` | Fix |
 | --- | --- |
 | Users on the sign-in page, behind a reverse proxy | The proxy sends no `X-Forwarded-For` header, so every user who is not signed in counts as the address of the proxy. Make it send the header, as [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/#what-the-platforms-expect) describes |
 | People who open the links of an exercise from one network, such as the players of a simulation or the targets of a phishing campaign | Their pages call OpenAEV without a session, so everyone behind the same public address shares its 10 requests a second. Raise `OPENAEV_RATELIMIT_DEFAULT-RPS` on the `openaev` service |
 | A script or an integration that uses the token of an account | The clients of one account share its 300 requests a second for each operation. Give each client its own account, or raise `OPENAEV_RATELIMIT_AUTHENTICATED-RPS` on the `openaev` service |
-| Any client, behind a proxy that already limits the requests | Set `OPENAEV_RATELIMIT_ENABLED=false` on the `openaev` service, to leave the limit to the proxy. This key does not turn off the limit of live streams |
+| Any client, behind a proxy that already limits the requests | Set `OPENAEV_RATELIMIT_ENABLED=false` on the `openaev` service, to leave the limit to the proxy. This key turns off neither the limit of live streams nor that of archive imports |
 | Many people who share one account, or a script that opens many live streams with one token | The streams of one account share its 50 on each node. Give each person or script its own account, or raise `OPENAEV_STREAM_MAX-PER-PRINCIPAL` on the `openaev` service |
+| Users or scripts that import archives at the same time, with `Too many archive imports are running` | The imports of each node share 2 slots, whoever sends them. Send the imports one after the other, and again a moment after a `429`. Or raise `OPENAEV_IMPORT_ARCHIVE_MAX-CONCURRENT-IMPORTS` on the `openaev` service, with the memory each import needs |
 
-Then run `docker compose up -d openaev`. See the [openaev.ratelimit block](/reference/openaev/configuration/#openaev-ratelimit) and the [openaev.stream block](/reference/openaev/configuration/#openaev-stream) of the configuration reference.
+Then run `docker compose up -d openaev`. See the [openaev.ratelimit block](/reference/openaev/configuration/#openaev-ratelimit), the [openaev.stream block](/reference/openaev/configuration/#openaev-stream) and the [openaev.import block](/reference/openaev/configuration/#openaev-import) of the configuration reference.
+
+## OpenAEV refuses an archive import with HTTP 400
+
+OpenAEV 3.261230.0 and later limits the ZIP archives it imports, and imports nothing from an archive past a limit. The upload gets `400`, and its `message`, which the interface shows, names the limit. The figures below are those of the defaults: the message gives yours.
+
+| Message | Cause and fix |
+| --- | --- |
+| `The archive file is larger than 116146176 bytes` | The archive file passes `openaev.import.archive.max-total-size`, plus 1 KB for each allowed entry and 1 MB. Raise `OPENAEV_IMPORT_ARCHIVE_MAX-TOTAL-SIZE` |
+| `The archive expands to more than 104857600 bytes` | Its files, once expanded, pass `openaev.import.archive.max-total-size`, 100 MB by default. Raise `OPENAEV_IMPORT_ARCHIVE_MAX-TOTAL-SIZE` |
+| `An archive entry is larger than 20971520 bytes` | One of its files, once expanded, passes `openaev.import.archive.max-entry-size`, 20 MB by default, such as a large document of a scenario. Raise `OPENAEV_IMPORT_ARCHIVE_MAX-ENTRY-SIZE` |
+| `The archive holds more than 10000 entries`, or `The archive entry names take more than 10240000 characters` | It holds more entries than `openaev.import.archive.max-entries`, folders included, or their names are too long for that many. Raise `OPENAEV_IMPORT_ARCHIVE_MAX-ENTRIES` |
+| `The archive holds more than one entry named`, followed by a name | Two entries of the archive have the same name, `attachments.zip` or `arguments_attachments.zip`: the archive was changed by hand or damaged. Export it again from OpenAEV |
+
+Set the keys on the `openaev` service, then run `docker compose up -d openaev`. OpenAEV keeps the files of each import in memory until it ends: give the container the memory for the larger limits.
+
+```yaml
+services:
+  openaev:
+    environment:
+      - OPENAEV_IMPORT_ARCHIVE_MAX-ENTRY-SIZE=50MB
+      - OPENAEV_IMPORT_ARCHIVE_MAX-TOTAL-SIZE=250MB
+```
+
+An upload that the reverse proxy refuses gets `413` before it reaches OpenAEV: see [What the platforms expect](/deploy/install/reverse-proxy/#what-the-platforms-expect). The archives OpenAEV imports itself keep the same limits. With lower limits, a file of the starter pack past them is skipped, with `Failed to import StarterPack scenario file` or `Failed to import StarterPack dashboard file` at `error` level. See [Archive imports in OpenAEV](/deploy/operate/harden/#archive-imports-in-openaev).
 
 ## Elasticsearch errors
 

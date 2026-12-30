@@ -15,7 +15,7 @@ OpenAEV tells you when something you follow happens, so you do not have to check
 
 ## Before you start
 
-- In the interface, triggers are personal: every user creates their own, and they notify only them. Through the API, an administrator can also send a trigger to other users or to groups. To watch scenarios, simulations, injects, teams, players or vulnerabilities, no capability is needed; to watch findings, assets, payloads or the other types, your role must let you list them; to watch the **Filigran catalog**, your role has **Access tenant settings**. A trigger only tells you about what you can read: see [Who gets notified](#who-gets-notified).
+- In the interface, triggers are personal: every user creates their own, and they notify only them. Through the API, an administrator can also send a trigger to other users or to groups. To watch scenarios, simulations, injects, teams, players or vulnerabilities, no capability is needed; to watch findings, assets or the other types, your role must let you list them, such as **Access findings** or **Access assets**; to watch payloads, your role has **Bypass (user has all rights)**, since the role editor no longer offers the payload capability a **Payload** trigger checks; to watch the **Filigran catalog**, your role has **Access tenant settings**. A trigger only tells you about what you can read: see [Who gets notified](#who-gets-notified).
 - To subscribe from a scenario's page, your role has **Manage assessment**, or your group holds the scenario's **Manage+Delete** or **Launch** grant.
 - The notifiers you can choose are set by an administrator, with **Manage tenant settings**: see [Set the notifiers](#set-the-notifiers). Every tenant has two built-in notifiers: **User interface** and **Default mailer**.
 
@@ -39,7 +39,11 @@ Only a trigger with the **User interface** notifier fills the **Alerts** tab.
 
 ### When a score counts as degraded
 
-When a simulation of a time-based scenario ends on its own, OpenAEV compares its results with those of the previous finished simulation of the same scenario. A chained scenario raises no **Score degradation**. OpenAEV waits one hour by default, so that expectations have time to be scored. A lower score of any technical expectation, prevention, detection, vulnerability or logging, raises **Score degradation**. Its message shows the prevention and detection scores, and the logging one when the simulations have logging expectations. It reads, for example, `[scenario] Velvet Harbor replay: score degradation detected - prevention 80% -> 60%, detection 70% -> 70%`, followed by the dates of the two simulations; the **Alerts** tab shows it without the `[scenario]` prefix. The players' expectations, such as reading an article or completing a challenge, are not compared, nor results still pending. The delay is `openaev.notification.simulation-completed-delay-seconds`, in the [configuration reference](/reference/openaev/configuration/#openaev-notification).
+When a simulation of a time-based scenario ends on its own, OpenAEV compares its results with those of the previous finished simulation of the same scenario. A chained scenario raises no **Score degradation**. OpenAEV waits one hour by default, so that expectations have time to be scored: the delay is `openaev.notification.simulation-completed-delay-seconds`, in the [configuration reference](/reference/openaev/configuration/#openaev-notification). A lower score of any technical expectation, prevention, detection, vulnerability or logging, raises **Score degradation**. The players' expectations, such as reading an article or completing a challenge, are not compared.
+
+OpenAEV compares only the injects both simulations played. For each type of expectation, an inject counts when it has a score of that type in both simulations: an inject you added to the scenario or removed from it since the previous run does not count, nor one whose result is still pending or untested in either simulation. A change in what the scenario contains is then not read as a drop of your defenses. A simulation launched by an earlier version of OpenAEV does not record the scenario inject each of its injects comes from: when one of the two simulations is such a simulation, OpenAEV compares everything each of them measured, and skips a type still pending in either.
+
+The message of **Score degradation** shows the prevention and detection scores, and the logging one when the simulations have logging expectations. When the comparison leaves out part of a simulation, it adds the number of injects compared. It reads, for example, `[scenario] Velvet Harbor replay: score degradation detected - prevention 80% -> 60%, detection 70% -> 70% on the 3 injects with a result in both simulations`, followed by the dates of the two simulations; the **Alerts** tab shows it without the `[scenario]` prefix.
 
 ### When a simulation reaches a critical asset
 
@@ -129,7 +133,7 @@ The **Triggers** tab lists your triggers with their **Name**, **Type**, **Resour
 The **Alerts** tab lists what your triggers sent to the **User interface**, the unread ones marked with a dot. Each line gives:
 
 - **Operation**: **Creation**, **Modification**, **Deletion**, **Score degradation**, **Critical asset reached**, one of the events of [When a payload version or the Filigran catalogue changes](#when-a-payload-version-or-the-filigran-catalogue-changes), or **Multiple** for a digest.
-- **Message**: what happened, without the resource type in brackets that starts the message, such as `[simulation]`, or for a digest, the number of events it holds. Hover a message cut short to read it whole.
+- **Message**: what happened, without the resource type in brackets that starts the message, such as `[simulation]`, or for a digest, the number of events it holds. Only the first line of the message shows: hover one cut short to read that line whole, and open a **Sync blocked** alert to read the refused items below it.
 - **Original creation date**: when the notification reached the interface, so for a digest, when it was sent.
 - **Trigger name**: click it to list only that trigger's alerts.
 

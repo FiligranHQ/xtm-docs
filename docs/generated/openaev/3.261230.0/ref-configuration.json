@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "3.261221.0",
-  "source": "OpenAEV-Platform/openaev@be8a34b (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
+  "version": "3.261230.0",
+  "source": "OpenAEV-Platform/openaev@cd75802 (openaev-api/src/main/resources/application.properties, the @Value and @ConfigurationProperties of the Java code)",
   "intro": "Every key OpenAEV reads at startup, from `application.properties` and from its code, grouped by block, with its environment variable: the key in upper case with each dot replaced by an underscore (`openaev.base-url` is `OPENAEV_BASE-URL`). **Shipped** says whether `application.properties` sets the key, shows it commented out, or leaves it to the code. A key also read under a former name keeps that name working: `openbas.*`, and `minio.*` for `openaev.s3.endpoint`, `port`, `bucket`, `access-key`, `access-secret` and `secure`.",
   "filter": "Filter keys, variables, descriptions",
   "sections": [
@@ -2746,6 +2746,53 @@
       ]
     },
     {
+      "title": "openaev.import",
+      "columns": [
+        "Environment variable",
+        "Default",
+        "Shipped",
+        "Description"
+      ],
+      "rows": [
+        {
+          "key": "openaev.import.archive.max-concurrent-imports",
+          "cells": [
+            "`OPENAEV_IMPORT_ARCHIVE_MAX-CONCURRENT-IMPORTS`",
+            "`2`",
+            "Commented out",
+            "How many uploaded ZIP archives OpenAEV imports at once (scenarios, simulations, injects, payloads, dashboards). Default `2`, commented out in the shipped file. An upload past it is refused at once with `429` and `Too many archive imports are running (at most 2 at once). Try again in a moment.`; the archives OpenAEV imports itself, from the catalog or a starter pack, take no slot. Below `1`, the platform does not start."
+          ]
+        },
+        {
+          "key": "openaev.import.archive.max-entries",
+          "cells": [
+            "`OPENAEV_IMPORT_ARCHIVE_MAX-ENTRIES`",
+            "`10000`",
+            "Commented out",
+            "Most entries an import archive may hold, directories included. Default `10000`, commented out in the shipped file. Past it, the import is refused with `400`, before any entry is read. Each allowed entry also adds 1 KB to the largest archive file accepted. Below `1`, the platform does not start."
+          ]
+        },
+        {
+          "key": "openaev.import.archive.max-entry-size",
+          "cells": [
+            "`OPENAEV_IMPORT_ARCHIVE_MAX-ENTRY-SIZE`",
+            "`20MB`",
+            "Commented out",
+            "Largest size one file of an import archive may expand to, such as `20MB` (the default, commented out in the shipped file). Past it, the import is refused with `400` and nothing is imported. Each file is read into memory: with `openaev.import.archive.max-total-size`, it sizes the heap each import at once needs. Below 1 byte, the platform does not start."
+          ]
+        },
+        {
+          "key": "openaev.import.archive.max-total-size",
+          "cells": [
+            "`OPENAEV_IMPORT_ARCHIVE_MAX-TOTAL-SIZE`",
+            "`100MB`",
+            "Commented out",
+            "Largest size the files of an import archive may expand to together, such as `100MB` (the default, commented out in the shipped file). It also bounds the archive file: up to this size, plus 1 KB per allowed entry and 1 MB, about 111 MB by default. Past either, the import is refused with `400`. OpenAEV writes the upload to disk first, under the 5 GB multipart limit: set a smaller request size on the reverse proxy to refuse a large archive sooner."
+          ]
+        }
+      ]
+    },
+    {
       "title": "openaev.listener",
       "columns": [
         "Environment variable",
@@ -4258,6 +4305,15 @@
             "`PKCS12`",
             "Set",
             "Format of `server.ssl.key-store`; the platform ships `PKCS12`."
+          ]
+        },
+        {
+          "key": "server.tomcat.max-part-count",
+          "cells": [
+            "`SERVER_TOMCAT_MAX-PART-COUNT`",
+            "`1000`",
+            "Set",
+            "Most parts one multipart request may hold, files and form fields together; the platform ships `1000`, and xtm-docker does not change it. The collector of the Filigran catalog sends a release in one request, its manifest plus one part per file: with Tomcat's own default, `50`, a release of 50 files or more would be refused. Raise it when a catalog release holds 1000 files or more."
           ]
         },
         {

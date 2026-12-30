@@ -15,7 +15,7 @@ migrated_from:
   - opencti:/deployment/advanced/security-configuration/
 ---
 
-The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, how OpenCRQ protects its sessions, the stdio MCP servers XTM One may start, the security settings of OpenCTI, and the rate limits, sessions, live update streams and hostname resolution of OpenAEV, each with its key, its default and the value to choose.
+The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, how OpenCRQ protects its sessions, the stdio MCP servers XTM One may start, the security settings of OpenCTI, and the rate limits, sessions, live update streams, archive imports and hostname resolution of OpenAEV, each with its key, its default and the value to choose.
 
 ::diagram{id=deploy-operate-harden}
 
@@ -568,6 +568,42 @@ The interface of OpenAEV receives its live updates over a stream that stays open
 | `openaev.stream.buffer-size` (`OPENAEV_STREAM_BUFFER-SIZE`) | `1000` | Events queued for a client that reads slowly. Beyond it, OpenAEV closes the stream and logs `Stream closed: more than 1000 events queued`, with the user and the tenant, and the client reconnects |
 
 xtm-docker sets neither key. Both take a whole number of at least `1`: a lower value stops OpenAEV at start. Raise `openaev.stream.max-per-principal` only when one account rightly holds many streams, such as a shared account behind many screens.
+
+### Archive imports in OpenAEV
+
+OpenAEV bounds the ZIP archives it imports, so that one crafted archive cannot fill its memory. The limits apply to the archives users upload to import a scenario, a simulation, injects, a payload, an action of the threat arsenal or a custom dashboard. They also apply to the archives OpenAEV imports itself: the scenarios of the catalog, and the scenarios and dashboards of the starter pack. OpenAEV keeps the files it reads from an archive in memory until the import ends.
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `openaev.import.archive.max-entry-size` (`OPENAEV_IMPORT_ARCHIVE_MAX-ENTRY-SIZE`) | `20MB` | Largest size one file of the archive may expand to |
+| `openaev.import.archive.max-total-size` (`OPENAEV_IMPORT_ARCHIVE_MAX-TOTAL-SIZE`) | `100MB` | Largest size the files of the archive may expand to together. It also bounds an uploaded archive file: this size, plus 1 KB for each allowed entry and 1 MB, about 111 MB with the defaults |
+| `openaev.import.archive.max-entries` (`OPENAEV_IMPORT_ARCHIVE_MAX-ENTRIES`) | `10000` | Entries the archive may hold, directories included |
+| `openaev.import.archive.max-concurrent-imports` (`OPENAEV_IMPORT_ARCHIVE_MAX-CONCURRENT-IMPORTS`) | `2` | Uploaded archives OpenAEV imports at once, on each node. The archives of the catalog and the starter pack take no slot |
+
+The defaults are in OpenAEV's code: the shipped configuration lists the keys commented out, and xtm-docker sets none of them. A value below `1` stops OpenAEV at start, as does a `max-entry-size` and a `max-total-size` both above 2,147,483,639 bytes.
+
+- **An archive past a limit** is refused with `400 Bad Request` and a message such as `The archive expands to more than 104857600 bytes`, and nothing is imported.
+- **An upload while every slot is taken** is refused at once with `429 Too Many Requests` and `Too many archive imports are running (at most 2 at once). Try again in a moment.` The user sends it again later.
+- **A starter pack file past a limit**, when OpenAEV installs its starter pack, is logged with `Failed to import StarterPack scenario file` or `Failed to import StarterPack dashboard file` and skipped, and the starter pack counts as done. Raising the limit later does not import it: import that file by hand.
+- **Restore starter pack dashboards**, in the parameters of a tenant, answers `400` and restores nothing when a dashboard of the starter pack is past a limit.
+
+OpenAEV writes an upload to disk before it reads it, within the multipart limits of the shipped configuration: 5 GB a file and a request, shared with document uploads. To refuse a large archive sooner, set a smaller body size on the reverse proxy for the import paths: see [What the platforms expect](/deploy/install/reverse-proxy/#what-the-platforms-expect). The shipped configuration also sets `server.tomcat.max-part-count` to `1000`, the parts one multipart request may hold, where Tomcat allows 50: a catalog release that a collector sends holds one part for each file.
+
+Raise the sizes only when your own exports are larger, and give OpenAEV the memory for them: each import at once holds up to `max-total-size` of file contents, plus the objects it creates. See the [openaev.import block](/reference/openaev/configuration/#openaev-import) of the configuration reference.
+
+:::example[Let Example CERT import its large scenario exports]
+Example CERT exports its Velvet Harbor scenarios with their attachments, and one export expands to 180 MB, with no file over 20 MB. The administrator raises the total size, keeps a single import at once to bound the memory, and leaves the other limits at their defaults:
+
+```yaml
+services:
+  openaev:
+    environment:
+      - OPENAEV_IMPORT_ARCHIVE_MAX-TOTAL-SIZE=250MB
+      - OPENAEV_IMPORT_ARCHIVE_MAX-CONCURRENT-IMPORTS=1
+```
+
+After `docker compose up -d openaev`, the export imports. A second user who imports a scenario at the same time gets `429` and tries again a moment later.
+:::
 
 ### Hostname resolution of assets
 

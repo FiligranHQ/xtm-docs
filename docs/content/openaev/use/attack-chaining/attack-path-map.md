@@ -12,7 +12,7 @@ migrated_from:
   - openaev:/usage/attack-chaining/attack-path-map/
 ---
 
-Once a chained simulation runs, its **Attack Path** tab rebuilds what really happened: which endpoints the chain reached, in what order, what it found on each, and which finding triggered the next step. It answers the question a chained scenario asks, how far an attacker got, and points at the one endpoint to fix that closes the most routes. This page follows a run on the **Execution** tab, then reads the graph. The chain it reads is the one built in [Build the logic of a chained scenario](/openaev/use/attack-chaining/logic/).
+Once a chained simulation runs, its **Attack Path** tab rebuilds what really happened: which endpoints the chain reached, in what order, what it found on each, and which finding triggered the next step. It answers the question a chained scenario asks, how far an attacker got, and points at the most exposed endpoint, the one to fix first. This page follows a run on the **Execution** tab, then reads the graph. The chain it reads is the one built in [Build the logic of a chained scenario](/openaev/use/attack-chaining/logic/).
 
 ## Before you start
 
@@ -38,47 +38,54 @@ If an action you expect never shows, its event's conditions are not met yet (see
 
 ::screenshot{id=openaev-attack-chaining-attack-path alt="The Attack Path tab of the same run: 2 targets reached, 1 captured credential, 1 detected CVE, 2 port scans and 1 top chokepoint; the graph runs from the discovery action through booking-web-01 to its four findings, the finding 10.20.8.15:5432 triggering Booking database reachable and the export action, booking-db-01 in green and booking-web-01 in orange."}
 
-The graph is built from what really executed. It joins:
+The graph is built from what really executed. Every node is a card with a colored bar on its left:
 
-| Shape | What it is |
+| Card | What it is |
 | --- | --- |
-| Square (**Injector**) | An executed action. Click it for the inject it ran and its results |
-| Dashed circle | A cluster of endpoints reached at that point. Click to expand into single endpoints |
-| Pill | A cluster of findings. Click to expand |
-| Circle | A single finding, or a single endpoint once expanded |
+| **Action** | An executed action: the tool or injector that ran. Click it for the inject it ran and its results |
+| **Target** | An endpoint, person, team or asset group reached, headed **Endpoint**, **Person**, **Team** or **Asset group**. Its bar takes the verdict color |
+| **Finding** | What the action discovered, headed by its finding type |
+| Dashed card (**+N**) | A cluster of endpoints or findings. Click to expand. An endpoint card with nothing found on it is dashed too |
 
 Colors give the verdict at a glance:
 
 | Color | Meaning |
 | --- | --- |
 | Green | Prevented on every endpoint |
-| Orange | Detected, or prevented or detected on only some of the endpoints |
-| Red | Neither prevented nor detected |
+| Orange | Detected but not prevented on at least one endpoint, and prevented or detected on the others |
+| Yellow | **Logged only**: your security tools logged it, without preventing or detecting it |
+| Red | **Not prevented, detected or logged** |
 | Highlighted node | A chokepoint, the most exposed endpoint |
 | Highlighted edge | An **Event link**: a finding that triggered the next action |
 | Primary color path | The path you selected by clicking a node or a table row |
 
-A **Legend** at the bottom left recalls the shapes and colors. It starts collapsed and expands on click.
+An endpoint takes the worst color of the actions that reached it: red, then yellow, then orange, then green. A **Legend** at the bottom right recalls the shapes and colors. It starts collapsed, on the four verdict colors, and expands on click.
 
 ## Find what to fix first
 
-The summary cards above the graph count what the run found: **Targets reached**, **Discovered Shares**, **Captured Files**, **Captured Credentials**, **Discovered Users**, **Detected CVEs**, and a card for any other finding type the run produced. The **Top chokepoints** card ranks the most exposed endpoints.
+The summary cards above the graph count what the run found: **Targets reached**, **Discovered Shares**, **Captured Files**, **Captured Credentials**, **Discovered Users**, **Detected CVEs**; a card with nothing to count is hidden. Another finding type gets its own card when it is the only one; two or more fold into an **Other types** card that lists them. The **Top chokepoints** card ranks the most exposed endpoints.
 
 :::steps
-1. Narrow the graph with the search box and the filters: kill chain phase, finding type, criticality.
+1. Narrow the graph with the search box (an endpoint, an injector or a finding type), or click a summary card to focus the graph on one finding type and list its findings.
 2. Open the **Top chokepoints** card and pick the top endpoint. The graph highlights every action, event and finding that led to it.
-3. Follow its path and open the **Injector** node of the action that reached it, to start fixing the cause: patch the host, change a control, add a detection rule.
+3. Follow its path and open the **Action** card of the action that reached it, to start fixing the cause: patch the host, change a control, add a detection rule.
 4. To work from a finding instead, pick one, such as a captured credential: the graph highlights the path that produced it, and the action that produced it.
 :::
 
-A chokepoint is scored by its finding count weighted by the endpoint's asset criticality: **VERY_HIGH** counts four times a **LOW** or unset one, **HIGH** three times, **MEDIUM** twice. Because many paths cross a chokepoint, fixing it closes the most routes at once. The card holds the same explanation.
+A chokepoint is scored by its finding count weighted by the endpoint's asset criticality: **VERY_HIGH** counts four times a **LOW** or unset one, **HIGH** three times, **MEDIUM** twice. The score counts findings, not paths: an endpoint many paths cross but with few findings ranks low. The card shows the same formula and weights.
 
-Switch between the **Graph** and the **Table** view at the top right. **Export as PNG** downloads the whole graph, whatever is on screen, for a report. From a **Finding** node, the **Findings** tab of the simulation holds every finding across the run: see [Findings](/openaev/use/findings/).
+Switch between the **Graph** and the **Table** view at the top right. The **Export** menu beside them downloads the run for a report:
+
+- **Results (CSV)**: one row per execution, in the order they ran: the targeted asset with its criticality and chokepoint score, the action and its ID, its command, result, how many findings it produced, its terminal output and error, the agent or executor, the remediation note, and its start, end and duration. In each row, the credentials found on that row's endpoint are masked in the command, the output and the error; an output is cut after 20,000 characters. The file is named after the simulation, the time of the export in UTC and the highest markings you can read.
+- **Chokepoints (CSV)**: one row per exposed endpoint, the most exposed first, as in the **Table** view: its rank, IP, criticality, total findings, chokepoint score, and its findings of each type.
+- **Graph image (PNG)**: the whole graph, whatever is on screen, from the **Graph** view only.
+
+An item with nothing to export yet is disabled, and says why. From a **Finding** card, the **Findings** tab of the simulation holds every finding across the run: see [Findings](/openaev/use/findings/).
 
 ## What you see when it worked
 
 - The graph shows at least one action, the endpoints it reached and the findings it produced.
-- A red or orange action is one your controls did not stop: the attacker got that far.
+- A red, yellow or orange endpoint is one your controls did not stop: the attacker got that far.
 - The **Top chokepoints** card names the endpoint whose findings, weighted by criticality, are the heaviest.
 
 :::example[How far Velvet Harbor's path reached the booking database]

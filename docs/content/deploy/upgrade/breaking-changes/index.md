@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-30
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -127,6 +127,9 @@ A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [Archive imports limited](#openaev-3-261230-0) | | 3.261230.0 |
+| [Logging expectations out of preview, added to manual payloads](#openaev-3-261230-0) | | 3.261230.0 |
+| [`GET /api/exercises` returns no scores](#openaev-3-261230-0) | | 3.261230.0 |
 | [AI target tokens replaced by credentials](#openaev-3-261221-0) | | 3.261221.0 |
 | [Existing accounts added to a tenant by a platform administrator only](#openaev-3-261221-0) | | 3.261221.0 |
 | [Document route `agent-file` removed](#openaev-3-261221-0) | | 3.261221.0 |
@@ -153,6 +156,41 @@ A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the
 - **2.2.0**: OpenAEV 2.2.0 works only with OpenCTI 7, and OpenCTI 7 only with OpenAEV 2.2.0 or later. OpenAEV 2.2.1 works with older OpenCTI versions again.
 - **2.1.0**: two settings become mandatory, `openaev.admin.encryption_key` and `openaev.admin.encryption_salt`, to encrypt the secrets of the integrations stored in the database.
 - **2.0.0**: OpenBAS becomes OpenAEV. Images, configuration variables, the default bucket, queues and indices are renamed.
+
+### OpenAEV 3.261230.0
+
+**Archive imports limited.** No migration. OpenAEV now limits the ZIP archives it imports, and the uploads it imports at once. Before, only the 5 GB limit of every upload applied. The limits cover the upload of a scenario, a simulation, injects, a payload, an action of the threat arsenal or a custom dashboard. They also cover the archives OpenAEV imports itself, from the catalog and the starter pack. xtm-docker sets none of the four keys, so these defaults apply:
+
+| Key | Default | What it limits |
+| --- | --- | --- |
+| `openaev.import.archive.max-entry-size` | `20MB` | One file of the archive, once expanded |
+| `openaev.import.archive.max-total-size` | `100MB` | All the files of the archive, once expanded. The archive file may hold this size, plus 1 KB for each allowed entry and 1 MB: about 111 MB by default |
+| `openaev.import.archive.max-entries` | `10000` | Entries of the archive, folders included |
+| `openaev.import.archive.max-concurrent-imports` | `2` | Uploads each OpenAEV node imports at once. The archives of the catalog and the starter pack take no slot |
+
+Each key must be at least 1, else OpenAEV does not start. An archive past a limit gets `400`, and nothing is imported: its `message` names the limit, such as `The archive expands to more than 104857600 bytes`. An upload while every slot is taken gets `429` at once, with `Too many archive imports are running (at most 2 at once). Try again in a moment.`, and no `Retry-After`. `openaev.ratelimit.enabled` does not turn this limit off. With lower limits, a starter pack file past them is skipped when a tenant installs the pack, and is not imported later.
+
+Before you upgrade, check the size of the exports your teams and scripts import, such as scenarios with large documents. To import larger ones, raise the limits on the `openaev` service, and give it the memory to hold them:
+
+```yaml
+services:
+  openaev:
+    environment:
+      - OPENAEV_IMPORT_ARCHIVE_MAX-TOTAL-SIZE=250MB
+```
+
+A script that imports many archives sends them one after the other, and sends one again a moment after a `429`. See [Archive imports in OpenAEV](/deploy/operate/harden/#archive-imports-in-openaev) and the [openaev.import block](/reference/openaev/configuration/#openaev-import) of the configuration reference.
+
+**Logging expectations out of preview, added to manual payloads.** The Logging expectation no longer waits for the `LOGGING_EXPECTATION` preview flag. At its first start, OpenAEV runs the migration `V20261119_Add_logging_expectation_to_manual_payloads` in each tenant, unless it already ran in 3.261221.0 with the flag on:
+
+- Each payload created by hand that expects Detection or Prevention, without Logging, gets Logging, with the security platforms of its Detection. Every version of the payload changes in place, without a new version number.
+- The injects and the steps of the chaining logic maps that use such a payload, and expect Detection or Prevention, get its Logging expectation, with a score of 100. Those of finished or canceled simulations keep theirs.
+
+Past results do not change. The payloads that collectors import and the contracts of external injectors are left out: they get Logging when their collector or injector adds it. A tenant without a payload injector is skipped, and the migration runs for it again at the next start. OpenAEV logs `Added Logging to` with the counts of each tenant, at `info` level, which the `error` level of `io.openaev` hides.
+
+An inject creates a Logging expectation only when a collector of its tenant declares that it answers Logging. Without such a collector, the results of the simulations do not change. With one, they get a **Logging** result beside Prevention and Detection. After the upgrade, remove Logging from the payloads and injects where you do not want it. `LOGGING_EXPECTATION` left in `openaev.enabled-dev-features` (`OPENAEV_ENABLED-DEV-FEATURES`) does nothing. OpenAEV logs `Ignoring unknown feature flag in openaev.enabled-dev-features:` with the name, at `warn` level, which the `error` level of `io.openaev` hides: remove it from the variable. See [Expectations](/openaev/use/expectations/).
+
+**`GET /api/exercises` returns no scores.** No migration. The list of simulations, `GET /api/exercises` and `GET /api/tenants/{tenantId}/exercises`, no longer computes their scores: `exercise_global_score` is always an empty list. The interface does not read the scores from it. Before you upgrade, move the scripts that read them there to `POST /api/exercises/search`, whose items carry `exercise_global_score`. `POST /api/exercises/global-scores` returns them for the simulations whose IDs you send in `exercise_ids`. See [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/#search-and-page-through-results).
 
 ### OpenAEV 3.261221.0
 

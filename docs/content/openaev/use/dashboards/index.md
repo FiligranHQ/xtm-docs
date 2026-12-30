@@ -47,10 +47,10 @@ Click a bar, a slice, a cell or a number to open the list of what it counts, suc
 
 ## Read the resilience gauges
 
-A **Resilience Gauge** widget, such as the **Prevention**, **Detection** and **Vulnerability** gauges of the **Platform default** home dashboard (and **Human Response** when the period holds human expectations), sorts the expectations of its series by result. Its ring shows one arc per result: **Success** in green, **Failed** in red, **Pending** in grey, and **Partial** in an arc of its own. The legend under the ring lists **Partial** and **Pending** only when there are some.
+A **Resilience Gauge** widget, such as the **Prevention**, **Detection**, **Logging** and **Vulnerability** gauges of the **Platform default** home dashboard (and **Human Response** when the period holds human expectations), sorts the expectations of its series by result. The **Logging** gauge always shows, between **Detection** and **Vulnerability**. While the period holds no Logging expectation, it shows greyed out under a **Sample** chip, like any gauge without data: OpenAEV creates a Logging expectation only when a collector of your security platforms can answer it (see [How expectations score an inject](/openaev/use/expectations/)). Its ring shows one arc per result: **Success** in green, **Failed** in red and **Pending** in grey. A score above zero but below the expected one counts as **Failed** here, where the **Results** gauges of a simulation can show it as **Partial**. The legend under the ring lists **Pending** only when there are some.
 
 - The number in the middle, **Resilience**, is the share of successes among every expectation of the gauge, pending ones included. It matches the green arc.
-- An expectation without a score counts as **Pending**. That includes a detection or prevention whose payload provably never ran on its target: OpenAEV closes it as untested at its expiration instead of failing it, so it shows in the grey arc, not the red one. See [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires).
+- An expectation without a score counts as **Pending**. That includes a detection or prevention whose payload provably never ran on its target, or started too late for a security platform to report on it: OpenAEV closes it as untested instead of failing it, so it shows in the grey arc, not the red one. See [When an expectation expires](/openaev/use/expectations/#when-an-expectation-expires).
 - Its color goes from red below 25 to green from 75. While no expectation has a result yet, every one still pending, the gauge stays grey instead of red.
 - Click the ring to list every expectation behind it, or a result of the legend to list only those.
 
@@ -64,7 +64,7 @@ For example, after a weekly run of `Velvet Harbor replay`, a **Detection** gauge
 | **Statistics** tab of a scenario | The scenario's own dashboard, else the tenant's **Default scenario dashboard** | Anyone who can change the scenario and has **Access dashboards**; an administrator for the tenant |
 | **Statistics** tab of a simulation | The simulation's own dashboard, else the tenant's **Default simulation dashboard** | Anyone who can change the simulation and has **Access dashboards**; an administrator for the tenant |
 
-::screenshot{id=openaev-dashboards-home alt="The home dashboard of the tenant: the exposure command center with a score of 40 At risk, 1 prevention and 2 detections, the Prevention, Detection, Vulnerability and Human response gauges, and the performance by security domain, 75% for Endpoint."}
+::screenshot{id=openaev-dashboards-home alt="The home dashboard of the tenant: the exposure command center with a score of 40 At risk, 1 prevention and 2 detections, the Prevention, Detection, Logging, Vulnerability and Human response gauges, and the performance by security domain, 75% for Endpoint."}
 
 - The tenant's three defaults are in :menu[Settings > Parameters]: see [Set the name, look and home page of a tenant](/openaev/administer/parameters/).
 - Your own home dashboard is the **Home dashboard** field of the **User Experience** card of your profile: see [Set up your profile](/openaev/use/profile/).
@@ -85,7 +85,7 @@ The widgets of the **Technical** starter pack dashboards count assets. A widget 
 The menu of a dashboard holds:
 
 - **Update**: its name, description and parameters.
-- **Export**: a ZIP file of the dashboard and its widgets, to load on another platform with **Import a custom dashboard** at the top of the list.
+- **Export**: a ZIP file of the dashboard and its widgets, to load on another platform with **Import a custom dashboard** at the top of the list. The import is bounded: by default, OpenAEV refuses an archive whose files expand to more than 100 MB together, 20 MB for one file, or that holds more than 10,000 entries. OpenAEV also runs at most two uploaded archive imports at once, of any kind: a third is refused at once, and you send it again a moment later. Your administrator sets these limits in the [`openaev.import` block](/reference/openaev/configuration/#openaev-import) of the configuration.
 - **Delete**: not offered for the dashboard the tenant uses as its **Home dashboard**. Choose another home dashboard first.
 
 Before you confirm a delete, the dialog says where the dashboard is in use: how many scenarios and simulations show it, such as **Used by 1 scenario**, and **Default scenario dashboard** or **Default simulation dashboard** when the tenant uses it as one. OpenAEV does not refuse the delete for these. The scenarios and simulations that showed the dashboard fall back to the tenant's default in their **Statistics** tab, and a default that named it is left empty. A user whose own **Home dashboard** it was gets the tenant's again.

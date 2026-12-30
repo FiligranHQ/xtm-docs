@@ -19,7 +19,7 @@ When the SOC creates an automated security coverage on a threat in OpenCTI, Open
 - An administrator has connected OpenAEV to OpenCTI, so that the **OpenAEV Coverage** connector shows in OpenCTI. See [Connect OpenAEV to OpenCTI to test security coverages](/openaev/use/coverage-enrichment/).
 - OpenAEV agents run on the endpoints to test, and they belong to asset groups. See [OpenAEV agents](/openaev/use/agents/) and [Assets](/openaev/use/targets/assets/).
 - Your role in OpenAEV has **Access assessment** to read the scenario, **Manage assessment** to change its injects, **Manage tenant settings** to change the default asset rules, and **Manage threat arsenal** to add a payload.
-- A security platform reports to OpenAEV through a collector, such as your EDR, so that detection and prevention can be measured. See [Collectors](/openaev/use/collectors/).
+- A security platform reports to OpenAEV through a collector, such as your EDR, so that prevention and detection can be measured. Logging is measured only when a collector of the tenant answers it: without one, OpenAEV creates no Logging expectation. See [Collectors](/openaev/use/collectors/).
 
 ## What OpenAEV builds
 

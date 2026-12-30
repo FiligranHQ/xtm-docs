@@ -44,7 +44,7 @@ The same steps serve two kinds of work, often in the same scenario:
 | Widget | What it tells you |
 | --- | --- |
 | **Exposure command center** | The adversarial exposure score, from 0 to 100: the share of validations your controls did not stop, so a higher score is worse. Around it, the attacks stopped and breached, and your security platforms when your role grants **Access security platforms**; without it, or with no security platform registered, generic EDR, SIEM, NDR, SOAR, XDR and ISPM nodes stand in |
-| **Prevention**, **Detection**, **Vulnerability** | The share of successful expectations of each type. **Logging** joins them while the `LOGGING_EXPECTATION` preview feature is on, and **Human Response** when expectations of people exist in the period |
+| **Prevention**, **Detection**, **Logging**, **Vulnerability** | The share of successful expectations of each type. **Human Response** joins them when expectations of people exist in the period |
 | **Performance by security domain** | The same rates by kind of control: endpoint, network, email, cloud and the others. See [How security domains group your results](/openaev/concepts/security-domains/) |
 | **Detection coverage** | The MITRE ATT&CK matrix, each technique colored by the detection expectations it passed and failed |
 | **Posture radar** and **Missed by security platform** | For each security platform, what it caught, and what it did not detect or prevent |
