@@ -1527,6 +1527,17 @@
       }
     }
   },
+  "opencti-threats-intrusion-set-diamond-community": {
+    "product": "opencti",
+    "since": "7.261223.0",
+    "versions": {
+      "7.261223.0": {
+        "light": "/shots/34b83771406f3369a9e146b41731de31eaedb4a4942a4d74f259463aa7d5e922.webp",
+        "dark": "/shots/49102f81f2ee8a5e5c0a9c66231849037656e76ab99d6a627a212cc39fa0e28f.webp",
+        "captured_at": "2026-12-30"
+      }
+    }
+  },
   "opencti-arsenal-vulnerability-overview": {
     "product": "opencti",
     "versions": {
@@ -3446,6 +3457,17 @@
         "light": "/shots/ca8d31481ba3df4cdb7ff90db60b04622e4b74b898f02ce7ec5ce21da08cad64.webp",
         "dark": "/shots/be495887b529336eefebb2f17cbb53c1bc515911d50eb0168518c5fffc9948b6.webp",
         "captured_at": "2026-12-11"
+      }
+    }
+  },
+  "opencrq-get-started-overview-community": {
+    "product": "opencrq",
+    "since": "0.261227.0",
+    "versions": {
+      "0.261227.0": {
+        "light": "/shots/f7095f43685723247b3aff1e947084f7544b483667a1712f1142e082bea8e112.webp",
+        "dark": "/shots/8d233fb085309ee610b5935253200f185ec131aef7756892c390e2cc93431e8b.webp",
+        "captured_at": "2026-12-30"
       }
     }
   },
@@ -5961,6 +5983,17 @@
         "light": "/shots/ca38abffb423d59d9fe126e7dd6330ff34610275c2b4c06b7561030107308f27.webp",
         "dark": "/shots/88f024d6718041b9adaf4b4122c5a37dbd5eccaa7ffb86b8201e3b2daa2fb40a.webp",
         "captured_at": "2026-12-11"
+      }
+    }
+  },
+  "openaev-simulations-execution-community": {
+    "product": "openaev",
+    "since": "3.261230.0",
+    "versions": {
+      "3.261230.0": {
+        "light": "/shots/7498d650832afbe37cdb2351e7f8eb285878d29b2fd0cb055fed6c34ff7b1270.webp",
+        "dark": "/shots/d5f26d7a9a631b8eee8db0a519aad6af1f65fecdc63ce2f162040c42578643a4.webp",
+        "captured_at": "2026-12-30"
       }
     }
   },

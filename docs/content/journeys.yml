@@ -449,7 +449,7 @@
   title: Track the threats that target your organization
   outcome: Your sources feed OpenCTI, you know which threats go after your sector and how they work, a change reaches the right people, what concerns you is worked as a case, and your security tools receive the indicators.
   products: [opencti]
-  shot: opencti-threats-intrusion-set-diamond
+  shot: opencti-threats-intrusion-set-diamond-community
   steps:
     - {url: /deploy/integrations/manual/, label: Run the connectors of your sources}
     - {url: /opencti/use/explore/entities/, label: See who targets your sector}
@@ -463,7 +463,7 @@
   title: Test your defenses with a first simulation
   outcome: An agent on a few endpoints runs one attack technique, then a whole scenario every week, your security tools' alerts say what was prevented and detected, and a dashboard shows whether you get better.
   products: [openaev]
-  shot: openaev-simulations-execution
+  shot: openaev-simulations-execution-community
   steps:
     - {url: /openaev/use/agents/, label: Install agents on a few endpoints}
     - {url: /openaev/use/targets/assets/, label: Group the endpoints to test}
@@ -478,7 +478,7 @@
   title: Put a price on your exposure
   outcome: OpenCRQ knows your company, your estate, the threats that go after it, your controls and what you protect, prices your first risk scenarios in money, and compares what a treatment plan costs with the loss it removes.
   products: [opencrq]
-  shot: opencrq-get-started-overview
+  shot: opencrq-get-started-overview-community
   steps:
     - {url: /opencrq/use/get-started/, label: Open Get started}
     - {url: /opencrq/use/get-started/company/, label: Describe your company}
