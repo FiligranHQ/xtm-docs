@@ -1,0 +1,21 @@
+title: The fleet builds and runs the test of a threat, and every launch and every change on production waits for a person
+lanes:
+  - label: The fleet and the modules
+    tone: core
+    nodes:
+      - {id: package, label: Threat package, icon: LogoOpenCTI, note: "Techniques of the threat, in a draft", href: /opencti/use/ingest/drafts/}
+      - {id: scenario, label: Scenario, icon: LogoOpenAEV, note: "One step per technique, safe by design", href: /openaev/use/scenarios/from-opencti/}
+      - {id: evidence, label: Control evidence, icon: LogoOpenCRQ, note: "Tests lower the declared level", href: /opencrq/use/defenses/controls/#read-how-a-control-held}
+  - label: A person decides
+    tone: product
+    nodes:
+      - {id: keep, label: Keep the case open, icon: Users, note: "Test instead of closing", href: /xtm-one/use/ctem-cases/#validate-a-threat-case}
+      - {id: launch, label: Where to run, icon: Users, note: "One sample machine first", href: /xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated}
+      - {id: fix, label: Approve the fix, icon: Users, note: "Detection rules, with their rollback", href: /workflows/ctem-loop/#the-detection-reaches-production-with-its-rollback}
+edges:
+  - {from: keep, to: package, label: test it}
+  - {from: package, to: scenario, label: coverage}
+  - {from: scenario, to: launch, label: built}
+  - {from: launch, to: evidence, label: result}
+  - {from: evidence, to: fix, label: proposes}
+  - {from: fix, to: launch, label: re-test}

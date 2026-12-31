@@ -1,0 +1,20 @@
+title: Get started gathers the company, its estate, the threats, the controls, the finances and what to protect, then OpenCRQ prices the first scenarios and a treatment plan
+lanes:
+  - label: Your company
+    tone: external
+    nodes:
+      - {id: company, label: Company and estate, icon: Boxes, note: "Sector, size, machines", href: /opencrq/use/get-started/company/}
+      - {id: finances, label: Financial figures, icon: Gauge, note: "And the loss you accept", href: /opencrq/use/get-started/finances/}
+  - label: OpenCRQ
+    tone: product
+    nodes:
+      - {id: threats, label: Threats, icon: Activity, note: "Default threats, or OpenCTI", href: /opencrq/use/get-started/threats/}
+      - {id: controls, label: Controls, icon: ShieldCheck, note: "How strong they are", href: /opencrq/use/get-started/defenses/}
+      - {id: scenarios, label: Scenarios priced, icon: LogoOpenCRQ, note: "Expected annual loss", href: /opencrq/use/get-started/scenarios/}
+      - {id: plan, label: Plan compared, icon: ListChecks, note: "Cost and loss removed", href: /opencrq/use/decide/treatment-plans/}
+edges:
+  - {from: company, to: scenarios, label: how often}
+  - {from: finances, to: scenarios, label: what a loss costs}
+  - {from: threats, to: scenarios, label: who attacks}
+  - {from: controls, to: scenarios, label: what is stopped}
+  - {from: scenarios, to: plan, label: priced again}

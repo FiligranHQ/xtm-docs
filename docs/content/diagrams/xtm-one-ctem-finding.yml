@@ -1,0 +1,29 @@
+title: A source reports a finding on one asset; its page in XTM One says whether the source still reports it and links it to its asset, its cases and the same finding in OpenCRQ or OpenAEV
+lanes:
+  - label: Your sources
+    tone: external
+    nodes:
+      - {id: source, label: Source, icon: Search, note: "Scanner, EDR, cloud or code"}
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: finding, label: Finding page, icon: Bug, note: "Open or Fixed at its source"}
+      - {id: signal, label: Signal, icon: Activity, note: "Recorded by a trigger path", href: /xtm-one/use/ctem-signals/}
+  - label: Linked from the page
+    tone: core
+    nodes:
+      - {id: asset, label: Asset, icon: Server, note: "In your inventory", href: /xtm-one/use/ctem-asset/}
+      - {id: cases, label: Cases, icon: ListChecks, note: "Every case its signals joined", href: /xtm-one/use/ctem-cases/}
+  - label: Other modules
+    tone: product
+    column: 3
+    nodes:
+      - {id: opencrq, label: OpenCRQ, icon: LogoOpenCRQ, note: "Pushed by a destination"}
+      - {id: openaev, label: OpenAEV, icon: LogoOpenAEV, note: "Same CVE on the asset"}
+edges:
+  - {from: source, to: finding, label: reports}
+  - {from: finding, to: signal, label: routed}
+  - {from: signal, to: cases, label: joins}
+  - {from: finding, to: asset, label: sits on}
+  - {from: finding, to: opencrq, label: Open in, style: dashed}
+  - {from: finding, to: openaev, label: Open in, style: dashed}
