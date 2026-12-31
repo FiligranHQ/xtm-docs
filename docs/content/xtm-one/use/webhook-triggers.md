@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-30
 edition: ee
 ee_adds: "An alert in your SIEM or a playbook in your SOAR starts an agent, with nobody to launch it."
 migrated_from:
@@ -92,6 +92,8 @@ Read the answer the sending system received:
 | `429` | Too many deliveries, or too many waiting | Retry after the delay the answer gives |
 | `"status": "ignored"` | Accepted, but nothing matched: the assignment is disabled, deleted, or not a webhook assignment | Check the assignment |
 | `"reason": "event not selected"` | A GitHub delivery for an event the trigger does not select | Check the events on the **Trigger** card and in GitHub |
+
+When the sending system cannot show what it received, ask an administrator. From 1.261230.0, :menu[Administration > Audit logs] lists the calls XTM One received on its webhook URLs, on the **Webhook calls** tab: the refused ones with their reason, and the ones that started a run. A verified call that started nothing, such as an `"ignored"` one, is only counted, by the hour. On a run that a delivery started, an administrator also finds **Webhook call that started this run**. See [Trace the calls received on webhook URLs](/xtm-one/administer/audit-logs/#trace-the-calls-received-on-webhook-urls).
 
 Every run that started is in :menu[Work > Operations], with runs still waiting behind an active one: see [Review what agents did](/xtm-one/use/work-history/). An assignment runs up to 10 deliveries at once by default (`ASSIGNMENT_MAX_CONCURRENT_RUNS`); a delivery that arrives while they all run waits in the queue and starts as soon as one ends. Identical deliveries within a short window are counted once. The limits of delivery, the queue and the de-duplication window are in the **Webhook delivery** section of the [configuration reference](/reference/xtm-one/configuration/).
 

@@ -57,6 +57,7 @@ How to build each one is in [What agents are made of](/xtm-one/concepts/agents/)
 | Work item | An agent records a piece of work to track across runs, such as a ticket to follow up | :menu[Work > Tasks], tab **Work Items**; each work item has its own page |
 | Files and presentations | An agent generates or receives a file, or builds a deck | :menu[Work > Files] and :menu[Work > Presentations] |
 | Trace | Any call to a model: prompts, tool calls, tokens, timing | :menu[Administration > Observability], tab **Traces**, for administrators |
+| Webhook call | An outside system calls a webhook of XTM One, and the call is refused, accepted unverified, starts a run or is handed to a channel or an inbox. Every other call is only counted, per hour | :menu[Administration > Audit logs], tab **Webhook calls**, for administrators. They also find **Webhook call that started this run** on the page of a run a call started |
 
 A run is the answer to "did it work?": its page shows what triggered it, every tool call the agent made, the files it produced, and the question it asks when it waits for a person. Its statuses are explained in [What the dates and statuses of an object mean](/xtm-one/concepts/dates-and-status/).
 

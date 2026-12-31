@@ -1,6 +1,6 @@
 ---
 title: Set up your profile and API keys
-description: Set your XTM One profile and two-factor authentication, check recent sign-ins, choose the agent that answers you, review what agents remember, create API keys and manage AI clients' access.
+description: Set your XTM One profile and second factor, check recent sign-ins, save your usual deck template, choose your default agent, review agents' memory, create API keys and manage AI clients' access.
 doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, developer, ai-builder]
@@ -10,7 +10,7 @@ migrated_from:
   - xtm-one:/usage/my-profile/
 ---
 
-**My Profile** is where you shape XTM One for yourself, apart from the platform's shared **Settings**: your name and time zone, a second factor at sign-in, your recent sign-ins, the AI agent that answers you by default, what agents remember about you, your quota, and the API keys and MCP endpoint that let your own scripts and AI clients work with XTM One as you. Open it from your user menu, at the top right: **My Profile**. The most useful first changes are your time zone and your default chat agent.
+**My Profile** is where you shape XTM One for yourself, apart from the platform's shared **Settings**: your name and time zone, a second factor at sign-in, your recent sign-ins, the template of the decks you ask for, the AI agent that answers you by default, what agents remember about you, your quota, and the API keys and MCP endpoint that let your own scripts and AI clients work with XTM One as you. Open it from your user menu, at the top right: **My Profile**. The most useful first changes are your time zone and your default chat agent.
 
 ::diagram{id=xtm-one-profile-tabs}
 
@@ -54,6 +54,32 @@ With two-factor authentication on, a sign-in is listed only once you typed the c
 
 :::example[Spot a sign-in Camille did not make]
 On Monday 13 April 2026, Camille Roux, CTI analyst at Grand Meridian Hotels, opens **My Profile** after the weekend. Her **Recent sign-ins** card lists a **Password** sign-in on Saturday 11 April at 03:12, when she was not working. She changes her password on the **Profile** tab, then sends the date and time to Hélène Marchetti, who reads the matching entry in :menu[Administration > Audit logs].
+:::
+
+### Choose your usual presentation template :ee[]
+
+When you ask an assistant for a deck in a chat and you can see several presentation templates, it asks which one to use (see [Create a deck](/xtm-one/use/presentations/#create-a-deck)). Save the template you always use on the **Usual presentation template** card of the **Profile** tab, and your new decks take it without the question. Presentations need the Enterprise Edition.
+
+:::steps
+1. On the **Profile** tab, find the **Usual presentation template** card.
+2. In **Template**, pick the template. Each one lists the themes it supports, **Dark**, **Light** or both.
+3. In **Theme**, keep **The template's own theme**, the one the template opens in: the line under the field names it, such as "This template's own theme is Light.". Or pick **Dark** or **Light**, among the themes the template supports.
+
+::screenshot{id=xtm-one-profile-usual-presentation alt="The Usual presentation template card of Hélène Marchetti's Profile tab: the Template Grand Meridian briefing, and the Theme on The template's own theme, with the line saying this template's own theme is Light."}
+:::
+
+Each choice saves at once, with no save button; when it cannot, **Your usual presentation template was not changed** appears. From then on:
+
+- **In a chat**, a new deck takes your template and theme, and the assistant says which ones it used: change them on the deck (**Edit slides**, **Deck**) or here. A template you name in your message wins for that deck, and so does a theme you ask for. Tell the assistant to choose, and it picks the template.
+- **New presentation**, in :menu[Work > Presentations], opens on your template and theme, and no longer offers **Let my assistant ask me in the chat**.
+- **Automations** keep the platform's default template, set by an administrator.
+
+Telling an assistant "always use Grand Meridian briefing, in light" saves the same two fields. **Ask me each time**, at the top of the **Template** list, forgets your template: the assistant asks again whenever you can see several templates. A theme saved with **Ask me each time** applies to the template you choose in the chat, when that template supports it. Picking another template drops a saved theme it does not support.
+
+When your saved template is deleted or no longer shared with you, the card reads "Your saved template no longer exists, or is no longer shared with you. Choose another one: until then, you are asked in the chat.", and the assistant tells you so before asking. A template that no longer supports your saved theme reads "Your saved template does not support your saved theme." in the same way: pick another theme.
+
+:::example[Stop being asked for the crisis cell's template]
+On 12 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels, answered `Grand Meridian` when **Crisis briefer** asked which template to use for the crisis cell's deck. She builds every deck of the cell in it, printed in light. She opens **My Profile** and, on the **Usual presentation template** card, picks **Grand Meridian briefing** in **Template**; **Theme** stays on **The template's own theme**, which reads "This template's own theme is Light." The next week, she asks **Crisis briefer** for the cell's update: the deck appears in the Grand Meridian briefing template without the question, and the assistant says it used her saved template.
 :::
 
 ### The General Assistant's tools
@@ -137,7 +163,7 @@ XTM One's MCP endpoints speak version `2026-07-28` of the Model Context Protocol
 
 The **Authorized applications** card, on the **MCP Endpoint** tab, lists the applications you authorized by signing in, such as Claude Desktop, so that you can end the access of one you no longer use or do not recognize. An application that uses one of your API keys is not listed: delete its key instead. Each line gives:
 
-- **Application**: the name the application gives itself and, under it, **Published by** followed by the site that publishes its description, or **Registered itself, not verified** when nothing vouches for that name.
+- **Application**: the name the application gives itself and, under it, **Published by** followed by the site that publishes its description, **Registered by an administrator** when an administrator gave it its client ID, or **Registered itself, not verified** when nothing vouches for that name.
 - **Can reach**: the MCP servers that accept its access. **Your agents** is `/mcp/user`, **Shared agents** `/mcp/global` and **Platform tools** `/mcp/xtm`; OpenCTI, OpenAEV and OpenCRQ keep their names. **Everything offered over MCP**: the application named no server when it asked for access. **An unknown address**: it named an address XTM One does not serve.
 - **Authorization sent to**: the address that received your authorization. `localhost` is an application on the computer you signed in from.
 - **Authorized** and **Last used**: when you authorized it, and when it last used its access. The last used comes first.
@@ -152,7 +178,7 @@ An application that does not renew its access for 30 days leaves the list, and s
 
 From then on, XTM One refuses every token the application holds for you. Your other applications, your sessions and your API keys keep working, and so does the same application for your colleagues. To use it again, connect it again: it asks for your authorization. **This access had already ended** means it no longer had one. An administrator who impersonates you cannot end an access. Each ended access is recorded in the [audit logs](/xtm-one/administer/audit-logs/), as a **Revoke** on your account. Signing out of XTM One ends none of these accesses.
 
-Administrators can end some of them without you, with the MCP client options of **Security options**, in :menu[Administration > Settings], tab **Access and security**: on a password change, 90 days after you authorized an application that registered itself, or when the application named no server. An application whose description a site publishes always asks for your authorization again 90 days after you gave it. See [Access and security](/xtm-one/administer/settings/#access-and-security).
+Administrators can end some of them without you, with the MCP client options of **Security options**, in :menu[Administration > Settings], tab **Access and security**: on a password change, 90 days after you authorized an application that registered itself or that an administrator registered, or when the application named no server. An application whose description a site publishes always asks for your authorization again 90 days after you gave it. See [Access and security](/xtm-one/administer/settings/#access-and-security).
 
 ## Stop your agents at once
 

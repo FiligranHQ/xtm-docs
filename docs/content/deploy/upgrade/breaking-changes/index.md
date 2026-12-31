@@ -401,6 +401,17 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [CTEM repairs of earlier versions removed](#xtm-one-1-261230-0) | | 1.261230.0 |
+| [CTEM case updates refuse unknown fields](#xtm-one-1-261230-0) | | 1.261230.0 |
+| [Integration types and events need sign-in](#xtm-one-1-261230-0) | | 1.261230.0 |
+| [CTEM loggers renamed](#xtm-one-1-261230-0) | | 1.261230.0 |
+| [Client metadata document presented to MCP servers](#xtm-one-1-261230-0) | | 1.261230.0 |
+| [Inbound webhook calls recorded](#xtm-one-1-261230-0) | | 1.261230.0 |
+| [Public scores read from CISA and FIRST](#xtm-one-1-261230-0) | | 1.261230.0 |
+| [Check now disabled on a duplicated CTEM fleet](#xtm-one-1-261230-0) | | 1.261230.0 |
+| [OpenSandbox images 0.15](#xtm-one-1-261230-0) | | 1.261230.0 |
+| [Maven mirror asks Shibboleth after Maven Central](#xtm-one-1-261230-0) | | 1.261230.0 |
+| [Indexes built at the start](#xtm-one-1-261230-0) | | 1.261230.0 |
 | [MCP client self-registration off by default](#xtm-one-1-261228-0) | | 1.261228.0 |
 | [Platform configuration answers less before sign-in](#xtm-one-1-261228-0) | | 1.261228.0 |
 | [Shared webhook address for GitHub and LinkedIn only](#xtm-one-1-261228-0) | | 1.261228.0 |
@@ -462,6 +473,63 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
 
+### XTM One 1.261230.0
+
+**CTEM repairs of earlier versions removed.** No migration. XTM One 1.261230.0 no longer carries the one-time repairs of the CTEM data that the versions up to 1.261228.1 brought, except `ctem-signal-routes-upgrade`. A deployment that runs CTEM on a version before 1.261228.1 upgrades through 1.261228.1:
+
+1. Install 1.261228.1, and let `xtm-one-worker` start. Each repair logs a line such as `CTEM upgrade repair <name> ended in the worker in 0.4s`, even after a failure. The last one is `ctem-vulnerability-backfill`.
+2. When a repair logs `CTEM upgrade repair <name> failed in the worker:`, restart the worker: the repair runs again.
+3. Install 1.261230.0.
+
+An upgrade that skips 1.261228.1 starts, and loses no data, but the CTEM data that these repairs correct stays as it is. A deployment on 1.261228.1, or without CTEM, has nothing to do. See [One-time repairs at the first start](/deploy/upgrade/xtm-one/#one-time-repairs-at-the-first-start).
+
+**CTEM case updates refuse unknown fields.** No migration. `PATCH /api/v1/ctem-cases/{case_id}` and `POST /api/v1/ctem-cases/bulk` now answer `422` to a body with a field they do not know, and the error names the field. Before, they answered `200` and dropped the field. Before you upgrade, check the scripts that update cases. A single update also takes the fixed version of the case: `fixed_version`, from 1 to 100 characters, with `fixed_version_source` and `fixed_version_product`, which go only with `fixed_version`. The bulk update refuses these three fields. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+
+**Integration types and events need sign-in.** No migration. `GET /api/v1/integrations/types` and `GET /api/v1/integrations/events` now refuse a caller without a session or an API key. A script that reads them sends `Authorization: Bearer <API key>`. See [XTM One API](/reference/xtm-one/api/).
+
+**CTEM loggers renamed.** No migration. The CTEM modules moved into packages, and their loggers with them: a logger that started with `app.services.ctem_` now starts with `app.services.ctem.`, followed by its area. For example, `app.services.ctem_upgrade_repairs` is now `app.services.ctem.repairs.upgrade_repairs`, and `app.services.ctem_scope_gate_store` is now `app.services.ctem.scoping.scope_gate_store`. Update the log queries and the alerts that name these loggers.
+
+**Client metadata document presented to MCP servers.** No migration. XTM One now serves its OAuth client metadata document, without sign-in, at `<BASE_URL>/api/oauth/client-metadata.json`. When a person connects a remote MCP server over OAuth and no client ID is set, XTM One gives the address of this document as its client ID, where the server accepts one. Otherwise, it registers itself with the server, as before:
+
+- The server must read the document over HTTPS, at a public address, without a redirect. A reverse proxy or a firewall that filters the paths lets `/api/oauth/client-metadata.json` through. A proxy that answers with a sign-in page counts as no document.
+- `MCP_OUTBOUND_DCR_ENABLED=false`, or **Automatic MCP OAuth client registration** turned off in **Settings** > **Access and security** > **Security options**, stops both. Type the address of the document as the client ID instead, where the server accepts it.
+
+See [Connect XTM One to MCP servers](/xtm-one/build/mcp-servers/).
+
+**Inbound webhook calls recorded.** The migrations `w7136whcalls1` and `w7214reached1` add the `webhook_calls` and `webhook_call_counts` tables. XTM One now records each call to its inbound webhooks: the address it came from, whether XTM One refused or accepted it, and the runs it started. A record keeps no body and no secret. Administrators read the calls on the **Webhook calls** tab of :menu[Administration > Audit logs]:
+
+- The address of the sender is personal data. The calls are kept as long as the audit log: **Audit log retention (days)**, in **Settings** > **Usage and quotas** > **Observability**, 90 days by default.
+- Behind a reverse proxy, the address is the sender's only when XTM One trusts the proxy, as [Client addresses in the audit trail](/deploy/configure/xtm-one/#client-addresses-in-the-audit-trail) describes. Otherwise, it is the proxy's.
+- `WEBHOOK_CALLS_MAX_ROWS_PER_HOUR`, `10000` by default, from `100` to `100000`, caps the rows of each kind per hour: refused calls, calls accepted unverified, calls that started runs, and the others. Past it, the calls are only counted. xtm-docker sets none.
+
+See [Review who changed what on the platform](/xtm-one/administer/audit-logs/).
+
+**Public scores read from CISA and FIRST.** No migration. When an exposure policy sets a CVSS or EPSS minimum, and neither the evidence of a signal, OpenCTI nor OpenCRQ holds its score, XTM One now asks two public sources:
+
+- The catalog of known exploited vulnerabilities of CISA, at `https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json`. Each process keeps it 6 hours.
+- The EPSS API of FIRST, at `https://api.first.org/data/v1/epss`, which receives the CVE IDs, 100 per call.
+
+They give only the EPSS score and the listing as known exploited. The calls follow `HTTPS_PROXY` and `NO_PROXY`. A source that does not answer is not asked again for 10 minutes. The score then stays unknown, and **Hold signals with no score** decides. Open the egress of XTM One to `www.cisa.gov` and `api.first.org` on port 443, or accept that rule. See [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
+
+**Check now disabled on a duplicated CTEM fleet.** No migration. The page of an open CTEM case adds **Check now**. The button needs an active automation on the event **CTEM case check asked for**, on an agent of the fleet that runs the case. Each built-in CTEM fleet gets one, **Case check requested**, switched on where its automation **Case opened or reopened** is. A fleet duplicated before the upgrade gets none: on its cases, **Check now** stays disabled, with the tooltip "The fleet that runs this case has no active automation for checks. An administrator can turn it on in Fleets." Duplicate the built-in fleet again, or add such an automation to an agent of your copy. See [Change, copy or delete a fleet](/xtm-one/build/fleets/#change-copy-or-delete-a-fleet).
+
+**OpenSandbox images 0.15.** No migration. By default, XTM One now asks the OpenSandbox server for `docker.io/xtmone/sandbox-python:0.15` and `docker.io/xtmone/sandbox-nodejs:0.15`, instead of `:0.13`. Only the inputs of their build change. Before you upgrade, check that the server can pull these images, or find them in its container engine. Otherwise, sandbox creation fails:
+
+- The published images run on `linux/amd64` only. On an arm64 host, build them under the new names, such as `backend/sandbox/build-image.sh docker.io/xtmone/sandbox-python:0.15`.
+- A deployment that sets `OPENSANDBOX_IMAGES` keeps the images it names. To stay on the previous ones, set `OPENSANDBOX_IMAGES=python:docker.io/xtmone/sandbox-python:0.13,nodejs:docker.io/xtmone/sandbox-nodejs:0.13` on the platform and the worker.
+- On Kubernetes, a pool's image is set on the pool, not by `OPENSANDBOX_IMAGES`: move it to the new image with the default.
+
+xtm-docker sets no images, so XTM One's defaults apply there too. See [Run code in OpenSandbox](/deploy/configure/xtm-one/#run-code-in-opensandbox).
+
+**Maven mirror asks Shibboleth after Maven Central.** No migration. This concerns the package mirror of the sandboxes that the module ships, `backend/sandbox/registry-mirror/nginx.conf`. For a Maven artifact that Maven Central answers `404` to, the mirror now asks the Shibboleth repository, which holds `org.opensaml` 5.x and `net.shibboleth`. Let its container reach `build.shibboleth.net` on port 443. Otherwise, it answers `504` after 10 seconds, instead of `404`, to each artifact that Maven Central does not hold. See [Install packages in the sandbox through a mirror](/deploy/configure/xtm-one/#install-packages-in-the-sandbox-through-a-mirror).
+
+**Indexes built at the start.** The migration `s7344caseext1` builds `ix_ctem_signals_case_external` on `ctem_signals`. The migration `h7355heldlvl1` adds the column `signals_due_at` to `organization_asset_records`, with the index `ix_organization_asset_records_signals_due`, and builds `ix_ctem_signals_held_assets` on `ctem_signals`. Each index builds in place, as in [XTM One 1.261222.0](#xtm-one-1-261222-0): the reads go on, the writes wait, and a failed build does not stop the start. The other migrations:
+
+- `h7389policy1` adds a column to `exposure_policy_settings`, and marks each saved policy once, so that XTM One decides again on the signals it holds.
+- `z3275runstate1`, `a7330notcheck1`, `m7335receipt01` and `p7413usualtpl1` add columns to `evaluation_runs`, `assignment_runs`, `runners`, `runner_commands` and `users`, the `health_check_runs` table, and an index.
+
+See [Run the migrations before XTM One restarts](/deploy/upgrade/xtm-one/#run-the-migrations-before-xtm-one-restarts).
+
 ### XTM One 1.261228.0
 
 **MCP client self-registration off by default.** The migration `w7117dcroff1` turns off **MCP client self-registration** once, where it was on. It removes a stored `true` from the security options, and leaves a stored `false` and the other options as they are. Later upgrades keep what an administrator chose. While the option is off:
@@ -470,7 +538,7 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 - The MCP clients already registered keep working. Personal API keys, and clients that sign in with a client metadata document, such as claude.ai, Claude Code and VS Code, see no change.
 - A client that registers itself, such as another XTM One, can no longer connect for the first time over OAuth.
 
-To let such clients register, turn on **MCP client self-registration** in **Settings** > **Access and security** > **Security options**. `MCP_DCR_ENABLED=true` in the environment wins and locks the field, and the Security Audit warns while the option is on. The same tab adds other MCP options, such as **End MCP client access on a password change**, all off by default. See [Limit the MCP clients that sign in to XTM One](/deploy/operate/harden/#limit-the-mcp-clients-that-sign-in-to-xtm-one).
+To let such clients register, turn on **MCP client self-registration** in **Settings** > **Access and security** > **Security options**. `MCP_DCR_ENABLED=true` in the environment wins and locks the field, and the Security Audit warns while the option is on. From 1.261230.0, an administrator can instead register one client with **Register a client**, in **Settings** > **Access and security** > **MCP clients**, while the option stays off. The **Security options** tab also holds MCP hardening options, such as **End MCP client access on a password change**, off by default. See [Limit the MCP clients that sign in to XTM One](/deploy/operate/harden/#limit-the-mcp-clients-that-sign-in-to-xtm-one).
 
 **Platform configuration answers less before sign-in.** No migration. `GET /api/v1/platform/config` keeps its fields, but a caller without a valid session or API key now reads neutral values. A refused credential counts as none:
 

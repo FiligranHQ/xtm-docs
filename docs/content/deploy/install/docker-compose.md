@@ -165,7 +165,7 @@ The secrets, addresses, mail and memory settings, the admin email, the published
    An integration that runs on another host, outside XTM Composer, needs to reach some of these services. See [Run an integration without XTM Composer](/deploy/integrations/manual/) before you close them.
    :::
 
-7. Check the versions. xtm-docker pins every image of the stack to the version it tests the stack with, so a version changes only when you `git pull` or check out another commit or tag of xtm-docker. At commit `81e87e5` of xtm-docker, which this documentation follows: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0` and XTM Composer `3.261127.0`. The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. To run other releases, such as the versions this documentation describes, OpenCTI `7.261229.0`, OpenAEV `3.261230.0`, XTM One `1.261228.1` and OpenCRQ `0.261227.0`, or an LTS line of OpenCTI, follow [Pin the image versions](#pin-the-image-versions). Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
+7. Check the versions. xtm-docker pins every image of the stack to the version it tests the stack with, so a version changes only when you `git pull` or check out another commit or tag of xtm-docker. At commit `81e87e5` of xtm-docker, which this documentation follows: OpenCTI `7.261207.0`, OpenAEV `3.261207.1`, XTM One `1.261207.3`, OpenCRQ `0.261206.0` and XTM Composer `3.261127.0`. The OpenCTI connectors and the OpenAEV collectors and injectors follow the version of their platform. To run other releases, such as the versions this documentation describes, OpenCTI `7.261229.0`, OpenAEV `3.261230.0`, XTM One `1.261230.0` and OpenCRQ `0.261227.0`, or an LTS line of OpenCTI, follow [Pin the image versions](#pin-the-image-versions). Check which versions work together in [Compatibility between modules](/deploy/upgrade/compatibility/).
 
 8. Size the OpenCTI workers. The worker writes the data that connectors send to OpenCTI; `modules/opencti.yml` starts 3 of them. For more throughput, set `replicas` of the `worker` service in `docker-compose.override.yml`: add the `worker` lines below under the `services:` key of the file, above the `# Pinned versions` line.
 
@@ -280,7 +280,7 @@ xtm-docker pins every image to a tested version. These commands replace the vers
 ```bash
 OPENCTI_VERSION=7.261229.0
 OPENAEV_VERSION=3.261230.0
-XTM_ONE_VERSION=1.261228.1
+XTM_ONE_VERSION=1.261230.0
 OPENCRQ_VERSION=0.261227.0
 touch docker-compose.override.yml
 sed -i.bak '/^# Pinned versions/,$d' docker-compose.override.yml
@@ -298,6 +298,8 @@ printf '%s\n' '# Pinned versions: keep this part last, the pinning commands rewr
 ```
 
 The `---` line starts a second part of the file, which Docker Compose merges like the first. Keep your other changes above the `# Pinned versions` line: the commands delete everything from that line to the end of the file.
+
+A new install pins XTM One 1.261230.0 at once. A stack whose XTM One already runs CTEM on a release older than 1.261228.1, such as the `1.261207.3` of xtm-docker, pins `1.261228.1` first and lets its worker end the repairs of that release: see [Upgrade XTM One](/deploy/upgrade/xtm-one/).
 
 :::only{opencti=">=7.261223"}
 OpenCTI 7.261223.0 names its S3 storage settings `S3__*` instead of `MINIO__*`, and still reads the former names. The `MINIO__*` variables that `modules/opencti.yml` sets keep working on a pinned 7.261223.0: OpenCTI logs `[FILE STORAGE] The minio configuration section is deprecated, rename it to s3` at each start, a warning that xtm-docker's `APP__APP_LOGS__LOGS_LEVEL=error` hides. See [Configure the shared services](/deploy/configure/shared-services/).

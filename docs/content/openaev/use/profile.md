@@ -4,6 +4,7 @@ description: Set your name, theme, language and home dashboard in OpenAEV, the p
 doc_type: how-to
 products:
   - openaev
+  - xtm-one
 personas: [validation-engineer, exercise-planner]
 owner: docs-openaev
 last_reviewed: 2026-11-07
@@ -99,7 +100,7 @@ When the engineer leaves the team in March 2026, their successor gives the scrip
 :::
 
 :::xtm-one[Use OpenAEV from an AI client]
-When OpenAEV is connected to XTM One, the **XTM One MCP server** section gives the **MCP endpoint URL** that AI clients, such as Claude Desktop or Cursor, connect to. They work with scenarios, simulations, payloads and findings with your own rights, authenticated with a personal API key of XTM One, or by signing in with your XTM One account. A client that registers itself with XTM One to sign in is refused until an XTM One administrator allows it. **Manage in XTM One** opens the **MCP Endpoint** tab of your XTM One profile, where the key and the client configuration are. Its list of authorized applications shows each client you signed in with, what it can reach, such as `OpenAEV`, and when it was last used: **End access** signs a client out at once, and it must ask for your authorization to connect again. A client that uses an API key is not listed there: delete the key instead.
+When OpenAEV is connected to XTM One, the **XTM One MCP server** section gives the **MCP endpoint URL** that AI clients, such as Claude Desktop or Cursor, connect to. They work with scenarios, simulations, payloads and findings with your own rights, authenticated with a personal API key of XTM One, or by signing in with your XTM One account. A client that registers itself with XTM One to sign in is refused, unless an XTM One administrator allows self-registration or registers the client by hand in the **MCP clients** settings of XTM One. **Manage in XTM One** opens the **MCP Endpoint** tab of your XTM One profile, with the client configuration to copy; you create the key itself in the **API Keys** tab. Its **Authorized applications** card lists the clients that still hold an access you gave by signing in: one that does not renew its access for 30 days leaves the list. For each client, the card shows where it comes from, such as **Registered by an administrator** for a client registered by hand, what it can reach, such as `OpenAEV`, and when it was last used. **End access** signs a client out at once, and it must ask for your authorization to connect again. A client that uses an API key is not listed there: delete the key instead.
 :::
 
 ## What's next

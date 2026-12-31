@@ -20,7 +20,7 @@ At the end of this journey, AI in your platform is under control: only your peop
 - **The platform engineer** (Marc Dupuis, IT operations) keeps the license, the session bounds and the vault in the deployment, and holds the printed emergency stop procedure on call.
 - **The AI agent builder** (Sophie Laurent) sets her agents to ask before running tools, and shares the agent an intent should reach.
 - **The SOC analyst** (Paul Garnier, on the night shift) answers the approvals of the runs made for him, and can stop his own activity.
-- **The CISO and the auditors** read what AI costs per team and who changed what, in the chat with Platform Insights and in :menu[Administration > Audit logs].
+- **The CISO and the auditors** read what AI costs per team and who changed what, in the chat with Platform Insights and in :menu[Administration > Audit logs], which also lists the calls received on webhook URLs and what each one started.
 
 ## Why it spans several modules
 
@@ -56,7 +56,7 @@ In XTM One, sharing decides what a person reaches, and the roles of the **Roles*
 
 ### Make risky tools wait for a person :ee[]
 
-No agent asks before running its tools until whoever manages it sets it to **Ask**, or you turn on **Every agent asks by default**. Sophie sets **Night shift triage** to **Ask**; in :menu[Administration > Settings > Access and security > Tool approvals], Hélène checks that the reads of OpenCTI and OpenAEV run without asking while the creation of a Jira ticket asks first, and makes `code_interpreter` ask too. At 02:40, Paul approves in :menu[Work > Operations] the ticket the agent proposes; its OpenCTI searches never stopped. **Approval for connected platforms** decides, for each registered module, whether its tools that change data ask. See [Approve what agents do](/xtm-one/administer/ai-governance/).
+No agent asks before running its tools until whoever manages it sets it to **Ask**, or you turn on **Every agent asks by default**. Some calls wait for a person whatever that setting. Filing a conversation into a workspace other people see asks first, and so does a NodeZero test on live systems, unless a fleet lets it run alone. A fleet an administrator set, through the API, to enforce its gates at tool level pauses its members' gated tool calls too. Sophie sets **Night shift triage** to **Ask**; in :menu[Administration > Settings > Access and security > Tool approvals], Hélène checks that the reads of OpenCTI and OpenAEV run without asking while the creation of a Jira ticket asks first, and makes `code_interpreter` ask too. At 02:40, Paul approves in :menu[Work > Operations] the ticket the agent proposes; its OpenCTI searches never stopped. **Approval for connected platforms** decides, for each registered module, whether its tools that change data ask. See [Approve what agents do](/xtm-one/administer/ai-governance/).
 
 ### Screen what reaches the agents :ee[]
 

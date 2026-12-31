@@ -58,7 +58,7 @@ Where local servers run, the platform team can keep them to administrators by se
 5. When the server is inside a network XTM One cannot reach, choose a relay group under **Route through** instead of **Direct (from the platform)**. Its requests then leave from that network, and fail rather than fall back to a direct call when no relay of the group is online. See [Reach on-premise tools through a relay](/xtm-one/build/relays/).
 6. Choose the **Authentication**:
    - **Secret Headers**, for a static API key: one **Header Name** and **Header Value** per header, for example `Authorization` with `Bearer` and the key. Headers are stored encrypted and never shown again.
-   - **OAuth 2.0**, for a provider that asks you to sign in: click **Detect settings**. XTM One reads the server's published OAuth metadata and fills **Authorize URL**, **Token URL** and **Registration URL (optional)**. Leave **Client ID (optional)** and **Client Secret (optional)** empty unless the provider gave you a client: XTM One then registers itself with the provider.
+   - **OAuth 2.0**, for a provider that asks you to sign in: click **Detect settings**. XTM One reads the server's published OAuth metadata and fills **Authorize URL**, **Token URL** and **Registration URL (optional)**. A note then says whether XTM One can set up its OAuth client with this server by itself, or whether you must enter a client ID. Leave **Client ID (optional)** and **Client Secret (optional)** empty unless the provider gave you a client: XTM One then sets up its OAuth client when you authorize, as described in [How XTM One gets an OAuth client](#how-xtm-one-gets-an-oauth-client).
 7. For a local server, enter the **Command** (for example `npx`), the **Arguments (space-separated)**, and the **Environment Variables (secrets)** it reads. Put credentials in the environment variables, never in the arguments.
 8. Click **Create Server**. The server page opens.
 
@@ -76,6 +76,29 @@ By default, the OAuth token belongs to the server, not to each user. Everyone wh
 :::
 
 If the provider requires a client registered in advance, register `https://xtm-one.grand-meridian.example/api/oauth/callback` (your platform's address followed by `/api/oauth/callback`) as its redirect URI, then enter the **Client ID** and **Client Secret** it issued.
+
+### How XTM One gets an OAuth client
+
+An OAuth server left without a **Client ID** gets one from XTM One when someone first clicks **Authorize** or **Connect your account**. XTM One reads the provider's published OAuth metadata, then tries two ways, in this order:
+
+1. **A client metadata document.** When the provider's authorization server says it accepts one, XTM One gives as its client ID the address of a document it publishes about itself: its address followed by `/api/oauth/client-metadata.json`. The document holds only the platform's name and its redirect URI. Nothing is registered at the provider, which reads the document instead. XTM One uses this way only when it can read its own document back, over HTTPS, at a public address, without a redirect. A platform on plain HTTP, on a private address, or behind a proxy that answers with a sign-in page uses the next way.
+2. **Dynamic client registration.** Otherwise, XTM One registers itself at the provider's registration endpoint, or at the conventional `/register` of the provider when it advertises none, and stores the client ID it receives.
+
+The **OAuth Client** field of the server's **Configuration** tab says which client the server has:
+
+| **OAuth Client** | Meaning |
+| --- | --- |
+| **Uses a client metadata document** | XTM One presented its document. The server keeps it, unless the platform's address changes or the provider stops accepting documents: XTM One then chooses again at the next authorization. |
+| **Registered automatically with the server** | XTM One registered itself at the provider. |
+| **Configured manually** | Someone entered a client ID. XTM One never replaces it. |
+| **No client yet: set up on first authorization** | XTM One sets up a client the first time the server is authorized. |
+| **No client yet: a client ID is required** | Automatic client setup is off on this platform: enter a **Client ID** before you authorize. |
+
+::screenshot{id=xtm-one-build-mcp-servers-oauth-client alt="The OAuth fields of the Grand Meridian service desk server: Authorize URL and Token URL, Each person's own account as the connected account, and the OAuth Client field reading No client yet: set up on first authorization."}
+
+The first use of the document on a server is recorded in the [audit log](/xtm-one/administer/audit-logs/) as "Presented this platform's client metadata document to MCP server" followed by the server's name.
+
+When neither way works, **Authorize** fails with a message that says what to do by hand. For a provider that accepts a document XTM One can read, it gives the document's address to enter as the **Client ID**. Otherwise, it asks you to register the platform at the provider with the redirect URI `https://xtm-one.grand-meridian.example/api/oauth/callback` and to enter the client ID it gives.
 
 ### Let each person use their own account
 
@@ -158,7 +181,7 @@ To see what agents do with the server, open its **Activity** tab. It lists the r
 
 A server you own can be shared with groups or people, as **Read only** (they attach it to their agents) or **Can configure** (they also edit and test it). Sharing a server lends its credentials: whoever uses it calls the external system with your headers, variables or OAuth token, and XTM One asks you to confirm before it lends them. An OAuth server set to **Each person's own account** never lends yours: each person connects their own. See [Share agents and resources](/xtm-one/build/sharing/).
 
-For a server the whole organization relies on, ask an administrator for a company-managed server, authorized with a dedicated service account or set to each person's own account. **Restrict access** limits it to named groups and people. The read tools of enabled company-managed servers are also the only MCP tools that run without asking on an agent that asks before running tools. See [Govern how AI is used](/xtm-one/administer/ai-governance/).
+For a server the whole organization relies on, ask an administrator for a company-managed server, authorized with a dedicated service account or set to each person's own account. **Restrict access** limits it to named groups and people. On an agent that asks before running tools, the rules XTM One ships let only the read tools of enabled company-managed servers run without asking. An administrator's tool rule, or a person's **Yes, always**, can let other MCP tools run without asking too. See [Govern how AI is used](/xtm-one/administer/ai-governance/).
 
 :::example[Give the triage agent the booking platform's lookup tools]
 The hotel booking platform of Grand Meridian Hotels publishes internal tools over MCP, inside the Paris datacenter. Paul Garnier's night shift often needs to know whether a guest booking named in an alert is real. Sophie Laurent connects the server and gives its lookup tools to the **Night shift triage** agent.
@@ -189,7 +212,7 @@ In :menu[Tools & Integrations > MCP Servers], **Add Server**, then **Custom Serv
 | The server is not offered on the agent | You cannot see it, it is disabled, or the agent is company-managed and the server is not. |
 | The agent does not use a tool you expect | Check its tool scope, click **Refresh Tools** on the server, and look for another attached server with a tool of the same name. A tool with the name of one of XTM One's own tools is offered with the server's name as a suffix. |
 
-Automatic client registration can be turned off by an administrator (`MCP_OUTBOUND_DCR_ENABLED`, see the [MCP OAuth section of the configuration reference](/reference/xtm-one/configuration/#mcp-oauth)): every OAuth server then needs a client ID.
+An administrator can turn off **Automatic MCP OAuth client registration** in :menu[Administration > Settings > Access and security > Security options] (`MCP_OUTBOUND_DCR_ENABLED`, see the [MCP OAuth section of the configuration reference](/reference/xtm-one/configuration/#mcp-oauth)). It turns off both ways XTM One gets a client by itself, the client metadata document included: every OAuth server then needs a **Client ID**. The **OAuth Connection** card asks for one before you authorize. For a provider that accepts client metadata documents, the document's address, `https://xtm-one.grand-meridian.example/api/oauth/client-metadata.json`, can still be entered as the **Client ID**.
 
 ## What's next
 

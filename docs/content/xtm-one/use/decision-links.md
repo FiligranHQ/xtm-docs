@@ -7,7 +7,7 @@ edition: ee
 ee_adds: "An agent asks you in Teams, Google Chat or an email, and goes on with its work once you click your answer."
 personas: [soc-manager, soc-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-30
 no_screenshot: The page opens only from a signed link sent to one person for one open decision, which the capture cannot receive.
 ---
 
@@ -27,14 +27,20 @@ The Teams card shows the question, its context, the options with the recommended
 
 Under an option, a line can say what choosing it does. On the remediation decision of a CTEM case, that line also gives the steps of the fix the agent wrote, after "how:", or after "pre-approved runbook" for a pre-approved one. Read there who applies the fix, and whether it needs a ticket, before you choose. The recommended option is always the agent's choice. On a validation decision, a failed or unread OpenAEV health check opens the context with that check: it never moves the recommendation.
 
-Each link is signed for one decision, one option, one recipient and the channel it was sent on. It expires at the deadline of the decision, or after 7 days without a deadline. When the decision has a deadline and the work item that waits for it is due earlier, the due date becomes the deadline of the decision, on every card. A decision without a deadline keeps its links for 7 days, whatever the due date of its work item. Once the decision is answered, XTM One replaces the Teams card with the answer, who gave it and when. A message XTM One cannot change, such as an email, keeps its links: they then open the answer.
+Each link is signed for one decision, one option, one recipient and the channel it was sent on. It expires at the deadline of the decision, or after 7 days without a deadline. When the decision has a deadline and the work item that waits for it is due earlier, the due date becomes the deadline of the decision, on every card. A decision without a deadline keeps its links for 7 days, whatever the due date of its work item.
+
+A decision of a CTEM case is due at the deadline of the case, unless it was filed with an earlier date. When the deadline of the case moves, its open decisions follow it: their due date, and their deadline when they have one. The **Details** of the work item then carry a dated note that starts with "Due date moved from" and ends with "it follows the deadline of the case." A due date that a person set never moves. A link already sent keeps the expiry it was sent with.
+
+Once the decision is answered, XTM One replaces the Teams card with the answer, who gave it and when. A message XTM One cannot change, such as an email, keeps its links: they then open the answer.
 
 The Teams card writes the deadline, and the time of the answer, in the time zone of the recipient's [profile](/xtm-one/use/profile/#your-account), such as "2026-12-29 18:00 (Europe/Paris)". When the profile sets no time zone, or one XTM One does not know, they read in UTC, such as "2026-12-29 17:00 UTC".
 
 ## Before you start
 
 - Open the link with the XTM One account it was sent to. Without a session, XTM One asks you to sign in first, then comes back to the link.
-- Answering needs the Enterprise Edition with AI switched on. While AI is off for the platform or for your group, the page shows the decision read-only, with the reason.
+- An answer that starts or resumes an agent needs the Enterprise Edition, with AI on for the platform and for your group. Otherwise, the page shows the decision read-only, with the reason, such as "Answering this starts an agent, and AI is disabled for your group. Ask an administrator if you need it."
+- A decision that only records your choice takes your answer all the same: a work item no agent owns and, while AI is off on the whole platform or without the license, a decision of a CTEM case. See [When your answer waits for its agent](#when-your-answer-waits-for-its-agent).
+- In XTM One, you can end a read-only decision with **Dismiss decision**, under **Waiting for me**: see [Choose what waits for a person](/xtm-one/build/fleets/#choose-what-waits-for-a-person).
 - The rules of the decision still apply: only the people it waits for can answer it.
 
 ## Answer with a link
@@ -60,7 +66,7 @@ To answer in your own words:
 
 When the decision approves rules that an agent drafted, such as detection rules, the card shows them under the context, in **Drafted rules**. Each rule shows its title, else **Drafted rule**, its technique and its language, then its text with its indentation kept. A long rule scrolls inside its frame. **Copy** copies the text, then reads **Copied**. **Download** saves it in a file named after the title and the language, such as `encoded-powershell-launch-kql.kql`, or `.yml` for a Sigma rule. The context names each of these rules in one line ending with "shown as an artifact on this card." instead of repeating its text.
 
-When XTM One refuses an answer for a rule of the decision, such as a missing value, the card stays on the page and says why in red, such as "This answer needs the value typed in the text field: type it, then send again." or "Your answer was not recorded. Try again." Correct it if needed, then send it again or click the option again. A refusal of access replaces the card with a message of [When a link answers nothing](#when-a-link-answers-nothing) instead. There, "This answer link was sent to someone else." can also mean that XTM One does not let your account answer, such as without the Enterprise Edition. "This answer link is not valid." can also mean that the decision is not one you may answer.
+When XTM One refuses an answer for a rule of the decision, such as a missing value, the card stays on the page and says why in red, such as "This answer needs the value typed in the text field: type it, then send again." or "Your answer was not recorded. Try again." Correct it if needed, then send it again or click the option again. An answer refused because the agent cannot run, without AI or without the Enterprise Edition, also stays on the card with its reason. An example is "Answering this starts an agent, and AI is disabled on this platform. You can answer once an administrator enables AI." Any other refusal of access replaces the card with a message of [When a link answers nothing](#when-a-link-answers-nothing) instead. There, "This answer link was sent to someone else." can also mean that XTM One does not let your account answer. "This answer link is not valid." can also mean that the decision is not one you may answer.
 
 Under the card, **Open the source** opens what the decision is about in XTM One, such as the [work item](/xtm-one/use/work-history/#read-a-work-item) or the run.
 
@@ -77,7 +83,9 @@ Your answer waits only while the agent cannot run, or cannot be given the tools 
 - the agent's tool deny list, set through the API, holds a tool that claims, reads or completes a work item;
 - the agent is a personal agent and the work item is company-managed: a personal agent may only read it.
 
-The page of the link still says "Your answer is recorded.", but the agent does not go on yet. The dated note then starts with "ANSWER NOT APPLIED YET:", followed by why the agent cannot run. An answer given on the decision card in XTM One gets the warning **Answer recorded, not applied yet** instead, with the same reason.
+The page of the link still says "Your answer is recorded.", but the agent does not go on yet. Under it, the page says why, such as "Analyst is disabled. Your answer is applied once it is enabled or the work item goes to another agent." The dated note then starts with "ANSWER NOT APPLIED YET:", followed by why the agent cannot run. An answer given on the decision card in XTM One gets the warning **Answer recorded, not applied yet** instead, with the same reason.
+
+While AI is off on the whole platform, or without the Enterprise Edition, XTM One starts no run at all. A decision of a CTEM case still takes your answer: the case records your choice at once. The page says "Your answer is recorded." and, under it, "Once AI is available on this platform, Analyst goes on with your answer." In XTM One, the decision card says **Answer recorded** with the same line. Once AI is back, XTM One hands each of these answers to its agent, once.
 
 Do not answer again. XTM One applies your recorded answer, once, as soon as the agent can take it: the agent is enabled, its owner's account is reactivated, those tools leave its deny list, or the work item is handed to another agent (a company-managed agent for a company-managed item). See [Run agents as a team with fleets](/xtm-one/build/fleets/#switch-its-automations-on).
 
@@ -96,6 +104,10 @@ A link asks for neither a reason nor an expiry date, so XTM One takes them from 
 - The reason is the words you typed, else the reason the card proposes, else the label of the option. A decision that asks only whether to accept the risk proposes its context as the reason. The text under the label of the option says what the option does: it is never the reason. On any other decision, such as a mobilization decision, the label is never the reason either: without your words or a proposed reason, the reason says that you gave none.
 - The expiry date is the end date the option carries, at the end of that day in UTC. An option that says the risk has no end date accepts it without one: the case then never returns to **New** by itself.
 - An option that carries no end date sets the end of the day, in UTC, as many days ahead as it names, such as "Accept the risk for 30 days". No number of days is too many. Without a number, it is 90 days ahead.
+
+The decisions of a CTEM case that do not ask only about the risk, such as the remediation decision, date their accept options too. An option that accepts the risk gets its end date when the card is filed or rewritten. The date falls as many days after the filing as the option names, else 90 days after. A rewritten card keeps the earlier date of the option while that date is still to come. Unless its label or the text under it already gives the date, that text then opens with "Risk accepted until 2027-03-29." or "Risk accepted with no end date." The date you read is the date XTM One stores.
+
+An end date that has passed accepts nothing. The page of the link then says "The end date on this decision has passed, so nothing was accepted. Open the source and pick a new end date." In XTM One, the decision card asks the date in **Expires on**: the field opens empty, with "The end date on this decision has passed. Pick a new one."
 
 Only a person accepts a risk: an agent that answers in an administrator's place records the answer, never the accepted risk.
 
@@ -123,6 +135,8 @@ A decision of a CTEM upgrade case is filed for the fixed version the case holds 
 
 Opening "Answer with text" of that decision again shows your answer, who gave it and when, and the same reason, instead of the options. Opening an option link again sends that answer again: XTM One does not record the same answer twice, and the page shows the warning again.
 
+While AI is off on the whole platform, or without the Enterprise Edition, no agent can check the case again. The warning then adds "No agent can check the case again while AI is not available on this platform. To finish it yourself, choose Dismiss as not relevant or another action on the case page." The decision stays in your waiting lists until you do. See [Work a case without agents](/xtm-one/use/ctem-cases/#work-a-case-without-agents).
+
 The **Details** of the work item carry your answer with the reason, such as "ANSWERED by Julien Bernard: [ticket] Ticket the upgrade now (not applied: the case was retargeted from 4.17.20 to 4.17.21 after this decision was filed for 4.17.20; cancel it and file it again for 4.17.21)". Do not answer it again: answer the decision filed for the new version instead. See [Check the version match before you decide](/xtm-one/use/ctem-cases/#check-the-version-match-before-you-decide).
 
 ## When a signal joined the CTEM case after the question
@@ -130,6 +144,8 @@ The **Details** of the work item carry your answer with the reason, such as "ANS
 A decision of a CTEM case counts the signals the case held when it was filed. When a confirmed signal joins the case while it waits for a decision or is analyzed, XTM One marks each open decision of the case filed earlier. A signal that joins while the run that files the decision goes on marks that decision too. The **Details** of the work item carry a dated note that names the signal: "A close answered on it is recorded, not applied; the case runs again to file it anew naming the joined signal."
 
 An answer that closes the case, such as reject and close, not relevant, accept the risk or resolve, is then recorded but not applied. The decision stays open. The page of the link shows a warning, **Answer recorded, not applied yet**, with how many signals joined, such as "1 new signal joined the case after this card was filed, so this answer is not applied. The case is being checked again." In XTM One, the decision card gives the same warning. Opening "Answer with text" of that decision again shows your answer, who gave it and when, and that reason, instead of the options. Do not answer it again.
+
+While AI is off on the whole platform, or without the Enterprise Edition, the case is not checked again. The warning then ends with "No agent can check the case again while AI is not available on this platform. To finish it yourself, choose Dismiss as not relevant or another action on the case page." See [Work a case without agents](/xtm-one/use/ctem-cases/#work-a-case-without-agents).
 
 The note of your answer ends with "not applied:", the signals that joined, and "the case is analysed again. A not-relevant close then applies when nothing changed, else the decision is filed anew naming them". The case returns to **Analyzing**, and the CTEM loop checks it again with the signals that joined. Any other answer, such as an approval, applies as usual.
 

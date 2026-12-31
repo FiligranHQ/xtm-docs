@@ -6,7 +6,7 @@ products:
   - suite
 personas: [platform-engineer]
 owner: docs-platform
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-30
 sidebar_position: 6
 ---
 
@@ -142,6 +142,8 @@ OpenCRQ answers on `/trpc` and `/api/` with `Cache-Control: no-store`, so a brow
 | OpenCRQ | `login.microsoftonline.com` and `graph.microsoft.com` for Microsoft Defender, `public-api.drata.com` by default for Drata, or the regional API of the Drata account, such as `public-api.eu.drata.com`, for a tenant connected to them | The variables of each tenant: see [Configure OpenCRQ](/deploy/configure/opencrq/#connectors-of-each-tenant) |
 | OpenCRQ | An OpenCTI or an OpenAEV outside the stack, for a tenant connected to it | `CONNECTORS__OPENCTI__<tenant>__URL`, `CONNECTORS__OPENAEV__<tenant>__URL` |
 | OpenCRQ | Your OpenTelemetry collector, over gRPC (port 4317 in the usual examples), and your Pyroscope server, over HTTP (port 4040), when you turn them on | The observability variables of the `opencrq` service: see [Observability metrics](/deploy/operate/metrics/) |
+| XTM One, from 1.261230.0 | `www.cisa.gov`, for the CISA Known Exploited Vulnerabilities (KEV) catalog, and `api.first.org`, for the FIRST EPSS scores, over HTTPS. For CTEM, XTM One calls them for a CVE signal whose score the exposure policy needs and no connected module holds, and sends the CVE IDs of that signal to FIRST. The **Vulnerability Intelligence** integration and the reads of Microsoft Defender findings call them too, as in earlier versions, and send FIRST the CVE IDs they score. XTM One keeps the KEV catalog for 6 hours, and asks a source that did not answer again only 10 minutes later. When they are blocked, no score comes from them, and **Hold signals with no score** decides: see [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy) | Always on: no variable turns these calls off. The proxy of XTM One applies, `HTTPS_PROXY` and `NO_PROXY`, or `OUTBOUND_HOST_PROXIES` for one host: see [Reach chosen hosts through their own proxy](/deploy/configure/xtm-one/#reach-chosen-hosts-through-their-own-proxy) |
+| XTM One, from 1.261230.0 | Its own public URL, `/api/oauth/client-metadata.json` under its `BASE_URL`, when `BASE_URL` is on HTTPS. Before it connects to a remote MCP server that accepts a client metadata document, XTM One reads that document back, directly from its container, without `HTTPS_PROXY` | `BASE_URL`, built from the `XTM_ONE_*` variables of `.env`: see [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/) |
 
 OpenAEV and XTM One also reach XTM Hub: see [Connect a tenant to XTM Hub](/openaev/administer/xtm-hub/) and [Connect XTM One to the XTM Hub](/xtm-one/administer/xtm-hub/).
 

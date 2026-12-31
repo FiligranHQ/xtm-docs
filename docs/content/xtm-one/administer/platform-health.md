@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-30
 edition: ee
 ee_adds: "Agents find what weakens your agents and flows, test a better variant on a copy, and propose the change for you to decide."
 ---
@@ -38,15 +38,18 @@ An administrator who turns on **Show the companion** in their [profile](/xtm-one
 
 ## Read the health of each module
 
-:menu[Administration > Platform Health] opens on **Overview**: one card per module, with its score from 0 to 100.
+:menu[Administration > Platform Health] opens on **Overview**: one card per module, with its score from 0 to 100, or **Not checked**.
 
-- **Agents** and **Fleets** show on every platform. **XTM One**, **OpenCTI**, **OpenAEV** and **OpenCRQ** show on XTM One only.
+- **Agents** and **Fleets** show on every platform, and **XTM One** on XTM One. **OpenCTI**, **OpenAEV** and **OpenCRQ** show on XTM One only once an instance of that module is registered with it. A module with no registered instance has no card, no score and no finding: the findings it had resolve at the next pass.
 - A module starts at 100 and loses 25 points per open critical finding, 8 per warning and 1 per info, down to 0. A dismissed finding costs nothing.
-- Under the score, the card counts the open findings by severity, then compares with the score of 7 days before, such as "0 critical, 1 warning, 0 info · -8 in 7 days".
+- Under the score, the card says how many of its checks ran, such as "9 of 9 checks run". It then counts the open findings by severity, and compares with the score of 7 days before, such as "0 critical, 1 warning, 0 info · -8 in 7 days".
+- A module whose checks have not run, and that has no open finding, reads **Not checked**, with "No check has run yet" or the checks that ran, never a score of 100 nobody measured. The **Agents** card reads so until an agent is opted in. **Not checked** is left out of the lowest score of the platform.
 
-::screenshot{id=xtm-one-administer-platform-health-overview alt="The Overview tab of Platform Health: one card per module, Agents, Fleets, XTM One, OpenCTI, OpenAEV and OpenCRQ, each with its score from 0 to 100 and its open findings by severity, above the Score history header and its 7, 30 and 90 days buttons."}
+The checks a card counts are those that had something to read. A check that could read nothing, such as a module that sent no fresh heartbeat data, or that failed, counts as not run. On **OpenCTI**, **OpenAEV** and **OpenCRQ**, the checks of the last round of their Health Checker come first, when one ran: see [Let the Health Checkers read OpenCTI, OpenAEV and OpenCRQ](#let-the-health-checkers-read-opencti-openaev-and-opencrq). The **Fleets** card counts the checks of the **Agents** card once an opted-in fleet has members.
 
-**Score history** draws the daily score of each module over 7, 30 or 90 days, 30 by default. Scores are kept 90 days.
+::screenshot{id=xtm-one-administer-platform-health-overview alt="The Overview tab of Platform Health: one card per module, each with its score from 0 to 100 and the checks run behind it, or Not checked, and its open findings by severity, above the Score history header and its 7, 30 and 90 days buttons."}
+
+**Score history** draws the daily score of each module over 7, 30 or 90 days, 30 by default. Scores are kept 90 days. A day a module was not checked, or had no registered instance, has no point.
 
 Below, the findings table gives the **Severity** (**Critical**, **Warning** or **Info**), the **Finding**, the **Module**, the **Category** and when the check **Last seen** it. **Open findings**, **Dismissed findings** and **Resolved findings** switch the list, each with its count. **Search...**, the **Severity**, **Module** and **Category** filters, and the CSV export work as on the other tabs. A list shows its 200 most severe and most recent findings; an info mark in the toolbar counts the others.
 
@@ -63,7 +66,7 @@ How a finding opens and closes:
 - A finding opens after two failing reads in a row, and resolves after two passing reads.
 - For 10 minutes after XTM One or a module restarts, a service that does not answer opens nothing. A module reads as restarted when it reports a new build, or sends a heartbeat after more than 8 minutes of silence. During a rolling upgrade, its processes may report two builds at once: a build another process reported in the last 10 minutes is not a restart.
 - The checks of OpenCTI, OpenAEV and OpenCRQ read what each registered instance sends XTM One with its heartbeat. An instance that stops sending raises only its heartbeat finding.
-- An OpenAEV or an OpenCRQ with several tenants reports per tenant. **OpenAEV agents offline** and **OpenCRQ job failing** then open one finding per tenant. Their **Evidence**, and that of **OpenAEV integration silent**, names the **Tenant**. Once the list holds such a finding, a **Tenant** filter joins the others. A renamed tenant keeps its findings.
+- An OpenAEV or an OpenCRQ with several tenants reports per tenant. **OpenCRQ job failing** then opens one finding per tenant. Its **Evidence**, and that of **OpenAEV integration silent**, names the **Tenant**. Once the list holds such a finding, a **Tenant** filter joins the others. A renamed tenant keeps its findings. **OpenAEV agents offline** stays one finding for the instance, since the inventory does not say which tenant a server belongs to: see [Find the OpenAEV servers that went offline](#find-the-openaev-servers-that-went-offline).
 
 | Card | Finding | Opens when |
 | --- | --- | --- |
@@ -79,22 +82,35 @@ How a finding opens and closes:
 | **OpenAEV** | **OpenAEV heartbeat missing** | No heartbeat for 15 minutes: critical |
 | **OpenAEV** | **OpenAEV health check failing** | OpenAEV reports a failing health check: critical for an error |
 | **OpenAEV** | **OpenAEV integration silent** | An injector, a collector or an executor has been silent for 60 minutes |
-| **OpenAEV** | **OpenAEV agents offline** | More than half of the OpenAEV agents are offline |
+| **OpenAEV** | **OpenAEV agents offline** | The OpenAEV agent of a server has been offline for more than 24 hours |
 | **OpenCRQ** | **OpenCRQ heartbeat missing** | No heartbeat for 15 minutes: critical |
 | **OpenCRQ** | **OpenCRQ job failing** | The last run of a kind of job ended in the dead-letter queue |
 
-The other findings of the table are warnings. The thresholds of the OpenCTI connectors, queue backlog, search disk and ingestion, and of the silent OpenAEV integrations and offline agents, are defaults. Change them in the [Platform Health settings](/xtm-one/administer/settings/#agents-and-automations), under **Health checks**. The 15 minutes of the heartbeats, and the 6 starts of a restarting connector, are fixed.
+The other findings of the table are warnings. The thresholds of the OpenCTI connectors, queue backlog, search disk and ingestion, and of the silent OpenAEV integrations, are defaults. Change them in the [Platform Health settings](/xtm-one/administer/settings/#agents-and-automations), under **Health checks**. The 15 minutes of the heartbeats, the 6 starts of a restarting connector and the 24 hours of an offline server are fixed.
+
+### Find the OpenAEV servers that went offline
+
+**OpenAEV agents offline**, on the **OpenAEV** card, names the servers whose OpenAEV agent stopped answering, so that a simulation does not wait on a machine that is down. A closed laptop is no outage: the check warns for servers only, whatever the share of other machines offline.
+
+- The check reads the asset inventory of XTM One, as the OpenAEV assets sync fills it: see [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/). Without an OpenAEV assets sync, it never opens.
+- A machine is offline when OpenAEV last saw its agent more than 24 hours before the sync last looked, not before now: a daily sync read late says nothing of the hours since its run.
+- A server is a machine the inventory types as a server, a hypervisor or a mainframe, from a source that states it. A type guessed from the operating system alone, Windows included, counts as unknown.
+- A machine tagged `retired`, `decommissioned` or `archived` in the inventory is left out, and so is one unseen for longer than **Stale after (days)** of the inventory, 14 by default: the stale asset evaluation covers it.
+- A sync that failed or is late changes nothing: the finding stays as it was, since a failed read is no proof that a server is back.
+
+Its **Evidence** gives the **Servers offline**, then the **Servers**, up to 10, each with when it was last seen, and "and 3 more" past them. Then come **User devices offline**, **Unknown type, offline**, the **Offline** and **Total** agents OpenAEV counts, and the **Threshold**, "24 h". With several OpenAEV tenants, **OpenAEV tenant known** reads "No". Start each server, or restart the agent on it. Tag a server that is gone for good as retired in the inventory, and it leaves the finding.
 
 The **XTM One** card checks the platform itself, such as **No default model**, **Worker absent**, **License expiring** or **Certificate expiring**. **No default model**, **No embedding model**, **Worker absent**, **Dependency unreachable**, **Registration token not valid** and **License not valid** are critical. **Email server unreachable**, **XTM Hub registration failing** and **Version behind** are info; a version two releases behind is a warning. The **Agents** card watches the opted-in agents, such as **Assignment failing**, **Run failures rising** or **Owner account disabled**. **Schedule not firing**, **Cost per run drifting**, **Model changed** and **Work item blocked with no blocker** are info. The other findings of both cards are warnings.
 
 - **Ticketing project not usable**, on the **XTM One** card, opens for one ticket behavior: its project does not exist or cannot be read, or its integration's account may not create issues in it. The ticket behaviors sit on the **Response** tab, behind the **Configuration** button of :menu[CTEM > Cases]: see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/). XTM One reads each project with its integration's account, so the gap shows before a case waits for its ticket. A credential that fails, or a ticketing system that cannot be reached, neither opens nor resolves it. A ticket behavior removed closes its finding.
-- **Findings destination failing**, on the **XTM One** card, opens for an outbound sync that pushes the exposure findings to a module. Its last push failed, the module rejected findings, the sync is paused, or no push succeeded in time: 3 hours for an hourly sync, 2 days for a daily one, 8 days for a weekly one. Its **Evidence** gives the **Destination**, the cause, **Findings pushed**, **Findings withdrawn**, **Findings rejected**, **Last good push** and the **Last error**. A module that does not take this push yet, "Module does not support this push yet", never opens it. Fix the module connection or the rights of the sync's run-as user, then run the sync again.
+- **Findings destination failing**, on the **XTM One** card, opens for an outbound sync that pushes the exposure findings to a module. Its last push failed, the module rejected findings or kept objects whose deletion it was sent several times, the sync is paused, or no push succeeded in time: 3 hours for an hourly sync, 2 days for a daily one, 8 days for a weekly one. Its **Evidence** gives the **Destination**, the cause, **Findings pushed**, **Findings withdrawn**, **Findings rejected**, **Last good push** and the **Last error**. A module that does not take this push yet, "Module does not support this push yet", never opens it. Fix the module connection or the rights of the sync's run-as user, then run the sync again.
 - **Worker restarting**, on the **XTM One** card, opens when the worker started more than 3 times in the last hour, or once after a stop without its shutdown step, such as a container killed for lack of memory (OOMKilled). A stop without shutdown shows when a worker with the same host name starts again within 15 minutes. Its **Evidence** gives **Restarts in the last hour**, **Stops without shutdown** and the **Threshold**, 3. Under a container memory limit, it adds **Memory used at the last stop (%)**, the share of the limit the stopped worker last reported. Read the worker's container events. Give an OOMKilled worker a higher memory limit, 4 GB at least, or a lower `WORKER_CONCURRENCY`, 20 jobs at once by default, and read its memory for a leak. The deployment guide sizes both, in [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit).
 - **Worker memory high**, on the **XTM One** card, opens when a worker's memory stays at or above 80 % of its container memory limit for 10 minutes. The worker counts its memory without the file cache the kernel can reclaim, and keeps claiming work whatever that memory. A worker without a memory limit reports no share and never opens it: xtm-docker sets none on `xtm-one-worker`. A worker silent for 5 minutes no longer counts. Its **Evidence** gives the **Workers** above the line and the highest **Memory used (%)**, then **High for** and the **Threshold** as durations, such as "14 min" against "10 min". Give the worker a higher memory limit or a lower `WORKER_CONCURRENCY`, and read its memory over the last hours for a leak.
 - **Worker busy**, on the **XTM One** card, opens when a worker is there but its event loop runs 1 second or more late: its work waits behind a busy loop, and is not lost. Each worker measures the delay of its loop every second and reports it with its presence, from a thread of its own. A busy worker therefore no longer reads as gone, and **Worker absent** stays closed; a loop blocked for 2 minutes or more stops reporting, and the worker reads as absent. Its **Evidence** gives the **Workers**, the **Busy workers**, the longest **Event loop delay (seconds)** and the **Threshold**, 1. Give the worker more CPU or another replica, and read its logs: the worker logs each stall of 1 second or more, with the work that held its loop. The deployment guide explains how the worker uses its CPUs, in [Size the platform and the worker](/deploy/configure/xtm-one/#size-the-platform-and-the-worker).
 - **Assignment queue waiting**, on the **XTM One** card, opens when the oldest queued assignment run has waited more than 10 minutes for a worker. Its **Evidence** gives the **Queued runs**, then the **Oldest wait** and the **Threshold** as durations, such as "12 min" against "10 min". A queue held behind a run that waits for a person's answer is left out of the oldest wait. Check that the workers run and do not restart (**Worker restarting**), then add workers or raise `MAX_CONCURRENT_RUNS` if they are only busy.
 - **Runs lost before start**, on the **XTM One** card, opens when an assignment run of the last 24 hours lost its trigger, and nothing queued it again. Its **Evidence** gives the number of **Runs**, and the open finding lists them under **Lost runs**, each with a **Re-run**: see [Re-run a lost assignment run](#re-run-a-lost-assignment-run).
-- **CTEM source signals not resolved**, on the **XTM One** card, opens one finding per signal source. It counts only the CTEM signals that name an asset: an asset or a code repository as subject, or hosts, addresses, URLs, MAC addresses or source identifiers in their evidence. Out of at least 5 such signals the source recorded in the last 24 hours, half or more match nothing of the inventory, and wait for validation. A vulnerability or a threat that names no asset, such as the world intelligence of OpenCTI about products you do not run, never counts. Its **Evidence** names the **Source** by its integration name, such as Aikido Security, with its **Signals** and **Unresolved signals**. Open :menu[CTEM > Signals] filtered on that source and read the signals that name an asset. Either the source names its assets by an identifier the inventory does not know, or the asset sync that brings them in has not run. A source with no such signal in 24 hours closes its finding.
+- **CTEM source signals not resolved**, on the **XTM One** card, opens one finding per signal source. It counts only the CTEM signals that name an asset: an asset or a code repository as subject, or hosts, addresses, URLs, MAC addresses or source identifiers in their evidence. Out of at least 5 such signals the source recorded in the last 24 hours, half or more match nothing of the inventory, and wait for validation. A vulnerability or a threat that names no asset, such as the world intelligence of OpenCTI about products you do not run, never counts. Nor does a finding its source linked to no asset, nor an asset the source created since the last run of its asset sync, while that sync runs well. Its **Evidence** names the **Source** by its integration name, such as Aikido Security, with its **Signals** and **Unresolved signals**. Open :menu[CTEM > Signals] filtered on that source and read the signals that name an asset. Either the source names its assets by an identifier the inventory does not know, or the asset sync that brings them in has not run. A source with no such signal in 24 hours closes its finding.
+- **No account can read OpenCTI**, on the **XTM One** card, opens when new CTEM signals wait for an OpenCTI read that no account XTM One can act as may make. Its **Evidence** gives the **Signals** waiting. Open :menu[CTEM > Signals], then **Configuration** and **Sources**: give the **Run as** user of the OpenCTI source an OpenCTI account that can read its knowledge, or choose another user. The waiting signals are then decided on their own. While no OpenCTI is connected, it never opens.
 - **Schedule not firing**, on the **Agents** card, opens when an enabled schedule missed a slot due more than an hour ago, with nothing recorded for it. Its **Evidence** gives **Last triggered**, **Last re-enabled** and the **Missed slots**, counted up to 3. A slot due while the schedule was turned off never counts, and a monthly schedule between two slots is not late.
 
 ### Dismiss a finding you accept
@@ -108,7 +124,13 @@ The **XTM One** card checks the platform itself, such as **No default model**, *
 
 :::
 
-The finding moves to **Dismissed findings** and leaves the score. When the dismissal lapses, the finding opens again if its check still fails. **Restore**, or **Restore all** on **Dismissed findings**, puts it back in the open list at once. The [audit logs](/xtm-one/administer/audit-logs/) record each dismissal and restore, such as "Dismissed Platform Health finding opencti.queue_depth".
+The finding moves to **Dismissed findings** and leaves the score. How long it stays there depends on **For how long**:
+
+- A dismissal of 7, 30 or 90 days holds until its end date, even when the check passes and fails again in between: a new outage of the same size stays hidden. At the end date, the finding opens again if its check still fails, and resolves if it passes.
+- A dismissal of 7, 30 or 90 days ends early only when the problem gets clearly worse than the one you dismissed, on two failing reads in a row: a higher severity, or a measured value at least twice the one dismissed, such as a queue backlog of 182,000 messages that reaches 364,000. A percentage comes back at twice its value or halfway from it to 100, whichever is lower, and always 10 points higher: a search disk dismissed at 86 % full comes back at 96 %. A finding whose check measures no value, such as a missing heartbeat, comes back only on a higher severity. A finding of a Health Checker comes back at once on a more severe verdict. The finding then opens as a new episode.
+- **Until it resolves** ends as soon as the check passes again, two reads in a row. A later failure opens the finding again.
+
+The detail of a dismissed finding gives its end date: "Dismissed until" the date, "unless the problem gets clearly worse", or, when its check passes now, that it stays dismissed until that date, then resolves if the check still passes. **Restore**, or **Restore all** on **Dismissed findings**, puts it back in the open list at once. The [audit logs](/xtm-one/administer/audit-logs/) record each dismissal and restore, such as "Dismissed Platform Health finding opencti.queue_depth".
 
 ### Re-run a lost assignment run
 
@@ -259,18 +281,18 @@ The status turns **Watching**, then **Kept** 7 days later, when no regression sh
 :::example[Set aside an OpenCTI backlog during a backfill]
 On a Monday of June 2026, the CTI team of Grand Meridian Hotels loads a year of reports from the Example CERT feed into OpenCTI. Hélène Marchetti opens :menu[Administration > Platform Health].
 
-1. On **Overview**, the **OpenCTI** card reads 92: "0 critical, 1 warning, 0 info · -8 in 7 days".
+1. On **Overview**, the **OpenCTI** card reads 92, with "0 critical, 1 warning, 0 info · -8 in 7 days" after the checks run.
 2. She clicks the row **OpenCTI queue backlog**. **Evidence** gives **Queued messages** 182,000 and **Threshold** 100,000, and the **Recommendation** says "Add OpenCTI workers or slow the connectors that fill the queue."
 3. The backlog is expected: she clicks **Dismiss finding**, types `Backfill of the Example CERT feed, ends on Friday` in **Reason**, and chooses 7 days in **For how long**.
 4. She clicks **Dismiss finding**.
 
-The **OpenCTI** card is back at 100. If more than 100,000 messages still wait the next Monday, the finding opens again.
+The **OpenCTI** card is back at 100. The finding stays dismissed all week, even if the backlog clears and comes back, unless it reaches twice its size, 364,000 messages, on two reads in a row. If more than 100,000 messages still wait the next Monday, the finding opens again.
 :::
 
 :::example[Re-run the Monday brief a worker outage lost]
 On a Monday of June 2026, the worker of XTM One at Grand Meridian Hotels is down from 07:50 to 09:10, in Paris: its container is killed for lack of memory at each start. No worker starts the **Weekly Velvet Harbor brief**, due at 08:00, within the hour its run may wait. Hélène Marchetti opens :menu[Administration > Platform Health] at 09:30.
 
-1. On **Overview**, the **XTM One** card reads 84: "0 critical, 2 warning, 0 info · -16 in 7 days".
+1. On **Overview**, the **XTM One** card reads 84, with "0 critical, 2 warning, 0 info · -16 in 7 days" after the checks run.
 2. She clicks the row **Worker restarting**: **Stops without shutdown** reads 4. She asks the platform team to raise the worker's memory limit from 2 GiB to 4 GiB.
 3. She clicks the row **Runs lost before start**. **Evidence** gives **Runs** 1, and **Lost runs** gives the trigger **Scheduled**, the **Weekly Velvet Harbor brief** and when the run ended.
 4. The CTI team wants the brief before its weekly meeting: she clicks **Re-run**, and the row says "Re-run queued".

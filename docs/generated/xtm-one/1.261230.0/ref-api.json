@@ -1,8 +1,8 @@
 {
   "name": "api",
-  "version": "1.261228.1",
-  "source": "XTM-One-Platform/xtm-one@78d387e: backend/app/main.py, backend/app/api",
-  "intro": "Every route of the XTM One REST API: 1222 in 79 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
+  "version": "1.261230.0",
+  "source": "XTM-One-Platform/xtm-one@d2462cb: backend/app/main.py, backend/app/api",
+  "intro": "Every route of the XTM One REST API: 1232 in 79 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
   "filter": "Filter by path or by what a route does",
   "sections": [
     {
@@ -1446,6 +1446,14 @@
             "`/api/v1/audit-logs/entity-types`",
             "List distinct entity types for filter dropdowns."
           ]
+        },
+        {
+          "key": "GET /api/v1/audit-logs/webhook-calls",
+          "cells": [
+            "`GET`",
+            "`/api/v1/audit-logs/webhook-calls`",
+            "The inbound webhook calls, newest first, and their counts per verdict, outcome and sender address."
+          ]
         }
       ]
     },
@@ -2560,6 +2568,14 @@
           ]
         },
         {
+          "key": "POST /api/v1/ctem-cases",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases`",
+            "Open cases by hand, with the reason on their history: from signals, or from a title."
+          ]
+        },
+        {
           "key": "GET /api/v1/ctem-cases/{case_id}",
           "cells": [
             "`GET`",
@@ -2597,6 +2613,14 @@
             "`POST`",
             "`/api/v1/ctem-cases/{case_id}/chat`",
             "Start a conversation about the case with the agent that runs it."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-cases/{case_id}/check",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/{case_id}/check`",
+            "Ask for a check of one open case now; answers the `check` of the case page."
           ]
         },
         {
@@ -2749,6 +2773,14 @@
             "`GET`",
             "`/api/v1/ctem-cases/pqc-compliance/evidence`",
             "The audit export of the post-quantum compliance view, as a JSON download: the view, the listed endpoint verdicts of every readiness group, the measured `tls-pqc` verdicts and the history of every covering case."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-cases/preview",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-cases/preview`",
+            "What opening cases from these signals would do, nothing written."
           ]
         },
         {
@@ -3584,7 +3616,15 @@
           "cells": [
             "`POST`",
             "`/api/v1/decisions/{decision_id}/answer`",
-            "Answer the decision as the caller: refused when the caller is not its recipient."
+            "Answer the decision as the caller: refused when the caller is not its recipient, or when the answer would start or resume an agent while AI may not run (403, `detail.code`, #7346)."
+          ]
+        },
+        {
+          "key": "POST /api/v1/decisions/{decision_id}/dismiss",
+          "cells": [
+            "`POST`",
+            "`/api/v1/decisions/{decision_id}/dismiss`",
+            "End the decision without answering it; starts nothing, so it works with AI off."
           ]
         },
         {
@@ -5730,6 +5770,30 @@
       ],
       "rows": [
         {
+          "key": "GET /api/v1/admin/mcp-clients",
+          "cells": [
+            "`GET`",
+            "`/api/v1/admin/mcp-clients`",
+            "Every registered MCP client, the newest first."
+          ]
+        },
+        {
+          "key": "POST /api/v1/admin/mcp-clients",
+          "cells": [
+            "`POST`",
+            "`/api/v1/admin/mcp-clients`",
+            "Register a public MCP client (PKCE, no secret): the answer carries its client ID."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/admin/mcp-clients",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/admin/mcp-clients`",
+            "Remove one MCP client for everyone: its access can no longer be renewed."
+          ]
+        },
+        {
           "key": "GET /api/v1/mcp-client-access",
           "cells": [
             "`GET`",
@@ -6017,6 +6081,14 @@
         "What it does"
       ],
       "rows": [
+        {
+          "key": "GET /api/oauth",
+          "cells": [
+            "`GET`",
+            "`/api/oauth`",
+            "This platform's OAuth Client ID Metadata Document (MCP 2025-11-25)."
+          ]
+        },
         {
           "key": "GET /api/oauth/callback",
           "cells": [
@@ -7757,6 +7829,14 @@
             "`POST`",
             "`/api/v1/runners/commands/{command_id}/approve`",
             "Approve a command held for human review, dispatching it to the runner."
+          ]
+        },
+        {
+          "key": "POST /api/v1/runners/commands/{command_id}/received",
+          "cells": [
+            "`POST`",
+            "`/api/v1/runners/commands/{command_id}/received`",
+            "A polling runner confirms that a command reached it (the `received` frame of the socket)."
           ]
         },
         {

@@ -1,12 +1,12 @@
 ---
 title: Upgrade XTM One
-description: "Move XTM One to a new version: serve it over HTTP/2 for 1.261112.0, run or follow its migrations and one-time repairs, rename retired variables, and roll back from a backup."
+description: "Move XTM One to a new version: HTTP/2 for 1.261112.0, 1.261228.1 first with CTEM, its migrations and one-time repairs, retired variables, and a rollback from a backup."
 doc_type: how-to
 products:
   - xtm-one
 personas: [platform-engineer]
 owner: docs-xtm-one
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-30
 migrated_from:
   - xtm-one:/deployment/upgrade/
 ---
@@ -19,7 +19,8 @@ This page moves XTM One to a new version. XTM One migrates its database on its o
 
 - **The platform migrates.** The first `xtm-one` process to start on the new version applies the migrations of the database, then creates or updates the built-in agents and content. Other processes and replicas wait for it, and run the steps that are left. `/api/health/ready` answers 503 until the start is complete. From 1.261215.0, you can also apply the migrations before the restart, as [Run the migrations before XTM One restarts](#run-the-migrations-before-xtm-one-restarts) describes.
 - **The worker waits, then resumes a few runs at a time.** `xtm-one-worker` waits for the migrations before it takes jobs. xtm-docker starts it once `xtm-one` is healthy. For the first 120 seconds after it starts (`WORKER_CLAIM_RAMP_SECONDS`), the worker claims one run of each kind at a time, such as an assignment or a Video Studio render, then more as time passes: the runs the previous worker left resume a few at a time, not all at once.
-- **One-time repairs run.** After the start, the worker runs each repair of the CTEM data that the new version brings, once, on one replica at a time. Expect a burst of case notes and refreshed decision cards on the first start: see [One-time repairs at the first start](#one-time-repairs-at-the-first-start).
+- **One-time repairs run.** After the start, the worker runs each repair of the CTEM data that the new version brings, on one replica at a time, and each one does its work once. Expect a burst of case notes and refreshed decision cards on the first start: see [One-time repairs at the first start](#one-time-repairs-at-the-first-start).
+- **Open pages reload.** From 1.261230.0, a page of XTM One whose code the upgrade replaced reloads by itself. A page that cannot load at all shows "This is taking longer than usual", and reloads up to 6 times in less than 2 minutes. Then it shows "The page could not load", with **Reload**. A page left open that needs a part it had not loaded yet reloads up to 6 times too. After them, or once you moved to another page, the part shows "Failed to load this section": save your work, then click **Reload**. A page opened on a version before 1.261230.0 does neither: reload it when it stays blank.
 - **No step back.** A migration can change the schema in a way the previous version does not read. To go back, restore the database and the bucket from before the upgrade: see [Roll back](#roll-back).
 - **Same version on both containers.** Run `xtmone/platform` and `xtmone/worker` at the same tag.
 
@@ -29,6 +30,7 @@ A version reads `1.YYMMDD.patch`, such as `1.261112.0`: the date of the release,
 
 - Read the [breaking changes of XTM One](/deploy/upgrade/breaking-changes/#xtm-one) between your version and the new one, and the [renamed variables](#renamed-variables).
 - From a version before 1.261112.0, behind a reverse proxy, [prepare the proxy](#prepare-the-reverse-proxy-for-1-261112-0) first: the chat needs HTTP/2.
+- With CTEM, from a version before 1.261228.1, install 1.261228.1 first, and let its worker run its repairs to the end. 1.261230.0 no longer runs them: see [Repairs of 1.261230.0](#repairs-of-1-261230-0).
 - xtm-docker pins the version of XTM One with the rest of the stack, and `git pull` moves them together. To upgrade XTM One alone, set its version in `docker-compose.override.yml` with the commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions), as step 2 does.
 - Plan a few minutes without XTM One: chats and running assignments stop while `xtm-one` restarts.
 - From a version before 1.261215.0, with many CTEM findings: the findings pushes to OpenCTI, OpenCRQ and OpenAEV now read every open finding their filters select, instead of stopping at a fixed count. Give `xtm-one-worker` memory headroom, as [Keep the worker under its memory limit](/deploy/configure/xtm-one/#keep-the-worker-under-its-memory-limit) describes, and watch the first runs, as [Watch the first findings pushes after 1.261215.0](#watch-the-first-findings-pushes-after-1-261215-0) describes.
@@ -43,12 +45,18 @@ A version reads `1.YYMMDD.patch`, such as `1.261112.0`: the date of the release,
 - From 1.261224.0, the **Module Analyst** ceilings of Platform Health also count the tokens the model reads from its prompt cache. A ceiling still at its former default moves with them: 80,000 tokens per cycle become 600,000, 500,000 a day become 4,000,000, and 10,000,000 a month become 60,000,000. A ceiling you set keeps its value: review it, as [Let the Health Checkers read OpenCTI, OpenAEV and OpenCRQ](/xtm-one/administer/platform-health/#let-the-health-checkers-read-opencti-openaev-and-opencrq) describes.
 - From 1.261224.2, a fleet at **Low** or **Full autonomous** closes a CTEM case without a passing re-test, and without a person. Before, XTM One still asked a person. To keep that question, set **Close a case without a passing re-test** to **Always waits** on the **Approval** tab of the fleet, as [Choose what waits for a person](/xtm-one/build/fleets/#choose-what-waits-for-a-person) describes.
 - From 1.261228.0, the accepted risks of the CTEM cases move to their own table. Replace every pod of XTM One in the same rollout: a pod of an earlier version reads an empty list of accepted risks, and no longer holds the signals they cover. The tickets of the CTEM cases also carry one label, `xtm-ctem`, instead of one per case. Update the filters and automations that match a label that starts with `xtm-ctem-`.
-- From 1.261228.0, **MCP client self-registration** is off by default, and the upgrade turns it off once where it was on. The MCP clients already registered keep working. A client that signs in with OAuth without a client metadata document then needs the option, or a personal API key. Another XTM One that connects for the first time is such a client. Turn the option on in :menu[Administration > Settings > Access and security > Security options], or set `MCP_DCR_ENABLED=true` on `xtm-one`: see [Limit the MCP clients that sign in to XTM One](/deploy/operate/harden/#limit-the-mcp-clients-that-sign-in-to-xtm-one).
+- From 1.261228.0, **MCP client self-registration** is off by default, and the upgrade turns it off once where it was on. The MCP clients already registered keep working. A client that signs in with OAuth without a client metadata document then needs a personal API key, or a client ID. From 1.261230.0, an administrator registers such a client by hand in :menu[Administration > Settings > Access and security > MCP clients], as [Register an MCP client by hand in XTM One](/deploy/operate/harden/#register-an-mcp-client-by-hand-in-xtm-one) describes. Another XTM One of an earlier version that connects for the first time is such a client. Turning the option on in **Security options**, or `MCP_DCR_ENABLED=true` on `xtm-one`, lets these clients register themselves instead: see [Limit the MCP clients that sign in to XTM One](/deploy/operate/harden/#limit-the-mcp-clients-that-sign-in-to-xtm-one).
 - From 1.261228.0, `GET /api/v1/platform/config` answers a caller without a session or an API key with what the sign-in page needs only: no version, no connection status, no license. A monitor that reads them sends an API key, as [What the answers mean](/deploy/operate/health-probes/#what-the-answers-mean) describes. `/api/health` and `/api/health/ready` need none.
 - From 1.261228.0, the shared address `/api/hooks/providers/<provider>` serves only GitHub and LinkedIn, when they have an OAuth default. Any other call gets `404`. Move a webhook set there by hand to the address that its integration or its assignment shows.
 - From 1.261228.0, a run of an agent counts against the quota and the cost of its owner, whatever starts it, company-managed agents included. A built-in agent still charges the person who acts, unless an administrator sets **Quota and cost charged to**. Before you upgrade, review the owners of the agents that many people use: see [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
 - From 1.261228.0, `FILIGRAN_EXPERIENCE` is no longer a flag of `ENABLED_FEATURES`: the **Filigran Experience** page shows to every administrator in XTM One mode. Left in the variable, the flag is ignored, and the start logs `ENABLED_FEATURES contains unknown flag id(s)`: remove it.
 - 1.261228.0 adds seven stricter options, all off by default, and xtm-docker sets none of them. The **Controls** view of the **Security audit** shows each one as **Enforced** or **Off**: see [Tighten XTM One](/deploy/operate/harden/#tighten-xtm-one). Some log messages of the integrations and the channels also change their words: check the alerts that match them. [XTM One 1.261228.0](/deploy/upgrade/breaking-changes/#xtm-one-1-261228-0) lists the changes.
+- From 1.261230.0, XTM One keeps a record of the inbound webhook calls, in **Audit logs**, with the address of each sender. These addresses are personal data, kept as long as the audit log: **Audit log retention (days)**, 90 by default, in the **Observability** section of :menu[Administration > Settings > Usage and quotas]. Behind a reverse proxy, the address recorded is the caller's only when XTM One trusts the proxy, as [Client addresses in the audit trail](/deploy/configure/xtm-one/#client-addresses-in-the-audit-trail) describes. `WEBHOOK_CALLS_MAX_ROWS_PER_HOUR`, `10000` by default and not set by xtm-docker, caps the rows of each kind of call in one hour: the calls past it are only counted.
+- From 1.261230.0, XTM One can call `www.cisa.gov`, for the CISA KEV catalog, and `api.first.org`, for the EPSS scores. It calls them only for a CVE signal whose score the exposure policy needs and no connected module holds, and sends its CVE IDs to FIRST. Without access to them, **Hold signals with no score** applies, as before. See [Outbound connections](/deploy/plan/network/#outbound-connections).
+- From 1.261230.0, `/api/oauth/client-metadata.json` under the `BASE_URL` of XTM One answers without authentication: XTM One presents it to the remote MCP servers that accept a client metadata document. A reverse proxy that filters paths must let it through, otherwise XTM One registers itself with these servers as before: see [Let XTM One get its own client from remote MCP servers](/deploy/operate/harden/#let-xtm-one-get-its-own-client-from-remote-mcp-servers).
+- From 1.261230.0, the loggers of CTEM are named `app.services.ctem.` and the rest of the name, instead of `app.services.ctem_`: update the saved log queries and alerts that match the old names.
+- From 1.261230.0, `PATCH /api/v1/ctem-cases/{case_id}` and `POST /api/v1/ctem-cases/bulk` refuse an unknown field with `422` and its name. Before, they answered `200` without it. `GET /api/v1/integrations/types` and `GET /api/v1/integrations/events` need a session or an API key. [XTM One 1.261230.0](/deploy/upgrade/breaking-changes/#xtm-one-1-261230-0) lists the changes.
+- From 1.261230.0, **Check now** on a CTEM case runs the "Case check requested" automation of the fleet that owns the case. A fleet copied from a built-in fleet before 1.261230.0 has none: on its cases, **Check now** stays disabled and says why.
 
 ## Prepare the reverse proxy for 1.261112.0
 
@@ -108,13 +116,13 @@ A script that opens the chat WebSocket, `/api/v1/chat/conversations/{id}/ws`, st
    `ls -lh backup/xtm_one.dump` shows a file that is not empty.
    :::
 
-2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261228.1`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag.
+2. Set the new version. Run the pinning commands of [Pin the image versions](/deploy/install/docker-compose/#pin-the-image-versions) with the new `XTM_ONE_VERSION`, here `1.261230.0`, and the versions of OpenCTI, OpenAEV and OpenCRQ you keep. An empty `OPENCRQ_VERSION` writes an OpenCRQ image without a tag. With CTEM, from a version before 1.261228.1, go through `1.261228.1` first, as [Repairs of 1.261230.0](#repairs-of-1-261230-0) describes.
 
    :::verify
    ```bash
    docker compose config --images | grep -E '^(docker\.io/)?xtmone/'
    ```
-   It prints `docker.io/xtmone/platform:1.261228.1` and `docker.io/xtmone/worker:1.261228.1`.
+   It prints `docker.io/xtmone/platform:1.261230.0` and `docker.io/xtmone/worker:1.261230.0`.
    :::
 
 3. Download the images and restart XTM One.
@@ -171,6 +179,17 @@ The 26 migrations of 1.261228.0 add columns, small tables and indexes, and remov
 
 These migrations build their indexes in place, as those of 1.261222.0. On `ctem_signals`, `p6628parked1`, `s6685settled1`, `a6703casehold1` and `a6744ledger01` build one each, and `r6880sigkeys1` three. `a6728waiting1` builds one on `ctem_case_events`. On `exposure_findings`, `e6858ended01` and `f6859issues1` do, and `w7006refidx1` builds three on `workset_items`. `r6880sigkeys1` also adds two columns to `ctem_signals`, with a trigger that fills them; each start installs that trigger when it is missing, and waits 5 seconds at most for its lock. `s7088storedby1` adds the column `stored_by_agent_id` and its index to `file_attachments`. It first ends the sessions of its own database user that hold a lock on `file_attachments` or `agents`. The migrations that add a column to `exposure_findings`, `organization_asset_records` or `ctem_signals` end such sessions too, then wait 5 seconds at most for their lock.
 
+The 9 migrations of 1.261230.0 add tables, columns and indexes, and remove nothing that a pod of 1.261228.1 reads. One of them changes data:
+
+- `w7136whcalls1` creates the empty `webhook_calls` and `webhook_call_counts` tables, which keep the webhook calls. `w7214reached1` adds columns to both, and an index to `webhook_calls`.
+- `z3275runstate1` adds a column to `evaluation_runs`, and `p7413usualtpl1` two to `users`.
+- `a7330notcheck1` creates the `health_check_runs` table, and adds a column with a default to `assignment_runs`.
+- `m7335receipt01` adds columns to `runners` and `runner_commands`, and an index to `runner_commands`.
+- `s7344caseext1` builds an index on `ctem_signals`. `h7355heldlvl1` adds a column and its index to `organization_asset_records`, and builds another index on `ctem_signals`.
+- `h7389policy1` adds a column to `exposure_policy_settings`, and marks each saved exposure policy once: after the upgrade, the signals held for its scope are decided again.
+
+These migrations build their indexes in place, as those of 1.261222.0: while the two indexes of `ctem_signals` build, the writes to it wait, and its reads go on. Before it adds a column, each migration ends the sessions of its own database user that hold a lock on the table, then waits 5 seconds at most for its lock.
+
 In Docker Compose, the step shows a failed migration before the new platform and worker start. It replaces step 3 of [Upgrade XTM One in the XTM stack](#upgrade-xtm-one-in-the-xtm-stack), after the backup and the new version:
 
 :::steps
@@ -197,13 +216,36 @@ A failed migration logs `Database migration FAILED before the rollout:`, then th
 
 ## One-time repairs at the first start
 
-After an upgrade, `xtm-one-worker` repairs the CTEM data at its start. Each repair the new version brings runs once, after the one before, on one replica at a time. A repair that ends records its version in Redis, and does not run again at the next starts: a release that changes a repair gives it a new version, so it runs again once. A deployment without a worker keeps them: when no worker holds the background work 90 seconds after its start, the `xtm-one` process runs them. Otherwise it logs `CTEM upgrade repairs left to the worker that holds the background work`.
+After an upgrade, `xtm-one-worker` repairs the CTEM data at its start. Each repair the new version brings runs after the one before, on one replica at a time. From 1.261230.0, each repair keeps its own mark in the data it changes: it does its work once, and finds nothing left at the next starts. Up to 1.261228.1, a repair that ended recorded its version in Redis, and did not run again at the next starts: a release that changed a repair gave it a new version, so it ran again once. A deployment without a worker keeps them: when no worker holds the background work 90 seconds after its start, the `xtm-one` process runs them. Otherwise it logs `CTEM upgrade repairs left to the worker that holds the background work`.
 
-At each start of the worker, each repair logs one line, even when it has nothing left to do: `CTEM upgrade repair ctem-split-fold-repair ended in the worker in 0.4s`. A repair that fails logs its own error line, such as `CTEM #5572 device case fold repair of <vertical> failed` or `CTEM family key repair 5677 failed on organization <id>`, and still logs its `ended` line. Only a repair that stops on an unexpected error logs `CTEM upgrade repair <name> failed in the worker:` and the error, before its `ended` line. To follow them, run this command and look for `failed` in what it prints:
+At each start of the worker, each repair logs one line, even when it has nothing left to do: `CTEM upgrade repair ctem-signal-routes-upgrade ended in the worker in 0.4s`. A repair that fails logs its own error line, such as `CTEM signal sources and routes at upgrade not written:` or `CTEM #7343: the passes of case <id> are not marked`, and still logs its `ended` line. Only a repair that stops on an unexpected error logs `CTEM upgrade repair <name> failed in the worker:` and the error, before its `ended` line. To follow them, run this command and look for `failed` and `not` in what it prints:
 
 ```bash
-docker compose logs xtm-one-worker | grep -E "CTEM .*repair"
+docker compose logs xtm-one-worker | grep -E "CTEM .*(repair|upgrade|#7343)"
 ```
+
+### Repairs of 1.261230.0
+
+XTM One 1.261230.0 brings one new repair, keeps `ctem-signal-routes-upgrade`, and no longer runs the 39 other repairs of 1.261228.1. With CTEM, from a version before 1.261228.1, install 1.261228.1 first: its worker runs the repairs of the versions you skip, as [Repairs of 1.261228.0](#repairs-of-1-261228-0) describes. Without that step, XTM One works and loses nothing, but the data these repairs correct stays as it is. From 1.261228.1, or without CTEM, there is nothing to do.
+
+:::steps
+1. Upgrade to 1.261228.1 as [Upgrade XTM One in the XTM stack](#upgrade-xtm-one-in-the-xtm-stack) describes, with `XTM_ONE_VERSION` at `1.261228.1`.
+2. Follow the log of `xtm-one-worker` with the command of [One-time repairs at the first start](#one-time-repairs-at-the-first-start), until each repair logs its `ended` line. The last one is `ctem-vulnerability-backfill`, which can take about 16 minutes on a large platform.
+3. When an error line names a repair that did not finish, restart the worker to run it again.
+
+   ```bash
+   docker compose restart xtm-one-worker
+   ```
+
+4. Upgrade to 1.261230.0 the same way: a new backup first, then the new version.
+:::
+
+The repairs of 1.261230.0, in the order they run:
+
+| Repair | What it changes |
+| --- | --- |
+| `ctem-signal-routes-upgrade` | The primary organization gets its signal sources and routes, written as they record today: its connected integrations and its custom webhook sources. An integration or a source turned off is added paused. An organization that already holds a source or a route keeps it, and no signal changes. It logs `CTEM #4686 signal sources and routes at upgrade:`, or `CTEM signal sources and routes at upgrade not written:` and the error. |
+| `ctem-reopened-proof-backfill` | A case reopened after a pass is open because that pass no longer holds. In each open case, a pass recorded before its last reopening gets the mark that a reopening writes from 1.261230.0. The pass stays in the history, but no longer closes the case, nor proves a device the reopening is about. The repair writes nothing else: no state, no event, no run. It logs `CTEM #7343: passes recorded before a reopening:` when it marks or fails a case, and `CTEM #7343: the passes of case <id> are not marked` for each case it fails. |
 
 ### Repairs of 1.261228.0
 
@@ -331,7 +373,7 @@ An XTM One whose `PLATFORM_REGISTRATION_TOKEN` is `xtm-default-registration-toke
 :::
 
 :::example[Upgrade XTM One at Grand Meridian Hotels]
-On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261228.1`, past the HTTP/2 change of 1.261112.0. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
+On Sunday night, before the Monday 08:00 run of the "Weekly Velvet Harbor brief", Marc Dupuis moves the XTM One of Grand Meridian Hotels from `1.261110.2` to `1.261230.0`, past the HTTP/2 change of 1.261112.0. The hotels run the CTEM loop, so he goes through `1.261228.1` first. The Nginx in front of it speaks HTTP/1.1 to browsers, so he first adds one line under `listen 443 ssl;` in its server block, `xtm-one.grand-meridian.example`, which already turns buffering off and waits 300 seconds:
 
 ```nginx
 http2 on;
@@ -346,7 +388,9 @@ XTM_ONE_VERSION=1.261228.1
 OPENCRQ_VERSION=0.261227.0
 ```
 
-His override file still sets `OPENGRC_API_URL=http://opencrq:3002`: before the upgrade, he renames it `OPENCRQ_API_URL`, since XTM One 1.261214.0 no longer reads the old name. It mounts no volume on XTM One and sets no CPU limit on `xtm-one-worker`, so the images that now run as the user `1001` and the background work of 1.261220.1 need nothing more. The platform is registered with the XTM Hub and sends mail through the hotels' relay: he leaves `XTM_HUB_CONNECTIVITY_EMAIL_ENABLED` unset, so the administrators get an email when the XTM Hub has not confirmed the registration for 24 hours. His uptime monitor polls `/api/health/ready`, which needs no API key. The analysts' Claude Code signs in with its metadata document, so self-registration can stay off. His override file sets no `ENABLED_FEATURES`. After the pinning commands, he runs `docker compose pull xtm-one xtm-one-worker`, stops XTM One, and runs `docker compose run --rm xtm-one python -m app.migrate`, which logs `Database schema migrated; the rollout can replace the pods`. After `docker compose up -d xtm-one xtm-one-worker`, the readiness answer is `"status":"ok"` two minutes later. In the log of `xtm-one-worker`, each `CTEM upgrade repair` line reads `ended in the worker`, no CTEM repair line reads `failed`, and the open patch cases of each CVE on the hotel laptops now stand as one case per CVE.
+His override file still sets `OPENGRC_API_URL=http://opencrq:3002`: before the upgrade, he renames it `OPENCRQ_API_URL`, since XTM One 1.261214.0 no longer reads the old name. It mounts no volume on XTM One and sets no CPU limit on `xtm-one-worker`, so the images that now run as the user `1001` and the background work of 1.261220.1 need nothing more. The platform is registered with the XTM Hub and sends mail through the hotels' relay: he leaves `XTM_HUB_CONNECTIVITY_EMAIL_ENABLED` unset, so the administrators get an email when the XTM Hub has not confirmed the registration for 24 hours. His uptime monitor polls `/api/health/ready`, which needs no API key. The analysts' Claude Code signs in with its metadata document, so self-registration can stay off. His override file sets no `ENABLED_FEATURES`. After the pinning commands, he runs `docker compose pull xtm-one xtm-one-worker`, stops XTM One, and runs `docker compose run --rm xtm-one python -m app.migrate`, which logs `Database schema migrated; the rollout can replace the pods`. After `docker compose up -d xtm-one xtm-one-worker`, the readiness answer is `"status":"ok"` two minutes later. In the log of `xtm-one-worker`, each `CTEM upgrade repair` line reads `ended in the worker`, the last one `ctem-vulnerability-backfill`, and no CTEM repair line reads `failed`. The open patch cases of each CVE on the hotel laptops now stand as one case per CVE.
+
+He dumps `xtm_one` again, sets `XTM_ONE_VERSION=1.261230.0`, and runs the same commands. `FORWARDED_ALLOW_IPS` already names the address of the hotels' Nginx, so the new record of webhook calls holds the address of each sender. He keeps the 90 days of audit log retention that the hotels' privacy notice states. In the log of `xtm-one-worker`, `ctem-signal-routes-upgrade` and `ctem-reopened-proof-backfill` read `ended in the worker`.
 :::
 
 ## What's next

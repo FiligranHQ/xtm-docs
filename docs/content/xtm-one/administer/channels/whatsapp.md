@@ -41,7 +41,7 @@ The app needs the `whatsapp_business_messaging` permission to send and receive m
 2. Paste the access token in **Bot Token / Access Token**.
 3. Paste the phone number ID in **Phone number ID**: the ID Meta gives the number, not the phone number itself.
 4. Choose a verify token, any random string, and type it in **Verify token**. You type the same value in Meta.
-5. Paste the app secret in **App secret**. XTM One then checks that every incoming request is signed by Meta. Always fill it in.
+5. Paste the app secret in **App secret**. XTM One then checks that every incoming request is signed by Meta. Always fill it in: without it, the calls Meta posts read **Accepted, not verified** in :menu[Administration > Audit logs], tab **Webhook calls**.
 6. Click **Save Channel**, and copy the **Webhook URL** of the card. It ends with `/api/channels/whatsapp/webhook`.
 :::
 
@@ -63,15 +63,17 @@ The app needs the `whatsapp_business_messaging` permission to send and receive m
 :::steps
 1. Open the agent in :menu[Orchestration > Agents], go to **Configuration** > **Channels & Bots** and click **Edit**.
 2. Turn on **WhatsApp**, then **Receive** so the agent answers incoming messages.
-3. Leave **Publish** on if the agent may send messages on its own.
-4. Decide on **Allow private conversations** (direct conversations) and **Allow anonymous users** (people XTM One cannot match to an account), and click **Save**. Leave **Only when mentioned** off.
+3. Leave **Publish** on: without it, the agent reads the WhatsApp messages it receives but answers none of them, except in the direct conversations of a person who picked it in their profile. **Publish** also lets the agent send messages on its own.
+4. Decide on **Allow anonymous users** (people XTM One cannot match to an account) and **Allow private conversations** (direct conversations). Each is on by default when the bot allows it, and only an administrator can change **Allow private conversations**. Leave **Only when mentioned** off, and click **Save**.
 :::
 
-Whitelist entries are phone numbers for direct conversations and group identifiers for groups. With **Publish** on, the agent can send a text message or a decision as reply buttons, send an approved template, send a file of the conversation, mark a message as read, and react with an emoji. When no whitelist restricts the bot, it can also download a media it received.
+Whitelist entries are phone numbers for direct conversations and group identifiers for groups. With **Publish** on, the agent can send a text message, or a decision in a direct conversation as reply buttons (up to three options) or a list (four to ten), send an approved template, send a file of the conversation, mark a message as read, and react with an emoji. When no whitelist restricts the bot, it can also download a media it received.
 
-A decision with more than ten options, or with an option answered by a typed value, cannot be carried by reply buttons. WhatsApp then receives the decision as text, with a link to answer it in XTM One.
+A decision with more than ten options, or with an option answered by a typed value, cannot be carried by buttons or a list. WhatsApp then receives the decision as text, with a link to answer it in XTM One.
 
 An answer to a decision on a [CTEM case](/xtm-one/use/ctem-cases/) is recorded but not applied when the case changed after the decision was sent. The bot then replies "Your answer is recorded, not applied: the case changed after this card was filed.", or, when new signals joined the case, says so and that the case is being checked again.
+
+A decision sent before AI was switched off can still be answered on WhatsApp when the answer needs no agent to run. While AI is off for the whole platform, an answer to a CTEM case decision is recorded, and the bot replies "Your answer is recorded. AI is off, so the agent goes on with it once AI is back on." The case's agent applies it once AI is back on. An answer that would start or resume an agent, such as a tool approval or a paused run, is not sent: the bot replies "This needs an agent, and AI is off on this platform. Your answer was not sent. You can answer once an administrator turns AI back on." When AI is off for the person's group only, even a case decision's answer is refused, and the reply says that AI is off for their group. Without an Enterprise Edition license, the reply says that agents need it.
 
 ## What is different on WhatsApp
 
@@ -103,6 +105,7 @@ Send a message to the business number from WhatsApp. The agent answers in the co
 | --- | --- |
 | Meta rejects the callback URL | The verify token differs between Meta and XTM One, or the credentials were not saved first. |
 | Messages arrive but nothing answers | Check the `messages` field subscription, the agent's **Receive**, and the receive whitelist. |
+| Meta's calls read **Refused** in :menu[Administration > Audit logs], tab **Webhook calls** | The sender could not be authenticated: the **App secret** in XTM One is not the secret of the Meta app that calls. Paste the app secret again. |
 | The bot ignores a group | **Only when mentioned** is on somewhere, or the group is not in the whitelist. |
 | A message the agent sends on its own fails | The 24-hour window has closed: send a template. |
 | The sender is told their account could not be identified | Link their number, or turn on **Allow anonymous users** on the bot and on the agent. |

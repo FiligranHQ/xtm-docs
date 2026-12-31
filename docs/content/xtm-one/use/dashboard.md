@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [executive, soc-manager, cti-lead]
 owner: docs-xtm-one
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-30
 migrated_from:
   - xtm-one:/usage/home-dashboard/
 ---
@@ -77,6 +77,8 @@ Click the posture, in its ring or in the row, to read **How the Exposure Posture
 
 Each average is renormalized over the stages that have a score, so a stage with no connected module never lowers it. The weights depend on the vertical. Without an organization context, the dialog says to add it in Settings. Both scores read on one scale: under 40 is critical, then at risk, fair, good, and strong from 90. In a narrow overview, the score becomes a chip that opens the same dialog.
 
+A stage whose score rests on OpenAEV simulations has no score until a simulation gives it a result. In **Cyber**, it can be **Discovery**, **Validation** or **Remediation**; in **Fraud**, **Validation**. Such a stage never lowers the posture either, and the dialog names it after **Not measured**. A simulation that ran and blocked nothing is a result: its stage scores 0. Until then, the column of the stage says what is missing: see [Read the stages](#read-the-stages).
+
 The exposure data is collected once a day. **Last synced** says when, and when the next sync comes; **Syncing...** shows while the posture is computed again. **Force sync** fetches it again now, for you. **Start chatting** opens the chat. Under it, the pills of OpenCTI, OpenAEV, OpenCRQ and the XTM Hub give the edition, health and version of each; click one to open it. A module not connected yet, OpenCRQ included, shows **Connect OpenCRQ** or the like, which opens the steps to connect it.
 
 ## Set the context of the dashboard
@@ -95,12 +97,22 @@ When some widgets keep a period of their own, a chip says how many: hover it to 
 - two rings, the outer one for the **Measured** score and the inner one for the score **In your context**, each with its figure;
 - the band, and the change over 30 days, such as "+4 / 30 d";
 - the stage's key figure as a bar, with its change: breadth of the scope, detection coverage, critical exposures, attacks prevented, or fixes closed;
-- a trend line over 30 days, and a dot when a recommended action for the stage waits;
+- a trend line over 30 days, once the stage holds two scores, and a dot when a recommended action for the stage waits;
 - the open cases of the stage, and how many wait for a person, such as "3 open cases, 1 waiting": click the line to open them.
 
-Hover a column to read every figure. A stage with no connected module gives a link such as **Connect OpenCTI**, or says **No data**. A stage with too little data says **Not enough data to score**. A stage measured without an organization context reads "No organization context" in place of its score in your context. A spinner shows while the posture or the stage's assessment is computed again. **Export CSV** downloads the posture, the stages and their figures as a CSV file, once the posture is computed from a connected instance. When the known-exploited count of your software is computed, the file also gives **Known-exploited in your software** and the products affected.
+Hover a column to read every figure. A stage with no connected module gives a link such as **Connect OpenCTI**, or says **No data**. A stage with too little data says **Not enough data to score**. A stage that waits for a result of OpenAEV simulations has no score and is not counted as covered. Its column says why, with a link that opens the simulations in OpenAEV:
 
-Click a column to open the stage's page. Its header gives the **Stage score** and the score in your **Organization** context, with **Back to Command Center**. **History** draws the scores over **30 days** or **90 days**. The **AI assessment** is the stage analyst agent's reading of the stage. When AI can run, it is written again on your visit once it is more than 7 days old, marked **Out of date** meanwhile. Opening the dashboard does the same for every covered stage. **Refresh** writes it now, and **Follow up in chat** continues it in a conversation. The stage analysts are members of the CTEM loop fleet: while that fleet is paused, or the stage's analyst agent is turned off, the assessment is not written again, and the one on screen stays.
+| The column says | When | Link |
+| --- | --- | --- |
+| **Not measured** | No simulation has finished yet | **Run a first simulation** |
+| **Not measured** | Simulations have finished, none with a prevention or detection result yet. Or OpenAEV did not answer when its simulations were read | **Open the simulations** |
+| **No result in this period** | No simulation has finished in the last 90 days | **Run a simulation** |
+
+A stage measured without an organization context reads "No organization context" in place of its score in your context. A spinner shows while the posture or the stage's assessment is computed again. **Export CSV** downloads the posture, the stages and their figures as a CSV file, once the posture is computed from a connected instance. When the known-exploited count of your software is computed, the file also gives **Known-exploited in your software** and the products affected.
+
+A stage nobody tested used to score 0. When this change of scoring moved your scores, a line beside the key of the rings reads "Scoring changed on" and its day, while the last 30 days hold that day. Hover it to read what changed. The changes of the posture and of the stages are read from that day on, never across it. The earlier scores stay in the history of each stage page.
+
+Click a column to open the stage's page. Its header gives the **Stage score** and the score in your **Organization** context, with **Back to Command Center**. A stage waiting for a simulation result reads the state of its column instead. A frame under the header says why, with the same link to the simulations. Its figures from OpenAEV read "Not measured yet", followed by their names. **History** draws the scores over **30 days** or **90 days**. A dashed line marks the day the scoring changed, when it moved the stage: the values before and after it are not comparable. The **AI assessment** is the stage analyst agent's reading of the stage. When AI can run, it is written again on your visit once it is more than 7 days old, marked **Out of date** meanwhile. Opening the dashboard does the same for every covered stage. **Refresh** writes it now, and **Follow up in chat** continues it in a conversation. The stage analysts are members of the CTEM loop fleet: while that fleet is paused, or the stage's analyst agent is turned off, the assessment is not written again, and the one on screen stays.
 
 When a case of a CTEM fleet closes, the CTEM loop fleet writes again the assessment of each stage the case changed, at most once an hour per stage:
 
@@ -149,12 +161,12 @@ While the organization profile was never saved, your briefing says **This briefi
 
 - the work items waiting for you, and the runs waiting for your approval;
 - the open cases of the CTEM loop, P1 first, up to five, and each case a fleet is working on, naming the fleet;
-- what the connected modules found, one row per stage: known-exploited exposures to triage, failed OpenAEV expectations, a stage with a connected module but no data, a gap in detection coverage;
+- what the connected modules found, one row per stage: known-exploited exposures to triage, failed OpenAEV expectations, a stage with a connected module but no data, a gap in detection coverage. One row gathers the stages waiting for a simulation result;
 - the modules to connect and, for administrators while fewer than four integrations are connected, **Wire in your security stack**.
 
 A bar above the rows splits the queue by source, each with its count: **Posture** (the cases count here too), Blind spots (the stages to connect), **Setup**, Waiting for you, and **Fleet working** while a fleet works on a case. A dot of its source's color leads each row. **Refreshing...** shows in the header while the posture or the stage assessments are computed again. When failed expectations of several types share the same count, their row names the types in one phrase.
 
-The button of a row opens what to act on: the waiting work items, the executions, the page of its stage, or the connection steps. **Triage**, on the known-exploited row, opens the **Prioritization** stage, beside the top exposures. **Review**, on a failed expectation, opens the **Validation** stage, with the failed expectations per type and their simulations. Three rows show; **Show all** opens the others. The queue leaves the briefing's next steps to the briefing. With nothing to act on, it says "No recommended action yet".
+The button of a row opens what to act on: the waiting work items, the executions, the page of its stage, or the connection steps. **Triage**, on the known-exploited row, opens the **Prioritization** stage, beside the top exposures. **Review**, on a failed expectation, opens the **Validation** stage, with the failed expectations per type and their simulations. The row of the stages waiting for a simulation result is titled by what to do, such as **Run a first simulation**. Its reason names the stages, such as "Validation: no score until a simulation gives a result", and its **Review** opens the **Validation** stage. Three rows show; **Show all** opens the others. The queue leaves the briefing's next steps to the briefing. With nothing to act on, it says "No recommended action yet".
 
 When the **Software** tab of :menu[CTEM > Inventory] lists software, the known-exploited row counts only the known-exploited vulnerabilities of the listed software that OpenCTI knows: when OpenCTI knows none of it, the count is 0 and the row does not show. Its reason names up to three products of your software that OpenCTI knows, in the order of the list. With no software listed, it counts every known-exploited vulnerability in OpenCTI.
 
@@ -186,7 +198,11 @@ The "i" beside the title, **How the exposure funnel is counted**, gives these de
 
 The figures come from the cases and from the signal counts. Through the API, `GET /api/v1/ctem-signals/counts` counts the signals you can see, grouped by the dimensions you name in `group_by`, from the time you set in `recorded_since`.
 
-**Prioritization funnel**, which **Add a widget** offers, narrows the vulnerabilities OpenCTI knows down to the cases open on them, one layer at a time. The layers go from the known vulnerabilities to those relevant to you, exploitable, exposed, with a business impact, and left after your policy. Each layer gives its count: click it to open its list in OpenCTI, or the cases. **Exposed** keeps the vulnerabilities found on an asset not proven unreachable, by an OpenAEV finding or by the software the asset runs, when that software is listed in the **Software** tab of :menu[CTEM > Inventory]. Hover it to read what each source found, such as "Found by: OpenAEV findings: 3, Software inventory: 10". A layer not configured yet is left out of the widget and counted under it, such as "2 layers not configured". On the **Prioritization** stage, it says **Not configured**, and its link opens the tab and card that set it:
+**Prioritization funnel**, which **Add a widget** offers, narrows the vulnerabilities OpenCTI knows down to the cases open on them, one layer at a time. The layers go from the known vulnerabilities to those relevant to you, exploitable, exposed, with a business impact, and left after your policy. Each layer gives its count: click it to open its list in OpenCTI, or the cases. **Exposed** keeps the vulnerabilities found on an asset not proven unreachable, by an OpenAEV finding or by the software the asset runs, when that software is listed in the **Software** tab of :menu[CTEM > Inventory]. Hover it to read what each source found, such as "Found by: OpenAEV findings: 3, Software inventory: 10".
+
+**After policy** applies the rules of your saved prioritization policy: the CVSS and EPSS minimums, the severity minimum, and the product and asset group exclusions. It also applies the risks accepted everywhere, and the criticality rule on the assets that support a primary asset. A saved policy always holds a severity minimum, high unless you change it. The rules that weigh a signal and its asset apply only when a case opens: internet exposure, a required risk scenario, tag exclusions, and criticality without a primary asset link. Hover the layer to read both lists, such as "2 policy rules applied: CVSS minimum and Accepted risks. Applied when a case opens, not in this count: Criticality."
+
+A layer not configured yet is left out of the widget and counted under it, such as "2 layers not configured". On the **Prioritization** stage, it says **Not configured**, and its link opens the tab and card that set it:
 
 | Link | Opens |
 | --- | --- |
@@ -224,7 +240,7 @@ In **Cyber**, while **Known-exploited** is not tailored to your software, **Thes
 | **Fleets** :ee[] | The runs of the fleets, only when a fleet ran in the period |
 | **Outcomes** | What a run produced: the actions it took, a digest published |
 
-Click the point of a run, or of what it produced, to open the run; a point of **Modules** gives its details on hover. When a lane holds more than three points on one day, they become a count: click it to list them, then **Open run** on one. **All executions** opens every run: see [Review what agents did](/xtm-one/use/work-history/).
+Hover the point of a run to read its agent and its outcome, such as "Run outcome: incomplete" for a run a limit stopped before its work was done. The actions such a run took still show in **Outcomes**. Click the point of a run, or of what it produced, to open the run; a point of **Modules** gives its details on hover. When a lane holds more than three points on one day, they become a count: click it to list them, then **Open run** on one. **All executions** opens every run: see [Review what agents did](/xtm-one/use/work-history/).
 
 **Fleets**, at the bottom, follows the fleets, teams of AI agents: how many show, their runs over 7 days and the share that succeeded. A fleet that is on gets a tile:
 
@@ -247,7 +263,7 @@ The switcher at the top right moves the whole dashboard between three verticals:
 4. To give **Posture overview**, **Stats and coverage**, **Exposure stats** or **Value band** a period of its own, click its gear. Choose its **Period**, then **Save**. The widget then shows **Overridden**.
 5. Click **Done**. While you customize, the widgets open nothing.
 
-::screenshot{id=xtm-one-dashboard-command-center alt="The CTEM Command Center of the Cyber vertical greeting Hélène. Above it, the Context row with the period, then Customize and the Cyber and FIMI switcher. The overview gives an exposure posture of 0 out of 100 across 5 CTEM stages, 69 agents watching, Start chatting, the Exposure posture, Organization and Top risk figures, and OpenCTI, OpenAEV and OpenCRQ with their versions. The Exposure funnel starts below."}
+::screenshot{id=xtm-one-dashboard-command-center alt="The CTEM Command Center of the Cyber vertical greeting Hélène. Above it, the Context row with the period, then Customize and the Cyber and FIMI switcher. The overview gives the exposure posture out of 100 and the CTEM stages it covers, the agents watching, Start chatting, the Exposure posture, Organization and Top risk figures, and OpenCTI, OpenAEV and OpenCRQ with their versions. The Exposure funnel starts below."}
 :::
 
 Each change is saved to your profile at once, so the dashboard looks the same on every device. Each vertical keeps its own layout, and your layout changes nobody else's. **Reset to default** puts the default layout back. In a narrow window, the widgets stack in the order of your layout. A layout you saved before a widget existed stays as it is: **Add a widget** offers the new ones, such as **Exposure funnel** and **Number tiles**.

@@ -25,6 +25,7 @@ XTM One is one platform with two editions, and every deployment contains all of 
 | :menu[Administration > Settings], branding, :menu[Administration > Audit logs], the security audit, secret vaults | Yes | Yes |
 | :menu[Administration > Filigran Experience]: the edition, the license and the [XTM Hub](/xtm-one/administer/xtm-hub/) connection | Yes | Yes |
 | Registering OpenCTI, OpenAEV and OpenCRQ, and the exposure figures of the CTEM dashboards | Yes | Yes |
+| [CTEM cases](/xtm-one/use/ctem-cases/#work-a-case-without-agents) worked by hand: opening a case from signals or for an exposure no source reported, then taking it to its close | Yes | Yes |
 | The MCP servers of the connected platforms, such as `/mcp/opencti`, for AI clients | Yes | Yes |
 | Connecting and setting up an integration from the catalog, an OpenAPI integration included, except Agent-to-Agent (A2A) integrations | Yes | Yes |
 | Integrations already connected, relays, browser profiles: kept and editable | Yes | Yes |
@@ -37,7 +38,7 @@ XTM One is one platform with two editions, and every deployment contains all of 
 | :menu[Agent Studio]: knowledge bases, prompts, templates, skills | No | Yes |
 | Connecting a new MCP server or custom tool; creating variables | No | Yes |
 | The agent MCP endpoints and Agent-to-Agent interoperability, A2A integrations included | No | Yes |
-| The exposure briefing and the AI assessments of each CTEM stage | No | Yes |
+| The exposure briefing, the AI assessments of each CTEM stage, and **Check now** on a case, which asks the fleet that runs the case to read its source again | No | Yes |
 | Agentic capacity | None | The included allowance, or the license's capacity |
 
 There is nothing in between: the Enterprise Edition from a connected platform and the Enterprise Edition from a license unlock the same capabilities. They differ only in their capacity, described in [What a license carries](#what-a-license-carries) and [The included allowance](#the-included-allowance).
@@ -76,6 +77,7 @@ A deployment returns to the Community Edition when its last source goes: the con
 
 - Schedules, integration events, webhooks and messaging bots start no AI work. A person writing to a bot is told that the Enterprise Edition is required; an assignment's webhook answers its sender with a `403` and the same explanation, and the webhook of a flow with a step that needs AI with a `429` asking to retry later; a flow without AI runs as usual.
 - A run that comes due is **Held** and starts by itself once the Enterprise Edition is back, or fails with the cause **AI not licensed** after `AI_UNAVAILABLE_HOLD_MAX_SECONDS` (one week by default).
+- Decisions keep waiting for their answer. A decision on a CTEM case can still be answered. XTM One records the answer, and the case's agent goes on with it once the Enterprise Edition is back. A work item that no agent owns can be answered too. Any other decision, such as a tool approval or a paused run, is read only, with the reason: "Answering this starts an agent, and agents need Enterprise Edition. You can answer once Enterprise Edition is active." Under **Waiting for me**, in :menu[Work > Tasks], its recipient can end it with **Dismiss decision**.
 - Nothing is deleted, paused or charged. When the Enterprise Edition is back, everything resumes on its own; a schedule that missed several occurrences runs once, not once per occurrence.
 
 Work already running finishes under its own time limit.

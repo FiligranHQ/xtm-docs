@@ -5,7 +5,7 @@ doc_type: explanation
 products: [xtm-one]
 personas: [ai-builder, soc-manager, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-30
 migrated_from:
   - xtm-one:/usage/foundations/dates-and-status/
 ---
@@ -38,6 +38,7 @@ A run is one execution of an assignment, of a background task or of a person's r
 | **Running** | The agent is working | Open it to follow the tool calls |
 | **Awaiting Input** | The agent asked a question, or asks approval for a tool call, and waits for a person. The output is not final | Answer or approve on the run's page; the bell of the top bar lists these runs |
 | **Completed** | Finished. A person may also have dismissed its question, and the result then says that no action was taken | Read the result before acting on it outside XTM One |
+| **Incomplete** | From 1.261230.0: completed, but a limit stopped the agent before it finished, such as its **Max iterations**, its timeout or its budget. A notice in the **Result** card says which. A run that had stored its whole result reads **Completed** | Read the notice before using the result; [Review what agents did](/xtm-one/use/work-history/) lists every limit |
 | **Failed** | Did not finish. The run carries its cause, such as **Provider rate limited**, **Run budget exhausted** or **AI not licensed** | Read the cause; do not use a partial result |
 | **Cancelled** | Stopped by a person or by an emergency stop. A cancelled run is never resumed | Start it again if the work is still needed |
 | **Skipped** | Ended before it started, with the reason on the run, for example because its owner's account was deactivated. Nothing ran and nothing was charged | Fix the reason; the assignment itself is unchanged |

@@ -193,6 +193,8 @@ The account card says how many conversations it cannot hear (**Not listening to 
 | Microsoft Teams asked the platform to slow down, or did not answer | Nothing: the next synchronization tries again |
 | Microsoft Teams refused to show the account available | Grant the delegated permission `Presence.ReadWrite` to the integration's application and sign the integration in again. The account keeps answering meanwhile |
 
+An administrator also sees the notifications Microsoft sends to agent accounts in :menu[Administration > Audit logs], tab **Webhook calls**. A notification an account took up reads **Verified** and **Passed on**, with the account it reached. A call whose notifications belong to no subscription of the platform reads **Refused**: "No notification in the call belongs to a subscription of this platform." A notification of a new message reads **Passed on** whatever the rules then decide: what the account did with it is in its **Decisions** tab. A notification of an edit or a reaction on a message that is not one of the account's answers, and the address check Microsoft makes when it subscribes, are only counted by the hour. See [Trace the calls received on webhook URLs](/xtm-one/administer/audit-logs/#trace-the-calls-received-on-webhook-urls).
+
 ## Keep it safe
 
 - Messages from other people are untrusted input to an agent that acts as you. The prompt-injection checks of XTM One apply, and a tool that needs approval stops the reply instead of posting. The safest setup is a delegate with **Ask me first** and an agent with read-only tools.

@@ -73,6 +73,8 @@ An assignment of the agent can narrow that selection, never widen it. When more 
 
 Each command shows in the conversation as a card: a shell command with its exit code and output, a file with a preview, a screenshot you can enlarge. Screenshots and files come back as files of the conversation, ready for an evidence workflow.
 
+A runner confirms each command as it arrives, so a command lost with the connection is not lost for good. A command the machine never confirmed is sent again to the same runner when it reconnects. A confirmed command is never sent again, since it may have run: when no result comes back in time, it ends as a timeout. When the runner restarted before confirming a command, that command ends instead of being sent again. When an agent stops waiting for a command the machine never confirmed, the agent is told the connection was most likely lost, and to check the machine before it retries a command that changes it. A runner too old to send confirmations gets an unanswered command again only once the time given to run it has run out.
+
 ## Let an agent drive a browser on the machine
 
 With **Browser Control**, the agent drives a real browser window on the machine: it opens pages, clicks, points at a menu or a tooltip that opens on hover, types, and takes screenshots that show the browser and the signed-in account. The runner opens that browser itself: the program the `CHROME` environment variable names, otherwise the first Chrome, Edge or Chromium installed whose policy allows remote debugging (`RemoteDebuggingAllowed`).
@@ -80,6 +82,8 @@ With **Browser Control**, the agent drives a real browser window on the machine:
 The browser runs on a profile of the runner's own for each person, never on your everyday profile, and opens no DevTools port that another program could reach. Its window says that automated software controls it. The first time a task needs a session, sign in to the application in that window: the profile keeps your sign-ins from one launch to the next, so your later chats and scheduled tasks find you signed in. On a shared or company-managed machine, another person's agents get a profile of their own and never drive yours.
 
 The browser closes after 10 minutes unused, when you close its window, or when the runner stops, and the next page an agent opens starts it again, still signed in. A machine runs up to three of these browsers at once, one per person: a fourth person's command closes the one used least recently, whose profile stays. Unenrolling the machine deletes the profiles.
+
+The agent works in one tab, the one it drives, and keeps it from one command to the next. It can list the open tabs, with the one you used last and the one it drives, and switch to another, for instance after you signed in in a new tab. It can open a tab, driving it or leaving it in the background, and close a tab. It can also act on a tab it names without leaving the one it drives: that tab stays in the background, except when the agent types in it or takes its screenshot, which brings it to the front. A runner too old for tabs is sent none of these commands: the agent is told to update it, and can still list the tabs and switch to another.
 
 XTM One Desktop does not open the browser when it runs as root. The headless runner opens it without a window, so it starts signed out: to give a server a browser you keep signed in, enroll the headless runner with `--cdp-url` and that browser's DevTools URL.
 

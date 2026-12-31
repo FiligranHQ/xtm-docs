@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-analyst, soc-manager, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-30
 no_screenshot: No source of the capture stack reports a finding, such as a scanner, an EDR, a cloud or a code source, so no finding page opens there.
 no_example: A worked example would follow a finding of a scanner, EDR, cloud or code source, which the demonstration platform does not run.
 ---
@@ -23,7 +23,7 @@ An exposure finding is what one of your sources reports on one asset: a vulnerab
 
 Every list of findings opens the page of a finding when you click its row:
 
-- The **Findings** section of [the page of an asset](/xtm-one/use/ctem-asset/#its-findings), and that of [an asset group](/xtm-one/use/ctem-inventory/#asset-groups), which gathers the findings of all its assets.
+- The **Findings** section of [the page of an asset](/xtm-one/use/ctem-asset/#its-findings), and that of [an asset group](/xtm-one/use/ctem-inventory/#asset-groups), which gathers the findings of all its assets. The section opens on the open findings: remove its **Finding state** filter to reach a fixed, ignored or deleted one.
 - The **Findings** card of [the page of a source](/xtm-one/use/ctem-signals/#read-the-page-of-a-source), in **Signals configuration**.
 - The **Assets** table of [the page of a case](/xtm-one/use/ctem-cases/#read-the-state-of-each-asset): click the state of an asset, then **Open the finding page** in **Finding on this device**. The link shows for each source whose finding XTM One holds.
 
@@ -32,7 +32,7 @@ On the page of a finding, the menu keeps :menu[CTEM > Signals] highlighted. **Ba
 ## Read the finding
 
 :::steps
-1. Read the name of the finding, beside the bug icon. A vulnerability with a CVE reads the CVE, followed by the installed version when the source names no software. A secret reads its type and a short fingerprint, never its value. Any other finding reads the words of its source, such as a port and its service.
+1. Read the name of the finding, beside the bug icon. A vulnerability with a CVE reads the CVE, followed by the installed version when the source names no software. An OpenAEV finding whose title names one CVE reads that CVE too. A secret reads its type and a short fingerprint, never its value. Any other finding reads the words of its source, such as a port and its service.
 2. Read the line under the name: the title its source gives, without the asset it ends on. When that title adds nothing to the name, the line gives the kind of the finding instead: **Vulnerability**, **Misconfiguration**, **Code flaw**, **Secret** or **Exposure**.
 3. Read the state of the finding at its source, beside the name, and hover it for the details.
 4. Read the facts below, group by group.
@@ -77,6 +77,8 @@ XTM One keeps each answer for 5 minutes: a finding pushed a moment ago can take 
 ## When a finding is not found
 
 A link to a finding that XTM One no longer holds opens **Finding not found**: "This finding is gone: its source no longer reports it, or it was never read here." **Back** goes to the **Paths** tab of **Signals configuration**.
+
+Of what OpenAEV finds, XTM One keeps only a weakness on a host it names, such as a CVE, a vulnerability or credentials. A note, such as an open port or a text output, and a passive observation stay in OpenAEV. A note that an earlier version kept is deleted at the next hourly check of the OpenAEV findings, unless a case or an accepted risk holds it.
 
 XTM One deletes a finding that no trigger path and no destination used for 30 days, and that its source neither reported nor still listed for 30 days, unless it sits on an asset of your inventory. A platform engineer changes these days with `EXPOSURE_FINDINGS_UNUSED_RETENTION_DAYS`, where 0 keeps every finding: see the [configuration reference](/reference/xtm-one/configuration/).
 

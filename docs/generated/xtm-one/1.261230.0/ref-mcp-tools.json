@@ -1,7 +1,7 @@
 {
   "name": "mcp-tools",
-  "version": "1.261228.1",
-  "source": "XTM-One-Platform/xtm-one@78d387e: backend/app/api/v1/mcp_platform.py, backend/app/integrations/providers",
+  "version": "1.261230.0",
+  "source": "XTM-One-Platform/xtm-one@d2462cb: backend/app/api/v1/mcp_platform.py, backend/app/integrations/providers",
   "intro": "Every tool of the Model Context Protocol (MCP) servers XTM One exposes for OpenCTI, OpenAEV and OpenCRQ: 178 tools. An assistant or an agent of your own calls them with a user's personal API key or an OAuth access token, and works with that user's rights in each product: see [MCP servers](/develop/apis/mcp/) for the endpoints, the protocol and the authentication. A tool marked Write changes data, or mixes reads and writes as the `manage_` tools do; a read-only key cannot call it.",
   "filter": "Filter by tool or by what it does",
   "sections": [
@@ -420,7 +420,7 @@
             "`get_openaev_exercise`",
             "Search / read",
             "Read",
-            "Get full details of a specific exercise/simulation by ID."
+            "Get full details of a specific exercise/simulation by ID, its number of injects included."
           ]
         },
         {

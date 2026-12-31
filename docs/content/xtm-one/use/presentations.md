@@ -25,15 +25,19 @@ An AI assistant of XTM One builds a slide deck for you from a request in plain w
 
 :::steps
 1. In a conversation, ask for slides in your own words. Name the audience, the one message to remember and the numbers you want on screen.
-2. When you can use several templates and your request names none, the assistant lists them and asks which one to use. Answer with a template's name, or "no template" for the plain look.
+2. When you can use several templates and your request names none, the assistant lists them and asks which one to use. Answer with a template's name, or "no template" for the plain look. Once you saved your usual template in your profile, it is not asked: see [Save your usual template](#save-your-usual-template).
 3. Read the deck in the card that appears in the conversation. Ask for changes in the same conversation: see [Change a deck](#change-a-deck).
 
 ::screenshot{id=xtm-one-presentations-chat-card alt="Crisis briefer's answer to Hélène Marchetti with the card of the Velvet Harbor crisis briefing in the conversation: the deck in the Grand Meridian briefing template on its title slide, and its toolbar with the slide counter 1 / 8, Present, comments, sharing, download and Open in studio."}
 :::
 
-You can also start from :menu[Work > Presentations]: **New presentation** asks for the template (one you can see, **No template - plain look**, or **Let my assistant ask me in the chat**), the theme, and the assistant that writes it (**Written by**), then opens the chat with the start of the request typed for you. Automations, and chats where the assistant cannot ask, use the platform's default template, set by an administrator.
+You can also start from :menu[Work > Presentations]: **New presentation** asks for the template (one you can see, **No template - plain look**, or **Let my assistant ask me in the chat**), the theme, and the assistant that writes it (**Written by**), then opens the chat with the start of the request typed for you. When a template is preselected, the theme starts on the one that template opens in. Automations, and chats where the assistant cannot ask, use the platform's default template, set by an administrator.
 
 A deck can hold text, lists, key figures, tables, timelines, process flows, quotes, images from the template's assets, videos, native charts, org charts, world maps by country, positioning maps, diagrams drawn from a description, formulas ("A + B = the offer"), configuration cards and [live polls](#ask-the-room-with-a-live-poll). Ask for a **one-pager**, a **product brief** or a **datasheet** and the assistant lays it out on a portrait A4 or US Letter page, read rather than projected. For a deck you make every month, ask the assistant to copy the last edition ("copy *Velvet Harbor review, March 2026* as *Velvet Harbor review, April 2026*, then update the numbers"): the copy keeps the template, the theme and every slide with its notes.
+
+### Save your usual template
+
+When you always use the same template, save it with its theme in your profile, on the **Usual presentation template** card of the **Profile** tab, or tell the assistant "always use Grand Meridian briefing, in light". From then on, a new deck you ask for in a chat takes them without the question, and the assistant says which template and theme it used. A template you name in your request still wins for that deck. **New presentation** opens on your template and theme, without **Let my assistant ask me in the chat**. Automations keep the platform's default template. When your saved template is deleted or no longer shared with you, the assistant says so and asks again. See [Choose your usual presentation template](/xtm-one/use/profile/#choose-your-usual-presentation-template).
 
 ### Place options on a positioning map
 
@@ -184,7 +188,7 @@ On 12 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels, needs a dec
 
 > Create an 8-slide briefing for the crisis cell on the Velvet Harbor intrusion of 9 January 2026: what happened at the front desks, the guest records taken, what we changed since, and the three decisions we need. Speaker notes on every slide, two sentences each.
 
-The assistant asks which template to use; she answers `Grand Meridian`. The deck appears in the conversation. She asks "on slide 5, replace *Spain* with *Madrid and Barcelona*", then opens **Share** and gives the group `Crisis cell` **Can view**. She also asks for a live poll on the decisions slide: "which decision comes first?", a **Choice** question with the three decisions as options.
+The assistant asks which template to use; she answers `Grand Meridian`. The deck appears in the conversation. Since every deck of the cell wears that template, she saves it as her [usual template](#save-your-usual-template): she is not asked again. She asks "on slide 5, replace *Spain* with *Madrid and Barcelona*", then opens **Share** and gives the group `Crisis cell` **Can view**. She also asks for a live poll on the decisions slide: "which decision comes first?", a **Choice** question with the three decisions as options.
 
 The next morning, the Madrid managers join over Teams. She picks **Present to a meeting**, shares the window named *Velvet Harbor crisis briefing* and talks from the **Speaker view** on her laptop. On the poll slide, the cell votes from their phones; she locks voting and reads the result aloud. She then sends the **PDF (vector)** export to the executive committee.
 

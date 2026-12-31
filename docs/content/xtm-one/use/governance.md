@@ -5,12 +5,12 @@ doc_type: how-to
 products: [xtm-one, opencrq]
 personas: [executive, risk-manager, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-30
 ---
 
 The **Governance & Risk** page of XTM One answers the questions a CISO gets from the board: are we where we said we would be, which risks did we accept, and how fast do we close exposures? It draws your exposure posture over the last 90 days against the posture target your organization set, and shades the gap. It lists the CTEM cases waiting for a decision and counts those whose risk was accepted. It holds your TLS endpoints against the dated post-quantum cryptography requirements, with an evidence file for an audit. It places the accepted risks in force by the days left before they end. Last, it measures how long the steps of the CTEM loop take. The page reads the posture history, the organization profile, the signals and the history of the cases, and never calls a model. The posture itself is explained in [Read the home dashboard](/xtm-one/use/dashboard/#read-the-exposure-posture).
 
-::screenshot{id=xtm-one-governance-posture-target alt="The Governance & Risk page of Hélène Marchetti: above the title, the red badge 46 points below the target of 75; the exposure posture of 29, Critical, and the posture target of 75; the Posture against target chart on the five band zones with the dashed Target 75 line and a single day, Trend after 2 days of history; the Decisions and accepted risks card with no case yet; the Post-quantum compliance card, waiting for the first post-quantum readiness pass; then the titles of the Accepted risks and SLA adherence cards."}
+::screenshot{id=xtm-one-governance-posture-target alt="The Governance & Risk page of Hélène Marchetti: above the title, the badge that places the posture against the target of 75; the exposure posture with its band, and the posture target of 75; the Posture against target chart on the five band zones with the dashed Target 75 line and a single day, Trend after 2 days of history; the Decisions and accepted risks card with no case yet; the Post-quantum compliance card, waiting for the first post-quantum readiness pass; then the titles of the Accepted risks and SLA adherence cards."}
 
 ## Before you start
 
@@ -47,6 +47,8 @@ Behind the line, five zones give the bands of the score:
 
 The target is a dashed line, labelled "Target 75" for a target of 75. Where the posture is under it, the gap between the two is shaded in red: the wider the band, the further you are from the commitment.
 
+A stage nobody tested used to score 0. It now has no score until an OpenAEV simulation gives a result, and no longer lowers the posture. When this change of scoring moved your scores, a thin dashed vertical line marks the first day under the new scoring. It shows while the 90 days hold that day and at least one day before it. The posture line breaks there, and a caption under the chart reads "Scoring changed on Nov 8 (dashed line): a stage nobody tested no longer counts as 0. The posture before and after that day is not comparable." Compare the gap to the target from that day on only. The stages that wait for a simulation result are explained in [Read the stages](/xtm-one/use/dashboard/#read-the-stages).
+
 Before any day is recorded, the card says "No posture recorded yet: the first day appears after the next sync". With a single day, it shows the point and "Trend after 2 days of history". While no target is set, the card says so instead of the target line: see [Set the posture target](#set-the-posture-target).
 
 ## Follow the decisions waiting on cases
@@ -57,7 +59,7 @@ Before any day is recorded, the card says "No posture recorded yet: the first da
 - "2 decisions waiting", then up to five of these cases, the oldest wait first, each with "waiting since" and how long ago. Click one to open its case; its **Back to Governance & Risk** returns here.
 - **Open the decisions waiting** opens the **Cases** list on **Waiting for decision**.
 
-With no decision waiting and no accepted risk, the card says "No decision waiting and no accepted risk." Before any case exists, it says that cases appear when a signal matches your scope or when open issues on your software share a fix. To decide on a case or accept its risk, see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+With no decision waiting and no accepted risk, the card says "No decision waiting and no accepted risk." Before any case exists, it says "No case yet: cases appear when a signal matches your scope or several open issues share a fix." To decide on a case or accept its risk, see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
 
 ## Check the post-quantum compliance deadlines
 

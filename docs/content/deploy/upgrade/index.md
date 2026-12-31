@@ -8,7 +8,7 @@ products:
   - openaev
 personas: [platform-engineer]
 owner: docs-platform
-last_reviewed: 2026-11-16
+last_reviewed: 2026-12-30
 migrated_from:
   - opencti:/deployment/upgrade/
   - openaev:/deployment/upgrade/
@@ -22,6 +22,7 @@ This page upgrades an XTM stack deployed with the official Docker deployment, [F
 
 - Read the [breaking changes](/deploy/upgrade/breaking-changes/) between your version and the new one. Some need an action before or after the upgrade.
 - Check the [compatibility matrix](/deploy/upgrade/compatibility/) when you upgrade one module and not the others.
+- When XTM One runs CTEM on a version before 1.261228.1, upgrade it to 1.261228.1 first, with `XTM_ONE_VERSION=1.261228.1` as [Stay on a version or an LTS line](#stay-on-a-version-or-an-lts-line) describes, and let `xtm-one-worker` run its repairs. XTM One 1.261230.0 and later no longer carry them: see [CTEM repairs of earlier versions removed](/deploy/upgrade/breaking-changes/#xtm-one-1-261230-0).
 - Plan a maintenance window: the platforms are stopped during the backup and while they migrate their data. The first start after an upgrade can take longer than usual.
 - Run the commands from the `xtm-docker` folder that holds your `.env`.
 - Check the generation of your stack: `grep '^XTM_STACK_GEN=' .env`. A stack installed before the first release of xtm-docker has no such line: it is generation 0, and it upgrades as [Upgrade a stack of generation 0](#upgrade-a-stack-of-generation-0) describes, not with the steps of [Upgrade the stack](#upgrade-the-stack).
@@ -277,7 +278,7 @@ An LTS release needs an LTS license key: see [Versioning and LTS](/deploy/upgrad
 
 | OpenCTI line | Release documented | Supported until |
 | --- | --- | --- |
-| Latest | 7.261223.0 | Replaced by each new release |
+| Latest | 7.261229.0 | Replaced by each new release |
 | 7.260811-lts | 7.260811.0-lts.1 | September 2027 |
 | 7.260309-lts | 7.260309.0-lts.8 | April 2027 |
 

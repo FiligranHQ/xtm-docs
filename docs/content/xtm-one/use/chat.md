@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, soc-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-11-16
+last_reviewed: 2026-12-30
 edition: ee
 ee_adds: "You ask in plain language and an agent works with your documents, your tools and your platforms until it has the answer."
 migrated_from:
@@ -256,8 +256,9 @@ The card shows only to someone who manages the machine. When nobody answers with
 - **An answer cut before any of it was saved**: a notice at the end of the conversation takes the card's place. It says **It is resuming by itself: no need to click anything.**, or **This response stopped before it finished** with the same **Resume** and **Dismiss**.
 - **A refused message**: a message the platform refuses gets no answer, and the chat shows the reason. When your session has ended, XTM One signs you out and tells you why.
 - **A spent quota**: the agent answers with the reason instead. Your own quota reads "You have reached your agentic execution quota for the current period." The quota of the person who carries the agent reads "The agentic execution quota this agent is charged to is spent for the current period. Please contact the owner of the agent or your administrator, or wait for the quota to reset.", never their figures. When the platform's quota is spent while you use someone else's agent, it reads "The platform has reached its agentic execution quota for the current period."
+- **Back to the tab**: when you return to the chat's tab while an answer is written, a connection that still works is kept, and the answer goes on streaming. When the connection went silent while the tab was hidden, the chat follows the answer from XTM One instead, without a reload: you see the finished answer, or the rest of it as the agent writes it. A page you reloaded during an answer shows that answer when you come back to it.
 - **The server out of reach**: during an update or a restart, the page says it reconnects by itself as soon as the server answers, and comes back without a click.
-- **A new version**: after an update, a tab left open shows **A new version is available** when you come back to it. Click **Reload**.
+- **A new version**: after an update, a tab left open shows **A new version is available** when you come back to it. Click **Reload**. A chart of an answer that can no longer load after the update shows **Failed to load this section** and **Save your work, then reload the page.** in its place: the conversation and the message you are typing stay as they are until you click **Reload**.
 
 While an agent works on a long request, a small game appears under the conversation, or in a corner of the window that shows the agent's reasoning; **Take control** opens it. Your answer comes first: a banner tells you when it is ready. An administrator can turn the game off with `ARCADE_ENABLED`, see the [configuration reference](/reference/xtm-one/configuration/).
 

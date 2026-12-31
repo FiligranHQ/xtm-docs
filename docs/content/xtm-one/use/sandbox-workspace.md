@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, developer, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-30
 edition: ee
 ee_adds: "An agent parses a log export, computes statistics or tests a detection rule, and keeps its files from one step to the next."
 migrated_from:
@@ -72,6 +72,7 @@ The code interpreter can do anything with a file, but a script that prints a fil
 | `sandbox_apply_patch` | Applies a unified diff to a checkout |
 | `sandbox_diff_files` | Compares two files, or merges three, with conflict markers where both sides changed the same lines |
 | `sandbox_json_keys` | Sets, renames, removes or reads keys across translation catalogs (JSON), each file kept in its layout |
+| `sandbox_codemod` | Runs a transform module of the workspace over the files of a path or of globs, all or nothing, with a dry run to preview. It runs in the checkout's own codemod check, on OpenSandbox only: see [Run a codemod over a checkout](#run-a-codemod-over-a-checkout) |
 | `sandbox_playwright_trace` | Reads a Playwright `trace.zip`, such as a CI artifact: the failing action, its call log, console errors and requests |
 
 ## Work on a checkout
@@ -80,7 +81,7 @@ The code interpreter can do anything with a file, but a script that prints a fil
 
 - `sandbox_checkout_status` lists the files changed, added or removed since the checkout, like `git status`. The agent reads it before a commit, and first after a resumed run.
 - `sandbox_checkout_diff` shows those changes as a unified diff, like `git diff`.
-- `sandbox_checkout_rebase` moves the checkout onto a new ref, for instance when `main` moved or a pull request conflicts, without losing its edits: lines changed on both sides are written between conflict markers, and the answer lists the files in conflict.
+- `sandbox_checkout_rebase` moves the checkout onto a new ref, for instance when `main` moved or a pull request conflicts, without losing its edits: lines changed on both sides are written between conflict markers, and the answer lists the files in conflict. A narrow checkout keeps its paths through the rebase: it is never widened to more of the repository.
 - `materialize_repository` with `add_paths` grows a narrow checkout with more paths of the same commit, and keeps the edits already made.
 - `create_github_commit` with `from_checkout` commits exactly what changed in the checkout, the same set `sandbox_checkout_status` lists.
 
@@ -94,7 +95,7 @@ The GitHub integration adds the history. The checkout is written without it, and
 
 ## Run the repository's checks
 
-When XTM One runs its sandbox on OpenSandbox, `sandbox_run_command` runs a checkout's checks: its tests, linters and builds. It reads them from the repository's CI workflows (`.github/workflows`), its manifests and its `Makefile`; called without a check, it lists them. Each check runs in a container of its image, with no credential and no network beyond the domains of `OPENSANDBOX_NETWORK_ALLOW` and the package mirror of `SANDBOX_REGISTRY_MIRROR_URL`, when an administrator set them. With `affected=true`, it runs only the tests the changes touch. A declared check takes up to 600 seconds unless it sets its own `timeout`, a check read from the repository 600 to 1800 seconds by its kind. No check runs past `CODE_INTERPRETER_COMMAND_MAX_SECONDS`, 30 minutes by default, nor past an hour. A command still running when the call ends answers `running` with a `run_id`, which the agent checks again later, or stops.
+When XTM One runs its sandbox on OpenSandbox, `sandbox_run_command` runs a checkout's checks: its tests, linters and builds. It reads them from the repository's CI workflows (`.github/workflows`), its manifests and its `Makefile`; called without a check, it lists them. Each check runs in a container of its image, with no credential and no network beyond the domains of `OPENSANDBOX_NETWORK_ALLOW` and the package mirror of `SANDBOX_REGISTRY_MIRROR_URL`, when an administrator set them. Through the mirror the module ships, a Java project also installs the libraries Maven Central does not publish, such as `org.opensaml` 5.x, from the Shibboleth repository: see [Install packages in the sandbox through a mirror](/deploy/configure/xtm-one/#install-packages-in-the-sandbox-through-a-mirror). A call can set variables for the check with `env`, such as a placeholder for a secret its CI reads; two calls of one check that differ only by their `env` are two runs, each with its own result. The run's `run.json`, in `.xtm/runs/<run_id>/`, names the variables the call set, never their values. With `affected=true`, it runs only the tests the changes touch. A declared check takes up to 600 seconds unless it sets its own `timeout`, a check read from the repository 600 to 1800 seconds by its kind. No check runs past `CODE_INTERPRETER_COMMAND_MAX_SECONDS`, 30 minutes by default, nor past an hour. A command still running when the call ends answers `running` with a `run_id`, which the agent checks again later, or stops.
 
 A check whose container goes away while it runs (a deploy of the sandbox server, a drained node) is lost, and `sandbox_run_command` starts it again once in a new container when the agent next checks its `run_id`. While a check runs, XTM One copies the end of its output, and the report it has written so far, into its run directory of the workspace, `.xtm/runs/<run_id>/`, every 30 seconds and each time a call answers `running`. The answer about a lost check names the lost run, its cause, and that output. When `OPENSANDBOX_K8S_NAMESPACE` is set, XTM One reads the cause from the check's pod first: Kubernetes restarts a container killed out of memory in place, and only the pod says so, with the container's memory limit and how many times it restarted. Otherwise, the cause is the one the sandbox server gives, when it gives one. A check lost because it ran out of memory is not started again, since a container with the same memory limit would be killed the same way: the answer says so, and the agent runs fewer tests, declares the memory the check needs (`memory`, below), or lets the repository's CI check. A check that was itself started again after a loss, and is lost in turn within an hour of its start, is not started a third time: the answer says so, with its output and the cause, and the agent runs it again later, runs fewer tests, or lets the repository's CI check.
 
@@ -147,9 +148,29 @@ XTM One also reads the Claude Code hooks a repository carries: the `PreToolUse` 
 
 A hook takes 60 seconds unless it sets its own `timeout`, at most 300 seconds, and never more than `CODE_INTERPRETER_COMMAND_MAX_SECONDS`. `.xtm-one/checks.toml` declares at most 16 hooks, and one call runs hooks on 20 of its files at most: the answer names the files left unchecked. A hook that cannot decide (it fails to start, runs past its timeout, exits with another code, or names an image the platform does not have) never stops the edit: the edit goes on, and the answer says which hook did not decide.
 
+## Run a codemod over a checkout
+
+`sandbox_codemod` applies one change to many files of a checkout when a regular expression cannot express it: an import list, an enclosing element, a ternary rewritten. The agent writes a transform module in the workspace, and the tool runs it in a codemod check the checkout declares in `.xtm-one/checks.toml`: a check whose name ends with `codemod`, which runs the repository's own runner on its image, with its parser. Like every check, it runs on OpenSandbox only.
+
+- A JavaScript transform's default export takes `{path, source, parse}`. A Python transform defines `transform(path, source, parse)`. Both return the new text, or `null` (`None` in Python) to leave a file unchanged.
+- The agent names the files with a `path_prefix` or `include_globs`: at most 2,000 files selected, and 500 changed in one call.
+- The write is all or nothing. When the transform throws, or a changed file no longer parses, nothing is written and the answer names each file. Otherwise, the answer gives a diffstat per file and the diffs; `dry_run=true` previews them.
+
+A checkout with a single codemod check needs nothing more. A repository with several runners says in each codemod check which transforms it takes, by extension, and which files it parses; the tool then picks the check by the transform's extension, or the agent names one with `check`. When a code interpreter call writes at least 5 files of a checkout that a codemod check parses, its answer points the agent to `sandbox_codemod`.
+
+```toml
+[check.backend-codemod]
+argv = ["python", "tools/codemod_runner.py"]
+cwd = "backend"
+image = "python"
+codemod = { transforms = [".py"], files = ["**/*.py"] }
+```
+
 ## Keep variables between calls
 
 With `session=true`, the code runs in the conversation's kernel, a long-lived Python process where variables and imports persist from one such call to the next; `reset=true` starts a new kernel. The kernel ends, and its variables with it, after 15 minutes without use by default, when a cell runs past the call's timeout, or when the call reaches another server process. Without OpenSandbox, a server process also keeps at most 8 kernels by default, and stops the least recently used to start another. Files under `workspace/` stay in every case: keep in a file what a later step must not lose.
+
+On OpenSandbox, a cell that cannot be handed to the kernel's container is answered at once and never sent again, since it may have effects. The answer says that the code did not run, or, when the cell was written but could not be announced to the kernel, that it most likely did not run and that its effects need checking before it runs again.
 
 ## Packages
 

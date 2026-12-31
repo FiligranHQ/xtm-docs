@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-analyst, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-30
 ---
 
 The page of a software tells you where it runs: each of its versions, the assets it is installed on, and the software it depends on. When a vulnerability names a software, open its page to see which versions and assets it reaches.
@@ -49,7 +49,9 @@ A new vulnerability signal reaches the software of your inventory through the so
 
 A vulnerability that reaches assets by software name only, with no running version verified, opens no case. Its signal stops as **Unmatched**, with "Version not verified: matched on 1 asset by software name, no running version proven". It becomes a case once an asset reports the affected product with its version. Each sync of an endpoint source, such as Microsoft Intune, decides these signals again, oldest first, for the products it reported with a running version: a signal on another product waits. The same sync also decides again the signals left "Not in your inventory" that name a product it reported, with a version or not. A signal that names its asset, or whose source proves the exposure, keeps its path to a case. An AI agent's signal is the exception: when it names a host but states no running or installed version, and no install verifies one, it stops as **Unmatched** with "Version not verified" too, even for a vulnerability known to be exploited. A scanner or an endpoint source that names its host keeps its path.
 
-A vulnerability whose assets all run the product at or above its fixed version opens no case either. Its signal goes to **Discarded**, with "Not affected" and the number of assets. It becomes a case if an asset reports a version below the fix. A vulnerability joins the open upgrade case of its fix only when one of its assets runs the product of that case: otherwise it waits for a case. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/#read-the-signals).
+A vulnerability whose assets all run the product at or above its fixed version opens no case either. Its signal goes to **Discarded**, with "Not affected" and the number of assets. It becomes a case if an asset reports a version below the fix. Before it discards the signal, XTM One compares every device of the inventory that runs the product, the devices linked to no primary asset included. The signal stops as **Unmatched**, with "Version not verified", when a device the signal names is not in the inventory, when a device runs a version below the fix, or when no comparable version is read on a device.
+
+A vulnerability that OpenCTI names in another catalogue than CVE, such as an EUVD or an advisory identifier, is read by its OpenCTI record. It is decided as its CVE when the record names one, and matched on the software the record names otherwise. With neither, its signal goes to **Watchlist**, with "No CVE and no affected product known for this vulnerability yet", and is decided again once OpenCTI names one. When another signal already follows the same vulnerability under its CVE, this one goes to **Discarded**, with "Same vulnerability as" that CVE. A vulnerability joins the open upgrade case of its fix only when one of its assets runs the product of that case: otherwise it waits for a case. See [Follow the signals that start the CTEM loop](/xtm-one/use/ctem-signals/#read-the-signals).
 
 ## How a threat reaches a software
 

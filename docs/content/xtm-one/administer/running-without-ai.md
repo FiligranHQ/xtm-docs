@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, platform-engineer]
 owner: docs-xtm-one
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-30
 migrated_from:
   - xtm-one:/administration/running-without-ai/
 ---
@@ -35,7 +35,7 @@ You can run XTM One with AI switched off. No language or embedding model is cont
 
    An explicit choice shows "This is an explicit choice made here, overriding the deployment configuration."; the deployment default shows "Follows the deployment configuration until a choice is made here." **Deployment default** is not the same as **Disabled**: it hands the decision back to the deployment, so a later change of `PLATFORM_MODE` takes effect.
 3. When the choice switches AI off, the dialog **Turn off AI on this platform?** explains what follows. Click **Turn off AI**.
-4. When the choice switches AI on, wait for the confirmation: the first time, saving creates the built-in agents, skills and templates a normal start would have created, which takes a moment. If the page is reloaded before it ends, choose the value again to complete it.
+4. When the choice switches AI on, wait for the confirmation: saving creates the built-in agents, skills and templates a normal start would have created, which takes a moment. If **Could not change the AI setting** shows instead, reload the page: AI may be on with part of that content missing. Check the server logs, then restart the platform: a start with AI on creates what is missing.
 :::
 
 A notification reads **AI disabled** or **AI enabled**. No restart is needed: every server of the deployment follows within a few seconds.
@@ -49,12 +49,13 @@ After switching AI on for the first time, add a model provider in :menu[Administ
 - The connections to OpenCTI, OpenAEV and OpenCRQ, and their exposure figures.
 - Integrations, custom tools, variables, relays and browser profiles: you can still configure them, within what your edition allows.
 - Every agent, knowledge base, conversation, run and trace that exists, readable as before, including :menu[Administration > Observability], which carries no lock.
+- From 1.261230.0, the CTEM cases worked by hand: opening a case from signals or for an exposure no source reported, and taking it to its close. See [Work a case without agents](/xtm-one/use/ctem-cases/#work-a-case-without-agents).
 
 ## What waits for AI
 
 - Chat, in XTM One, in messaging apps and in the assistants of OpenCTI, OpenAEV and OpenCRQ.
 - Creating agents, knowledge bases, prompts, skills, templates and MCP servers. :menu[Administration > Settings > AI and models > Models] and **Media** are read only.
-- Indexing documents in knowledge bases: they stay pending, and nothing is sent to an embedding provider.
+- Indexing documents in knowledge bases: they show **Waiting for AI**, and nothing is sent to an embedding provider.
 - The MCP endpoints that expose agents, and Agent-to-Agent interoperability.
 - The platform MCP servers, `/mcp/opencti`, `/mcp/openaev` and `/mcp/opencrq`, which serve AI clients: they answer `403` until AI is switched on again.
 
@@ -66,7 +67,8 @@ To switch AI off for some people only, switch it off for their group instead: se
 
 - **New AI work** is refused at once: a chat message, a creation, an assignment triggered by a person.
 - **Runs already in progress** finish under their own time limit, so you may see AI activity for a few more minutes. They are not cancelled, which would leave half-written runs and traces.
-- **Work that was due but had not started** is **Held**: a run waiting for its delay, a run resumed after a person answered it (the answer is kept), a background task not yet picked up. Held work is never charged and starts by itself within about five minutes of AI being on again. Work held longer than `AI_UNAVAILABLE_HOLD_MAX_SECONDS` (one week by default) fails with the cause **AI disabled on the platform**; set it to `0` to fail such work at once instead of holding it.
+- **Work that was due but had not started** is **Held**: a run waiting for its delay, a run resumed after a person answered it (the answer is kept), a background task not yet picked up. Held work is never charged and starts by itself within about five minutes of AI being on again. Work held longer than `AI_UNAVAILABLE_HOLD_MAX_SECONDS` (one week by default) fails with the cause **AI disabled**; set it to `0` to fail such work at once instead of holding it.
+- **Decisions waiting for a person** stay open. From 1.261230.0, a decision of a CTEM case still takes its answer: the case records the choice, and its agent goes on with it once AI is on again. So does a work item no agent owns, and the question of a flow run that needs no model. Any other decision, such as a tool approval, is read only, with "Answering this starts an agent, and AI is disabled on this platform. You can answer once an administrator enables AI." Its recipient can end it with **Dismiss decision**, under **Waiting for me** in :menu[Work > Tasks]. See [When your answer waits for its agent](/xtm-one/use/decision-links/#when-your-answer-waits-for-its-agent).
 - **Schedules, integration events and webhooks** start no AI work, and resume on their own. A schedule that missed several occurrences runs once, not once per occurrence.
 
 Nothing is deleted, disabled or paused: switching AI back on needs no repair.
@@ -79,10 +81,12 @@ To start a platform with AI off, set `PLATFORM_MODE=ai_disabled` on the platform
 Grand Meridian Hotels installs XTM One in its Paris datacenter before the AI usage policy is approved. Marc Dupuis, IT operations, starts it with AI off, and keeps the default hold of one week for work that comes due:
 
 ```bash
-# .env of the XTM One deployment, read by the platform and the worker
+# .env of a standalone XTM One install (from its .env.sample), read by the platform and the worker
 PLATFORM_MODE=ai_disabled
 AI_UNAVAILABLE_HOLD_MAX_SECONDS=604800
 ```
+
+With xtm-docker, the `.env` of xtm-docker does not reach these variables: `modules/xtm-one.yml` sets `PLATFORM_MODE=xtm_one` in the environment of `xtm-one` and `xtm-one-worker`, and that wins. Change it to `PLATFORM_MODE=ai_disabled` for both services there, and add `AI_UNAVAILABLE_HOLD_MAX_SECONDS` beside it to change the hold.
 
 Hélène Marchetti, the CISO, configures single sign-on, the groups CTI team, SOC and Crisis cell, and registers OpenCTI. :menu[Administration > Settings > Platform] shows **Deployment default (disabled)**. When the policy is signed, she chooses **Enabled**, waits for **AI enabled**, adds the company's model provider in :menu[Administration > Settings > AI and models > Models], and Sophie Laurent starts building **Velvet Harbor watcher**. `PLATFORM_MODE` stays as it is: the explicit choice in the interface wins.
 :::

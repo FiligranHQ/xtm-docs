@@ -7,7 +7,7 @@ products:
   - opencti
 personas: [platform-engineer]
 owner: docs-platform
-last_reviewed: 2026-11-20
+last_reviewed: 2026-12-30
 migrated_from:
   - opencti:/reference/fips/
 ---
@@ -84,6 +84,7 @@ Once the images are on the host, the stack starts from them. Some features read 
 | Certificates of internal services | Your internal certificate authority | [Trust your certificate authority and proxy](/deploy/configure/certificates/) |
 | OpenCRQ Default Threats, on by default for every tenant | Their dataset, which OpenCRQ reads from `raw.githubusercontent.com` | Set `CONNECTORS__DEFAULT_THREATS__DATASET_URL` on the `opencrq` service to a mirror of the dataset folder, the folder that holds `default-threats-v1.json`. Set it to an empty value to turn the default threats off for every tenant. See the [OpenCRQ configuration](/reference/opencrq/configuration/#connectors) |
 | OpenCRQ CVE sources: NIST NVD, FIRST EPSS and CISA KEV | `services.nvd.nist.gov`, and `cveawg.mitre.org` for the vendor's remediation; `api.first.org`; `www.cisa.gov`. OpenCRQ reaches them directly: they have no mirror setting, and the `opencrq` service has no proxy setting | None: leave them **Not configured** in :menu[Integrations]. A source turned on that cannot reach its host fails after its retries, and its card reads **Failing**. Without NVD, a CVE finding gets no CVSS vector: it stays unscored, marked **Pending vector**. Without EPSS or KEV, the threat of each finding, which its score and the price read, leaves out those signals. See [How CVE sources weigh your vulnerabilities](/opencrq/use/sources/vulnerability-sources/) |
+| The public CVE scores of XTM One, from 1.261230.0 | `www.cisa.gov`, for the CISA KEV catalog, and `api.first.org`, for the FIRST EPSS scores. XTM One reads them only for a CVE signal whose score the CTEM exposure policy needs and no connected module holds | None: they have no mirror setting. Without them, the scope gate reads the scores in the signal, in OpenCTI and in OpenCRQ only, and **Hold signals with no score** decides for a score still missing. A source that does not answer is asked again only 10 minutes later. See [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy) |
 | OpenCRQ Microsoft Defender and Drata connectors | Cloud services: Microsoft Graph (`login.microsoftonline.com`, `graph.microsoft.com`) and the Drata API (`public-api.drata.com` by default) | None: they are not available offline. Leave their `CONNECTORS__MICROSOFT_GRAPH__<tenant>__*` and `CONNECTORS__DRATA__<tenant>__*` variables unset. See [Configure OpenCRQ](/deploy/configure/opencrq/#connectors-of-each-tenant) |
 | OpenCRQ usage telemetry, on by default | `telemetry.ocrq.filigran.io` | Set `TELEMETRY__USAGE__ENABLED=false` on the `opencrq` service. See [Check or stop the usage telemetry sent to Filigran](/opencrq/administer/telemetry/) |
 

@@ -5,12 +5,12 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-analyst, soc-manager, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-30
 ---
 
-The page of an asset gathers what XTM One knows about one real thing. You read its facts with the source of each one, the CTEM owner who receives its cases, the people accountable for it and using it, its open cases and exposure findings, the primary assets and asset groups it belongs to, its software and its cryptographic components. It also lists the source records merged into it. Open it before you fix an asset, to see what else depends on it.
+The page of an asset gathers what XTM One knows about one real thing. You read its facts with the source of each one, the CTEM owner who receives its cases, the people accountable for it and using it, its cases and exposure findings, the primary assets and asset groups it belongs to, its software and its cryptographic components. It also lists the source records merged into it. Open it before you fix an asset, to see what else depends on it.
 
-::screenshot{id=xtm-one-ctem-asset-detail alt="The page of the asset Paris data center edge gateway, entered by hand, with Update: its facts (Network device, Very high, internet-facing, Production), its CTEM owner SOC, Team, 2 members, inherited from Paris data center, with Change, its asset owner Infrastructure team, and its asset group Paris data center; Open cases with no open case on this asset, Findings with no finding on this asset, the primary asset Guest booking platform it supports, linked directly and through the asset group Paris data center, both entered by hand, and its asset group Paris data center."}
+::screenshot{id=xtm-one-ctem-asset-detail alt="The page of the asset Paris data center edge gateway, entered by hand, with Update: its facts (Network device, Very high set by a person, internet-facing, Production), its CTEM owner SOC, Team, 2 members, inherited from Paris data center, with Change, its asset owner Infrastructure team, and its asset group Paris data center; Cases with no open case on this asset, Findings with no finding on this asset, the primary asset Guest booking platform it supports, linked directly and through the asset group Paris data center, both entered by hand, and its asset group Paris data center."}
 
 ## Before you start
 
@@ -22,7 +22,7 @@ The page of an asset gathers what XTM One knows about one real thing. You read i
 :::steps
 1. Open :menu[CTEM > Inventory], then click a row of the **Assets** tab. The **Installed on** rows of a software and the supporting assets of a primary asset open it too.
 2. Read the header: the name of the asset, its category icon and the sources that know it. The "i" beside the name, **How this asset was matched**, explains why records merged into it.
-3. Read the facts: the **Category**, **Operating system**, **Criticality**, **Internet facing**, **Environment**, **CTEM owner**, **Asset owner**, **Device user** and **Asset group** of the asset. Hover a fact to read the source it comes from.
+3. Read the facts: the **Category**, **Operating system**, **Criticality**, **Internet facing**, **Environment**, **CTEM owner**, **Asset owner**, **Device user**, **Asset group**, **Description** and **Tags** of the asset. Hover a fact to read the source it comes from. The **Criticality** names it on a line under the level.
 4. Read its identifiers: **Hostname**, **FQDN**, **IP addresses**, **MAC addresses**, **Serial number** and **Device id**, then **Last seen**, which names each source with its date.
 :::
 
@@ -33,6 +33,20 @@ When Microsoft Defender for Endpoint still sees a device check in but reports it
 A host that OpenAEV and OpenCRQ both hold is one asset: XTM One reads the hostname and FQDN of an OpenCRQ supporting asset and matches it to the other records.
 
 If a link opens **Asset not found**, a newer sync, a merge or a split replaced the asset.
+
+### Where its criticality comes from
+
+Under the **Criticality** of the asset, a line says where its level comes from:
+
+| Line | The level is |
+| --- | --- |
+| "Set by a person" | The one a person set on the asset, in its form. |
+| "Set by a person, and sent by" a source | The one a person set, which the source sends too. |
+| "Sent by" a source, such as OpenAEV | The one the source sends. |
+| "Derived from the availability need of" a primary asset, or the integrity, confidentiality or traceability need | The one OpenCRQ derives from the security needs of the primary assets the asset supports. The line names two of them and counts the others, or reads "Derived" when OpenCRQ names none. XTM One shows it when it is higher than the level the sources state, unless the level that applies is a person's. |
+| "From the asset group" and the name of the group | The highest level of the asset groups of the asset, when neither a source nor a person gives it one. |
+
+When a person and a source both give a level, the order of the sources for the **Criticality** decides which one applies, and a second line names the other. "OpenAEV sends High, which does not apply" reads under a level set by a person. "Medium, set by a person, does not apply" reads under the level of a source that comes first. By default, OpenCRQ comes before a person, and a person before OpenAEV and OpenCTI: see [Choose how records merge](/xtm-one/use/ctem-inventory/#choose-how-records-merge). To set the level, see [Update or delete the asset](#update-or-delete-the-asset).
 
 ### Its CTEM owner
 
@@ -73,8 +87,8 @@ Intune and Microsoft Defender report the device user only when their sync has **
 
 | Section | What it lists |
 | --- | --- |
-| **Open cases** | The cases not resolved yet whose issues are about the asset, 25 per page, with their **Case**, **State**, **Priority** and **Due** date. An issue that holds a device by its ID lists its case on that device only, never on another asset of the same name. A mitigated case and an accepted risk stay listed. Search a title in **Search cases by title**, then click a row to open the case. With none, it says "No open case on this asset." |
-| **Findings** | The exposure findings of the asset that sources report. See [Its findings](#its-findings). |
+| **Cases** | The CTEM cases whose issues are about the asset. It opens on the open ones. See [Its cases](#its-cases). |
+| **Findings** | The exposure findings of the asset that sources report. It opens on the open ones. See [Its findings](#its-findings). |
 | **Primary assets it supports** | Each primary asset the asset supports, once, with every path that leads to it. Click one to open its page. With none, it says "This asset is linked to no primary asset." |
 | **Asset groups** | The groups the asset is a member of: the group its **Asset group** names, or one whose sync lists it. A group it matches only by its membership rule is not listed. Click one to open its page. |
 
@@ -86,9 +100,19 @@ The **Primary assets it supports** section reads the links of the asset, the sam
 
 A primary asset whose list of assets, in the organization context, names the asset but holds no link to it reads **Named by a person**. A link kept under a name that the organization context no longer holds shows the name without a link: its page no longer exists.
 
+### Its cases
+
+The **Cases** section lists the CTEM cases whose issues are about the asset, as :menu[CTEM > Cases] reads them. An issue that holds a device by its ID lists its case on that device only, never on another asset of the same name.
+
+The section opens on the open cases: its **State** filter keeps **New**, **Analyzing**, **Waiting for decision**, **Remediating** and **Validating**, each with its count. Remove the filter, or add **Mitigated, watching**, **Resolved** or **Accepted risk**, to read the closed cases too. The count beside the title is the number of cases the list holds under its filters. The toolbar reads it out of every case of the asset, such as "2 of 5".
+
+Each row gives the **Case**, its **State**, **Priority** and **Due** date, the highest priority first, 25 per page. Click a header to sort on it. Type in **Search fix, product or version** to find a case, then click a row to open it. The filter, the search, the sort and the page stay in the address of the page: Back, a reload or a link you share opens the list as you left it. The CSV export holds every case the filters keep, not only the page.
+
+With no case on the asset, or none open while the filter keeps the open states, the section says "No open case on this asset." With another filter or a search and nothing left, it says "No case matches these filters".
+
 ### Its findings
 
-The **Findings** section lists the vulnerabilities, misconfigurations, code flaws, secrets and exposures that the scanner, EDR, cloud and code sources report on the asset. Open findings come first, the newest sighting first, 25 per page. The count beside the title adds the findings of every state.
+The **Findings** section lists the vulnerabilities, misconfigurations, code flaws, secrets and exposures that the scanner, EDR, cloud and code sources report on the asset, the newest sighting first, 25 per page. It opens on the open findings, with the **Finding state** filter on **Open**: remove it, or add **Fixed**, **Ignored** or **Deleted**, to read the others. The count beside the title is the number of findings the list holds under its filters. The toolbar reads it out of every finding of the asset, such as "3 of 6". The filters, the search, the sort and the page stay in the address of the page: Back, a reload or a link you share opens the list as you left it.
 
 | Column | What it reads |
 | --- | --- |
@@ -98,7 +122,7 @@ The **Findings** section lists the vulnerabilities, misconfigurations, code flaw
 | **Kind** | **Vulnerability**, **Misconfiguration**, **Code flaw**, **Secret** or **Exposure**. |
 | **Severity**, **Source**, **First seen** and **Last seen** | How severe it is, the source that reports it, and when that source first and last saw it. |
 
-Search in **Search findings**, or filter on **Finding state**, **Kind** and **Severity**. With none, the section says "No finding on this asset."
+Search in **Search findings**, or filter on **Finding state**, **Kind** and **Severity**. The CSV export holds every finding the filters keep. With no finding on the asset, the section says "No finding on this asset." With findings but none open, the list says "No open finding.", and with another filter or a search and nothing left, "No finding matches these filters".
 
 Click a row to open the page of the finding, a link you can share. Its header gives the finding, its caption and its state; when OpenCRQ or OpenAEV holds the same finding, an icon opens it there. The page groups what the source gives: **Affected software**, with the **Installed version** and **Fixed version**, then **Risk**, with the **CVSS**, **EPSS**, **KEV** and **Fix available**. **Detection** dates it, and **Location** links to the asset and to every case its signals joined, each with its state. A field the source leaves empty is left out. **Back** returns to the asset. A link to a finding XTM One no longer holds opens **Finding not found**.
 
@@ -142,8 +166,16 @@ The cases of a post-quantum migration list the same components. See [Read a post
 
 Administrators see **Update** and, for an asset entered by hand only, **Delete** next to the name.
 
-- **Update** opens the form of the asset. The fields that a source syncs are locked. Its **CTEM owner** is the same picker of teams and people as on the page. **Asset owner** suggests the users and groups of your directory that the inventory holds as you type, and takes any other name, up to 200 characters; it stays editable on a synced asset.
+- **Update** opens the form of the asset. The fields that a source syncs are locked, and their help names the source, such as "Sent by OpenAEV, which keeps it up to date." or "Only OpenAEV can set it, and it sends no value." Its **CTEM owner** is the same picker of teams and people as on the page. **Asset owner** suggests the users and groups of your directory that the inventory holds as you type, and takes any other name, up to 200 characters; it stays editable on a synced asset.
 - **Delete** shows when every record of the asset was entered by hand. After you confirm, the asset leaves the inventory and its asset groups, and XTM One confirms with "Asset deleted". A synced asset comes back with its next sync: exclude it from the sync instead.
+
+On a synced asset, the form also takes three fields that every sync keeps, as it does on an asset entered by hand:
+
+- **Criticality**: the level you set stays beside the one the source sends, and the order of the sources decides which one applies. By default, the level of OpenCRQ applies over yours, and yours over those of OpenAEV and OpenCTI. Under the field, the help says where the saved level comes from, as on the page. Without a level, it reads "Not set here: the asset takes" the level of its asset group, or that the source "sends no criticality. The one you set is kept at each sync." When the source keeps its own level, the confirmation says so, such as "1 asset keeps the criticality OpenCRQ sends."
+- **Description**: what the asset does and why it matters, up to 1,000 characters. No source sends it, so a sync never changes it. The page shows it as the **Description** fact.
+- **Tags**: the tags you add, such as `pci`, stay at each sync, beside those the source sends. An asset group whose membership rule names one of them counts the asset at the scope gate.
+
+When you change the **Criticality**, the **Asset group** or the **Tags** of an asset, the scope gate decides again the signals that wait on the watchlist for it. The confirmation says how many, such as "3 signals on the watchlist will be checked again. Cases open a few at a time."
 
 ## Add software by hand
 
@@ -190,7 +222,7 @@ XTM One confirms with "The two records are kept apart" and returns to the invent
 :::example[Julien checks the gateway behind a case]
 On Monday 13 April 2026, Julien Bernard, of the security operations center (SOC) of Grand Meridian Hotels, takes the case "Upgrade Example Networks Example Edge Gateway to a fixed version". Before the change, he opens the Paris data center edge gateway in :menu[CTEM > Inventory].
 
-The facts read **Network device**, **Very high**, internet-facing and **Production**. **CTEM owner** reads SOC, "Team, 2 members · Inherited from Paris data center": the case names his team to act. **Asset owner** reads Infrastructure team, accountable for the gateway: Julien warns them of the change window, but the case stays with the SOC. **Open cases** reads "No open case on this asset": the upgrade case comes from a vulnerability OpenCTI reads on the gateway's software, which names no host, so it shows on the case's page, where the gateway is a row of the **Assets** table. **Primary assets it supports** names the Guest booking platform twice over, **Linked directly** and **Through the asset group** Paris data center, both **Entered by hand**: the gateway carries the online bookings of every hotel. **Asset groups** lists Paris data center, the group its **Asset group** fact names. In **Software**, Example Networks Example Edge Gateway reads version 11.1, entered by hand. Julien plans the upgrade outside the evening peak of bookings: once it is done, an administrator adds the fixed version by hand and removes 11.1.
+The facts read **Network device**, **Very high** "Set by a person", internet-facing and **Production**. **CTEM owner** reads SOC, "Team, 2 members · Inherited from Paris data center": the case names his team to act. **Asset owner** reads Infrastructure team, accountable for the gateway: Julien warns them of the change window, but the case stays with the SOC. **Cases** reads "No open case on this asset": the upgrade case comes from a vulnerability OpenCTI reads on the gateway's software, which names no host, so it shows on the case's page, where the gateway is a row of the **Assets** table. **Primary assets it supports** names the Guest booking platform twice over, **Linked directly** and **Through the asset group** Paris data center, both **Entered by hand**: the gateway carries the online bookings of every hotel. **Asset groups** lists Paris data center, the group its **Asset group** fact names. In **Software**, Example Networks Example Edge Gateway reads version 11.1, entered by hand. Julien plans the upgrade outside the evening peak of bookings: once it is done, an administrator adds the fixed version by hand and removes 11.1.
 :::
 
 ## What's next

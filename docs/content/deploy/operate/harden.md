@@ -138,14 +138,39 @@ An MCP client, such as Claude Desktop, Cursor or another XTM One, connects to th
 
 | Option | Variable | Default | When it is on |
 | --- | --- | --- | --- |
-| **MCP client self-registration** | `MCP_DCR_ENABLED` | `false` | A client registers itself at `POST /mcp/oauth/register`, without authentication, before it signs in. Off, the endpoint answers `403`, the server metadata no longer advertises it, and the clients registered before keep working |
+| **MCP client self-registration** | `MCP_DCR_ENABLED` | `false` | A client registers itself at `POST /mcp/oauth/register`, without authentication, before it signs in. Off, the endpoint answers `403`, the server metadata no longer advertises it, and the clients registered before keep working. An administrator still registers a client by hand, whatever this option |
 | **End MCP client access on a password change** | `MCP_END_ACCESS_ON_PASSWORD_CHANGE` | `false` | A password change or reset ends the access of every MCP client the person authorized before: each client asks for authorization again. API keys keep working |
-| **90-day limit for self-registered MCP clients** | `MCP_REGISTERED_CLIENT_ACCESS_LIMIT` | `false` | A client without a metadata document, such as one that registered itself, asks for authorization again 90 days after the last one, as a client with a metadata document already does, and an older access ends at its next refresh. Off, such a client keeps its access while it renews it at least every 30 days |
+| **90-day limit for registered MCP clients** | `MCP_REGISTERED_CLIENT_ACCESS_LIMIT` | `false` | A registered client, one that registered itself or one an administrator registered by hand, asks for authorization again 90 days after the last one, as a client with a metadata document already does, and an older access ends at its next refresh. Off, such a client keeps its access while it renews it at least every 30 days |
 | **Require MCP clients to name their server** | `MCP_REQUIRE_RESOURCE` | `false` | An authorization without the `resource` parameter (RFC 8707) is refused, and so is an access given without one. Off, such an access is accepted by every MCP server of the platform, within the person's own rights |
 
-Keep self-registration off. claude.ai, Claude Code and VS Code sign in without it, with a client metadata document (`MCP_CIMD_ENABLED`, `true` by default). Another client, such as Claude Desktop or Cursor, connects with a personal API key that has the **MCP endpoints** surface, created in **My Profile** > **API Keys**. A client that tries to register gets `403` with `Dynamic client registration is disabled on this platform. Connect with a personal API key, or ask an administrator to turn on "MCP client self-registration" (MCP_DCR_ENABLED) in Settings > Access and security > Security options.` Turn it on only for a client that signs in with OAuth and has no metadata document, such as another XTM One that connects to this one.
+Keep self-registration off. claude.ai, Claude Code and VS Code sign in without it, with a client metadata document (`MCP_CIMD_ENABLED`, `true` by default). XTM One accepts a metadata document whose client can sign in without a secret: its `token_endpoint_auth_method` is `none`, or `none` is among its `token_endpoint_auth_methods_supported`, such as a client that prefers `private_key_jwt` and also allows `none`, or it names no method at all. Such a client signs in with Proof Key for Code Exchange (PKCE) alone: XTM One never fetches its keys, and reads no `client_assertion` at its token endpoint. Another client, such as Claude Desktop or Cursor, connects with a personal API key that has the **MCP endpoints** surface, created in **My Profile** > **API Keys**. A client that tries to register gets `403` with `Dynamic client registration is disabled on this platform. Connect with a personal API key, or ask an administrator to register this client by hand in Settings > Access and security > MCP clients, or to turn on "MCP client self-registration" (MCP_DCR_ENABLED) in Settings > Access and security > Security options.`
 
 Turn on the three other options once your clients allow it: with **Require MCP clients to name their server**, an older client that does not send `resource` can no longer sign in, and needs an API key. See [MCP OAuth](/reference/xtm-one/configuration/#mcp-oauth) for the other keys of the MCP sign-in.
+
+### Register an MCP client by hand in XTM One
+
+An MCP client that signs in with OAuth, asks for a client ID and has no metadata document gets one from an administrator, with self-registration off. Each client registered by hand has the name and the redirect URIs the administrator gave it: the consent page shows that an administrator of the platform registered it, and where the authorization goes. It is a public client, with no client secret: PKCE protects its sign-in.
+
+:::steps
+1. In **Administration** > **Settings** > **Access and security**, open **MCP clients**, then click **Register a client**.
+2. In **Name**, type the name people know the application by: they read it on the authorization page and in their authorized applications.
+3. In **Redirect URIs**, paste each address the application sends people back to, and press Enter after each one: up to 10 addresses, each one over `https://`, or `http://` for `localhost`, without a `#` part. `http://localhost` without a port accepts any port.
+4. Click **Register**, then copy the **Client ID** and paste it in the application. Leave its client secret empty.
+:::
+
+The list of **MCP clients** shows every client registered by hand, and those that registered themselves while self-registration was on, with **Registered by**, the **Redirect URIs** and the **Last authorization** the audit log still holds. A client with a metadata document, or one that uses an API key, is not listed. **Remove** ends a client for everyone: it can no longer sign anyone in, and the access people gave it ends within an hour. The audit log records each registration and removal, with `Registered the MCP client` or `Removed the MCP client` and the client ID.
+
+Another XTM One of this version that connects to this one presents its own client metadata document, while this one accepts metadata documents and the other's `BASE_URL` is served over HTTPS at a public address: see [Let XTM One get its own client from remote MCP servers](#let-xtm-one-get-its-own-client-from-remote-mcp-servers). Otherwise, register it by hand with its callback, `/api/oauth/callback` under its `BASE_URL`, and enter the client ID in the settings of that MCP server on the other XTM One.
+
+:::example[Register Example CERT's automation server]
+Example CERT's n8n, at `https://n8n.example.com`, calls the MCP endpoints of XTM One with OAuth and asks for a client ID. Self-registration stays off. The administrator registers it with **Name** `n8n production` and the **Redirect URIs** `https://n8n.example.com/rest/oauth2-credential/callback`, then pastes the client ID into the n8n credential and leaves its secret empty. The first analyst who connects n8n sees the consent page name `n8n production`, registered by an administrator, with the authorization sent to `n8n.example.com`.
+:::
+
+### Let XTM One get its own client from remote MCP servers
+
+When an agent's MCP server signs in with OAuth and no client ID is configured, XTM One gets a client by itself. It presents its own client metadata document, `/api/oauth/client-metadata.json` under its `BASE_URL`, to a server that accepts one, and otherwise registers itself with the server. **Automatic MCP OAuth client registration**, in **Security options** (`MCP_OUTBOUND_DCR_ENABLED`, `true` by default, not set by xtm-docker), allows both. Off, connecting such a server needs a client ID entered by hand: one created on the remote server, or, where the server accepts metadata documents, the address of XTM One's own document.
+
+The metadata document answers without authentication, and only while `BASE_URL` is served over HTTPS: otherwise it answers `404`. XTM One presents it only when it reads it back itself, over HTTPS at a public address. If your reverse proxy filters paths, let this one through: otherwise XTM One registers itself with the servers that allow it, and needs a client ID created by hand on the others. See [Publish the platforms over HTTPS](/deploy/install/reverse-proxy/).
 
 ### Restrict URLs, flows and password resets in XTM One
 

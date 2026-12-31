@@ -30,7 +30,7 @@ A knowledge base is a collection of your documents that XTM One splits into pass
 3. As an administrator, turn on **Company-managed knowledge base** when every user's agents should reach it.
 4. Click **Create Knowledge Base**. Its page opens.
 5. Open **Documents** and click **Upload Files**, then drop the files or click to browse. PDF, Word, Excel, Markdown, JSON, CSV and code files are accepted. To add a text you have at hand, click **Paste Text**, fill the filename and the content, and click **Add Document**.
-6. Wait until the documents are indexed: **Overview** shows how many are ready and how many are still processing. A document that failed can be sent again with **Reprocess**.
+6. Wait until the documents are indexed: **Overview** shows how many are ready and how many are still processing. When documents failed or are stuck, **Reprocess (n)** on **Documents** sends them all again.
 :::
 
 ::screenshot{id=xtm-one-build-knowledge-bases-documents alt="The knowledge base Grand Meridian security policies open on its Documents tab, with Upload Files and Paste Text, and Export, Test Search and Re-embed at the top."}
@@ -47,6 +47,8 @@ Only the text layer of a PDF is indexed by default: what a diagram, a chart, a s
 
 On **Import Sources**, click **Configure Source**, pick the source type, fill its fields, choose the **Sync Schedule** (**Manual only**, **Every 6 hours**, **Every 12 hours**, **Daily** or **Weekly**), and click **Add Source**. **Sync now** starts a sync at once, and each source shows when it last synced and how many documents it brought.
 
+Scheduled syncs run at most two at a time on the whole platform, the source overdue the longest first. When many sources fall due together, the others wait for a sync to end, so a source may sync some minutes after its schedule. **Sync now** does not wait for that limit, but a sync it starts takes one of the two places while it runs.
+
 | Source | What it imports | Needs |
 | --- | --- | --- |
 | **Website** | The pages of a public site, from a **Starting URL**, within **Max pages** and **Max depth**. | Nothing |
@@ -58,13 +60,13 @@ On **Import Sources**, click **Configure Source**, pick the source type, fill it
 
 A **Website** source reaches internal sites too, unless the deployment sets `USER_URLS_PUBLIC_ONLY` to `true`. It then reaches public addresses only, a redirect included, and a source on a private network no longer syncs: the pages already synced stay. A cloud metadata address is refused whatever the setting. See [Restrict URLs, flows and password resets in XTM One](/deploy/operate/harden/#restrict-urls-flows-and-password-resets-in-xtm-one).
 
-A document the source still holds but a sync could not read this time stays in the knowledge base: only the documents the source no longer holds are removed.
+A document the source still holds but a sync could not read this time stays in the knowledge base: only the documents the source no longer holds are removed. A **Website** source is stricter: a page that answers an error such as 404, 401 or 403, or that the crawl did not reach, is removed too. Only a page that timed out, was rate-limited or met a server error stays, and nothing is removed when the crawl read no page at all.
 
 A source that needs an integration stays visible but disabled until one is connected. You can only choose your own integration or a company-managed one you can see; an administrator can choose any. The source then syncs with it on every run, whoever starts it. When a sync fails, the people who can manage the knowledge base see the full error, which may name internal hosts; everyone else sees a short description.
 
 A Word file synced from OneDrive, SharePoint or Google Drive is checked after its text is read. When far less text came out than the file holds, or almost none from a large file such as a scan, its document is flagged. Agents that list or read it are warned that its text may be incomplete and that they should open the original file.
 
-A source that keeps failing is quarantined: XTM One stops syncing it after several consecutive errors or hangs, or when the folder or page it reads is no longer found. The owner of the knowledge base gets a notification that names it, and so does every administrator when the knowledge base is company-managed. **Activity** records the event as **Sync quarantined**. Fix the source's settings, then click **Force Re-sync**.
+A source that keeps failing is quarantined: XTM One stops syncing it after 10 consecutive errors, 5 consecutive hangs, or 5 consecutive syncs that no longer find the folder or page it reads. The owner of the knowledge base gets a notification that names it, and so does every administrator when the knowledge base is company-managed. **Activity** records the event as **Sync quarantined**. Fix the source's settings, then click **Force Re-sync**.
 
 :::xtm-one[Rescope a drive source from the chat]
 The General Assistant reads a knowledge base's sources: what each one reads, its schedule, its last sync and its error. It also changes what a **OneDrive / SharePoint** source reads: several folders, folders or files left out, subfolders or not. Name what to leave out as a folder or file name at any depth, a path from the top of the drive, or a pattern with `*`: "leave out every `XX. Archives` folder". The documents the new scope leaves out are removed at the next sync.
