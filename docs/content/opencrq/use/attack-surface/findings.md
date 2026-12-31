@@ -68,7 +68,7 @@ An administrator sets the connectors: see [Connect OpenCTI with a Live Stream](/
 :::xtm-one[Open in XTM One a finding it pushed]
 On the page of a finding XTM One pushed, the **Across the XTM Platform** panel starts with an XTM One section. It reads **Found**, with the type **Finding**, and **Open in XTM One** opens the finding's page in XTM One in a new tab. Below it, a count such as "2 cases" heads the CTEM cases the finding joined, each a link. OpenCRQ reads them with your own XTM One account.
 
-XTM One 1.261228.1, the version this documentation describes, serves both the finding's page and its cases. An XTM One 1.261214.0 serves neither: **Open in XTM One** then reaches no page, and no case is listed. See [Compatibility matrix](/deploy/upgrade/compatibility/).
+XTM One 1.261230.0, the version this documentation describes, serves both the finding's page and its cases. An XTM One 1.261214.0 serves neither: **Open in XTM One** then reaches no page, and no case is listed. See [Compatibility matrix](/deploy/upgrade/compatibility/).
 :::
 
 ## Read how a finding weighs

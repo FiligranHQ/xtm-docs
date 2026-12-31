@@ -132,7 +132,7 @@ The worker makes every connector sync. The HTTP process also calls OpenCTI and O
 
 | Destination | Host | From | When |
 | --- | --- | --- | --- |
-| XTM One | `XTM_ONE__URL`, such as `http://xtm-one:4000` | HTTP process | Always: it registers at start and every 5 minutes, signs users in, and relays the questions of Ask Ariane. It also asks XTM One for a token to read OpenCTI and OpenAEV as the person at work |
+| XTM One | `XTM_ONE__URL`, such as `http://xtm-one:4000` | HTTP process | Always: it registers at start and every 5 minutes, signs users in, and relays the questions of Ask Ariane, and passes on to XTM One the stop of an answer a person ends. It also asks XTM One for a token to read OpenCTI and OpenAEV as the person at work |
 | The default threat set of OpenCRQ | `raw.githubusercontent.com`, the file `default-threats-v1.json` of OpenCRQ's dataset repository | Worker | For every tenant that switched **OpenCRQ Default Threats** on (a new tenant starts with it off): as soon as the worker finds one that has not loaded it, then every day at 06:00 UTC. A first load that fails is tried again an hour later. `CONNECTORS__DEFAULT_THREATS__DATASET_URL` points it to a mirror, or, empty, turns it off |
 | CISA KEV | `www.cisa.gov` | Worker | Once a tenant administrator binds a service account to it in **Integrations**, then every day at 06:00 UTC, and about a minute after new CVEs enter the tenant |
 | FIRST EPSS | `api.first.org` | Worker | The same |

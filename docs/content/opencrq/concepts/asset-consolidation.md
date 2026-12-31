@@ -43,6 +43,8 @@ XTM One often reads the same assets as the integrations of the tenant, such as t
 - In **Sources**, the record shows as a row **XTM One**, with the XTM One mark and no link to open the asset elsewhere.
 - On a machine, such as a host, a cloud resource or a network device, XTM One's record carries the operating system and its version. They fill the **Operating system** and **OS version** of the **Machine** card as another source's would. OpenCRQ stores a value of `unknown`, `n/a` or `-`, from any source, as no value. The evidence health of a risk scenario, which OpenCRQ's API answers to XTM One, then no longer counts that machine among those whose OS version no source reports.
 - XTM One's record stays until XTM One withdraws it. A withdrawal removes only that record: the asset takes its values again from the records left, and an asset no source reports any longer is deleted on the conditions of [One asset, one record per source](#one-asset-one-record-per-source).
+- A push can carry when XTM One's sources first and last saw the asset, as an ISO 8601 date and time with its time zone, such as `2026-01-09T08:15:00Z`. OpenCRQ refuses a call whose date has another form with "Expected an ISO 8601 date and time with its time zone", and writes none of its assets. An integration's sightings only widen, and a sync that reports no date keeps the stored one. A push instead replaces both dates of XTM One's record, and a push without them clears them.
+- A date more than 5 minutes ahead of OpenCRQ's clock is dropped, since nobody saw the asset then; a date ahead by less reads as the time of the push. The dates XTM One sends show in the **About this source** hint of its row, and count in the asset's **First seen** and **Last seen**. XTM One 1.261230.0 sends no dates: its row reads **Unknown** for both.
 - The person XTM One names as the asset's owner fills the asset's **Person**, as a source reports it, never its **Owner**.
 - XTM One's tags and groups are its own, beside those of the integrations and of people.
 
@@ -73,7 +75,7 @@ A value someone pinned by hand wins over every rule (see [Values you set by hand
 | **Category** and **Subcategory** | Both from one source, so the pair never disagrees: the highest-ranked source, Microsoft Defender, then OpenAEV, then a record [XTM One pushes](#assets-xtm-one-pushes), then any other; on a tie, the one active most recently. A subcategory that does not belong to the category shown is dropped, even one set by hand |
 | **Exposure** | The most severe any source reports: **Internet Facing**, then **Internal**, then **Unknown** |
 | **Criticality** | The highest band any source reports, from **Very High** down to **Low**, **Unknown** counting least, and at least the band the device's user gives it. The asset's business context can raise it further: see [The criticality the asset shows](#the-criticality-the-asset-shows) |
-| **First seen**, **Last seen** | The earliest first sighting and the latest last sighting of every source |
+| **First seen**, **Last seen** | The earliest first sighting and the latest last sighting of every integration and of the record [XTM One pushes](#assets-xtm-one-pushes). The **Set by hand** row counts for neither |
 
 The **Owner** never comes from a source: only a person, or a push through OpenCRQ's API, sets it. The tenant setting that prices an **Unknown** exposure or criticality applies after these rules: see [What the price reads on an asset](/opencrq/use/attack-surface/assets/#what-the-price-reads-on-an-asset).
 
@@ -128,7 +130,7 @@ The rules apply within one family of categories, read from the category each sou
 | Security platform | **Security platform** | Never joined: a detection tool never becomes a target by sharing a host name |
 | Unclassified | **Generic asset** | Never joined |
 
-For the four families that join, the last resort is the external reference, the identifier your own system gave the asset in OpenAEV. Every rule but the first refuses a join that an identifier of a stronger rule contradicts, as the list says for each:
+For the four families that join, the external reference, the identifier your own system gave the asset in OpenAEV, comes after the rules of the table. Only a machine's host name alone comes after it. Every rule but the first refuses a join that an identifier of a stronger rule contradicts, as the list says for each:
 
 - A hardware, directory or cloud identifier never joins two machines whose Microsoft Defender device IDs differ. A MAC address or a host name never joins two machines whose device IDs, or whose identifiers of the same kind, differ.
 - A placeholder that firmware writes when nobody set a serial number is no hardware UUID: `To be filled by O.E.M.`, `Default string`, `System Serial Number`, `1234567890`, `N/A`, `None` or `Unknown`, for example, or one character repeated. OpenCRQ drops it when a record arrives, ignores it on the records stored before, and never joins two machines on it.

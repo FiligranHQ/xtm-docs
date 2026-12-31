@@ -51,8 +51,13 @@ The **Tenants** page lists the tenants you belong to, with their number of membe
 
 A Community Edition platform holds one tenant, so the **Tenants** page offers no creation panel once it lists one. For a person whose platform role has **Create Tenants**, the **Create** button then carries an **EE** chip, and opens the dialog **Multiple tenants are an Enterprise Edition feature**:
 
-- A person whose platform role has **Manage Users** reads "Install the Filigran license in XTM One to switch this instance to Enterprise Edition and create more than one tenant." When the deployment gives OpenCRQ the address of XTM One, the dialog adds **Install the license in XTM One**, which opens XTM One's platform settings in a new tab.
+- A person whose platform role has **Manage Users** reads "Install the Filigran license in XTM One to switch this instance to Enterprise Edition and create more than one tenant." When the deployment gives OpenCRQ an `http` or `https` address of XTM One, the dialog adds the link **Install the license in XTM One**, which opens XTM One's platform settings in a new tab.
 - Anyone else reads "Ask an administrator to install the Filigran license in XTM One to switch this instance to Enterprise Edition and create more than one tenant."
+- When the deployment connects OpenCRQ to no XTM One, the dialog reads "OpenCRQ takes its Filigran license from XTM One. Connect this instance to XTM One to switch it to Enterprise Edition." for a person with **Manage Users**. Anyone else is asked to have an administrator connect it.
+
+Under these texts, the dialog offers the Enterprise Edition: it says that the free trial is for XTM One, whose license covers OpenCRQ once this instance is connected to it, and shows **Contact sales** and **Start free trial**. Both open a Filigran form in a new tab. The dialog closes with its close icon.
+
+When OpenCRQ cannot reach XTM One or read its answer, or XTM One refuses its registration, the dialog shows "Ask Ariane and license activation are unavailable." instead, and offers nothing: the fix is on XTM One's side. When XTM One withholds the license or OpenCRQ cannot verify it, the dialog shows the same warning as the **Filigran license** card of :menu[Settings > Parameters], and offers nothing either. A license that does not entitle this instance, "The Filigran license from XTM One does not entitle this instance", still gets **Contact sales** and **Start free trial**. See [Check the edition, XTM One and the usage telemetry](/opencrq/configure/parameters/#check-the-edition-xtm-one-and-the-usage-telemetry).
 
 Once XTM One grants the Enterprise Edition, the button opens the **Create a new tenant** panel again: the page reads the edition again every 5 minutes, or when you reload it. Whatever the page shows, the API refuses a second tenant on a Community Edition platform with "Multiple tenants require an Enterprise Edition license", for a person who reaches no tenant too.
 

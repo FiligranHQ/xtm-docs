@@ -26,14 +26,14 @@ In the interface of both platforms, XTM Composer appears as the **Integration Ma
 
 | Platform | What XTM Composer deploys | Where you deploy from |
 | --- | --- | --- |
-| OpenCTI | Connectors | :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connector catalog] before 7.260811) |
+| OpenCTI | Connectors | :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connectors catalog] before 7.260811) |
 | OpenAEV | External collectors and injectors | **Integrations**, **Available** tab |
 
 One XTM Composer can serve OpenCTI, OpenAEV or both: each platform has its own block in its configuration (`opencti` and `openaev`), switched on or off with `enable`. The integrations built into a platform, such as the email injector of OpenAEV, do not need it. Neither do the other built-in entries of the OpenAEV catalog: its executors, such as Tanium or CrowdStrike, and its OpenCTI and OVHCloud SMS Platform injectors. You deploy them from the same **Available** tab, and OpenAEV runs them itself. See [How integrations run](/deploy/integrations/how-they-run/).
 
 XTM Composer runs the image the catalog names for each integration. To run the FIPS 140-3 or Red Hat Universal Base Image 9 builds of the integrations instead, set `manager.image_tag_suffix` to `-fips` or `-ubi9`. XTM Composer adds it to the tag of each image it deploys, unless the tag already ends with it. An image without tag becomes `latest-fips` or `latest-ubi9`; an image pinned by a `@sha256:` digest runs unchanged. The FIPS image of XTM Composer sets `-fips`. See [Configure XTM Composer](/deploy/integrations/configure-composer/).
 
-An image on a moving tag (`latest`, `rolling` or no tag) changes when its publisher pushes a new build. For each running integration on a moving tag, XTM Composer asks the registry which image the tag points to, at once and then every 10 minutes by default, and redeploys the integration when it points to a new image. A stopped integration is not looked up. The OpenAEV catalog of a release names its integration images on the version of that release, which XTM Composer does not look up. Builds of OpenAEV between releases name them on `rolling`, which XTM Composer follows. The OpenCTI catalog names a version, which XTM Composer does not look up: OpenCTI itself moves each connector XTM Composer runs to the latest version of its catalog compatible with the platform, for example after an upgrade. See [when the tag points to a new image](/deploy/integrations/architecture/#when-the-tag-points-to-a-new-image).
+An image on a moving tag (`latest`, `rolling` or no tag) changes when its publisher pushes a new build. For each running integration on a moving tag, XTM Composer asks the registry which image the tag points to, at once and then every 10 minutes by default, and redeploys the integration when it points to a new image. A stopped integration is not looked up. The OpenAEV catalog names its integration images on `rolling`, which XTM Composer follows. The OpenCTI catalog names a version, which XTM Composer does not look up: OpenCTI itself moves each connector XTM Composer runs to the latest version of its catalog compatible with the platform, for example after an upgrade. See [when the tag points to a new image](/deploy/integrations/architecture/#when-the-tag-points-to-a-new-image).
 
 ## What it needs
 
@@ -59,7 +59,7 @@ Once XTM Composer is running, the catalog no longer warns that deployment requir
 :::::tabs
 ::::tab[OpenCTI]
 :::steps
-1. Open :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connector catalog] before 7.260811) and find the connector. A badge on **Deploy** shows that it is already deployed.
+1. Open :menu[Integrations], **Available** tab (:menu[Data > Ingestion > Connectors catalog] before 7.260811) and find the connector. A badge on **Deploy** shows that it is already deployed.
 2. Click **Deploy** and fill the form: a **Display name**, from which OpenCTI derives the **Instance name** that names the container, the account the connector writes as, with **Automatically create a service account** or an existing **Service account responsible for data creation**, and the settings of the connector under **Configuration**. **Advanced options** shows the optional ones. The header of the form counts the **instances deployed** by XTM Composer for this connector; click it to list them.
 3. Click **Create**. OpenCTI opens the new instance. It is not started yet.
 4. Click **Start**. The **Logs** tab shows what the connector writes, at the log level you chose.

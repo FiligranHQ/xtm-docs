@@ -56,7 +56,7 @@ XTM Composer always manages both OpenCTI and OpenAEV.
 
    The script needs the PostgreSQL volume of generation 0. If `docker volume ls` lists no volume ending in `pgsqlshareddata`, nor a `pgdata` volume that a start of the new stack already filled, the script rebuilds `.env`, then stops at its step 2 with `pgsqlshareddata does not exist`. It then neither gives `s3data` to RustFS nor writes `XTM_STACK_GEN=1`: ask Filigran support before you go on.
 
-3. Check that no secret kept a value of `.env.sample`, and that `.env` has every variable of the current `.env.sample`. The script keeps every value of the previous `.env`, sample values included.
+3. Check that no secret kept a value of `.env.sample`, and that `.env` has every variable of the current `.env.sample`. The script keeps your value of every variable `.env.sample` lists, sample values included.
 
    ```bash
    grep -E '^[A-Z0-9_]*(PASSWORD|_PASS|TOKEN|KEY|SALT)=' .env | grep -icE 'changeme|00000000-0000|xtm-default-registration-token'

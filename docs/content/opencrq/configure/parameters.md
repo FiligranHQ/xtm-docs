@@ -78,7 +78,20 @@ Three cards of :menu[Settings > Parameters] tell every member of the tenant how 
 
 What is sent, and how to stop it, is in [Check or stop the usage telemetry sent to Filigran](/opencrq/administer/telemetry/).
 
-**Filigran license** shows the edition, **Enterprise Edition** or **Community Edition**. With an Enterprise Edition license, it gives the **License type**, the date in **License valid until**, with the days left, and its **Source**: **Distributed by XTM One**, or **Installed on this instance** for a license installed before OpenCRQ took its license from XTM One only. A platform administrator with **Manage Users** removes an installed license with **Remove**. On a Community Edition platform that XTM One answers, the card says to install the Filigran license in XTM One, with an **Install the license in XTM One** button, or says why XTM One does not pass the license on, such as a registration token still set to the one shipped with the installation. How OpenCRQ takes and checks its license is in [Editions and licensing](/start/editions/) and [The edition](/deploy/configure/opencrq/#the-edition).
+**Filigran license** shows the edition, **Enterprise Edition** or **Community Edition**. With an Enterprise Edition license, it gives the **License type**, the date in **License valid until**, with the days left, and its **Source**: **Distributed by XTM One**, or **Installed on this instance** for a license installed before OpenCRQ took its license from XTM One only. A platform administrator with **Manage Users** removes an installed license with **Remove**.
+
+On a Community Edition platform, the **Filigran license** card says what keeps the platform from the Enterprise Edition:
+
+| What the card reads | When |
+| --- | --- |
+| "Install the Filigran license in XTM One to switch this instance to Enterprise Edition." | XTM One answers and passes on no license. A member who is not a platform administrator with **Manage Users** reads "Ask an administrator to install the Filigran license in XTM One to switch this instance to Enterprise Edition." |
+| **The Filigran license from XTM One does not entitle this instance** | The license XTM One passes on may have expired, or cover another product |
+| **XTM One does not pass on the Filigran license** or **The Filigran license from XTM One cannot be verified** | XTM One keeps the license, as when the registration token is still the one shipped with the installation, or OpenCRQ cannot verify its signature. The description says why |
+| **Ask Ariane and license activation are unavailable.** | XTM One is unreachable, refuses the registration or gives an unreadable answer |
+
+In the first two cases, the card then offers the Enterprise Edition. A platform administrator with **Manage Users** gets an **Install the license in XTM One** link when XTM One answers without passing on a license: it opens XTM One's platform settings in a new tab. Every member reads "The free trial is for XTM One: its license is installed there, and covers OpenCRQ once this instance is connected to it.", then **Contact sales** and **Start free trial**, which open Filigran's contact page and its trial request form in a new tab. In the last two cases, the card offers nothing, because the fix is on XTM One's side. The card offers nothing either while XTM One has not answered yet, or on an Enterprise Edition platform.
+
+How OpenCRQ takes and checks its license is in [Editions and licensing](/start/editions/) and [The edition](/deploy/configure/opencrq/#the-edition).
 
 **XTM One** shows the state of OpenCRQ's registration with XTM One, **Connected**, **Unreachable**, **Registration refused**, **Unreadable answer** or **Checking**, and the time of XTM One's last answer. When the registration fails, a warning says since when, if OpenCRQ knows it, and the address of XTM One. For a refused registration or an unreadable answer, it also says what to check, such as `XTM_ONE__TOKEN` against `PLATFORM_REGISTRATION_TOKEN` on XTM One. **Open XTM One** opens XTM One unless the registration fails. A platform administrator with **Manage Users** clicks **Check now** to register again at once, instead of waiting for the next registration, every 5 minutes. What a failing registration takes away is in [When XTM One is down](/deploy/configure/opencrq/#when-xtm-one-is-down).
 
@@ -125,7 +138,7 @@ FILE_STORAGE__REGION: eu-west-3
 | `FILE_STORAGE__BUCKET` | `opencrq` | The bucket that holds the files of every tenant |
 | `FILE_STORAGE__REGION` | `eu-west-3` | The region the S3 client sends. Any value for RustFS or MinIO |
 
-Once any `FILE_STORAGE__` key is set, the endpoint and both keys are required: a missing one stops OpenCRQ at start with a configuration error. Restart OpenCRQ after a change. See the `file_storage` keys of the [configuration](/reference/opencrq/configuration/#file-storage).
+Once any `FILE_STORAGE__` key is set, the endpoint and both keys are required: a missing one stops OpenCRQ at start with a configuration error. Create the bucket in the object store first: in production OpenCRQ does not create it, and stops at start when the bucket is missing or the keys are refused (`File storage is misconfigured` in its log). xtm-docker creates it with its `opencrq-bucket-init` service. Restart OpenCRQ after a change. See the `file_storage` keys of the [configuration](/reference/opencrq/configuration/#file-storage).
 
 ## Check that it works
 

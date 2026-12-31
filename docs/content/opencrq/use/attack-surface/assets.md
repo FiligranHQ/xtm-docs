@@ -75,6 +75,8 @@ Tags work differently: each source keeps its own, and none wins over another. Th
 
 To hand the asset back to its integrations, select **Resync with connectors** beside **Edit**, then **Resync**. The button shows only when a value was set by hand and an integration still observes the asset. Every field value you set by hand goes back to what the integrations report, and the next synchronization can update it again. Tags you added by hand stay.
 
+The **Information** card of the asset's **Overview** dates it, and nobody edits these two dates. **First seen** is the earliest first sighting its sources report, and **Last seen** the latest last sighting. The **Set by hand** row counts for neither. The **Sources** card lists one row per source: its **About this source** hint gives the id that source knows the asset by, and the dates it reports, or **Unknown**. An integration's dates only widen, and a sync that reports none keeps the stored ones. The record [XTM One pushes](/opencrq/concepts/asset-consolidation/#assets-xtm-one-pushes) counts too, and each push replaces its two dates, or clears them when it carries none. XTM One 1.261230.0 sends no dates: its row reads **Unknown** for both, and the asset's dates come from its integrations alone.
+
 Which source's value an asset shows when several report it, and when two reports become one asset, is in [How OpenCRQ merges an asset several sources report](/opencrq/concepts/asset-consolidation/).
 
 ## Find the assets of a group
