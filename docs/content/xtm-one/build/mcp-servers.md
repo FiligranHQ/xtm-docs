@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-28
 edition: ee
 ee_adds: "Your agents use the tools of your other systems, each agent with only the ones its job calls for."
 migrated_from:
@@ -44,6 +44,8 @@ XTM One turns local servers off by default. Until the platform team sets `DISABL
 
 An agent that has such a server attached runs without its tools, and is told the server is disabled on this platform. **Streamable HTTP** and **SSE (legacy)** servers are not affected. See [Keep stdio MCP servers off in XTM One](/deploy/operate/harden/#keep-stdio-mcp-servers-off-in-xtm-one) and the [Security switches section of the configuration reference](/reference/xtm-one/configuration/#security-switches).
 
+Where local servers run, the platform team can keep them to administrators by setting `STDIO_MCP_SERVERS_ADMIN_ONLY` to `true`. Only an administrator then adds a **Subprocess (stdio)** server, by the form, an import, a copy from the catalog, an agent bundle or the agent builder. Only an administrator changes its transport, command, arguments or environment. Anyone else reads "only administrators can add a stdio MCP server or change what it runs on this platform". Renaming and sharing a stdio server still work, and the saved servers keep running. See [Keep stdio MCP servers to administrators](/deploy/operate/harden/#keep-stdio-mcp-servers-to-administrators).
+
 ## Add the server
 
 :::steps
@@ -63,7 +65,7 @@ An agent that has such a server attached runs without its tools, and is told the
    <!-- shot: xtm-one-build-mcp-servers-new -->
 :::
 
-XTM One refuses a header it could not send, when you create or save the server. Under the headers, "This header cannot be sent." names the header and the cause, never its value. A header name takes letters, digits and hyphens, with no colon or space. A value cannot hold a line break or a non-ASCII character, nor start or end with a space or a tab. A common cause is the whole line `Authorization: Bearer ...` pasted into **Header Name**.
+XTM One refuses a header it could not send, when you create or save the server. Under the headers, "This header cannot be sent." names the header and the cause, never its value. A header name cannot hold a colon, a space or another separator: letters, digits, hyphens, underscores and dots are fine. A value cannot hold a line break, another control character or a non-ASCII character, nor start or end with a space or a tab. A common cause is the whole line `Authorization: Bearer ...` pasted into **Header Name**.
 
 A server that authenticates with OAuth needs one more step: open its **Configuration** tab and click **Authorize** in the **OAuth Connection** card, sign in at the provider, and come back to the server page, which shows **OAuth connected**.
 
@@ -129,7 +131,7 @@ In the **Discovered Tools** card of the **Configuration** tab, read what the ser
 
 <!-- shot: xtm-one-build-mcp-servers-tools -->
 
-The URL of a remote server is checked against the MCP server URL policy an administrator sets in :menu[Administration > Settings > Access and security > Security options] (`MCP_SERVER_URL_POLICY`, see the [Security section of the configuration reference](/reference/xtm-one/configuration/#security)). A server the policy refuses shows "This MCP server URL is not allowed": an administrator can list its origin as trusted, or you route it through a relay group.
+The URL of a remote server is checked against the MCP server URL policy an administrator sets in :menu[Administration > Settings > Access and security > Security options] (`MCP_SERVER_URL_POLICY`, see the [Security section of the configuration reference](/reference/xtm-one/configuration/#security)). A server the policy refuses shows "This MCP server URL is not allowed". Under the default policy, **Permissive (refuse cloud metadata)** (`permissive`), only a cloud metadata address is refused, and no setting lifts it. Under a stricter policy, an administrator can list the server's origin as trusted, or you route it through a relay group.
 
 A remote server whose host an administrator lists in `OUTBOUND_HOST_PROXIES` is called through the proxy set for that host. Its OAuth token requests go through a proxy only when the host of its **Token URL** is listed too. XTM One then leaves the name resolution to the proxy. A server routed through a relay group never uses that proxy. See the [Outbound proxy and certificate authorities section of the configuration reference](/reference/xtm-one/configuration/#outbound-proxy-and-certificate-authorities).
 
@@ -177,8 +179,9 @@ In :menu[Tools & Integrations > MCP Servers], **Add Server**, then **Custom Serv
 | What you see | What to do |
 | --- | --- |
 | "stdio MCP servers are disabled on this platform" | Local servers are off on this platform. Use a **Streamable HTTP** or **SSE (legacy)** server, or ask the platform team to set `DISABLE_STDIO_MCP_SERVERS` to `false` on the platform and the worker. |
+| "only administrators can add a stdio MCP server or change what it runs on this platform" | The platform keeps local servers to administrators. Use a **Streamable HTTP** or **SSE (legacy)** server, or ask an administrator to add or change the local one. |
 | A command not found on the platform | The command of a local server is not installed in the XTM One images. Ask the platform team to add it, or use a remote server. |
-| "This header cannot be sent." under the headers | Fix the header it names: a name with letters, digits and hyphens only, a value without line break, non-ASCII character or surrounding space. |
+| "This header cannot be sent." under the headers | Fix the header it names: a name without colon, space or other separator, a value without line break, control character, non-ASCII character or surrounding space. |
 | **OAuth failed** after the sign-in | Access was declined or cancelled at the provider: ask an administrator of your organization to grant consent, then authorize again. Otherwise, check the OAuth configuration. |
 | **Authorization required** | Set the headers, or authorize the server. On a server you do not own, its owner (an administrator, for a company-managed server) authorizes it. On a server that uses each person's own account, click **Connect your account**. |
 | The OAuth status shows **Error** | The token could not be refreshed. Click **Authorize** in the **OAuth Connection** card, or **Connect again** in the **Your account** card. |

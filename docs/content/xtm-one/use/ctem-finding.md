@@ -41,9 +41,20 @@ On the page of a finding, the menu keeps :menu[CTEM > Signals] highlighted. **Ba
 | State | Hover text | Meaning |
 | --- | --- | --- |
 | **Open**, in orange | "Still reported by its source" | The source still lists the finding. |
+| **Ignored**, in grey | "Ignored at the source on" a date ": no fix is proven" | Someone ignored the finding in its source, such as an ignored issue in Aikido. Nothing proves the flaw is gone. |
+| **Deleted**, in grey | "Deleted at the source on" a date ": no fix is proven" | The finding no longer exists in its source, such as a finding deleted in OpenAEV. Nothing proves the flaw is gone. |
 | **Fixed**, in green | "Fixed at the source on" a date | The source named the finding resolved, or a complete read of its asset no longer listed it. |
 
-A fixed finding that its source reports again is open again, with its first sighting kept.
+A complete read that no longer lists a finding does not always fix it. Microsoft Defender Vulnerability Management stops listing the findings of a device that went silent, while it still lists the device. For a source that tells when each device last sent data, as Defender does, a finding missing from a complete read is fixed only once its device sent data after the finding was last listed. Until then, the finding stays **Open**: a silent device proves no fix.
+
+An EDR that records a computer again gives it a new record, and keeps the old record with its findings for weeks. The inventory merges both records into one asset: see [Choose how records merge](/xtm-one/use/ctem-inventory/#choose-how-records-merge). A finding of the old record is then judged on the current record. It is stored **Fixed**, even while the EDR still lists it, once the current record does not list it and either:
+
+- The EDR listed at least one finding on the current record, whatever its CVE.
+- Since the old record last reported, the inventory reads a version at or above the fix its case names for that release line.
+
+The **Findings** lists of the asset and of its groups leave out the findings of the old record.
+
+A finding that its source reports again is open again, with its first sighting kept.
 
 The facts come in four groups. A fact the source leaves empty is left out, and a group without any fact is hidden.
 
@@ -51,7 +62,7 @@ The facts come in four groups. A fact the source leaves empty is left out, and a
 | --- | --- |
 | **Affected software** | The **Product** the finding hits, its **Ecosystem** and **Package URL** for a package, the **Installed version** and the **Fixed version**. |
 | **Risk** | The **Security advisory**, a CVE linked to its record on cve.org or a GitHub advisory linked to GitHub, then the **Kind**, when the line under the name gives a title. The **Severity**, the **CVSS** score and the **EPSS** probability of exploitation, as a percentage. **KEV** reads **Yes** for a vulnerability known to be exploited, and **Fix available** says whether a fix exists. Last, the **Weaknesses (CWE)**. |
-| **Detection** | The **Source**, with its logo, linked to the finding at its source when the source gives that link. Then **First seen**, **Last seen** and, for a fixed finding, **Fixed on**. |
+| **Detection** | The **Source**, with its logo, linked to the finding at its source when the source gives that link. Then **First seen** and **Last seen**: the dates the source gives for its own detections, or else the times XTM One read the finding. Last, **Fixed on** for a fixed finding, **Ignored on** for an ignored one and **Deleted on** for a deleted one. |
 | **Location** | The **Asset** the finding sits on, linked to its page when your inventory holds it, else the name the source gives it, without a link. The **Identity keys**, the other identifiers the source gives for the asset. Then the **Case**, or **Cases**, that its signals joined, each with the state of the case and a link to its page. |
 
 ### Open the same finding in OpenCRQ or OpenAEV
@@ -67,7 +78,7 @@ XTM One keeps each answer for 5 minutes: a finding pushed a moment ago can take 
 
 A link to a finding that XTM One no longer holds opens **Finding not found**: "This finding is gone: its source no longer reports it, or it was never read here." **Back** goes to the **Paths** tab of **Signals configuration**.
 
-XTM One deletes a finding that no trigger path and no destination used for 30 days, and that no integration reported for 30 days, unless it sits on an asset of your inventory. A platform engineer changes these days with `EXPOSURE_FINDINGS_UNUSED_RETENTION_DAYS`, where 0 keeps every finding: see the [configuration reference](/reference/xtm-one/configuration/).
+XTM One deletes a finding that no trigger path and no destination used for 30 days, and that its source neither reported nor still listed for 30 days, unless it sits on an asset of your inventory. A platform engineer changes these days with `EXPOSURE_FINDINGS_UNUSED_RETENTION_DAYS`, where 0 keeps every finding: see the [configuration reference](/reference/xtm-one/configuration/).
 
 ## What's next
 

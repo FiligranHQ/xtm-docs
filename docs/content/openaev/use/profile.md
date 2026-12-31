@@ -11,7 +11,7 @@ migrated_from:
   - openaev:/administration/profile/
 ---
 
-Your profile holds what you decide for yourself in OpenAEV: your name, the theme and language of the interface, the dashboard **Home** opens on, the phone numbers and PGP key injects use when you are a target, your password and email address, and the token your scripts call the API with. Your theme, language and home dashboard are yours alone. Your email address, name, organization, country and mobile phone number also show to the users who read teams and persons. Those who manage teams and persons also see, and can change, your landline number and PGP key. Your notifications have their own page: see [Get notified of score drops and changes](/openaev/configure/notifications/).
+Your profile holds what you decide for yourself in OpenAEV: your name, the theme and language of the interface, the dashboard **Home** opens on, the phone numbers and PGP key injects use when you are a target, your password and email address, and the token your scripts call the API with. Your theme, language and home dashboard are yours alone. Your email address, name, organization, country, phone numbers and PGP key also reach every member of the tenants you belong to, whatever their roles. Those who have **Manage teams & persons** can change them all but your email address. Your notifications have their own page: see [Get notified of score drops and changes](/openaev/configure/notifications/).
 
 ## Before you start
 
@@ -95,11 +95,11 @@ curl -s https://openaev.example.com/api/exercises \
   -H "Content-Type: application/json"
 ```
 
-When the engineer leaves the team in March 2026, their successor gives the script the **Token key** of their own profile: the script runs with the rights of the person who owns the token. The departed engineer's token keeps working until a platform administrator deletes their account.
+When the engineer leaves the team in March 2026, their successor gives the script the **Token key** of their own profile: the script runs with the rights of the person who owns the token. The departed engineer's token keeps working until their account is deleted: by a platform administrator, or, when the account belongs to this tenant only, by a user with **Delete teams & persons**.
 :::
 
 :::xtm-one[Use OpenAEV from an AI client]
-When OpenAEV is connected to XTM One, the **XTM One MCP server** section gives the **MCP endpoint URL** that AI clients, such as Claude Desktop or Cursor, connect to. They work with scenarios, simulations, payloads and findings with your own rights, authenticated with a personal API key of XTM One. **Manage in XTM One** opens your XTM One profile, where the key and the client configuration are.
+When OpenAEV is connected to XTM One, the **XTM One MCP server** section gives the **MCP endpoint URL** that AI clients, such as Claude Desktop or Cursor, connect to. They work with scenarios, simulations, payloads and findings with your own rights, authenticated with a personal API key of XTM One, or by signing in with your XTM One account. A client that registers itself with XTM One to sign in is refused until an XTM One administrator allows it. **Manage in XTM One** opens the **MCP Endpoint** tab of your XTM One profile, where the key and the client configuration are. Its list of authorized applications shows each client you signed in with, what it can reach, such as `OpenAEV`, and when it was last used: **End access** signs a client out at once, and it must ask for your authorization to connect again. A client that uses an API key is not listed there: delete the key instead.
 :::
 
 ## What's next

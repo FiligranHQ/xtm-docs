@@ -27,15 +27,17 @@ The configuration of :menu[CTEM > Cases] holds the settings every case follows: 
 ::screenshot{id=xtm-one-ctem-cases-configuration-response alt="The Response tab of the cases configuration for Hélène Marchetti: Case owner routing with one open case routed by the CTEM owner of its asset group and CTEM Operators as the CTEM decider, Decision routing with no fallback, and Tickets behaviors with only the Default, not configured."}
 :::
 
-**Back to Cases** returns to the list. Each tab has its own address, so a link opens the tab it names. A link to the former risk page of the organization profile opens **Validation & Risk**, and a link to its ticketing card opens **Response**.
+**Back to Cases** returns to the list. Each tab has its own address, so a link opens the tab it names. A link to the former risk page of the organization profile opens **Validation & Risk**, and a link to its ticketing card opens **Response**. A link to the former accepted risks card, on this configuration or on that risk page, opens the **Accepted risks** page of the cases.
 
 ## What each tab holds
 
 The configuration of the cases spreads over three tabs:
 
 - **Exposure policy** holds the owned domains, the outside lens, and the prioritization, intelligence and evidence health policies. See [Business and exposure policy](/xtm-one/use/ctem-inventory/#business-and-exposure-policy) and [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
-- **Validation & Risk** holds the validation sample groups, the accepted risks, the risk appetite and costs, and the reference exchange rates. See [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated), [Accept a risk until a date](/xtm-one/administer/organization-profile/#accept-a-risk-until-a-date) and [Set the risk appetite and costs](/xtm-one/administer/organization-profile/#set-the-risk-appetite-and-costs).
+- **Validation & Risk** holds the validation sample groups, the risk appetite and costs, and the reference exchange rates. See [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated) and [Set the risk appetite and costs](/xtm-one/administer/organization-profile/#set-the-risk-appetite-and-costs).
 - **Response** holds the routing of the cases and of their decision cards, and the ticket behavior of each team.
+
+The accepted risks have a page of their own, **Accepted risks**, beside **Configuration** on :menu[CTEM > Cases]. See [Review the accepted risks](/xtm-one/use/ctem-cases/#review-the-accepted-risks) and [Accept a risk until a date](/xtm-one/administer/organization-profile/#accept-a-risk-until-a-date).
 
 ## Choose who owns a new case
 
@@ -89,40 +91,51 @@ The **Tickets behaviors** card of the **Response** tab sets where the ticket of 
 
 XTM One routes each asset of a case to the behavior of the team that is its CTEM owner. When that team has no behavior with an integration, or a person or nobody is the CTEM owner, the asset goes to the behavior of the team that owns the case, else to the Default. A case opens one ticket per behavior, never one per asset:
 
-- Once a team has a behavior with an integration, the ticket lists its affected assets by CTEM owner, and each asset the inventory holds links to its asset page. Over 50 assets, it attaches them as a CSV file. On GitHub, the CSV goes in a comment of the issue, cut to the size of a comment.
+- Once a team has a behavior with an integration, the ticket lists its affected assets by CTEM owner, and each asset the inventory holds links to its asset page. It lists the devices the case counts, each once: the former names of one computer make one entry, and two devices that share a name make two. Each device takes the CTEM owner of its inventory asset, never of another asset of the same name. A coverage case lists only its devices still open.
+- Over 50 assets, the ticket lists the first 50, then a line such as "12 more assets, listed on the case (62 in all).", and attaches every asset as a CSV file, `affected-assets-<date>.csv`. That file holds the assets of the day the ticket opened: the current list is on the case. On GitHub, the CSV goes in a comment of the issue, "Affected assets on <date> (CSV), when this ticket was opened.", cut at the end of a row to the size of a comment. The comment then gives the number of the assets it leaves out, on the case.
+- When the devices of a case cannot be read, XTM One routes, lists, opens and moves nothing for it, and the case keeps its ticket until a later sync reads them. It never takes them for a case with no asset.
 - A case with no asset takes the behavior of the team that owns the case, else the Default.
 - The Default starts empty: its **Name** shows **Not configured** and its **Integration** reads **None: cases stay in XTM One**. Its assets open no ticket.
 
-An agent can move the ticket of a case to the behavior of another team: it opens the ticket there, and the former one gets a comment that points to the new one. XTM One cancels the former ticket only when it created it: otherwise, its owner closes it. An agent can also link to a case a ticket written outside XTM One, from its address or its key. The ticket gets a comment that names the case and, in Jira and GitHub, the labels of its behavior. Either way, the case keeps that ticket with that team, and the routing never moves it back. A ticket an agent records on a case by its key joins, at the next sync, the behavior of the case that uses its integration, and stays there too.
+An agent can move the ticket of a case to the behavior of another team: it opens the ticket there, and the former one gets a comment that points to the new one. XTM One cancels the former ticket only when it created it: otherwise, its owner closes it. An agent can also link to a case a ticket written outside XTM One, from its address or its key. The ticket gets a comment that names the case and gives its XTM One reference and, in Jira and GitHub, the label `xtm-ctem` and the labels of its behavior. Either way, the case keeps that ticket with that team, and the routing never moves it back. A ticket an agent records on a case by its key joins, at the next sync, the behavior of the case that uses its integration, and stays there too.
 
 When an agent records a ticket by its key on a case that already has a live ticket, the case keeps following the former one. XTM One reads its status at each sync and writes nothing to it. The **History** of the case records each change of its status. Once the former ticket is done, it asks for the re-test of the assets it covers. When its owner closes it without the work done, it leaves the case. The former ticket leaves the case at once only when it is cancelled, closed by its owner, detached or no longer found, or when the agent asks to replace it. A person who links another ticket from the page of the case replaces the former one.
 
 The ticket takes the title of its case, and the severity goes to its priority. Its text reads the same in GitHub, as Markdown, in Jira, as formatted text, and in ServiceNow, as plain text:
 
 - A first line gives the severity, the due date when the ticket has one, and the trigger of the case, in words.
-- The sections "Why", "Steps", "Affected assets", "Done when" and "Links" follow. "Steps" gives the fix, the conditions your organization sets before applying it, and the remediation steps approved at the Mobilize gate: the steps every option shares, then those of the option the person picked. The ticket keeps the steps it was written with, so a later rewrite of its text never swaps in other ones. "Done when" reads "The fix is applied on every affected asset; XTM One re-tests it and closes the case."
+- The sections "Why", "Steps", "Affected assets", "Done when" and "Links" follow.
+- When a person approved remediation steps at the Mobilize gate, they are the only instruction of the ticket. "Steps" gives the version to reach as "Target version", when the case has one, the conditions your organization sets before applying the fix, then "Remediation steps (approved at Mobilize)": the steps every option shares, then those of the option the person picked. "Done when" reads "The approved steps are done; XTM One then checks the case again." Steps that do not fit end with "The remaining steps are on the case.", and a text with no room for one step reads "The approved steps are on the case." instead.
+- Steps that an agent gives and no person approved go under "Remediation steps", and "Done when" reads "The steps are done; XTM One then checks the case again."
+- Without steps, "Steps" gives the fix and the conditions before applying it, and "Done when" reads "The fix is applied on every affected asset; XTM One re-tests it and closes the case."
+- The ticket keeps the steps it was written with, so a later rewrite of its text never swaps in other ones.
 - "Links" holds "Open the case in XTM One". This link and the links to the assets start with the `FRONTEND_URL` of the deployment: see [Public URL and reverse proxy](/deploy/configure/xtm-one/#public-url-and-reverse-proxy).
-- The last line gives the XTM One reference, the correlation the sync finds the ticket by.
+- The last line gives the XTM One reference of the case: XTM One finds the ticket by it.
 
-XTM One writes the text, the title, the fields and the status of a ticket only when it created that ticket. The sync record of the case says so, else the ticket proves it: it carries both the line of the XTM One reference and a correlation that starts with `xtm-ctem-`. That correlation is a label in Jira and GitHub, and the correlation ID in ServiceNow. Any other ticket belongs to a person, such as a ticket linked from its address or its key. XTM One still reads its status at each sync, but only comments on it, once for each change:
+In Jira and GitHub, every ticket the sync follows carries the label `xtm-ctem`, with the labels of its behavior. XTM One searches the tickets of that label for the reference their text ends with, and ServiceNow for the correlation ID that holds the reference. The labels of one case that former versions wrote, which start with `xtm-ctem-`, are taken off the tickets, open or closed, a few at each sync, while no other version of XTM One runs on the platform. Only the exact labels XTM One gave go, and a ticket a case follows gets `xtm-ctem` when it lacks it. Nothing is said on the ticket. On GitHub, a label of a case that no other issue carries is deleted from the repository.
+
+XTM One writes the text, the title, the fields and the status of a ticket only when it created that ticket. The sync record of the case says so, from what the sync did. For a record older than that, the ticket proves it: it carries both the line of the XTM One reference and a correlation that starts with `xtm-ctem-`, a label in Jira and GitHub, or the correlation ID in ServiceNow. Any other ticket belongs to a person, such as a ticket linked from its address or its key. XTM One still reads its status at each sync, but only comments on it, once for each change:
 
 - When its case closes, a comment says so, and that the text, the fields and the status of the ticket are left to its owner.
 - When its case opens again, or a re-test fails after the ticket is done, a comment gives the reason. The ticket keeps its status.
 - When an agent brings new approved steps, one comment gives them, with the affected assets routed to the team of the ticket. A long list ends with the number of the other assets, listed on the case, and no CSV file is attached.
 
-An open ticket that XTM One created in the former layout is rewritten once in this one at its next sync. When an agent brings new approved steps, XTM One rewrites the "Steps" of an open ticket it created, in Jira, ServiceNow and GitHub. On a shared ticket, it rewrites the section of that case alone. XTM One never replaces the words of a person, so it keeps the text of a ticket it created as it is when:
+An open ticket that XTM One created follows its open case: its text, title, priority, due date and mapped Jira fields change with the case at the next syncs. A field or a title a person set stays as they set it. In a text a person edited, XTM One replaces on a ticket of one case only the parts still as it wrote them: the severity and due date line, the title under "Why" and the affected assets. An open ticket that XTM One created in the former layout is rewritten once in this one at its next sync. When an agent brings new approved steps, XTM One rewrites the "Steps" of an open ticket it created, in Jira, ServiceNow and GitHub. On a shared ticket, it rewrites the section of that case alone. XTM One never replaces the words of a person, so it keeps the text of a ticket it created as it is when:
 
-- A person edited the text since XTM One last wrote it.
-- The new text would drop lines or steps the ticket holds.
-- The ticketing system cannot return the text.
+- It was edited by hand since XTM One wrote it.
+- It holds lines or steps the new text would drop.
+- The description of this ticketing system cannot be read.
+- Its fix, its version or its steps are not the ones of the case.
+- It lists steps nobody approved.
 
-One comment then says why, names the case and gives its steps. A ticket that is no longer open gets no steps. When the ticketing system refuses them, the case shows **Sync error**, and the next sync hands them over again.
+One comment then says "XTM One left the description of this ticket as it is:" with the reason, names the case and gives its steps. While the text of a ticket no longer says what its case says, the ticket of the case page shows **Description outdated**, with the reason: a text XTM One does not replace, an update left to an upcoming sync, a text the ticketing system refused, or a case that lists no affected asset now, whose assets stay on the ticket as they are. A ticket that is no longer open gets no steps. When the ticketing system refuses them, the case shows **Sync error**, and the next sync hands them over again.
 
 Several open cases can follow one ticket, when a person relinks them to the same key or an agent records the same ticket on each. XTM One then writes one text for all of them, whichever case syncs it:
 
 - The title is the title of the oldest case, followed by "(and 2 more CTEM cases)" for three cases.
 - The text opens with "This ticket covers 3 XTM One CTEM cases, one section each. Each case closes on its own re-test; closing this ticket reaches every case below." Each case then has its own section, "Case:" and its title linked to its page, with its own "Why", "Steps", "Done when" and "Links". The "Steps" of each case list its approved steps, in the room the cases share. Its conditions before the fix and its affected assets stay on the page of each case.
-- The priority, the due date and the Jira fields are those of the most severe case. The labels add the correlation key of every case.
+- The priority, the due date, the Jira fields and the labels are those of the most severe case.
+- Past the description limit of the ticketing system, whole sections go, the last first. Their headings stay with the link to their case, and the line "The sections left out are on the page of each case." says so. A cut title always keeps its "(and 2 more CTEM cases)".
 
 XTM One reads a shared ticket once per sync cycle and writes that read to every open case that follows it. A read that fails shows on each of these cases.
 

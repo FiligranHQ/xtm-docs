@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-28
 edition: ee
 ee_adds: "Your agents follow your own written procedure for each kind of task, and load it only when a task calls for it."
 migrated_from:
@@ -45,6 +45,8 @@ A platform engineer can cap how much one load returns and how many skills one ru
 :::
 
 ::screenshot{id=xtm-one-build-skills-catalog alt="The Instructions tab of the skill write-a-sigma-rule: its frontmatter with the name and the description agents choose it by, above the four steps of the procedure, with Edit to change the SKILL.md content."}
+
+A **Skill URL** must lead to a public address. XTM One refuses one whose host resolves to a private, loopback or link-local address, with "Skill URL must not point to private or internal addresses." A redirect from it may still reach a site of your network, unless the deployment sets `USER_URLS_PUBLIC_ONLY` to `true`: every connection, each redirect included, then reaches public addresses only. A cloud metadata address is refused whatever the setting, a redirect included, with "This URL is not allowed: the platform does not connect to that address." An automatic refresh refused this way keeps the skill's last content and tries again an hour later. See [Restrict URLs, flows and password resets in XTM One](/deploy/operate/harden/#restrict-urls-flows-and-password-resets-in-xtm-one).
 
 To bring several skills at once, **Import Package** on the list takes a `.zip`. XTM One reads it first and shows the skills it found, the files it ignored and why, and a switch per skill. For a skill whose name you already have, choose **Skip** (the default), **Replace** or **Import as new**. **Replace** keeps your skill's history in **Versioning** and adds the imported content as one new version; a skill the import creates starts with the history the package carries, which a package from **Export** includes. Each skill is imported on its own, so one that fails does not undo the others. **Import Package** also takes a single `SKILL.md` (or another `.md`, `.markdown` or `.txt` file): it is imported at once, without this review, and refused when a skill of that name is already visible to you, yours, shared with you or company-managed (any skill, for an administrator).
 

@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [executive, soc-manager, cti-lead]
 owner: docs-xtm-one
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-28
 migrated_from:
   - xtm-one:/usage/home-dashboard/
 ---
@@ -39,9 +39,17 @@ The command center reads CTEM data: it shows to administrators and to the member
 
 An XTM One administrator gets **Set up the CTEM loop** next to **Start chatting** while no CTEM work runs: neither the CTEM loop fleet nor a fleet the page shows has an automation on. The Community Edition leaves it out, since the same place offers **Start free trial** and **Activate License**; the setup stays on the page of the CTEM loop fleet. It opens the guided setup, from the organization profile to the first case: see [Set up the CTEM loop](/xtm-one/build/fleets/#set-up-the-ctem-loop). Its cross hides it from the command center for good, on every device; the setup stays on the page of the CTEM loop fleet.
 
-An administrator also reads whether the organization context is complete. **Set up your organization context** says the analysis and its qualitative score need it: primary assets, software, sector and risk priorities. **Your organization context is incomplete** names the missing fields. **Set up organization context** or **Complete organization context** opens :menu[Administration > Settings > Organization]. The cross of the notice hides it, on every device, until another field goes missing.
+An administrator also reads what the scores in your organization context still lack. The notice asks only for a field that is empty and would change a score: a stage that reads it has a measured score, and the module it comes from is connected. With one field missing, the notice is that field, with what it changes and its link:
 
-A stage page and the full briefing tell every reader the same: **No organization context**, or **Organization context incomplete** with the missing fields, since the analysis is less sharp without them. There, only an administrator gets the button and the cross, and closing the notice on either page or on the dashboard closes it on all of them.
+| Notice | What it changes | Link |
+| --- | --- | --- |
+| **Your inventory has no software yet** | Known-exploited vulnerabilities are not matched to what you run, and the scores in your context are lower | **Add software**, or **Connect an inventory source** while no source fills the inventory |
+| **No primary asset is declared yet** | The scores cannot reflect what matters most to your business | **Add primary assets** |
+| **Your sector is not set** | **Scoping** and **Discovery** are scored without your industry | **Set your sector** |
+| **Your regions of operation are not set** | **Scoping** and **Discovery** are scored without the countries where you operate | **Set your regions** |
+| **No priority intelligence requirement is followed** | **Discovery** and **Prioritization** are scored without the threats you want to follow. Asked only while OpenCTI is connected | **Choose requirements** |
+
+With several fields missing, the notice reads **Tailor the scores to your organization**, and lists one line per field with its link. The same notice shows on the page of a stage, for the fields that stage reads, and on the full briefing. Other users never see it. **Dismiss until something else is missing** closes it on every page and every device: it comes back only when a field it did not ask for goes missing.
 
 ### When AI cannot run
 
@@ -90,7 +98,7 @@ When some widgets keep a period of their own, a chip says how many: hover it to 
 - a trend line over 30 days, and a dot when a recommended action for the stage waits;
 - the open cases of the stage, and how many wait for a person, such as "3 open cases, 1 waiting": click the line to open them.
 
-Hover a column to read every figure. A stage with no connected module gives a link such as **Connect OpenCTI**, or says **No data**. A stage with too little data says **Not enough data to score**. A stage measured without an organization context offers **Add organization context**. A spinner shows while the posture or the stage's assessment is computed again. **Export CSV** downloads the posture, the stages and their figures as a CSV file, once the posture is computed from a connected instance. When the known-exploited count of your software is computed, the file also gives **Known-exploited in your software** and the products affected.
+Hover a column to read every figure. A stage with no connected module gives a link such as **Connect OpenCTI**, or says **No data**. A stage with too little data says **Not enough data to score**. A stage measured without an organization context reads "No organization context" in place of its score in your context. A spinner shows while the posture or the stage's assessment is computed again. **Export CSV** downloads the posture, the stages and their figures as a CSV file, once the posture is computed from a connected instance. When the known-exploited count of your software is computed, the file also gives **Known-exploited in your software** and the products affected.
 
 Click a column to open the stage's page. Its header gives the **Stage score** and the score in your **Organization** context, with **Back to Command Center**. **History** draws the scores over **30 days** or **90 days**. The **AI assessment** is the stage analyst agent's reading of the stage. When AI can run, it is written again on your visit once it is more than 7 days old, marked **Out of date** meanwhile. Opening the dashboard does the same for every covered stage. **Refresh** writes it now, and **Follow up in chat** continues it in a conversation. The stage analysts are members of the CTEM loop fleet: while that fleet is paused, or the stage's analyst agent is turned off, the assessment is not written again, and the one on screen stays.
 
@@ -110,7 +118,7 @@ A refresh of the stage assessment can fail on your access to a module: OpenCTI o
 
 A stage card added with **Add a widget** says the same in a shorter line, such as "Last refresh failed: sign in to OpenAEV once, then regenerate."
 
-The last column, **Governance & Risk**, sets your exposure posture against its target. It gives the two scores of the posture, measured and in your organization context, their change, and the posture target of the organization profile, or "No posture target yet". Once an OpenCRQ instance is registered, **Open in OpenCRQ** opens it, for the risk priced in money. While the posture has a measured score but none in your organization context, the column offers **Add organization context** instead. Click the column to open the **Governance & Risk** page: see [Follow your exposure posture against its target](/xtm-one/use/governance/). The **Governance & Risk** card that **Add a widget** offers on its own gives **Open Governance & Risk**, and **Open in OpenCRQ**, or **Connect OpenCRQ** while no OpenCRQ instance is registered.
+The last column, **Governance & Risk**, sets your exposure posture against its target. It gives the two scores of the posture, measured and in your organization context, their change, and the posture target of the organization profile, or "No posture target yet". Once an OpenCRQ instance is registered, **Open in OpenCRQ** opens it, for the risk priced in money. While the posture has a measured score but none in your organization context, the column reads "No organization context" instead. Click the column to open the **Governance & Risk** page: see [Follow your exposure posture against its target](/xtm-one/use/governance/). The **Governance & Risk** card that **Add a widget** offers on its own gives **Open Governance & Risk**, and **Open in OpenCRQ**, or **Connect OpenCRQ** while no OpenCRQ instance is registered.
 
 ## Read your briefing :ee[]
 
@@ -133,7 +141,7 @@ The briefing's figures are yours, read with your own accounts in OpenCTI and Ope
 - A case it cites is then read again, or its figures read "as of 58 hours ago". A partial count reads as a minimum.
 - XTM One never hands the analyst a view of the cases older than an hour: past that, it waits a moment for a new view, else gives a partial count that leaves out the cases it could not judge.
 
-While the organization profile was never saved, your briefing says **This briefing is generic**: the analyst cannot rank findings by your sector, regions, primary assets or software. An administrator gets **Set up organization context**, then generates the briefing again; anyone else reads that an administrator can set it up. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
+While the organization profile was never saved, your briefing says **This briefing is generic**: "No organization context is set, so the analyst cannot rank findings by your sector, regions, primary assets or software." An administrator fills the fields the notice of the dashboard names, then generates the briefing again. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
 
 ## Act on what comes first
 
@@ -152,7 +160,7 @@ When the **Software** tab of :menu[CTEM > Inventory] lists software, the known-e
 
 **Ask AI**, on the rows of what the connected modules found and on the setup rows, opens the chat with the row in the composer. The message gives the row's title, why it is there, its stage, and asks the agent for step-by-step guidance. Read it, then send it yourself. **Ask AI** is not offered when AI cannot run.
 
-While none of these rows is tailored to the organization profile, **These actions are generic** says they come from module-wide figures. An administrator gets **Set up organization context**, or **Review organization context** once a profile exists. It opens :menu[Administration > Settings > Organization] in edit mode. Anyone else reads that an administrator can set it up.
+While none of these rows is tailored to the organization profile, **These actions are generic** says "They come from module-wide figures, not from your organization context." The notice above the dashboard tells an administrator which field to fill.
 
 ## Follow the funnel and the cases
 
@@ -191,7 +199,7 @@ On the stage, the "i" next to a layer with no count says why, such as "OpenCTI d
 
 The widget ends with the open cases, then **In a case**: the vulnerabilities an open case carries, and how many cases were resolved in the last 30 days. Both open the list of cases. **Open Prioritization** opens the stage. Without OpenCTI, the widget shows a sample.
 
-**Cases** counts the cases you can see, one row per status, the **Open cases** then the **Closed cases**, each with its count and a thin bar of its share of every case. Click a status to open the list of cases on it; **Open Cases** opens them all. To work on them, see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/). Under the rows, a link opens the case that waits longest for a decision, such as "Waiting for a decision: 3, oldest 2 d". Two more links count the overdue cases and the accepted risks that expire within 14 days, each opening the list on them. With no case yet, every status reads 0: the **Exposure funnel** says how signals come in.
+**Cases** counts the cases you can see, one row per status, the **Open cases** then the **Closed cases**, each with its count and a thin bar of its share of every case. Click a status to open the list of cases on it; **Open Cases** opens them all. To work on them, see [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/). Under the rows, a link opens the case that waits longest for a decision, such as "Waiting for a decision: 3, oldest 2 d". Two more links count the overdue cases and the accepted risks that expire within 14 days, each opening the list on them. A case is overdue past the earlier of its running service level agreement (SLA) and the due date chosen for it. The provisional SLA of a case not yet proven never makes it overdue. With no case yet, every status reads 0: the **Exposure funnel** says how signals come in.
 
 ## Read the coverage and the stats
 
@@ -203,7 +211,7 @@ The widget ends with the open cases, then **In a case**: the vulnerabilities an 
 | **Change over the period** | One bar per stage, green when its score went up and red when it went down, with the change at its end |
 | **Findings** | The three headline figures of the vertical, each with its trend over 30 days. For **Cyber**: **Known-exploited** (actively exploited vulnerabilities, KEV), **Detection coverage** (the share of ATT&CK techniques with a detection) and **Validation success** (prevention and detection in OpenAEV). **Known-exploited** counts those of your software when :menu[CTEM > Inventory] lists some. A large figure is rounded, such as 1.3K: hover it for the exact one. Click a figure to open the page of its stage |
 
-In **Cyber**, while **Known-exploited** is not tailored to your software, **These figures are module-wide** says it counts every such vulnerability in OpenCTI. An administrator gets the same button as in **Act now**; anyone else reads that an administrator can set it up.
+In **Cyber**, while **Known-exploited** is not tailored to your software, **These figures are module-wide** says it counts every such vulnerability in OpenCTI. **Your inventory has no software yet**, in the notice above the dashboard, tells an administrator how to tailor it.
 
 ## See what was done for you
 

@@ -1,6 +1,6 @@
 ---
 title: Set up your profile and API keys
-description: Set your XTM One profile and two-factor authentication, check your recent sign-ins, choose the agent that answers you, review what agents remember, and create API keys and your MCP endpoint.
+description: Set your XTM One profile and two-factor authentication, check recent sign-ins, choose the agent that answers you, review what agents remember, create API keys and manage AI clients' access.
 doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, developer, ai-builder]
@@ -37,7 +37,7 @@ The **Profile** tab holds your name, title, email, time zone, theme, language an
 ::screenshot{id=xtm-one-profile-two-factor alt="The Two-factor area of the Profile tab: Not enabled, with the Set up button that starts it."}
 :::
 
-From then on, signing in asks for the code after your password, or after your identity provider: the second factor applies even when your company's provider does not enforce one. **Use a recovery code**, on the code screen, signs you in without your phone. **Recovery codes**, then **Generate new codes**, replaces your recovery codes. **Disable**, then **Disable two-factor**, asks for a current code (or a recovery code), plus your password when you have a local account; with single sign-on, the code alone. If you lose both your phone and your codes, ask an administrator to reset your enrollment.
+From then on, signing in asks for the code after your password, or after your identity provider: the second factor applies even when your company's provider does not enforce one. One code screen completes one sign-in, checks five codes at most and stays valid five minutes: past them, it reads **Your verification session has expired. Please sign in again.**, and **Back to sign in** starts over. **Use a recovery code**, on the code screen, signs you in without your phone. **Recovery codes**, then **Generate new codes**, replaces your recovery codes. **Disable**, then **Disable two-factor**, asks for a current code (or a recovery code), plus your password when you have a local account; with single sign-on, the code alone. If you lose both your phone and your codes, ask an administrator to reset your enrollment.
 
 ### Check your recent sign-ins :ee[]
 
@@ -100,7 +100,7 @@ In May 2026, Sophie Laurent opts the **Velvet Harbor watcher** in to Platform He
 
 The **Quotas** tab shows your agentic executions against your limit for the period, and where the limit comes from: a rule for you, a rule of your group, or the platform default. When your limit is the platform's shared pool, the gauge shows the whole platform's usage, including requests with no account behind them.
 
-Your quota also pays for the agents you own and shared: when a colleague chats with one of them, or a run of it works for them, the run counts against your quota, not theirs. An agent the company publishes is the exception: the person who uses it pays. How much one run may spend is a separate limit: see [Set what one agent run may spend](/xtm-one/use/run-budgets/).
+Your quota also pays for the agents you own: when a colleague chats with one of them, or a run of it works for them, the run counts against your quota, not theirs, and its cost counts for you too. This holds for an agent the company publishes as well, whatever starts it: the chat, an assignment, a messaging app or a widget. An administrator can charge an agent, or the fleet it belongs to, to another person, who then pays in your place. The built-in agents count for the person who uses them, unless an administrator charges them to someone. When the quota an agent is charged to is spent, the people who use it read that this quota is spent and are asked to contact the agent's owner or an administrator. How much one run may spend is a separate limit: see [Set what one agent run may spend](/xtm-one/use/run-budgets/).
 
 ## Create an API key
 
@@ -129,9 +129,30 @@ The **MCP Endpoint** tab connects an external MCP client, such as Cursor or Clau
 - **Platform MCP Servers** gives the MCP server of each connected OpenCTI, OpenAEV or OpenCRQ platform, with its address, status and client configuration. A platform not registered yet shows **Not connected**. While the Platform Tools MCP Server is off, this card holds **Install in your client**, as soon as one platform is connected.
 - **Platform Tools MCP Server**, when an administrator enabled it, exposes XTM One's own tools (agents, assignments, runs, traces, knowledge bases) to read and fix an agent from your client. Its **Install in your client** block downloads a package that installs one live server in **Claude Code**, **Claude Desktop** or an **Agent Plugins** client.
 
-The client authenticates with one of your API keys. See [Use XTM One's own MCP servers from other clients](/xtm-one/build/platform-mcp-servers/).
+The client authenticates with one of your API keys, or opens an XTM One page in your browser where you sign in and authorize it. See [Use XTM One's own MCP servers from other clients](/xtm-one/build/platform-mcp-servers/).
 
 XTM One's MCP endpoints speak version `2026-07-28` of the Model Context Protocol (MCP), where every request names its version and no handshake comes first. They also speak `2025-11-25`, `2025-06-18` and `2025-03-26`, which a client opens with the `initialize` handshake. A request that names no version is read as `2025-03-26`. The versions and answers are in the [MCP servers reference](/develop/apis/mcp/).
+
+### End an application's access
+
+The **Authorized applications** card, on the **MCP Endpoint** tab, lists the applications you authorized by signing in, such as Claude Desktop, so that you can end the access of one you no longer use or do not recognize. An application that uses one of your API keys is not listed: delete its key instead. Each line gives:
+
+- **Application**: the name the application gives itself and, under it, **Published by** followed by the site that publishes its description, or **Registered itself, not verified** when nothing vouches for that name.
+- **Can reach**: the MCP servers that accept its access. **Your agents** is `/mcp/user`, **Shared agents** `/mcp/global` and **Platform tools** `/mcp/xtm`; OpenCTI, OpenAEV and OpenCRQ keep their names. **Everything offered over MCP**: the application named no server when it asked for access. **An unknown address**: it named an address XTM One does not serve.
+- **Authorization sent to**: the address that received your authorization. `localhost` is an application on the computer you signed in from.
+- **Authorized** and **Last used**: when you authorized it, and when it last used its access. The last used comes first.
+
+An application that does not renew its access for 30 days leaves the list, and so does one whose registration an administrator removed. One you authorized before the list existed appears the next time it renews its access.
+
+:::steps
+1. On the **MCP Endpoint** tab, find the application in **Authorized applications**. **Search applications** finds it by name, site or address; the **Can reach** filter keeps the applications that reach one server.
+2. Click **End access** on its line. The **End this access** dialog warns that the application is signed out at once and must ask for your authorization to connect again.
+3. Confirm with **End access**. The message **Access ended** appears.
+:::
+
+From then on, XTM One refuses every token the application holds for you. Your other applications, your sessions and your API keys keep working, and so does the same application for your colleagues. To use it again, connect it again: it asks for your authorization. **This access had already ended** means it no longer had one. An administrator who impersonates you cannot end an access. Each ended access is recorded in the [audit logs](/xtm-one/administer/audit-logs/), as a **Revoke** on your account. Signing out of XTM One ends none of these accesses.
+
+Administrators can end some of them without you, with the MCP client options of **Security options**, in :menu[Administration > Settings], tab **Access and security**: on a password change, 90 days after you authorized an application that registered itself, or when the application named no server. An application whose description a site publishes always asks for your authorization again 90 days after you gave it. See [Access and security](/xtm-one/administer/settings/#access-and-security).
 
 ## Stop your agents at once
 

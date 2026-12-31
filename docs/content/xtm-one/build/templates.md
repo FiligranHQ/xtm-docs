@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-28
 edition: ee
 ee_adds: "The decks and reports your agents make carry your colors, typefaces and logos."
 migrated_from:
@@ -25,7 +25,7 @@ A template is the design the presentations and reports of your agents wear: a pa
 ## How decks use a template
 
 - **A deck stays linked to its template.** The palette, fonts and logos are read from the template every time the deck is drawn, so editing the template restyles every deck wearing it at once. The slides, their text and the images uploaded to the deck belong to the deck: deleting a template leaves its decks intact, in the plain look.
-- **You choose it.** **New presentation** asks which template a deck starts in and which of its themes to use. In a chat, when you can see several templates, an agent asked for a presentation without a template named lists yours and asks which one before creating anything; name it in the request and it does not ask.
+- **You choose it.** **New presentation** asks which template a deck starts in and which of its themes to use. In a chat, when you can see several templates, an agent asked for a presentation without a template named lists yours and asks which one before creating anything. Name one in the request and it does not ask. Ask for a deck without a template, in your own words and language, and the agent creates it in the plain look without asking.
 - **Automations use the default.** An assignment, or a chat where the agent cannot ask, uses the platform's default presentation template: the built-in **XTM One Brand Deck** (the **Filigran Brand Deck** on a platform started with `PLATFORM_MODE=copilot`), unless an administrator chose another company template.
 - **Only the design travels.** A template restyles a deck through its palette, fonts, logos and footer pattern; it can never inject styling or scripts into the pages that render it.
 

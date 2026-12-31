@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [soc-manager, soc-analyst, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-28
 ---
 
 A signal is a change in your exposure: a new vulnerability on a software you run, a leaked credential, a host newly seen from the internet. The **Signals** page lists every signal your sources recorded, where it came from, and what the CTEM loop decided for it. You see which signals opened a case, which wait and why, and you triage the ones the loop set aside. Administrators add the integrations XTM One reads findings from, route them to the signal types they feed, and push their findings to the other modules of the XTM platform.
@@ -48,11 +48,11 @@ Above the table, the state filter gives each state with its count:
 
 | State | Meaning |
 | --- | --- |
-| **New** | The loop has not decided yet: the reason reads "Waiting for reconcile". A signal also stays there while OpenCTI does not answer the read it needs |
+| **New** | The loop has not decided yet: the reason reads "Waiting for reconcile". A signal also stays there while OpenCTI does not answer the read it needs. An asset OpenAEV listed waits there as **Waiting for a port scan**, until a port scan answers on it. A signal waits there too when several assets of your inventory carry the name it gives, and it does not say if it is the one linked to a primary asset |
 | **Confirmed** | The signal passed the scope gate and waits to open its case, for example while case opening is off |
 | **Unmatched** | The signal names nothing your inventory holds: "Not in your inventory". Or no running version is proven: it matched a software by name only, or an agent recorded it on hosts without their version: "Version not verified". Or it waits for a case to join, and its state reads **Waiting for a case**. It hits a threat hunted for a priority intelligence requirement (PIR) that has no open case yet. Or none of its assets runs the product of the open upgrade case of its fix |
-| **Discarded** | Someone dismissed it, its source or other signals contradicted it, its account is disabled, or the policy excludes it. Also a vulnerability whose assets all run the product at or above its fix, a host no source of your inventory saw within the stale threshold, and an alert on a temporary private fork GitHub opens for a security advisory |
-| **Watchlist** | The policy holds the signal: below a threshold such as the scope minimum or a CVSS minimum, an accepted risk, a third party none of your primary assets depends on, a missing score the policy holds, no internet exposure where the policy requires it, no risk scenario, or an unknown criticality. Also a mitigation regression of an OpenAEV scenario whose targets are not in your inventory, a device a person accepted as a risk for the same CVE or fix, and a signal seen again with nothing new since its case was resolved: a host a passive lookup still lists, or a case closed as not relevant to your organization or by a person's decision |
+| **Discarded** | Someone dismissed it, its source or other signals contradicted it, its account is disabled, or the policy excludes it. Also a vulnerability whose assets all run the product at or above its fix, a host no source of your inventory saw within the stale threshold, an asset OpenAEV listed on which a port scan found no port open, and an alert on a temporary private fork GitHub opens for a security advisory |
+| **Watchlist** | The policy holds the signal: below a threshold such as the scope minimum or a CVSS minimum, an accepted risk, a third party none of your primary assets depends on, a missing score the policy holds, no internet exposure where the policy requires it, no risk scenario, or an unknown criticality. Also a mitigation regression of an OpenAEV scenario whose targets are not in your inventory, a device a person accepted as a risk for the same CVE or fix, and a signal seen again with nothing new since its case was resolved: a host a passive lookup still lists, or the devices of a case closed as not relevant to your organization or by a person's decision |
 | **Case opened** | The signal opened or joined a case that is still open |
 | **Case closed** | The signal opened or joined a case that is now closed: its **Case** reads "Case closed" |
 
@@ -88,11 +88,11 @@ The evaluation records no signal on a host a person retired, with a lifecycle ta
 
 Click a row to open **Loop trace**, the path of the signal through the loop. Its address ends with `?signal=` and the signal's identifier, so you can share it. The panel gives:
 
-- **Initial event**: the signal type and its lens, the subject, the state with its reason, the **CVSS**, **EPSS**, **Criticality** and **Confidence**, how many times it was **Seen**, and the evidence of its source. A **Blind spot or coverage gap** signal on a device whose EDR sensor checks in but sends no activity, such as a Defender sensor without data, adds **Sensor coverage** and the **Last check-in**.
+- **Initial event**: the signal type and its lens, the subject, the state with its reason, the **CVSS**, **EPSS**, **Criticality** and **Confidence**, how many times it was **Seen**, and the evidence of its source. A **Blind spot or coverage gap** signal on a device whose EDR sensor checks in but sends no activity, such as a Defender sensor without data, adds **Sensor coverage** and the **Last check-in**. An asset OpenAEV listed adds **Port scans read**.
 - **Loop progress**: each gate with its **Decision**, its **Reason** and its **Next step**, such as "Becomes a case if criticality rises to High". A signal with a case offers **Open case**, and the stages after **Case opened** follow the case: each stage it passed with its time, **Skipped** for a stage the case skipped, and **Waiting** for the stage it is at. The last stage says how a closed case closed. A signal that joined an older case reads **Joined the case** at its own time, with "Case opened" and the date of the case. The stages the case finished before the join read "Case step, before this signal", dimmed. A signal that waits for a case reads **Parked** at **Case opened**, with its **Decision**, its **Reason** and its **Next step**.
 - **Policy funnel**: each rule of the policy the signal passed or failed, such as **Vulnerability severity minimum**, **Development dependency** or **OpenAEV finding type**. A rule the loop could not check reads **Not checked**. The last line gives the result of the scope gate, such as "Scope gate: In scope" for a signal that waits for a case.
 - **Scope and criticality**: the **Matched assets**, the **Criticality** and the **Scope threshold**, with the risk scenarios read.
-- **Primary assets reached**: the primary assets the signal touches.
+- **Primary assets reached**: the primary assets the signal touches. When several assets of your inventory carry the name the signal gives, and only one of them is linked to a primary asset, it reads "None counted: several assets share this name". The signal waits in **New**, and is "Decided again once your inventory or a new sighting tells these assets apart".
 
 On a case page, a signal under **Opened by** opens the same panel, with **Open in Signals**. See [how cases are built](/xtm-one/use/ctem-cases/#how-cases-are-built).
 
@@ -108,6 +108,15 @@ An Aikido webhook can name an issue by its identifier alone, and its repository 
 
 An OpenAEV signal about a new asset, on **Attack-surface drift**, is matched to your inventory by the asset's name, its hostname, its MAC addresses and its external reference in OpenAEV. Its IP addresses are never used: an address is shared and reused. An asset matched by its MAC address or its external reference is in your inventory, whatever its name. When an inventory sync brings in the assets of a source, the signals of that source left **Unmatched** with "Not in your inventory" are decided again.
 
+An asset that OpenAEV lists says that the asset exists, not that a port answers on it. Its **Attack-surface drift** signal opens no case before a port scan of OpenAEV reads it. It stays in **New** as **Waiting for a port scan**: "Exposure not confirmed: OpenAEV listed this asset, no conclusive port scan read yet". It "Becomes a case once OpenAEV finds a port open on it". XTM One reads the port scans of the asset once they finish, and matches the asset by its OpenAEV identifier only, never by its name or address:
+
+- A port found open decides the signal again, and the open ports join its subject, such as "open on 443/tcp".
+- A scan that found a port open that OpenAEV has not named yet reads **Waiting for port name**. The signal "Becomes a case at the next read of this scan, even if the port has no name by then".
+- A scan wide enough that found no port open discards the signal, such as "Not exposed: 65.5K ports scanned over TCP, none open". XTM One still reads the asset, less often, and the signal "Becomes a case if OpenAEV finds a port open on it".
+- A host that did not respond, or a scan cut short, decides nothing.
+
+In **Loop trace**, the **Port scans read** block of **Initial event** gives each scan read with its date, such as "Port open" or "No conclusive answer: the host did not respond or was not scanned". A figure written short, such as 65.5K, gives its exact value when you point at it, and **Export CSV** writes the exact value.
+
 An inventory sync also decides again the **Watchlist** signals held for scope, and confirms 50 of them at most to open or join a case. The others stay held for the next sync. `CTEM_RECHECK_HELD_OPEN_CAP` sets that number, and 0 removes the cap: see the [configuration reference](/reference/xtm-one/configuration/).
 
 A vulnerability held on **Watchlist** for a missing score has its scores read again once it has been held for a day, since EPSS scores are published once a day. XTM One reads them in bulk from OpenCTI, the CVSS v4 score first, then v3, then v2, and asks OpenCRQ for the scores OpenCTI leaves empty. A signal now scored goes through the scope gate again, on today's policy, so a CVE that OpenCTI scores later can leave **Watchlist**. A signal still unscored stays held, and its scores are read again a day later.
@@ -119,13 +128,16 @@ A passive lookup, such as Shodan, Censys or the Google Threat Intelligence attac
 Whatever its source, a signal with nothing new opens no case either on the CVE or fix of a case closed as not relevant or by decision. It goes to **Watchlist**:
 
 - "Seen again with nothing new since its case was closed as not relevant to your organization", when the relevance of its threat stayed below the **Threat relevance minimum** of the [prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
-- "Seen again with nothing new since a person closed its case by decision", for a device or a subject the case already holds.
+- "Seen again on the same devices with nothing new since its case was closed as not relevant to your organization", when a fact nobody read yet could still raise that relevance. The close then holds only the devices its case covered.
+- "Seen again with nothing new since its cases were closed as not relevant to your organization", for a signal whose CVEs several such cases hold.
+- "Seen again on the same devices with nothing new since a person closed its case by decision", for a decision about a flaw or its fix: it holds only the devices its case covered.
+- "Seen again with nothing new since a person closed its case by decision", for a decision about another subject, such as a threat, that the case already holds.
 
-Something new opens a case: the signal "Becomes a case if it is known exploited, matches a PIR, is proven exploitable, its CVSS rises by 1.0 or more, or its EPSS rises by 0.1 or more", over the highest scores of the case. A score the case never recorded counts as new, and so does, after a decision, a fixed version the case never named. The resolved case records the sighting in its history, without changing its state.
+Something new opens a case: the signal "Becomes a case if it is reported on another device, is known exploited, matches a PIR, is proven exploitable, its CVSS rises by 1.0 or more, or its EPSS rises by 0.1 or more", over the highest scores of the case. A device that no close covered gets a case of its own. A hold that compares no device leaves "is reported on another device" out of its next step. A score the case never recorded counts as new, and so does, after a decision, a fixed version the case never named. For a flaw already known exploited, the next step leaves out "is known exploited": that fact is no longer new. The resolved case records the sighting in its history, without changing its state.
 
-On a case closed as not relevant, a score rises only over the highest score of the case from the same source: two sources that rate one flaw differently bring nothing new. A score counts as new there only when the case recorded none, from any source. A signal about a device that names several CVEs is held only when each of its CVEs was closed as not relevant, by its own case or by a case whose signals name it. One CVE that no such case weighed, or that an open case works on, opens a case. Each case that holds the signal records the sighting.
+On a case closed as not relevant, a score rises only over the highest score of the case from the same source: two sources that rate one flaw differently bring nothing new. A score counts as new there only when the case recorded none, from any source. When the relevance of the threat stayed below the minimum, another device brings nothing new, unless the flaw is known exploited and an affected version is verified on that device. A signal about a device that names several CVEs is held only when each of its CVEs was closed as not relevant, by its own case or by a case whose signals name it. One CVE that no such case weighed, or that an open case works on, opens a case. Each case that holds the signal records the sighting.
 
-A device a person accepted as a risk on a case joins no other case for the same CVE or fix while the acceptance lasts. Its signal goes to **Watchlist** with the owner and the end date of the acceptance, and the accepted case records the sighting. A device of a case accepted as a whole is held the same way, unless its signal brings something new: a known exploitation, a PIR match, a proof that it is exploitable, or a CVSS or EPSS rise. A fixed version that the case never named is not new there: the risk was accepted with its fix known.
+A risk a person accepted on a case covers only the flaws and the devices accepted. While the acceptance lasts, a signal on those devices joins no other case for the same CVE or fix. It goes to **Watchlist** with the owner and the end date, such as "Accepted risk on the same devices, owned by Hélène Marchetti until Mar 31, 2027", and the accepted case records the sighting. An acceptance with no end date reads "with no end date" instead. When no device could be compared, the reason starts with "Accepted risk owned by". The signal becomes a case when the accepted risk ends, or before if it is reported on another device or brings something new: a known exploitation, a PIR match, a proof that it is exploitable, or a CVSS or EPSS rise. With no end date, it "Becomes a case if the accepted risk is ended". A fixed version that the case never named is not new there: the risk was accepted with its fix known.
 
 A delivery of a source that XTM One cannot record within its retries is kept apart, never deleted. Administrators list these deliveries with `GET /api/v1/ctem-signals/signal-inbox/dead-letters`, and record them again with `POST /api/v1/ctem-signals/signal-inbox/dead-letters/replay`, with `dry_run` set to `false` and the `ids` to replay, or none for all of them.
 
@@ -160,11 +172,11 @@ The **Overview** tab sums up the sources. Each tile opens its tab or its list:
 | **Findings, 30 days** | The open findings your sources read in the last 30 days, as the **Sources** tab counts them. Below, how many were first seen and how many of those are closed since |
 | **Destinations on** | The modules XTM One pushes findings to, and when it last pushed |
 
-A signal and a finding are not the same count. A finding is what a source read, counted once however often it reads it again. A signal is an event a trigger path recorded: a finding seen again can record a new one, and a finding no path takes records none. A CVE or a threat whose evidence names no asset, such as a vulnerability from OpenCTI, records a signal and no finding. The title of each tile explains its count on hover.
+A signal and a finding are not the same count. A finding is what a source read, counted once however often it reads it again. A signal is an event a trigger path recorded: a finding seen again can record a new one, and a finding no path takes records none. A CVE or a threat whose evidence names no asset, such as a vulnerability from OpenCTI, records a signal and no finding. So does an OpenAEV finding that is no weakness, such as a note, a passive observation or a finding on no asset. The title of each tile explains its count on hover.
 
 The chart card switches between **Signals** and **Findings**. **Signals per day by lens** stacks the signals of each of the last 30 days, in UTC, by **Inside**, **Outside** and **World**. **New findings per day by kind** stacks the findings your sources read for the first time each day, by **Vulnerabilities**, **Code flaws**, **Secrets**, **Misconfigurations** and **Exposures**. With none, it reads "No new finding in the last 30 days."
 
-**Top sources, 30 days** gives the five sources that recorded the most signals. Its own switch, on **Findings**, ranks them by the open findings they read. **Top trigger paths, 30 days** gives the five paths that recorded the most signals. **View all** opens the **Sources** tab, sorted on the same count, or the **Paths** tab.
+**Top sources, 30 days** gives the five sources that recorded the most signals. Its share is of the distinct signals: a signal two providers saw is on both rows, and counts once in the total. Its own switch, on **Findings**, ranks them by the open findings they read. **Top trigger paths, 30 days** gives the five paths that recorded the most signals. **View all** opens the **Sources** tab, sorted on the same count, or the **Paths** tab.
 
 Administrators also read **Needs action**: the sources in error, the webhooks waiting for their secret, the trigger paths with no source and the failing destinations, each with **Review**. With no source added, administrators get **Add your first source**, and the others read "No signal source added yet."
 
@@ -182,7 +194,7 @@ The **Sources** tab of **Signals configuration** lists the added sources:
 | --- | --- |
 | **Source** | The name of the integration and its provider. XTM One's own records read "XTM One" |
 | **Produces** | The kinds of finding its provider reports: **Vulnerabilities**, **Code flaws**, **Secrets**, **Exposures** or **Misconfigurations** |
-| **Signals (30 days)** | The signals it recorded on a trigger path in the last 30 days, as on the **Overview** |
+| **Signals (30 days)** | The signals it recorded on a trigger path in the last 30 days, as on the **Overview**. A signal several sources saw counts for each, so the rows can add up to more than the total |
 | **Last signal** | When it last recorded a signal, or a dash for none in 30 days |
 | **Findings (30 days)** | The open findings it read in the last 30 days, each counted once however often it is read again |
 | **Last finding** | When it last read an open finding, or a dash for none in 30 days |
@@ -197,16 +209,18 @@ To add a source:
 
 :::steps
 1. Click **Add source**, at the top of the **Sources** tab.
-2. Pick a provider that produces signals. **Connected** marks the providers with a connected integration, and each gives the number of trigger paths it can feed.
-3. Tick the integrations to add. To add one not connected yet, follow the link that connects a new integration: XTM One brings you back.
+2. Pick a provider that produces signals. Each gives the number of trigger paths it can feed. **Connected** marks a provider with a connected integration, "2 of 3 added" one whose integrations are partly added, and **All added** one whose integrations are all added. A provider that needs no integration and is already added reads **Already added**: it opens the page of its source.
+3. Tick the integrations to add. An integration already added is ticked and greyed out, with **Already added** and **Open the source**. To add one not connected yet, follow the link that connects a new integration: XTM One brings you back.
 4. Tick the trigger paths the source feeds, the suggested ones ticked already, then click **Add source**. XTM One confirms with "Source added".
 :::
+
+When every integration of the provider is added already, the dialog reads "Every GitHub integration is already added. Connect a new one to add it as a source.", with GitHub replaced by the provider. When someone added one of your integrations meanwhile, XTM One adds the others and says "1 source was already added: its paths were not changed." When the source is added but its routes could not be saved, a warning reads "The trigger paths were not set. Set them on the source page." When XTM One cannot read the sources already added, the dialog reads "The signal sources could not be read. Try again in a moment.", with **Retry**.
 
 Administrators select sources, or open the menu of a row, to **Pause**, **Resume** or **Remove** them. XTM One reads no paused source: its routes and destinations are kept for when it resumes. **Remove this source?** asks first: its routes go with it, and the signals already recorded stay.
 
 **Routing matrix**, beside **Table**, crosses the added sources with the trigger paths, lens by lens, then with the OpenCRQ, OpenCTI and OpenAEV destinations. Administrators tick a box to route a source to a path, and a dash marks a path its provider cannot feed. A destination box is ticked when the module is on and the source is not purged from it: untick it to purge the source, tick it to restore it. The others read the matrix.
 
-A finding that no trigger path and no destination used for 30 days, and that no integration reported for 30 days, is deleted, unless it sits on an asset of your inventory. `EXPOSURE_FINDINGS_UNUSED_RETENTION_DAYS` sets these days, and 0 keeps every finding: see the [configuration reference](/reference/xtm-one/configuration/). Through the API, administrators page the findings with `GET /api/v1/exposure-findings`, and every CTEM right reads those of one source with `GET /api/v1/exposure-findings/by-source`. The added sources and their routes sit under `/api/v1/ctem-signals/added-sources` and `/api/v1/ctem-signals/routes`.
+A finding that no trigger path and no destination used for 30 days, and that no integration reported for 30 days, is deleted, unless it sits on an asset of your inventory. `EXPOSURE_FINDINGS_UNUSED_RETENTION_DAYS` sets these days, and 0 keeps every finding: see the [configuration reference](/reference/xtm-one/configuration/). Through the API, administrators page the findings with `GET /api/v1/exposure-findings`, and every CTEM right reads those of one source with `GET /api/v1/exposure-findings/by-source`. The added sources and their routes sit under `/api/v1/ctem-signals/added-sources` and `/api/v1/ctem-signals/routes`. Administrators use a source on a path, or take it off, with `POST /api/v1/ctem-signals/routes/use`, its `trigger_path`, its `source_key` and `used`. In the counts of `GET /api/v1/ctem-signals/counts` by source, each row names its `providers`.
 
 ### Read the page of a source
 
@@ -216,13 +230,15 @@ Click a row of the **Sources** tab of **Signals configuration** to open the page
 - **Trigger paths it feeds**: each **Trigger path** with its **Signals (30 days)**, its **State** and its **Last signal**. Administrators click **Add paths** to route the source to more of the paths it can feed, and **Remove** on a row to stop one: the signals already recorded stay. Click a row to open the page of the path.
 - **Destinations**: the OpenCRQ, OpenCTI and OpenAEV destinations, each with its state, or **Purged** when the source is purged from it.
 - **Connection**: **Open the integration**, or **Connect** when none is connected. A webhook source gives its **Receiver URL**, when its **Secret rotated** and its **Last delivery**, with **Webhook setup, secret and test**. A source that XTM One delivers through objects in OpenCTI or OpenAEV lists them, each with its **State** and its **Run as**.
-- **Activity**: its **Signals (30 days)**, its **Last signal**, its **Findings (30 days)** and its **Last finding**, counted as on the **Sources** tab.
+- **Activity**: its **Signals (30 days)**, its **Last signal**, its **Findings (30 days)** and its **Last finding**, counted as on the **Sources** tab. A source that delivers its findings one by one, such as Aikido or OpenAEV, says how they close: "Each finding is checked at the source every hour: one fixed, ignored or deleted there closes here, one open again reopens." It gives the **Last check**, or "Last check failed:" with the error. A source with no closed state to read, such as OpenCTI, says "The findings of this source never close by themselves: it has no closed state to read."
 - **Findings reader**, for a source whose findings XTM One reads on their own schedule, whatever inventory sync is set: its **Last read**, then the **Findings read**, **Findings kept**, **Findings skipped**, **Matched on an asset**, **On no asset**, **Assets created** and **Assets removed** of that read.
 - **Findings**: the findings of the source, newest **Last seen** first.
 
 **Assets from findings**, in **Findings reader**, says what XTM One does with a finding on no asset of your inventory. **Match only**, the default, keeps and pushes the finding, without an asset. **Create in inventory** creates its asset from the identity of the finding, owned by the source. That asset leaves once no open finding of the source sits on it. Administrators change the option: "Option saved", applied at the next read.
 
 The **Findings** card gives each **Finding**, its **Software**, its **Finding state**, its **Type**, its **Trigger path**, its **Severity**, its **Asset**, named as in your inventory, its **Case** with the state of the case, and its **Last seen**. **CVE or indicator** and **First seen** are hidden by default. Type in **Search findings by title, key or asset**, filter by **Finding state**, **Type** and **Severity**, and export every finding the filters keep.
+
+A finding is one flaw on one asset, even when its source tracks it under several issues, such as one CVE in two products of a device. It is fixed only when each of its issues is. A finding its source stops listing is fixed only when its device sent data after the finding was last listed. Microsoft Defender drops the findings of a device that went silent after up to 30 days: they stay open until the device is heard from again.
 
 Click a row to open the page of the finding, at `/ctem/findings/` and its identifier, a link you can share. As for the [findings of an asset](/xtm-one/use/ctem-asset/#its-findings), it gives the finding with its state, then its software, its risk, its detection, its asset and every case its signals joined. When OpenCRQ or OpenAEV holds the same finding, an icon beside the title opens it there. A finding its source no longer reports reads "Finding not found". Every CTEM right reads it through `GET /api/v1/exposure-findings/` and the identifier of the finding.
 
@@ -272,8 +288,8 @@ The **Path settings** card of the page of a trigger path lists every source that
 
 Other users read the table, with "Only an administrator can change the sources of a trigger path." Administrators click a source, or its **Configure** icon, to open its settings in place. They say what the source does, then give its **Integrations**, the objects it owns in its platform and the **Paths** it feeds:
 
-- **Use on this path** takes the source off this path only, or puts it back: "Source taken off this path", "Source used on this path". It never asks: off here, the source still feeds the other paths.
-- A live listener runs while its integration is connected, unless it needs **Set up**, below. Some are off by default, such as **Live listener · Code scanning** of GitHub: they record nothing until you turn **Use on this path** on.
+- **Use on this path** takes the source off this path only, or puts it back: "Source taken off this path", "Source used on this path". It never asks: off here, the source still feeds the other paths. Its note names them, such as "Other paths using it: Stale or orphaned asset.", or reads "No other path uses it." A source taken off the path reads "Not used on this path: it records nothing here." When the change fails, XTM One says "The source was not changed on this path".
+- A live listener runs while its integration is connected, unless it needs **Set up**, below. Some are off by default, such as **Live listener · Code scanning** of GitHub, or its **Live listener · Secret scanning** on **Credential or secret leak**: they record nothing until you turn **Use on this path** on.
 - A scheduled pass has its **Scheduled pass on** switch. The switch is organization-wide: when the pass feeds several paths, **Turn off the scheduled pass?** asks you to confirm. A pass with no owned domain or address range has nothing to look up: **Open its settings** opens the [exposure policy](/xtm-one/use/ctem-inventory/#business-and-exposure-policy). Administrators can **Dismiss** this line.
 - A source that XTM One delivers through objects in OpenCTI or OpenAEV, such as the OpenCTI live listener or PIR playbook, needs **Set up**. Its **Provisioned** switch, one per integration, stops every path the source feeds. When it feeds several, XTM One asks you to confirm.
 - **Paths** names the paths the switch feeds. Click another one to open the page of that path, with the same source open.
@@ -288,6 +304,22 @@ To set up such a source:
 
 The objects stay until you turn the source off. To change who the source runs as, click **Change** beside **Runs as** in its settings, pick the user, then click **Save**. When the integration is not connected, **Connect** opens it.
 
+### Read the findings of NodeZero, Picus and AttackIQ
+
+Horizon3 NodeZero, Picus Security and AttackIQ test your defenses, and their findings can feed the loop. Their sources are an **Asset sync**, off by default. Add the integration as a source, then turn **Use on this path** on for each path you want. XTM One then reads each connected integration every 6 hours, with the credentials of the integration:
+
+| Integration | Trigger path | What the read records |
+| --- | --- | --- |
+| Horizon3 NodeZero | **Proven exploitable to a primary asset** | A weakness with proof of exploitation on an asset |
+| Horizon3 NodeZero | **New vulnerability on a running version** | A weakness without proof of exploitation on an asset |
+| Horizon3 NodeZero | **Credential or secret leak** | A credential a pentest captured and used: the signal names the account, never its secret |
+| Picus Security | **Proven exploitable to a primary asset** | A simulated attack that reached its objective on an asset |
+| Picus Security | **Mitigation regression** | An attack that was stopped before and no longer is, or a prevention score that dropped |
+| AttackIQ | **Proven exploitable to a primary asset** | An assessment whose attack was not prevented on an asset |
+| AttackIQ | **Mitigation regression** | An attack that was prevented before and no longer is |
+
+A read that fails, or that stops before its end, records nothing and closes nothing. On Picus and AttackIQ, a control that holds is a note on the case, and closes nothing. On NodeZero, only a completed 1-Click Verify that names the weakness closes its finding. A weakness NodeZero reads as mitigated or no longer found is a note on the case, and the status a person gave it in NodeZero decides nothing.
+
 ### Receive GitHub and Aikido alerts through their webhooks
 
 The GitHub and Aikido live listeners record what the signed webhooks of their integrations deliver: XTM One provisions nothing in these tools. Under **Integrations**, the settings of such a source list each integration with its state and its last delivery. The state is **Connected**, **Waiting for webhook** or **Disconnected**. **Use on this source** takes an integration off the source, or puts it back. **Add an integration** creates another one, then brings you back to this source.
@@ -299,7 +331,7 @@ To create the webhook of a GitHub integration from XTM One:
 :::steps
 1. In the settings of the GitHub source, find the integration that no signed webhook reaches yet.
 2. In **Where**, choose **Organization** or **Repository**, then enter the **Organization login** or the **Repository (owner/name)**.
-3. Click **Create the webhook on GitHub**. The webhook sends the Dependabot and code scanning alerts, and XTM One generates the secret if the integration has none.
+3. Click **Create the webhook on GitHub**. The webhook sends every alert event the GitHub sources read: Dependabot, code scanning and secret scanning alerts. XTM One generates the secret if the integration has none.
 4. Click **Send a test delivery** on the new webhook, then **Check again**.
 :::
 
@@ -308,6 +340,10 @@ When the integration already receives deliveries with no secret, XTM One warns y
 To set the webhook up yourself, click **Set it up by hand**. Copy the **Payload URL**, and the **Secret** from **Generate the secret**: it is shown once. Set the **Content type** to `application/json` and tick the **Events to tick**. **Open the webhook settings on GitHub** takes you there, and **Check delivery** looks for the first delivery.
 
 The settings list each webhook by organization or repository, with its last delivery. A webhook deleted on GitHub reads "Not found on GitHub", and a failed delivery gives its date and HTTP code. **Add an organization or repository** adds another webhook. **Remove** deletes one webhook on GitHub once you confirm with **Remove the webhook**: the other organizations and repositories keep delivering.
+
+A delivery of another event never proves that a source works, so each source checks the webhooks of its integrations for the events it reads. Under the integration row, a webhook XTM One made that leaves out one of them reads, for example, "The webhook on acme does not send secret_scanning_alert, so this source receives nothing from it." The source reads **Webhook incomplete**, and its header reads "On, but a webhook of its integrations does not send the event it reads." The header of **Path settings** counts them, such as "1 source with an incomplete webhook". Administrators click **Update the webhook**: XTM One adds the event and keeps its URL, its secret and its other events, then confirms with "Webhook updated on acme." Other users read "An administrator can update it." For a webhook made by hand, XTM One cannot read the events, and names the one to tick in its settings on GitHub.
+
+The GitHub sources also read the alerts already open on GitHub once a day. When the read misses some repositories, the integration row names them, with why, such as "Open alerts were not read on 4 repositories (acme/a, acme/b, acme/c, ...): the integration needs the permission Secret scanning alerts: read." Other causes are a feature off on the repository, the rate limit of GitHub, a list too long, or a failed read: the next daily read tries again.
 
 ### Receive signals from a signed webhook
 

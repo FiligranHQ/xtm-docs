@@ -6,12 +6,12 @@ products:
   - xtm-one
 personas: [admin, platform-engineer]
 owner: docs-xtm-one
-last_reviewed: 2026-11-10
+last_reviewed: 2026-12-28
 migrated_from:
   - xtm-one:/deployment/authentication/
 ---
 
-XTM One signs people in with a local password, through OpenID Connect (OIDC) with the Authorization Code flow, or through SAML 2.0 as a service provider. Everything is set in :menu[Administration > Settings > Access and security > Authentication], stored in the database, and applied without a restart. This page connects an identity provider, decides who gets an account and with which role, and keeps the sign-in safe: local fallback, two-factor authentication, session lifetime and login history. Single sign-on and the login history require the Enterprise Edition; local sign-in, two-factor authentication and sessions do not. How roles and groups decide what people reach is in [How access works in XTM One](/xtm-one/concepts/access/).
+XTM One signs people in with a local password, through OpenID Connect (OIDC) with the Authorization Code flow, or through SAML 2.0 as a service provider. The sign-in methods and the account rules are set in :menu[Administration > Settings > Access and security > Authentication], stored in the database, and applied without a restart. The session bounds are in **Security options**, and a few switches (the XTM Hub gate, password resets while local sign-in is off, the Terms of Use) are deployment variables. This page connects an identity provider, decides who gets an account and with which role, and keeps the sign-in safe: local fallback, two-factor authentication, session lifetime and login history. Single sign-on and the login history require the Enterprise Edition; local sign-in, two-factor authentication and sessions do not. How roles and groups decide what people reach is in [How access works in XTM One](/xtm-one/concepts/access/).
 
 ::diagram{id=xtm-one-administer-sso-flow}
 
@@ -106,6 +106,8 @@ When people reach XTM One through the XTM Hub, the XTM Hub can decide who may si
 
 Before turning **Local Authentication** off, make sure an administrator signs in through single sign-on: an identity provider outage then locks everyone out. Accounts also come from an administrator or an invitation: see [How access works in XTM One](/xtm-one/concepts/access/#create-an-account).
 
+A password reset link still works while **Local Authentication** is off, by default: **Forgot password?** sends one, an administrator can issue one, and the new password opens a session that does not go through the identity provider. Two-factor authentication is still asked where the account has it, and the **Security audit** warns. To refuse resets while local sign-in is off, set `PASSWORD_RESET_REQUIRES_LOCAL_SIGN_IN=true` on the platform: no link is sent, an administrator's request is refused, and a link already sent no longer works, the bootstrap administrator's included. Keep an administrator who signs in through single sign-on first. Without the Enterprise Edition, password sign-in is on, so resets work again. See [Security switches](/reference/xtm-one/configuration/#security-switches).
+
 ## Single sign-on without the Enterprise Edition
 
 Single sign-on, OIDC and SAML alike, is in force only while XTM One is in Enterprise Edition. The XTM Hub sign-in gate goes through OIDC, so it stops with it. On a deployment without the Enterprise Edition, or once it ends, XTM One keeps the stored configuration but signs people in with these rules:
@@ -117,7 +119,7 @@ Single sign-on, OIDC and SAML alike, is in force only while XTM One is in Enterp
 
 The configuration applies again as it was stored as soon as the Enterprise Edition is back, with no restart.
 
-When an XTM One license alone keeps the Enterprise Edition and single sign-on or SCIM depends on it (a provider on, **Local Authentication** off, or an active SCIM token), administrators see a banner on every page during the last 30 days before it ends, grace period included: "The license ends on {date}.". It adds "Single sign-on then stops: users sign in with a password." while a provider is on or **Local Authentication** is off, and "SCIM provisioning then only deactivates and deletes accounts." while a SCIM token is active. **Renew the license** opens :menu[Administration > Settings > Platform]. A connected instance in Enterprise Edition also keeps XTM One in Enterprise Edition: the banner then does not show. See [When the Enterprise Edition ends](/xtm-one/administer/editions/#when-the-enterprise-edition-ends).
+When an XTM One license alone keeps the Enterprise Edition and single sign-on or SCIM depends on it (a provider on, **Local Authentication** off, or an active SCIM token), administrators see a banner on every page during the last 30 days before it ends, grace period included: "The license ends on {date}.". It adds "Single sign-on then stops: users sign in with a password." while a provider is on or **Local Authentication** is off, and "SCIM provisioning then only deactivates and deletes accounts." while a SCIM token is active. **Renew the license** opens :menu[Administration > Filigran Experience], where the license is entered. A connected instance in Enterprise Edition also keeps XTM One in Enterprise Edition: the banner then does not show. See [When the Enterprise Edition ends](/xtm-one/administer/editions/#when-the-enterprise-edition-ends).
 
 ## When a sign-in fails
 
@@ -136,6 +138,8 @@ After an OIDC failure, or when XTM One refuses the account, the person returns t
 
 Each person can add a six-digit code from an authenticator app, in their profile. XTM One asks for it after the first factor whatever the method, local, OIDC or SAML, and the consent page of an MCP client too. It stacks with the identity provider's own multi-factor authentication. Enabling it gives 10 single-use recovery codes. API keys, channel bots and the tokens of OpenCTI, OpenAEV and OpenCRQ are not affected.
 
+The code step of a sign-in lasts 5 minutes, checks five codes at most, recovery codes included, and completes one sign-in. After the fifth wrong code, or once the step has expired, the web app reads "Your verification session has expired. Please sign in again.", and the person starts again from their password or their identity provider.
+
 When a person loses their device and their codes, **Reset two-factor** on their **Profile** tab clears the enrollment. Changing `SECRET_KEY` makes every enrollment unreadable: recovery codes still work, and administrators reset the others.
 
 ## Bound the sessions
@@ -148,6 +152,8 @@ A sign-in opens a web session. Two settings of :menu[Administration > Settings >
 | **Idle session timeout (minutes)** | `SESSION_IDLE_TIMEOUT_MINUTES` | `0` (off) | The session ends after this long without a click, a key or a scroll; 5 minutes at least. The web app warns a minute before. It needs Redis: while Redis is unreachable, sessions are not ended for inactivity. |
 
 The variable wins over the field. A day or less for the lifetime and 5 to 30 minutes of idle time are what the **Security audit** counts as enforced. After a session ends, people using single sign-on choose their provider again on the sign-in page: XTM One never opens it on its own.
+
+Signing out ends the web session on the server too, not only in the browser: its token is refused from then on, and the other tabs of that browser return to the sign-in page. Only that session ends, with an impersonation started from it. The person's other sessions, such as another browser or XTM One Desktop, their API keys and the MCP clients they authorized keep working. Each sign-out is recorded in :menu[Administration > Audit logs] as `logout`. A sign-out needs Redis: while Redis is unreachable, the browser forgets the session, but its token stays valid until its lifetime ends.
 
 ## Show people their recent sign-ins :ee[]
 

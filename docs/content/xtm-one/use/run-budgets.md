@@ -86,7 +86,7 @@ The run stops calling the model and writes its answer from the work it completed
 
 A run's time limit, the tighter of **Max duration (seconds)** and the run's own timeout, keeps its last 35 seconds for that closing turn. A tool call made inside them is not started, and the agent reads that the time left is kept for closing. A tool call still running at that point is cut, and the agent is told that the run's time budget cut it, not the difficulty of the request. On a run of at least 210 seconds, the agent is also told, once, when fewer than 105 seconds remain, to record its state and follow-ups and then answer.
 
-A consulted agent that would outlast the caller's tool call is stopped 30 seconds before that call times out. When an enabled assignment or an active flow trigger takes that agent's work items, the question becomes a work item of the consulted agent, which answers it there; a caller that was itself working a work item gets a follow-up item, which reopens with the answer. Otherwise no work item is created, and the caller reads that the call lacked time, not that the question was too hard.
+A consulted agent that would outlast the caller's tool call is stopped 30 seconds before that call times out. When an enabled assignment or an active flow trigger takes that agent's work items, the question becomes a work item of the consulted agent, which answers it there; a caller that was itself working a work item gets a follow-up item, which reopens with the answer. Otherwise no work item is created, and the caller reads that the call lacked time, not that the question was too hard. Work the consulted agent had already sent to an external partner agent is not lost: the work item lists those partner tasks, and the run that answers it collects their results instead of sending the work again. Without a work item, the caller reads the list, to pass on if it asks again.
 
 When that closing call itself times out or fails, the answer says so, such as "The agent ran out of time while composing the final answer after using its tools.", followed by the partial results. The page of an assignment run that ends this way shows the badge **Partial result**, not a finished answer.
 
@@ -111,7 +111,13 @@ On **Velvet Harbor watcher**, Sophie wants $8.00: the field shows **Above the pl
 
 ## Whose quota a run counts against
 
-A run budget caps one run; the agentic quota counts the runs of a period. The quota a run counts against is its agent owner's, whoever the run works for. When a colleague reaches an agent you own and shared with them, in a chat, an assignment, a channel, the browser extension or through another agent, the run counts against your quota and your groups' limits, not theirs. An agent the company publishes is the exception: the person it works for pays. See [Check your quota](/xtm-one/use/profile/#check-your-quota).
+A run budget caps one run; the agentic quota counts the runs of a period. A run counts against the quota of the person its agent is charged to, whoever the run works for and whatever starts it: a chat, an assignment, a delegated task, a channel, a public widget, the browser extension or another agent. Its cost counts for that person's department.
+
+- By default, that person is the agent's owner. When a colleague reaches an agent you own and shared with them, the run counts against your quota and your groups' limits, not theirs. An agent the company publishes follows the same rule: its owner pays, not the person it works for.
+- An administrator can charge an agent, or the fleet it belongs to, to another person in **Quota and cost charged to**. That person then pays in place of the owner. See [Charge its quota and cost to another person](/xtm-one/build/agents/#charge-its-quota-and-cost-to-another-person) and [Charge a fleet to a person](/xtm-one/build/fleets/#charge-a-fleet-to-a-person).
+- A built-in agent has no owner. Each of its runs counts for the person who uses it, unless an administrator charges it to someone. The same holds for an agent left without an owner.
+
+When the quota an agent is charged to is spent, the people who use it read that this quota is spent and are asked to contact the agent's owner or an administrator, or to wait for the quota to reset. They do not see the figures of the person who pays. See [Check your quota](/xtm-one/use/profile/#check-your-quota).
 
 ## What's next
 

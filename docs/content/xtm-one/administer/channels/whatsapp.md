@@ -71,6 +71,8 @@ Whitelist entries are phone numbers for direct conversations and group identifie
 
 A decision with more than ten options, or with an option answered by a typed value, cannot be carried by reply buttons. WhatsApp then receives the decision as text, with a link to answer it in XTM One.
 
+An answer to a decision on a [CTEM case](/xtm-one/use/ctem-cases/) is recorded but not applied when the case changed after the decision was sent. The bot then replies "Your answer is recorded, not applied: the case changed after this card was filed.", or, when new signals joined the case, says so and that the case is being checked again.
+
 ## What is different on WhatsApp
 
 - **No mentions.** The Cloud API does not report @mentions, so with **Only when mentioned** on, the bot stays silent in groups. Leave it off, on the bot and on the agent, and scope groups with the receive whitelist. For the same reason `/stop` mutes a group for the full seven days.

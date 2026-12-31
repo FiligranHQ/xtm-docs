@@ -59,11 +59,11 @@ You can operate a service account you hold the credentials of from your own XTM 
 
 In that account's replies the agent works as the service account:
 
-- Its Microsoft tools act as the account, never as you. An agent without a Microsoft binding gets no Microsoft tools: the account changes who a tool acts as, not which tools the agent has.
+- Its Microsoft tools act as the account. A Microsoft integration bound directly on the agent to another account, yours for instance, stays available beside it, every Microsoft tool then named once per account. Bind Microsoft per user, or to the account's own integration, for the agent to act only as the account. An agent without a Microsoft binding gets no Microsoft tools: the account changes who a tool acts as, not which tools the agent has.
 - The agent is told who wrote, as Microsoft reports it, not that it talks to you. Your personal memory and your default knowledge bases and MCP servers are left out.
 - Two agent accounts never answer each other, so two of your accounts cannot reply to each other in a loop.
 
-Every turn of the agent counts against an agentic quota: yours for your own agent or a company-managed one, its owner's for an agent someone shared with you. Its tools run with your permissions.
+Every turn of the agent counts against the agentic quota of its owner: yours for your own agent, its owner's for a company-managed agent or one someone shared with you. A built-in agent has no owner, so its turns count against yours. When an administrator charged the agent, or its fleet, to someone in **Quota and cost charged to**, that person's quota counts instead. Its tools run with your permissions.
 
 ## Rules
 
@@ -81,7 +81,7 @@ Rules are read top to bottom, and **the first rule that matches a message decide
 | **Reply** | **Always reply**, or **AI decides whether to reply**: the agent reads the message and speaks only when its persona says it should |
 | **Follow the thread** | Once the agent answered in a thread, later messages there count as addressed and the agent decides. In a channel heard for mentions only, the thread is checked every minute for a day, so a follow-up can take up to a minute to be seen |
 
-A rule can override the account's response mode, AI label and grace period, and add **Guardrails and instructions for this rule** ("for my manager, be formal and never commit to a date"). The editor offers ready-made rules: **Monitor a channel (AI decides)**, **Focus on some people**, **Ignore a conversation**, **Ignore some senders**, **Public channels, non-confidential only** and **Leadership groups, full access**.
+A rule can override the account's response mode, AI label and grace period, and add **Guardrails and instructions for this rule** ("for my manager, be formal and never commit to a date"). The editor offers ready-made rules: **Focus on some people** and **Leadership groups, full access** on every platform; on Microsoft Teams, **Monitor a channel (AI decides)**, **Ignore a conversation** and **Public channels, non-confidential only**; on a mailbox, **Ignore some senders**.
 
 ### Limit what the agent uses for each audience
 
@@ -141,7 +141,7 @@ The account leaves alone its own emails, drafts, meeting invitations, emails fro
 | **Grace period (seconds)** | Wait before answering; if the account's human answers meanwhile, the agent stays silent |
 | **Step back after the owner writes (minutes)** | Once the human writes in a conversation, the agent stays out of it this long. `0`: never |
 | **Replies per conversation and hour** | A safety limit against loops, for instance between two AI accounts. `0`: no limit |
-| **Agent turns per hour, whole account** | Every message the agent takes up costs a turn, answered or not, in any conversation. Past the limit, the account leaves the next messages until the hour ends, with the reason `Hourly limit of the account reached`. `0`, the default of a Teams account: no limit |
+| **Agent turns per hour, whole account** | Every message the agent takes up costs a turn, answered or not, in any conversation. Past the limit, the account leaves the next messages until fewer turns than the limit ran in the last 60 minutes, with the reason `Hourly limit of the account reached`. `0`, the default of a Teams account: no limit |
 | **People a reply may reach** | Mailboxes only (Microsoft Outlook and Gmail). How many people a reply may reach besides the sender (10 by default). A reply that would reach more, a reply-all to a long list, is handed to you instead of sent. `0`: no limit |
 | **Context messages** | How many earlier messages of the thread the agent reads before answering (20 by default on Teams, 10 on a mailbox) |
 | **Instructions** | Added to the agent's persona for every reply of this account |
@@ -166,9 +166,13 @@ The account's name, or its **Activity** button, opens its page, with what it hea
 
 In the tables of these three tabs, **Columns** hides the columns you do not need. Your browser keeps the hidden columns and the page size you choose for each table.
 
+When the account fails on a message it heard, your notification bell tells you once, so the message does not wait unanswered: the agent's turn failed or gave no answer, it stopped at a tool that needs an approval, the reply could not be sent, or the mailbox refused to flag an email handed to you. The notification reads "SOC Night Assistant: the message from Paul Garnier failed", or "SOC Night Assistant: your instruction failed" for an [@me instruction](#instruct-the-agent-with-me), followed by the conversation or the start of the message and the error. An account in **Shadow (record only)** sends none. An email handed to you that the mailbox refused to flag shows **Failed** in **Decisions**; opened, it says "The agent left it to you: nothing was sent, and it is waiting for your answer." and gives the mailbox's error. When the handed-over notice is on, the bell gives that notice alone.
+
+Each such failure is also the platform event **Agent account failed on a message**, with the error, heard by the account's agent and its fleet: an [assignment](/xtm-one/build/agents/#give-it-recurring-work-with-an-assignment) with a **Platform event** trigger can wait for it, to follow up on what the account could not answer.
+
 ### See what the agent sent on its own
 
-The agent can also write through the account's Microsoft sign-in outside its rules: a chat where you ask it to post in a channel, an assignment that emails a summary, a tool call. XTM One logs each of these in the enabled accounts on that integration, so you see everything the AI sent in the account's name. In **Messages sent** and **Decisions**, such a message carries **Proactive send**. Opened, it says "Sent by the agent on its own, not in answer to a message.", lists its recipients after **To:**, and links to what produced it: **Agent**, **Conversation**, **Run** and **Assignment**, when known. A proactive send that failed shows **Failed**.
+The agent can also write through the account's Microsoft sign-in outside its rules: a chat where you ask it to post in a channel, an assignment that emails a summary, a tool call. XTM One logs each of these in the enabled accounts on that integration, so you see everything the AI sent in the account's name. That includes a Teams message that opens a new chat, an email sent from a Gmail account and a WhatsApp message sent from a linked device; such messages sent before your platform logged them are not added afterward. In **Messages sent** and **Decisions**, such a message carries **Proactive send**. Opened, it says "Sent by the agent on its own, not in answer to a message.", lists its recipients after **To:**, and links to what produced it: **Agent**, **Conversation**, **Run** and **Assignment**, when known. A proactive send that failed shows **Failed**.
 
 You can also manage your accounts from a chat: ask the General Assistant, or an agent with the agent builder built-in tool, to "pause my Teams delegate until Monday" or "why didn't you answer Julien yesterday?". An agent that operates one of your accounts can change that account the same way. These tools are never offered while the agent answers someone else writing to the account. They stay available when you write to it yourself on Teams, which tells XTM One who writes; an email's sender is never taken as you. To keep an agent from changing its accounts, add `update_agent_account`, `edit_agent_account_rule` and `delete_agent_account` to its tool deny list.
 

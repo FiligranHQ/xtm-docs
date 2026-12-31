@@ -19,14 +19,14 @@ Search needs no AI: it is open to every user, in every edition. It finds only wh
 - agents, fleets, flows, knowledge bases, prompts, skills, templates, presentations, videos, integrations, MCP servers and custom tools: your own, those shared with you or one of your groups, and the company-managed ones, unless their access is restricted;
 - assignments: those of the agents you see;
 - conversations: your own, those shared with you or one of your groups, and those whose link is open to the organization;
-- work items: those you can read on the **Work Items** tab of :menu[Work > Tasks];
+- work items: those you can read on the **Work Items** tab of :menu[Work > Tasks], except, for an administrator, the items of other people's fleets;
 - documents: those of the knowledge bases you see;
 - files: those you may download, as on :menu[Work > Files];
 - reports: your own;
 - intents: all of them;
 - users and groups: for administrators only.
 
-Administrators get no wider view: besides the users and groups, their results hold what any other user would see, and a colleague's private agent is not among them.
+Administrators get no wider view: besides the users and groups, their results hold what any other user would see. A colleague's private agent is not among them, nor a work item of a colleague's fleet, which their **Work Items** tab lists.
 
 ## Search from the top bar
 

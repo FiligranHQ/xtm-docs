@@ -69,6 +69,7 @@ How a finding opens and closes:
 | --- | --- | --- |
 | **OpenCTI** | **OpenCTI heartbeat missing** | No heartbeat for 15 minutes: critical |
 | **OpenCTI** | **OpenCTI connector stale** | An active connector has not reported for 30 minutes |
+| **OpenCTI** | **OpenCTI connector keeps restarting** | A connector started 6 times or more in the last hour |
 | **OpenCTI** | **OpenCTI connector in error** | A connector has more than 10 works in error |
 | **OpenCTI** | **OpenCTI queue backlog** | More than 100,000 messages wait in the broker |
 | **OpenCTI** | **OpenCTI queue without consumer** | Messages wait in the broker and nothing reads them: critical |
@@ -82,7 +83,7 @@ How a finding opens and closes:
 | **OpenCRQ** | **OpenCRQ heartbeat missing** | No heartbeat for 15 minutes: critical |
 | **OpenCRQ** | **OpenCRQ job failing** | The last run of a kind of job ended in the dead-letter queue |
 
-The other findings of the table are warnings. The thresholds of the OpenCTI connectors, queue backlog, search disk and ingestion, and of the silent OpenAEV integrations and offline agents, are defaults. Change them in the [Platform Health settings](/xtm-one/administer/settings/#agents-and-automations), under **Health checks**. The 15 minutes of the heartbeats are fixed.
+The other findings of the table are warnings. The thresholds of the OpenCTI connectors, queue backlog, search disk and ingestion, and of the silent OpenAEV integrations and offline agents, are defaults. Change them in the [Platform Health settings](/xtm-one/administer/settings/#agents-and-automations), under **Health checks**. The 15 minutes of the heartbeats, and the 6 starts of a restarting connector, are fixed.
 
 The **XTM One** card checks the platform itself, such as **No default model**, **Worker absent**, **License expiring** or **Certificate expiring**. **No default model**, **No embedding model**, **Worker absent**, **Dependency unreachable**, **Registration token not valid** and **License not valid** are critical. **Email server unreachable**, **XTM Hub registration failing** and **Version behind** are info; a version two releases behind is a warning. The **Agents** card watches the opted-in agents, such as **Assignment failing**, **Run failures rising** or **Owner account disabled**. **Schedule not firing**, **Cost per run drifting**, **Model changed** and **Work item blocked with no blocker** are info. The other findings of both cards are warnings.
 
@@ -213,7 +214,7 @@ Click a row to read its digest: **Findings**, **Experiments**, **Proposals** ("1
 
 - A target has one open cycle at a time. A cycle still open after 24 hours closes as **Failed**.
 - The schedules run in the **Timezone** of the settings, UTC by default: memory every day at 02:00, quality on Mondays at 03:00, flows on Mondays at 04:00, and a weekly digest on Mondays at 07:00.
-- By default, a cycle spends at most 500,000 tokens or $5, and Platform Health at most 10,000,000 tokens or $100 a month. A cycle that reaches its cap ends as **Budget reached**. The Health Checkers spend the **Module Analyst** ceilings instead, such as 80,000 tokens per cycle.
+- By default, a cycle spends at most 500,000 tokens or $5, and Platform Health at most 10,000,000 tokens or $100 a month. A cycle that reaches its cap ends as **Budget reached**. The Health Checkers spend the **Module Analyst** ceilings instead, such as 600,000 tokens per cycle, cached tokens included. Each model call of a Health Checker is checked against its ceilings before it is made. A call over a ceiling, or on a model with no price, is not made: the cycle ends as **Ceiling reached**, with the verdicts already stored.
 - In dry run, with **Log every write instead of executing it** on in **Status**, Platform Health files no proposal: the digest counts the writes it would have made.
 
 ## Read the signals

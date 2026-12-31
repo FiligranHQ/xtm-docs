@@ -136,7 +136,7 @@ A resolved case whose issues open again returns to **New**. An accepted risk ret
 ::screenshot{id=xtm-one-ctem-cases-list alt="The Cases list of Hélène Marchetti on the Open scope: one Critical case, Upgrade Example Networks Example Edge Gateway to a fixed version, owned by the SOC team, with Group by at the top."}
 :::
 
-Each row gives the **Priority**, the **Fix**, the **Primary assets** it touches, whether an issue is in **KEV**, and the **Assets**. It also gives the **CTEM owner**, the **Due** date, the date **Created**, the **Last change**, the **Status** and who the case **Waits on**. **To validate**, next to the priority of an open case, means the running version is not verified yet. The **Issues**, **Signals** and **Age** columns are hidden by default. On a narrow screen, the **Primary assets**, **KEV**, **Assets**, **CTEM owner**, **Due**, **Created** and **Waits on** columns are hidden too. The rows are sorted by **Last change**, newest first, 25 per page. XTM One filters, sorts and counts them on the server, and the CSV export holds every case that matches, not only the page. Click the **Priority** header to sort by priority instead. A saved view or a link that sets no sort also opens on **Last change**.
+Each row gives the **Priority**, the **Fix**, the **Primary assets** it touches, whether an issue is in **KEV**, and the **Assets**. It also gives the **CTEM owner**, the **Due** date, the date **Created**, the **Last change**, the **Status** and who the case **Waits on**. Next to the priority of an open case, **Version not read** means no version was read on one of its devices, and **Version not known** that OpenCTI cannot place the version reported, so it cannot tell whether it is affected. Hovering the chip names the devices, such as "Version not read on web-01.", and the open request, if any. The case keeps its assets, its priority and its SLA. The **Issues**, **Signals** and **Age** columns are hidden by default. On a narrow screen, the **Primary assets**, **KEV**, **Assets**, **CTEM owner**, **Due**, **Created** and **Waits on** columns are hidden too. The rows are sorted by **Last change**, newest first, 25 per page. XTM One filters, sorts and counts them on the server, and the CSV export holds every case that matches, not only the page. Click the **Priority** header to sort by priority instead. A saved view or a link that sets no sort also opens on **Last change**.
 
 A primary asset is proven when a person or OpenCRQ linked it to the asset. It is inferred when an inventory rule, a name match or the evidence ties it. When a case reaches inferred primary assets only, **Primary assets** reads their count, such as "2 inferred".
 
@@ -163,7 +163,9 @@ When no issue of your software is open, the list says **No open exposure on your
 The **Configuration** button of :menu[CTEM > Cases] opens the settings of the cases on one page. Every person who sees the cases reads it, and admins edit it. **Back to Cases** returns to the list. The page has three tabs:
 
 - **Exposure policy** holds the owned domains, the outside lens, and the prioritization, intelligence and evidence health policies. See [Business and exposure policy](/xtm-one/use/ctem-inventory/#business-and-exposure-policy).
-- **Validation & Risk** holds the validation sample groups, the accepted risks, the risk appetite and costs, and the reference exchange rates. See [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated).
+- **Validation & Risk** holds the validation sample groups, the risk appetite and costs, and the reference exchange rates. See [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated).
+
+The accepted risks have their own page, beside **Configuration**: see [Review the accepted risks](#review-the-accepted-risks).
 - **Response** holds the routing and the ticketing: **Case owner routing**, with the default case owner, **Decision routing**, with the fallback of the decisions, and the **Tickets behaviors** of each team. See [Set how CTEM cases are routed and ticketed](/xtm-one/use/ctem-cases-configuration/).
 
 ## Take a case in hand
@@ -205,7 +207,7 @@ An open case moves through the statuses of the CTEM loop. In the Enterprise Edit
 - **Remediating**: a ticket, a plan or a change is under way.
 - **Validating**: the ticket is done and a re-test is pending. A failed re-test returns the case to **Remediating**.
 
-A passing re-test resolves the case. When it proves only a mitigation, the case moves to **Mitigated, watching**. A case with a validation plan closes only on a passing validation, unless a person decides. An agent closes a **Control or evidence decay** case only on a passing validation, or at scoping as not relevant. Otherwise, a person first answers a decision of the case: to close it without a re-test, as not exposed, or to reject and close it.
+A passing re-test resolves the case. When it proves only a mitigation, the case moves to **Mitigated, watching**. A case with a validation plan closes only on a passing validation, unless a person decides. An agent closes a **Control or evidence decay** case only on a passing validation, or at scoping as not relevant. Otherwise, a person first answers a decision of the case: to close it without a re-test, as not exposed, or to reject and close it. In the Enterprise Edition, the fleet's [human approval level](/xtm-one/build/fleets/#choose-what-waits-for-a-person) sets whether that close waits for a person. At the levels where the fleet acts alone, it closes the case without asking, unless the newest re-test failed, a person declined to close it, a close card is already open, no fleet owns the case, or a scoping or evidence request is still open. :ee[]
 
 An agent does not close a case as not relevant while the newest scoping finds it proven affected. Neither does it when the scoping puts the case below the relevance bar without settling it there, because a fact that no source could read could still lift the score to the bar. The agent then keeps the case in analysis with an evidence request for each fact it could not read, or files a scoping decision for a person. This holds until a person answers a decision of the case, and never applies to a person's own close.
 
@@ -258,11 +260,32 @@ When you decide not to fix an exposure for now, accept its risk for a time. Only
 5. Confirm. The case moves to **Accepted risk**, and its page shows the reason and the expiry date.
 :::
 
-If the dialog answers that the expiry date is at most 90 days away, choose an earlier day.
-
 To correct the reason of an accepted case, click **Edit reason** on its **Accepted risk** card. This needs **Decide on CTEM cases** or the admin role. In **Edit the accepted reason**, change the **Reason**, then click **Save**. The case stays accepted until the same date, and no decision is filed. The **History** records "Edited the accepted reason" with the previous reason. An agent edits the reason only in the words of a person it names, who must be able to act on the case. The event then reads "Relayed by" and the name of the agent.
 
 Until the acceptance expires, a later signal on a device accepted for the same CVE or the same fix joins no case. It goes to the watchlist, with the owner and the end date of the acceptance. The accepted case records the sighting in its **History**, and its status does not change. A member of a case accepted as a whole opens no twin case either, unless the signal brings a new fact, such as proven exploitation or a CVSS or EPSS rise.
+
+The **Accepted risk** card of the case gives the reason and "Expires on" with the end date, or **No end date**. **Open the accepted risk** opens its page among the accepted risks: see [Review the accepted risks](#review-the-accepted-risks).
+
+## Review the accepted risks
+
+The **Accepted risks** page lists the risks a person accepted, on a case or directly. Until its end date, a risk holds back the signals it covers: they open no case. On that day, its case reopens as **New** and those signals are judged again. Every person with a CTEM capability reads the page, in every edition.
+
+:::steps
+1. Go to :menu[CTEM > Cases].
+2. Click **Accepted risks**, beside **Configuration**.
+3. Pick **Active**, the default, **Ending soon**, **Ended** or **All**. **Accepted by me**, **Still reported** and **Known exploited** narrow the list further.
+4. Click a risk to open its page. **Back to Accepted Risks** returns to the list.
+
+::screenshot{id=xtm-one-ctem-accepted-risks alt="The Accepted risks page of Hélène Marchetti on the All scope: the risks Grand Meridian Hotels added directly, such as Front-desk printer firmware 2.1 in Paris, each with what it covers, its end date and its status."}
+:::
+
+Each row gives the **Accepted risk**, what it **Covers**, its **Priority**, who it was **Accepted by** and when, its **End date** and **Why**. **Comes from** names the case it was accepted on, else reads "Added directly", or "A case merged or deleted since". **Still reported** counts the issues it covers that your sources still list open, and **Signals held** the signals that open no case because of it. **Status** reads **Active**, **Ended** or **Expired**. The **Flaws**, **Known exploited**, **Owner**, **CVSS**, **EPSS**, **Last change**, **Last changed by**, **Ended on** and **Why it ended** columns are hidden by default. The CSV export holds every risk that matches.
+
+The page of a risk opens with one sentence: who accepted it, where, and what happens on its end date. The reason and whose words it is follow, then what the risk covers with whether each part is still reported, the signals it holds now, and every change with who made it and why. The actions show only to a person who may take them. An admin adds a risk with no case with **Add an accepted risk**, changes its end date or ends it now: see [Accept a risk until a date](/xtm-one/administer/organization-profile/#accept-a-risk-until-a-date). An ended risk is read, not changed.
+
+:::example[Grand Meridian Hotels reviews its accepted risks]
+Hélène Marchetti, the CISO of Grand Meridian Hotels, clicks **Accepted risks** on :menu[CTEM > Cases] and picks **All**. `Front-desk printer firmware 2.1 in Paris` covers that firmware at the Paris front desk until 30 June, with the reason "The vendor ships the fixed firmware in June." She opens it to read the signals it holds back before the vendor ships the firmware.
+:::
 
 ## Split or merge cases
 
@@ -322,7 +345,7 @@ Before the board meeting of Grand Meridian, the XTM One admin asks the Loop Orch
 
 ## Read a case
 
-The case page shows the fix as its title, with its status, its priority, **To validate** when it applies, and its owner. **Why this case needs attention now** opens the page. Besides the reasons that raise its score, it names the highest severity of the case, **Development dependency only** when every issue comes from a development dependency, and the decision the case waits on. While the SLA is indicative, its **Due date** gives the due date of the case, not the SLA. A case opened on a PIR match shows the **PIR match** tile with the score and the bar, such as "72 / 60". Its reason names them, such as "APT29 scores 72 in the intelligence requirement Finance sector threats, at or above its bar of 60". A closed case gives no reason about its SLA.
+The case page shows the fix as its title, with its status, its priority, **Version not read** or **Version not known** when it applies, and its owner. **Why this case needs attention now** opens the page. Besides the reasons that raise its score, it names the highest severity of the case, **Development dependency only** when every issue comes from a development dependency, and the decision the case waits on. While the SLA is indicative, its **Due date** gives the due date of the case, not the SLA. A case opened on a PIR match shows the **PIR match** tile with the score and the bar, such as "72 / 60". Its reason names them, such as "APT29 scores 72 in the intelligence requirement Finance sector threats, at or above its bar of 60". A closed case gives no reason about its SLA.
 
 The cards count the **Open issues** and the **KEV** ones, the **Max CVSS** and the **Assets**:
 
@@ -460,9 +483,10 @@ If a link opens **Case not found**, the case does not exist, or none of its issu
 
 ## Replace a ticket that no longer exists
 
-The ticket of a case shows next to its owner, on the case page: the ticketing system and the key, which opens the ticket, its status, such as **Ticket done**, and the state of the sync: **Linked**, **In sync**, **Read overdue**, **Read failed** or **Sync error**. Hover the state to read since when, and what to fix:
+The ticket of a case shows next to its owner, on the case page: the ticketing system and the key, which opens the ticket, its status, such as **Ticket done**, and the state of the sync: **Linked**, **In sync**, **Description outdated**, **Read overdue**, **Read failed** or **Sync error**. Hover the state to read since when, and what to fix:
 
 - **In sync** gives the last read and the status in the ticketing system, such as "Last read 5 minutes ago, status in the ticketing system: In Progress."
+- **Description outdated** means the ticket was read, but its text no longer says what the case says. It gives why: the text holds words XTM One does not replace, to check and correct in the ticketing system, an update waits for an upcoming sync, the ticketing system refused the new text, or the case lists no affected asset now. See [Choose where tickets open](/xtm-one/use/ctem-cases-configuration/#choose-where-tickets-open).
 - **Read overdue** means the sync has not read the ticket in a full cycle, and gives its last read.
 - **Read failed** gives the day the last read failed, with the fix. The **Tickets behaviors** of the **Response** tab, behind the **Configuration** button of :menu[CTEM > Cases], set where tickets go.
 

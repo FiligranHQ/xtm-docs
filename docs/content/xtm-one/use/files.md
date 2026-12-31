@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, soc-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-28
 migrated_from:
   - xtm-one:/usage/files/
 ---
@@ -61,7 +61,7 @@ Each row shows the file's name, size and type, when it was added, and **Uploaded
 - **Open conversation** or **Open run**, the place the file came from, to read it in context or ask the agent for a new version: see [Get answers from an agent in the chat](/xtm-one/use/chat/#get-files-back-and-ask-for-changes).
 - **Delete**, the file and its stored copy. The file's owner, the owner of its conversation, or whoever can manage the run that produced it can delete it; someone a conversation was only shared with can read the file but not delete it. A message or a deck that referred to a deleted file shows it as no longer available.
 
-An AI agent with the **Files** tool can delete a file too, when you ask it in a chat or its assignment tells it to. It deletes only a file that its own runs or conversations stored, and only for a person who may delete it: someone allowed to delete it from this page, or the agent's owner for the files the agent produced itself. A file that a person attached in a chat stays theirs. For any other file, such as another agent's or another person's, the agent answers that it found no file it may delete. Each deletion is recorded in **Audit logs** under the person the agent acts for, like a **Delete** from the menu.
+An AI agent with the **Files** tool can delete a file too, when you ask it in a chat or its assignment tells it to. It deletes only a file that its own runs or conversations stored, or that it stored itself outside them, and only for a person who may delete it: someone allowed to delete it from this page, or the agent's owner for the files the agent produced itself. A file an agent stored outside its runs and conversations is, for instance, one stored in a turn of its [agent account](/xtm-one/administer/channels/agent-accounts/), or one an integration downloaded for it in a delegated run. Such a file stored before XTM One recorded which agent stores a file names no agent: its owner deletes it from this page. A file that a person attached in a chat stays theirs. For any other file, such as another agent's or another person's, the agent answers that it found no file it may delete. Each deletion is recorded in **Audit logs** under the person the agent acts for, like a **Delete** from the menu.
 
 **Open in Files**, in a conversation's files panel or on a run's **Generated Files** card, opens **Files** narrowed to that conversation or run. The **Showing files of** chip names the scope: close it to return to the full list.
 

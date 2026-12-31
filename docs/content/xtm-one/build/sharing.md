@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-28
 migrated_from:
   - xtm-one:/usage/resources/sharing-and-access/
 ---
@@ -26,6 +26,8 @@ Everything you build in XTM One starts private: an agent, a knowledge base, a pr
 
 An agent's sharing stays with its owner and the administrators. A person at **Can configure** edits the agent's configuration, but sees its sharing card read-only, with "Only the owner or an admin can change who this agent is shared with and their access level." XTM One refuses any change of its people, groups or levels from them, through the General Assistant too, so nobody raises their own level to **Full access (incl. chats)** to read the chats held with the agent.
 
+Every other resource follows one rule: whoever can configure it shares it at their own level or below, and its owner and the administrators give any level. A person at **Can configure** gives **Read only** or **Can configure**, never a stronger level. XTM One refuses a stronger one, from the screen, the API or the General Assistant, with "You can share this at your own access level or below. Only the owner, an admin or someone who holds a higher level can give it. Nothing was changed."
+
 Agents, knowledge bases, prompts, skills, templates, MCP servers, integrations, custom tools and relay groups are shared this way. Variables have no sharing card: what a variable reaches is shown in its edit dialog. An administrator can also transfer the ownership of a resource to another user, from the same card. The owner of a personal agent or fleet can give it away too, with **Transfer ownership** in its page menu, as can an administrator; a built-in agent never changes hands. A company-managed agent accepts only company-managed integrations, knowledge bases, MCP servers and handover agents. Custom tools are the exception: a personal custom tool can be added to it. In the evaluations module, which only administrators open, evaluations, datasets and training jobs have a **Share** dialog too: every administrator opens them whatever their sharing, which only decides whose lists show them.
 
 ## Share a resource
@@ -43,7 +45,7 @@ Adding a person or a group to a resource takes the **Share with groups and peopl
 
 ::screenshot{id=xtm-one-build-sharing-agent-card alt="The sharing card of the Velvet Harbor watcher: Share with people and groups on, visible to the people and groups below, with the CTI team group listed."}
 
-To stop sharing with someone, remove them from the list, or turn **Share with people and groups** off: the people concerned lose access at once. When one of their agents hands work over to an agent you stop sharing with them, XTM One keeps that handover and marks it **Deprecated**: it grants nothing until you share the agent back, then works again on its own (see [Share it with a team](/xtm-one/build/agents/#share-it-with-a-team)). As an administrator, **Company-managed agent** (or the switch of the resource's kind) opens it to every user; turning on **Restrict access** then narrows it to the people and groups you list.
+To stop sharing with someone, remove them from the list, or turn **Share with people and groups** off: the people concerned lose access at once. When one of their agents hands work over to an agent you stop sharing with them, XTM One keeps that handover and marks it **Deprecated**: it grants nothing until you share the agent back, then works again on its own (see [Share it with a team](/xtm-one/build/agents/#share-it-with-a-team)). A handover between connected fleets is the exception: it stays live while the fleet of the agent it hands over to lists the other agent, or that agent's fleet, as connected. As an administrator, **Company-managed agent** (or the switch of the resource's kind) opens it to every user; turning on **Restrict access** then narrows it to the people and groups you list.
 
 ## What sharing lends
 
@@ -58,6 +60,8 @@ A resource that stores something others act with lends it to everyone it reaches
 | Channel bot | Its bot token (bots are managed by administrators) |
 
 It reaches them directly, when it is shared with them, or through something that carries it: an agent bound to it, an assignment, a knowledge base import source, a prompt or skill that references a variable. An agent's audience is also wider than its shares: the people who message it on a messaging channel, its agent-to-agent (A2A) partners, and anyone holding the address of one of its webhook assignments.
+
+A shared agent also lends its quota. Every run of an agent counts on the agentic execution quota and the cost of its owner, whoever uses it and however it starts: a chat, an assignment, a channel, its public link, A2A. An administrator can charge the agent, or its fleet, to someone else instead (see [Create an agent](/xtm-one/build/agents/)). A built-in agent counts for the person who uses it. When that quota is spent, the people who use the agent read "The agentic execution quota this agent is charged to is spent for the current period.", never the owner's figures.
 
 The owner of an integration, or an administrator, can share it without its credential: **Don't share my connected account** for an OAuth integration, **Don't share my API key** for an integration with an API key. Everyone it is shared with then connects their own account, or enters their own key, and the owner's stays theirs. In its **Who can use it** card, each of its **Direct shares** then reads "Shared without the API key: they enter their own.", or "Shared without the connected account: they connect their own." How each person adds theirs is in [Share it](/xtm-one/build/integrations/#share-it).
 
@@ -75,6 +79,8 @@ The settings of a shared agent show what it lends. In **Configuration** > **Gene
 ::screenshot{id=xtm-one-build-sharing-lent-integrations alt="The card Lent to the people this agent is shared with, under the sharing of Escalation ticketer: Jira lent, its switch on, and Switch to per-user."}
 
 A withheld integration is no longer used for the people the agent is shared with, in their chats and in the runs they start, unless it is theirs to use by their own rights: shared with them, with a connected account they may act with. Nothing takes its place, even when they have their own integration of the same service: to have each person act with their own account, click **Switch to per-user** instead. The owner's own runs keep it, and so do the callers no account names: the agent's public link, the people who message it on a channel without an account, and its A2A partners. An integration connected from an OpenAPI document has no per-user form: once withheld, the people get none of its tools.
+
+A withheld integration is withheld from the agent's assignments too, even when an assignment lists it in its own **Integrations** setting: their runs for anyone but the owner go without it. Removing an integration from the agent, without withholding it, is different: the assignments that list it keep using it. The security audit, in :menu[Administration > Settings > Access and security > Security audit], then warns that they "use an integration their agent no longer binds" and names them: remove the integration from their **Integrations** setting, or bind it to the agent again if they need it.
 
 When a reply goes without an integration, a note under it names each integration not used in this reply and why (not shared with you, or its owner's connected account not shared with you), and the agent is told too, so it can say what it cannot do. What the agent is told concerns that one integration, never its whole service: when another integration of the same service gave the reply its tools, the agent is told it can still call them. An integration the owner holds only through someone else's share is not listed under **Lent to the people this agent is shared with**: the agent uses it as bound for everyone it works for. To give the people an integration everywhere, not only through the agent, share the integration itself with them from its own page.
 

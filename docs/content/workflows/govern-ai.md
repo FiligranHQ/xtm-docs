@@ -27,7 +27,7 @@ At the end of this journey, AI in your platform is under control: only your peop
 Once OpenCTI, OpenAEV and OpenCRQ are registered with XTM One, their AI runs in XTM One: each AI feature asks XTM One for an intent, such as `cti.container_summary` for the summary of a report, and an XTM One agent answers. The rules you set in XTM One therefore apply to the AI of every module.
 
 - **What they send to XTM One.** At each registration, every module declares its intents and its vertical (`cti`, `aev`, `crq`). OpenCTI and OpenAEV also send their license, and a registered platform in Enterprise Edition puts XTM One in Enterprise Edition. OpenCRQ sends no license: its edition follows the XTM license XTM One returns. See [What each edition of XTM One brings](/xtm-one/administer/editions/).
-- **What XTM One decides for them.** Which agent answers each intent, per vertical; which tools ask before they run, with a switch per connected platform for the tools that change it; how many agent runs each person may spend; and, with the emergency stop of the whole platform, whether any AI runs at all, the autonomous attack paths XTM One drives for OpenAEV included.
+- **What XTM One decides for them.** Which agent answers each intent, per vertical; which tools ask before they run, with a switch per connected platform for the tools that change it; how many agent runs each person may spend, and whose quota and cost each run counts for; and, with the emergency stop of the whole platform, whether any AI runs at all, the autonomous attack paths XTM One drives for OpenAEV included.
 - **What stays in each module.** An agent reaches a module with a token signed for the person it works for, so it never exceeds that person's capabilities, markings or grants there. And each module keeps its own consent: **Ask Ariane** stays off in OpenCTI and OpenAEV until the Filigran AI Terms are accepted. See [What an agent can reach, and with which rights](/xtm-one/use/in-opencti/#what-an-agent-can-reach-and-with-which-rights).
 
 Set in each module alone, the same rules would drift apart, and none of them could stop an agent that runs in XTM One.
@@ -46,7 +46,7 @@ The story is the one of the step pages: in April 2026, after Velvet Harbor's fak
 
 ### Know what you are allowed to run
 
-XTM One went into Enterprise Edition as soon as Grand Meridian's OpenCTI, in Enterprise Edition, registered, under the included allowance of 3,000 agentic executions a year, shared by the whole deployment, with no daily or monthly ceiling. After a month, :menu[Administration > Settings > Usage and quotas > Quotas] showed a third of it spent, mostly by the SOC: Hélène installed an XTM One license with OpenAEV and OpenCRQ as **Sub-Licenses**, and Marc keeps it in `ENTERPRISE_LICENSE`, on the platform and the worker. See [Know what your edition brings](/xtm-one/administer/editions/).
+XTM One went into Enterprise Edition as soon as Grand Meridian's OpenCTI, in Enterprise Edition, registered. It ran under the included allowance: 3,000 agentic executions a year, shared by the whole deployment, with no daily or monthly ceiling. After a month, :menu[Administration > Settings > Usage and quotas > Quotas] showed a third of it spent, mostly by the SOC. Hélène ordered an XTM One license that also covers OpenAEV and OpenCRQ, and Marc keeps it in `ENTERPRISE_LICENSE`, on the platform and the worker. The **Enterprise Edition** card of :menu[Administration > Filigran Experience] shows it, with **Environment variable** as its **Source**. Its yearly capacity counts from the license's **Start date** and renews on each anniversary, not on 1 January. See [Know what your edition brings](/xtm-one/administer/editions/).
 
 ### Let only your people in, each with their team :ee[]
 
@@ -76,7 +76,7 @@ Hélène generates the emergency stop token and prints the procedure for Marc's 
 
 ### Show what AI costs and who did what
 
-Preparing next year's budget, Hélène asks the General Assistant, which carries Platform Insights for administrators, for the monthly cost of AI per group since January, projected to the end of 2027, then who changed the run budget of **Velvet Harbor watcher**. The answer reads the same figures as **Model usage** and the audit log, and warns that a person in two groups counts in each. See [Watch how AI is used](/xtm-one/use/platform-insights/).
+Preparing next year's budget, Hélène asks the General Assistant, which carries Platform Insights for administrators, for the monthly cost of AI per group since January, projected to the end of 2027, then who changed the run budget of **Velvet Harbor watcher**. The answer reads the same figures as **Model usage** and the audit log, and warns that a person in two groups counts in each. A run counts against the quota of its agent's owner, and its cost for the owner's department, whoever used it: Camille's summaries by **Velvet Harbor watcher** count for Sophie. To charge the CTI team's use to its lead instead, Hélène sets **Quota and cost charged to** on the agent. See [Watch how AI is used](/xtm-one/use/platform-insights/) and [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
 
 ## The steps
 

@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, cti-analyst]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-28
 edition: ee
 ee_adds: "Your agents quote your own policies and procedures instead of guessing what an organization like yours does."
 migrated_from:
@@ -55,6 +55,10 @@ On **Import Sources**, click **Configure Source**, pick the source type, fill it
 | **Notion** | A page, a database, or the result of a search, with sub-pages if you want. | A connected Notion integration |
 | **OneDrive / SharePoint**, **Google Drive** | The files of a folder. | A connected Microsoft or Google integration |
 | **Drata Policies** | Your compliance policies, in the **Policy statuses** you list (`ACTIVE` when you list none). | A connected Drata integration |
+
+A **Website** source reaches internal sites too, unless the deployment sets `USER_URLS_PUBLIC_ONLY` to `true`. It then reaches public addresses only, a redirect included, and a source on a private network no longer syncs: the pages already synced stay. A cloud metadata address is refused whatever the setting. See [Restrict URLs, flows and password resets in XTM One](/deploy/operate/harden/#restrict-urls-flows-and-password-resets-in-xtm-one).
+
+A document the source still holds but a sync could not read this time stays in the knowledge base: only the documents the source no longer holds are removed.
 
 A source that needs an integration stays visible but disabled until one is connected. You can only choose your own integration or a company-managed one you can see; an administrator can choose any. The source then syncs with it on every run, whoever starts it. When a sync fails, the people who can manage the knowledge base see the full error, which may name internal hosts; everyone else sees a short description.
 

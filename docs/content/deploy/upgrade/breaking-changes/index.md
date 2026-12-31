@@ -401,6 +401,15 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [MCP client self-registration off by default](#xtm-one-1-261228-0) | | 1.261228.0 |
+| [Platform configuration answers less before sign-in](#xtm-one-1-261228-0) | | 1.261228.0 |
+| [Shared webhook address for GitHub and LinkedIn only](#xtm-one-1-261228-0) | | 1.261228.0 |
+| [`FILIGRAN_EXPERIENCE` no longer read](#xtm-one-1-261228-0) | | 1.261228.0 |
+| [The owner of an agent carries its quota and cost](#xtm-one-1-261228-0) | | 1.261228.0 |
+| [Accepted risks in their own ledger](#xtm-one-1-261228-0) | | 1.261228.0 |
+| [Work items agents filed for themselves parked](#xtm-one-1-261228-0) | | 1.261228.0 |
+| [One label on the tickets of CTEM cases](#xtm-one-1-261228-0) | | 1.261228.0 |
+| [Indexes built at the start](#xtm-one-1-261228-0) | | 1.261228.0 |
 | [Pushed events of the built-in assignments queued](#xtm-one-1-261222-0) | | 1.261222.0 |
 | [A person's close applied from any decision of a case](#xtm-one-1-261222-0) | | 1.261222.0 |
 | [No more decisions to remove an overlapping detection change](#xtm-one-1-261222-0) | | 1.261222.0 |
@@ -453,6 +462,56 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
 
+### XTM One 1.261228.0
+
+**MCP client self-registration off by default.** The migration `w7117dcroff1` turns off **MCP client self-registration** once, where it was on. It removes a stored `true` from the security options, and leaves a stored `false` and the other options as they are. Later upgrades keep what an administrator chose. While the option is off:
+
+- `POST /mcp/oauth/register` answers `403`, and the OAuth metadata of the server no longer lists `registration_endpoint`.
+- The MCP clients already registered keep working. Personal API keys, and clients that sign in with a client metadata document, such as claude.ai, Claude Code and VS Code, see no change.
+- A client that registers itself, such as another XTM One, can no longer connect for the first time over OAuth.
+
+To let such clients register, turn on **MCP client self-registration** in **Settings** > **Access and security** > **Security options**. `MCP_DCR_ENABLED=true` in the environment wins and locks the field, and the Security Audit warns while the option is on. The same tab adds other MCP options, such as **End MCP client access on a password change**, all off by default. See [Limit the MCP clients that sign in to XTM One](/deploy/operate/harden/#limit-the-mcp-clients-that-sign-in-to-xtm-one).
+
+**Platform configuration answers less before sign-in.** No migration. `GET /api/v1/platform/config` keeps its fields, but a caller without a valid session or API key now reads neutral values. A refused credential counts as none:
+
+- `instance_id` and `platform_version` are empty, and the license fields and `xtm_license` are `null`.
+- `features.has_ee_platform` is `false`, `active_registration_count` is `0`, and `agentic_source` is `none`.
+- `disable_code_interpreter`, `disable_custom_tools` and `disable_custom_variables` are `true`.
+
+The branding, the language, the edition and the feature switches stay. A monitor that reads the version or the license sends `Authorization: Bearer <API key>`. A liveness check reads `/api/health` or `/api/health/ready` instead. See [Check that the platforms are healthy](/deploy/operate/health-probes/).
+
+**Shared webhook address for GitHub and LinkedIn only.** No migration. `/api/hooks/providers/<provider>` now serves only GitHub and LinkedIn, when an OAuth default exists for them. Any other provider gets `404`. Point each webhook to the address that its integration or its assignment shows. Slack events go to `/api/v1/integrations/notifications/slack`, the address that **OAuth Defaults** shows in :menu[Settings > Integrations]. See [Set up the platform in Settings](/xtm-one/administer/settings/#integrations).
+
+**`FILIGRAN_EXPERIENCE` no longer read.** No migration. XTM One ignores `FILIGRAN_EXPERIENCE` in `ENABLED_FEATURES`, and logs a warning at start that starts with `ENABLED_FEATURES contains unknown flag id(s)`. Remove the flag to clear the warning:
+
+- :menu[Administration > Filigran Experience] now shows to every administrator in XTM One mode, and stays hidden in Copilot mode.
+- The license is on its **Enterprise Edition** card, and the XTM Hub registration in its **XTM Hub** section, with its **Last successful check**.
+- :menu[Administration > Settings > Platform] no longer shows the **XTM Hub** card.
+
+See [Connect XTM One to the XTM Hub](/xtm-one/administer/xtm-hub/).
+
+**The owner of an agent carries its quota and cost.** The migrations `c6669carrier1` and `c6669maindept1` prepare the database. A run of an agent now counts against the quota of its owner, whatever starts it: a chat, an assignment, a delegated task, a channel, a public widget, the browser extension or A2A. This includes company-managed agents. A built-in agent, or an agent without owner, charges the person who acts, unless an administrator sets **Quota and cost charged to** on the agent or its fleet. The cost counts for the **Main department** of the person charged. Before you upgrade, review the owners of the company-managed agents that many people use. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
+
+**Accepted risks in their own ledger.** The migration `a6744ledger01` creates the `ctem_accepted_risks` table. It copies each readable entry of `prioritization_policy.accepted_risks`, in the exposure policy, with its subject and a valid `expires_on`. It then removes that list from the settings, unless an entry is unreadable: the list then stays. A risk accepted on a case gets its entry from the case history, and what the history cannot prove is listed for review:
+
+- Upgrade every instance together. An instance on the former version reads an empty list, and holds no signal on it.
+- A save of the organization profile that still sends `accepted_risks` gets `409`, and saves nothing.
+- A downgrade writes the entries still in force back to the settings. A case accepted without an end date gets 90 days.
+
+The accepted risks now open from the **Accepted risks** button of :menu[CTEM > Cases], and leave the **Validation & Risk** tab of the cases configuration. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+
+**Work items agents filed for themselves parked.** The migration `s6666selfitem1` parks each unfinished work item that an agent filed for itself while it acted for a person who cannot open the item. It leaves out company-managed agents, and the items the agent could already reach:
+
+- Each parked item becomes `blocked`, with the decision "Put this old work item back in the queue, or cancel it?".
+- Its options are **Put it back in the queue** and **Cancel it**, which the decision recommends. The claim of the item stays.
+- The logs count the parked items, in a line that starts with `s6666selfitem1: parked`. A downgrade restores the items still parked.
+
+See [Review what agents did](/xtm-one/use/work-history/).
+
+**One label on the tickets of CTEM cases.** No migration. The ticket sync of the CTEM cases now marks its tickets with one label, `xtm-ctem`, instead of a label per case. It removes the per-case labels once no other version of XTM One runs. Update the filters, boards and automations that match a label that starts with `xtm-ctem-`. See [Choose where tickets open](/xtm-one/use/ctem-cases-configuration/#choose-where-tickets-open).
+
+**Indexes built at the start.** The migrations `p6628parked1`, `s6685settled1`, `a6703casehold1`, `r6880sigkeys1` and `a6744ledger01` build indexes on `ctem_signals`. The migration `w7006refidx1` builds three on `workset_items`, and `s7088storedby1` adds a column and its index to `file_attachments`. An upgrade from 1.261222.0 also runs `s6539scorei1` of 1.261224.0, on `ctem_signals`. Each index builds in place, as in [XTM One 1.261222.0](#xtm-one-1-261222-0): the reads go on, the writes wait, and a failed build does not stop the start. See [Run the migrations before XTM One restarts](/deploy/upgrade/xtm-one/#run-the-migrations-before-xtm-one-restarts).
+
 ### XTM One 1.261222.0
 
 **Pushed events of the built-in assignments queued.** No migration. An event that an integration pushes to a busy built-in assignment now waits its turn, whatever `INTEGRATION_EVENT_QUEUE_ENABLED` says. A built-in assignment is one that XTM One seeds with its built-in agents and that an integration's event triggers, such as "PIR match created" of the PIR desk. Up to 1.261221.1, when a started run held its slots and that variable was off, its default, XTM One recorded the event as a `skipped` run, with the stop reason `overlap_suppressed`:
@@ -469,7 +528,7 @@ No action is needed. **Runs lost before start**, in Platform Health, no longer l
 
 **Tickets written outside the sync left as they are.** No migration. The ticket sync of the CTEM cases now writes the title, the fields, the description and the status only of a ticket it created, in Jira, ServiceNow or GitHub Issues:
 
-- At its next sync, XTM One reads each ticket that an earlier version recorded without saying who wrote it. The ticket counts as created by the sync only when its description holds the XTM One reference line and the ticket carries the correlation of the sync. The correlation is a label that starts with `xtm-ctem-` in Jira and GitHub, and the `correlation_id` field in ServiceNow.
+- At its next sync, XTM One reads each ticket that an earlier version recorded without saying who wrote it. The ticket counts as created by the sync only when its description holds the XTM One reference line and the ticket carries the correlation of the sync. The correlation is a label that starts with `xtm-ctem-` in Jira and GitHub, and the `correlation_id` field in ServiceNow. From 1.261228.0, the label is `xtm-ctem`, one for every case.
 - Any other ticket counts as written by a person. XTM One still reads its status, but leaves its text, its fields and its status as they are. The approved remediation steps reach it as one comment. When the case closes or opens again, a comment that starts with `XTM One:` says so, where XTM One changed the status before.
 - The description of a ticket the sync created stays too, when someone edited it since XTM One wrote it, or when it holds lines the new text would drop. The steps then arrive as one comment that starts with `XTM One left the description of this ticket as it is:`, followed by the reason.
 - A ticket that a person wrote, and that a change of owner moves to another team, gets a comment that points to the new ticket. Its owner closes it: XTM One no longer cancels it.
@@ -494,7 +553,7 @@ A new installation creates the indexes with its tables. A downgrade drops them. 
 
 See [Mail](/deploy/configure/xtm-one/#mail) for who gets the email and what it says.
 
-**`last_check_at` of the XTM Hub registration is the last successful check.** In `GET /api/v1/xtm-hub/registration`, only a check the XTM Hub confirms now updates `last_check_at`. A check that fails leaves it as it was, and `last_check_result` still holds the latest answer. The **XTM Hub** card of :menu[Administration > Settings > Platform] reads the same date, under **Last successful check** instead of **Last check**. A script that read `last_check_at` as the time of the latest check, whatever its answer, must read `last_check_result` for the answer. In Copilot mode, every check still updates `last_check_at`. See [Keep the registration alive](/xtm-one/administer/xtm-hub/#keep-the-registration-alive).
+**`last_check_at` of the XTM Hub registration is the last successful check.** In `GET /api/v1/xtm-hub/registration`, only a check the XTM Hub confirms now updates `last_check_at`. A check that fails leaves it as it was, and `last_check_result` still holds the latest answer. The **XTM Hub** card of :menu[Administration > Settings > Platform] reads the same date, under **Last successful check** instead of **Last check**. From 1.261228.0, the date is in the **XTM Hub** section of :menu[Administration > Filigran Experience]. A script that read `last_check_at` as the time of the latest check, whatever its answer, must read `last_check_result` for the answer. In Copilot mode, every check still updates `last_check_at`. See [Keep the connection alive](/xtm-one/administer/xtm-hub/#keep-the-connection-alive).
 
 ### XTM One 1.261220.1
 
@@ -719,7 +778,7 @@ The same release runs the CTEM background passes and the scheduled syncs of the 
 
 ### XTM One 1.261207.0
 
-**A shared agent's runs charged to its owner.** No migration. Before, a run counted against the quota of the person who started it. Now a run of a personal agent shared with others counts against its owner's quota. This holds on every path: chat, assignment, delegated task, channel, extension and Agent-to-Agent. The owner's group limits apply, and the counters of the person who uses the agent do not move. A company-managed agent still charges the person who uses it. Before you upgrade, check the quotas of the people whose agents others use, in **Settings** > **Usage and quotas** > **Quotas**. See [Usage and quotas](/xtm-one/administer/settings/#usage-and-quotas).
+**A shared agent's runs charged to its owner.** No migration. Before, a run counted against the quota of the person who started it. Now a run of a personal agent shared with others counts against its owner's quota. This holds on every path: chat, assignment, delegated task, channel, extension and Agent-to-Agent. The owner's group limits apply, and the counters of the person who uses the agent do not move. A company-managed agent still charges the person who uses it. From 1.261228.0, its owner carries its quota and cost too: see [XTM One 1.261228.0](#xtm-one-1-261228-0). Before you upgrade, check the quotas of the people whose agents others use, in **Settings** > **Usage and quotas** > **Quotas**. See [Usage and quotas](/xtm-one/administer/settings/#usage-and-quotas).
 
 The same release adds roles, in **Administration** > **Users and groups** > **Roles**. A group carries roles, and a role carries capabilities, such as chatting. The migration `r4093roles01` creates two built-in roles, Administrator and Default. A person whose groups carry no role gets Default, the platform's default role, which keeps what they could do before. No action is needed. A chat request for an account without the chat capability answers `403`, with `"code": "capability_missing"` and `"capability": "chat.use"`.
 

@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "version": "1.261222.0",
-  "source": "XTM-One-Platform/xtm-one@74415f7: backend/app/core/config.py, docs/docs/deployment/configuration.md",
+  "version": "1.261228.1",
+  "source": "XTM-One-Platform/xtm-one@78d387e: backend/app/core/config.py, docs/docs/deployment/configuration.md",
   "intro": "Every environment variable XTM One reads, on the platform and on the worker: set the same values on both. Sign-in and many security options are set in **Administration** > **Settings** instead, integrations in **Tools & Integrations** (or declared by the deployment in `XTM_INTEGRATIONS`), and both are stored in the database.",
   "filter": "Filter by variable or description",
   "sections": [
@@ -1846,6 +1846,42 @@
           ]
         },
         {
+          "key": "STDIO_MCP_SERVERS_ADMIN_ONLY",
+          "cells": [
+            "`STDIO_MCP_SERVERS_ADMIN_ONLY`",
+            "",
+            "`false`",
+            "Where `DISABLE_STDIO_MCP_SERVERS` is `false`, let only administrators add or import a stdio MCP server, or change the transport, command, arguments or environment of one. The saved servers keep running, whoever owns them. By default everyone who may add an MCP server may add a stdio one; the Security Audit names the stdio servers owned by people who are not administrators. Set it on the platform and the worker. Environment only, not in **Settings > Access and security**."
+          ]
+        },
+        {
+          "key": "USER_URLS_PUBLIC_ONLY",
+          "cells": [
+            "`USER_URLS_PUBLIC_ONLY`",
+            "",
+            "`false`",
+            "Keep the website sources of knowledge bases, and the skills fetched from a URL, to public addresses. By default a source on an internal site syncs like any other, a skill's URL may redirect to an internal host, and the Security Audit reports it. A cloud metadata address is refused in both cases, on the first page, a link or a redirect. Behind an outbound proxy the address is checked before the request is handed to the proxy, and a name only the proxy can resolve is left to it. Set it on the platform and the worker. Environment only, not in **Settings > Access and security**."
+          ]
+        },
+        {
+          "key": "FLOW_TARGETS_OWNER_REACH_STRICT",
+          "cells": [
+            "`FLOW_TARGETS_OWNER_REACH_STRICT`",
+            "",
+            "`false`",
+            "Make a flow's agent step or `Trigger assignment` step fail when the flow's owner cannot see its agent or assignment. By default the step runs, saving the flow warns about it, and the security audit lists the active flows concerned. An administrator's flow and a company-managed flow reach every agent and assignment. Set it on the platform and the worker. Environment only, not in **Settings > Access and security**."
+          ]
+        },
+        {
+          "key": "PASSWORD_RESET_REQUIRES_LOCAL_SIGN_IN",
+          "cells": [
+            "`PASSWORD_RESET_REQUIRES_LOCAL_SIGN_IN`",
+            "",
+            "`false`",
+            "Refuse password resets while `Local Authentication` is off: no reset link is sent, by the person or by an administrator, and a link already sent is refused, the bootstrap administrator's included. By default a reset link works whether local sign-in is on or off, and the security audit warns when it is off. Environment only, not in **Settings > Access and security**."
+          ]
+        },
+        {
           "key": "CUSTOM_TOOL_SANDBOX",
           "cells": [
             "`CUSTOM_TOOL_SANDBOX`",
@@ -1878,7 +1914,7 @@
             "`INTEGRATION_NOTIFICATIONS_REQUIRE_VERIFICATION`",
             "",
             "`false`",
-            "Refuse every Slack event on `/api/v1/integrations/notifications/slack` and every Microsoft Graph change notification the platform cannot authenticate, those of the Teams bot's private and shared channels on `/api/channels/teams/graph-notifications` included. By default a Slack integration with no usable signing secret keeps receiving its events without a verified signature, and a Graph subscription recorded without a clientState keeps working, each with a warning in the log and a Security Audit finding. A delivery that a stored Slack signing secret or a Graph clientState does not prove never reaches what that secret or clientState protects, whatever the setting. The same setting limits what the admin OAuth app's webhook (`/api/hooks/providers/<provider>`) and the LinkedIn notification URL deliver to the admin app's integrations the agent owner may use (for a GitHub App event, those recording its installation or, recording none, whose own token sees it), and drops a LinkedIn notification when no LinkedIn client secret is configured; by default they reach what they reached before, with a warning and a Security Audit finding. That webhook accepts, without a check, a delivery for a provider whose OAuth default holds no webhook secret, and by default one for a provider with no OAuth default (with the setting on, such a provider reaches nothing); both are reported the same way. For the Teams bot's private and shared channels, a notification that does not carry the subscription id and the random secret (`clientState`) XTM One recorded for its channel is still acted on by default whenever earlier releases acted on it, with a warning and a Security Audit finding, and the subscriptions created before 2026-07-02 (whose secret anyone who knows the team id can compute) are kept and renewed; with the setting on, such a notification is refused, the maintenance pass replaces those subscriptions and the ones whose secret can no longer be decrypted (if Microsoft Graph refuses to create a replacement, that channel's follow-ups stop until a later pass creates it), and what a refused notification held back is read back from Microsoft Graph, up to four hours back. Nothing to set on upgrade. See Real-time Slack, Microsoft Graph or LinkedIn events do not arrive and Microsoft Teams. Also in **Settings > Access and security** (**Require verified integration notifications**); the variable, when set, wins and locks the field."
+            "Refuse every Slack event on `/api/v1/integrations/notifications/slack` and every Microsoft Graph change notification the platform cannot authenticate, those of the Teams bot's private and shared channels on `/api/channels/teams/graph-notifications` included. By default a Slack integration with no usable signing secret keeps receiving its events without a verified signature, and a Graph subscription recorded without a clientState keeps working, each with a warning in the log and a Security Audit finding. A delivery that a stored Slack signing secret or a Graph clientState does not prove never reaches what that secret or clientState protects, whatever the setting. The same setting limits what the admin OAuth app's webhook (`/api/hooks/providers/<provider>`, for GitHub and LinkedIn only) and the LinkedIn notification URL deliver to the admin app's integrations the agent owner may use (for a GitHub App event, those recording its installation or, recording none, whose own token sees it), and drops a LinkedIn notification when no LinkedIn client secret is configured; by default they reach what they reached before, with a warning and a Security Audit finding. That webhook accepts, without a check, a delivery for a provider whose OAuth default holds no secret to check it with, reported the same way; with no OAuth default for the provider, it answers `404`. For the Teams bot's private and shared channels, a notification that does not carry the subscription id and the random secret (`clientState`) XTM One recorded for its channel is still acted on by default whenever earlier releases acted on it, with a warning and a Security Audit finding, and the subscriptions created before 2026-07-02 (whose secret anyone who knows the team id can compute) are kept and renewed; with the setting on, such a notification is refused, the maintenance pass replaces those subscriptions and the ones whose secret can no longer be decrypted (if Microsoft Graph refuses to create a replacement, that channel's follow-ups stop until a later pass creates it), and what a refused notification held back is read back from Microsoft Graph, up to four hours back. Nothing to set on upgrade. See Real-time Slack, Microsoft Graph or LinkedIn events do not arrive and Microsoft Teams. Also in **Settings > Access and security** (**Require verified integration notifications**); the variable, when set, wins and locks the field."
           ]
         },
         {
@@ -1997,7 +2033,7 @@
             "`XTM_HUB_DEFAULT_URL`",
             "",
             "`https://hub.filigran.io`",
-            "The XTM Hub this platform registers with by default, like OpenCTI's `XTM__XTMHUB_URL` and OpenAEV's `OPENAEV_XTM_HUB_URL`. It is the XTM Hub URL proposed on the XTM Hub registration card (`Settings > Parameters`, and `Administration > Filigran Experience` when that page is on), the one automatic registration uses, the XTM Hub the product switcher and the home dashboard link to, and the address of an XTM Hub integration that names none. An absolute http(s) URL without credentials, query or fragment; anything else refuses to start. A registration token is only sent to it over `https`, or to an XTM Hub on this machine."
+            "The XTM Hub this platform registers with by default, like OpenCTI's `XTM__XTMHUB_URL` and OpenAEV's `OPENAEV_XTM_HUB_URL`. It is the XTM Hub the XTM Hub registration card (`Administration > Filigran Experience`, XTM One mode) connects to when the platform has no registration yet, the one automatic registration uses, the XTM Hub the product switcher and the home dashboard link to, and the address of an XTM Hub integration that names none. An absolute http(s) URL without credentials, query or fragment; anything else refuses to start. A registration token is only sent to it over `https`, or to an XTM Hub on this machine."
           ]
         },
         {
@@ -2054,8 +2090,8 @@
           "cells": [
             "`MCP_DCR_ENABLED`",
             "",
-            "`true`",
-            "**Inbound.** Allow external MCP clients to self-register against this platform (`POST /mcp/oauth/register`, RFC 7591). The endpoint is unauthenticated by specification, so it is protected by a per-IP rate limit and a bounded client table rather than a login. Set `false` to turn registration off entirely (the endpoint then returns 403). A confidential client receives its `client_secret` in the answer, so under `CREDENTIAL_TRANSPORT_STRICT` a registration the platform cannot confirm arrived over HTTPS is refused first (`400 {\"error\": \"invalid_client_metadata\", \"error_description\": \"https required\"}`). Also in **Settings > Access and security**; the variable, when set, wins and locks the field."
+            "`false`",
+            "**Inbound.** Allow external MCP clients to self-register against this platform (`POST /mcp/oauth/register`, RFC 7591). Off, the endpoint returns 403 and the server metadata does not advertise it; clients registered before keep working. Set `true` for an MCP client that signs in with OAuth and has no client metadata document, another XTM One connecting to this one included: the endpoint then takes no authentication, so it is protected by a per-IP rate limit and a bounded client table rather than a login. A confidential client receives its `client_secret` in the answer, so under `CREDENTIAL_TRANSPORT_STRICT` a registration the platform cannot confirm arrived over HTTPS is refused first (`400 {\"error\": \"invalid_client_metadata\", \"error_description\": \"https required\"}`). Also in **Settings > Access and security**; the variable, when set, wins and locks the field."
           ]
         },
         {
@@ -2083,6 +2119,33 @@
             "",
             "`true`",
             "**Inbound.** Accept OAuth Client ID Metadata Documents (MCP 2025-11-25): a client names its own HTTPS metadata document as its `client_id` instead of registering, which is what claude.ai, Claude Code and VS Code use when the platform advertises it (`client_id_metadata_document_supported`). The platform fetches the document from a public address only (the outbound URL policy, connecting to the address it checked), with no redirect, within 5 seconds and 16 KiB in all, at most 20 fetches per client IP, 10 per host and 60 for the whole platform per minute (refused while Redis is unavailable), and caches it for its `Cache-Control` max-age (5 minutes to 1 hour, 1 hour by default); a known client is served from its cached entry for up to 24 hours more when a refetch cannot be made. Why a document was refused is logged, not shown to the caller. Only public clients with a `client_name` whose redirect URIs are HTTPS or loopback are accepted, and a person still signs in and consents on a page naming the client by its host. The refresh tokens of one authorization stop after 90 days, and sooner once its document is refused. Set `false` to refuse them: such a client then needs dynamic registration or an API key, and its tokens stop refreshing. Also in Settings > Access and security; the variable, when set, wins and locks the field."
+          ]
+        },
+        {
+          "key": "MCP_END_ACCESS_ON_PASSWORD_CHANGE",
+          "cells": [
+            "`MCP_END_ACCESS_ON_PASSWORD_CHANGE`",
+            "",
+            "`false`",
+            "**Inbound.** End the access of every MCP client a person authorized before their password changed or was reset: each client asks for authorization again. API keys keep working. Also in **Settings > Access and security**; the variable, when set, wins and locks the field."
+          ]
+        },
+        {
+          "key": "MCP_REGISTERED_CLIENT_ACCESS_LIMIT",
+          "cells": [
+            "`MCP_REGISTERED_CLIENT_ACCESS_LIMIT`",
+            "",
+            "`false`",
+            "**Inbound.** Make a registered MCP client, one that registered itself or one an administrator registered in **Settings > Access and security > MCP clients**, ask for authorization again 90 days after the person authorized it, as a client with a metadata document already does. Turned on, it also ends the accesses older than that, at their next refresh. Off, such a client keeps its access while it renews it at least every 30 days. Also in **Settings > Access and security > Security options**, as **90-day limit for registered MCP clients**; the variable, when set, wins and locks the field."
+          ]
+        },
+        {
+          "key": "MCP_REQUIRE_RESOURCE",
+          "cells": [
+            "`MCP_REQUIRE_RESOURCE`",
+            "",
+            "`false`",
+            "**Inbound.** Refuse an MCP client that asks for access without the `resource` parameter (RFC 8707), and an access given without one. Off, such an access is accepted by every MCP server of the platform, within the person's own rights, and the authorization page says so. Check first that your MCP clients send it: an older one that does not then needs an API key. Also in **Settings > Access and security**; the variable, when set, wins and locks the field."
           ]
         },
         {
@@ -2412,7 +2475,7 @@
             "`MAIL_SEND_GUARD_WINDOW_SECONDS`",
             "",
             "`300`",
-            "One answer per conversation from a mailbox an agent sends through, the last line behind the dedup above. Before a Microsoft mail tool sends (`send_microsoft_email`, `send_microsoft_draft`, a reply draft sent, `reply_microsoft_email_in_thread` with `send=true`), it takes a short lock on the conversation for the sending mailbox and looks for a message that mailbox (any agent, any run) already sent in that conversation within this many seconds: its own record of the last send, then the mailbox's Sent Items. Found, the send is refused and the tool answer names the earlier message (when it was sent, its subject, its recipients, its id and link); the agent can pass `force_duplicate=true` when a second message is really wanted. A message from someone else that arrived in the conversation after the earlier send lets the new send go out (it answers that message); an automatic reply (an out-of-office answer, told by its `Auto-Submitted` / `X-Autoreply` / `Precedence: auto_reply` headers or its \"Automatic reply:\" subject) does not. A new email's conversation is its subject (reply and forward prefixes dropped) and its To / Cc addresses. `0` turns the guard off."
+            "One answer per conversation from a mailbox an agent sends through, the last line behind the dedup above. Before a Microsoft mail tool sends (`send_microsoft_email`, `send_microsoft_draft`, a reply draft sent, `reply_microsoft_email_in_thread` with `send=true`), it takes a short lock on the conversation for the sending mailbox and looks for a message that mailbox (any agent, any run) already sent in that conversation within this many seconds: its own record of the last send, then the mailbox's Sent Items. Found, the send is refused and the tool answer names the earlier message (when it was sent, its subject, its recipients, its id and link); the agent can pass `force_duplicate=true` when a second message is really wanted. A message from someone else that arrived in the conversation after the earlier send lets the new send go out (it answers that message); an automatic reply (an out-of-office answer, told by its `Auto-Submitted` / `X-Autoreply` / `Precedence: auto_reply` / `X-Auto-Response-Suppress: All` headers) does not, nor does a message the mailbox lists without its headers. A new email's conversation is its subject (reply and forward prefixes dropped) and its To / Cc addresses. `0` turns the guard off."
           ]
         },
         {

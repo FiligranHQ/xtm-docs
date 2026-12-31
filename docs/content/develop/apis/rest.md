@@ -144,6 +144,10 @@ curl -s "$XTM_ONE_URL/api/v1/agents" \
 
 The answer lists the agents the key's user can see: their own, those shared with them or their groups, and those of the company. The [XTM One API reference](/reference/xtm-one/api/) lists every route; your platform serves them with their fields at `/api/reference`, generated from the code of your version. To talk to an agent with an API key, create a conversation with `POST /api/v1/chat/conversations`, then send each message with `POST /api/v1/chat/conversations/{conversation_id}/messages`, which answers once the agent has replied. The routes under `/api/v1/web/chat`, which stream the answer as server-sent events to the chat screen, take a signed-in session only and refuse an API key with `403`: see [XTM One chat API](/develop/apis/chat/).
 
+### Read the platform configuration
+
+`GET /api/v1/platform/config` answers without a key, for the sign-in page. From 1.261228.0, such a caller reads only what the sign-in page needs: the branding, the language, the license gate, the edition and the feature switches. `platform_version` is empty, the OpenCTI and OpenAEV entries of `integration_status` read `not_registered`, and `linked` is `false`. A script that reads the version or the connection status sends its API key, as the first request does. A key with the **Platform API** surface is enough, **Read-only** included, unless it is limited to agents: such a key is refused here, and a refused key counts as no key. `/api/health` and `/api/health/ready` need none: see [What the answers mean](/deploy/operate/health-probes/#what-the-answers-mean).
+
 ### Read the errors of XTM One
 
 XTM One answers an error with a JSON body whose `detail` says why.
@@ -158,6 +162,8 @@ XTM One answers an error with a JSON body whose `detail` says why.
 | `503` | XTM One, or a service it needs, cannot complete the request for now, and `detail` says why |
 
 Creating a work item, `POST /api/v1/work-items`, tells a script whether to send it again. A `503` reads "the work item could not be stored (transient backend error); nothing was created, a retry is safe": the database connection failed before the item was saved. A value the database refuses gets `400`, whose `detail` says that nothing was created and that the same request is refused the same way. A refused reference names its field and value, such as an `owner_agent_id` that is no agent of this instance: take an agent's `id` from `GET /api/v1/agents`.
+
+Answering a decision, `POST /api/v1/work-items/{work_item_id}/answer`, takes `ask_revision`: the `revision` of the `ask` that `GET /api/v1/work-items/{work_item_id}` returned, `0` when it carries none. `POST /api/v1/work-items/{work_item_id}/ask` takes it too, with the action `do`. When more was added to the decision since that read, the answer gets `409`. Its `detail` reads "this decision changed since you read it: more was added to it. Read it again, then answer", and nothing is applied. An answer that accepts a risk with no end date sends `no_end_date` set to `true`, never with `accepted_until`.
 
 ## What's next
 

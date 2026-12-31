@@ -20,7 +20,7 @@ The chat is where you talk to XTM One AI agents in plain language: ask for the c
 
 - The chat needs the Enterprise Edition and AI switched on. On the Community Edition, or when an administrator has switched AI off, :menu[Chat] stays in the menu with a lock: see [Run XTM One with AI switched off](/xtm-one/administer/running-without-ai/).
 - The agent you want is shared with you and open to chat. An agent built for automations still shows, marked as not recommended for chat.
-- Each answer counts as one agentic execution against your quota. The answers of an agent a colleague owns and shared with you count against the owner's quota instead; a company-managed agent's answers still count against yours. Your profile's **Quotas** tab shows what is left: see [Set up your profile and API keys](/xtm-one/use/profile/).
+- Each answer counts as one agentic execution against the quota of the person who carries the agent: its owner, whoever uses it, company-managed agents included, or the person an administrator charged it to. The **General Assistant** counts against yours, as do the built-in agents, such as the **CTEM Assistant**, unless an administrator charged one of them to someone. Your profile's **Quotas** tab shows what is left of yours: see [Set up your profile and API keys](/xtm-one/use/profile/) and [Charge its quota and cost to another person](/xtm-one/build/agents/#charge-its-quota-and-cost-to-another-person).
 
 ## Start a conversation
 
@@ -63,7 +63,7 @@ The composer at the bottom takes more than text:
 
 A call answers as fast as the agent's model: a tip in the call suggests a quick model, such as GPT-4o mini or Gemini Flash, for faster spoken answers. Close the tip to hide it for the rest of your session.
 
-The quota indicator among the composer buttons shows the agentic executions you used today, out of your limit when you have one. Click it to see today, this month and this year, each out of the limit of that period. Under [the included allowance](/xtm-one/administer/editions/#the-included-allowance), the year counts the 3,000 executions all users share, and today or this month shows a limit only when an administrator gives you a share in that period. An answer that fails may be credited back. The composer also shows how much of the model's context window the conversation fills.
+The quota indicator among the composer buttons shows the agentic executions counted against your quota today, out of your limit when you have one. Click it to see today, this month and this year, each out of the limit of that period. The year of the platform's limit runs from the start date of its license to its anniversary, not from 1 January. Under [the included allowance](/xtm-one/administer/editions/#the-included-allowance), it runs from the date the platform was created and counts the 3,000 executions all users share, and today or this month shows a limit only when an administrator gives you a share in that period. An answer that fails may be credited back. The composer also shows how much of the model's context window the conversation fills.
 
 A line under the composer reminds you that AI can make mistakes. Check what matters before you act on it.
 
@@ -74,7 +74,7 @@ Type `@` and pick an agent to mention it. Mention several, up to five besides th
 - In a new conversation, the first agent you mention becomes the conversation's agent. The conversation's agent answers first, then each mentioned agent in the order you named them, each in its own message labelled with its name.
 - Every agent receives your whole message and its attachments, and reads the answers given before its own.
 - A mention of an agent you cannot chat with (not shared with you, disabled, not open to chat) is ignored; the others still answer. An agent you mention twice answers once.
-- Each answering agent counts as one agentic execution, against your quota or, for an agent a colleague owns and shared with you, against the owner's. When the quota an agent is charged to runs out, that agent says so, and the agents after it are not asked.
+- Each answering agent counts as one agentic execution, against the quota of the person who carries it, as for the conversation's agent. When the quota an agent is charged to runs out, that agent says so, and the agents after it are not asked.
 - Past five, a note takes the place of each extra agent.
 - The mentioned agents share one time limit: when it runs out, a note names the agents that were not asked.
 - **Stop** ends the turn: the agents that have not answered yet are not asked.
@@ -166,6 +166,7 @@ A work item that waits for your decision can be answered in the chat, not only o
 - Only the agent that owns the item records the answer, and only in your own conversation with it, when the agent works with work items. A consulted agent, an evaluation or a shared conversation cannot.
 - Only the person the decision waits for answers it: you, or a member of the group it waits for.
 - The quote must be words you wrote among your 20 latest messages of that conversation, so the recorded answer is yours, as you wrote it.
+- When the platform adds to the decision after you wrote your words, such as a re-test joined to a launch approval, those words no longer answer it: the agent tells you what the decision covers now and records what you answer then.
 - The item's description then gets a dated note, `ANSWERED in chat by` your name, with your answer and a link to the conversation.
 
 Answering on the card is in [Read a work item](/xtm-one/use/work-history/#read-a-work-item).
@@ -254,6 +255,7 @@ The card shows only to someone who manages the machine. When nobody answers with
 - **An answer that could not resume by itself**: when the process stopped for another reason, such as a crash, or the same answer was cut again and again (3 times in a row without progress, 12 hours after its first cut, or 100 times in all), its card turns into a warning with **Resume** and **Dismiss**. **Resume** sends `Continue where you left off.`: the tool calls already completed are kept, so the agent goes on from their results. **Dismiss** hides the warning. An answer you stopped yourself, or one that ended more than 24 hours ago, starts again from scratch.
 - **An answer cut before any of it was saved**: a notice at the end of the conversation takes the card's place. It says **It is resuming by itself: no need to click anything.**, or **This response stopped before it finished** with the same **Resume** and **Dismiss**.
 - **A refused message**: a message the platform refuses gets no answer, and the chat shows the reason. When your session has ended, XTM One signs you out and tells you why.
+- **A spent quota**: the agent answers with the reason instead. Your own quota reads "You have reached your agentic execution quota for the current period." The quota of the person who carries the agent reads "The agentic execution quota this agent is charged to is spent for the current period. Please contact the owner of the agent or your administrator, or wait for the quota to reset.", never their figures. When the platform's quota is spent while you use someone else's agent, it reads "The platform has reached its agentic execution quota for the current period."
 - **The server out of reach**: during an update or a restart, the page says it reconnects by itself as soon as the server answers, and comes back without a click.
 - **A new version**: after an update, a tab left open shows **A new version is available** when you come back to it. Click **Reload**.
 

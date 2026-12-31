@@ -57,10 +57,10 @@ What is copied depends on the kind of resource:
 | --- | --- |
 | Agent | A usable agent. Its assignments are installed disabled: turn on the ones you want |
 | Skill, prompt | A copy of your own. A skill's copy that has content starts its version history with an `Initial version` |
-| MCP server | A copy without its secrets: the catalog shows a credential in its arguments or URL masked, and never shows its environment variables or headers. Set them, and the masked credentials, on your copy. A stdio server is refused while the platform turns stdio servers off, which it does by default: see [Connect an MCP server](/xtm-one/build/mcp-servers/) |
+| MCP server | A copy without its secrets: the catalog shows a credential in its arguments or URL masked, and never shows its environment variables or headers. Set them, and the masked credentials, on your copy. A stdio server is refused while the platform turns stdio servers off, which it does by default, or keeps them to administrators and you are not one: see [Connect an MCP server](/xtm-one/build/mcp-servers/) |
 | Custom tool | A copy, which may need setup. Its version history starts with `Installed from the catalog`: see [Compare and restore versions of a tool](/xtm-one/build/tools/#compare-and-restore-versions-of-a-tool) |
 
-An agent that uses one of its publisher's own stdio MCP servers cannot be added while stdio servers are off: the installation stops and names the server.
+An agent that uses one of its publisher's own stdio MCP servers cannot be added while stdio servers are off, or kept to administrators and you are not one: the installation stops and names the server.
 
 Company-managed resources you can use are bound as they are, not copied. A resource restricted to a group you are not in is left out (an MCP server, a custom tool, a skill, a prompt), recreated empty (a knowledge base), or left unconnected until you pick one of your own in **Install Agent** or later (an integration).
 
@@ -73,7 +73,7 @@ At the end of an agent's installation, XTM One counts, kind by kind, the integra
 - Knowledge bases not shared with you, recreated empty: add their documents.
 - The values of secret variables: the variables are created in your account, and you fill them.
 - A run budget above what applies to you: it is lowered to your limits. See [Set what one agent run may spend](/xtm-one/use/run-budgets/).
-- The publisher's **Cost department**, a department of the publisher's organization. The usage of your copy that nobody started, such as its assignment runs, counts for the department of a fleet you add it to, else for yours, until an administrator names one on the copy. See [Charge its automatic runs to a department](/xtm-one/build/agents/#charge-its-automatic-runs-to-a-department).
+- The publisher's **Cost department**, a department of the publisher's organization, and the person an administrator charged the publisher's agent to. Your copy is yours: whoever uses it, it spends your agentic quota and its whole cost counts for your department, until an administrator charges it to another person. See [Charge its quota and cost to another person](/xtm-one/build/agents/#charge-its-quota-and-cost-to-another-person).
 - The publisher's personal custom tools: only the company-managed tools you may use are bound. The publisher's choice to include their code affects only **Download JSON**.
 
 To publish your own agent, switch on **Include in AI Catalog** on its configuration: see [Share agents and resources](/xtm-one/build/sharing/). Only an administrator publishes a company-managed agent.

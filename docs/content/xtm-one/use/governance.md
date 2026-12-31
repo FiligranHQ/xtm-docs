@@ -8,7 +8,7 @@ owner: docs-xtm-one
 last_reviewed: 2026-12-14
 ---
 
-The **Governance & Risk** page of XTM One answers the questions a CISO gets from the board: are we where we said we would be, which risks did we accept, and how fast do we close exposures? It draws your exposure posture over the last 90 days against the posture target your organization set, and shades the gap. It lists the CTEM cases waiting for a decision and counts those whose risk was accepted. It holds your TLS endpoints against the dated post-quantum cryptography requirements, with an evidence file for an audit. It places the accepted risks of the prioritization policy by the days left before they expire, the expired ones in red. Last, it measures how long the steps of the CTEM loop take. The page reads the posture history, the organization profile, the signals and the history of the cases, and never calls a model. The posture itself is explained in [Read the home dashboard](/xtm-one/use/dashboard/#read-the-exposure-posture).
+The **Governance & Risk** page of XTM One answers the questions a CISO gets from the board: are we where we said we would be, which risks did we accept, and how fast do we close exposures? It draws your exposure posture over the last 90 days against the posture target your organization set, and shades the gap. It lists the CTEM cases waiting for a decision and counts those whose risk was accepted. It holds your TLS endpoints against the dated post-quantum cryptography requirements, with an evidence file for an audit. It places the accepted risks in force by the days left before they end. Last, it measures how long the steps of the CTEM loop take. The page reads the posture history, the organization profile, the signals and the history of the cases, and never calls a model. The posture itself is explained in [Read the home dashboard](/xtm-one/use/dashboard/#read-the-exposure-posture).
 
 ::screenshot{id=xtm-one-governance-posture-target alt="The Governance & Risk page of Hélène Marchetti: above the title, the red badge 46 points below the target of 75; the exposure posture of 29, Critical, and the posture target of 75; the Posture against target chart on the five band zones with the dashed Target 75 line and a single day, Trend after 2 days of history; the Decisions and accepted risks card with no case yet; the Post-quantum compliance card, waiting for the first post-quantum readiness pass; then the titles of the Accepted risks and SLA adherence cards."}
 
@@ -17,7 +17,7 @@ The **Governance & Risk** page of XTM One answers the questions a CISO gets from
 - XTM One runs as the XTM platform's command center, with OpenCTI or OpenAEV connected: the posture comes from them. See [Read the home dashboard](/xtm-one/use/dashboard/#what-you-see-depends-on-the-platform).
 - You are an administrator, or one of your groups carries a role with a CTEM capability: **View CTEM signals**, **View CTEM cases** or **Decide on CTEM cases**. Every new account joins the `CTEM Viewers` group, whose **CTEM Viewer** role holds both view capabilities. Without a CTEM capability, the address of the page sends you to the home page. See [Choose who reads and acts on CTEM](/xtm-one/concepts/access/#choose-who-reads-and-acts-on-ctem).
 - The page works in every edition, and with AI switched off.
-- Only an administrator sets the posture target and edits the accepted risks of the prioritization policy.
+- Only an administrator sets the posture target. The accepted risks change on their own page, beside **Configuration** on :menu[CTEM > Cases]: see [Review the accepted risks](/xtm-one/use/ctem-cases/#review-the-accepted-risks).
 - The page reads the vertical you chose on the dashboard: **Cyber**, **FIMI** or **Fraud**.
 
 ## Open the page
@@ -101,17 +101,18 @@ Before the first readiness pass, the card says "No TLS endpoint read yet: the re
 
 ## Check the accepted risks
 
-The accepted risks of cases, above, are decisions taken on one case. The **Accepted risks** card below them reads another list: the accepted risks of the organization's prioritization policy, each with its subject, its decision owner and its expiry date. Each risk is a dot on a strip that runs from **Today** to 90 days:
+The **Accepted risks** card, under **Post-quantum compliance**, tells the board which decisions not to fix come up for review soon. It reads the accepted risks in force on the **Accepted risks** page of the cases: the risks a person accepted on a CTEM case, and those an administrator added directly. A risk accepted on a case you cannot see is left out. Each risk with an end date is a dot on a strip that runs from **Today** to 90 days:
 
-- red: expired;
-- orange: expires within 30 days;
-- the accent color: expires later. A risk that expires beyond 90 days sits at the end of the strip.
+- orange: ends within 30 days;
+- the accent color: ends later. A risk that ends beyond 90 days sits at the end of the strip.
 
-Hover a dot to read the risk and its days. Under the strip, the five risks that expire first are listed, the expired ones at the top, such as "Expired 7 days ago", "Expires today" or "Expires in 18 days". A risk with no subject is left out.
+Hover a dot to read the risk and its days. Under the strip, the five risks that end first are listed by their title, such as "Expires today" or "Expires in 18 days". Click one to open its page among the accepted risks. **Open the accepted risks** opens the list. "Open the accepted risks, 3 more" counts the risks in force the card does not list, those with no end date included.
 
-An expired risk is a decision to review with its owner. To change a risk, an administrator edits the **Accepted risks** card of the **Validation & Risk** tab of the cases configuration: on :menu[CTEM > Cases], click **Configuration**. Every reader of the cases sees that card; only an administrator gets its edit. See [Read the cases configuration](/xtm-one/use/ctem-cases/#read-the-cases-configuration).
+A risk leaves the card once its end date passes: the **Accepted risks** page keeps it under **Ended**. To review a risk before then, open its page with its owner: an administrator, or a person with **Decide on CTEM cases** for a risk accepted on a case and not everywhere, changes its end date or ends it. See [Review the accepted risks](/xtm-one/use/ctem-cases/#review-the-accepted-risks) and [Accept a risk until a date](/xtm-one/administer/organization-profile/#accept-a-risk-until-a-date).
 
-With no accepted risk, the card says "No accepted risk with an expiry in the prioritization policy". An administrator gets **Open the prioritization policy**, which opens the **Validation & Risk** tab of the cases configuration on the **Accepted risks** card.
+::screenshot{id=xtm-one-governance-accepted-risks alt="The Accepted risks card of the Governance & Risk page: two dots on the strip from Today to 90 days, the orange one of CVE-2024-3094 on the legacy build server, which expires in 18 days, and Front-desk printer firmware 2.1 in Paris, which expires in 79 days; Open the accepted risks under them."}
+
+With no accepted risk in force that has an end date, the card says "No accepted risk with an end date", with **Open the accepted risks**. When the list cannot be read, it says "Failed to load this section", with **Retry**.
 
 ## Read the SLA adherence
 
@@ -157,21 +158,21 @@ On Sunday 12 April 2026, Hélène Marchetti, CISO of Grand Meridian Hotels, prep
 1. On the home dashboard, she clicks **Open Governance & Risk** in the **Governance & Risk** column.
 2. She clicks **Set a posture target**, types `75` in **Posture target**, and clicks **Save**.
 3. In **Posture against target**, the dashed "Target 75" line sits on the lower edge of the **Good** zone. The red band under it is the gap she presents to the committee.
-4. In **Accepted risks**, she reads three risks:
+4. In **Accepted risks**, she reads two risks in force:
 
-   | Accepted risk | Decision owner | What the page says |
+   | Accepted risk | Owner | What the card says |
    | --- | --- | --- |
-   | `CVE-2023-4966` on the Madrid VPN gateway | Julien Bernard | "Expired 7 days ago", in red |
-   | `CVE-2024-3094` on the legacy build server | Marc Dupuis | "Expires in 18 days", its dot orange on the strip |
-   | Front-desk printer firmware 2.1 in Paris | Hélène Marchetti | "Expires in 79 days" |
+   | `CVE-2024-3094 on the legacy build server` | Marc Dupuis | "Expires in 18 days", its dot orange on the strip |
+   | `Front-desk printer firmware 2.1 in Paris` | Hélène Marchetti | "Expires in 79 days" |
 
-5. In **Decisions and accepted risks**, she reads "No decision waiting and no accepted risk.": no case waits for the committee.
+5. She clicks **Open the accepted risks**, then picks **Ended**: `CVE-2023-4966 on the Madrid VPN gateway`, owned by Julien Bernard, reads **Expired** since 5 April.
+6. In **Decisions and accepted risks**, she reads "No decision waiting and no accepted risk.": no case waits for the committee.
 
-She asks Julien Bernard to renew the Madrid decision or to patch the gateway before Monday. The committee then sees one commitment, one gap, and the accepted risks by expiry; the owners are on the **Accepted risks** card of the cases configuration.
+She asks Julien Bernard to patch the Madrid gateway before Monday, and Marc Dupuis to confirm the build server is retired by 30 April. The committee then sees one commitment, one gap, and the accepted risks by end date.
 :::
 
 ## What's next
 
 - [Read the home dashboard](/xtm-one/use/dashboard/), where the **Governance & Risk** column opens this page.
-- [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/), whose configuration keeps the accepted risks of the prioritization policy up to date.
+- [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/), whose **Accepted risks** page keeps every accepted risk, its owner and its end date.
 - [XTM One in OpenCRQ](/xtm-one/use/in-opencrq/), for the risk side of exposure.

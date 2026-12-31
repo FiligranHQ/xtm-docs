@@ -26,7 +26,7 @@ A primary asset is what your business cannot lose, such as a booking platform or
 4. Read **Supporting assets**: how many inventory records are linked to it directly, and how many reach it as members of a linked asset group. The table's search and filters do not change them. An asset in two linked groups counts in each.
 :::
 
-The page opens at `/ctem/inventory/primary-assets/` followed by the name of the primary asset. **Back to Inventory** returns to the **Business** tab. If a link opens **Primary asset not found**, the primary asset was renamed or removed.
+The page opens at `/ctem/inventory/primary-assets/` followed by the name of the primary asset. **Back to Inventory** returns to the **Business** tab. If a link opens **Primary asset not found**, the primary asset was renamed or removed. A renamed primary asset keeps its links: open it again from the **Business** tab.
 
 ## Where the primary assets come from
 
@@ -64,6 +64,15 @@ A person links the assets and asset groups that the primary asset runs on: their
 The sync reads the supporting assets of the primary assets that come from OpenCRQ, up to 5,000 links per sync. It links each supporting asset to the inventory asset that carries its OpenCRQ identifier, whatever source synced that asset. Otherwise, it looks for the name, hostname or FQDN that OpenCRQ gives. A supporting asset that names no asset of the inventory, or several, gets no link. Import the source that holds it, merge the assets, or link it by hand.
 
 A sync that stops at 5,000 links removes none. Otherwise, a link that OpenCRQ no longer lists leaves the page at the next sync.
+
+Renaming a primary asset on the **Business** tab keeps it the same primary asset. When you save, every link it has follows the new name, whatever made it. Before you save, its row keeps its number of linked assets in the **Assets** column. Other cases:
+
+- Two primary assets that swap their names swap their links.
+- A primary asset renamed to a name the list already holds becomes that primary asset, and its links go to it.
+- A primary asset you remove loses its links.
+- Each link moved or deleted is an entry of the change log.
+
+The name of a row that a platform brings never renames a primary asset. A save through the API that names no rename counts as one only when exactly one name is gone and one is new. Both must come from the same source, with every other field equal. Otherwise, XTM One removes the old primary asset and creates the new one. Names compare whatever their case, so `Straße` and `STRASSE` are one name.
 
 ## Read the open cases
 

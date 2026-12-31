@@ -58,7 +58,7 @@ XTM One watches for attempts to make an agent ignore its rules (prompt injection
 
 ## Approve what agents do
 
-On an agent that asks before running tools, a tool call stops until a person approves it. It runs without asking when a tool rule lets that tool run, when its integration, connected platform or bot is set not to ask, or when the person allowed it for themselves: see [Which tools ask first](#which-tools-ask-first) and [Answer an approval](#answer-an-approval). The platform checks each call before it runs: the model cannot talk its way past it. Tool approvals are opt-in: until you turn them on, no agent asks.
+On an agent that asks before running tools, a tool call stops until a person approves it. It runs without asking when a tool rule lets that tool run, when its integration, connected platform or bot is set not to ask, or when the person allowed it for themselves: see [Which tools ask first](#which-tools-ask-first) and [Answer an approval](#answer-an-approval). The platform checks each call before it runs: the model cannot talk its way past it. Tool approvals are opt-in: until you turn them on, no agent asks, except before a NodeZero tool that starts an attack on live systems (see [Which tools ask first](#which-tools-ask-first)) or before filing a conversation into a workspace other people can see.
 
 ### Before you start
 
@@ -89,7 +89,7 @@ Changes to the default, the suspension and the tool rules are recorded in :menu[
 
 ### Which tools ask first
 
-On an agent that asks, a tool asks first unless a rule lets it run. XTM One ships rules that let the tools that only read (search, list, fetch) run without asking, including the read tools of your integrations, of the company-managed MCP servers and of the connected modules. The read tools of a newly connected integration run without asking at once. A tool nobody considered yet, such as a custom tool, asks.
+On an agent that asks, a tool asks first unless a rule lets it run. XTM One ships rules that let the tools that only read (search, list, fetch) run without asking, including the read tools of your integrations, of the company-managed MCP servers and of the connected modules. The read tools of a newly connected integration run without asking at once. A tool its MCP server marks as one that changes something is never taken for a read, whatever its name. A tool nobody considered yet, such as a custom tool, asks.
 
 **Tool rules** lists every tool and whether it asks first:
 
@@ -98,6 +98,8 @@ On an agent that asks, a tool asks first unless a rule lets it run. XTM One ship
 - **Make all its reads ask first** gates every read tool of a connected platform at once.
 
 Some tools ask on purpose even though they only read: those that download a file into the agent's context (an attachment, a shared file), and the `manage_…` tools of the modules, which can list or delete depending on the call. `code_interpreter` runs without asking by default: make it ask first if a person must see generated code before it runs.
+
+A NodeZero tool that starts an attack on live systems, such as a pentest or a 1-Click Verify, asks a person at every call. No setting lets it run alone, whether **Don't ask**, a tool rule, **Yes, always** or a suspension. In a chat, it shows the approval prompt even on an agent that does not ask. Where no one can approve, it is refused and nothing starts: in a bot, on the public chat widget, or from an MCP client. It is also refused in an assignment run of an agent that does not ask, or while approvals are suspended. The Picus Security and AttackIQ tools that launch a test do the same only in a fleet whose validation waits for a person. Elsewhere, they ask like any other tool that changes something. A fleet whose validation an administrator let run without approval starts any of them without a person: see [Choose what waits for a person](/xtm-one/build/fleets/#choose-what-waits-for-a-person).
 
 The tools of a Slack, Teams or Discord bot are never trusted automatically, since reading a channel reads people's conversations. A bot cannot show an approval prompt: a gated tool asked for there stops, and the bot says so. Each bot has its own **Ask before running tools** switch in :menu[Administration > Settings > Integrations > Channels & Bots] to let it run its tools. See [Collect tool approvals in your own chat client](/xtm-one/administer/chat-approvals/).
 
@@ -113,7 +115,7 @@ The reviewer sees the tool, what it does and each argument with its description,
 
 ### Suspend all approvals
 
-**Suspend all approvals**, at the bottom of **Tool approvals**, lets every tool call run without asking, for everyone, until **Resume approvals**. The rules stay saved. Runs already paused stay paused: answer or dismiss them in :menu[Work > Operations]. Use it for an emergency, such as an outage of the people who approve.
+**Suspend all approvals**, at the bottom of **Tool approvals**, lets every tool call run without asking, for everyone, until **Resume approvals**. The rules stay saved. Runs already paused stay paused: answer or dismiss them in :menu[Work > Operations]. The NodeZero tools that start an attack on live systems are the exception: they still ask in a chat, and an assignment run refuses them. Use it for an emergency, such as an outage of the people who approve.
 
 ## How long XTM One keeps what agents did
 
@@ -126,7 +128,7 @@ Everything lives in your own deployment.
 | Language model traces | 90 days by default | **Trace retention (days)**, from 1 to 365, in :menu[Administration > Settings > Usage and quotas > Observability]. **Store full payloads** off keeps no prompt, answer or tool content; **Enable local trace storage** off stores no new trace; the traces already stored stay until the retention deletes them. **Archive expired traces**, which needs object storage (S3), copies the traces past the retention to your bucket, under **Archive prefix** (`trace-archive/` by default), before deleting them |
 | Archived traces | Off by default; once on, 365 days by default after they leave the trace store | **Archive retention (days)**, from 1 to 3650, in the same **Observability** section. The archive holds the prompts and answers of those traces. It is emptied past that window even after archiving is turned off |
 | Daily usage aggregates | Without limit | Counts, tokens, cost and latency per day, agent, model and person, so that **Model usage**, in :menu[Administration > Observability], covers long periods. No prompt nor answer |
-| Audit logs | 90 days by default | **Audit log retention (days)**, from 30 to 3650, in the same **Observability** section. Older entries are deleted every hour. Each person's last sign-in is kept past the window, and so are the sign-ins their login history lists: as many as **Sign-ins shown**, 5 by default, in the **Login history** card of :menu[Administration > Settings > Access and security > Authentication]. Read by administrators; anyone else reads, through the **Platform Insights** tool, only the entries filed under their own account |
+| Audit logs | 90 days by default | **Audit log retention (days)**, from 30 to 3650, in the same **Observability** section. Older entries are deleted every hour. Each person's last sign-in is kept past the window, and so are the sign-ins their login history lists: as many as **Sign-ins shown**, 5 by default, in the **Login history** card of :menu[Administration > Settings > Access and security > Authentication]. So is every transfer of an agent's ownership, so that past usage keeps counting for the owner of that time. Read by administrators; anyone else reads, through the **Platform Insights** tool, only the entries filed under their own account |
 
 Application logs and metrics are kept by your own log and monitoring systems. See [Monitor and troubleshoot XTM One](/deploy/operate/xtm-one/).
 

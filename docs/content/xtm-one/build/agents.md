@@ -119,9 +119,9 @@ Adding a group or a person needs the **Share with groups and people** capability
 
 The members find the agent in their **Agents** list and can chat with it at once, when their roles hold **Chat with agents**. Sharing lends what the agent carries: they run it with its integrations, MCP servers and custom tools, and with the knowledge bases, skills and prompts attached to it, even those not shared with them. **Before you save** lists them all. With a platform-managed integration such as the registered OpenCTI, each member still reads only what their own OpenCTI rights allow.
 
-A private agent spends its owner's agentic quota, whoever uses it: the chats and runs of the people you share it with count against your quota and your groups' limits, never theirs. A company-managed agent spends the quota of each person who uses it. Administrators set the quotas in [Settings](/xtm-one/administer/settings/#usage-and-quotas).
+The owner of an agent carries its agentic quota and its cost, whoever uses it: the chats and runs of the people you share it with count against your quota and your groups' limits, never theirs, and their cost counts for your department in [Platform Insights](/xtm-one/use/platform-insights/). This holds however the agent is reached, in chats, assignments, channels, the widget, the browser extension and the calls of other agents, and for a company-managed agent too. An agent that yours consults or hands work to counts for its own owner. When the quota is spent, the people who use the agent read "The agentic execution quota this agent is charged to is spent for the current period. Please contact the owner of the agent or your administrator, or wait for the quota to reset.", never your figures. A built-in agent has no owner: each use counts for the person behind it. An administrator can charge an agent to another person instead: see [Charge its quota and cost to another person](#charge-its-quota-and-cost-to-another-person). Administrators set the quotas in [Settings](/xtm-one/administer/settings/#usage-and-quotas).
 
-Your personal integrations bound to the agent are lent too: the members act with your account wherever the agent runs, in chats, assignments, flows and channels. Under the sharing card, **Lent to the people this agent is shared with** has one switch per integration. Turn one off to withhold it: the agent then runs without it for them, in their chats and in the runs they start, and nothing takes its place. **Before you save** offers the same choice with **Don't lend it through this agent**. Anyone who can edit the agent withholds an integration; only you lend it again. Levels, company-managed agents and the confirmation are explained in [Share agents and resources](/xtm-one/build/sharing/).
+Your personal integrations bound to the agent are lent too: the members act with your account wherever the agent runs, in chats, assignments, flows and channels. Under the sharing card, **Lent to the people this agent is shared with** has one switch per integration. Turn one off to withhold it: the agent then runs without it for them, in their chats and in the runs they start, and nothing takes its place. An assignment does not lend it either through its own integrations of **Prompt & Bindings**. **Before you save** offers the same choice with **Don't lend it through this agent**. Anyone who can edit the agent withholds an integration; only you lend it again. Levels, company-managed agents and the confirmation are explained in [Share agents and resources](/xtm-one/build/sharing/).
 
 On a company-managed agent, an administrator can also turn on **Hide activity from non-admins** in **Configuration** > **General**: the agent's runs, traces, work items and shared state are then visible only to administrators and to its owner. The other users still use the agent and see the runs made as them.
 
@@ -142,7 +142,7 @@ When a colleague takes over the agent's work, transfer the agent to them: they b
 
 ::screenshot{id=xtm-one-build-agents-transfer alt="The Transfer agent dialog of the Velvet Harbor watcher: New owner, to search by name or email, Keep edit access turned off, and Cancel and Transfer, Transfer disabled until a person is picked."}
 
-**Agent transferred** names the new owner and says whether you keep edit access. The automatic runs of a private agent act as its owner, so its assignments now run as the new owner. Without edit access, you go back to the agents list, unless you are an administrator. When the person already owns the agent, XTM One shows **Nothing changed**.
+**Agent transferred** names the new owner and says whether you keep edit access. The automatic runs of a private agent act as its owner, so its assignments now run as the new owner. From the transfer on, the new owner also carries the agent's quota and cost, unless an administrator charged it to someone; the usage before it stays counted for you. Without edit access, you go back to the agents list, unless you are an administrator. When the person already owns the agent, XTM One shows **Nothing changed**.
 
 The dialog says why a transfer is refused: "You are not allowed to transfer this agent.", "That person was not found." or "That person's account is deactivated.". When AI is turned off on the platform, **Transfer ownership** is unavailable. An administrator can also pick another person in the **Owner** field of the sharing card, in **Configuration** > **General**. Through the API, the transfer is `POST /api/v1/agents/{id}/transfer`.
 
@@ -252,29 +252,53 @@ An assignment woken by every event or every schedule often has nothing to do. Tw
 
 The card sets one check. From the chat, the General Assistant can add up to three more to it, in one of two ways: checks that must all pass, or alternatives, where the run goes ahead as soon as one check passes and is skipped only when every one fails. Saving the card keeps them. A skipped run's summary starts with "Skipped: gate check" and names each check that failed.
 
-## Charge its automatic runs to a department
+A tool that may answer plain text instead of data gives the check nothing to test. The assignment is still saved, and its **Tool Check** card warns "This check may never be evaluated", naming the tool: every run then starts. When other checks of the chain still decide, it reads "Part of this check may never be evaluated". Use a tool that answers data, or a gate prompt. A tool of an MCP server or a custom tool is never named, as XTM One cannot tell what it answers.
 
-[Platform Insights](/xtm-one/use/platform-insights/) splits the cost of the models by department. A chat counts for the department of the person chatting. A run counts for the person who clicks **Run Now**, or for the person an administrator picked in **Run as**.
+## Charge its quota and cost to another person
 
-The usage nobody started counts for the agent's **Cost department** instead. That is an assignment run acting as its owner, a webhook call or a channel bot's answer, with the agents they consult. Without one, it counts for the cost department of the [fleet](/xtm-one/build/fleets/#change-copy-or-delete-a-fleet) the agent belongs to, else for the owner's department.
+The owner of an agent carries its quota and its cost. When another person should pay for it, such as the head of the team that uses it, an administrator charges the agent to them. Their agentic quota and their department then carry every use of the agent: chats, assignments, the agent's accounts and the calls of other agents. The owner, the people who may use the agent and the account its runs act as do not change.
 
 :::steps
 1. On the agent's page, open **Configuration** > **General**, and click **Edit**.
-2. In **Cost department**, after **Organization context**, pick the department. The list holds the departments of :menu[Administration > Settings > Organization > Departments]. Without any, it says to create them there.
+2. Under **Organization context**, **Quota and cost charged to** names who pays now. Click **Change**.
+3. In **Person**, type at least two letters of the person's name or email, then pick them. Only active accounts are listed. Check that their agentic quota covers the agent: once it is spent, the agent answers nobody until it resets.
+4. In **Starts**, keep **From now**, or pick **From a past day** and set the **First day**, today or earlier, in Coordinated Universal Time (UTC).
+5. Click **Charge this person**.
+:::
+
+::screenshot{id=xtm-one-build-agents-cost-carrier alt="The Charge the quota and cost dialog of the Velvet Harbor watcher: every use of the agent counts for this person's quota and department, Person to search by name or email, Starts on From now as past usage does not change, and Cancel and Charge this person, disabled until a person is picked."}
+
+The choice is saved at once, apart from the rest of the form, and recorded in the [audit log](/xtm-one/administer/audit-logs/). With **From now**, only the new usage counts for the person. With **From a past day**, [Platform Insights](/xtm-one/use/platform-insights/) also moves to them the cost stored since that day, which can take a few hours; the quota already spent does not move, and a choice made after that day is replaced.
+
+Under the field, a line says since when the person pays. When nobody is charged on the agent, the field names the person chosen on its [fleet](/xtm-one/build/fleets/#charge-a-fleet-to-a-person), with "Chosen on its fleet. A choice here wins over it.", else the owner. On a built-in agent, it reads **Whoever uses it**: each use counts for the person behind it.
+
+**Clear** stops charging the person. Confirm with **Stop charging**: the quota and cost go back to the person chosen on the fleet, else to the owner, or to whoever uses a built-in agent. Past usage does not change. When the account of the person charged is deactivated, the field warns that the owner pays until you choose someone else.
+
+Only administrators see the field, and only in edit mode. An agent with the **Platform Insights** tools can charge an agent for an administrator too. Through the API, `GET /api/v1/insights/carriers` lists the agents and fleets charged to someone, and `PUT /api/v1/insights/carriers` charges one, with `kind` (`agent` or `fleet`), `id`, `person` (an account's id or email, empty to stop charging) and an optional `since` day.
+
+:::example[Hélène Marchetti charges the Velvet Harbor watcher to Camille Roux]
+In May 2026, the CTI team chats with the Velvet Harbor watcher every day, and its Monday brief runs every week: each run spends the agentic quota of Sophie Laurent, its owner, who hardly uses it herself. On 4 May, Hélène Marchetti decides that Camille Roux, who leads the monitoring of Velvet Harbor, pays for it.
+
+She opens the watcher's **Configuration** > **General**, clicks **Edit**, then **Change** under **Quota and cost charged to**. In **Person**, she types `cam` and picks Camille Roux. In **Starts**, she picks **From a past day**, sets 1 May 2026 in **First day**, and clicks **Charge this person**.
+
+Within a few hours, the watcher's cost since 1 May counts for Camille in Platform Insights, while the quota Sophie spent stays spent. Every chat and every brief now spends Camille's quota. Sophie still owns the watcher, and the brief still runs as her.
+:::
+
+## Charge its automatic runs to a department
+
+[Platform Insights](/xtm-one/use/platform-insights/) splits the cost of the models by department. The whole cost of an agent counts for the department of the person who carries it: the person an administrator charged it to, else its owner. An owner with no department counts in **Unassigned**.
+
+A built-in agent has no owner, so each use counts for the person behind it: the person chatting, the person who clicks **Run Now**, or the person an administrator picked in **Run as**. The usage nobody started counts for its **Cost department** instead: an assignment run acting as the administrator account the built-in agents belong to, a webhook call or a channel bot's answer. Without one, it counts for the cost department of the [fleet](/xtm-one/build/fleets/#change-copy-or-delete-a-fleet) the agent belongs to, else for that account's department.
+
+:::steps
+1. On the agent's page, open **Configuration** > **General**, and click **Edit**.
+2. In **Cost department**, after **Quota and cost charged to**, pick the department. The list holds the departments of :menu[Administration > Settings > Organization > Departments]. Without any, it says to create them there.
 3. Click **Save**.
 :::
 
-Only administrators see **Cost department**, and only in edit mode. Clear the field to fall back on the fleet's, then the owner's department. Deleting the department in the settings clears it too. A built-in agent keeps its cost department across releases. The General Assistant can also set it by the department's name, when an administrator asks.
+Only administrators see **Cost department**, and only in edit mode. On any other agent, a department set there is kept but not applied, and the line under the field says why: "Not applied: this agent has an owner, whose department carries its whole cost." or, once the agent is charged to a person, "Not applied: the person charged for the quota and cost carries it all, with their department." Clear the field to fall back on the fleet's department. Deleting the department in the settings clears it too. A built-in agent keeps its cost department across releases. The General Assistant can also set it by the department's name, when an administrator asks.
 
-The department is recorded with each usage when it happens, so a change counts from then on. To move the usage already stored, an administrator clicks **Apply the mapping to history** in the departments settings, then **Apply to history**. Every stored usage is then counted again with today's departments and cost departments. An agent with the **Platform Insights** tools can do it for an administrator, from a given day on. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
-
-:::example[Hélène Marchetti charges the weekly brief to the CTI team]
-Hélène Marchetti has created the departments from the org-unit groups **CTI team**, **SOC** and **Crisis cell**. On 4 May 2026, she asks the General Assistant for April's cost of the models per department. The cost of the **Weekly Velvet Harbor brief** lands in **Unassigned**: it runs as Sophie Laurent, its owner, who is in no group.
-
-The watcher belongs to **Velvet Harbor response**, which serves the three teams, so the fleet names no cost department. Hélène opens the watcher's **Configuration** > **General**, clicks **Edit**, picks **CTI team** in **Cost department** and clicks **Save**.
-
-The next Monday brief counts for the CTI team, while Sophie's own tests in the chat stay in **Unassigned**. Hélène then clicks **Apply the mapping to history** and **Apply to history**: the April briefs move to the CTI team too.
-:::
+The department is recorded with each usage when it happens, so a change counts from then on. To move the usage already stored, an administrator clicks **Apply the mapping to history** in the departments settings, then **Apply to history**. Every stored usage is then counted again with today's departments and cost departments, for the person who carried it at the time. An agent with the **Platform Insights** tools can do it for an administrator, from a given day on. See [Set up the platform in Settings](/xtm-one/administer/settings/#organization).
 
 ## Count what an agent produces
 
@@ -397,6 +421,21 @@ In May 2026, Camille Roux and the CTI team rate several answers of the Velvet Ha
 A few days later, the row reads "1 proposal awaits approval". In **Proposals and cycles**, Sophie finds a **Persona** proposal with **Measured gain**, **Awaiting your decision**. She expands it: the diff adds a line that asks for the indicators of each report, in a table, and **Measured** compares the current persona and the variant on the conversations the team rated. She clicks **Approve**. The next summaries list the indicators, and Platform Health keeps watching the ratings in case the change measures worse.
 :::
 
+## Clean up what it remembers
+
+The agent's **Memory** tab lists what it learned from its chats and runs. When a run leaves wrong entries, such as a test on bad data, the people who can manage the agent retire or delete them together.
+
+:::steps
+1. On the agent's page, open **Memory**.
+2. Narrow the list to what the run left: set **Time range** to the time of the run, and filter by **Type**, **Source** or **State** (**Current** or **Superseded**) if needed.
+3. Select the entries, then click **Retire**, **Restore** or **Delete** in the selection bar. **Retire** is offered for current entries, **Restore** for superseded ones.
+4. In **Reason (optional)**, say why, such as "Left by an unwanted run", then confirm.
+:::
+
+A retired entry stays in the list, marked **Superseded**: the agent no longer receives it, and **Restore** gives it back, retiring any current entry on the same subject in its place. **Delete** is permanent. The reason is kept in the [audit log](/xtm-one/administer/audit-logs/) with your name, never shown to the agent. The message that follows counts the entries changed, and why the others were not, such as already superseded or no longer in the agent's memory. **Clear** drops the selection. Through the API, the change is `POST /api/v1/agents/{id}/memory/change`, with `action` (`retire`, `restore` or `delete`), up to 200 `entry_ids`, an optional `reason` and `dry_run`.
+
+An administrator cleans up any agent's memory from the chat too, private agents included: an agent bound to the **User Administration** tools lists, retires, restores and deletes memory entries, and lists and deletes work items, with a dry run first and a reason. Only an administrator adds these tools to an agent, and they run only when the agent acts for an administrator.
+
 ## The agent's page
 
 :menu[Orchestration > Agents] opens on **Mine** when you have agents of your own, otherwise on the first of **Company**, **Shared** and **All** that lists agents. **Company** holds the company-managed agents and the built-in agents of the platform. Once your organization has company-managed agents of its own, **Company** hides the built-in ones: its count leaves them out, and its tooltip says how many are hidden. To list them, check **Built-in** in the **Properties** filter; XTM One keeps your choice for your next visits. A search that matches only built-in agents lists them anyway. Click an agent to open its page:
@@ -404,10 +443,10 @@ A few days later, the row reads "1 proposal awaits approval". In **Proposals and
 | Tab | What it is for |
 | --- | --- |
 | **Overview** | What the agent does and what is bound to it, at a glance, and its assignments. Its **Fleet** card names the [fleet](/xtm-one/build/fleets/) the agent belongs to, the agent it reports to and the fleets that connect it, with **Open the fleet** and how many of its automations are on; an agent in no fleet says **In no fleet: this agent is in the playground.** The **Improvement by Platform Health** row, at the bottom, opts the agent in to Platform Health and opens its proposals: see [Let Platform Health improve it](#let-platform-health-improve-it). |
-| **Configuration** | **General** (persona, guardrails, model, organization context, cost department, sharing), **Tooling** (built-in tools, integrations, MCP servers, custom tools), **Knowledge** (knowledge bases, memory, prompts, skills), **Channels & Bots**, which lets the agent answer in Slack, Microsoft Teams and other messaging apps ([Talk to agents from your messaging apps](/xtm-one/administer/channels/)), and **Outcomes**, the unit of work its runs count in ROI. A built-in tool this deployment switched off shows **Unavailable**. |
+| **Configuration** | **General** (persona, guardrails, model, organization context, who pays its quota and cost, cost department, sharing), **Tooling** (built-in tools, integrations, MCP servers, custom tools), **Knowledge** (knowledge bases, memory, prompts, skills), **Channels & Bots**, which lets the agent answer in Slack, Microsoft Teams and other messaging apps ([Talk to agents from your messaging apps](/xtm-one/administer/channels/)), and **Outcomes**, the unit of work its runs count in ROI. A built-in tool this deployment switched off shows **Unavailable**. |
 | **Value** | What the agent returns, then what one run may spend. Its **ROI** comes first ([Count what an agent produces](#count-what-an-agent-produces)), then the caps on a run's spend. Lowering a limit is open to whoever edits the agent; raising one above the platform's own is an administrator's. See [Limit what an agent run may spend](/xtm-one/use/run-budgets/). |
 | **Versioning** | Every version of the persona and the tracked settings, to compare and roll back. |
-| **Memory** | What the agent learned, for the people who can manage it. |
+| **Memory** | What the agent learned, for the people who can manage it, to retire, restore or delete: see [Clean up what it remembers](#clean-up-what-it-remembers). |
 | **Observability** | For the people who can read its chats. **Performance**, the default view, gives the agent's traces, cost, latency, error rate and feedback over the last 7 days, its recent traces and its cost by model. **Adoption** says who uses it: see [See who uses it](#see-who-uses-it). |
 | **Chats**, **Delegations** | Its conversations, and the work it sent to or received from other agents. A conversation opens read-only, drawn as in the chat, with **Back to Chats** above it. |
 | **Feedback** | Every rating and comment given on its answers and runs, for the people who can manage it. |

@@ -1,8 +1,8 @@
 {
   "name": "api",
-  "version": "1.261222.0",
-  "source": "XTM-One-Platform/xtm-one@74415f7: backend/app/main.py, backend/app/api",
-  "intro": "Every route of the XTM One REST API: 1238 in 78 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
+  "version": "1.261228.1",
+  "source": "XTM-One-Platform/xtm-one@78d387e: backend/app/main.py, backend/app/api",
+  "intro": "Every route of the XTM One REST API: 1222 in 79 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
   "filter": "Filter by path or by what a route does",
   "sections": [
     {
@@ -583,6 +583,14 @@
             "`DELETE`",
             "`/api/v1/agents/{agent_id}/memory/{entry_id}`",
             "Delete a single persistent memory entry."
+          ]
+        },
+        {
+          "key": "POST /api/v1/agents/{agent_id}/memory/change",
+          "cells": [
+            "`POST`",
+            "`/api/v1/agents/{agent_id}/memory/change`",
+            "Retire, restore or permanently delete chosen memory entries, at most 200 per call."
           ]
         },
         {
@@ -1471,6 +1479,14 @@
             "`POST`",
             "`/api/v1/auth/login`",
             ""
+          ]
+        },
+        {
+          "key": "POST /api/v1/auth/logout",
+          "cells": [
+            "`POST`",
+            "`/api/v1/auth/logout`",
+            "Sign out: end the caller's web session on the server."
           ]
         },
         {
@@ -2446,6 +2462,88 @@
       ]
     },
     {
+      "title": "CTEM accepted risks",
+      "columns": [
+        "Method",
+        "Path",
+        "What it does"
+      ],
+      "rows": [
+        {
+          "key": "GET /api/v1/ctem-accepted-risks",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-accepted-risks`",
+            "The accepted risks: the page, the counts of each scope, the choices of each filter, and how many are hidden."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-accepted-risks",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-accepted-risks`",
+            "Accept a risk that comes from no case (administrators)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/ctem-accepted-risks/{risk_id}",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-accepted-risks/{risk_id}`",
+            "One accepted risk whole: what it covers, its history, and whether the caller may change it."
+          ]
+        },
+        {
+          "key": "PATCH /api/v1/ctem-accepted-risks/{risk_id}",
+          "cells": [
+            "`PATCH`",
+            "`/api/v1/ctem-accepted-risks/{risk_id}`",
+            "Correct or end an accepted risk: 422 when it is refused, 409 when it changed since it was read."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-accepted-risks/{risk_id}/impact",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-accepted-risks/{risk_id}/impact`",
+            "What a change will do; nothing is written."
+          ]
+        },
+        {
+          "key": "GET /api/v1/ctem-accepted-risks/{risk_id}/signals",
+          "cells": [
+            "`GET`",
+            "`/api/v1/ctem-accepted-risks/{risk_id}/signals`",
+            "The signals the accepted risk holds now, by page; none once it has ended."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-accepted-risks/bulk",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-accepted-risks/bulk`",
+            "One change on several accepted risks, each saved on its own: one refused leaves the others changed."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-accepted-risks/bulk/impact",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-accepted-risks/bulk/impact`",
+            "What one change does to several accepted risks, summed; nothing is written."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-accepted-risks/impact",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-accepted-risks/impact`",
+            "What a risk to add would reach now; nothing is written."
+          ]
+        }
+      ]
+    },
+    {
       "title": "CTEM cases",
       "columns": [
         "Method",
@@ -2586,7 +2684,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/ctem-cases/consistency`",
-            "Read-only consistency report of the vulnerability cases' asset tables, administrators only."
+            "Read-only consistency report of the cases' asset tables, administrators only."
           ]
         },
         {
@@ -2846,7 +2944,7 @@
           "cells": [
             "`POST`",
             "`/api/v1/ctem-signals/{signal_id}/evaluate`",
-            "Run the reconcile and scope gate again on one signal, OpenCRQ risk scenarios read with its recorder's rights (a system signal: the administrator's, #933); 409 once it opened a case."
+            "Run the reconcile and scope gate again on one signal, OpenCRQ risk scenarios read with its recorder's rights (a system signal: the administrator's, #933); 409 once it opened a case, 503 with nothing changed when the device's other signals…"
           ]
         },
         {
@@ -3079,6 +3177,14 @@
             "`POST`",
             "`/api/v1/ctem-signals/routes/remove`",
             "Remove routes; a route that does not exist is not an error."
+          ]
+        },
+        {
+          "key": "POST /api/v1/ctem-signals/routes/use",
+          "cells": [
+            "`POST`",
+            "`/api/v1/ctem-signals/routes/use`",
+            "Use a source on a path or take it off; `used` is the state read back after the write."
           ]
         },
         {
@@ -4532,6 +4638,22 @@
           ]
         },
         {
+          "key": "GET /api/v1/insights/carriers",
+          "cells": [
+            "`GET`",
+            "`/api/v1/insights/carriers`",
+            "Who carries the quota and cost of each agent and fleet charged to someone, or of the one asked for (admin-only)."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/insights/carriers",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/insights/carriers`",
+            "Charge the quota and cost of an agent or a fleet to a person, from now or a past day on (admin-only)."
+          ]
+        },
+        {
           "key": "GET /api/v1/insights/departments",
           "cells": [
             "`GET`",
@@ -4561,6 +4683,22 @@
             "`POST`",
             "`/api/v1/insights/departments/history`",
             "Resolve the department of every stored usage again from the current mapping (admin-only)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/insights/departments/people",
+          "cells": [
+            "`GET`",
+            "`/api/v1/insights/departments/people`",
+            "The active people, the department each resolves to and what decided it, one page (admin-only)."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/insights/departments/people",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/insights/departments/people`",
+            "Set or clear the main department of one or many people, all or nothing (admin-only)."
           ]
         },
         {
@@ -4851,6 +4989,14 @@
             "`DELETE`",
             "`/api/v1/integrations/{integration_id}/github-webhooks/{hook_id}`",
             "Delete a managed GitHub repository webhook."
+          ]
+        },
+        {
+          "key": "POST /api/v1/integrations/{integration_id}/github-webhooks/{hook_id}/events",
+          "cells": [
+            "`POST`",
+            "`/api/v1/integrations/{integration_id}/github-webhooks/{hook_id}/events`",
+            "Add to a managed webhook the events the CTEM GitHub sources read and it does not send."
           ]
         },
         {
@@ -5516,320 +5662,6 @@
       ]
     },
     {
-      "title": "Knowledge bases",
-      "columns": [
-        "Method",
-        "Path",
-        "What it does"
-      ],
-      "rows": [
-        {
-          "key": "GET /api/v1/knowledge-bases",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases`",
-            ""
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases`",
-            ""
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/{kb_id}",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/{kb_id}`",
-            ""
-          ]
-        },
-        {
-          "key": "PUT /api/v1/knowledge-bases/{kb_id}",
-          "cells": [
-            "`PUT`",
-            "`/api/v1/knowledge-bases/{kb_id}`",
-            ""
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/knowledge-bases/{kb_id}",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/knowledge-bases/{kb_id}`",
-            ""
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/{kb_id}/activity",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/{kb_id}/activity`",
-            "List activity logs for a knowledge base (most recent first)."
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/{kb_id}/activity/count",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/{kb_id}/activity/count`",
-            "Return the total number of activity logs matching the given filters."
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/{kb_id}/documents",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents`",
-            ""
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/{kb_id}/documents/{doc_id}",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents/{doc_id}`",
-            "Return one document with its complete, verbatim stored source."
-          ]
-        },
-        {
-          "key": "PUT /api/v1/knowledge-bases/{kb_id}/documents/{doc_id}",
-          "cells": [
-            "`PUT`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents/{doc_id}`",
-            "Replace (or append to) a document's source and re-embed it."
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/knowledge-bases/{kb_id}/documents/{doc_id}",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents/{doc_id}`",
-            ""
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/{kb_id}/documents/{doc_id}/download",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents/{doc_id}/download`",
-            "Download the stored content of a document as a file."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/documents/{doc_id}/reprocess",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents/{doc_id}/reprocess`",
-            "Re-enqueue a single document for embedding."
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/{kb_id}/documents/count",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents/count`",
-            "Return the total number of documents in a knowledge base."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/documents/crawl",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents/crawl`",
-            "Crawl a URL, extract text, and add as a document to the knowledge base."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/documents/reprocess",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents/reprocess`",
-            "Re-enqueue KB documents for embedding."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/documents/text",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents/text`",
-            "Add a text or markdown document to the knowledge base."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/documents/upload",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/documents/upload`",
-            "Upload a file to the knowledge base."
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/{kb_id}/embedding-stats",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/{kb_id}/embedding-stats`",
-            "List stored embedding stats grouped by provider+model+dimension."
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/knowledge-bases/{kb_id}/embeddings/dimension/{dimension}",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/knowledge-bases/{kb_id}/embeddings/dimension/{dimension}`",
-            "Delete KB embeddings for a dimension (optionally scoped by provider/model)."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/export",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/export`",
-            "Export a knowledge base to one or multiple ZIP package parts."
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/{kb_id}/exports",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/{kb_id}/exports`",
-            "List active export packages generated by the current user for a KB."
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/{kb_id}/sync-sources",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/{kb_id}/sync-sources`",
-            "List all configured sync sources for a knowledge base."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/sync-sources",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/sync-sources`",
-            "Create a new sync source with optional schedule."
-          ]
-        },
-        {
-          "key": "PUT /api/v1/knowledge-bases/{kb_id}/sync-sources/{source_id}",
-          "cells": [
-            "`PUT`",
-            "`/api/v1/knowledge-bases/{kb_id}/sync-sources/{source_id}`",
-            "Update a sync source configuration or schedule."
-          ]
-        },
-        {
-          "key": "DELETE /api/v1/knowledge-bases/{kb_id}/sync-sources/{source_id}",
-          "cells": [
-            "`DELETE`",
-            "`/api/v1/knowledge-bases/{kb_id}/sync-sources/{source_id}`",
-            "Remove a sync source."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/sync-sources/{source_id}/force-resync",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/sync-sources/{source_id}/force-resync`",
-            "Force re-sync: reset stuck status, purge synced documents, start fresh."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/sync-sources/{source_id}/trigger",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/sync-sources/{source_id}/trigger`",
-            "Manually trigger a configured sync source (runs in background)."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/sync/github",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/sync/github`",
-            "Import files from a GitHub repository into the knowledge base."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/sync/google-drive",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/sync/google-drive`",
-            "Import files from Google Drive into the knowledge base."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/sync/microsoft-drive",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/sync/microsoft-drive`",
-            "Import files from OneDrive or SharePoint into the knowledge base."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/sync/notion",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/sync/notion`",
-            "Import pages from Notion into the knowledge base."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/{kb_id}/test-search",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/{kb_id}/test-search`",
-            "Test RAG search against this knowledge base."
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/exports/{package_id}/download",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/exports/{package_id}/download`",
-            "Serve an exported KB package part as an authenticated ZIP download."
-          ]
-        },
-        {
-          "key": "GET /api/v1/knowledge-bases/global/documents",
-          "cells": [
-            "`GET`",
-            "`/api/v1/knowledge-bases/global/documents`",
-            "Every document of the knowledge bases the caller sees, one page at a time."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/global/reprocess-stale",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/global/reprocess-stale`",
-            "Re-enqueue all documents in KBs that have stale embedding tuples."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/global/test-search",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/global/test-search`",
-            "Test semantic search against currently visible KBs, optionally filtered by IDs."
-          ]
-        },
-        {
-          "key": "POST /api/v1/knowledge-bases/import",
-          "cells": [
-            "`POST`",
-            "`/api/v1/knowledge-bases/import`",
-            "Import a KB package ZIP (single or multipart) with zip-bomb defenses."
-          ]
-        }
-      ]
-    },
-    {
       "title": "Learning",
       "columns": [
         "Method",
@@ -5885,6 +5717,32 @@
             "`PUT`",
             "`/api/v1/login-history/settings`",
             ""
+          ]
+        }
+      ]
+    },
+    {
+      "title": "MCP client access",
+      "columns": [
+        "Method",
+        "Path",
+        "What it does"
+      ],
+      "rows": [
+        {
+          "key": "GET /api/v1/mcp-client-access",
+          "cells": [
+            "`GET`",
+            "`/api/v1/mcp-client-access`",
+            "The MCP clients holding an access the current user gave, the last used first."
+          ]
+        },
+        {
+          "key": "DELETE /api/v1/mcp-client-access",
+          "cells": [
+            "`DELETE`",
+            "`/api/v1/mcp-client-access`",
+            "End one client's access for the current user: its tokens are refused from now on."
           ]
         }
       ]
@@ -6467,6 +6325,14 @@
             "`POST`",
             "`/api/v1/platform/chat/messages/approve`",
             "Answer a running turn that paused for tool approval, or for a page's answer."
+          ]
+        },
+        {
+          "key": "POST /api/v1/platform/chat/messages/cancel",
+          "cells": [
+            "`POST`",
+            "`/api/v1/platform/chat/messages/cancel`",
+            "Stop the conversation's turn and the background work it started, wherever it runs."
           ]
         },
         {
@@ -8339,6 +8205,22 @@
             "`DELETE`",
             "`/api/v1/security-audit/findings/{finding_id}/dismissal`",
             "Undo a dismissal: the finding counts again. 404 when it is not dismissed."
+          ]
+        },
+        {
+          "key": "POST /api/v1/security-audit/findings/dismiss",
+          "cells": [
+            "`POST`",
+            "`/api/v1/security-audit/findings/dismiss`",
+            "Accept several findings at once, with one reason and one audit log entry each."
+          ]
+        },
+        {
+          "key": "POST /api/v1/security-audit/findings/restore",
+          "cells": [
+            "`POST`",
+            "`/api/v1/security-audit/findings/restore`",
+            "Undo several dismissals at once, one audit log entry each."
           ]
         }
       ]
@@ -10252,7 +10134,7 @@
           "cells": [
             "`GET`",
             "`/api/hooks/providers/{provider}`",
-            "Handle GET-based webhook validation challenges (e.g. LinkedIn)."
+            "Answer LinkedIn's webhook validation challenge; no other provider has one."
           ]
         },
         {
@@ -10342,7 +10224,7 @@
           "cells": [
             "`POST`",
             "`/api/v1/work-items/{work_item_id}/cancel`",
-            "Cancel one of the caller's scheduled work items before it runs (audited)."
+            "Cancel a scheduled work item before it runs (audited): the caller's own, anyone's for an administrator."
           ]
         },
         {

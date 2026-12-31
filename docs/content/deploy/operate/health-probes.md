@@ -90,6 +90,8 @@ The default key of OpenAEV is `ChangeMe`, and OpenAEV accepts it. The `.env.samp
 :::
 :::tab[XTM One]
 XTM One answers on `/api/health` without a key. The healthcheck of xtm-docker marks it unhealthy when the endpoint does not answer or answers with an HTTP error.
+
+`GET /api/v1/platform/config` is not a health endpoint. Without a valid session or API key, it answers only what the sign-in page needs: the branding, the language, the license gate, the edition and the feature switches. Its other fields stay in the answer, empty or at their default: `platform_version` is empty, and `integration_status` shows OpenCTI and OpenAEV as `not_registered`, with `linked` at `false`. A monitor that reads the version or the connection status there sends a personal API key, `Authorization: Bearer fcp-...`. A key with the **Platform API** surface only, **Read-only**, is enough: see [Create an API key](/xtm-one/use/profile/#create-an-api-key). A refused key reads as no key. To check that XTM One is up, use `/api/health` or `/api/health/ready`, which need none.
 :::
 :::tab[OpenCRQ]
 OpenCRQ answers any method on its health check port, `HEALTHCHECK_HTTP_SERVER__PORT`, without a key: `/health/live` for liveness, and any other path, such as `/health/ready` or `/health`, for readiness. OpenCRQ has no default for this port: a deployment must set it. xtm-docker sets `8444` and probes `http://localhost:8444/health`, the readiness.

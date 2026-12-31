@@ -1,6 +1,6 @@
 ---
 title: Set up the organization profile agents read
-description: Fill the organization profile XTM One agents read, set the risk appetite, the accepted risks and the prioritization policy, choose what agents receive, and let an agent update the profile.
+description: Fill the organization profile XTM One agents read, set the risk appetite and the prioritization policy, accept a risk until a date, choose what agents receive, and let an agent update the profile.
 doc_type: how-to
 products: [xtm-one]
 personas: [admin]
@@ -8,7 +8,7 @@ owner: docs-xtm-one
 last_reviewed: 2026-12-16
 ---
 
-Agents rank, scope and estimate with what they know of your organization: its sector and regions, its primary assets, its software, its risk appetite and costs. They read it in the organization profile. Who you are sits in :menu[Administration > Settings > Organization]. What you can lose, and the risks you accept, sit on the **Validation & Risk** tab of the cases configuration, behind the **Configuration** button of :menu[CTEM > Cases]. What you run sits on :menu[CTEM > Inventory]. This page fills the profile by hand, sets the risk appetite, the accepted risks and the prioritization policy, chooses how much of the profile every agent receives, and lets an agent update it.
+Agents rank, scope and estimate with what they know of your organization: its sector and regions, its primary assets, its software, its risk appetite and costs. They read it in the organization profile. Who you are sits in :menu[Administration > Settings > Organization]. What you can lose sits on the **Validation & Risk** tab of the cases configuration, behind the **Configuration** button of :menu[CTEM > Cases]. What you run sits on :menu[CTEM > Inventory]. This page fills the profile by hand, sets the risk appetite and the prioritization policy, chooses how much of the profile every agent receives, and lets an agent update it. The risks you accept are not part of the profile: they have their own page, **Accepted risks**, beside **Configuration** on :menu[CTEM > Cases].
 
 ::screenshot{id=xtm-one-administer-organization-profile alt="The organization profile of Grand Meridian Hotels on Settings > Organization: the line that says every field of this page is filled and links to the fields not filled on Cases > Configuration > Validation & Risk, then the Identity card with its Edit."}
 
@@ -28,19 +28,18 @@ Each card is one part of what agents read.
 | :menu[Administration > Settings > Organization] | **Identity** | The name, size, sector, sub-sector and regions of operation |
 | :menu[Administration > Settings > Organization] | **Enterprise knowledge** | Your procedures, which agents search on demand |
 | :menu[Administration > Settings > Organization] | **Organization context in agents** | Not read by agents: how much of the profile every agent receives |
-| **Validation & Risk**, in the cases **Configuration** | **Accepted risks** | The findings a decision owner accepted until a date, left out of the ranking |
 | **Validation & Risk**, in the cases **Configuration** | **Risk appetite and costs** | The currency, the hourly rate and the money thresholds |
 | **Validation & Risk**, in the cases **Configuration** | **Reference exchange rates** | The rates that convert an amount priced in another currency |
 | **Exposure policy**, in the cases **Configuration** | **Prioritization policy** and the other cards of the tab | The rules the CTEM funnel applies |
 | :menu[CTEM > Inventory] | The **Assets**, **Asset groups**, **Software** and **Business** tabs | What runs where, the software, the primary assets, the shipped products and the tracked organizations |
 
-The settings page is at `/settings/organization`. The addresses of its former tabs, such as `/settings/organization/profile/technology`, open it. The former address of the risk tab, `/settings/organization/profile/risk`, opens **Validation & Risk** for every user who reads the cases. Add `?card=` and a card's key to an address to open the page on that card.
+The settings page is at `/settings/organization`. The addresses of its former tabs, such as `/settings/organization/profile/technology`, open it. The former address of the risk tab, `/settings/organization/profile/risk`, opens **Validation & Risk** for every user who reads the cases. Add `?card=` and a card's key to an address to open the page on that card. A link to the former accepted risks card, `?card=accepted_risks`, opens the **Accepted risks** page instead.
 
-Agents read some fields of the profile as a contract: the organization name, sector, regions and size, the primary assets, the PIRs, the two money thresholds, the hourly rate and the currency. Settings reports the fields of **Identity**, and **Validation & Risk** those of **Risk appetite and costs**. While fields are not filled, a line at the top of each page counts those of the page, or reads "Every field of this page is filled." when the missing ones sit elsewhere. It also links to those of the other page, such as "4 more on Cases > Configuration > Validation & Risk". Each page lists its own above its cards, under "Fields not filled, reported by every agent that needs them:". Click one to open the form on that field. Agents cite the fields they used and name the ones not filled; they never guess them.
+Agents read some fields of the profile as a contract: the organization name, sector, regions and size, the primary assets, the PIRs, the two money thresholds, the hourly rate and the currency. Settings reports the fields of **Identity**, and **Validation & Risk** those of **Risk appetite and costs**. **Escalation threshold** is never reported: left empty, it is a choice, not a gap. While fields are not filled, a line at the top of each page counts those of the page, or reads "Every field of this page is filled." when the missing ones sit elsewhere. It also links to those of the other page, such as "3 more on Cases > Configuration > Validation & Risk". Each page lists its own above its cards, under "Fields not filled, reported by every agent that needs them:". Click one to open the form on that field. Agents cite the fields they used and name the ones not filled; they never guess them.
 
-On the settings page, the **Edit** in the header of the **Identity** card opens its form. On **Validation & Risk**, the **Edit** of **Risk appetite and costs** opens its form. **Save** at the bottom saves it, and XTM One confirms with "Organization profile saved". Reloading or closing the browser tab with an edit not saved asks you first. Moving to another page of XTM One does not: save or cancel before you leave. **Enterprise knowledge**, **Organization context in agents**, **Accepted risks** and **Reference exchange rates** have their own **Edit**, and save on their own. On the settings page, while **Enterprise knowledge** is open, the **Edit** of **Identity** waits: "Save or cancel the edit first." The other three do not hold the form back: save or cancel them before you open it.
+On the settings page, the **Edit** in the header of the **Identity** card opens its form. On **Validation & Risk**, the **Edit** of **Risk appetite and costs** opens its form. **Save** at the bottom saves it, and XTM One confirms with "Organization profile saved". Reloading or closing the browser tab with an edit not saved asks you first. Moving to another page of XTM One does not: save or cancel before you leave. **Enterprise knowledge**, **Organization context in agents** and **Reference exchange rates** have their own **Edit**, and save on their own. On the settings page, while **Enterprise knowledge** is open, the **Edit** of **Identity** waits: "Save or cancel the edit first." The other two do not hold the form back: save or cancel them before you open it.
 
-Each save updates the profile in place and is recorded in :menu[Administration > Audit logs]. A save made by someone else, or by another card of the same page, after you opened the form is never overwritten: your **Save** is refused, "The organization profile was not saved", and nothing is saved. Cancel, then edit again from the current profile.
+Each save updates the profile in place. A save that changes a field is recorded in :menu[Administration > Audit logs]. A save made by someone else, or by another card of the same page, after you opened the form is never overwritten: your **Save** is refused, "The organization profile was not saved", and nothing is saved. Cancel, then edit again from the current profile.
 
 ## Set the risk appetite and costs
 
@@ -50,24 +49,25 @@ The money agents weigh sits on the **Validation & Risk** tab of the cases config
 1. Open :menu[CTEM > Cases], click **Configuration**, then the **Validation & Risk** tab.
 2. Click **Edit** on the **Risk appetite and costs** card.
 3. Pick **Currency of the amounts** first: every amount of the card is in it.
-4. Fill **Loaded hourly rate**, **Risk tolerance per scenario** and **Escalation threshold**, then click **Save**.
+4. Fill **Loaded hourly rate** and **Risk tolerance per scenario**, and **Escalation threshold** if remediations above an amount must wait for a person. Click **Save**.
 :::
 
-::screenshot{id=xtm-one-administer-organization-validation-risk alt="The Validation & Risk tab of CTEM > Cases > Configuration for Grand Meridian Hotels: the fields of the profile not filled, among them Risk tolerance per scenario and Escalation threshold, then the Risk appetite and costs card with its Edit."}
+::screenshot{id=xtm-one-administer-organization-validation-risk alt="The Validation & Risk tab of CTEM > Cases > Configuration for Grand Meridian Hotels: the fields of the profile not filled, among them Risk tolerance per scenario, then the Risk appetite and costs card with its Edit and its Escalation threshold left empty."}
 
 - **Loaded hourly rate** feeds the ROI figures, and the card previews what one hour saved is worth in them.
-- **Risk tolerance per scenario** ranks first the scenarios above it, and **Escalation threshold** flags them for approval.
+- **Risk tolerance per scenario** is the annual loss your organization accepts on one scenario: agents receive it in the profile summary and read it with `get_organization`.
+- **Escalation threshold** is optional. Above it, the risk quantifier flags the scenario for approval. A CTEM remediation whose expected loss is above it, or unknown, waits for a person, unless its option is a pre-approved runbook. Left empty, nothing is flagged and the expected loss holds no remediation back: it is decided by policy. A fix that reaches beyond its case, or that the fleet's level holds, still waits. So does one that archives, decommissions or deletes an asset, or that carries preconditions, at any level but **Full autonomous**. See [Choose what waits for a person](/xtm-one/build/fleets/#choose-what-waits-for-a-person).
 - **Reference exchange rates** lists the rates agents use to convert an amount priced in another currency, such as an OpenCRQ figure in USD, into yours. Without a rate, the comparison is reported as unknown, never guessed. Its own **Edit** opens the rows, and **Add a rate** takes **From currency**, **To currency**, **Rate**, **As of** and **Source**.
 
-The tab opens with **Validation sample groups**, the OpenAEV asset groups a broad case is validated on, then **Accepted risks**: see [Accept a risk until a date](#accept-a-risk-until-a-date). Where CTEM cases become tickets is set on the **Response** tab, in **Tickets behaviors**: see [Choose where tickets open](/xtm-one/use/ctem-cases-configuration/#choose-where-tickets-open).
+The tab opens with **Validation sample groups**, the OpenAEV asset groups a broad case is validated on. The accepted risks are no longer on it: see [Accept a risk until a date](#accept-a-risk-until-a-date). Where CTEM cases become tickets is set on the **Response** tab, in **Tickets behaviors**: see [Choose where tickets open](/xtm-one/use/ctem-cases-configuration/#choose-where-tickets-open).
 
 ## Fill the inventory
 
-Assets, asset groups, software and primary assets sit on :menu[CTEM > Inventory]. Every user whose role carries a CTEM capability reads them, and an administrator edits each card with its own **Edit**. An asset names three people, and only one routes its cases. The **CTEM owner**, a platform user or team, receives the cases on the asset. The **Asset owner**, accountable for the asset, and the **Device user**, the person an endpoint manager or an endpoint detection and response (EDR) tool reports on the device, are for information. The imports and the syncs from OpenCTI, OpenAEV and OpenCRQ are on **Inventory sources**, behind its **Configuration** button. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
+Assets, asset groups, software and primary assets sit on :menu[CTEM > Inventory]. Every user whose role carries a CTEM capability reads them, and an administrator edits each card with its own **Edit**. An asset names three people, and only one routes its cases. The **CTEM owner**, a platform user or team, receives the cases on the asset. The **Asset owner**, accountable for the asset, and the **Device user**, the person an endpoint manager or an endpoint detection and response (EDR) tool reports on the device, are for information. A primary asset you rename on the **Business** tab keeps the assets and groups linked to it; one you remove loses its links. The imports and the syncs from OpenCTI, OpenAEV and OpenCRQ are on **Inventory sources**, behind its **Configuration** button. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
 
 ## Set the prioritization policy
 
-**Prioritization policy**, on the **Exposure policy** tab of the cases configuration, holds the rules the CTEM funnel and its agents apply. Open :menu[CTEM > Cases] and click **Configuration**: **Exposure policy** is the first tab. The former address `/ctem/inventory/exposure` opens it too. Money thresholds stay in **Risk appetite and costs**, and the accepted risks in their own card, both on **Validation & Risk**. Without a policy, the defaults still apply. **Vulnerability severity minimum**, High, holds on the watchlist the code and dependency flaws, new vulnerabilities and OpenAEV findings below it. **Development dependencies** holds the flaws of development dependencies there, and **Threat relevance minimum** is 50. Click the card's **Edit**, then **Use the recommended policy** to start from CVSS 7, EPSS 0.1, known exploited vulnerabilities always in, and the defaults of the severity minimum and development dependencies. The button shows only while no accepted risk is set and **CVSS minimum**, **EPSS minimum**, **Minimum primary asset criticality**, **Known exploited vulnerabilities always in** and **Internet exposure required** keep their defaults.
+**Prioritization policy**, on the **Exposure policy** tab of the cases configuration, holds the rules the CTEM funnel and its agents apply. Open :menu[CTEM > Cases] and click **Configuration**: **Exposure policy** is the first tab. The former address `/ctem/inventory/exposure` opens it too. Money thresholds stay in **Risk appetite and costs**, on **Validation & Risk**, and the accepted risks on their own page. Without a policy, the defaults still apply. **Vulnerability severity minimum**, High, holds on the watchlist the code and dependency flaws, new vulnerabilities and OpenAEV findings below it. **Development dependencies** holds the flaws of development dependencies there, and **Threat relevance minimum** is 50. Click the card's **Edit**, then **Use the recommended policy** to start from CVSS 7, EPSS 0.1, known exploited vulnerabilities always in, and the defaults of the severity minimum and development dependencies. The button shows only while **CVSS minimum**, **EPSS minimum**, **Minimum primary asset criticality**, **Known exploited vulnerabilities always in** and **Internet exposure required** keep their defaults.
 
 - **CVSS minimum**, from 0 to 10, and **EPSS minimum**, from 0 to 1. Empty: no threshold.
 - **Minimum primary asset criticality** keeps only findings on assets linked to a primary asset at this level or above. **Any criticality** keeps them all. A leaked account reaches no asset by itself: when no primary asset is found for it, an account on one of your **Owned domains** counts as High. An account on another domain adds nothing.
@@ -80,9 +80,24 @@ Assets, asset groups, software and primary assets sit on :menu[CTEM > Inventory]
 
 ## Accept a risk until a date
 
-**Accepted risks**, on the **Validation & Risk** tab of the cases configuration, lists the findings a decision owner accepted until an expiry date: they are left out of the ranking. Each row gives the **Accepted risk**, its **Decision owner** and its **Expires on** date. With none, the card reads "No accepted risk: every finding that passes the rules is ranked."
+The accepted risks are not part of the profile. They sit on their own page: open :menu[CTEM > Cases], then click **Accepted risks**, beside **Configuration**. It lists the risks accepted on a case and the risks added directly, each with what it **Covers**, its **End date** and its **Status**. Until its end date, a risk holds back the signals it covers: they open no case. On that day, its case reopens as **New**, or resolves when everything it covers is proven fixed, and those signals are judged again.
 
-Click the card's **Edit**, then **Add an accepted risk**, fill the row, and click **Save**. A risk shows **Expires soon** within 30 days of its date, then **Expired**. The badge in the card's header counts them, such as "1 expires within 30 days or has expired". An expired risk is a decision to review with its owner: see [Follow your exposure posture against its target](/xtm-one/use/governance/).
+Every user whose role carries a CTEM capability reads the page. Only an administrator adds a risk that comes from no case:
+
+:::steps
+1. On the **Accepted risks** page, click **Add an accepted risk**.
+2. Fill **Name**, then **Flaws, products or findings**: a CVE identifier, or a name exactly as your sources write it. Press Enter after each.
+3. Name the **Devices, assets or groups** it covers, or turn on **Everywhere**.
+4. Write the **Reason**, and pick the **Owner**, a person or a team.
+5. Pick the **End date**, or turn on **No end date**: the risk then lasts until a person ends it.
+6. Read **What this does**, then click **Accept risk**.
+:::
+
+A product accepted by its name covers its future flaws too, and **Everywhere** covers the devices found later, until the end date. **What this does** counts the current signals concerned: they stay where they are, and the risk applies to what arrives from now on.
+
+**Ending soon** keeps the active risks that end within 14 days. Select risks to **Change the end date** or **End now**, and write **Why this change**, kept in their history. A risk accepted on a case is changed by whoever may decide on that case. A risk added directly, or one that covers everywhere, is changed by an administrator only. Nothing is deleted: an ended risk stays readable. See [Track the fixes that close your exposures](/xtm-one/use/ctem-cases/).
+
+Accepted risks still stored in the prioritization policy move to the page by themselves, with their subject, owner, reason and end date. On the page, the **How it was accepted** filter names them **Former exposure policy**.
 
 ## Point agents to your procedures
 
@@ -107,6 +122,7 @@ An agent's **Configuration** > **General**, and an assignment's parameters, set 
 An administrator edits the profile by hand in every edition. With the Enterprise Edition, every agent whose **Organization context** is not Off can update the profile with `update_organization`, even when it does not receive the summary, but only for an administrator. The tool checks, at each call, that the person the turn acts for is an administrator; for anyone else, each call is refused: "Refused: only an administrator can change the organization profile."
 
 - It changes the fields of your own profile, or of a [tracked organization](/xtm-one/administer/tracked-organizations/). A CTEM setting, such as the prioritization policy, is refused with the name of the tool that changes it.
+- A primary asset it renames keeps its linked assets and groups when the call names the former name. Without it, only a call that changes one name and nothing else of that asset reads as a rename. Otherwise the former asset is removed, with its links, and a new one is added.
 - It can name the revision of the profile it read. When someone saved the profile since, the call is refused and nothing is saved: the agent reads the profile again first. A call without a revision applies its changes to the current profile.
 - Its answer names the organization, the new revision and the fields it changed: "The audit log records the change." Each change is recorded in :menu[Administration > Audit logs].
 
@@ -119,9 +135,9 @@ Hélène Marchetti, CISO of Grand Meridian Hotels, wants every agent to estimate
 - In **Enterprise knowledge**, she links "Grand Meridian security policies" as a **Runbook**.
 - In :menu[CTEM > Cases], she clicks **Configuration**, then **Validation & Risk**. She clicks **Edit** on **Risk appetite and costs**, sets **Currency of the amounts** to EUR, **Loaded hourly rate** to 85 and **Risk tolerance per scenario** to 250,000, then clicks **Save**.
 - On **Exposure policy**, she clicks the **Edit** of **Prioritization policy**, then **Use the recommended policy**.
-- Back on **Validation & Risk**, in **Accepted risks**, she clicks **Edit**, then **Add an accepted risk**: `CVE-2024-3094` on the legacy build server, with Marc Dupuis as **Decision owner**, until the server is retired at the end of April.
+- Back on :menu[CTEM > Cases], she clicks **Accepted risks**, then **Add an accepted risk**. She names it "CVE-2024-3094 on the legacy build server", enters `CVE-2024-3094` and the legacy build server, and writes the **Reason**: "The server is retired at the end of April." She picks Marc Dupuis as **Owner**, April 30 as **End date**, and clicks **Accept risk**.
 
-On **Validation & Risk**, only **Escalation threshold** is still among the fields not filled. The risk quantifier now ranks first the scenarios above 250,000 euros a year, and the flaw of the legacy build server stays out of the ranking until the end of April.
+On **Validation & Risk**, no field of **Risk appetite and costs** is reported as not filled: she leaves **Escalation threshold** empty, and remediations are decided by policy. The risk quantifier reads 250,000 euros a year as the risk tolerance per scenario of the profile. Until the end of April, the flaw of the legacy build server opens no case.
 :::
 
 ## What's next

@@ -1,11 +1,12 @@
 ---
 title: Harden the deployment
-description: Close the shared services of the XTM stack to the network, protect the health keys, limit who gets an OpenCRQ account, and tighten the security settings of OpenCTI and OpenAEV.
+description: Close the shared services of the XTM stack to the network, protect the health keys, limit who gets an OpenCRQ account, and tighten the security settings of XTM One, OpenCTI and OpenAEV.
 doc_type: how-to
 products:
   - opencti
   - openaev
   - opencrq
+  - xtm-one
   - suite
 personas: [platform-engineer]
 owner: docs-platform
@@ -15,7 +16,7 @@ migrated_from:
   - opencti:/deployment/advanced/security-configuration/
 ---
 
-The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, how OpenCRQ protects its sessions, the stdio MCP servers XTM One may start, the security settings of OpenCTI, and the rate limits, sessions, live update streams, archive imports and hostname resolution of OpenAEV, each with its key, its default and the value to choose.
+The XTM stack starts with settings that make a first deployment easy, not with the strictest ones. This page lists what to tighten before production: the shared services the Docker deployment publishes, the health keys, who can create an account in XTM One, how OpenCRQ protects its sessions, the stdio MCP servers XTM One may start, the MCP clients that sign in to XTM One and its other security switches, the security settings of OpenCTI, and the rate limits, sessions, live update streams, archive imports and hostname resolution of OpenAEV, each with its key, its default and the value to choose.
 
 ::diagram{id=deploy-operate-harden}
 
@@ -107,7 +108,78 @@ services:
       - DISABLE_STDIO_MCP_SERVERS=false
 ```
 
+### Keep stdio MCP servers to administrators
+
+Where XTM One runs stdio servers, `STDIO_MCP_SERVERS_ADMIN_ONLY`, `false` by default, keeps them to administrators: anyone who may add an MCP server may otherwise add a stdio one, which runs a command of their choice in the container. The variable is read from the environment only, and xtm-docker does not set it. Once it is `true`, only an administrator adds or imports a stdio server, by the form, an import, a copy from the catalog, an agent bundle or the agent builder. Only an administrator changes the transport, command, arguments or environment of a stdio server.
+
+Anyone else gets `422` with `only administrators can add a stdio MCP server or change what it runs on this platform. Use a Streamable HTTP or SSE server instead.` They can still rename and share their stdio servers. The stdio servers already saved keep running, whoever owns them: the **Security audit**, in **Administration** > **Settings** > **Access and security**, names those owned by people who are not administrators, for you to review. Set it on both services, next to `DISABLE_STDIO_MCP_SERVERS`:
+
+```yaml
+services:
+  xtm-one:
+    environment:
+      - DISABLE_STDIO_MCP_SERVERS=false
+      - STDIO_MCP_SERVERS_ADMIN_ONLY=true
+  xtm-one-worker:
+    environment:
+      - DISABLE_STDIO_MCP_SERVERS=false
+      - STDIO_MCP_SERVERS_ADMIN_ONLY=true
+```
+
 See [Security switches](/reference/xtm-one/configuration/#security-switches) for the other switches of XTM One.
+
+## Tighten XTM One
+
+XTM One leaves off by default the security switches that can stop what already works: an MCP client that must sign in again, a flow step that fails, a password reset refused. xtm-docker sets none of them. Turn on those that fit your deployment, once you have checked what each one stops. The **Controls** view of the **Security audit**, in **Administration** > **Settings** > **Access and security**, shows each of them as **Enforced** or **Off**, with what turning it on changes.
+
+### Limit the MCP clients that sign in to XTM One
+
+An MCP client, such as Claude Desktop, Cursor or another XTM One, connects to the MCP endpoints of XTM One with a personal API key, or signs in with OAuth on behalf of a person. Four options of **Security options**, in **Administration** > **Settings** > **Access and security**, decide how far an OAuth sign-in goes. Each one has its environment variable: once set, the variable wins and locks the field.
+
+| Option | Variable | Default | When it is on |
+| --- | --- | --- | --- |
+| **MCP client self-registration** | `MCP_DCR_ENABLED` | `false` | A client registers itself at `POST /mcp/oauth/register`, without authentication, before it signs in. Off, the endpoint answers `403`, the server metadata no longer advertises it, and the clients registered before keep working |
+| **End MCP client access on a password change** | `MCP_END_ACCESS_ON_PASSWORD_CHANGE` | `false` | A password change or reset ends the access of every MCP client the person authorized before: each client asks for authorization again. API keys keep working |
+| **90-day limit for self-registered MCP clients** | `MCP_REGISTERED_CLIENT_ACCESS_LIMIT` | `false` | A client without a metadata document, such as one that registered itself, asks for authorization again 90 days after the last one, as a client with a metadata document already does, and an older access ends at its next refresh. Off, such a client keeps its access while it renews it at least every 30 days |
+| **Require MCP clients to name their server** | `MCP_REQUIRE_RESOURCE` | `false` | An authorization without the `resource` parameter (RFC 8707) is refused, and so is an access given without one. Off, such an access is accepted by every MCP server of the platform, within the person's own rights |
+
+Keep self-registration off. claude.ai, Claude Code and VS Code sign in without it, with a client metadata document (`MCP_CIMD_ENABLED`, `true` by default). Another client, such as Claude Desktop or Cursor, connects with a personal API key that has the **MCP endpoints** surface, created in **My Profile** > **API Keys**. A client that tries to register gets `403` with `Dynamic client registration is disabled on this platform. Connect with a personal API key, or ask an administrator to turn on "MCP client self-registration" (MCP_DCR_ENABLED) in Settings > Access and security > Security options.` Turn it on only for a client that signs in with OAuth and has no metadata document, such as another XTM One that connects to this one.
+
+Turn on the three other options once your clients allow it: with **Require MCP clients to name their server**, an older client that does not send `resource` can no longer sign in, and needs an API key. See [MCP OAuth](/reference/xtm-one/configuration/#mcp-oauth) for the other keys of the MCP sign-in.
+
+### Restrict URLs, flows and password resets in XTM One
+
+Three security switches of XTM One that keep URLs, flows and password resets in bounds are read from the environment only, like `DISABLE_STDIO_MCP_SERVERS`: no field of **Settings** changes them. Set them on both services of XTM One.
+
+| Variable | Default | When it is `true` |
+| --- | --- | --- |
+| `USER_URLS_PUBLIC_ONLY` | `false` | The website sources of knowledge bases, and the skills fetched from a URL, reach public addresses only. A source on a private network or on the platform's own host no longer syncs, and such a skill is no longer fetched or refreshed; the pages already synced and the skill's last content stay. Each refused connection is logged at the `WARNING` level, `Refused to connect to`, with the host, its address and the kind of address; through an outbound proxy, the line reads `Refused to send a request for` instead |
+| `FLOW_TARGETS_OWNER_REACH_STRICT` | `false` | A flow step that runs an agent or triggers an assignment fails when the flow's owner cannot see that agent or assignment, also in a flow that ran before. The flows of an administrator and the company-managed flows reach every agent and assignment. Off, the step runs, saving the flow warns, and the **Security audit** lists the active flows concerned |
+| `PASSWORD_RESET_REQUIRES_LOCAL_SIGN_IN` | `false` | While **Allow email & password login**, under **Local Authentication**, is off, no password is reset by a link. **Forgot password?** sends nothing, an administrator gets `Local authentication is disabled, and this deployment refuses password resets while it is.`, and a link already sent is refused with `403`, the bootstrap administrator's included. The link works again once password sign-in is back on. Off, a reset link works either way, and the **Security audit** warns |
+
+A cloud metadata address stays refused to the knowledge bases and skills whatever the value of `USER_URLS_PUBLIC_ONLY`. Before you set `PASSWORD_RESET_REQUIRES_LOCAL_SIGN_IN`, keep an administrator who signs in through single sign-on: nobody else can reset the bootstrap administrator's password while password sign-in is off. See [Single sign-on in XTM One](#single-sign-on-in-xtm-one).
+
+:::example[Tighten Example CERT's XTM One]
+Example CERT's analysts sign in through Microsoft Entra ID, with password sign-in off, and connect Claude Code to XTM One. Its knowledge bases read public websites only. The platform engineer keeps self-registration off and adds to `docker-compose.override.yml`:
+
+```yaml
+services:
+  xtm-one:
+    environment:
+      - MCP_END_ACCESS_ON_PASSWORD_CHANGE=true
+      - USER_URLS_PUBLIC_ONLY=true
+      - FLOW_TARGETS_OWNER_REACH_STRICT=true
+      - PASSWORD_RESET_REQUIRES_LOCAL_SIGN_IN=true
+  xtm-one-worker:
+    environment:
+      - MCP_END_ACCESS_ON_PASSWORD_CHANGE=true
+      - USER_URLS_PUBLIC_ONLY=true
+      - FLOW_TARGETS_OWNER_REACH_STRICT=true
+      - PASSWORD_RESET_REQUIRES_LOCAL_SIGN_IN=true
+```
+
+After `docker compose up -d xtm-one xtm-one-worker`, **End MCP client access on a password change** shows locked in **Security options**, and the **Controls** view of the **Security audit** shows the four switches **Enforced**. A source that points to `wiki.example.internal` no longer syncs, and the log names it.
+:::
 
 ## Tighten OpenCTI
 

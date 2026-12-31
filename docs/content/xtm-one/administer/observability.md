@@ -32,7 +32,7 @@ Open :menu[Administration > Observability], tab **Model usage**. Everything on t
 
 ### The key figures
 
-Each figure carries a badge with its change against the previous window of the same length (**vs previous 30 days**). On cost, latency and errors, a rise shows as bad news.
+Each figure carries a badge with its change against the previous window of the same length (**vs previous 30 days**). On cost, latency and errors, a rise shows as bad news. A figure read short, here and in every card of the tab, gives its exact value on hover: $61.2K reads $61,176.89. The badge's tooltip gives the exact change, then the figure of the previous window, such as "Was $298.41 vs previous 30 days".
 
 | Figure | What it measures | What to do with it |
 | --- | --- | --- |
@@ -43,7 +43,9 @@ Each figure carries a badge with its change against the previous window of the s
 | **Error Rate** | The share of traces that failed | Open **Top errors**, then the failed traces |
 | **Avg Feedback (0-1)** | The average rating people gave the answers, from 0 to 1 | A drop after a change of prompt or model points at that change |
 
-**N traces with unknown cost**, under the figures, counts the traces of a model without a price: every cost total leaves them out. Add the price in **Model Pricing**, then **Reprice $0 traces** to fill their cost. A confirmation first counts the traces and spans it will price; a cost already recorded never changes. The repricing then runs in the background, one at a time on the platform. The section reads **Repricing traces** with its counts so far, then **Traces repriced** with the days whose totals it rebuilt. On an error, it reads **Trace repricing failed** and what it repriced before.
+A run that ends on an error, a cancel or a stop of the platform costs what its model calls cost, with their tokens. The upgrade that brought this corrects, once and in the background, the past traces of such runs recorded at $0 with no tokens: each takes the sum of the costs its model calls recorded at the time, without pricing them again. It walks the oldest day first and rebuilds each day's totals, so the cost of past days, and the comparison with the previous window, can rise while it runs. The quotas do not change.
+
+**N traces with unknown cost**, under the figures, counts the traces whose cost is not known: every cost total leaves them out. They are the traces of a model without a price, and the runs cut before any of their model calls reported its tokens, which no price fills. Add the price in **Model Pricing**, then **Reprice $0 traces** to fill the cost of the first ones. A confirmation first counts the traces and spans it will price; a cost already recorded never changes. The repricing then runs in the background, one at a time on the platform. The section reads **Repricing traces** with its counts so far, then **Traces repriced** with the days whose totals it rebuilt. On an error, it reads **Trace repricing failed** and what it repriced before.
 
 ### The cards
 
@@ -60,7 +62,7 @@ Each figure carries a badge with its change against the previous window of the s
   Runs with no account behind them (an anonymous channel sender, a public widget visitor, the global MCP key, an assignment run without a user) show apart as **No user account**. A person in several groups counts in each, so the groups can add up to more than the total. When a view cannot be read, the card says "Could not load this breakdown." with **Retry**.
 - **Top errors**: the failed traces of the window that recorded an error message, grouped by that message (its first 200 characters), agent and model, the most frequent first and up to 500 groups, with the **Count** and when each was **Last Seen**. Its **Agent** and **Model** filters narrow the list.
 
-The tables sort on every column and search. They show 10, 25, 50 or 100 rows a page, hide columns with **Columns**, and **Clear all filters** resets their filters. Drag the right edge of a column's header to widen or narrow the column; a double click on that edge puts it back to its default width, and **Reset column widths**, in **Columns**, puts back every column of the table. Your browser keeps each table's page size, hidden columns and column widths for your next visit. In a narrow window, a few columns step aside (**Avg cost / trace**, **Avg latency** and **Avg feedback** of **By agent**, **Agents** and **Avg cost / trace** of **By user**, **Input Cost**, **Output Cost** and **P50** of **By model**): **Columns** brings them back. Large figures read short, such as $61.2K. **Export CSV** downloads every row that matches the search, with the exact figures.
+The tables sort on every column and search. They show 10, 25, 50 or 100 rows a page, hide columns with **Columns**, and **Clear all filters** resets their filters. Drag the right edge of a column's header to widen or narrow the column; a double click on that edge puts it back to its default width, and **Reset column widths**, in **Columns**, puts back every column of the table. Your browser keeps each table's page size, hidden columns and column widths for your next visit. In a narrow window, a few columns step aside (**Avg cost / trace**, **Avg latency** and **Avg feedback** of **By agent**, **Agents** and **Avg cost / trace** of **By user**, **Input Cost**, **Output Cost** and **P50** of **By model**): **Columns** brings them back. Large figures read short, such as $61.2K, with the exact figure on hover: costs to the cent, latencies in milliseconds, such as 1,234ms. **Export CSV** downloads every row that matches the search, with the exact figures.
 
 ## Read what the agents' work is worth in Outcomes
 
@@ -167,7 +169,7 @@ She asks Sophie to keep the larger model for the decks only, sets a [run budget]
 :::
 
 :::xtm-one[Ask instead of reading :ee[]]
-An agent with the **Platform Insights** tool answers the same questions in the chat, from the same figures: "graph the cost of the SOC's agents over the last 90 days". A group manager gets their team's figures, as on this page. See [Get answers about the platform's own activity](/xtm-one/use/platform-insights/).
+An agent with the **Platform Insights** tool answers the same questions in the chat, from the same figures: "graph the cost of the SOC's agents over the last 90 days". A group manager gets their team's figures, as on this page. Every person who is not an administrator also gets the whole usage of the agents they own, whoever used them, for the days they owned them. See [Get answers about the platform's own activity](/xtm-one/use/platform-insights/).
 :::
 
 ## What's next

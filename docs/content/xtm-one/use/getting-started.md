@@ -5,7 +5,7 @@ doc_type: tutorial
 products: [xtm-one]
 personas: [cti-analyst, soc-analyst, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-28
 migrated_from:
   - xtm-one:/usage/getting-started/
 no_screenshot: "The tour ends on a first conversation with an agent, which needs a recorded chat; its screens are captured in a next version."
@@ -52,9 +52,9 @@ To create an agent, click **New Agent** on the :menu[Orchestration > Agents] lis
 
 A row of a list that opens a page, such as a run in :menu[Work > Operations], opens it in a new tab on `Ctrl` + click (`Cmd` + click on a Mac), `Shift` + click or a middle click: the list stays where it was.
 
-Administrators also see the **Administration** section at the bottom, which folds open: **Observability** (model usage, outcomes, traces and sessions), **AI Adoption**, **Platform Health**, **Users and groups**, **Objects**, **Audit logs** and **Settings**. A group manager sees only **Model usage** there, the AI usage of their team. An entry you do not see is not open to your account. An entry with a lock needs the Enterprise Edition or AI switched on; hover it to read why. **Fleets** locks only on the Community Edition: it stays open when AI is switched off. **Tasks** never locks; on the Community Edition, its **Value** tab shows the ways to upgrade.
+Administrators also see the **Administration** section at the bottom, which folds open: **Observability** (model usage, outcomes, traces and sessions), **AI Adoption**, **Platform Health**, **Users and groups**, **Objects**, **Audit logs**, **Filigran Experience** and **Settings**. **Filigran Experience** holds the license and the [XTM Hub](/xtm-one/administer/xtm-hub/) connection, on a platform in its XTM One mode. A group manager sees only **Model usage** there, the AI usage of their team. An entry you do not see is not open to your account. An entry with a lock needs the Enterprise Edition or AI switched on; hover it to read why. **Fleets** locks only on the Community Edition: it stays open when AI is switched off. **Tasks** never locks; on the Community Edition, its **Value** tab shows the ways to upgrade.
 
-The top bar holds the **Search the platform** field, your **Notifications**, the **AI Catalog** when an administrator turned it on (ready-made agents and resources to add to your account), and your user menu: **My Profile**, **Emergency stop** and **Sign out**.
+The top bar holds the **Search the platform** field, your **Notifications**, the **AI Catalog** when an administrator turned it on (ready-made agents and resources to add to your account), and your user menu: **My Profile**, **Emergency stop** and **Sign out**. **Sign out** ends your session on the server, and the other tabs of your browser open the sign-in page too. Your sessions in other browsers, your API keys and your connected clients go on.
 
 Press `Ctrl K` (`Cmd K` on a Mac), or `/` outside a text field, to place the cursor in the search field. Type at least two characters: the list under the field shows the agents, fleets, conversations, documents and other objects you can see whose name matches, three per type, then the matching **Pages** of the navigation. **See all results**, or `Enter`, opens the **Search** page: every match, ranked by how well its name matches, with the list of types at its left to narrow them to one type. Its address keeps the search, so you can bookmark it or send it to a colleague, who sees only what they may read. Start with `>` to run a command, such as creating an agent, or with `@` to jump to a section of the page you are on. See [Find anything on the platform by its name](/xtm-one/use/search/).
 
@@ -67,7 +67,7 @@ Press `Ctrl K` (`Cmd K` on a Mac), or `/` outside a text field, to place the cur
 4. Read the answer as the agent writes it. When it used tools (a search in OpenCTI, a knowledge base), the answer says what it found where.
 :::
 
-Each answer counts as one agentic execution of your quota: the lightning icon of the composer counts them. An answer of a private agent that another person shared with you counts in its owner's quota instead; a company-managed agent, such as the ready-made assistants, counts in yours.
+Each answer counts as one agentic execution of your quota: the lightning icon of the composer counts them. The ready-made assistants, such as the **CTEM Assistant**, count in yours. An answer of an agent another person owns, shared with you or company-managed, counts in its owner's quota instead. When an administrator charged an agent to someone, that person's quota counts: see [Charge its quota and cost to another person](/xtm-one/build/agents/#charge-its-quota-and-cost-to-another-person).
 
 ## Step 4: See where the work is recorded
 

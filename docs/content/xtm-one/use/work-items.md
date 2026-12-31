@@ -43,6 +43,8 @@ The agent stores the action in one of two forms. It picks the one that fits your
 
 A time always carries its time zone. A time without one is refused rather than read as UTC. When the time an agent wrote is not your time zone on that date, for example across a daylight saving change, the agent is told, so it can correct it.
 
+An action runs as you, so the agent schedules it only when you can use that agent yourself. An agent you reach only through another agent's handover may work for you without being yours to open. Asked to schedule for you, it schedules nothing, since the action would be refused at its time. It is told to file a work item for itself, to be taken from that time, instead. Moving an action to a new time is refused the same way once you can no longer use its agent.
+
 ## What happens at the time
 
 XTM One checks every minute for actions that are due, and runs each one once:
@@ -54,6 +56,8 @@ XTM One checks every minute for actions that are due, and runs each one once:
 The outcome is posted back in the conversation the action came from, and you receive a notification. The run shows in :menu[Work > Operations] under the action's title, and its page links back to the action with **View the scheduled work item**, which opens the work item's own page; **Back to Work Items** goes from there to the list.
 
 An action is never sent again blindly. A failure is retried, at most a few times, only when the action provably did not reach its target (the model provider could not be reached, the target answered "too many requests"). If XTM One restarts while running an action, or its run moves to another worker of the platform, the action goes on by itself: an instruction resumes where it stopped, and an exact call that may have reached its target goes to the agent, which checks the target first and makes the call only if it was not done. Such an action cannot be rescheduled: schedule a new one if needed. Only an action stopped by the emergency stop, or whose run was cancelled or deleted, is **Blocked** as interrupted.
+
+An agent can also schedule an action while it works on a task a partner's agent sent over A2A. At its time, the action runs within the limits of that task. In that task, the agent lists, cancels and reschedules only the actions that partner scheduled. When the partner's access through the integration was revoked meanwhile, the action is **Blocked**: "The exposure the partner scheduled it through was revoked, so it was not run." See [Let a partner's agents work with yours over A2A](/xtm-one/build/integrations/#let-a-partner-s-agents-work-with-yours-over-a2a).
 
 An action runs up to 15 minutes late, when the platform is busy. Past that, it is **Missed**: it is not run at a time nobody chose, and you are notified. Reschedule it to run it, or cancel it.
 
@@ -73,7 +77,7 @@ The card shows an **Instruction** for Monday 13 April 2026, 06:30 (Europe/Paris)
 
 ## Follow, cancel or reschedule
 
-A scheduled action shows only to the person who asked for it, whatever the agent. One exception: in a chat with an agent you own, the agent can list and cancel the actions it, or another agent of yours it hands work to, scheduled for other people. A handover marked **Deprecated** no longer lets it cancel or reschedule the target's waiting actions: see [Create an agent](/xtm-one/build/agents/#share-it-with-a-team). You find your actions in four places:
+A scheduled action shows only to the person who asked for it, whatever the agent, and to administrators when the agent works in a fleet. One more exception: in a chat with an agent you own, the agent can list and cancel the actions it, or another agent of yours it hands work to, scheduled for other people. A handover marked **Deprecated** no longer lets it cancel or reschedule the target's waiting actions: see [Create an agent](/xtm-one/build/agents/#share-it-with-a-team). You find your actions in four places:
 
 | Where | What you see and do |
 | --- | --- |
@@ -84,7 +88,9 @@ A scheduled action shows only to the person who asked for it, whatever the agent
 
 **Cancel** and **Reschedule** work everywhere the action shows, and from the chat ("move it to 08:00"). Cancelling before the time runs nothing. A running action can no longer be moved, nor one that is **Done** or cancelled: schedule a new one. A **Blocked** or **Missed** action can be rescheduled, unless platform restarts cut its run.
 
-Every scheduled action, each cancel and reschedule, and the run that executed it are recorded in the audit log.
+An administrator cancels any person's action before it runs, whatever the agent. They click **Cancel** on it in **Work Items**, where they see the actions of every fleet's agents. They can also ask an agent in the web chat, with the action's ID and a reason. The action's result then reads "Cancelled on", the date and time in UTC, and "by an administrator, before it ran." An administrator does not reschedule another person's action.
+
+Every scheduled action, each cancel and reschedule, and the run that executed it are recorded in the audit log. An administrator's cancel of another person's action is recorded as theirs, with the action's owner and the reason given.
 
 ## When scheduling is off
 
