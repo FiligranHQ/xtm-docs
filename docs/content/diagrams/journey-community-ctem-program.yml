@@ -1,0 +1,25 @@
+title: XTM One gathers the inventory and the signals, a case opens for what matters, OpenCRQ prices it, a ticket carries the fix, OpenAEV tests it, and the person closes the case on its evidence
+lanes:
+  - label: What feeds it
+    tone: product
+    nodes:
+      - {id: threats, label: Threats, icon: LogoOpenCTI, note: "Who targets you", href: /opencti/use/explore/threats/}
+      - {id: price, label: Expected loss, icon: LogoOpenCRQ, note: "What comes first", href: /opencrq/use/quantify/risk-scenarios/}
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: signals, label: Signals, icon: LogoXTMOne, note: "Weighed by your inventory", href: /xtm-one/use/ctem-signals/}
+      - {id: case, label: Case opened, icon: Users, note: "By XTM One or by you", href: /xtm-one/use/ctem-cases/}
+      - {id: closed, label: Case closed, icon: ListChecks, note: "On its evidence", href: /xtm-one/use/ctem-cases/}
+  - label: The fix
+    tone: product
+    nodes:
+      - {id: ticket, label: Ticket, icon: Wrench, note: "In your ticketing", href: /xtm-one/use/ctem-cases-configuration/}
+      - {id: test, label: Attack replayed, icon: LogoOpenAEV, note: "On the fixed asset", href: /openaev/use/simulations/}
+edges:
+  - {from: threats, to: signals, label: feed}
+  - {from: signals, to: case, label: in scope}
+  - {from: price, to: case, label: priority}
+  - {from: case, to: ticket, label: started}
+  - {from: ticket, to: test, label: fixed}
+  - {from: test, to: closed, label: evidence}

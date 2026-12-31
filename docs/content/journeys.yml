@@ -444,6 +444,24 @@
     - {url: /xtm-one/build/fleets/, label: Read the fleet's return}
     - {url: /xtm-one/use/value/, label: Compare agents and fleets on the Value page}
 
+- id: community-ctem-program
+  group: community
+  title: Run a CTEM program without a license
+  outcome: The inventory says what matters, your team reads the signals and opens a case for each exposure to fix, OpenCRQ says which one comes first, a ticket carries the fix, OpenAEV tests it, and the case closes on its evidence.
+  products: [xtm-one, opencti, openaev, opencrq]
+  shot: xtm-one-ctem-cases-list
+  steps:
+    - {url: /deploy/configure/connect-modules/, label: Connect the modules}
+    - {url: /xtm-one/use/ctem-inventory/, label: Say what you run and what matters}
+    - {url: /opencti/use/explore/threats/, label: Read who targets you}
+    - {url: /xtm-one/use/ctem-signals/, label: Read the signals that reach you}
+    - {url: /xtm-one/use/ctem-cases/, label: Open a case for each exposure to fix}
+    - {url: /opencrq/use/quantify/risk-scenarios/, label: Weigh it in money}
+    - {url: /xtm-one/use/ctem-cases-configuration/, label: Send the fix as a ticket}
+    - {url: /openaev/use/simulations/, label: Test the fix}
+    - {url: /xtm-one/use/ctem-cases/, label: Close the case on its evidence}
+    - {url: /xtm-one/use/dashboard/, label: Follow your exposure}
+
 - id: community-track-threats
   group: community
   title: Track the threats that target your organization

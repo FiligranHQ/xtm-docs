@@ -3605,8 +3605,8 @@
     ]
   },
   "workflows": {
-    "done": 34,
-    "total": 34,
+    "done": 35,
+    "total": 35,
     "groups": [
       {
         "id": "ctem-end-to-end",
@@ -4195,6 +4195,27 @@
             "more": 0,
             "more_done": 0,
             "group": "deploy-the-suite"
+          }
+        ]
+      },
+      {
+        "id": "community-ctem-program",
+        "label": "CTEM program",
+        "pages": [
+          {
+            "target": "/workflows/community-ctem-program/",
+            "title": "Run a CTEM program without a license",
+            "doc_type": "journey",
+            "products": [
+              "xtm-one",
+              "opencti",
+              "openaev",
+              "opencrq"
+            ],
+            "status": "migrated",
+            "more": 0,
+            "more_done": 0,
+            "group": "community-ctem-program"
           }
         ]
       },
