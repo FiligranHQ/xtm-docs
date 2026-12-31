@@ -1,0 +1,23 @@
+title: OpenAEV agents run one technique then a weekly scenario on a group of endpoints, collectors read the alerts of your security tools, and a dashboard shows the trend
+lanes:
+  - label: Your endpoints
+    tone: external
+    nodes:
+      - {id: agents, label: Agents installed, icon: Boxes, note: "A few workstations", href: /openaev/use/agents/}
+  - label: OpenAEV
+    tone: product
+    nodes:
+      - {id: atomic, label: One technique, icon: LogoOpenAEV, note: "Atomic test", href: /openaev/use/atomic-testing/}
+      - {id: scenario, label: Attack replayed, icon: Clock, note: "Scenario, every week", href: /openaev/use/scenarios/build/}
+      - {id: results, label: Results read, icon: ListChecks, note: "Prevented, detected", href: /openaev/use/simulations/}
+      - {id: trend, label: Trend followed, icon: Gauge, note: "Dashboard", href: /openaev/use/dashboards/}
+  - label: Your tools
+    tone: external
+    nodes:
+      - {id: tools, label: Alerts collected, icon: ShieldCheck, note: "EDR or SIEM", href: /openaev/use/collectors/}
+edges:
+  - {from: agents, to: atomic, label: ready}
+  - {from: atomic, to: scenario, label: chain works}
+  - {from: scenario, to: results, label: simulation}
+  - {from: tools, to: results, label: scores}
+  - {from: results, to: trend, label: each run}

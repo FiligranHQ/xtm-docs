@@ -1,0 +1,20 @@
+title: OpenCRQ prices the risk of a scope, links the supporting assets of each primary asset by rule, prices each scenario and its technique coverage, and XTM One reads its evidence on a schedule as CTEM signals
+lanes:
+  - label: OpenCRQ
+    tone: product
+    nodes:
+      - {id: scope, label: Risk scope home, icon: Gauge, note: "Likelihood, loss, ALE", href: /opencrq/use/decide/dashboards/}
+      - {id: primary, label: Primary assets, icon: Gem, note: "Business dependencies", href: /opencrq/concepts/risk-scopes-and-assets/}
+      - {id: rules, label: Dependency rules, icon: ListChecks, note: "Conditions, preview", href: /opencrq/configure/quantification-engine/}
+      - {id: scenario, label: Risk scenario, icon: Activity, note: "Loss curve, coverage", href: /opencrq/use/quantify/risk-scenarios/}
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: pass, label: Scheduled pass, icon: Clock, note: "Reads evidence health", href: /xtm-one/use/ctem-signals/}
+      - {id: signal, label: Signal weighed, icon: ShieldCheck, note: "Evidence decay, blind spot", href: /xtm-one/use/ctem-signals/}
+edges:
+  - {from: rules, to: primary, label: links}
+  - {from: primary, to: scenario, label: targets}
+  - {from: scenario, to: scope, label: priced}
+  - {from: scenario, to: pass, label: evidence}
+  - {from: pass, to: signal, label: records}

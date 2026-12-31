@@ -1,0 +1,21 @@
+title: OpenCTI ingests and scores the threats that matter, the PIR playbooks and the live trigger XTM One provisioned deliver them, and the CTEM loop records each one as a signal
+lanes:
+  - label: OpenCTI
+    tone: product
+    nodes:
+      - {id: connectors, label: Connectors deployed, icon: LogoOpenCTI, note: "Feeds, enrichment, imports", href: /opencti/use/ingest/connectors/}
+      - {id: pir, label: PIR scores threats, icon: Gauge, note: "Share of criteria matched", href: /opencti/use/analyze/pir/}
+      - {id: reports, label: Reports and graph, icon: FileText, note: "Correlation view, dashboard", href: /opencti/use/analyze/graphs/}
+      - {id: playbooks, label: PIR playbooks, icon: Workflow, note: "Listen PIR events", href: /opencti/use/automate/playbooks/monitor/}
+      - {id: trigger, label: Live trigger, icon: Activity, note: "Create and update", href: /opencti/use/automate/notifications/}
+  - label: XTM One
+    tone: core
+    nodes:
+      - {id: signal, label: Signal recorded, icon: LogoXTMOne, note: "Trigger path, scope gate", href: /xtm-one/use/ctem-signals/}
+edges:
+  - {from: connectors, to: pir, label: new knowledge}
+  - {from: connectors, to: reports, label: reports ingested}
+  - {from: pir, to: playbooks, label: threat flagged}
+  - {from: connectors, to: trigger, label: entity created}
+  - {from: playbooks, to: signal, label: send to XTM One}
+  - {from: trigger, to: signal, label: send to XTM One}
