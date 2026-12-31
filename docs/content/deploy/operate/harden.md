@@ -443,6 +443,20 @@ OpenCTI checks every redirect of a CSV, JSON, RSS or TAXII feed against this lis
 :::
 ::::
 
+:::only{opencti=">=7.261229"}
+### JSON mapper formulas
+
+A JSON mapper can compute a value with a formula, in its variables and in its complex attributes: a JavaScript expression that OpenCTI evaluates on its server, in its template sandbox. `json_mapper:enable_formulas` (`JSON_MAPPER__ENABLE_FORMULAS`) is `false` by default, and xtm-docker does not set it. While it is `false`, OpenCTI refuses a mapper that has variables, with `JSON mapper variables are disabled. Use simple paths instead.`, or a complex attribute, with `Complex JSON mapper attributes are disabled. Use simple paths or references instead.`
+
+The refusal applies when a mapper is created, edited, imported, tested or run, and to the JSON feeds that use such a mapper: a mapper saved with formulas in an earlier version stops working after the upgrade. Rewrite it with simple paths and references, or turn formulas on only if your mappers need them:
+
+```yaml
+- JSON_MAPPER__ENABLE_FORMULAS=true
+```
+
+Here the mappers of your JSON feeds keep their formulas, and the users who edit mappers can make OpenCTI evaluate expressions on its server again. See [Map JSON APIs to knowledge](/opencti/configure/mappers/json/).
+:::
+
 ### Logs
 
 | Key | Default | What it does |

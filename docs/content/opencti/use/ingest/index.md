@@ -104,6 +104,10 @@ A feed exported as JSON can be imported on another platform. Credentials are not
 
 ::::only{opencti=">=7.260811"}
 To import a configuration file, use the import button of the built-in card in the **Available** tab and choose the file. The creation form opens, filled with the configuration: check it, then create the feed.
+
+:::only{opencti=">=7.261229"}
+A JSON feed configuration carries its JSON mapper. Its import fails when that mapper, or the mapper of the same name already on your platform, has variables or complex attributes, unless formulas are turned on: see [Allow formulas in JSON mappers](/opencti/configure/mappers/json/#allow-formulas-in-json-mappers).
+:::
 ::::
 
 ::::only{opencti="<7.260811"}

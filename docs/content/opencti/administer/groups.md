@@ -51,9 +51,9 @@ Ana and Leo now see Velvet Harbor reports marked TLP:AMBER, and their user page 
 
 | Option | Tab | Effect |
 | --- | --- | --- |
-| **Default dashboard** | Overview | The home dashboard of members who have not chosen one. The group must also be allowed on the dashboard, or a warning shows next to it on the group page |
+| **Default dashboard** | Overview | The home dashboard of members who have not chosen one, unless one of their organizations, or another of their groups listed first, sets one. Members must be able to read the dashboard: the group must be allowed on it, or a warning shows next to it on the group page |
 | **Hidden entity types** | Overview | Entity types hidden from members in the menus and creation forms. This declutters the interface, it does not restrict access |
-| **Granted by default at user creation** | Overview | New users join the group, unless their creator turns on **Don't add the user to the default groups** or their single sign-on provider prevents it. The list shows it as **Default membership** |
+| **Granted by default at user creation** | Overview | New users join the group, unless their creator turns on **Don't add the user to the default groups** or their single sign-on provider prevents it. The accounts that OpenCTI creates for feeds and deployed connectors skip this option: they join only the default group for service accounts, see [Built-in groups](#built-in-groups). The list shows it as **Default membership** |
 | **Automatically authorize this group to new marking definition** | Overview | Each new marking definition is added to the allowed markings of the group, and members can share it. The list shows it as **Auto new markings** |
 | **Do not accumulate creators for the users of this group** | Overview | When members update an object someone else created, they are not added to its creators. Applies to a user only when all their groups have it |
 | **Do not allow these users to delete content created by other users** | Overview | Members can delete only what they created. Applies to a user only when all their groups have it, and never to a user who has **Bypass all capabilities** |
@@ -72,7 +72,7 @@ The page of a group shows its effective settings in three cards, then its **Trig
 - **Permissions**: the **Roles**, the **Default dashboard**, the **Max Confidence Level** with its overrides, **No creators accumulation** and **Restrict delete to created entities**.
 - **Markings**: the **Default markings**, the **Allowed markings**, and the **Maximum shareable markings** of each marking type: a marking, **Not shareable**, or **No restrictions**.
 
-A warning icon next to a maximum shareable marking means the group is not allowed that marking. Members can then share only what they are allowed, whatever the maximum says: allow the marking, or choose a lower one.
+When the group is not allowed the maximum shareable marking set for a type, the row of that type shows **No restrictions** with a warning icon. Members can then share only what they are allowed, whatever the maximum says: allow the marking, or choose a lower one.
 
 ## Confidence levels
 
@@ -107,6 +107,14 @@ The Connectors group is the **Default group for Service accounts** of a new plat
 ## Delete a group
 
 Open the group, open the actions menu (⋮), choose **Delete** and confirm. The menu shows **Delete** only when your role also has **Delete knowledge**. Members lose the roles and markings the group gave them. A user left without a group with a role can do nothing; a user left without a confidence level can no longer write.
+
+:::only{opencti=">=7.261229"}
+Deleting a group refreshes the open sessions of its members: a member already logged in works without the group's rights from then on, with no need to log in again.
+:::
+
+:::only{opencti="<7.261229"}
+To make sure members already logged in lose the group's rights at once, remove them in the **Members** tab of **Update a group** first, then delete the group.
+:::
 
 ## Check that it works
 

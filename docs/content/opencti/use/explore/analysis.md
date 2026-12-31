@@ -156,7 +156,7 @@ The text of the report **Velvet Harbor targets hotel booking systems** says that
 The words are highlighted, and the malware joins the report: it now shows in the **Entities** tab, in the graph, and in the **Analyses** tab of the malware. Analysts who start from the malware find this report.
 :::
 
-**Clear mappings** removes the highlights only: the objects stay in the report. Content mapping is available on reports, groupings and cases.
+**Clear mappings** removes the highlights only: the objects stay in the report. Content mapping is available on reports, groupings, incident responses, requests for information and requests for takedown, outside a draft: a feedback has no **Content mapping view**.
 
 ## Keep an investigation together in a grouping
 
@@ -164,23 +164,45 @@ A grouping holds objects that share a context before you can say what they mean,
 
 ## Record your assessment in notes and opinions
 
-Notes and opinions let any analyst with **Access to collaborative creation** add an assessment to an object or a relationship, without changing the object itself.
+Notes and opinions let any analyst with **Access to collaborative creation** add an assessment without changing what it is about: a note to an object or a relationship, an opinion to an entity.
 
-- **A note** adds free text. On the **Overview** of any object, click **Write a note** under **Notes about this entity**. Write the **Content**, and optionally an **Abstract**, one or more **Note types** (`analysis`, `assessment`, `external`, `feedback`, `internal`) and a **Likelihood** from 0 to 100, how likely you think what the note says is. :menu[Analyses > Notes] lists every note for review; a note page has **Overview**, **Data** and **History**.
+- **A note** adds free text. On the **Overview** of an object, click **Write a note** under **Notes about this entity**, or under **Notes about this relationship** on a relationship or a sighting. A feedback has no notes panel. Write the **Content**, and optionally an **Abstract**, one or more **Note types** (`analysis`, `assessment`, `external`, `feedback`, `internal`) and a **Likelihood** from 0 to 100, how likely you think what the note says is. :menu[Analyses > Notes] lists every note for review; a note page has **Overview**, **Data** and **History**.
 - **An opinion** says how much you agree with an object, from `strongly-disagree` to `strongly-agree`, with an **Explanation**. Click the button next to **Distribution of opinions** on the **Overview** to give yours or change it: each analyst has one opinion per object. The chart shows how the opinions of the team spread.
 
 :::example[Flag a weak attribution]
 A single source links the malware **Harbor Stealer** to Velvet Harbor, with a confidence level of 30. Open the relationship from the **Knowledge** tab of Velvet Harbor and write a note: **Abstract** `Single-source link`, **Note types** `assessment`, **Likelihood** 30, and in **Content** why one code overlap is not enough. Readers of the relationship see your caveat next to it, and the note shows in :menu[Analyses > Notes] for your team lead to review.
 :::
 
+:::only{opencti="<7.261229"}
+**Notes about this entity** shows every note of the object at once, up to 200. A note created from **Add notes**, the add button (+) of the panel, is only created: click it in the list to attach it to the object.
+:::
+
+::::only{opencti=">=7.261229"}
+### Find a note among many
+
+**Notes about this entity**, or **Notes about this relationship** on the page of a relationship, shows the seven most recent notes of the object and pages through the others with **Show more**. The search field of its header keeps the notes whose abstract or content match a term, and **Collapse** folds a note you have read: see [Explore knowledge](/opencti/use/explore/#overview).
+
+The add button (+) of the panel opens **Add notes**, a table of the notes of the platform with their **Abstract**, **Content**, **Author**, **Marking** and **Original creation date**, the most recent first. A click on a row attaches the note to the object, or detaches it when its box is already checked. A note you create there with **Create Note** is attached to the object at once.
+
+::screenshot{id=opencti-analysis-notes-panel alt="The Notes about this entity panel of the malware Harbor Stealer: the seven most recent notes of Example CERT, each with its Collapse button, the search field next to the add button, and Show more (2) below them."}
+
+:::example[Find what the team wrote about the Harbor Stealer sandbox runs]
+The malware **Harbor Stealer** has nine notes from Example CERT, written while the team weighed its link to Velvet Harbor. Open it in :menu[Arsenal > Malware]: **Notes about this entity** shows the seven written last, and **Show more (2)** adds the two oldest. To find what the sandbox showed, type `sandbox` in the search field of the panel and press Enter: the panel keeps **Sample from the Grand Meridian sandbox** and **Second sandbox run**.
+:::
+::::
+
 ## Trace a fact to its source
 
 An external reference points to a document outside OpenCTI: a vendor report, a blog post, a MITRE page. It has a **Source name**, an **External ID** and a **URL**. **Browse the link** opens the URL after a confirmation, since the page is outside the platform. The page of an external reference lists its **Linked objects**, every object that cites it, and the files attached to it. **Launch an import** runs an import connector on such a file, and **Enrichment** sends the reference to an enrichment connector that can fetch the document.
 
 :::only{opencti=">=7.261223"}
-The **External references** panel of an **Overview**, on a report or on any other object, relationship or sighting, lists the sources it cites, seven at first. **Show more**, followed by the number of references left in brackets, adds the next ten; once every reference shows, **Show less** folds the panel back to the first seven. The add button (+) of the panel opens **Add external references**, a table of the references of the platform with their **Source name**, **External ID**, **URL** and **Original creation date**, the most recent first: a click on a row attaches the reference to the object, or detaches it when its box is already checked. A reference you create from that panel is attached at once.
+The **External references** panel of an **Overview**, on a report or on any other object except a task, on a relationship or a sighting, lists the sources it cites, seven at first. **Show more**, followed by the number of references left in brackets, adds the next ten; once every reference shows, **Show less** folds the panel back to the first seven. The add button (+) of the panel opens **Add external references**, a table of the references of the platform with their **Source name**, **External ID**, **URL** and **Original creation date**, the most recent first: a click on a row attaches the reference to the object, or detaches it when its box is already checked. A reference you create from that panel is attached at once.
 
 ::screenshot{id=opencti-analysis-report-external-references alt="The External references panel of the report Velvet Harbor targets hotel booking systems: its first seven sources, each with its URL, and the Show more (1) button below them."}
+:::
+
+:::only{opencti=">=7.261229"}
+To find one source among many, type a word of its source name, such as the vendor's name, in the search field of the **External references** header and press Enter: the panel keeps the matching references, and clearing the field lists them all again. See [Explore knowledge](/opencti/use/explore/#overview).
 :::
 
 :::only{opencti="<7.261223"}
@@ -193,7 +215,7 @@ A malware analysis records what a sandbox or an analyst found on a sample. Its *
 
 ## Restrict who sees a report :ee[]
 
-Two actions in the actions menu (⋮) of a report, grouping or case limit its audience. Without a license, only its markings decide who sees it. **Manage access restriction** is unavailable in a draft:
+Two actions in the actions menu (⋮) of a report, a grouping, an incident response, a request for information or a request for takedown limit its audience. A feedback has only **Manage access restriction**, as a button of its header. Without a license, only its markings decide who sees it. **Manage access restriction** is unavailable in a draft:
 
 - **Share with an organization** gives users of another organization access to the container and its content, when organization segregation is on. See [Separate data between organizations](/opencti/administer/organizations/).
 - **Manage access restriction** restricts the container to chosen users, groups or organizations, with a level of access for each. See [Sharing models](/opencti/administer/sharing/).

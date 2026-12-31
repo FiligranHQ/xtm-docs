@@ -1,6 +1,6 @@
 {
-  "version": "7.261223.0",
-  "source": "OpenCTI-Platform/opencti@d508524",
+  "version": "7.261229.0",
+  "source": "OpenCTI-Platform/opencti@fcda06e",
   "themes": [
     "Basic parameters",
     "Network and security",
@@ -3472,6 +3472,19 @@
       ],
       "theme": "Engines, Schedules and Managers",
       "description": "List of hosts that ingestion feeds (TAXII, JSON, CSV) may not target, added to `app:uri_deny_list`. Each entry is a hostname (`mydomain.com`), a wildcard (`*.mydomain.com`, which also matches `mydomain.com`) or a host and port (`localhost:4200`)."
+    },
+    {
+      "key": "json_mapper:enable_formulas",
+      "env": "JSON_MAPPER__ENABLE_FORMULAS",
+      "type": "boolean",
+      "declared": true,
+      "read": true,
+      "files": [
+        "parser/json-mapper-formula.ts"
+      ],
+      "default": false,
+      "theme": "Functional customization",
+      "description": "Accept JSON mappers that compute values with formulas: mapper variables and complex attributes (`complex_path`), which a mapper holds only when it was written through the API or in an exported file. `false` by default since 7.261229. While `false`, such a mapper is refused at creation, import and test, shows as not valid in the list of mappers, cannot be edited (only exported, or deleted once no feed uses it), and every run of a JSON feed that uses it fails before fetching anything. Importing a JSON feed or a configuration preset that carries such a mapper, or reuses one by name, is refused too. The error reads `JSON mapper variables are disabled. Use simple paths instead.` or `Complex JSON mapper attributes are disabled. Use simple paths or references instead.` The XTM stack does not set it. Set it to `true` on every platform node, then restart them, only to keep using such mappers; each formula must then be a single JavaScript expression, without `<?` and `?>`. Setting it back to `false` needs no migration."
     },
     {
       "key": "json_path:idle_pool_size",

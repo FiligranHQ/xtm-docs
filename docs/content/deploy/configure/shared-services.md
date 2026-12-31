@@ -30,7 +30,7 @@ This page covers the services the XTM modules share: the search engine, Redis, R
 | Service | Service in xtm-docker | Image | Used by | Compose file |
 | --- | --- | --- | --- | --- |
 | Elasticsearch | `elasticsearch` | `docker.io/library/elasticsearch:9.5.7` | OpenCTI, OpenAEV | `infra/elasticsearch.yml` |
-| RabbitMQ | `rabbitmq` | `docker.io/library/rabbitmq:4.4.1-management` | OpenCTI, OpenAEV | `infra/rabbitmq.yml` |
+| RabbitMQ | `rabbitmq` | `docker.io/library/rabbitmq:4.4.1-management` | OpenCTI, OpenAEV. XTM Composer waits for it to start | `infra/rabbitmq.yml` |
 | Redis | `redis` | `docker.io/library/redis:8.12.1` | OpenCTI, XTM One | `infra/redis.yml` |
 | S3 object storage | `rustfs` | `docker.io/rustfs/rustfs:1.0.7` (RustFS) | OpenCTI, OpenAEV, OpenCRQ, XTM One | `infra/rustfs.yml` |
 | PostgreSQL with pgvector | `pgsql` | `docker.io/pgvector/pgvector:0.8.7-pg17` | OpenAEV, OpenCRQ, XTM One | `infra/postgresql.yml` |
@@ -39,7 +39,7 @@ Every shared service starts with the whole stack, as `docker-compose.yml` includ
 
 Each module keeps its data apart in the shared services: its own index prefix in Elasticsearch, its own bucket in S3, its own database in PostgreSQL. You can therefore replace one shared service by your own for every module at once, or for one module only.
 
-To point a module to your own service, set its variables below on the module's service in `docker-compose.override.yml`, and remove the bundled service from the `depends_on` list of that module with `!reset null`. When no module depends on the bundled service any more, give it a profile you never turn on, such as `disabled`, or Docker Compose keeps starting it, then remove its container with `docker compose rm -sf <service>`. For example, for an Elasticsearch cluster of your own used by OpenCTI and OpenAEV:
+To point a module to your own service, set its variables below on the module's service in `docker-compose.override.yml`, and remove the bundled service from the `depends_on` list of that module with `!reset null`. When no module depends on the bundled service any more, give it a profile you never turn on, such as `disabled`, or Docker Compose keeps starting it, then remove its container with `docker compose rm -sf <service>`. XTM Composer also lists `rabbitmq` in its `depends_on`, in `modules/xtm-composer.yml`: before you give `rabbitmq` that profile, add `rabbitmq: !reset null` to the `depends_on` of `xtm-composer` too. For example, for an Elasticsearch cluster of your own used by OpenCTI and OpenAEV:
 
 ```yaml
 services:
@@ -252,6 +252,12 @@ All settings: [Redis](/reference/opencti/configuration/#redis).
 
 OpenCTI and OpenAEV pass work to their workers and integrations through RabbitMQ. In xtm-docker both use the same broker and the same user, `RABBITMQ_DEFAULT_USER` and `RABBITMQ_DEFAULT_PASS` from `.env`. OpenCTI also calls the management API, on port 15672, and so does OpenAEV when it migrates its queues: a broker of your own needs the management plugin.
 
+xtm-docker gives the broker two settings in `infra/rabbitmq.conf`: `max_message_size = 536870912`, the largest message it accepts, 512 MiB, and `consumer_timeout = 86400000`, the time a consumer may take to acknowledge a message, 24 hours. Set the same values on a broker of your own, so that it accepts the large bundles of OpenCTI.
+
+:::only{opencti=">=7.261229"}
+The OpenCTI workers of 7.261229 or later, and the connectors built on pycti 7.261229 or later, read messages of up to 512 MiB from their queues, the same size.
+:::
+
 ::::tabs
 :::tab[OpenCTI]
 | Variable | Default | Set it to |
@@ -263,7 +269,7 @@ OpenCTI and OpenAEV pass work to their workers and integrations through RabbitMQ
 | `RABBITMQ__QUEUE_TYPE` | `classic` | `quorum` on a cluster of brokers |
 | `RABBITMQ__QUEUE_PREFIX` | | A prefix, followed by `_`, on the names of the exchanges and queues of OpenCTI, such as `cti-prod`. Set it, or a virtual host of its own, when several OpenCTI platforms share one broker |
 | `RABBITMQ__USE_SSL`, `RABBITMQ__MANAGEMENT_SSL` | `false`, `false` | `true` for a broker, or a management API, that only accepts TLS |
-| `RABBITMQ__USE_SSL_REJECT_UNAUTHORIZED`, `RABBITMQ__MANAGEMENT_SSL_REJECT_UNAUTHORIZED` | off, off | `true` to check the certificate of the broker, or of the management API. Off by default: turn them on once OpenCTI trusts their CA, see [Trust your certificate authority and proxy](/deploy/configure/certificates/) |
+| `RABBITMQ__USE_SSL_REJECT_UNAUTHORIZED`, `RABBITMQ__MANAGEMENT_SSL_REJECT_UNAUTHORIZED` | `false`, `false` | `true` to check the certificate of the broker, or of the management API. Off by default: turn them on once OpenCTI trusts their CA, see [Trust your certificate authority and proxy](/deploy/configure/certificates/) |
 | `RABBITMQ__USE_SSL_CERT`, `RABBITMQ__USE_SSL_KEY` | | For a broker that asks for a client certificate: the certificate and the private key of OpenCTI, as paths in the container or PEM contents. Or `RABBITMQ__USE_SSL_PFX`, both in one PKCS#12 file |
 | `RABBITMQ__USE_SSL_PASSPHRASE` | | The passphrase of that private key or PKCS#12 file, when it is encrypted |
 :::
@@ -300,6 +306,10 @@ services:
 ```
 :::
 ::::
+
+:::only{opencti=">=7.261109"}
+When `RABBITMQ__USE_SSL_REJECT_UNAUTHORIZED` or `RABBITMQ__MANAGEMENT_SSL_REJECT_UNAUTHORIZED` is unset, OpenCTI takes the value of `TLS__REJECT_UNAUTHORIZED`, `false` by default: `TLS__REJECT_UNAUTHORIZED=true` also turns on both checks of the broker. See [Check certificates on every outgoing connection of OpenCTI](/deploy/configure/certificates/#check-certificates-on-every-outgoing-connection-of-opencti).
+:::
 
 :::warning
 Integrations connect to RabbitMQ with the host name and port their platform gives them, `rabbitmq` and `5672` in xtm-docker. An integration that runs where that name does not resolve cannot reach its queue. See [Run an integration without XTM Composer](/deploy/integrations/manual/).
@@ -576,7 +586,7 @@ On port 587, also add `SMTP__REQUIRE_TLS=true`: OpenCTI then sends its user name
 :::only{opencti=">=7.260811"}
 For a provider that no longer accepts passwords, such as Microsoft 365, OpenCTI authenticates with OAuth2: set `SMTP__AUTH_TYPE=oauth2`, then `SMTP__OAUTH_USER` (the mailbox), `SMTP__OAUTH_CLIENT_ID`, `SMTP__OAUTH_CLIENT_SECRET`, `SMTP__OAUTH_ISSUER` (the OpenID Connect issuer URL of the provider) and `SMTP__OAUTH_REFRESH_TOKEN`, instead of `SMTP__USERNAME` and `SMTP__PASSWORD`. OpenCTI exchanges the refresh token for an access token before it sends. Request the refresh token with the scope that allows sending through SMTP: for Microsoft 365, `https://outlook.office.com/SMTP.Send` with `offline_access`; for Google Workspace, `https://mail.google.com/`.
 
-OpenCTI can also take its mail server from its interface, in :menu[Settings > Security > SMTP configuration], without a restart. When that configuration is in use, OpenCTI ignores the `SMTP__*` variables. See [Send emails from OpenCTI](/opencti/administer/smtp/).
+OpenCTI can also take its mail server from its interface, in :menu[Settings > Security > SMTP configuration], without a restart. When that configuration is in use, OpenCTI takes the server, the credentials and the TLS options from it, not from the `SMTP__*` variables. `SMTP__FORCED_SENDER_EMAIL` still sets the sender address when the interface sets none. See [Send emails from OpenCTI](/opencti/administer/smtp/).
 :::
 
 :::only{opencti=">=7.261030"}
@@ -698,7 +708,11 @@ S3 storage takes the prefix `MINIO`, such as `MINIO__CREDENTIALS_PROVIDER__SELEC
 | `<PREFIX>__CREDENTIALS_PROVIDER__CYBERARK__DEFAULT_SPLITTER` | `:` | The separator between the values of the secret, as in `user:password`. OpenCTI cuts the secret at every separator, so a password that contains it is cut too: choose a separator your passwords never contain |
 | `<PREFIX>__CREDENTIALS_PROVIDER__HTTPS_CERT__CRT`, `__KEY` | | When the provider asks for a client certificate: the certificate and its private key, each as its PEM content encoded in base64 on one line, not a path |
 | `<PREFIX>__CREDENTIALS_PROVIDER__HTTPS_CERT__CA` | | Read only together with a client certificate. Leave it unset, and give the CA that signed the certificate of the provider to `NODE_EXTRA_CA_CERTS`, as described in [Trust your certificate authority and proxy](/deploy/configure/certificates/): a list set here replaces the CAs OpenCTI trusts, and does not load as a CA |
-| `<PREFIX>__CREDENTIALS_PROVIDER__HTTPS_CERT__REJECT_UNAUTHORIZED` | off | `true` to check the certificate of the provider. Keep `true` in production: with `false`, anyone between OpenCTI and the provider can pose as it and read the secrets |
+| `<PREFIX>__CREDENTIALS_PROVIDER__HTTPS_CERT__REJECT_UNAUTHORIZED` | `false` | `true` to check the certificate of the provider. Keep `true` in production: with `false`, anyone between OpenCTI and the provider can pose as it and read the secrets |
+
+:::only{opencti=">=7.261109"}
+When `<PREFIX>__CREDENTIALS_PROVIDER__HTTPS_CERT__REJECT_UNAUTHORIZED` is unset, OpenCTI takes the value of `TLS__REJECT_UNAUTHORIZED`, `false` by default: `TLS__REJECT_UNAUTHORIZED=true` also turns on the check of the provider.
+:::
 
 The settings a secret can fill depend on the service:
 

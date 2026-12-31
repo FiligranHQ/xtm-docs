@@ -34,7 +34,7 @@ Each custom notifier is built on one of three connectors:
 | Connector | Sends | You set |
 | --- | --- | --- |
 | Platform mailer | An email whose HTML you write, to the recipient's address | `title` (the subject) and `template` (the body), both EJS templates, required; `url_suffix`, optional, which your template reads as a variable |
-| Simple mailer | An email in the standard OpenCTI layout, to the recipient's address | `title`, the subject as an EJS template, required; then, all optional: `header`, a line under the platform title, and `footer`, a line above the copyright, both plain text where `[text](https://...)` becomes a link; `logo`, an image you upload in the form, shown at the top; `background_color`, a CSS color for the band above it; `url_suffix`, added to the **View** link of each event, after `?source=email&` |
+| Simple mailer | An email in the standard OpenCTI layout, to the recipient's address | `title`, the subject as an EJS template, required; then, all optional: `header`, a line under the platform title, and `footer`, a line above the copyright, both inserted as HTML, where one `[text](https://...)` at the end of the line becomes a link: only the last link is converted, and any text after it is dropped; `logo`, an image you upload in the form, shown at the top; `background_color`, a CSS color for the band above it; `url_suffix`, added to the **View** link of each event, after `?source=email&` |
 | Generic webhook | An HTTP request with a JSON body | `verb` (`GET`, `POST`, `PUT` or `DELETE`), `url` and `template` (the JSON body, as an EJS template), required; `params` (query string) and `headers`, optional, as name and value pairs |
 
 `url_suffix` tags the traffic the email brings, for example `utm_source=opencti&utm_medium=email`.
@@ -83,7 +83,7 @@ Not a service account: OpenCTI sends no notification to a service account, whate
 
 ::screenshot{id=opencti-notifiers-list alt="The Notifiers page with the Configuration card on top and the list of custom notifiers, including the two Microsoft Teams samples."}
 
-The notifier now appears in the notifier lists of triggers, digests, activity alerts and the **Send to notifier** playbook component, for the users of **Accessible for**. To change it, open the menu of its row and choose **Update**: the **Notifier edition** panel opens, with the same fields and **Test** button; click **Save**. To remove it, choose **Delete**: triggers that used it stop sending through it.
+The notifier now appears in the notifier lists of triggers, digests and activity alerts for the users of **Accessible for**, and in the **Send to notifier** playbook component for everyone who edits playbooks, whatever **Accessible for** holds. To change it, open the menu of its row and choose **Update**: the **Notifier edition** panel opens, with the same fields and **Test** button; click **Save**. To remove it, choose **Delete**: triggers that used it stop sending through it.
 
 :::only{opencti=">=7.260811"}
 The **Configuration** card at the top of the page has one platform setting: **Automatically notify users when they are assigned as participant or assignee**. When it is on, users are notified, through the **Personal notifiers** of their profile, when they become an assignee or a participant of an object, then of every change to it and of its deletion.
@@ -106,12 +106,12 @@ Templates use [EJS](https://ejs.co/), HTML or JSON with tags that insert data:
 | Variable | Contains |
 | --- | --- |
 | `content` | A readable summary: a list of `{title, events}`, where each event has `operation`, `message` and `instance_id`. `notification_content` is the same list |
-| `data` | The full events: a list of `{notification_id, type, message, instance}`, where `instance` is the STIX 2.1 object, with its OpenCTI extension |
+| `data` | The full events: a list of `{notification_id, type, message, instance}`, where `instance` is the STIX 2.1 object, with its OpenCTI extension; in an activity alert, it is the context data of the event, such as `id`, `entity_type`, `entity_name` and `input` |
 | `notification` | The trigger: `id`, `name`, `trigger_type` (`live` or `digest`), `period` for a digest (`hour`, `day`, `week` or `month`) and `created` |
 | `user` | The recipient, as `user.user_email` |
 | `settings` | The platform: `platform_title`, `platform_email`, `platform_base_url` and `platform_theme` |
 | `platform_uri` | The base URL of the platform, to build links such as `<%= platform_uri %>/dashboard/id/<%= content[0].events[0].instance_id %>` |
-| `doc_uri`, `background_color` | The documentation URL, and the background color of the platform theme |
+| `doc_uri`, `background_color` | The documentation URL, and a dark background color without its `#`: `0a1929`, or the dark background a platform customized before custom themes, whatever the theme in use. Write `#<%= background_color %>` in CSS |
 
 Anything else is removed before rendering: a template cannot read other fields of the trigger, the user or the settings.
 
@@ -134,7 +134,7 @@ A test sends samples that exist nowhere in the platform. Each `instance` holds `
 :::
 
 :::only{opencti=">=7.261030"}
-Each `instance` of `data` also carries `objectMarking`: its markings, each with `definition_type`, `definition`, `x_opencti_color` and `x_opencti_order`, limited to the markings the recipient can see. Use it to print the TLP in the message: `<%= (data[0].instance.objectMarking || []).map(function(m) { return m.definition; }).join(', ') %>`.
+Each `instance` of `data` from a trigger on knowledge also carries `objectMarking`: its markings, each with `definition_type`, `definition`, `x_opencti_color` and `x_opencti_order`, limited to the markings the recipient can see. In an activity alert, `objectMarking` is always empty. Use it to print the TLP in the message: `<%= (data[0].instance.objectMarking || []).map(function(m) { return m.definition; }).join(', ') %>`.
 :::
 
 `content` and `data` are lists. A live trigger sends the events of one entity: by default, OpenCTI gathers those that happen within 60 seconds (`publisher_manager:buffering_seconds`), so even a live notification can hold several events. A digest groups the events of a period. Loop over them.
@@ -244,6 +244,18 @@ The template loops over `data`, so it works whether `data` holds one event or ma
 ### Keep templates light
 
 Templates run in a sandbox, with a time limit of 5 seconds and a memory limit. A template that loops for too long or builds very large strings fails, and its notification is not sent: the platform logs `Publisher manager notification processing error`, or `Publisher manager buffered notification processing error` for a live trigger or an activity alert. Use `content` for readable text and `data` only for the fields you need, and test with **Sample Digest**, the largest sample.
+
+:::only{opencti=">=7.261229"}
+The log line of a failed notification, at the `warn` level, names its notifier, in `notifierName` and `notifierId`, beside its connector (`notifierType`), the recipient (`userId`) and the `cause`. OpenCTI logs from the `info` level by default; xtm-docker sets the `error` level, which hides these lines. Raise `APP__APP_LOGS__LOGS_LEVEL` to `warn` while you investigate, as [Raise the log level](/deploy/operate/troubleshoot/#raise-the-log-level) shows, then search the logs for the notifier's name.
+
+OpenCTI checks a template in the program EJS compiles it into, so a template EJS accepts is read as EJS reads it, whitespace tags such as `<%_` and `-%>` included. The check refuses these, whatever the data:
+
+- `this`, `super`, `with` and `import`, and `await` or `yield` outside an `async` function or a generator of the template.
+- `eval`, `Function`, `Proxy`, `Reflect`, `globalThis`, and any other name that is neither a variable of the data nor one the template declares. Standard objects such as `JSON`, `Math`, `Date`, `String` and `Array` stay available; `Object` offers only `keys`, `values`, `entries`, `fromEntries` and `assign`.
+- Properties such as `constructor`, `prototype` and `__proto__`.
+
+Saving does not render the template: click **Test**, which shows the error, such as `Access to 'this' is forbidden`.
+:::
 
 ::::only{opencti=">=7.260811"}
 For platform engineers, these settings bound what a notifier may take:

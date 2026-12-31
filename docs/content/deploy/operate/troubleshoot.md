@@ -111,7 +111,7 @@ services:
 
 Set `APP__APP_LOGS__EXTENDED_ERROR_MESSAGE` back to `false` once you have found the cause. The other log keys are in the [Errors](/reference/opencti/configuration/#errors), [Logging](/reference/opencti/configuration/#logging) and [Audit](/reference/opencti/configuration/#audit) sections of the configuration reference.
 
-:::only{opencti=">=7.261127"}
+:::only{opencti=">=7.261124"}
 The platform logs the errors of a GraphQL API call by what they mean. A refused authentication or access writes no line in these logs. An input error of the caller is logged at `info` level, a functional error, such as `LOCK_ERROR` or `MISSING_REFERENCE_ERROR`, at `warn`, and any other error at `error`. A client that leaves a live stream while the platform processes it writes `[STREAM] Client disconnected during processing` at `info` level, not a processing error. With the `error` level xtm-docker sets, the lock timeouts of API calls, such as those of the workers, no longer show in the platform logs: raise the level to `warn` to see them.
 :::
 
@@ -180,7 +180,7 @@ OpenCTI reports the errors of the bundles it could not write in the works of eac
 | Error | Meaning and fix |
 | --- | --- |
 | `MISSING_REFERENCE_ERROR`, `Element(s) not found` | An object refers to another one that does not exist, such as a relationship whose target is missing. It is raised after several retries, in case the missing object arrives in the meantime. It usually comes from a connector that produces inconsistent STIX 2.1 bundles |
-| `Cant upsert inferred entity. Too many entities resolved` | An inference rule produced an entity that matches several existing entities, such as two entities that share a name or an alias, and OpenCTI does not choose which one to update. Data from connectors does not raise it: OpenCTI updates one of the matching entities. It merges them always for observables with hashes, such as files. For another entity, it merges two of them when one has the identifier OpenCTI computes for the data and the STIX ID of the data points to another, and all of them when the data asks for it (`update: true`) and none has that identifier. Merge the duplicates in the platform |
+| `Cant upsert inferred entity. Too many entities resolved` | An inference rule produced an entity that matches several existing entities, such as two entities that share a name or an alias, and OpenCTI does not choose which one to update. Data from connectors does not raise it: OpenCTI updates one of the matching entities. It merges them for observables with hashes, such as files, unless two of them hold different values for the same hash algorithm: OpenCTI then refuses the data with `Hashes collision`. For another entity, it merges two of them when one has the identifier OpenCTI computes for the data and the STIX ID of the data points to another, and all of them when the data asks for it (`update: true`) and none has that identifier. Merge the duplicates in the platform |
 | `LOCK_ERROR`, `Execution timeout, too many concurrent call on the same entities` | Several workers changed the same entities at the same time and waited too long for each other. It depends on the throughput of Elasticsearch, the number of workers, the dependencies between the data and the merges. Lower the number of workers, then find the balance between workers, connectors and Elasticsearch sizing. See [Scale](/deploy/operate/scale/) |
 
 ### Data errors
@@ -194,6 +194,19 @@ OpenCTI reports the errors of the bundles it could not write in the works of eac
 :::only{opencti=">=7.261207"}
 An `INCORRECT_INDICATOR_FORMAT` error gives the cause in the `reason` of its data: the class and message of the error the pattern's validator raised, cut at 1,000 characters. The error of the connector's work shows it, so you know what to change in the pattern. OpenCTI checks the patterns of type STIX, YARA, Sigma, Snort, Suricata and EQL, and accepts the other types without checking them.
 :::
+
+::::only{opencti=">=7.261229"}
+## A large message stays in its RabbitMQ queue
+
+The OpenCTI workers of 7.261229 and later read bundles of up to 512 MiB from the queues the connectors push to. The connectors built on pycti 7.261229 and later read job messages of the same size from their own queue, such as an enrichment of a large report. RabbitMQ applies its own limit to each message it receives: xtm-docker sets `max_message_size = 536870912`, 512 MiB, in `infra/rabbitmq.conf`. Give a broker of your own the same value: see [RabbitMQ](/deploy/configure/shared-services/#rabbitmq).
+
+The workers and connectors of 7.261223.0 and 7.261224.0 drop their connection to RabbitMQ on a message over 64 MiB, and never process it. RabbitMQ puts the message back in its queue, and they get it again at their next connection:
+
+- A worker logs `Unhandled exception` at `error` level, then `Thread for queue terminated` with the `queue`. Within a minute, it logs `Thread for queue not alive, creating a new one...` and reads the queue again.
+- A connector logs the error of its connection at `error` level, and connects again 10 seconds later, with `ListenQueue connecting to RabbitMQ.`
+
+Upgrade the workers with the platform, and deploy the connector images of 7.261229 or later. The messages that wait in the queues are then processed.
+::::
 
 ::::only{opencti=">=7.261210"}
 ## OpenCTI refuses file uploads with HTTP 400

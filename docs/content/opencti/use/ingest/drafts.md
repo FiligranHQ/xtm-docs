@@ -12,7 +12,7 @@ migrated_from:
   - opencti:/usage/draftWorkspaces/
 ---
 
-A draft is a workspace where you create, change and delete knowledge without touching the knowledge base. You use it to check what an import found in a vendor report before your colleagues see it, to propose changes that a senior analyst approves, or to prepare a large update in one go. Everything done in it waits until someone approves the draft, which sends its changes for ingestion. This page shows how to work in a draft, review it and approve it. File imports and forms create drafts for you; you find every draft in :menu[Data > Import], tab **Drafts**.
+A draft is a workspace where you create, change and delete knowledge without touching the knowledge base. You use it to check what an import found in a vendor report before your colleagues see it, to propose changes that a senior analyst approves, or to prepare a large update in one go. Everything done in it waits until someone approves the draft, which sends its changes for ingestion. This page shows how to work in a draft, review it and approve it. File imports and forms create drafts for you; you find the drafts in :menu[Data > Import], tab **Drafts**. A draft created from an entity is listed in the **Drafts** section of that entity's **Data** tab instead.
 
 ## Before you start
 
@@ -68,7 +68,7 @@ To enter a draft from the list without opening it, open its actions menu (⋮), 
 
 ### Who works on a draft
 
-The draft's **Overview** shows its **Details**, its name and description, and its **Basic information**: the **Assignees** who must review it, the **Participants** who contribute, and its **Author**. Add people with **Add new assignees** and **Add new participants**, so that the team knows who reviews the draft. The edit button opens **Update a Draft**, to change its name and description. When the draft has authorized members, only they can open it.
+The draft's **Overview** shows its **Details**, its name and description, and its **Basic information**: the **Assignees** who must review it, the **Participants** who contribute, and its **Author**. Add people with **Add new assignees** and **Add new participants**, so that the team knows who reviews the draft. The edit button opens **Update a Draft**, to change its name and description. When the draft has authorized members, only they can open it. To change them after creation, click the lock button **Authorized members** in the draft bar: it shows when your role has **Manage authorized members** and your access right on the draft is **can manage**.
 
 ### Other ways a draft is created
 
@@ -81,10 +81,10 @@ The draft's **Overview** shows its **Details**, its name and description, and it
 
 ## Review a draft
 
-Open the draft from the list, or click its name in the draft bar. The overview counts the changes, and one tab per kind lists them with their operation: **Entities**, **Observables**, **Relationships**, **Sightings** and **Containers**. In the **Files** tab, you upload and import files that only exist in this draft: click **Import data**, and what the connector finds goes to this draft. Follow each run with **Show the imports**, where a failed run shows **Error**, as in [Import from files](/opencti/use/ingest/files/#run-an-import-again).
+Open the draft from the list, or click its name in the draft bar. The draft opens on its **Entities** tab. One tab per kind lists the changes with their operation, and shows their number in its name: **Entities**, **Observables**, **Relationships**, **Sightings** and **Containers**. In the **Files** tab, you upload and import files that only exist in this draft: click **Import data**, and what the connector finds goes to this draft. Follow each run with **Show the imports**, where a failed run shows **Error**, as in [Import from files](/opencti/use/ingest/files/#run-an-import-again).
 
 ::::only{opencti=">=7.260811"}
-The **Review** tab compares the draft with the knowledge base. On the left, it lists every changed object, which you filter by type, operation or name. Select one to see its changes on the right:
+The **Review** tab compares the draft with the knowledge base. On the left, it lists the changed entities, observables and containers, which you filter by type, operation or name. A relationship or sighting created or deleted in the draft shows in the **Relations** of the objects it links. Select an object to see its changes on the right:
 
 - for a created or deleted object, all its fields and its **Relations**, plus, for a container, the objects it contains;
 - for an updated object, each changed field with its **Original Value** and its new value, then its **Relations** and the **Containers** it belongs to;
@@ -218,7 +218,11 @@ Drafts are where XTM One AI agents put their work. A playbook that ends with **S
 
 ## Check that it works
 
-After approval, the draft shows the status **Validated** and its validation progress completes. The created and changed objects appear in the knowledge base.
+After approval, the **Status** column of the drafts list shows `validated` for the draft, and its validation progress completes. The created and changed objects appear in the knowledge base.
+
+:::only{opencti=">=7.260811 <7.261204"}
+With a [draft workflow](/opencti/use/automate/draft-workflow/), the **Status** column shows the workflow status of the approved draft instead of `validated`.
+:::
 
 ## What's next
 

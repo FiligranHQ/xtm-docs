@@ -17,9 +17,17 @@ In this tutorial, you write the connector that imports the hospitality threat fe
 
 ## What you need
 
-- An OpenCTI 7.261223 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
+- An OpenCTI 7.261229 platform, such as the [XTM stack](/start/quick-start/) at `http://localhost:8080`.
 - The API token of the user the connector will write as, in the `OPENCTI_TOKEN` variable of your shell. For a test, an administrator's token works; in production, give the connector its own user in the `Connectors` group ([Run an integration without XTM Composer](/deploy/integrations/manual/#create-a-token)).
-- Python 3.10 or later, and Docker for the last step.
+- Docker, for the last step.
+
+:::only{opencti=">=7.261229"}
+You also need Python 3.11 or later: `pycti` 7.261229.0 no longer installs on Python 3.10 and earlier.
+:::
+
+:::only{opencti="<7.261229"}
+You also need Python 3.10 or later: the code of this tutorial writes types as `str | None`.
+:::
 
 The connector uses `pycti`, the Python library of OpenCTI, which holds the connector helper (`OpenCTIConnectorHelper`) and the API client. Use the `pycti` version of your platform: both are released together.
 
@@ -49,7 +57,7 @@ Pin the libraries in `src/requirements.txt`, then install them in a virtual envi
 `src/requirements.txt`:
 
 ```text
-pycti==7.261223.0
+pycti==7.261229.0
 requests~=2.33
 ```
 
@@ -385,6 +393,10 @@ query {
 The helper also reports the exceptions that the callback of `helper.listen()` or `helper.listen_stream()` raises, with the same code and criticity. Each ping of these connectors sends only the errors raised or added since the ping before. A connector that listens to its queue closes the work of the message in error, with the text of the exception, and takes the next message. A stream connector goes on after an exception of criticity 30 or less, and stops after any other. [Connectors](/develop/integration-model/connectors/) describes both.
 :::
 
+:::only{opencti=">=7.261229"}
+A scheduled run that raises an exception below the blocking criticity logs it as a warning. When `process()`, started by `schedule_iso()`, raises an exception of criticity under 40, or an `ExceptionGroup` whose exceptions all are, the helper logs `Connector run raised an exception` at the `warning` level, without the traceback. The `errors_total` counter that the connector exposes with `CONNECTOR_EXPOSE_METRICS=true` does not count it. The helper still sends the error to the platform, and the connector's page shows it in its banner, as any other error. An exception without a valid `criticity` counts as 50 and stays an error, and so does `FeedUnavailable`, of criticity 40. Only scheduled runs do this: the callbacks of `helper.listen()` and `helper.listen_stream()` report their exceptions as before.
+:::
+
 ## Step 5: Run it once
 
 Copy `src/config.yml.sample` to `src/config.yml`. It holds the settings that are not secret; the token and the feed key come from the environment.
@@ -442,6 +454,8 @@ INFO:api:Initiate work
 INFO:api:Pushing a bundle to queue through API
 INFO:api:Reporting work update_processed
 INFO:Hospitality threat feed:2 feed items sent in 15 bundles
+INFO:Hospitality threat feed:Closing run and terminate
+INFO:Hospitality threat feed:SystemExit caught, stopping the scheduler
 INFO:Hospitality threat feed:Closing run and terminate
 ```
 :::

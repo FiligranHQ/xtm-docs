@@ -147,17 +147,21 @@ The OpenAEV repositories are tagged with the OpenAEV version, such as `3.261029.
 
 Without Docker, an integration runs as a Python program with the same settings, written in a `config.yml` file instead of environment variables.
 
-:::steps
+::::steps
 1. Install Python 3 and pip.
 
    ```bash
    sudo apt install python3 python3-pip
    ```
 
+   :::only{opencti=">=7.261224"}
+   OpenCTI connectors of 7.261224 or later need Python 3.11 or later: their Python helper, pycti, no longer installs on Python 3.10 or earlier. Check the version with `python3 --version`. On a host whose packages give an older Python, such as Ubuntu 22.04 with Python 3.10, install a newer one or run the connector with Docker.
+   :::
+
 2. Get the files of the release, as above, and go to the folder of the integration.
 3. Copy the sample configuration to `config.yml` and fill it: `opencti.url` and `opencti.token`, or `openaev.url` and `openaev.token`, and the `connector`, `collector` or `injector` block with its `id` and `name`.
 4. Install the dependencies and start the program as the `README.md` of the integration says. OpenCTI connectors use a `requirements.txt` in their `src` folder, for example `pip3 install -r requirements.txt` then `python3 -m __main__` for MITRE ATT&CK. OpenAEV collectors and injectors use Poetry.
-:::
+::::
 
 ## Networking
 
@@ -210,6 +214,10 @@ When `WORKER_LISTEN_API_SSL_VERIFY` is unset, its default is the value of `OPENC
 :::
 ::::
 :::::
+
+:::only{opencti=">=7.261229"}
+Over RabbitMQ, a connector built on pycti 7.261229 or later accepts job messages of up to 512 MiB from its queue, such as an enrichment job that carries a large report. The OpenCTI workers of 7.261229 or later accept bundles of the same size from the queues the connectors push to. RabbitMQ applies its own limit to every message it receives: xtm-docker sets `max_message_size = 536870912`, 512 MiB, in `infra/rabbitmq.conf`. Give a broker of your own the same value.
+:::
 
 ## Check that it works
 

@@ -32,6 +32,10 @@ The **Techniques** menu answers "how do attackers operate, and how do we answer"
 
 Courses of action, data components and data sources have no **Knowledge** or **Analyses** tab: their links to attack patterns are panels of their **Overview**.
 
+:::only{opencti=">=7.261229"}
+On the **Overview** of a course of action, a data component or a data source, **View all** followed by the total count opens every item of **Latest created relationships** and **Latest containers about the object**. Without the tabs, the relationships open in :menu[Data > Relationships], filtered on the object, and the containers in :menu[Data > Entities], filtered on the reports, cases, observed data, groupings and tasks that contain it.
+:::
+
 ## Find who uses a technique
 
 :::steps

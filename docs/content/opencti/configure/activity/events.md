@@ -36,6 +36,10 @@ The same list also answers at `/dashboard/audits`.
 - Tick **Include knowledge** to add the [knowledge history](/opencti/configure/activity/#three-kinds-of-records) and the extended events to the list: both are stored as history. The checkbox shows when you also have the **Access knowledge** capability; without it, the screen lists audit events only.
 - Export the list as CSV with the export button. The file holds the first 5,000 events of the list as it stands, with your filters, search and sorting: the 5,000 most recent with the default sorting by timestamp. It has one column per field: identifiers, type, scope, status, timestamp, link to the element (on knowledge history and extended events only), user, element concerned, message, origin of the request (`user_metadata`, as JSON: the headers listed in `app:audit_logs:trace_request_headers`), and changes.
 
+:::only{opencti=">=7.261229"}
+A message too long for its column ends with an ellipsis. Hover over it, or reach it with the Tab key, to read it whole in a tooltip; **Activity raw detail** gives it whole too.
+:::
+
 :::only{opencti=">=7.261204"}
 A message that gives a date or a measure of a change, such as a new end date or a height, writes it in the time zone of your browser and in the **Language** and **Unit system** of your profile. The list, **Activity raw detail** and the CSV export give the same text, so an auditor in New York and an administrator in Paris each read the dates at their own local time.
 :::

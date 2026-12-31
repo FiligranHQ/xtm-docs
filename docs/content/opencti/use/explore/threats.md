@@ -57,7 +57,7 @@ To be alerted when a new threat targets your sector, instead of checking the lis
 :::steps
 
 1. Click a card. **Overview** opens: **Details** describes the threat, **Basic information** says who states it and how sure they are.
-2. Open **Knowledge**. Its **Overview** counts the reports, indicators and relationships of the threat, and draws the **Diamond**: adversary, infrastructure, victimology and capabilities.
+2. Open **Knowledge**. Its **Overview** counts the analyses (reports, cases, groupings, notes and other containers), indicators and relationships of the threat, with their change over 30 days, and draws the **Diamond**: adversary, infrastructure, victimology and capabilities.
 3. Go deeper from the side menu. **Victimology** says who it targets; **Malware** and **Tools** what it uses, **Vulnerabilities** the vulnerabilities it targets; **Attack patterns** how it operates. **Indicators** and **Observables** give what to detect, **Campaigns** its operations.
 
 :::
@@ -99,6 +99,10 @@ A profile is only as good as the relationships behind it. Each relationship has 
 3. Click a line to open the relationship. Its **Description** says why the source states the link, and **Latest containers about the object** lists the reports it comes from.
 4. Back on the threat, **Distribution of reports**, in the knowledge **Overview**, shows how many authors report on it: one author means one source.
 
+:::
+
+:::only{opencti=">=7.261229"}
+The relationship and container cards of a threat's **Overview** each show the latest eight items, then **View all** followed by the total count. Under **Latest created relationships**, the link opens **Knowledge** > **All** in **Relationships view**, with the confidence and author of every link. Under **Latest containers about the object**, it opens the **Analyses** tab, filtered on reports, cases, observed data, groupings and tasks. On the page of a relationship, **View all** under **Latest containers about the object** opens :menu[Data > Entities], filtered on the containers that hold the link: every source of the relationship, not only the latest eight.
 :::
 
 A line with a wand icon is inferred by a rule, not stated by a source: its page shows the **Inference explanation**. A link whose other end shows **Restricted** points to an object your markings hide from you. [The page of a relationship](/opencti/use/explore/#the-page-of-a-relationship) describes every field.
@@ -149,7 +153,7 @@ To say that a person works for a group or an organization, create the relationsh
 
 ## When the same threat appears twice
 
-Sources name threats differently, and OpenCTI only recognizes a threat it already has when a name or an alias matches exactly: see [Deduplication](/opencti/concepts/deduplication/#names-and-aliases). Search a few letters of the name to spot near-identical cards. In the demo data, `Velvet` finds Velvet Harbor from Example CERT, Velvet Harbour from Saltmarsh CERT and Velvet Harbor Group from Bluefin Labs: one intrusion set reported under three names. Merge them so that its knowledge sits in one place: see [Merge duplicates](/opencti/use/enrich/merge/), which requires **Merge knowledge**.
+Sources name threats differently, and OpenCTI only recognizes a threat it already has when a name or an alias is the same, case and surrounding spaces aside: see [Deduplication](/opencti/concepts/deduplication/#names-and-aliases). Search a few letters of the name to spot near-identical cards. In the demo data, `Velvet` finds Velvet Harbor from Example CERT, Velvet Harbour from Saltmarsh CERT and Velvet Harbor Group from Bluefin Labs: one intrusion set reported under three names. Merge them so that its knowledge sits in one place: see [Merge duplicates](/opencti/use/enrich/merge/), which requires **Merge knowledge**.
 
 ## Summarize a threat
 

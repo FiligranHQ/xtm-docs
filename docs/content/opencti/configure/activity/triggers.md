@@ -14,7 +14,7 @@ migrated_from:
   - opencti:/administration/audit/triggers/
 ---
 
-An activity trigger watches the [activity events](/opencti/configure/activity/events/) and notifies chosen recipients when one matches its filters, so you do not have to watch the events screen. This page shows how to create a live trigger, which notifies at once, and a digest, which groups the events of live triggers over a period. To be notified about knowledge rather than activity, use [knowledge triggers](/opencti/use/automate/notifications/).
+An activity trigger watches the [activity events](/opencti/configure/activity/events/) and notifies chosen recipients when one matches its filters, so you do not have to watch the events screen. This page shows how to create a live trigger, which notifies within about a minute (the platform groups live events for 60 seconds by default), and a digest, which groups the events of live triggers over a period. To be notified about knowledge rather than activity, use [knowledge triggers](/opencti/use/automate/notifications/).
 
 ## Before you start
 
@@ -47,7 +47,7 @@ An activity trigger watches the [activity events](/opencti/configure/activity/ev
 
 :::
 
-For example, to hear about logins, filter on **Event type** `authentication` and **Event scope** `login`. The trigger catches successful logins too: the filter bar offers no status, and only a failed login reads ``detects `login failure` for``, followed by the email address entered. A request that the [IP allow list](/opencti/administer/authentications/) refuses counts as a failed login too: it names the source IP address, or the email address of the account when the request had a session or token. To catch attempts to go beyond one's rights, filter on **Event scope** `unauthorized`.
+For example, to hear about logins, filter on **Event type** `authentication` and **Event scope** `login`. The trigger catches successful logins too: the filter bar offers no status, and only a failed login reads ``detects `login failure` for``, followed by the email address entered. A request that the [IP allow list](/opencti/administer/authentications/) refuses counts as a failed login too, at most once a minute for each source IP address: it names the source IP address, or the email address of the account when the request had a session or token. To catch attempts to go beyond one's rights, filter on **Event scope** `unauthorized`.
 
 :::only{opencti=">=7.261204"}
 To hear about local accounts that the [account lockout policy](/opencti/administer/authentications/#lock-accounts-after-failed-logins) locks, filter on **Event type** `authentication` and **Event scope** `lock`. The event names the email address, whether the lock is temporary (with its duration) or waits for an administrator, and the number of failed attempts. A lock on an email address that matches no account is attributed to the system user, so a **User** filter on a person does not catch it.
@@ -84,6 +84,16 @@ A digest sends, at a set time, the events that one or more live triggers caught 
 ## Check that it works
 
 Make the trigger fire: for a login trigger, log out and log in again, or enter a wrong password. The recipients get a notification, in their notification center or by email, that names the user and the event. If nothing arrives, check the filters against the event in :menu[Settings > Activity > Events].
+
+When the filters match the event and still nothing arrives, the platform log says why the notification failed. A live trigger logs `[OPENCTI-MODULE] Publisher manager buffered notification processing error`, and a digest `[OPENCTI-MODULE] Publisher manager notification processing error`, with the cause and the ID of the recipient in `userId`. When the platform does not group live events, a live trigger logs the message of a digest: [Check that it works](/opencti/use/automate/notifications/#check-that-it-works) on knowledge triggers explains this grouping.
+
+:::only{opencti=">=7.261229"}
+A notifier that fails, such as a mail server that refuses the email or a webhook that does not answer, is logged at the `warn` level. xtm-docker logs at the `error` level, which hides it: raise the level to `warn` while you investigate, as [Raise the log level](/deploy/operate/troubleshoot/#raise-the-log-level) shows. A notification that cannot be saved in the notification center of a recipient is an error, and its message ends in `notification write failed` instead. Each line names the notifier in `notifierId` and `notifierName`, such as `Default mailer`, beside the ID of its connector in `notifierType`.
+:::
+
+:::only{opencti="<7.261229"}
+These lines are at the `error` level, which the `error` level of xtm-docker shows. They give the ID of the notifier's connector in `notifierType`, not the notifier's name: when a trigger has several notifiers of the same connector, such as two webhooks, try each one alone to find the one that fails.
+:::
 
 ## Change or delete a trigger
 

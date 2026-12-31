@@ -17,10 +17,10 @@ Each entity and relationship type of OpenCTI has its own settings page: which at
 ## Before you start
 
 - Your role has the **Manage customization** capability.
-- The **Templates** tab needs an Enterprise Edition license.
+- The **Templates** tab, the default value of **Authorized members** and request access need an Enterprise Edition license.
 
   :::only{opencti=">=7.261109"}
-  So do custom fields. Everything else works without it.
+  So do custom fields, and the conditions and actions of workflow transitions and statuses. Everything else works without it.
   :::
 
   :::only{opencti="<7.261109"}
@@ -76,7 +76,15 @@ The **References** card has two options, both off by default:
 
 Two platform settings complete these options:
 
-- `app:reference_attachment` (`APP__REFERENCE_ATTACHMENT`), off by default: when on, every new external reference must come with an attached file, on every type. Only users whose role has **Bypass all capabilities** are exempt: **Bypass enforced reference** does not exempt from it. See the [configuration reference](/reference/opencti/configuration/#maps-references).
+- `app:reference_attachment` (`APP__REFERENCE_ATTACHMENT`), off by default: when on, every new external reference must come with an attached file, on every type. See the [configuration reference](/reference/opencti/configuration/#maps-references).
+
+  :::only{opencti=">=7.261224"}
+  Users whose role has **Bypass enforced reference** or **Bypass all capabilities** are exempt.
+  :::
+
+  :::only{opencti="<7.261224"}
+  Only users whose role has **Bypass all capabilities** are exempt: **Bypass enforced reference** does not exempt from it.
+  :::
 - `app:enforce_references` (`APP__ENFORCE_REFERENCES`) is a legacy list of types. Only a 2023 migration reads it, to copy it into the **Enforce references** option of each type; setting it today changes nothing. See the [configuration reference](/reference/opencti/configuration/#functional-customization).
 
 ## Make attributes mandatory and set default values
@@ -113,7 +121,7 @@ services:
       APP__REFERENCE_ATTACHMENT: "true"   # every new external reference needs a file
 ```
 
-An analyst who creates the report "Velvet Harbor infrastructure moves to new hosting" finds **Report types** marked with an asterisk and already set to threat-report; they change it to incident only for incident write-ups. A CSV import of reports without a type also gets threat-report. When the analyst changes the severity of an incident, OpenCTI asks for the external reference behind the change, and a new reference needs the hotel's report attached. The connectors' role bypasses enforced references, but not the attachment rule, which exempts only users with **Bypass all capabilities**. Narrative and Channel no longer appear in the menus.
+An analyst who creates the report "Velvet Harbor infrastructure moves to new hosting" finds **Report types** marked with an asterisk and already set to threat-report; they change it to incident only for incident write-ups. A CSV import of reports without a type also gets threat-report. When the analyst changes the severity of an incident, OpenCTI asks for the external reference behind the change, and a new reference needs the hotel's report attached. The connectors' role bypasses enforced references, so connectors keep importing. Narrative and Channel no longer appear in the menus.
 :::
 
 Default values apply wherever OpenCTI creates an object of this type without the attribute: creation forms, the API and connectors, and CSV and JSON imports that use a mapper. They do not apply when a creation matches an object that already exists, which OpenCTI updates instead. A mapper can set its own default, which wins over the one set here. See [Map CSV files to knowledge](/opencti/configure/mappers/csv/#fill-missing-values).
@@ -130,7 +138,7 @@ Attributes with a scale, such as **Confidence**, have a **Scale configuration** 
 ::::only{opencti=">=7.261109"}
 ## Add custom fields to an entity type :ee[]
 
-A custom field, created in [Manage labels, vocabularies and templates](/opencti/configure/taxonomies/#custom-fields), appears in the forms of a type once you add it here. Whether it is mandatory and its default value are set per type. Without a license, you cannot add, change or remove one.
+A custom field, created in [Manage labels, vocabularies and templates](/opencti/configure/taxonomies/#custom-fields), appears in the forms of a type once you add it here. Whether it is mandatory and its default value are set per type. Without a license, you cannot add or remove one, and the only change you can make is to turn a mandatory one optional.
 
 :::steps
 
@@ -195,11 +203,11 @@ The switch between **Global** and **Request access** is hidden while the editor 
 ::::only{opencti=">=7.261210"}
 ### Turn legacy statuses into a workflow
 
-When a platform is upgraded from a version before 7.261210, OpenCTI turns the statuses of each type into a published workflow. It skips the types that already have a workflow, published or not, and the Report type when it still has the statuses OpenCTI creates at installation: `NEW`, `IN_PROGRESS`, `ANALYZED` and `CLOSED`, in this order. A type whose conversion fails keeps its legacy statuses too; the platform logs say why. On a new platform, the statuses of Report are legacy statuses until you migrate them.
+When a platform is upgraded from a version before 7.261210, OpenCTI turns the statuses of each type into a published workflow. It leaves out the **Draft** type, whose workflow must validate the draft, **Relationships** and **Sightings**, and, without a license, the request access statuses of Request for information. It also skips the types that already have a workflow, published or not, and the Report type when it still has the statuses OpenCTI creates at installation: `NEW`, `IN_PROGRESS`, `ANALYZED` and `CLOSED`, in this order. A type whose conversion fails keeps its legacy statuses too; the platform logs say why. On a new platform, the statuses of Report are legacy statuses until you migrate them.
 
 :::steps
 
-1. Open the **Workflow** tab of the type. When the type has legacy statuses and no published workflow, the canvas says so.
+1. Open the **Workflow** tab of the type. When the type has legacy statuses and no published workflow, a **Migrate statuses** button shows; on an empty canvas, a message also says that the type has legacy statuses.
 2. Click **Migrate statuses**. The dialog lists the **States** and the **Transitions** it creates. Each legacy status becomes a status of the workflow, and the first one in the order becomes the starting status. Each status can move to every other one, through transitions named after the status they lead to, such as `MOVE_TO_ANALYZED`. Objects keep their current status.
 
    ::screenshot{id=opencti-entities-workflow-migrate alt="The Migrate statuses dialog of the Report type, listing the NEW, IN_PROGRESS, ANALYZED and CLOSED states, a MOVE_TO transition into each of them, and the Publish immediately switch turned on."}

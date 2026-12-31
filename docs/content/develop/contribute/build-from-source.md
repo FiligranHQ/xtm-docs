@@ -102,7 +102,7 @@ EOF
 Keep the token: the worker and your API calls use it. Every other key and its default is in the [OpenCTI configuration reference](/reference/opencti/configuration/).
 
 :::only{opencti=">=7.261127"}
-At start, the back end looks for known default credentials in its configuration. The development values of `default.json` are some: `guest` for RabbitMQ (`rabbitmq:username`, `rabbitmq:password`) and `ChangeMe` for the S3 storage (`s3:access_key`, `s3:secret_key`). With `app:credentials:secure_by_default` at `false`, its default, the back end logs a warning that names these keys, and starts. Keep it at `false` on your machine: at `true`, the back end refuses to start until they change, in `development.json` and in the development services alike.
+At start, the back end looks for known default credentials in its configuration. The development values of `default.json` are some: `guest` for RabbitMQ (`rabbitmq:username`, `rabbitmq:password`) and `ChangeMe` for the S3 storage (`s3:access_key`, `s3:secret_key`, named `minio:access_key` and `minio:secret_key` before 7.261223). With `app:credentials:secure_by_default` at `false`, its default, the back end logs a warning that names these keys, and starts. Keep it at `false` on your machine: at `true`, the back end refuses to start until they change, in `development.json` and in the development services alike.
 :::
 
 :::only{opencti=">=7.261223"}
@@ -132,7 +132,7 @@ The S3 storage section of the configuration is `s3`, with the `S3__*` variables.
    | Redis Insight | `redislabs/redisinsight:3.12.0` | 5540 |
    | RabbitMQ, with its management interface | `rabbitmq:4.3.6-management` | 5672, 15672 |
    | RustFS, S3-compatible storage | `rustfs/rustfs:1.0.7` | 9000, console 9001 |
-   | MailDev, a fake SMTP server | `maildev/maildev:3.0.0` | SMTP 1025, web 1080 |
+   | MailDev, a fake SMTP server | `maildev/maildev:3.0.1` | SMTP 1025, web 1080 |
 :::
 
 :::only{opencti=">=7.261223"}
@@ -146,7 +146,7 @@ Profiles start more services when you need them:
 - `--profile mokapi`: mocks of LDAP, CyberArk and XTM One (the AI agent components of playbooks and the chatbot).
 - `--profile telemetry`: Jaeger, Prometheus, Grafana and Pyroscope.
 
-`opencti-platform/opencti-dev/README.md` gives the configuration each one needs.
+`opencti-platform/opencti-dev/README.md` gives the configuration of the `opensearch`, `keycloak` and `mokapi` profiles; the `telemetry` profile has no section there.
 
 ### Start the platform
 
@@ -174,7 +174,7 @@ Then start everything from the root, inside the virtual environment. Pick how th
 
 To run one part alone, activate the virtual environment with `. ../.python-venv/bin/activate`, then:
 
-- Back end: `cd opencti-platform/opencti-graphql && yarn start`. In development, the back end also starts `python` child processes, a command the virtual environment provides.
+- Back end: `cd opencti-platform/opencti-graphql && yarn start`. The back end runs its Python scripts inside its own process, with the packages of the virtual environment (`app:python_execution_venv`). Only when `app:python_execution` is not `native`, its default, does it start `python` child processes, a command the virtual environment provides.
 - Front end: `cd opencti-platform/opencti-front && yarn start`. It listens on port 3000 (`FRONT_END_PORT`) and proxies `/graphql`, `/auth`, `/storage`, `/stream` and the other API paths to `http://localhost:4000` (`BACK_END_URL`).
 - Worker: `cd opencti-worker/src && python worker.py`.
 

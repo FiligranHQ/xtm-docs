@@ -13,7 +13,7 @@ migrated_from:
   - opencti:/development/api-usage/
 ---
 
-Everything the OpenCTI interface does goes through one GraphQL API, at `/graphql`, and your scripts and integrations can use it the same way. This page takes you from an API token to working requests on the demo data: list the reports that mention the Velvet Harbor intrusion set, create an indicator, page through long results and read the errors the API returns. Every request and response below was run against OpenCTI 7.261127.0, with only the long parts trimmed. To choose between this API, the live streams and the feeds, read [APIs and integration options](/develop/apis/) first.
+The OpenCTI interface reads and changes its knowledge through one GraphQL API, at `/graphql` (file downloads, single sign-on and the chatbot use other HTTP routes), and your scripts and integrations can use it the same way. This page takes you from an API token to working requests on the demo data: list the reports that mention the Velvet Harbor intrusion set, create an indicator, page through long results and read the errors the API returns. Every request and response below was run against OpenCTI 7.261127.0, with only the long parts trimmed. To choose between this API, the live streams and the feeds, read [APIs and integration options](/develop/apis/) first.
 
 ## Before you start
 
@@ -207,6 +207,10 @@ Keep the same `orderBy` and `filters` on every page: the cursor holds the sort v
 The external references of an object page the same way. `externalReferences`, on every entity, observable and container, and on relationships and sightings, takes `first` and `after` and returns a connection with its `pageInfo`. Without `first`, it returns 500 references. The references created last in OpenCTI come first, by `created_at`. To read every source of a report, select `externalReferences(first: 50, after: $after) { pageInfo { hasNextPage endCursor } edges { node { source_name url external_id } } }` on the report, then pass each `endCursor` as `after`, until `hasNextPage` is `false`.
 :::
 
+:::only{opencti=">=7.261229"}
+`externalReferences` also takes `search`, to keep only the references that match a text. It is the full-text search of the `search` argument of list queries: on a reference, it reads the source name, the URL and the description, among other fields. The order stays the same, the references created last first, and `first`, `after` and `globalCount` apply to the matches. To check whether a report cites a vendor advisory on booking systems, select `externalReferences(first: 10, search: "booking") { pageInfo { globalCount } edges { node { source_name url } } }` on the report.
+:::
+
 :::only{opencti=">=7.261127"}
 ## Check what a type accepts
 
@@ -319,7 +323,7 @@ curl -s "$OPENCTI_URL/graphql" \
 {"data":{"indicatorFieldPatch":{"id":"3ed349ba-f227-4fb2-8203-e9683b328a9d","x_opencti_score":65}}}
 ```
 
-`value` is always a list, even for a single value. `operation` is `replace` when you leave it out; `add` and `remove` change multiple-value fields. `indicatorDelete(id:)` deletes the indicator: with the trash turned on, the default, it goes to the trash, from which an administrator can restore it.
+`value` is always a list, even for a single value. `operation` is `replace` when you leave it out; `add` and `remove` change multiple-value fields. `indicatorDelete(id:)` deletes the indicator: with the trash turned on, the default, it goes to the trash, from which a user with the **Delete knowledge** capability can restore it.
 
 Some request headers change how a mutation runs:
 

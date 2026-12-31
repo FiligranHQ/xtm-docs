@@ -21,13 +21,18 @@ The page of an IP address, a domain, a URL or a hash tells you in one screen how
 
 ## Read what OpenCTI knows about a value
 
-:::steps
+::::steps
 1. Paste the value into the search bar and open the observable, or open :menu[Observations > Observables], filter on **Entity type** and search the value.
 2. On **Overview**, read **Score** in **Basic information**: from 0 to 100, how malicious the sources consider the value. A value with no score and no link to a threat is not necessarily malicious: it can be one of your own servers.
 3. Read **Indicators composed with this observable**: the detection rules built on this value. When the list is empty, nothing is ready to push to your detection tools for it yet.
 4. Read **Latest created relationships**: the threats, infrastructures and other values it is linked to, such as the IP address a domain resolves to. **Latest containers about the object** lists the last eight reports, groupings, cases, tasks and observed data that hold it.
+
+   :::only{opencti=">=7.261229"}
+   Under each of the two lists, **View all** followed by the total count opens every item. The relationships open in :menu[Data > Relationships], filtered on the value. The containers open on the **Analyses** tab of the value, filtered on reports, cases, observed data, groupings and tasks. An artifact has no **Analyses** tab: its containers open in :menu[Data > Entities], with the same filters.
+   :::
+
 5. For the full picture, open **Knowledge**: **Nested objects** lists the objects inside the value, such as the sender of an email message, and **Relations** lists its relationships, up to the first 200, with their **Confidence level**. **Analyses** lists every report and case that contains it, and **Sightings** where your security tools saw it.
-:::
+::::
 
 ::screenshot{id=opencti-observations-observable-overview alt="The Overview of an IPv4 address: its value and score, the indicators composed with this observable, and its latest relationships with an intrusion set and an infrastructure."}
 

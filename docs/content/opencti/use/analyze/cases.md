@@ -54,7 +54,7 @@ If you paste a first write-up in **Content**, a **Create and map** button appear
 
 ### Faster ways to open a case
 
-- **From an investigation.** Open the investigation menu, choose **Add to a container** and create the case: everything you pivoted to goes into it. See [Pivot and investigate](/opencti/use/analyze/pivot/#capitalize-on-the-investigation).
+- **From an investigation.** Open the investigation menu, choose **Add to a container** and create the case: everything you pivoted to goes into it, except notes and tasks. See [Pivot and investigate](/opencti/use/analyze/pivot/#capitalize-on-the-investigation).
 - **From a list.** Select entities, such as the indicators of an alert, and click **Add in container** in the toolbar.
 - **Automatically.** In a [playbook](/opencti/use/automate/playbooks/), the **Container wrapper** component puts new incidents or sightings in a case, with the tasks of the **Case templates** you choose.
 
@@ -82,7 +82,7 @@ An observable or an entity you create from the **Add observables** or **Add enti
 :::only{opencti=">=7.261119"}
 The buttons at the top right of **Knowledge** switch between **Graph view**, **TimeLine view**, **Correlation view** and **Matrix view**.
 
-A screenshot or a document you add in **Data**, in PNG, JPEG, PDF, text, HTML or Markdown, opens in the **Content** tab when you click its line, next to your write-up: you read the capture of the alert without downloading it. On every line, **Open in a new tab** shows the file in the browser and **Download this file** saves it. A program file (`.exe`, `.dll`, `.pif`) is never opened: you choose between **Raw file** and **Encrypted archive**. A click on another kind of file, such as the original email, does nothing: use these two buttons.
+A screenshot or a document you add in **Data**, in PNG, JPEG, PDF, text, HTML or Markdown, opens in the **Content** tab when you click its line, next to your write-up: you read the capture of the alert without downloading it. On the line of a file that finished uploading, **Open in a new tab** shows the file in the browser and **Download this file** saves it. A program file (`.exe`, `.dll`, `.pif`) is never opened: you choose between **Raw file** and **Encrypted archive**. A click on another kind of file, such as the original email, does nothing: use these two buttons.
 :::
 
 :::only{opencti="<7.261119"}
@@ -96,6 +96,10 @@ The **Relationships** tab lists, with filters, the relationships the case holds 
 The **Overview** splits what the case holds into **Observables** and **Other entities**. In **Details**, **Correlated containers** lists the reports, groupings and cases that share an indicator or an observable with this one, up to ten, the most recently modified first. They are the fastest sign that the incident belongs to a known campaign. A shared intrusion set or malware alone does not list a container. Click **Display the correlation graph** to see what they share.
 
 Write notes as you go, to record what you checked and why. At the end, an opinion records how the case was handled, for lessons learned.
+
+:::only{opencti=">=7.261229"}
+On the **Overview** of a case, **Notes about this entity** shows the seven latest notes first. **Show more**, followed by the number of notes not shown yet, loads ten more, and **Show less** folds the list back to the first seven. To find the note where a colleague recorded a check, type a word in the search input of the panel and press Enter. **Collapse**, on a note, leaves only its header, to scroll a long incident faster.
+:::
 
 ## Organize the work in tasks
 

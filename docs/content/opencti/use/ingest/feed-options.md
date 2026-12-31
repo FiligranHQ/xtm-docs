@@ -106,7 +106,7 @@ The TAXII, RSS, CSV and JSON feeds read each answer of their source in memory, u
 
 A fetch that goes over the limit fails, and the feed's **Logs** show the failure with the error code `ERR_CONTENT_LENGTH_EXCEEDED`. The platform keeps polling the feed at its schedule. Ask the source for smaller answers: a file of recent entries only, or, for a TAXII feed, a page size set with `ingestion_manager:taxii_feed:limit_per_request`, as described in [TAXII feeds](#taxii-feeds).
 
-The tests of the CSV and JSON feeds keep the downloaded data in memory until they map it, so each platform node runs two of them at a time, and one per user. Another test is refused with `Too many feed tests are running, try again in a moment`, or, when the same user already runs one, `A feed test of yours is already running, wait for it to end`. The test of a CSV feed stops its download once it has the first 10 lines of the file.
+The tests of the CSV and JSON feeds keep the downloaded data in memory until they map it, so each platform node runs two of them at a time, and one per user. Another test is refused with `Too many feed tests are running, try again in a moment`, or, when the same user already runs one, `A feed test of yours is already running, wait for it to end`. The test of a CSV feed stops its download once it has 10 lines, not counting the lines that start with the mapper's **Char to escape line**, or the empty lines when the mapper has none. When the file has a header line, it is one of the 10, so the test maps 9 lines of data at most.
 ::::
 
 ## TAXII feeds
@@ -144,6 +144,18 @@ The default user agent is a browser one, because some sites reject other clients
 | --- | --- | --- | --- |
 | `ingestion_manager:csv_feed:min_interval_minutes` | `INGESTION_MANAGER__CSV_FEED__MIN_INTERVAL_MINUTES` | `5` | Minimum time between two fetches of the same CSV feed, in minutes, also after a failure |
 | `app:csv_ingestion:max_bundle_size` | `APP__CSV_INGESTION__MAX_BUNDLE_SIZE` | `1000` | Number of objects in each bundle a CSV import sends to the workers. The objects of one line always travel in the same bundle, so a bundle can hold a few more |
+
+::::only{opencti=">=7.261229"}
+## JSON feeds
+
+A JSON feed maps each answer of its source with a JSON mapper. One key decides whether that mapper may compute values with formulas: variables, and complex attributes (`complex_path`) whose value a JavaScript expression computes.
+
+| Key | Environment variable | Default | Effect |
+| --- | --- | --- | --- |
+| `json_mapper:enable_formulas` | `JSON_MAPPER__ENABLE_FORMULAS` | `false` | `true` accepts the mappers that hold variables or complex attributes. With `false`, a JSON feed whose mapper holds one fails at each run, before it calls its source |
+
+xtm-docker does not set the key, so formulas stay refused. A refused run shows `Feed execution failed` in the feed's **Logs**, with the reason, and the platform keeps polling the feed at its schedule. Importing a JSON feed whose mapper holds formulas fails too, and so does importing one that reuses, by name, a stored mapper that holds them. Set the key to `true` only to keep such mappers running while you rebuild them with JSON paths: see [Allow formulas in JSON mappers](/opencti/configure/mappers/json/#allow-formulas-in-json-mappers).
+::::
 
 ## OpenCTI streams
 

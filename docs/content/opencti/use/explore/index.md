@@ -134,6 +134,19 @@ Administrators can add [custom views](/opencti/use/dashboards/custom-views/) to 
 **External references** shows the first seven references; the arrow below the list shows the others, up to 200.
 :::
 
+:::only{opencti=">=7.261229"}
+**Latest created relationships** shows the eight relationships created last in the platform, and **Latest containers about the object** the eight most recent reports, cases, groupings, observed data and tasks that hold the object, by **Original creation date**. Under each list, **View all**, followed by the total number, opens the whole list:
+
+- The relationships open in **All**, the entry of the **Knowledge** side menu that lists every relationship of the object. Indicators, observables, observed data, malware analyses, courses of action, data components and data sources have no such entry: their relationships open in :menu[Data > Relationships], filtered on the object.
+- The containers open on the **Analyses** tab, filtered on these five types, which leaves the notes out. Observed data, artifacts, malware analyses, courses of action, data components and data sources have no **Analyses** tab: their containers open in :menu[Data > Entities], with the same filters.
+
+**External references** and **Notes about this entity** each show a search field in their header once they hold an item. Type a term and press Enter: the list restarts from its first matches, and **No data has been found.** means that none match. Clear the field to list everything again.
+
+**Notes about this entity** lists the notes newest first, seven at a time: **Show more**, followed by the number of notes not shown yet, loads ten more, and **Show less** folds the list back to the first seven. Each note opens unfolded; the arrow in its header, **Collapse**, folds it to its author and date, to scan a long list, and **Expand** unfolds it again.
+
+::screenshot{id=opencti-analysis-notes-panel alt="The notes of the malware Harbor Stealer: the seven written last, each with its Collapse arrow, the search field in the header of the panel, and Show more (2) below them for the two oldest."}
+:::
+
 **Basic information** is where you judge the object before you use it:
 
 | Field | What it tells you |
@@ -268,6 +281,10 @@ The **Details** of a relationship also give its **Standard STIX ID**, as for an 
 
 :::only{opencti=">=7.261109"}
 In the **Create a relationship** panel that **Add relationship** opens, select one or several objects in the table, which you can search and filter, then click **Continue** and choose the relationship type: OpenCTI creates one relationship per object, and offers only the types valid for all of them. **Create an entity** and **Create an observable** add an object that does not exist yet.
+:::
+
+:::only{opencti=">=7.261229"}
+On a relationship or a sighting, **View all** under **Latest containers about the object** opens :menu[Data > Entities], filtered on the reports, cases, groupings, observed data and tasks that hold it. Its **External references** and **Notes about this relationship** show and search their items the same way as on an object.
 :::
 
 An object you are not allowed to see shows as **Restricted**: the relationship exists, but its marking keeps the other end from you. An inferred relationship shows **Inferred knowledge** as its description and an **Inference explanation** that draws the facts and the rule behind it. It cannot be edited: change the facts instead. See [How OpenCTI infers new relationships](/opencti/use/enrich/inferences/).

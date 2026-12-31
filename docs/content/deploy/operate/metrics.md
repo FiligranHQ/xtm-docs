@@ -61,7 +61,7 @@ OpenCTI exports its metrics with OpenTelemetry, to a Prometheus endpoint, an OTL
 
 The port is not published on the host. Scrape `opencti:14269` from a Prometheus on the Docker network of the stack, or publish the port with a `ports` entry in the override file.
 
-The OpenCTI workers have their own Prometheus endpoint: set `WORKER_TELEMETRY_ENABLED=true` on the `worker` service, and each worker serves its metrics on port `14270` (`WORKER_PROMETHEUS_TELEMETRY_PORT`).
+The OpenCTI workers have their own Prometheus endpoint: set `WORKER_TELEMETRY_ENABLED=true` on the `worker` service, and each worker serves its metrics on port `14270` (`WORKER_PROMETHEUS_TELEMETRY_PORT`). So do the connectors: see [OpenCTI connector metrics](#opencti-connector-metrics).
 :::
 :::tab[OpenAEV]
 OpenAEV serves its metrics on its API port, at `/actuator/prometheus`. The endpoint answers only a request that carries the metrics key as a bearer token, and with no key set, it refuses every request.
@@ -168,7 +168,7 @@ With tracing on, OpenCTI sends an OpenTelemetry span for each GraphQL operation 
 | `app:telemetry:tracing:exporter_otlp` | `APP__TELEMETRY__TRACING__EXPORTER_OTLP` | empty | Full URL of the OTLP HTTP traces endpoint, such as `http://otel-collector:4318/v1/traces` |
 | `app:telemetry:tracing:exporter_zipkin` | `APP__TELEMETRY__TRACING__EXPORTER_ZIPKIN` | empty | URL of the Zipkin endpoint, such as `http://zipkin:9411/api/v2/spans` |
 
-:::only{opencti=">=7.261127"}
+:::only{opencti=">=7.261124"}
 ### Check that the exporters send
 
 With metrics or tracing on, OpenCTI logs each OTLP or Zipkin exporter it starts at `info` level: the Prometheus endpoint starts without a line, so check it with the `wget` command above. The lines are `[OPENCTI] [TELEMETRY] OTLP metrics exporter initialized`, `OTLP tracing exporter initialized` or `Zipkin tracing exporter initialized`, each with its URL stripped of credentials and query string. It logs the failures the OpenTelemetry exporters report, such as a collector that does not answer, at `warn` level, prefixed `[OPENCTI] [TELEMETRY]`. A timeout adds a hint to check the exporter URL and port. Each failure is logged once, then at most once every 5 minutes, with the number of failures skipped since in `otel_suppressed_count`. xtm-docker logs at `error` level: set `APP__APP_LOGS__LOGS_LEVEL` to `warn` to see the failures, or `info` to see the exporters start. See [Troubleshoot the XTM stack](/deploy/operate/troubleshoot/#raise-the-log-level).
@@ -227,7 +227,7 @@ Prometheus adds `_total` to the name of a counter and `_bucket`, `_sum` and `_co
 | `type` | Error type, such as `FUNCTIONAL_ERROR`, `VALIDATION_ERROR` or `DATABASE_ERROR`, on errors only |
 | `user_agent` | User agent of the client, `Unspecified` when it sends none |
 
-Authentication and permission errors (`AUTH_REQUIRED`, `AUTH_FAILURE`, `FORBIDDEN_ACCESS`) are not counted as errors: the request goes to `opencti_api_requests` with the status `SUCCESS`.
+Authentication and permission errors (`AUTH_REQUIRED`, `AUTH_FAILURE`, `FORBIDDEN_ACCESS`) count as errors: the request goes to `opencti_api_errors` with the status `ERROR`, and its code in `type`.
 
 ### Attributes of the email and bulk metrics
 
@@ -237,7 +237,7 @@ Authentication and permission errors (`AUTH_REQUIRED`, `AUTH_FAILURE`, `FORBIDDE
 | `opencti_sent_email` | `identifier` | ID of what the email comes from: the user (`user-<id>` for `user-notification`, the recipient), the dissemination list or the triggers of the notification. None for `hub-registration` |
 | `opencti_api_direct_bulk`, `opencti_api_side_bulk` | `type` | Entity type of the indexed elements, such as `Report`, `History` or `Activity` |
 
-:::only{opencti=">=7.261127"}
+:::only{opencti=">=7.261124"}
 `opencti_sent_email` also takes the category `local-auth-lock`, the email to the administrators when a local account is locked after failed logins, with the identifier `user-<id>` of the recipient.
 :::
 
@@ -309,6 +309,30 @@ Each OpenCTI worker serves its own metrics, on port `14270` once `WORKER_TELEMET
 
 :::only{opencti="<7.261215"}
 `opencti_bundles_global_counter` does not count bundles: for a bundle, it adds the number of its elements imported, and for an event, such as a deletion or a merge, it adds 2. Read it as a measure of activity.
+:::
+
+### OpenCTI connector metrics
+
+A connector built on pycti, the Python client of OpenCTI, serves its own Prometheus metrics once `CONNECTOR_EXPOSE_METRICS` is `true`, on port `CONNECTOR_METRICS_PORT`, `9095` by default. `CONNECTOR_METRICS_NAMESPACE` and `CONNECTOR_METRICS_SUBSYSTEM`, empty by default, put a prefix before each name: `<namespace>_<subsystem>_<name>`. See [Connectors: connector settings](/reference/opencti/integration-settings/#connectors-connector-settings).
+
+| Metric | Type | What it measures |
+| --- | --- | --- |
+| `bundles_sent_total` | Counter | Bundles the connector sent to its queue, or to the API |
+| `ping_api_total`, `ping_api_errors_total` | Counter | Pings of the connector to OpenCTI, every 40 seconds, and the pings that failed |
+| `errors_total` | Counter | Errors of the connector, such as a failed check of its queue, a bundle the queue refused and sent again, or an exception of its run |
+| `records_sent_total`, `runs_total`, `client_errors_total` | Counter | What the connector's own code counts: pycti never adds to them |
+| `state` | Enum | `idle`, `running` or `stopped`, when the connector's own code sets it |
+
+:::only{opencti=">=7.261229"}
+The connector also exposes `identity_info`, whose labels carry its ID, name, type and scope: see [Metrics renamed in client-python](/deploy/upgrade/breaking-changes/opencti/6-8-client-python-metrics/#identity-of-the-connector).
+:::
+
+:::only{opencti=">=7.261224"}
+A scheduled run that raises an exception is counted in `errors_total` and logged at the `error` level, `Connector run raised an exception`, unless the exception is advisory: every exception it holds carries a `criticity` below 40, the level from which an error is blocking. An advisory exception is logged at the `warning` level and not counted. OpenCTI still receives it with the other errors of the run, and it does not keep the run from counting as a success. An exception without a valid `criticity` counts as blocking, at 50.
+:::
+
+:::only{opencti="<7.261224"}
+Every exception a scheduled run raises adds one to `errors_total` and is logged at the `error` level.
 :::
 
 ## OpenAEV metrics

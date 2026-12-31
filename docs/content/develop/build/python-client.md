@@ -18,8 +18,12 @@ migrated_from:
 
 ## Before you start
 
-- Install the `pycti` version of your platform, such as `pip install pycti==7.261223.0` for OpenCTI 7.261223.0. The library and the platform are released together, with the same version number.
+- Install the `pycti` version of your platform, such as `pip install pycti==7.261229.0` for OpenCTI 7.261229.0. The library and the platform are released together, with the same version number.
 - Put the platform URL and an API token in `OPENCTI_URL` and `OPENCTI_TOKEN`. Every call runs as the token's user: their capabilities, markings and confidence level apply, as in the interface.
+
+:::only{opencti=">=7.261224"}
+`pycti` needs Python 3.11 or later since 7.261224.0: `pip` refuses to install it on Python 3.10 and earlier.
+:::
 
 ## Connect
 
@@ -41,7 +45,7 @@ print(f"Connected to OpenCTI {me['about']['version']} as {me['me']['name']}")
 ```
 
 ```text
-Connected to OpenCTI 7.261223.0 as admin
+Connected to OpenCTI 7.261229.0 as admin
 ```
 
 The constructor also takes `ssl_verify`, `proxies`, `custom_headers` and `requests_timeout`, in seconds (300 by default). `log_level="error"` keeps the client quiet; its default, `info`, logs each call of the entity methods (`list`, `read`, `create`...), while `query()` logs nothing.
@@ -53,6 +57,8 @@ The constructor also takes `ssl_verify`, `proxies`, `custom_headers` and `reques
 :::only{opencti="<7.261119"}
 `ssl_verify` is `False` by default: pass `True`, or the path of a CA bundle, for an HTTPS platform.
 :::
+
+When the `HTTPS_CA_CERTIFICATES` environment variable holds a CA certificate, or its path, `pycti` verifies the platform's certificate against it and the system's CA bundle instead, whatever `ssl_verify` says.
 
 ## Read with filters
 
@@ -156,7 +162,11 @@ Relationship: relationship--fb4d3042-a0dd-5079-9526-4d3ab0ed96e5
 
 ## Import a STIX bundle
 
-`client.stix2.import_bundle_from_json()` writes a whole STIX 2.1 bundle through the API, object by object, referenced objects first. It returns two lists: the objects it sent, and the objects it left out: those with as many references as its `objects_max_refs` argument or more (no limit by default), and those the platform still could not take after 100 retries because of timeouts, locks or connection errors. An object whose references are still missing after 4 retries, or that the platform refuses outright, is logged, as a warning for a known data error such as an invalid pattern and as an error otherwise, but stays in the first list: check the log. A relationship without its source or target, a sighting without its references, or an object of a type `pycti` does not support, is in neither list. It runs in your process, as the token's user: use it for a few hundred objects. For more, or on a schedule, a connector sends the bundle to the workers instead.
+`client.stix2.import_bundle_from_json()` writes a whole STIX 2.1 bundle through the API, object by object, referenced objects first. It returns two lists: the objects it sent, and the objects it left out: those with as many references as its `objects_max_refs` argument or more (no limit by default), and those the platform still could not take after 100 retries because of timeouts, locks or connection errors. An object whose references are still missing after 4 retries, or that the platform refuses outright, stays in the first list: check the log. `pycti` logs an error for it, except when the draft it writes to is locked (nothing) or the work of the import is no longer alive (an `info` line). A relationship without its source or target, a sighting without its references, or an object of a type `pycti` does not support, is in neither list. It runs in your process, as the token's user: use it for a few hundred objects. For more, or on a schedule, a connector sends the bundle to the workers instead.
+
+:::only{opencti=">=7.261119"}
+`pycti` logs a refusal caused by the data itself, such as an invalid pattern or a malformed observable, as a warning instead of an error.
+:::
 
 This example adds a note to the report "Velvet Harbor targets hotel booking systems":
 
@@ -228,6 +238,25 @@ An `x509-certificate` object of the bundle can carry its version 3 extensions, s
 ## Run your own GraphQL query
 
 `client.query(query, variables)` sends any GraphQL query or mutation and returns the JSON response. Use it for a field or an operation the entity classes do not cover. The [GraphQL schema reference](/reference/opencti/graphql-schema/) lists the types and fields.
+
+:::only{opencti=">=7.261229"}
+The `externalReferences` field of an entity, an observable, a relationship or a sighting takes a `search` argument, besides `first` and `after`: it keeps the references that match the text, with the same full-text search as the `search` argument of the list queries. The search reads the source name, the URL and the description of a reference, not its external ID. The **External references** panel of an overview searches the same way. To find, on a report, the references of the hospitality threat feed that [Build an OpenCTI connector](/develop/build/connector/) imports:
+
+```python
+query = """
+query ReportReferences($id: String!, $search: String) {
+  report(id: $id) {
+    externalReferences(first: 10, search: $search) {
+      edges { node { source_name external_id url } }
+    }
+  }
+}
+"""
+# report: read with client.report.read(), as in Import a STIX bundle
+# "hospitality" matches the source name "Hospitality threat feed"
+page = client.query(query, {"id": report["id"], "search": "hospitality"})
+```
+:::
 
 When a variable holds a file, a `File` of `pycti.api.opencti_api_client` with its name, its data and its MIME type, `query()` sends the request as a multipart upload.
 

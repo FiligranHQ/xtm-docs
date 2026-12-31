@@ -13,7 +13,7 @@ migrated_from:
   - opencti:/administration/merging/
 ---
 
-Sources name the same threat in different ways, so the same intrusion set or malware can exist several times in OpenCTI, each copy holding part of what is known. Merging folds these duplicates into one entity that keeps all their relationships, takes the other names as aliases, and receives what any source sends later under the old names. This page shows how to merge, and what happens to each field before you confirm, since a merge cannot be undone.
+Sources name the same threat in different ways, so the same intrusion set or malware can exist several times in OpenCTI, each copy holding part of what is known. Merging folds these duplicates into one entity that keeps their relationships, without duplicates, takes the other names as aliases, and receives what any source sends later under the old names. This page shows how to merge, and what happens to each field before you confirm, since a merge cannot be undone.
 
 ## Before you start
 
@@ -35,9 +35,10 @@ A merge cannot be undone: the other entities are deleted and their relationships
 3. Click **Merge** in the toolbar. The button stays greyed out with fewer than two or more than four entities selected, with entities of different types, or after **Select all**.
 4. In the **Merge entities** dialog, choose the main entity under **Selected entities**. Pick the one whose name and description you want to keep.
 
-   ::screenshot{id=opencti-merge-dialog alt="The Merge entities dialog with two intrusion sets under Selected entities, the first one chosen as the main entity, and the Merged entity section previewing the name, aliases, author and marking of the result."}
+   ::screenshot{id=opencti-merge-dialog alt="The Merge entities dialog with two intrusion sets under Selected entities, the first one chosen as the main entity, and the Merged entity section showing the name and aliases of the result, and the author and marking of the main entity."}
 
-5. Check the **Merged entity** section, which previews the name, aliases, author and markings of the result, then click **Merge**.
+5. Check the **Merged entity** section: it shows the name and aliases of the result, and the author and markings of the main entity. When it runs, the merge also brings the markings of the others, keeping the highest of each type, as [What the merged entity keeps](#what-the-merged-entity-keeps) explains. Then click **Merge**.
+6. Check the summary in **Launch a background task**, and click **Launch**.
 
 :::
 
@@ -47,23 +48,36 @@ A partner's feed reports the intrusion set as `Velvet Harbour`, with the alias `
 1. In the lines view of the list, check Velvet Harbor and Velvet Harbour, then click **Merge**.
 2. Under **Selected entities**, choose Velvet Harbor as the main entity: its description and its author, Example CERT, are the ones to keep.
 3. Check that **Merged entity** shows the name `Velvet Harbor` and the author Example CERT, then click **Merge**.
+4. In **Launch a background task**, click **Launch**.
 
-Velvet Harbour disappears from the list. Velvet Harbor gains `Velvet Harbour` and `Harbour Mantis` as aliases, the relationships and the `TLP:GREEN` marking of Velvet Harbour, and the next bundle of the partner that refers to Velvet Harbour lands on Velvet Harbor, since its STIX identifier was kept. `Velvet Harbor Group`, a third duplicate, can join the same merge or a second round.
+Velvet Harbour disappears from the list. Velvet Harbor gains `Velvet Harbour` and `Harbour Mantis` as aliases and the relationships of Velvet Harbour. Velvet Harbor keeps its `TLP:AMBER` marking alone: the `TLP:GREEN` of Velvet Harbour is lower, so it is not added. The next bundle of the partner that refers to Velvet Harbour lands on Velvet Harbor, since its STIX identifier was kept. `Velvet Harbor Group`, a third duplicate, can join the same merge or a second round.
 :::
 
 OpenCTI runs the merge in a [background task](/opencti/use/automate/background-tasks/). With about a hundred relationships per entity on a healthy platform, it takes a few seconds; large entities take longer.
+
+:::only{opencti=">=7.261229"}
+A merge into a main entity with many relationships, such as a country many threats target, completes too. Of the incoming relationships of the main entity, OpenCTI reads only those that come from the same objects as the relationships of the others, the only ones that could duplicate them.
+:::
+
+:::only{opencti="<7.261229"}
+A merge into a main entity with a very large number of relationships may never finish: its task stays in progress. Check that the other entities are gone from the list.
+:::
 
 ## What the merged entity keeps
 
 | Field | Result |
 | --- | --- |
-| Relationships | All relationships of all entities move to the merged entity |
+| Relationships | The relationships of the other entities move to the merged entity, except duplicates: a relationship of the same type to the same object is dropped when the main entity already has one without dates, or when another of the merged entities already brings one, whatever its dates. The author of another entity is dropped when the main entity has one. A dropped relationship is deleted with its entity |
 | Name | The name of the main entity. The names of the others become aliases, on types that have aliases |
-| Description and other single-value fields | The value of the main entity. When the main entity has none, the value of another entity fills the gap |
-| Labels, markings, aliases, external references and other multi-value fields | The values of all entities, combined |
+| Description and other single-value fields | The value of the main entity. When the main entity has none, OpenCTI takes the value of one other entity only; if that one has none either, the field stays empty |
+| Labels, markings, aliases, external references and other multi-value fields | The values of all entities, combined. For markings, only the highest of each type stays: merging a `TLP:GREEN` entity into a `TLP:AMBER` one leaves `TLP:AMBER` alone |
 | STIX identifiers | The identifiers of the other entities are kept, so data that refers to them later lands on the merged entity |
 
 A description written on a non-main entity is lost when the main entity has its own. Copy what you need to the main entity before merging.
+
+:::only{opencti=">=7.261119"}
+A single-value field empty on the main entity takes the value of the first other entity you selected. The closing reason is never copied: it always stays the main entity's.
+:::
 
 :::only{opencti=">=7.261210"}
 A merge never decides an access request. When you merge requests for information and the main one has no status, OpenCTI does not copy the status of another one when that status is the **Approved** or **Declined** outcome of the [request access](/opencti/administer/request-access/) workflow, nor its request: only a transition of the workflow, or a status bypass, reaches an outcome.

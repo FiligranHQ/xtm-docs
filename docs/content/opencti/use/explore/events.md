@@ -25,7 +25,7 @@ The **Events** menu holds what actually happened on the systems you protect or f
 | --- | --- | --- |
 | **Incidents** | A negative event on an information system, from a qualified alert to an intrusion, or an information operation in a disinformation context | A victim's report, a SIEM or EDR alert qualified by an analyst, an inference rule |
 | **Sightings** | The fact that something, usually an indicator, was seen somewhere, how many times and when | A SIEM or an EDR, through a connector |
-| **Observed datas** | Raw observations from a log, such as a firewall line, that hold observables without saying what they mean | A log collector or a sharing partner |
+| **Observed data** | Raw observations from a log, such as a firewall line, that hold observables without saying what they mean | A log collector or a sharing partner |
 
 An incident in **Events** is the event itself. The work your team does to respond to it is an incident response, in **Cases**: see [Explore cases](/opencti/use/explore/cases/).
 
@@ -65,6 +65,10 @@ An incident also carries a **Score**, from 0 to 100, set by its source or by you
 :::
 
 **Latest containers about the object** lists the reports and cases that hold the incident, often the quickest way to its story. **Knowledge** opens on the diamond model, a timeline and the global kill chain, as for threats. Its side menu splits what is linked to the incident: **Attribution** for the threats it is attributed to, [**Victimology**](/opencti/use/explore/#victimology) for who and where it hit, then the malware, attack patterns, indicators and observables involved.
+
+:::only{opencti=">=7.261229"}
+**Latest containers about the object** shows the eight most recent containers. **View all**, followed by the number of containers that hold the incident, opens its **Analyses** tab, filtered on reports, cases, groupings, observed data and tasks. **View all** under **Latest created relationships** opens **All** in **Knowledge**: every relationship of the incident. See [the Overview of an entity page](/opencti/use/explore/#overview).
+:::
 
 **AI Insights** :ee[] summarizes the incident: see [Read the home dashboard and AI summaries](/opencti/use/explore/insights/). **Add Security coverage** measures with OpenAEV whether your defenses would stop the same attack: see [Measure your defenses against a threat](/opencti/use/analyze/security-coverage/).
 
@@ -125,13 +129,17 @@ Observed data keep the raw observation that STIX 2.1 defines: a set of observabl
 
 The page of an observed data has **Overview**, **Entities**, **Observables**, **Data** and **History**. Its **Entity details** show the **First observed** and **Last observed** dates, the **Number observed**, and an **Observables distribution** chart that stays empty: the **Observables** tab lists what was observed.
 
+:::only{opencti=">=7.261229"}
+An observed data has no **Knowledge** or **Analyses** tab, so **View all** under the latest relationships and containers of its **Overview** opens :menu[Data > Relationships] and :menu[Data > Entities], filtered on the observed data.
+:::
+
 ::::only{opencti=">=7.261030"}
 Two more counters tell a single large burst from a widespread activity:
 
 | Counter | What it counts | When it changes |
 | --- | --- | --- |
 | **Number observed** | How many times the observables were seen | Added up when a new ingestion extends the observation window |
-| **Number seen** | How many observation events were ingested | Added up at every ingestion, by 1 or by the value the source provides; 1 at creation |
+| **Number seen** | How many observation events were ingested | Added up at every ingestion, by 1 or by the value the source provides; at creation, the value the source provides, or 1 |
 | **Max distinct count** | The highest number of distinct sources, such as users or endpoints, that saw the data at the same time | Keeps the highest value received; empty until a source provides it |
 
 For example, one host sending 60,000 requests in a batch gives `Number observed = 60000`, `Number seen = 1` and `Max distinct count = 1`. A beaconing candidate deployed widely gives 60,000 for all three.

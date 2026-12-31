@@ -41,7 +41,7 @@ A container points to its content; it does not own it. Each object it holds is l
 
 ## Add knowledge to a container
 
-You add to a container from its tabs. The **Knowledge** tab shows the content as a graph, a correlation view or an ATT&CK matrix, and as a timeline on reports and cases, and the relationships you create there join the container. The **Content** tab holds the text and files of the container: map words of the text to objects, and the objects join it. The **Entities** and **Observables** tabs list the content by family, and **Add entity** adds existing objects or creates new ones.
+You add to a container from its tabs. The **Knowledge** tab shows the content as a graph, a correlation view or an ATT&CK matrix, and as a timeline on reports and cases, and the relationships you create there join the container. The **Content** tab holds the text and files of the container: map words of the text to objects, and the objects join it. The **Entities** and **Observables** tabs list the content by family: **Add entity** on the first, **Add observable** on the second, adds existing objects or creates new ones.
 
 :::only{opencti=">=7.261030 <7.261210"}
 The **Relationships** tab lists the relationships the container holds, with filters.
@@ -66,6 +66,10 @@ When you create an object from a container, the **Markings** field starts with t
 ## Find every source on a subject
 
 Most entities and observables have an **Analyses** tab that lists the containers they are in; courses of action, data components, data sources, artifacts, malware analyses, security coverages and the containers themselves have none. From the malware Harbor Stealer, you reach every report that mentions it. On a report, a grouping or a case, **Correlated containers** lists the other containers that share part of its content, a quick way to find the earlier reports on the same campaign. Container lists can also be filtered on their content. See [Pivot and investigate](/opencti/use/analyze/pivot/).
+
+:::only{opencti=">=7.261229"}
+The **Overview** of an object shows its latest containers in **Latest containers about the object**, and **View all (N)** opens the whole list. On an object with an **Analyses** tab, the link opens that tab, filtered on reports, cases, groupings, observed data and tasks, so notes are left out. On a relationship, or an object without an **Analyses** tab, it opens :menu[Data > Entities] with the same filters.
+:::
 
 ## Share a container
 

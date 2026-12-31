@@ -162,6 +162,10 @@ With the Python helper (pycti) of 7.261210 or later, a connector that listens to
 Each of these errors is sent by one heartbeat only. OpenCTI keeps the errors a heartbeat sends for 10 minutes, unless a later heartbeat sends other errors.
 :::
 
+:::only{opencti=">=7.261224"}
+A scheduled connector, such as an external import connector, logs `Connector run raised an exception` when its run raises. With pycti 7.261224 or later, a run whose exceptions all carry a criticity under 40 logs it as a warning, not an error, and no longer counts it in the `errors_total` metric of the connector. Such a run still reports its errors to OpenCTI with the heartbeat, and still counts as a successful run. An exception without a criticity, such as a plain Python exception, is still logged as an error and counted.
+:::
+
 From the host, the containers of the default integrations are Compose services:
 
 ```bash

@@ -77,7 +77,7 @@ Drafts follow a workflow of their own, with an action that sends their content t
 | Statuses, transitions and closing reasons | Community and Enterprise |
 | Conditions, comments, organization sharing and authorized members actions | :ee[] |
 
-A type without a published workflow keeps its legacy statuses, the statuses of versions before 7.261210: users pick any of them in the **Status** field, in any order, and OpenCTI no longer offers to add or change them. On a new platform, reports have the legacy statuses `NEW`, `IN_PROGRESS`, `ANALYZED` and `CLOSED`, and other types have no status until you design their workflow. How an upgrade, or the **Migrate statuses** button, turns legacy statuses into a workflow is in [Turn legacy statuses into a workflow](/opencti/configure/entities/#turn-legacy-statuses-into-a-workflow).
+A type without a published workflow keeps its legacy statuses, the statuses of versions before 7.261210: users pick any of them in the **Status** field, in any order, and OpenCTI no longer offers to add or change them. On a new platform, reports have the legacy statuses `NEW`, `IN_PROGRESS`, `ANALYZED` and `CLOSED`, requests for information have the `NEW`, `APPROVED` and `DECLINED` statuses of their request access workflow, and other types have no status until you design their workflow. How an upgrade, or the **Migrate statuses** button, turns legacy statuses into a workflow is in [Turn legacy statuses into a workflow](/opencti/configure/entities/#turn-legacy-statuses-into-a-workflow).
 
 Workflows exist for domain objects, such as reports, cases, malware or intrusion sets. Relationships and sightings keep their legacy statuses.
 
@@ -85,7 +85,7 @@ Workflows exist for domain objects, such as reports, cases, malware or intrusion
 
 - Your role has the **Manage customization** capability to design and publish the workflow of an entity type.
 - To create or rename status templates, your role has the **Manage status templates** capability.
-- To move an entity through its workflow, users need the **Create / Update knowledge** capability and the right to edit that entity.
+- To move an entity through its workflow, users need the **Create / Update knowledge** capability, the right to edit that entity, and a maximum confidence level at least that of the entity. Transitions are not available inside a draft.
 
 ## Design the workflow of an entity type
 
@@ -113,7 +113,7 @@ To design a workflow of many statuses, click **Set full screen** at the bottom r
 
 Click a transition to set what users give when they trigger it.
 
-**Closing reason.** On a transition into a final status, a status no transition leaves, turn on **Enable closing reason** to prompt users for the reason they close the entity, and **Required** to make it mandatory. Users pick the reason from the closing reason vocabulary: `true-positive`, `false-positive`, `duplicate`, `indeterminate` or `other`. The entity then shows its **Closing reason** under its status. This setting exists for domain objects and works in Community Edition.
+**Closing reason.** On a transition into a final status, a status no transition leaves, turn on **Enable closing reason** to prompt users for the reason they close the entity, and **Required** to make it mandatory, except for users whose role has the **Bypass mandatory fields** capability. Users pick the reason from the closing reason vocabulary: `true-positive`, `false-positive`, `duplicate`, `indeterminate` or `other`. The entity then shows its **Closing reason** under its status. This setting exists for domain objects and works in Community Edition.
 
 **Conditions, comments and actions** :ee[]. A transition can also show only to some users with **Conditions**, ask for a comment with **Enable comment**, share or unshare the entity with organizations, and change its authorized members; a status can run actions under **On enter actions** and **On exit actions**. These settings work as for drafts: see [Restrict and automate transitions](/opencti/use/automate/draft-workflow/#restrict-and-automate-transitions). Authorized members actions exist only for the types that have authorized members, such as reports, groupings, notes, cases and organizations.
 
@@ -124,7 +124,13 @@ The **Publish** button reads **Published**, in green, when entities follow the v
 - it has exactly one starting status, and every status can be reached from it through transitions;
 - every transition has a source and a target, and two transitions that leave the same status have different names;
 - closing reasons are only on transitions into a final status;
-- it keeps every status that entities of the type currently have. To remove such a status, first move those entities to another status.
+- every condition is a filter OpenCTI can evaluate, and authorized members actions are only on types that have authorized members;
+- on a request for information, the request access workflow has its **Approved** and **Declined** statuses, as [Let users request access](/opencti/administer/request-access/) describes;
+- it keeps every status that entities of the type currently have, in the knowledge base or inside a draft. To remove such a status, first move those entities to another status.
+
+:::only{opencti=">=7.261224"}
+Your changes save even when they remove a status that thousands of entities still have. Click **Publish** to see what still uses it: OpenCTI checks the entities again, and the error names the status and lists the objects that still hold it, by type and identifier.
+:::
 
 :::only{opencti=">=7.261223"}
 A status you add to a saved workflow without any transition does not become its starting status, even when every status of the workflow is reached by a transition, as in a review loop. The errors of the **Publish** button name that status until you connect it or delete it.
@@ -211,7 +217,7 @@ To follow the status of objects you are not assigned to, create a live trigger o
 Every change to an entity, a status change included, takes a lock on it, so that two users, or a user and a playbook, cannot change it at the same time. A change that cannot get the lock is retried, then fails. By default it is retried 100 times, every 250 milliseconds give or take up to 100 milliseconds at random, so a change waits about 25 seconds, 35 at most. These defaults suit almost every platform. Change them only when users report failed updates under heavy automation: the retry count, delay and jitter are the concurrency keys of [Technical customization](/reference/opencti/configuration/#technical-customization) in the configuration reference.
 
 :::only{opencti=">=7.261030"}
-The same section holds `workflow:disable_read_repair` (`WORKFLOW__DISABLE_READ_REPAIR`), `false` by default. It applies to the objects that follow a published workflow, such as drafts with the [draft workflow](/opencti/use/automate/draft-workflow/): when the status an object shows differs from its position in the workflow, for example after an interrupted transition, OpenCTI corrects the status the next time someone opens the object, at most once every five seconds per object. With `true`, OpenCTI no longer corrects it: an object whose status diverged keeps showing that status, and users may act on a stage the object has left. Keep the default, and turn it off only for the time you examine an object whose status keeps changing back.
+The same section holds `workflow:disable_read_repair` (`WORKFLOW__DISABLE_READ_REPAIR`), `false` by default. It applies to the objects that follow a published workflow, such as drafts with the [draft workflow](/opencti/use/automate/draft-workflow/): when the status an object shows differs from its position in the workflow, for example after an interrupted transition, OpenCTI corrects the status the next time someone opens the object, at most once every five seconds per object on each platform node, and not while a transition or a synchronization is writing its status. With `true`, OpenCTI no longer corrects it: an object whose status diverged keeps showing that status, and users may act on a stage the object has left. Keep the default, and turn it off only for the time you examine an object whose status keeps changing back.
 :::
 
 ## What's next

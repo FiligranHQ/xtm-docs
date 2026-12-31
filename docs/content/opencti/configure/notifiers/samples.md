@@ -16,8 +16,8 @@ OpenCTI creates two sample notifiers when the platform is first installed, in :m
 
 | Notifier | Use it with | Posts |
 | --- | --- | --- |
-| Sample of Microsoft Teams message for live trigger | Live triggers | One card per event, with the operation, the date, the event message and a `See in OpenCTI` button |
-| Sample of Microsoft Teams message for digest trigger | Digests | One adaptive card with the name and date of the digest, then one linked line per event |
+| Sample of Microsoft Teams message for live trigger | Live triggers | One card per notification, for its first event: the operation, the event message, the date the trigger was created and a `See in OpenCTI` button |
+| Sample of Microsoft Teams message for digest trigger | Digests | One adaptive card with the name of the digest and the date the digest was created, the same on every card, then one linked line per event |
 
 Both are set to `POST` to `https://YOUR_DOMAIN.webhook.office.com/YOUR_ENDPOINT`.
 
@@ -29,7 +29,7 @@ Both are set to `POST` to `https://YOUR_DOMAIN.webhook.office.com/YOUR_ENDPOINT`
 2. In :menu[Settings > Customization > Notifiers], open the menu of the sample and choose **Update**. The **Notifier edition** panel opens.
 3. Replace the `url` with the URL of your webhook.
 4. In the `template`, replace the hard-coded platform address of the links with `<%= platform_uri %>`: `https://YOUR_OPENCTI_URL` in the live sample, `https://localhost:3000` in the digest sample.
-5. In **Accessible for**, add the users or groups that may pick this notifier in their triggers. Keep the list short: the card is posted once per recipient of each trigger that uses the notifier, so one trigger per channel, owned by one user, avoids duplicate cards. See [Choose a connector](/opencti/configure/notifiers/#choose-a-connector).
+5. In **Accessible for**, add the users or groups that may pick this notifier in their triggers. Keep the list short: with a digest, the card is posted once per recipient; with a live trigger, once, with the data the trigger's first recipient sees. One trigger per channel, owned by one user, avoids duplicate cards. See [Choose a connector](/opencti/configure/notifiers/#choose-a-connector).
 6. Click **Test**. In the **Testing notifier** dialog, choose **Sample Notification** for the live sample or **Sample Digest** for the digest sample in **Choose target**, click **Test**, and check the card in Teams.
 7. Click **Save**.
 
@@ -41,7 +41,7 @@ To keep the samples as models, duplicate their settings into a new notifier inst
 
 ## Live trigger template
 
-The template of **Sample of Microsoft Teams message for live trigger**, as shipped. A live trigger sends one event per notification, so the template reads the first event only.
+The template of **Sample of Microsoft Teams message for live trigger**, as shipped. The template reads the first event only. A live notification gathers the events of one entity that happen within 60 seconds by default (`publisher_manager:buffering_seconds`), so the card shows the first of them; loop over `notification_content`, as the [digest template](#digest-template) does, to post them all.
 
 ```ejs
 {

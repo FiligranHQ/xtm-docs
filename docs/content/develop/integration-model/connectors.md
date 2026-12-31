@@ -1,6 +1,6 @@
 ---
 title: Connectors
-description: The six connector types of OpenCTI, what each receives and returns, which user and confidence level its data gets, and how connectors are deployed and scaled.
+description: The six types of an OpenCTI connector built with pycti, what each receives and returns, which user and confidence level its data gets, and how connectors are deployed and scaled.
 doc_type: explanation
 products:
   - opencti
@@ -11,13 +11,15 @@ migrated_from:
   - opencti:/deployment/connectors/
 ---
 
-A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. OpenCTI knows six connector types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261223.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
+A connector is a process that runs next to OpenCTI and exchanges STIX 2.1 data with it. A connector built with pycti has one of six types: each one is started differently, receives different input, and writes as a different user. This page explains the types as the connector helper of pycti (`OpenCTIConnectorHelper`) and the platform implement them in OpenCTI 7.261229.0, so you can choose the type of the connector you build and know what its code will receive. To run an existing connector, read [How integrations run](/deploy/integrations/how-they-run/) instead.
 
 ::diagram{id=develop-integration-model-connectors}
 
 ## The six types
 
 `CONNECTOR_TYPE` sets the type. The connector's own configuration fixes it: a deployment never changes it.
+
+The table lists the six types of pycti's `ConnectorType`. The platform knows two more, which this page leaves out: `INTERNAL_NOTIFICATION`, for notifier connectors, and `INTERNAL_INGESTION`, an internal type the platform uses for draft validation.
 
 | Type | Started by | Receives | Returns | `CONNECTOR_SCOPE` | Example |
 | --- | --- | --- | --- | --- | --- |
@@ -46,7 +48,7 @@ When the callback of a platform-triggered connector raises, the helper closes th
 
 ## What the callback receives
 
-The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261223.0.
+The platform posts a job as a message with two parts: `internal`, which the helper consumes (the work to report on, the user who asked, the draft), and `event`, which becomes the `data` dictionary of your callback. The keys below come from the platform code of 7.261229.0, except `enrichment_entity`, which the helper of pycti adds after reading the entity through the API.
 
 ::::tabs
 :::tab[Enrichment]
@@ -88,7 +90,7 @@ Read the file with `helper.api.fetch_opencti_file(helper.opencti_url + data["fil
     "entity_id": "report--...",
     "entity_type": "Report",
     "content_type": "fields",    # or "file"
-    "content_source": "content_mapping",
+    "content_source": "content_mapping",  # with "fields"; with "file": the id of the file
     "content_fields": "description content",  # with "fields"
     "file_id": "...", "file_mime": "...", "file_fetch": "...",  # with "file"
     "analysis_name": "fields_analysis_content_mapping.analysis",  # with "file": file_analysis_<file name>.analysis
@@ -150,7 +152,7 @@ The worker writes each object with the confidence level of the user it writes as
 A start or end date your bundle leaves out no longer erases the one the object has. OpenCTI fills a missing `first_seen`, `start_time` or similar date with a placeholder, `1970-01-01T00:00:00.000Z` for a start and `5138-11-16T09:46:40.000Z` for an end. An existing object keeps its stored `first_seen`, `last_seen`, `start_time`, `stop_time`, `valid_from`, `valid_until`, `first_observed` or `last_observed` instead of that placeholder. Two exceptions: a full synchronization (the `synchronized-upsert: true` header, from a user that bypasses capabilities) replaces every value, and the placeholder still applies when the stored date would no longer bound the new period, such as a stored end date before the new start date. [How a new import moves the dates](/opencti/concepts/dates/#how-a-new-import-moves-the-dates) gives the rules for each date.
 :::
 
-So the confidence of the user a connector writes as is the ceiling of everything it imports: the connector's user, or the uploader for a file import, with the overrides per entity type of that user and its groups. With `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, the connector creates its own user at start: `[C] <CONNECTOR_NAME>`, in the `Connectors` group, with the maximum confidence level `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL` (50 by default in pycti; the xtm-docker stack sets 100, and 75 for MITRE ATT&CK). XTM Composer does the same from the catalog: its form proposes the `max_confidence_level` of the [manifest](/develop/build/manifest/).
+So the confidence of the user a connector writes as is the ceiling of everything it imports: the connector's user, or the uploader for a file import, with the overrides per entity type of that user and its groups. With `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT=true`, the connector creates its own user at start: `[C] <CONNECTOR_NAME>`, in the `Connectors` group plus the groups granted by default at user creation, with the maximum confidence level `CONNECTOR_AUTO_CREATE_SERVICE_ACCOUNT_CONFIDENCE_LEVEL` (50 by default in pycti; the xtm-docker stack sets 100, and 75 for MITRE ATT&CK). XTM Composer does the same from the catalog: its form proposes the `max_confidence_level` of the [manifest](/develop/build/manifest/).
 
 The helper creates that service account through the API, with the token in `OPENCTI_TOKEN`, and only when the platform has a group named `Connectors`; otherwise the connector runs as the user of that token. The helper finds the account again by its email: `CONNECTOR_NAME` in lowercase, with hyphens for the characters an email cannot hold, followed by `@connector.octi.filigran.io`. It gives the account an API token named `Connector auto generated token`, which the connector then uses.
 
@@ -198,11 +200,19 @@ When the platform turns on the secure HTTP defaults (`app:http:secure_by_default
 
 With both, an enrichment connector never connects to RabbitMQ. The `MQ_*` settings override the RabbitMQ address the platform returns; [Run an integration without XTM Composer](/deploy/integrations/manual/) shows them in a deployment.
 
+:::only{opencti=">=7.261229"}
+Over RabbitMQ, the workers and the job listener of the helper accept messages up to 512 MiB, the largest size pika allows, instead of pika's default of 64 MiB, over which the connection dropped and the message was never handled. RabbitMQ keeps its own limit, `max_message_size`, which the xtm-docker stack sets to 512 MiB in `infra/rabbitmq.conf`.
+:::
+
 Three more settings shape the connection to the platform:
 
 - `OPENCTI_SSL_VERIFY=true`, or the path of a CA bundle, checks the platform's TLS certificate. Turn it on whenever `OPENCTI_URL` is HTTPS.
 - `OPENCTI_CUSTOM_HEADERS` adds HTTP headers to every API call, as `name:value` pairs separated by `;`, for a gateway in front of the platform.
 - `CONNECTOR_EXPOSE_METRICS=true` exposes Prometheus metrics of the connector on `CONNECTOR_METRICS_PORT` (9095 by default): bundles sent, runs, errors.
+
+:::only{opencti=">=7.261224"}
+A scheduled run whose exception carries a `criticity` below 40, the threshold of a blocking error, adds nothing to the errors counter of these metrics. The helper logs that exception as a warning instead of an error, and still reports it to the platform with the next ping. An exception without a valid criticity still counts, and so does an `ExceptionGroup` when one of its exceptions has a criticity of 40 or more, or none.
+:::
 
 :::only{opencti=">=7.261119"}
 `OPENCTI_SSL_VERIFY` defaults to the value of `OPENCTI_TLS_REJECT_UNAUTHORIZED`, off when that one is unset too.

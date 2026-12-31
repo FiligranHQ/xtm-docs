@@ -17,7 +17,7 @@ Start from the domain or the IP address of an alert and see, in a few double-cli
 ## Before you start
 
 - Your role has the **Access investigations** capability to open investigations, **Create / Update investigations** to create and change them, and **Delete investigations** to delete them.
-- An investigation is visible only to its creator until they share it. To share it, open its menu and choose **Manage access restriction**, as for [dashboards](/opencti/use/dashboards/share/).
+- An investigation is visible only to its creator until they share it. A user with **Bypass all capabilities** does not find it in :menu[Investigations], but can still open it from its link. To share it, open its menu and choose **Manage access restriction**, as for [dashboards](/opencti/use/dashboards/share/).
 - Creating a relationship inside an investigation writes it to the knowledge base, so it also needs **Create / Update knowledge**.
 
 :::only{opencti=">=7.261210"}
@@ -53,8 +53,8 @@ A counter on a node says how many of its relationships are not drawn yet. The nu
 
 :::steps
 
-1. Select one or more entities, then open the expansion dialog: click **Expand** in the toolbar, double-click an entity, or right-click it and choose **Expand this entity**.
-2. Choose the target types and relationship types to bring in, for example **Malware** through **uses** relationships, then click **Expand**. Leave **All types of target** and **All types of relationship** to bring in everything.
+1. Select one or more entities, then open the expansion dialog: click **Expand the selected entities** (four-arrow icon) in the toolbar, double-click an entity, or right-click it and choose **Expand this entity**.
+2. Choose the target types and relationship types to bring in, for example **Malware** through **uses** relationships, then click **Expand**. Nothing is checked when the dialog opens, and **Expand** stays disabled until you check a type: to bring in everything, click **All** under **All types of target** and under **All types of relationship**.
 
    ::screenshot{id=opencti-pivot-expand alt="The expansion dialog listing target entity types and relationship types with their counts, and the Expand button."}
 
@@ -63,7 +63,18 @@ A counter on a node says how many of its relationships are not drawn yet. The nu
    :::
 
    :::only{opencti=">=7.261223"}
-   The expansion dialog closes as soon as you click **Expand**, and a progress bar runs on the graph toolbar while OpenCTI fetches the relationships. **Expand** in the toolbar stays disabled until the expansion ends. When a request fails, OpenCTI shows **Sorry, an error occurred. Please try again.** and adds nothing to the graph.
+   The expansion dialog closes as soon as you click **Expand**, and a progress bar runs on the graph toolbar while OpenCTI fetches the relationships. **Expand the selected entities** in the toolbar stays disabled until the expansion ends.
+   :::
+
+   :::only{opencti=">=7.261229"}
+   An expansion that lasts more than a second also shows a card over the graph that gives how far along the expansion is, in percent, with a progress bar. OpenCTI reads every relationship of the selected entities, page after page, and adds up to 5,000 new entities and relationships in one expansion. It saves them in the investigation before it draws them, so the graph shows what a reload gives back. A message says how the expansion ended:
+
+   - **All neighbors have been added**.
+   - **No new neighbors to add**: the graph already holds every neighbor that matches the types you chose.
+   - A warning that the neighbors were added up to the limit of 5,000 elements: expand fewer entities, or choose fewer target or relationship types, to bring in the others.
+   - **Adding neighbors failed**, followed by the reason when the platform gives one: nothing joins the investigation, and the graph stays as it was.
+
+   Leaving the investigation before the expansion ends stops it.
    :::
 
 3. Repeat on the new entities that look relevant. Click an entity to read its details in the side panel without leaving the graph.
@@ -102,6 +113,10 @@ Launching an enrichment needs edit access to the investigation, **Create / Updat
 :::
 
 ::screenshot{id=opencti-pivot-enrichment-drawer alt="The Enrichment drawer of the investigation Velvet Harbor pivot: the Start an enrichment card offers VirusTotal for the selection, and the To review tab holds VirusTotal's run on booking-velvetharbor.example with its Review results, Add all to graph and Mark as reviewed buttons."}
+
+:::only{opencti=">=7.261229"}
+The entities a run brings in join the graph with their relationships to the enriched entities. Past 5,000 such relationships, OpenCTI adds the first 5,000 and shows the same warning about the limit as an [expansion along relationships](#expand-along-relationships).
+:::
 
 **Review all** opens the results of every run waiting for review. A run whose enrichment found nothing new says **Nothing to add to the graph**. **Refresh the knowledge using this connector**, beside a connector in the drawer, runs it again on the same entity.
 

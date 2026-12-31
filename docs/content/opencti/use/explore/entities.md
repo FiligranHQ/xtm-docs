@@ -205,11 +205,19 @@ Organizations, individuals and systems also author knowledge: a CERT publishes r
 - **Knowledge** counts and draws the knowledge the source authored;
 - **Analyses** lists the reports, groupings and cases it authored.
 
+:::only{opencti=">=7.261229"}
+**Latest containers authored by this entity** shows the eight most recent containers of the source, by creation date. **View all**, followed by the number of containers it authored, opens :menu[Data > Entities] filtered on that author and on reports, cases, groupings, observed data and tasks: the whole output of the source, in a list you can sort and filter further.
+:::
+
 Read it with the **Reliability** of the source, in **Basic information**: see [Reliability and confidence](/opencti/concepts/reliability-confidence/).
 
-:::example[Judge Example CERT as a source]
+::::example[Judge Example CERT as a source]
 Before you rely on the hospitality advisories of Example CERT, open :menu[Entities > Organizations], then **Example CERT**, and set **Display as** to **Author**. **Latest containers authored by this entity** lists its reports on the sector, from **Fake booking requests reach hotel front desks** in October 2025 to **Hospitality threat brief, January 2026**, its monthly brief to the member hotels, and **Ember Tide encrypts hotel booking servers before the summer** in April 2026. **Basic information** gives its **Reliability**, **B - Usually reliable**. A steady flow of reports on one sector from a usually reliable CSIRT is a source worth following.
+
+:::only{opencti=">=7.261229"}
+To read every brief, not only the latest eight, click **View all** under the card: :menu[Data > Entities] lists all the reports, cases, groupings, observed data and tasks Example CERT authored, and the filters of the list narrow it further, for example on a **Label**.
 :::
+::::
 
 ## Match threats with your security platforms
 

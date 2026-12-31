@@ -45,7 +45,7 @@ Two new settings add a prefix to the metric names, as Prometheus builds them: `<
 :::only{opencti=">=7.261127"}
 ## Identity of the connector
 
-client-python also exposes an `identity_info` metric, with the same prefix as the others. Its value is always `1`: its labels carry the connector's identity. The other metrics of the connector carry no label of their own: join them with `identity_info` on the labels Prometheus adds to the target, such as `instance`. Join it on the connector ID with the metrics that name the connector, such as those of its RabbitMQ queues.
+client-python also exposes an `identity_info` metric, with the same prefix as the others. Its value is always `1`: its labels carry the connector's identity. The counters of the connector carry no label of their own, and `state` only its `state` label: join them with `identity_info` on the labels Prometheus adds to the target, such as `instance`. Join it on the connector ID with the metrics that name the connector, such as those of its RabbitMQ queues.
 
 | Label | Value |
 | --- | --- |
@@ -55,6 +55,12 @@ client-python also exposes an `identity_info` metric, with the same prefix as th
 | `scope` | The connector scope, `CONNECTOR_SCOPE`, its values separated by commas |
 
 It adds a metric and renames none: your dashboards keep working.
+:::
+
+:::only{opencti=">=7.261224"}
+## Advisory errors left out of errors_total
+
+The `errors_total` metric of a scheduled connector, such as an external import connector, no longer counts an advisory exception of its run: every exception it holds carries a `criticity` below 40. The connector logs such an exception at the `warning` level instead of `error`. An exception without a valid `criticity`, such as a plain Python exception, still counts. No metric is renamed, but an alert on `errors_total` fires less often for a connector that raises advisory exceptions. [Observability metrics](/deploy/operate/metrics/#opencti-connector-metrics) describes what each connector metric counts.
 :::
 
 ## What to do

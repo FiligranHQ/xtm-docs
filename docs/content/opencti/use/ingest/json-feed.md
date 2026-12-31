@@ -34,14 +34,27 @@ Open :menu[Data > Ingestion > JSON Feeds] and click the create button.
 
 Then fill it in:
 
-:::steps
+::::steps
 
 1. Enter a **Name** and a **Description**.
 2. Choose a **Schedule period**. An API without pagination returns everything at each call, so prefer a long period, such as 24 hours.
 3. Enter the **HTTP JSON URL**.
 4. Choose the **HTTP VERB**. For `POST`, enter the request body in **HTTP BODY POST**.
 5. Add the headers the API requires with **Add header**, each with a **Header name** and a **Header value**.
-6. Choose the account that writes the data in **User responsible for data creation (empty = System)**. Leave it empty only if the data should be written with the full rights of the system.
+6. Choose the account that writes the data in **User responsible for data creation (empty = System)**.
+
+   :::only{opencti="<7.260811"}
+   The account must hold no capability, marking or confidence level above yours, or **Create** fails, even after a successful test, with `You are not allowed to use this user for this ingestion`. Only a user with **Bypass all capabilities** can leave it empty, and the data is then written with the full rights of the system.
+   :::
+
+   :::only{opencti=">=7.260811 <7.261119"}
+   Leave it empty only if the data should be written with the full rights of the system.
+   :::
+
+   :::only{opencti=">=7.261119"}
+   The account must hold no capability, marking or confidence level above yours, or **Create** fails, even after a successful test, with `You are not allowed to use this user for this ingestion`. Only a user with **Bypass all capabilities** can leave it empty, and the data is then written with the full rights of the system.
+   :::
+
 7. Choose the mapper in **JSON Mappers**. If the mapper lets the user choose markings, choose them in **Marking definition levels**.
 8. Choose the **Authentication type** and enter the credentials: **Basic user / password**, **Bearer token** or **Client certificate**, or **None**.
 9. Keep **Verify SSL certificate** on, unless the server uses a certificate your platform cannot check.
@@ -49,7 +62,7 @@ Then fill it in:
 11. If the result is what you expect, close the dialog and click **Create**. **Create** stays disabled until a test finds at least one entity.
 12. Open the actions menu of the new feed and choose **Start**.
 
-:::
+::::
 
 :::only{opencti=">=7.261210"}
 **Create** opens the page of the new JSON feed, under :menu[Integrations]: open its actions menu (⋮) at the top right, choose **Start**, and confirm. A feed created from a configuration file you import opens its page the same way.
@@ -57,9 +70,13 @@ Then fill it in:
 A platform node runs two tests of CSV or JSON feeds at a time, and one per user, because each test keeps the answer of the API in memory. **Test** fails with `A feed test of yours is already running, wait for it to end` while another test of yours runs, or with `Too many feed tests are running, try again in a moment` when two tests already run: click **Test** again once they end.
 :::
 
+:::only{opencti=">=7.261229"}
+A JSON feed runs only a mapper without formulas, unless your platform engineer turns them on. A mapper with variables or complex attributes makes **Test** fail with `JSON mapper variables are disabled. Use simple paths instead.` or `Complex JSON mapper attributes are disabled. Use simple paths or references instead.`, so **Create** stays disabled. Pick a mapper that shows a green check under **Validity** in :menu[Data > Processing > JSON Mappers], or see [Allow formulas in JSON mappers](/opencti/configure/mappers/json/#allow-formulas-in-json-mappers).
+:::
+
 ## Paginate with query attributes
 
-A query attribute is a variable the feed computes from each answer and sends in the next request. You write it in the URL, the body or a header as `$name`, for example `$offset`.
+A query attribute is a variable the feed computes from each answer and sends in the next request. You write it in the URL as `$name`, for example `$offset`, when it is exposed to **Query parameter**, and in the body as `$name` when it is exposed to **Body**. Exposed to **Header**, it is sent as a request header named after the variable, with nothing to write.
 
 :::only{opencti=">=7.261127"}
 Keep variables out of the server part of the URL. When the URL, once its variables are replaced, points to another scheme, host or port than the URL you entered, the run fails with "The URI of the feed points to another server once its variables are replaced". This keeps a variable from sending the credentials and headers of the feed to another server.
@@ -85,7 +102,7 @@ Click **Add query attribute** and set:
 
 With these settings, the first run asks for `startIndex=0`. It receives 20 vulnerabilities, so the next run asks for `startIndex=20`, and so on. A cursor-based API uses **Data** and **Replace** instead: the feed reads the cursor in the answer and sends it as it is.
 
-The same variables work in a `POST` body, for example `{ "page": "$offset" }`, or in a query such as `SELECT * FROM observables WHERE created_at > TIMESTAMP '$created' ORDER BY created_at ASC LIMIT 10`.
+A variable exposed to **Body** works in a `POST` body, for example `{ "page": "$offset" }`, or in a query such as `SELECT * FROM observables WHERE created_at > TIMESTAMP '$created' ORDER BY created_at ASC LIMIT 10`.
 
 ::screenshot{id=opencti-ingest-json-feed-query-attribute alt="A query attribute reads the count of elements at $.vulnerabilities in the answer, sums it into the offset variable, and exposes it as a query parameter with a default value of 0."}
 
@@ -142,7 +159,7 @@ If you **Stop** the feed during such a run, it stops before the next page. Nothi
 ## Check that it works
 
 ::::only{opencti=">=7.260811"}
-Open the feed from the **Deployed** tab of :menu[Integrations]. After the first run, its page shows the last run and the current state, which holds the variables of the next request.
+Open the feed from the **Deployed** tab of :menu[Integrations]. After the first run, its page shows the **Last run** and the **Next run**. The page does not show the state of a JSON feed: to check the query attributes, choose **Update** in its actions menu, click **Verify**, then **Test**. The test starts from the default values and shows the state the first run reaches.
 
 :::only{opencti=">=7.261030"}
 The **Logs** tab shows each run with the number of items mapped.
@@ -153,7 +170,11 @@ The **Logs** tab shows each run with the number of items mapped.
 In :menu[Data > Ingestion > JSON Feeds], the feed shows as running with its last run date.
 ::::
 
-If the state stops moving, the path no longer matches the answer. Fix the query attribute, then **Reset state** to start again from the default values.
+If the state stops moving while the API still has data, the path no longer matches the answer. An offset also stops at the end of the data, when the API returns an empty page. Fix the query attribute, then choose **Reset state** in the feed's actions menu to start again from the default values.
+
+:::only{opencti=">=7.261229"}
+A JSON feed whose mapper has variables or complex attributes fails at every run while formulas are turned off, which is the default. This hits a feed that ran before the upgrade: the **Logs** tab shows "Feed execution failed", with the message about variables or complex attributes. The feed calls the API only after it checks the mapper, so it fetches nothing, and its state stays where it was. Choose a mapper without formulas in **JSON Mappers**, or ask your platform engineer to [allow formulas in JSON mappers](/opencti/configure/mappers/json/#allow-formulas-in-json-mappers). Importing a JSON feed configuration that carries such a mapper fails the same way.
+:::
 
 :::only{opencti=">=7.261127"}
 An API on your internal network fails when your platform engineer blocks internal destinations: the **Logs** show an error that starts with `JSON feed:` and names the host. See [Internal destinations](/opencti/use/ingest/feed-options/#internal-destinations).

@@ -36,10 +36,14 @@ Four rules explain most of the model, and most of what surprises analysts:
 
 1. **Every link is an object.** A relationship has its own author, confidence, markings and dates, and its own page. "Velvet Harbor uses Harbor Stealer" is rated 30 because a single source says so, while "Velvet Harbor uses Velvet Loader" is rated 75. A report can contain a relationship, and a note or an opinion can be about one.
 2. **Not every relationship type fits every pair of types.** OpenCTI accepts the relationship types that make sense between two types, such as an Intrusion Set `uses` a Malware or an Indicator `indicates` an Intrusion Set, and `related-to` between any two objects. The creation forms only offer the types allowed between the two objects you picked. The [data model reference](/reference/opencti/data-model/) gives the relationships each type can start.
-3. **One fact, one object.** OpenCTI recognizes an object it already has, so two reports that name Velvet Harbor point to the same Intrusion Set, and two sources that say "Velvet Harbor uses Velvet Loader" share one relationship. Each report still lists it, so you see every source of a fact. [Deduplication](/opencti/concepts/deduplication/) gives the properties that identify each type.
+3. **One fact, one object.** OpenCTI recognizes an object it already has, so two reports that name Velvet Harbor point to the same Intrusion Set, and two sources that say "Velvet Harbor uses Velvet Loader" share one relationship, as long as the start and stop times they give are within 30 days of each other. The same link dated months apart stays two relationships, see [How relationships are matched](/opencti/concepts/deduplication/#how-relationships-are-matched). Each report still lists it, so you see every source of a fact. [Deduplication](/opencti/concepts/deduplication/) gives the properties that identify each type.
 4. **Author, markings and labels are links too.** In STIX, an object names its author, markings and labels inside its own attributes. OpenCTI stores each of these as a relationship, so you can pivot on them: from Example CERT to everything it authored. See [Nested objects](/opencti/concepts/nested-objects/).
 
 The page of a relationship shows what makes it an object: its description, its confidence, its author, its markings and the containers that state it.
+
+:::only{opencti=">=7.261229"}
+When a relationship is stated by containers, **View all (N)** under **Latest containers about the object** opens the list of all of them in :menu[Data > Entities], filtered on the relationship.
+:::
 
 :::only{opencti=">=7.261210"}
 Like an entity, a relationship also shows its **Standard STIX ID**, the identifier other STIX tools know it by. The button next to it opens **Other STIX IDs**, the identifiers the sources that reported the same relationship gave it. See [Deduplication](/opencti/concepts/deduplication/).

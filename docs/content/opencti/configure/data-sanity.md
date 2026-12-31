@@ -54,9 +54,13 @@ The [configuration reference](/reference/opencti/configuration/#engines-schedule
 | Type | `run_once` |
 | Entity types | Attack Pattern, Course of Action |
 
-OpenCTI computed the identifier of an Attack Pattern or a Course of Action from its MITRE ID with its case, so `T1566` and `t1566` could exist as two attack patterns. The MITRE ID is now compared without case, as the name already was, so these entities are duplicates. The operation recomputes the identifier of every Attack Pattern and Course of Action, groups the entities that now share one, and merges each group into a single entity.
+OpenCTI computed the identifier of an Attack Pattern or a Course of Action from its MITRE ID with its case, so `T1566` and `t1566` could exist as two attack patterns. The MITRE ID is now compared without case, as the name already was, so these entities are duplicates. The operation computes the new identifier of every Attack Pattern and Course of Action, groups the entities that share one, and merges each group into a single entity, which takes the new identifier. An entity without a duplicate keeps the identifier it had.
 
 The entity kept is the one with the most relationships, then the oldest, so the fewest relationships move. Relationships, markings, labels and STIX identifiers of the others are kept on it. A group that fails to merge is logged and skipped; the rest of the run goes on.
+
+:::only{opencti=">=7.261229"}
+To merge a group, OpenCTI reads every relationship of the duplicates. Of the relationships that point to the kept entity, it reads only those whose source also points to a duplicate: the only ones a moved relationship could duplicate. The kept entity is the most connected one, such as a technique that many intrusion sets use, so the merge no longer reads every relationship that points to it. When a run on an earlier version logged `failed to merge group for` a group, the dry run of `caseSensitiveDuplicatedId` still counts the groups left: schedule a new run with `dataSanityOperationRequestRun` to merge them.
+:::
 
 :::only{opencti=">=7.261204"}
 ### Inferred relationship standard ID
@@ -108,7 +112,7 @@ query {
 
 ## Follow operations in the logs
 
-The lines of the data sanity manager in the platform logs start with `[DATA_SANITY_MANAGER]`, except an error that stops a whole cycle, logged as `[OPENCTI-MODULE] Data sanity manager handling error`. The ones to watch after an upgrade:
+The lines of the data sanity manager in the platform logs start with `[DATA_SANITY_MANAGER]`. Its start, its stop and an error that stops a whole cycle start with `[OPENCTI-MODULE]`: `Starting Data sanity manager every 600000` when the platform starts, with the configured interval, `Data sanity manager not started (disabled by configuration)` when it is off, `Stopping Data sanity manager` when the platform stops, and `Data sanity manager handling error`. The ones to watch after an upgrade:
 
 | Message | Means |
 | --- | --- |

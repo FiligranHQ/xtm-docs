@@ -123,8 +123,8 @@ The list shows the **Validity** of each mapper. A JSON mapper is valid when:
 
 A JSON feed lists every mapper, valid or not: check the validity before you pick one.
 
-:::only{opencti=">=7.261204"}
-A mapper written outside the form, in an exported file or through the API, can compute an attribute or a variable with a formula. OpenCTI accepts a formula only when it is a single JavaScript expression, without the `<?` and `?>` template delimiters. Otherwise the API refuses to create the mapper, an imported mapper shows as not valid in the list, and running it fails.
+:::only{opencti=">=7.261229"}
+A mapper with variables or complex attributes is not valid either while formulas are turned off, which is the default: see [Allow formulas in JSON mappers](#allow-formulas-in-json-mappers).
 :::
 
 :::steps
@@ -160,6 +160,33 @@ The test checks the mapping only, not the values or the settings of the entity t
 Pick the mapper when you create a [JSON feed](/opencti/use/ingest/json-feed/). The feed calls the API on a schedule and applies the mapper to each response.
 
 The menu of each mapper in the list offers **Update**, **Duplicate**, **Delete** and **Export**. When the provider changes its API, **Duplicate** the mapper first: the **Duplicate a JSON mapper** panel opens prefilled, so you can adapt and test the copy while the feed keeps running on the original. Load an exported mapper on another platform with **Import a JSON mapper**.
+
+::::only{opencti=">=7.261229"}
+## Allow formulas in JSON mappers
+
+A JSON mapper written outside the form, in an exported file or through the API, can compute values with formulas: variables, and complex attributes (`complex_path`) whose value a JavaScript expression computes. The form builds neither: it gives each attribute a JSON path or a representation.
+
+OpenCTI refuses formulas unless the `json_mapper:enable_formulas` setting (`JSON_MAPPER__ENABLE_FORMULAS`) is `true`. It is `false` by default, and xtm-docker does not set it. While it is `false`:
+
+- Creating, editing, importing or testing a mapper that has variables or a complex attribute fails with `JSON mapper variables are disabled. Use simple paths instead.` or `Complex JSON mapper attributes are disabled. Use simple paths or references instead.`
+- A mapper already stored with them shows a red cross under **Validity** and refuses every change, its name included. You can still export it, and delete it once no feed uses it.
+- Every run of a [JSON feed](/opencti/use/ingest/json-feed/) that uses such a mapper fails, and so does importing a JSON feed or a configuration preset that carries one.
+
+To keep such a mapper working, rebuild it with JSON paths and references, as the form does, or ask the platform engineer to turn formulas on. With formulas on, each formula must be a single JavaScript expression, without the `<?` and `?>` template delimiters: otherwise creating, editing, importing or testing the mapper fails, and so does running it.
+
+:::example[Keep a partner's computed mapper running after the upgrade]
+Example CERT imports the scores of a partner API with a mapper the partner wrote by hand: a complex attribute computes the confidence of each indicator from two fields of the item. After the upgrade, the mapper shows a red cross in :menu[Data > Processing > JSON Mappers], and its feed fails at each run. The team keeps the mapper while it rebuilds it with JSON paths, and the platform engineer adds the setting to the `opencti` service of the compose file:
+
+```yaml
+services:
+  opencti:
+    environment:
+      - JSON_MAPPER__ENABLE_FORMULAS=true   # accept variables and complex attributes in JSON mappers
+```
+
+Once OpenCTI restarts, the mapper shows a green check again and the next run of the feed imports the indicators. When the rebuilt mapper replaces it in the feed, the engineer removes the line.
+:::
+::::
 
 ## What's next
 

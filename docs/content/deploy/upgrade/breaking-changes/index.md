@@ -38,6 +38,8 @@ A change is **deprecated** in the version that announces it, while the old behav
 :::only{opencti=">=7.261207"}
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [JSON mapper formulas off by default](#opencti-7-261229-0) | | 7.261229.0 |
+| [Python 3.11 for pycti and the connectors](#opencti-7-261224-0) | | 7.261224.0 |
 | [Public collections without a public user](#opencti-7-261207-0) | 7.261207.0 | |
 | [Proxies trusted only when listed](#opencti-7-261207-0) | 7.261207.0 | 7.261207.0, with `app:http:secure_by_default` on |
 | [Templates refuse HTML comment markers in their code](#opencti-7-261204-0) | | 7.261204.0 |
@@ -69,6 +71,31 @@ A change is **deprecated** in the version that announces it, while the old behav
 | [New filter API](/deploy/upgrade/breaking-changes/opencti/5-12-filters/) | | 5.12 |
 :::
 
+:::only{opencti=">=7.261229"}
+### OpenCTI 7.261229.0
+
+**JSON mapper formulas off by default.** No migration. A JSON mapper written outside the form, in an exported file or through the API, can compute its variables and its complex attributes with formulas: JavaScript expressions that OpenCTI evaluates on its server. `json_mapper:enable_formulas` (`JSON_MAPPER__ENABLE_FORMULAS`) now allows them, and is `false` by default; xtm-docker does not set it. While it is `false`, OpenCTI refuses a mapper that has variables, with `JSON mapper variables are disabled. Use simple paths instead.`, and a mapper that has a complex attribute, with `Complex JSON mapper attributes are disabled. Use simple paths or references instead.` After the upgrade, a mapper saved with formulas:
+
+- Shows as not valid in the list of mappers, and its test fails.
+- Cannot be edited, even to rename it. Its export still downloads, but OpenCTI refuses to import that file, or a JSON feed that embeds the mapper or reuses its name.
+- Makes the JSON feeds that use it fail at each run. OpenCTI logs `[OPENCTI-MODULE] INGESTION - Json ingestion execution` at `warn` level, and the **Logs** tab of the feed shows `Feed execution failed` with the error of the mapper. The feed imports nothing until you fix the mapper or turn formulas on.
+
+Before you upgrade, export your JSON mappers and look for formulas: a `variables` list that is not empty, or an attribute with `"mode": "complex"` or a `complex_path`. Rewrite each such mapper with simple paths and references, and point its feeds to the new one. If your feeds need the formulas, turn them on, on the `opencti` service:
+
+```yaml
+services:
+  opencti:
+    environment:
+      - JSON_MAPPER__ENABLE_FORMULAS=true
+```
+
+See [JSON mapper formulas](/deploy/operate/harden/#json-mapper-formulas) and [Map JSON APIs to knowledge](/opencti/configure/mappers/json/).
+
+### OpenCTI 7.261224.0
+
+**Python 3.11 for pycti and the connectors.** pycti, the Python client of OpenCTI, now needs Python 3.11 or later: `pip` no longer installs it on Python 3.10 or earlier. The connectors you run with Python, outside Docker, and your scripts that use pycti need it too. Before you upgrade, check the Python of their hosts with `python3 --version`. See [Run it with Python](/deploy/integrations/manual/#run-it-with-python).
+:::
+
 :::only{opencti=">=7.261207"}
 ### OpenCTI 7.261207.0
 
@@ -86,14 +113,22 @@ The same release changes the edits of these collections through the API:
 | `false` | Loopback, every link-local and private address, and `trust_proxy_addresses`, as before |
 | `true` | Loopback and `trust_proxy_addresses` only |
 
-Its default is the value of `app:http:secure_by_default`, `false` unless you set it; xtm-docker sets neither key. While it is `false`, OpenCTI logs a warning at each start, and an upcoming version turns it on by default. It also logs `[HTTP] An address that is not listed in trust_proxy_addresses sets the client IP address, protocol or host` for each unlisted link-local or private address whose headers it uses, with that address in `proxy_address`.
+Its default is the value of `app:http:secure_by_default`, `false` unless you set it; xtm-docker sets neither key. While it is `false`, OpenCTI logs a warning at each start, and an upcoming version turns it on by default. It also logs `[HTTP] An address that is not listed in trust_proxy_addresses sets the client IP address, protocol or host` for each unlisted link-local or private address whose headers it uses, with that address in `proxy_address`: each address at most once an hour, and at most 1,000 addresses an hour.
 
 A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the listed proxies after the upgrade. A reverse proxy on a private address that `TRUST_PROXY_ADDRESSES` does not list then becomes the client address of every request: in the rate limiting, the IP access allow list and the activity logs. Before you upgrade, list your reverse proxies in `TRUST_PROXY_ADDRESSES`, which now also takes a comma-separated list, such as `10.20.0.5,10.20.1.0/24`. To keep the old trust until then, set `APP__HTTP__TRUST_ONLY_LISTED_PROXIES=false`. An entry that is not an IP address, a CIDR range, `loopback`, `linklocal` or `uniquelocal` stops OpenCTI at start, with `[OPENCTI] Trusted proxies configuration is invalid`. See [Trust only your reverse proxies](/deploy/operate/harden/#trust-only-your-reverse-proxies).
 :::
 
 ### OpenCTI 7.261204.0
 
-**Templates refuse HTML comment markers in their code.** No migration. OpenCTI runs the templates of the email and webhook notifiers, the email templates and the formulas of JSON mappers in a sandbox. Inside a template tag, such as `<% %>` or `<%= %>`, `<!--` and `-->` are now refused, in a string too, or in an expression such as `count-->0`. Only a JavaScript comment, or a `<%# %>` comment tag, may still hold them. The render fails with `HTML comment markers (<!-- and -->) are not allowed inside template tags`, and the notification is not sent. A JavaScript block comment opened in one tag and closed in another fails with `Invalid javascript`. An HTML comment in the text of a template, outside its tags, still works. Before you upgrade, search your templates for these markers inside tags. Build such a string from two parts, such as `'<!' + '--'`, and close each block comment in the tag that opens it.
+**Templates refuse HTML comment markers in their code.** No migration. OpenCTI runs the templates of the email and webhook notifiers, the email templates and the formulas of JSON mappers in a sandbox. Inside a template tag, such as `<% %>` or `<%= %>`, `<!--` and `-->` are now refused, in a string too, or in an expression such as `count-->0`. Only a JavaScript comment, or a `<%# %>` comment tag, may still hold them. The render fails with `HTML comment markers (<!-- and -->) are not allowed inside template tags`, and the notification is not sent. An HTML comment in the text of a template, outside its tags, still works. Before you upgrade, search your templates for these markers inside tags. Build such a string from two parts, such as `'<!' + '--'`.
+
+:::only{opencti=">=7.261229"}
+A JavaScript block comment can open in one template tag and close in a later one, such as `<% /* %>` and `<% */ %>` around a part of the template: as in EJS, that part is then not rendered. A block comment that no tag closes fails with `Invalid javascript`.
+:::
+
+:::only{opencti="<7.261229"}
+A JavaScript block comment opened in one template tag and closed in another fails with `Invalid javascript`. Close each block comment in the tag that opens it.
+:::
 
 ### OpenCTI 7.260401.0
 
@@ -107,14 +142,14 @@ A platform that already sets `APP__HTTP__SECURE_BY_DEFAULT=true` trusts only the
 
 **An encryption key is mandatory.** Set `app:encryption_key` to a random key of at least 32 bytes, encoded in base64, and keep it secret. Generate one with `openssl rand -base64 32` and set it as `APP__ENCRYPTION_KEY`. xtm-docker sets it from `OPENCTI_ENCRYPTION_KEY` in `.env`.
 
-**Tokens.** Each user can have several API tokens, stored hashed (HMAC), with expiration and usage tracking. Connectors authenticate to the platform with JSON Web Tokens signed by keys the platform derives (Ed25519). OpenCTI migrates the existing tokens; after the migration, a user can no longer read their token back. Update the scripts that read or renew tokens:
+**Tokens.** Each user can have several API tokens, stored hashed (HMAC), with expiration and usage tracking. The platform signs JSON Web Tokens with an Ed25519 key it derives from the encryption key. The workers send them to the connectors that listen over HTTP, which check them with the keys they get when they register. Connectors still call the platform with an API token. OpenCTI migrates the existing tokens; after the migration, a user can no longer read their token back. Update the scripts that read or renew tokens:
 
 | Before | Now |
 | --- | --- |
 | GraphQL `User.api_token` (`String!`) | `User.api_tokens` (`[ApiToken!]!`) |
 | GraphQL `MeUser.api_token` | `MeUser.api_tokens` |
 | GraphQL `meTokenRenew` and `UserEditMutations.tokenRenew` | Removed |
-| Python client `MeUser.api_token` | `MeUser.api_tokens` |
+| Python client `user.me()` and its `api_token` | `user.read()` or `user.list()` with `include_tokens=True`, whose `api_tokens` give the ID and name of each token |
 | Python client `token_renew()` | `create_token()` and `remove_token()` |
 
 **Python 3.9.** Python 3.9 is no longer supported. Review the scripts that still run with it.
