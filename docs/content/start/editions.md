@@ -124,6 +124,8 @@ OpenCRQ takes its Enterprise Edition from XTM One only. To try it, request a tri
 
 The **Filigran license** card of :menu[Settings > Parameters] shows the edition, the **License type**, **License valid until** and the **Source**: **Distributed by XTM One**, or **Installed on this instance**. How OpenCRQ checks the license, and how long a grant lasts, is in [Configure OpenCRQ](/deploy/configure/opencrq/#the-edition).
 
+In the Community Edition, the card offers every user **Contact sales** and **Start free trial**, which open the Filigran website in a new tab. So do the dialogs that open from **Ask Ariane** and from **Create** on the **Tenants** page. OpenCRQ hides both when the fix is on XTM One's side, such as while XTM One cannot be reached: see [Check the edition, XTM One and the usage telemetry](/opencrq/configure/parameters/#check-the-edition-xtm-one-and-the-usage-telemetry).
+
 ## What the Enterprise Edition adds to XTM One
 
 The Enterprise Edition licenses everything agentic in XTM One, and three administration features:

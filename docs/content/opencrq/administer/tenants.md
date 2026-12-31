@@ -53,7 +53,6 @@ A Community Edition platform holds one tenant, so the **Tenants** page offers no
 
 - A person whose platform role has **Manage Users** reads "Install the Filigran license in XTM One to switch this instance to Enterprise Edition and create more than one tenant." When the deployment gives OpenCRQ an `http` or `https` address of XTM One, the dialog adds the link **Install the license in XTM One**, which opens XTM One's platform settings in a new tab.
 - Anyone else reads "Ask an administrator to install the Filigran license in XTM One to switch this instance to Enterprise Edition and create more than one tenant."
-- When the deployment connects OpenCRQ to no XTM One, the dialog reads "OpenCRQ takes its Filigran license from XTM One. Connect this instance to XTM One to switch it to Enterprise Edition." for a person with **Manage Users**. Anyone else is asked to have an administrator connect it.
 
 Under these texts, the dialog offers the Enterprise Edition: it says that the free trial is for XTM One, whose license covers OpenCRQ once this instance is connected to it, and shows **Contact sales** and **Start free trial**. Both open a Filigran form in a new tab. The dialog closes with its close icon.
 
