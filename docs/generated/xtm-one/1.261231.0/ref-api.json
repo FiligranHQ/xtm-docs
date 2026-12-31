@@ -1,8 +1,8 @@
 {
   "name": "api",
-  "version": "1.261230.0",
-  "source": "XTM-One-Platform/xtm-one@d2462cb: backend/app/main.py, backend/app/api",
-  "intro": "Every route of the XTM One REST API: 1232 in 79 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
+  "version": "1.261231.0",
+  "source": "XTM-One-Platform/xtm-one@951889a: backend/app/main.py, backend/app/api",
+  "intro": "Every route of the XTM One REST API: 1240 in 79 areas. The interface calls the same routes, so a script does what a person does on screen, with the rights of the user whose API key it sends: see [Script OpenAEV and XTM One with their REST APIs](/develop/apis/rest/). Your platform serves the same list with the fields of each route at `/api/reference`, and as an OpenAPI document at `/api/openapi.json`.",
   "filter": "Filter by path or by what a route does",
   "sections": [
     {
@@ -35,6 +35,22 @@
             "`PUT`",
             "`/api/v1/agents/{agent_id}/a2a/partner-owner-reads`",
             "Switch the #2638 opt-in on the agent's live exposure."
+          ]
+        },
+        {
+          "key": "PUT /api/v1/agents/{agent_id}/a2a/run-as",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/agents/{agent_id}/a2a/run-as`",
+            "Choose the user external work on a company-managed agent acts as."
+          ]
+        },
+        {
+          "key": "GET /api/v1/agents/{agent_id}/a2a/run-as/modules",
+          "cells": [
+            "`GET`",
+            "`/api/v1/agents/{agent_id}/a2a/run-as/modules`",
+            "The agent's modules that refuse the user external work acts as, or user_id before choosing them."
           ]
         }
       ]
@@ -3706,7 +3722,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/exposure-findings/{finding_id}`",
-            "One finding for its page: every field of the row, the inventory asset it sits on (`asset_id`, `asset_name`), every case its signals joined (`cases`), when a destination pushed it to OpenCRQ its page there (`opencrq`: `{url}` or `None`) and…"
+            "One finding for its page: every field of the row, the inventory asset it sits on (`asset_id`, `asset_name`), every case its signals joined (`cases`), where it opens at its source (`source_page`: `{url, opens}` or `None`, #7485), when a des…"
           ]
         },
         {
@@ -4682,7 +4698,7 @@
           "cells": [
             "`GET`",
             "`/api/v1/insights/carriers`",
-            "Who carries the quota and cost of each agent and fleet charged to someone, or of the one asked for (admin-only)."
+            "Who carries the cost of each agent and fleet charged to someone, or of the one asked for (admin-only)."
           ]
         },
         {
@@ -4690,7 +4706,7 @@
           "cells": [
             "`PUT`",
             "`/api/v1/insights/carriers`",
-            "Charge the quota and cost of an agent or a fleet to a person, from now or a past day on (admin-only)."
+            "Charge the cost of an agent or a fleet to a person, from now or a past day on (admin-only)."
           ]
         },
         {
@@ -5045,6 +5061,14 @@
             "`POST`",
             "`/api/v1/integrations/{integration_id}/github-webhooks/{hook_id}/ping`",
             "Ask GitHub to send a ping to a managed webhook, so its first delivery shows without waiting for an alert."
+          ]
+        },
+        {
+          "key": "POST /api/v1/integrations/{integration_id}/github-webhooks/{hook_id}/secret",
+          "cells": [
+            "`POST`",
+            "`/api/v1/integrations/{integration_id}/github-webhooks/{hook_id}/secret`",
+            "Send GitHub the integration's webhook secret for one managed webhook, nobody typing it again."
           ]
         },
         {
@@ -6156,6 +6180,22 @@
           ]
         },
         {
+          "key": "GET /api/v1/organizations/{organization_id}/monitoring",
+          "cells": [
+            "`GET`",
+            "`/api/v1/organizations/{organization_id}/monitoring`",
+            "One organization's state, its trigger read in OpenCTI now, and the primary assets linked to it."
+          ]
+        },
+        {
+          "key": "GET /api/v1/organizations/{organization_id}/monitoring/preview",
+          "cells": [
+            "`GET`",
+            "`/api/v1/organizations/{organization_id}/monitoring/preview`",
+            "The reports and incidents that named it in OpenCTI lately, as the trigger would send them (administrators)."
+          ]
+        },
+        {
           "key": "POST /api/v1/organizations/{organization_id}/opencti-identity",
           "cells": [
             "`POST`",
@@ -6164,11 +6204,35 @@
           ]
         },
         {
+          "key": "PUT /api/v1/organizations/{organization_id}/primary-assets",
+          "cells": [
+            "`PUT`",
+            "`/api/v1/organizations/{organization_id}/primary-assets`",
+            "Set the primary assets that depend on it (administrators); every service of its profile is kept."
+          ]
+        },
+        {
           "key": "GET /api/v1/organizations/{organization_id}/run-estimate",
           "cells": [
             "`GET`",
             "`/api/v1/organizations/{organization_id}/run-estimate`",
             "Expected runs per month before monitoring is switched on (administrators, M6)."
+          ]
+        },
+        {
+          "key": "GET /api/v1/organizations/monitoring",
+          "cells": [
+            "`GET`",
+            "`/api/v1/organizations/monitoring`",
+            "The state of every tracked organization, as last checked."
+          ]
+        },
+        {
+          "key": "POST /api/v1/organizations/monitoring",
+          "cells": [
+            "`POST`",
+            "`/api/v1/organizations/monitoring`",
+            "Turn the monitoring of several organizations on or off (administrators); one result each."
           ]
         },
         {

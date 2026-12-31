@@ -103,7 +103,7 @@ Before the first readiness pass, the card says "No TLS endpoint read yet: the re
 
 ## Check the accepted risks
 
-The **Accepted risks** card, under **Post-quantum compliance**, tells the board which decisions not to fix come up for review soon. It reads the accepted risks in force on the **Accepted risks** page of the cases: the risks a person accepted on a CTEM case, and those an administrator added directly. A risk accepted on a case you cannot see is left out. Each risk with an end date is a dot on a strip that runs from **Today** to 90 days:
+The **Accepted risks** card, under **Post-quantum compliance**, tells the board which decisions not to fix come up for review soon. It reads the accepted risks in force on the **Accepted risks** page of the cases: the risks a person accepted on a CTEM case, and those an administrator added directly. A risk accepted on part of a case, while the case stays open on devices the accept left out, counts as well until its end date. A risk accepted on a case you cannot see is left out. Each risk with an end date is a dot on a strip that runs from **Today** to 90 days:
 
 - orange: ends within 30 days;
 - the accent color: ends later. A risk that ends beyond 90 days sits at the end of the strip.

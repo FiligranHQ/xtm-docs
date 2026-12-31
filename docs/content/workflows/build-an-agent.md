@@ -18,7 +18,7 @@ At the end of this journey, your team has an AI agent it can rely on: it quotes 
 
 - **The AI agent builder** (Sophie Laurent, the AI engineer of Grand Meridian Hotels) drives every step: the knowledge base, the skill, the agent, its test, its sharing, its triggers and its budget.
 - **The CTI analysts** (Camille Roux and the CTI team) use the agent once it is shared and rate its answers; they read the weekly brief in the work history once an administrator makes the agent company-managed.
-- **The administrator** (Hélène Marchetti, the CISO, administrator of XTM One) registered OpenCTI with XTM One, and sets what the builder cannot: a budget above the platform's, and, when needed, the person the agent's quota and cost are charged to.
+- **The administrator** (Hélène Marchetti, the CISO, administrator of XTM One) registered OpenCTI with XTM One, and sets what the builder cannot: a budget above the platform's, and, when needed, the person the agent's cost is charged to.
 
 ## Why it spans several modules
 
@@ -73,7 +73,7 @@ On Monday 13 April 2026 at 08:20, Sophie opens :menu[Work > Operations], filters
 
 When a SOAR case brings no brief, Hélène reads the SOAR's calls in :menu[Administration > Audit logs], on the **Webhook calls** tab: who called, whether the sender was verified, and what each call started. From a run the SOAR started, her link **Webhook call that started this run** opens that call; both are for administrators only. See the [audit logs](/xtm-one/administer/audit-logs/).
 
-Every use of **Velvet Harbor watcher** counts against Sophie's agentic quota, and its cost for her department, because she owns the agent: her scheduled runs, Camille's chats, and the runs of the agent once it is company-managed. When the CTI team's use should count for its lead instead, Hélène opens the agent's settings and sets **Quota and cost charged to**, a field only administrators see. Ownership, access and the account the runs act as do not change. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
+A chat with **Velvet Harbor watcher** counts against the agentic quota of the person who starts it: Camille's questions use Camille's quota, whoever owns the agent. The runs nobody starts, the Monday schedule and the SOAR's webhook calls, count against Sophie's quota, because she owns the agent. The cost of every use, Camille's chats included, counts for Sophie's department. When the CTI team's use should cost its lead's department instead, Hélène opens the agent's settings and sets **Cost charged to**, a field only administrators see. In its **Charge the cost** dialog, **Also move the quota of runs nobody starts**, off by default, moves the schedule and the webhook runs to the lead's quota too. Ownership, access and the account the runs act as do not change. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
 
 ## The steps
 

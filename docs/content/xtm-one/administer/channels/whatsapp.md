@@ -41,7 +41,7 @@ The app needs the `whatsapp_business_messaging` permission to send and receive m
 2. Paste the access token in **Bot Token / Access Token**.
 3. Paste the phone number ID in **Phone number ID**: the ID Meta gives the number, not the phone number itself.
 4. Choose a verify token, any random string, and type it in **Verify token**. You type the same value in Meta.
-5. Paste the app secret in **App secret**. XTM One then checks that every incoming request is signed by Meta. Always fill it in: without it, the calls Meta posts read **Accepted, not verified** in :menu[Administration > Audit logs], tab **Webhook calls**.
+5. Paste the app secret in **App secret**. XTM One then checks that every incoming request is signed by Meta. Always fill it in: without it, the calls Meta posts read **Accepted, not verified** in :menu[Administration > Audit logs], tab **Webhook calls**, and no message counts against the quota of the colleague whose number sent it (see [Recognize your colleagues](#recognize-your-colleagues)).
 6. Click **Save Channel**, and copy the **Webhook URL** of the card. It ends with `/api/channels/whatsapp/webhook`.
 :::
 
@@ -96,6 +96,8 @@ curl -X POST "https://xtm-one.grand-meridian.example/api/v1/users/$PAUL_USER_ID/
 ```
 
 `GET` on the same path lists a user's linked identities, and `DELETE` on `/api/v1/users/$PAUL_USER_ID/channel-identities/whatsapp/33639980112` removes one.
+
+A linked colleague's message counts against their own agentic quota when the bot has its **App secret**, which proves that Meta sent the message. Without it, XTM One cannot tell who posted the message: it counts against the quota of the agent's owner, or of the person an administrator charged the agent to with **Also move the quota of runs nobody starts** on. A built-in agent has no owner, so its turns still count against the colleague's quota. A message from an anonymous sender also counts against the quota of the agent's owner or of the person the agent is charged to, and against the platform-wide cap only on a built-in agent. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
 
 ## Check that it works
 

@@ -67,7 +67,7 @@ Press `Ctrl K` (`Cmd K` on a Mac), or `/` outside a text field, to place the cur
 4. Read the answer as the agent writes it. When it used tools (a search in OpenCTI, a knowledge base), the answer says what it found where.
 :::
 
-Each answer counts as one agentic execution of your quota: the lightning icon of the composer counts them. The ready-made assistants, such as the **CTEM Assistant**, count in yours. An answer of an agent another person owns, shared with you or company-managed, counts in its owner's quota instead. When an administrator charged an agent to someone, that person's quota counts: see [Charge its quota and cost to another person](/xtm-one/build/agents/#charge-its-quota-and-cost-to-another-person).
+Each answer counts as one agentic execution of your quota: the lightning icon of the composer counts them. An answer you ask for counts in your quota whoever owns the agent: a ready-made assistant such as the **CTEM Assistant**, an agent a colleague shares with you, or a company-managed agent. The work the agent hands to other agents for that answer counts in yours too. A run nobody starts, such as a scheduled run, counts in the quota of the agent's owner instead, or of the person an administrator moved that quota to. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
 
 ## Step 4: See where the work is recorded
 

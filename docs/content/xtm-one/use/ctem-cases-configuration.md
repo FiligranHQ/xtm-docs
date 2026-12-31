@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [admin, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-31
 ---
 
 The configuration of :menu[CTEM > Cases] holds the settings every case follows: how cases are prioritized, routed and synced with your ticketing. Every person who sees the cases reads it, and admins edit it. Its **Response** tab sets who owns a new case, who decides when the owner cannot, and where each ticket opens.
@@ -33,7 +33,7 @@ The configuration of :menu[CTEM > Cases] holds the settings every case follows: 
 
 The configuration of the cases spreads over three tabs:
 
-- **Exposure policy** holds the owned domains, the outside lens, and the prioritization, intelligence and evidence health policies. The prioritization policy sets the **Minimum asset criticality** of an asset, the **Minimum primary asset criticality** of the primary assets it supports, and **How the two combine**: by default, **Either one is enough**. See [Business and exposure policy](/xtm-one/use/ctem-inventory/#business-and-exposure-policy) and [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy).
+- **Exposure policy** holds the owned domains, the outside lens, and the prioritization, intelligence and evidence health policies. The prioritization policy sets the **Minimum asset criticality** of an asset, the **Minimum primary asset criticality** of the primary assets it supports, and **How the two combine**: by default, **Either one is enough**. See [Business and exposure policy](/xtm-one/use/ctem-inventory/#business-and-exposure-policy) and [Set the prioritization policy](/xtm-one/administer/organization-profile/#set-the-prioritization-policy). The age after which an asset is stale, which the cases follow too, sits with its removal age on the **Stale and removed assets** card of the inventory's **Configuration**: see [When the asset is stale](/xtm-one/use/ctem-asset/#when-the-asset-is-stale).
 - **Validation & Risk** holds the validation sample groups, the risk appetite and costs, and the reference exchange rates. See [Choose where a broad case is validated](/xtm-one/use/ctem-inventory/#choose-where-a-broad-case-is-validated) and [Set the risk appetite and costs](/xtm-one/administer/organization-profile/#set-the-risk-appetite-and-costs).
 - **Response** holds the routing of the cases and of their decision cards, and the ticket behavior of each team.
 

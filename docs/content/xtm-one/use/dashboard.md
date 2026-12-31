@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one, opencti, openaev]
 personas: [executive, soc-manager, cti-lead]
 owner: docs-xtm-one
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 migrated_from:
   - xtm-one:/usage/home-dashboard/
 ---
@@ -43,7 +43,7 @@ An administrator also reads what the scores in your organization context still l
 
 | Notice | What it changes | Link |
 | --- | --- | --- |
-| **Your inventory has no software yet** | Known-exploited vulnerabilities are not matched to what you run, and the scores in your context are lower | **Add software**, or **Connect an inventory source** while no source fills the inventory |
+| **Your inventory has no software yet** | Known-exploited vulnerabilities are not matched to what you run, and the scores in your context are lower | **Add software**, or **Connect an inventory source** while no source fills the inventory: it opens the **Configuration** page of :menu[CTEM > Inventory] |
 | **No primary asset is declared yet** | The scores cannot reflect what matters most to your business | **Add primary assets** |
 | **Your sector is not set** | **Scoping** and **Discovery** are scored without your industry | **Set your sector** |
 | **Your regions of operation are not set** | **Scoping** and **Discovery** are scored without the countries where you operate | **Set your regions** |
@@ -112,7 +112,7 @@ A stage measured without an organization context reads "No organization context"
 
 A stage nobody tested used to score 0. When this change of scoring moved your scores, a line beside the key of the rings reads "Scoring changed on" and its day, while the last 30 days hold that day. Hover it to read what changed. The changes of the posture and of the stages are read from that day on, never across it. The earlier scores stay in the history of each stage page.
 
-Click a column to open the stage's page. Its header gives the **Stage score** and the score in your **Organization** context, with **Back to Command Center**. A stage waiting for a simulation result reads the state of its column instead. A frame under the header says why, with the same link to the simulations. Its figures from OpenAEV read "Not measured yet", followed by their names. **History** draws the scores over **30 days** or **90 days**. A dashed line marks the day the scoring changed, when it moved the stage: the values before and after it are not comparable. The **AI assessment** is the stage analyst agent's reading of the stage. When AI can run, it is written again on your visit once it is more than 7 days old, marked **Out of date** meanwhile. Opening the dashboard does the same for every covered stage. **Refresh** writes it now, and **Follow up in chat** continues it in a conversation. The stage analysts are members of the CTEM loop fleet: while that fleet is paused, or the stage's analyst agent is turned off, the assessment is not written again, and the one on screen stays.
+Click a column to open the stage's page. Its header gives the **Stage score** and the score in your **Organization** context, with **Back to Command Center**. A stage waiting for a simulation result reads the state of its column instead. A frame under the header says why, with the same link to the simulations. Its figures from OpenAEV read "Not measured yet", followed by their names. **History** draws the scores over **30 days** or **90 days**. A dashed line marks the day the scoring changed, when it moved the stage: the values before and after it are not comparable. The **AI assessment** is the stage analyst agent's reading of the stage. When AI can run, it is written again on your visit once it is more than 7 days old, marked **Out of date** meanwhile. Opening the dashboard does the same for every covered stage. **Refresh** writes it now, and **Follow up in chat** continues it in a conversation. An agent may ask a stage analyst a single question, such as whether a source lists a device. That answer goes back to the agent only, and the stage keeps its latest assessment. The stage analysts are members of the CTEM loop fleet: while that fleet is paused, or the stage's analyst agent is turned off, the assessment is not written again, and the one on screen stays.
 
 When a case of a CTEM fleet closes, the CTEM loop fleet writes again the assessment of each stage the case changed, at most once an hour per stage:
 

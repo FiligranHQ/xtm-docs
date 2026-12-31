@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [cti-analyst, developer, ai-builder]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-31
 migrated_from:
   - xtm-one:/usage/my-profile/
 ---
@@ -126,7 +126,9 @@ In May 2026, Sophie Laurent opts the **Velvet Harbor watcher** in to Platform He
 
 The **Quotas** tab shows your agentic executions against your limit for the period, and where the limit comes from: a rule for you, a rule of your group, or the platform default. When your limit is the platform's shared pool, the gauge shows the whole platform's usage, including requests with no account behind them.
 
-Your quota also pays for the agents you own: when a colleague chats with one of them, or a run of it works for them, the run counts against your quota, not theirs, and its cost counts for you too. This holds for an agent the company publishes as well, whatever starts it: the chat, an assignment, a messaging app or a widget. An administrator can charge an agent, or the fleet it belongs to, to another person, who then pays in your place. The built-in agents count for the person who uses them, unless an administrator charges them to someone. When the quota an agent is charged to is spent, the people who use it read that this quota is spent and are asked to contact the agent's owner or an administrator. How much one run may spend is a separate limit: see [Set what one agent run may spend](/xtm-one/use/run-budgets/).
+Your quota counts what you start, whoever owns the agent: each answer in the chat, each run you start by hand, from the browser extension or with an API key, and the work it hands on to other agents. When a colleague chats with an agent you own, the answer counts against their quota, not yours. The runs nobody starts, such as the schedules, webhook calls and events of the agents you own, count against your quota as their owner. An administrator can move those runs to the person they charge the agent to. The cost of every use of an agent you own counts for your department, unless an administrator charges it to another person.
+
+When you own an agent, or an administrator moved an agent's quota to you, the notification bell tells you once your quota passes 80 % for the period, and again once it is spent, with the agents that used most of it. Once it is spent, you cannot start agents, and the schedules and events that count on your quota start nothing, until it resets or an administrator raises it. When a run counts against someone else's quota, such as the owner's, and that quota is spent, you read that the quota this agent is charged to is spent, and are asked to contact the agent's owner or an administrator. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against). How much one run may spend is a separate limit: see [Set what one agent run may spend](/xtm-one/use/run-budgets/).
 
 ## Create an API key
 

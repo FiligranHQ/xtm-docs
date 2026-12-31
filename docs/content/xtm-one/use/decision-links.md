@@ -56,6 +56,8 @@ Some options record your answer and keep the work item waiting on purpose, such 
 
 When a CTEM case changed after its card was filed, the page shows the warning **Answer recorded, not applied yet** instead, and says why. See [When the CTEM case moved to another version](#when-the-ctem-case-moved-to-another-version) and [When a signal joined the CTEM case after the question](#when-a-signal-joined-the-ctem-case-after-the-question).
 
+A CTEM case can merge into another one while its decision is still open. Your answer to that decision then goes to the history of the open case that took it, in your name, and its CTEM loop reads it. The answer accepts no risk and closes nothing by itself: the card was about the merged case only. When that decision ends without an answer instead, the case that took it stops waiting on it, and returns to **Analyzing** when no other decision of it is open.
+
 To answer in your own words:
 
 :::steps
@@ -73,6 +75,8 @@ Under the card, **Open the source** opens what the decision is about in XTM One,
 ## When your answer waits for its agent
 
 XTM One applies an answer given with a link even when no automation of the agent that owns the work item takes it. Its fleet may be paused or not set up, for instance. XTM One then starts a run of that agent to apply your answer, acting as you. That run gets the tools to claim, read, note and complete this one work item, even when the agent holds no work item tool of its own. The **Details** of the work item carry a dated note under the note of your answer: it starts with "ANSWER SENT to" and the agent's name, and ends with the attempt, such as "(attempt 1 of 3)". Once the run completes the item, the result of the item keeps what the run answered too.
+
+That run acts as you, but you did not start it: like a run of a work item inbox, it counts against the agentic quota of the agent's owner, not yours. When an administrator charged the agent, or its fleet, to another person with **Also move the quota of runs nobody starts** on, it counts against that person's quota. A built-in agent, or an agent without an owner, counts it against yours. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
 
 XTM One starts 3 such runs at most for one answer. It starts no further run when the 3 runs did not complete the item, or when the case records a change applied by a run for this decision while the item is still open. The note then starts with "ANSWER NEEDS A CHECK:": check whether the change was made, so that it is never made twice, then complete the item or hand it to another agent.
 
@@ -92,6 +96,8 @@ Do not answer again. XTM One applies your recorded answer, once, as soon as the 
 ## When your answer accepts the risk of a CTEM case
 
 The remediation decision of a CTEM case can offer to accept the risk instead of fixing it, and some decisions ask only whether to accept it. When you choose to accept with a link, XTM One accepts the risk on the case as **Accept risk** on the case page does. The case moves to **Accepted risk**, keeps its owner or makes you its owner, and returns to **New** on the expiry date, if the risk has one. On a case already in **Accepted risk**, your accept replaces its reason and expiry date. See [Accept the risk](/xtm-one/use/ctem-cases/#accept-the-risk).
+
+A card that offers to accept the risk lists what accepting covers, the devices a check of the case proved exposed included. Your accept covers what the card listed, never more. When a check proved another device of the case exposed after the card was filed, the case does not move to **Accepted risk**. The part you accepted holds until its end date, the case stays open on the devices left out, and it returns to **Analyzing** when no other decision waits for a person. Those devices then need a decision of their own.
 
 The risk you accept is listed under :menu[CTEM > Cases], on the **Accepted risks** page, in your name: see [Review the accepted risks](/xtm-one/use/ctem-cases/#review-the-accepted-risks). The case resolves by itself once everything the acceptance covers is proven fixed.
 

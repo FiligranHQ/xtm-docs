@@ -17,7 +17,7 @@ The **AI Catalog** is the library of AI resources published on your XTM One plat
 ## Before you start
 
 - An administrator has turned the catalog on with `AI_CATALOG_ENABLED=true`: see the **Advanced tuning** section of the [configuration reference](/reference/xtm-one/configuration/). Until then, the catalog is not offered.
-- Adding a resource to your account needs AI switched on. The agents that use it run only with a license :ee[]: see [What each edition of XTM One brings](/xtm-one/administer/editions/).
+- Adding a resource to your account needs AI switched on. The agents that use it run only with a connected instance in Enterprise Edition or a Filigran license :ee[]: see [What each edition of XTM One brings](/xtm-one/administer/editions/).
 - Adding an agent takes the **Create agents** capability; adding an MCP server or a custom tool takes **Create integrations and tools**. The roles of your groups give them. The built-in `Default` role holds both, and every account carries it through the built-in `All users` group. A role from another of your groups that gives capabilities other than CTEM ones takes its place, and an administrator may narrow either. The catalog still shows **Add to my account** without them: XTM One refuses the copy and names the missing capability. See [How access works in XTM One](/xtm-one/concepts/access/).
 
 ## Browse and review
@@ -45,10 +45,10 @@ The **AI Catalog** is the library of AI resources published on your XTM One plat
 ## Add a resource to your account
 
 :::steps
-1. On the resource's page, click **Add to my account**. For an agent, the button opens **Install Agent**.
+1. On the resource's page, click **Add to my account**. For an agent, the button opens **Install Agent**. For a skill, a prompt, an MCP server or a custom tool, **Add to my account** makes the copy at once and confirms with **Added to your account**.
 2. For an agent, give your copy a **Name**, then pick, for each integration it uses, one of your connected integrations. Company-managed integrations are connected for you. You can skip and connect one later.
-3. Click **Install**. When your copy carries everything, XTM One confirms with **Installed successfully** and opens it. Otherwise, the **Installed successfully** window counts, kind by kind, the parts your copy does not carry or carries only in part, with the reason, and names the variables that need a value.
-4. In that window, click **Open agent** to finish its setup, or **Set values in Variables** when it names variables to fill.
+3. For an agent, click **Install**. When your copy carries everything, XTM One confirms with **Installed successfully** and opens it. Otherwise, the **Installed successfully** window counts, kind by kind, the parts your copy does not carry or carries only in part, with the reason, and names the variables that need a value.
+4. For an agent, in that window, click **Open agent** to finish its setup, or **Set values in Variables** when it names variables to fill.
 :::
 
 What is copied depends on the kind of resource:
@@ -66,14 +66,14 @@ Company-managed resources you can use are bound as they are, not copied. A resou
 
 ## What an agent's copy never carries
 
-At the end of an agent's installation, XTM One counts, kind by kind, the integrations, knowledge bases, MCP servers, custom tools, skills, prompts, handovers and channel settings left out or copied in part. It never names them. The agent's page shows a notice until its variables have values. The sharing, run-as identity, **Writes** choices, run budget and cost department in the list below are not reported there.
+At the end of an agent's installation, XTM One counts, kind by kind, the integrations, knowledge bases, MCP servers, custom tools, skills, prompts, handovers, channel settings, and the MCP servers and integration bindings of its assignments left out or copied in part. It never names them. The agent's page shows a notice until its variables have values. The sharing, run-as identity, **Writes** choices, run budget and cost department in the list below are not reported there.
 
 - The publisher's own integrations, channel bots, sharing, run-as identity and handovers. Connect your own integrations; set handovers on your copy.
 - The publisher's **Writes** choice on each OpenCTI binding: your copy follows the **Live writes** setting of the OpenCTI integration it uses. That setting is off by default: writes then go to a draft for review. See [Connect agents to your tools with integrations](/xtm-one/build/integrations/).
 - Knowledge bases not shared with you, recreated empty: add their documents.
 - The values of secret variables: the variables are created in your account, and you fill them.
 - A run budget above what applies to you: it is lowered to your limits. See [Set what one agent run may spend](/xtm-one/use/run-budgets/).
-- The publisher's **Cost department**, a department of the publisher's organization, and the person an administrator charged the publisher's agent to. Your copy is yours: whoever uses it, it spends your agentic quota and its whole cost counts for your department, until an administrator charges it to another person. See [Charge its quota and cost to another person](/xtm-one/build/agents/#charge-its-quota-and-cost-to-another-person).
+- The publisher's **Cost department**, a department of the publisher's organization, and the person an administrator charged the publisher's agent to. Your copy is yours: whoever uses it, its whole cost counts for your department, until an administrator charges it to another person. Its runs nobody starts, such as its scheduled assignments, count on your agentic quota; a person who chats with it or runs it counts on their own. See [Charge its cost to another person](/xtm-one/build/agents/#charge-its-cost-to-another-person) and [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
 - The publisher's personal custom tools: only the company-managed tools you may use are bound. The publisher's choice to include their code affects only **Download JSON**.
 
 To publish your own agent, switch on **Include in AI Catalog** on its configuration: see [Share agents and resources](/xtm-one/build/sharing/). Only an administrator publishes a company-managed agent.

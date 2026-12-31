@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 edition: ee
 ee_adds: "You set the money, tokens, tool calls and time one agent run may use, and the run ends when it reaches any of them."
 migrated_from:
@@ -113,13 +113,15 @@ On **Velvet Harbor watcher**, Sophie wants $8.00: the field shows **Above the pl
 
 ## Whose quota a run counts against
 
-A run budget caps one run; the agentic quota counts the runs of a period. A run counts against the quota of the person its agent is charged to, whoever the run works for and whatever starts it: a chat, an assignment, a delegated task, a channel, a public widget, the browser extension or another agent. Its cost counts for that person's department.
+A run budget caps one run; the agentic quota counts the runs of a period. Whose quota a run counts against depends on how the run started, not on who owns the agent:
 
-- By default, that person is the agent's owner. When a colleague reaches an agent you own and shared with them, the run counts against your quota and your groups' limits, not theirs. An agent the company publishes follows the same rule: its owner pays, not the person it works for.
-- An administrator can charge an agent, or the fleet it belongs to, to another person in **Quota and cost charged to**. That person then pays in place of the owner. See [Charge its quota and cost to another person](/xtm-one/build/agents/#charge-its-quota-and-cost-to-another-person) and [Charge a fleet to a person](/xtm-one/build/fleets/#charge-a-fleet-to-a-person).
-- A built-in agent has no owner. Each of its runs counts for the person who uses it, unless an administrator charges it to someone. The same holds for an agent left without an owner.
+- **A run a person starts** counts against that person's quota and their groups' limits, whoever owns the agent: a chat turn, a manual run, the browser extension or an API call. The work it triggers counts for the same person: an agent it consults or transfers to, a task it delegates, an assignment it starts. When a colleague chats with an agent you own and shared with them, the turn counts against their quota, not yours. A company-managed agent follows the same rule.
+- **A run nobody starts** counts against the quota of the agent's owner: a schedule, a webhook call, an event, a work item the agent picks up from its inbox. So does a channel message whose sender the platform did not verify, a message to an agent account that its owner did not write, and a run with no account behind it, such as a visitor of a public widget.
+- **A built-in agent**, or an agent left without an owner, has no owner to charge: a run nobody starts counts against the quota of the account it acts as, or against the platform's limits alone when it acts as no account.
 
-When the quota an agent is charged to is spent, the people who use it read that this quota is spent and are asked to contact the agent's owner or an administrator, or to wait for the quota to reset. They do not see the figures of the person who pays. See [Check your quota](/xtm-one/use/profile/#check-your-quota).
+An administrator can charge an agent, or the fleet it belongs to, to another person in **Cost charged to**. That person's department then carries the whole cost of the agent. The quota does not follow by default: in the **Charge the cost** dialog, **Also move the quota of runs nobody starts**, off by default, moves the runs nobody starts to that person's quota, in place of the owner's or the acting account's. A run a person starts still counts against that person's own quota. See [Charge its cost to another person](/xtm-one/build/agents/#charge-its-cost-to-another-person) and [Charge a fleet to a person](/xtm-one/build/fleets/#charge-a-fleet-to-a-person).
+
+When a run counts against your own quota and it is spent, you read that you reached your agentic execution quota. When it counts against someone else's, such as the owner's for a channel message the platform could not verify, you read "The agentic execution quota this agent is charged to is spent for the current period." and are asked to contact the agent's owner or an administrator, or to wait for the quota to reset. You never see the figures of the person who pays. See [Check your quota](/xtm-one/use/profile/#check-your-quota).
 
 ## What's next
 

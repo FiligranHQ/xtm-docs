@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 edition: ee
 ee_adds: "Several agents share a job and hand work to each other, and you choose which of their actions wait for a person."
 ---
@@ -104,7 +104,7 @@ Opening the setup switches nothing on: only its last confirmation does. The end 
 
 **Pause all** switches off every automation of the fleet that is on; the runs already started finish. **Resume** switches back on exactly those. On the Fleets page, select several fleets you manage to pause or resume them at once.
 
-A person can still answer a decision that a member of a paused or not set up fleet waits for, and XTM One applies the answer anyway. When no automation of that member takes it, XTM One starts a run of the member to apply it, as the person who answered, and notes that run on the work item. That run gets the tools to claim, read, note and complete that one work item, even when the member holds no work item tool of its own; its other tools stay as configured. XTM One starts 3 such runs at most for one answer. No further run starts once those runs ended without completing the item, or once the CTEM case records a change applied for that decision, so the change is never made twice. The work item then stays open with a note that starts with "ANSWER NEEDS A CHECK": check whether the change was made, then complete the item or hand it to another agent.
+A person can still answer a decision that a member of a paused or not set up fleet waits for, and XTM One applies the answer anyway. When no automation of that member takes it, XTM One starts a run of the member to apply it, as the person who answered, and notes that run on the work item. That run counts as one nobody starts: against the quota of the member's owner, or, for a built-in member, of the person who answered. It gets the tools to claim, read, note and complete that one work item, even when the member holds no work item tool of its own; its other tools stay as configured. XTM One starts 3 such runs at most for one answer. No further run starts once those runs ended without completing the item, or once the CTEM case records a change applied for that decision, so the change is never made twice. The work item then stays open with a note that starts with "ANSWER NEEDS A CHECK": check whether the change was made, then complete the item or hand it to another agent.
 
 Besides while AI is off, the answer waits in four cases only:
 
@@ -204,9 +204,9 @@ On **Approval**, **Human approval** sets which of the fleet's actions wait for a
 | **Full human gates** | Every action the tab lists waits for approval, whatever its impact. Drafts and reads need none. The level of every fleet created with **New fleet**, and the level the built-in fleets ship with. |
 | **Medium** | Low-impact writes run without approval; launches and deployments still wait. |
 | **Low** | Only destructive actions and actions on production assets wait. |
-| **Full autonomous** | Nothing waits for approval, except two remediations of the CTEM loop: one that rates an OpenCRQ control capability beyond its case, and one whose expected loss is above the organization's **Escalation threshold**, or unknown. Every action is still logged and reported in **Operations**. |
+| **Full autonomous** | Nothing waits for approval, except two remediations of the CTEM loop: one that rates an OpenCRQ control capability beyond its case, and, when the organization set an **Escalation threshold**, one whose expected loss is above it, or unknown, unless it is a pre-approved runbook. An action set to **Always waits** waits too. Every action is still logged and reported in **Operations**. |
 
-Each action the tab lists is on **Follows the level** until you change its setting. Set to **Always waits**, it waits at every level, **Full autonomous** included; set to **Always runs alone**, it no longer waits for the level. The CTEM loop's remediation decision still waits in some cases. A fix that archives, decommissions or deletes an asset waits at any level but **Full autonomous**. A fix that rates an OpenCRQ control capability beyond its case always waits. One whose expected loss is above the **Escalation threshold**, or unknown, waits too, unless it is a pre-approved runbook: see [Set the risk appetite and costs](/xtm-one/administer/organization-profile/#set-the-risk-appetite-and-costs).
+Each action the tab lists is on **Follows the level** until you change its setting. Set to **Always waits**, it waits at every level, **Full autonomous** included; set to **Always runs alone**, it no longer waits for the level. The CTEM loop's remediation decision still waits in some cases. A fix that archives, decommissions or deletes an asset, or that carries preconditions the organization requires, waits at any level but **Full autonomous**. A fix that rates an OpenCRQ control capability beyond its case always waits. When the organization set an **Escalation threshold**, one whose expected loss is above it, or unknown, waits too, unless it is a pre-approved runbook: see [Set the risk appetite and costs](/xtm-one/administer/organization-profile/#set-the-risk-appetite-and-costs).
 
 Closing a CTEM case without a passing re-test, the gate `ctem.close_without_retest`, follows the level of the fleet that owns the case, its setting included: at **Low** and **Full autonomous**, the case closes as resolved without a person; at the other levels, it waits for one. It still waits at any level when the newest re-test failed, when a person's newest answer declined the close, such as "Test the untested techniques first", when a decision card on this close is still open, when no fleet owns the case, and while the case is in scoping or a request for evidence is open. A person's newest answer wins either way: a close chosen on another decision card of the case counts, and the case history names what decided, the person or the fleet with its level. To keep a person on this decision at **Low** or **Full autonomous**, set it to **Always waits**.
 
@@ -286,9 +286,11 @@ The tooltip of an outbound partner agent names its integration and the address o
 
 An inbound partner works with the agent alone, by default. To let it read the fleet too, open the agent's **Configuration** > **Tooling** and, under the A2A integration it exposes, turn on **Partners read this agent's fleet**. A partner's task then also reads the agent's home fleet, its health, its work items and the build that runs. It never reads another fleet, and never writes.
 
-To let it read further, turn on **Partners read fleets and runs as the owner** under the same integration. A partner's task then reads the fleets and fleet health that the user its work runs as can read, that user's own runs and the company-managed ones, and the build that runs. That user is the agent's owner, or the user an administrator chose for a company-managed agent. It still never writes, and each of these reads writes an entry in the audit logs naming the partner's task. With both switches on, this one wins.
+To let it read further, turn on **Partners read fleets and runs as this user** under the same integration. A partner's task then reads the fleets and fleet health that the user its work runs as can read, that user's own runs and the company-managed ones, and the build that runs. That user is the agent's owner, or the user an administrator chose for a company-managed agent. It still never writes, and each of these reads writes an entry in the audit logs naming the partner's task. With both switches on, this one wins.
 
 Both switches are off by default, and cannot be changed while AI is off. Switching one off narrows the next read of a task already running.
+
+On a company-managed agent, an administrator chooses that user under the same integration. **Change**, beside the line that says who external work runs as, opens **Change who external work runs as**. Picking another user in **Run external work as** and clicking **Change user** switches **Partners read fleets and runs as this user** off. Switch it on again if partners may read that user's runs. A task started before the change keeps the user it started with, and never reads the runs of the user chosen since.
 
 ## Change, copy or delete a fleet
 
@@ -297,7 +299,7 @@ Both switches are off by default, and cannot be changed while AI is off. Switchi
 - Adding a group or a person, in **Fleet settings** or through the assistant, needs the **Share with groups and people** capability. The grants already saved stay, whatever your roles.
 - An administrator can also ask the assistant of **Modify with AI** to make the fleet company-managed, or personal again. It refuses while a home member or the fleet's workspace is personal, and names them: make them company-managed first.
 - **Hide activity from non-admins**, in **Fleet settings**, is for administrators, on a company-managed fleet: the runs, traces, work items and shared state of its members and of its workspace become visible to administrators only. An administrator can still change it on a built-in fleet, whose other settings are read-only, except on Platform Health's fleet.
-- **Quota and cost charged to**, in **Fleet settings**, is for administrators: see [Charge a fleet to a person](#charge-a-fleet-to-a-person).
+- **Cost charged to**, in **Fleet settings**, is for administrators: see [Charge a fleet to a person](#charge-a-fleet-to-a-person).
 - **Cost department**, in **Fleet settings**, is for administrators. It applies to the built-in home members only, since the owner of any other agent carries its whole cost with their department. It names the department that pays for their runs nobody started: assignments, webhooks, channels and fleet runs. A member agent that sets its own cost department keeps it. Left empty, the field reads **Each owner's**. When no home member is a built-in agent, or a person is charged for the fleet, the line under the field says that it is not applied. The choice applies to the usage stored from then on. Past usage moves only after **Apply the mapping to history**, in :menu[Administration > Settings > Organization > Departments]: see [Set up the platform in Settings](/xtm-one/administer/settings/#organization). An administrator also sets it on a built-in fleet, except Platform Health's, or through the assistant of **Modify with AI**.
 - **Duplicate** makes a copy you own and can change, of any fleet you see, built-in ones included, except Platform Health's. Duplicate a built-in fleet to adapt it: the built-in one stays as Filigran ships it.
 - **Archive the fleet**, at the bottom of **Fleet settings**, hides it from the Fleets page and freezes its members. Turn on **Show archived** in the page's filters to find it, then **Restore the fleet** brings it back.
@@ -327,7 +329,7 @@ When a colleague takes over the fleet's work, transfer the fleet to them: they b
 
 ::screenshot{id=xtm-one-build-fleets-transfer alt="The Transfer fleet dialog of Velvet Harbor response: New owner, to search by name or email, Transfer its agents too turned on, Keep edit access turned off, and Cancel and Transfer."}
 
-Once you pick the new owner, **What stops working** checks what the agents that move could no longer use, hear or read once they run for that person, before anything changes: the workspace the new owner cannot open, each integration no longer lent with the agents that use it, the handovers switched off, the automations that stop hearing their events, and the open work items and shared state entries that stay with the former owner. A handover between two connected fleets keeps working. When the transfer stops nothing, it reads "Nothing stops working.". Under it, the agents' runs of the last 30 days sit beside the new owner's agentic quota for the period, as the new owner carries the agents' quota and cost from the transfer on, unless an administrator charged them to someone. **Transfer** waits for this check; **Check again** reads it again once you have shared what is listed.
+Once you pick the new owner, **What stops working** checks what the agents that move could no longer use, hear or read once they run for that person, before anything changes: the workspace the new owner cannot open, each integration no longer lent with the agents that use it, the handovers switched off, the automations that stop hearing their events, and the open work items and shared state entries that stay with the former owner. A handover between two connected fleets keeps working. When the transfer stops nothing, it reads "Nothing stops working.". Under it, the agents' runs of the last 30 days sit beside the new owner's agentic quota for the period. From the transfer on, the new owner carries the agents' cost and the quota of their runs nobody starts, unless an administrator charged them to someone. **Transfer** waits for this check; **Check again** reads it again once you have shared what is listed.
 
 **Fleet transferred** names the new owner and how many agents moved with the fleet. It lists the members that stay with their owner, and says whether you keep edit access. Without edit access, you go back to the Fleets page, unless you are an administrator. The dialog says why a transfer is refused, such as "You are not allowed to transfer this fleet.".
 
@@ -339,17 +341,20 @@ She clicks **Transfer**, reads in **Before you save** which integrations Camille
 
 ## Charge a fleet to a person
 
-The owner of each agent carries its agentic quota and its cost, whoever uses it. An administrator can charge every home agent of a fleet to one person instead, such as the head of the team the fleet serves: that person's quota and department then carry every use of those agents. The owners, the access and the accounts the runs act as do not change.
+The owner of each agent carries its cost, and the quota of its runs nobody starts. An administrator can charge every home agent of a fleet to one person instead, such as the head of the team the fleet serves. That person's department then carries the whole cost of those agents. The quota stays apart. A run a person starts, such as a chat, always counts against that person's quota. The runs nobody starts, such as schedules, webhooks, events and work items, move to the person charged only when the administrator says so. The owners, the access and the accounts the runs act as do not change.
 
 :::steps
 1. On the fleet's page, open **Settings**.
-2. Under **Quota and cost charged to**, which reads **Nobody chosen** until someone is, click **Change**.
-3. In **Person**, type at least two letters of the person's name or email, then pick them. Check that their agentic quota covers the fleet: once it is spent, its agents answer nobody until it resets.
-4. In **Starts**, keep **From now**, or pick **From a past day** and set the **First day**, whose stored cost moves to the person in Platform Insights.
-5. Click **Charge this person**. The choice is saved at once, apart from the rest of **Fleet settings**.
+2. Under **Cost charged to**, which reads **Nobody chosen** until someone is, click **Change**.
+3. In **Person**, type at least two letters of the person's name or email, then pick them.
+4. In **Starts**, keep **From now**, or pick **From a past day** and set the **First day**, whose stored cost moves to the person in Platform Insights. Quota already spent does not move.
+5. To make the person's agentic quota carry the runs nobody starts too, turn on **Also move the quota of runs nobody starts**, off by default. Check that their quota covers the fleet's automations: once it is spent, they start nothing until it resets.
+6. Click **Charge this person**. The choice is saved at once, apart from the rest of **Fleet settings**.
 :::
 
-A home agent charged to a person of its own keeps that choice: see [Charge its quota and cost to another person](/xtm-one/build/agents/#charge-its-quota-and-cost-to-another-person). Without anyone chosen, each home agent counts for its owner, a built-in one for whoever uses it. **Clear**, then **Stop charging**, gives the quota and cost back to them from now on; past usage does not change. When the person's account is deactivated, the field warns it, and the owners pay until you choose someone else. Through the API, it is `PUT /api/v1/insights/carriers` with `kind` `fleet`.
+A home agent charged to a person of its own keeps that choice: see [Charge its cost to another person](/xtm-one/build/agents/#charge-its-cost-to-another-person). Without anyone chosen, each home agent counts for its owner, a built-in one for whoever uses it. Under the field, a line says since when the person pays, and whether their quota carries the runs nobody starts. **Change** opens the dialog on the person charged, so you can turn the quota switch on or off alone.
+
+**Clear**, then **Stop charging**, gives the cost of each home agent back to its owner, or to whoever uses a built-in one, from now on. The quota of the runs nobody starts goes back too, when it had moved. Past usage does not change. When the person's account is deactivated, the field warns it. Until you choose someone else, each home agent then counts for its owner, a built-in one for whoever uses it. Through the API, it is `PUT /api/v1/insights/carriers` with `kind` `fleet`, and `quota` `true` to move the quota of the runs nobody starts.
 
 ## Move a fleet to another platform
 

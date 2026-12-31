@@ -8,7 +8,7 @@ products:
   - openaev
 personas: [platform-engineer]
 owner: docs-platform
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 migrated_from:
   - opencti:/deployment/upgrade/
   - openaev:/deployment/upgrade/

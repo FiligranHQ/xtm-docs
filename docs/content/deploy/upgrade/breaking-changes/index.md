@@ -9,7 +9,7 @@ products:
   - xtm-one
 personas: [platform-engineer, developer]
 owner: docs-platform
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 migrated_from:
   - opencti:/deployment/breaking-changes/
   - openaev:/deployment/breaking-changes/
@@ -401,6 +401,11 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 
 | Change | Deprecated in | Changed in |
 | --- | --- | --- |
+| [`token` query parameter no longer read](#xtm-one-1-261231-0) | | 1.261231.0 |
+| [Inventory assets that no source sees removed](#xtm-one-1-261231-0) | | 1.261231.0 |
+| [A run counts against the quota of the person who starts it](#xtm-one-1-261231-0) | | 1.261231.0 |
+| [Threat intelligence of any TLP level in PIR drafts and web searches](#xtm-one-1-261231-0) | | 1.261231.0 |
+| [Copies of the Threat Relevance Analyst need `pir_id`](#xtm-one-1-261231-0) | | 1.261231.0 |
 | [CTEM repairs of earlier versions removed](#xtm-one-1-261230-0) | | 1.261230.0 |
 | [CTEM case updates refuse unknown fields](#xtm-one-1-261230-0) | | 1.261230.0 |
 | [Integration types and events need sign-in](#xtm-one-1-261230-0) | | 1.261230.0 |
@@ -472,6 +477,38 @@ Name the tenant in these scripts: call `/api/tenants/{tenantId}/...`, or send `X
 | [New OpenSandbox images](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Sign-in through platform registration only](#xtm-one-1-261110-2) | | 1.261110.2 |
 | [Slack senders identified by their own member ID](#xtm-one-1-261110-2) | | 1.261110.2 |
+
+### XTM One 1.261231.0
+
+**`token` query parameter no longer read.** No migration. `GET /api/v1/activity/stream` and the relay WebSocket, `/api/v1/relays/connect`, now read the credential from the `Authorization: Bearer` header only:
+
+- The activity stream takes a session token. Without the header, it answers `401` with `Missing token`.
+- The relay connection takes the `rly-` credential of the relay. Without the header, it closes with the code `4401`. It still reads its `version` query parameter.
+
+The web app and the relay of XTM One already send the header. Update the scripts and clients that put the token in the address. See [XTM One API](/reference/xtm-one/api/) and [Reach on-premise tools through a relay](/xtm-one/build/relays/).
+
+**Inventory assets that no source sees removed.** The migration `a7459removal1` creates the `organization_asset_removals` table. It turns a stored stale age of 14 days, the former default, into 30, and keeps any other value. A downgrade drops the table, and does not write 14 back. With CTEM, the inventory now removes the assets that no source has seen for 90 days, by default:
+
+- The daily pass of the inventory removes them, before it raises the stale asset signals. The first pass after the upgrade removes every asset already past that age.
+- The age applied is the longer of **Removed after (days)**, 90 by default, and one day past the stale age.
+- An asset stays when a person, a CSV import or an agent wrote it, when it has no last seen date, or when its source has not looked for it since. It also stays when its source gave a finding or a signal on it since, or when another record of the same device was seen since. A source that lists what exists, such as a cloud, a code platform, a CMDB or an identity provider, keeps the assets it still lists.
+- Each pass that removes assets writes one `retention_purge` entry in **Audit logs**, with the count and up to 50 names. The change log of each record gives the origin `retention`.
+- A removed asset comes back when a source gives a newer last seen date, with what people had set on it. Once you raise the age or turn the removal off, it comes back at the next sync of a source that still lists it.
+
+To keep the older assets, raise **Stale after (days)** above their age before you upgrade, on the **Owned domains and outside lens** card of the exposure policy. After the upgrade, turn off **Remove the assets no source sees any more** on the **Stale and removed assets** card: click **Configuration** at the top right of :menu[CTEM > Inventory]. See [Keep the inventory of what your organization runs](/xtm-one/use/ctem-inventory/).
+
+**A run counts against the quota of the person who starts it.** The migration `c7490carrierq1` adds the column `carries_quota` to `cost_carriers`, `false` on every row. A run that a person starts now counts against that person's quota, whoever owns the agent. This covers a chat turn, a manual run, the browser extension and an API call, with the work they hand over. A run that nobody starts, such as a schedule, a webhook or an event, still counts against the quota of the agent's owner. A built-in agent, or an agent without owner, still charges the person who acts.
+
+The person an administrator charges an agent or a fleet to now carries its cost only. The field is now **Cost charged to**. To move the quota of the runs nobody starts to that person too, turn on **Also move the quota of runs nobody starts** in its **Charge the cost** dialog. The upgrade leaves it off for every existing charge, and moves no quota already used. `PUT /api/v1/insights/carriers` takes `quota`, `false` when absent. Before you upgrade, check the quotas of the people who use shared agents, in **Settings** > **Usage and quotas** > **Quotas**. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
+
+**Threat intelligence of any TLP level in PIR drafts and web searches.** No migration. The built-in agents get their new instructions at the first start:
+
+- The TLP marking of a PIR desk draft no longer decides which approval it waits for. A draft that holds a detection, an indicator pattern or a hunt rule waits under `pir.draft_validation.high`, any other under `pir.draft_validation`. At **Medium**, a draft with content above TLP:GREEN and no such rule is now validated without a person.
+- The built-in agents that search the web can put in a query any value read in threat intelligence, whatever its TLP level, such as the domain or the file hash of an adversary. The search provider receives it. Their instructions keep the organization's own data out of the queries: an instruction to the model, not a filter.
+
+To keep a person on these drafts, set the row of `pir.draft_validation` to **Always waits** on the **Approval** tab of the fleet, as [Choose what waits for a person](/xtm-one/build/fleets/#choose-what-waits-for-a-person) describes. Where your sharing agreements forbid such queries, choose no integration in the **Search engine** row of the **Capabilities** card of these fleets, as [Choose the integrations of each capability](/xtm-one/build/fleets/#choose-the-integrations-of-each-capability) describes.
+
+**Copies of the Threat Relevance Analyst need `pir_id`.** No migration. The output schema of the built-in **Threat Relevance Analyst** now holds `pir_id`, the active priority intelligence requirement (PIR) whose score it read. XTM One counts a PIR match in the relevance of a threat only when `pir_id` names an active PIR. When XTM One cannot read the active PIRs, it keeps the match as the agent gave it. A copy of the agent keeps its own instructions and output schema: add `pir_id` to its output schema, or copy the built-in agent again.
 
 ### XTM One 1.261230.0
 
@@ -558,7 +595,7 @@ The branding, the language, the edition and the feature switches stay. A monitor
 
 See [Connect XTM One to the XTM Hub](/xtm-one/administer/xtm-hub/).
 
-**The owner of an agent carries its quota and cost.** The migrations `c6669carrier1` and `c6669maindept1` prepare the database. A run of an agent now counts against the quota of its owner, whatever starts it: a chat, an assignment, a delegated task, a channel, a public widget, the browser extension or A2A. This includes company-managed agents. A built-in agent, or an agent without owner, charges the person who acts, unless an administrator sets **Quota and cost charged to** on the agent or its fleet. The cost counts for the **Main department** of the person charged. Before you upgrade, review the owners of the company-managed agents that many people use. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
+**The owner of an agent carries its quota and cost.** The migrations `c6669carrier1` and `c6669maindept1` prepare the database. A run of an agent now counts against the quota of its owner, whatever starts it: a chat, an assignment, a delegated task, a channel, a public widget, the browser extension or A2A. This includes company-managed agents. A built-in agent, or an agent without owner, charges the person who acts, unless an administrator charges the agent or its fleet to someone. The cost counts for the **Main department** of the person charged. Before you upgrade, review the owners of the company-managed agents that many people use. From 1.261231.0, a run that a person starts counts against that person's quota, and the person charged carries the cost only: see [XTM One 1.261231.0](#xtm-one-1-261231-0). See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
 
 **Accepted risks in their own ledger.** The migration `a6744ledger01` creates the `ctem_accepted_risks` table. It copies each readable entry of `prioritization_policy.accepted_risks`, in the exposure policy, with its subject and a valid `expires_on`. It then removes that list from the settings, unless an entry is unreadable: the list then stays. A risk accepted on a case gets its entry from the case history, and what the history cannot prove is listed for review:
 
@@ -846,7 +883,7 @@ The same release runs the CTEM background passes and the scheduled syncs of the 
 
 ### XTM One 1.261207.0
 
-**A shared agent's runs charged to its owner.** No migration. Before, a run counted against the quota of the person who started it. Now a run of a personal agent shared with others counts against its owner's quota. This holds on every path: chat, assignment, delegated task, channel, extension and Agent-to-Agent. The owner's group limits apply, and the counters of the person who uses the agent do not move. A company-managed agent still charges the person who uses it. From 1.261228.0, its owner carries its quota and cost too: see [XTM One 1.261228.0](#xtm-one-1-261228-0). Before you upgrade, check the quotas of the people whose agents others use, in **Settings** > **Usage and quotas** > **Quotas**. See [Usage and quotas](/xtm-one/administer/settings/#usage-and-quotas).
+**A shared agent's runs charged to its owner.** No migration. Before, a run counted against the quota of the person who started it. Now a run of a personal agent shared with others counts against its owner's quota. This holds on every path: chat, assignment, delegated task, channel, extension and Agent-to-Agent. The owner's group limits apply, and the counters of the person who uses the agent do not move. A company-managed agent still charges the person who uses it. From 1.261228.0, its owner carries its quota and cost too: see [XTM One 1.261228.0](#xtm-one-1-261228-0). From 1.261231.0, a run that a person starts counts against that person's quota again: see [XTM One 1.261231.0](#xtm-one-1-261231-0). Before you upgrade, check the quotas of the people whose agents others use, in **Settings** > **Usage and quotas** > **Quotas**. See [Usage and quotas](/xtm-one/administer/settings/#usage-and-quotas).
 
 The same release adds roles, in **Administration** > **Users and groups** > **Roles**. A group carries roles, and a role carries capabilities, such as chatting. The migration `r4093roles01` creates two built-in roles, Administrator and Default. A person whose groups carry no role gets Default, the platform's default role, which keeps what they could do before. No action is needed. A chat request for an account without the chat capability answers `403`, with `"code": "capability_missing"` and `"capability": "chat.use"`.
 

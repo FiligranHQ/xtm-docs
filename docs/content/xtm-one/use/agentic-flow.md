@@ -41,6 +41,8 @@ A delegated task gets a sandbox workspace of its own, empty unless the agent tha
 
 An agent can also name the work it delegates with a key, a threat and a case for example, so that the same work is not done twice. When a task delegated for the same person to the same agent under that key in the last 24 hours is still running, or ended without failing, being cancelled or stopping incomplete, XTM One delegates nothing: the agent gets that task's ID and reads its result instead.
 
+A handover counts on the quota of whoever pays for the request it is part of, never on the quota of the target agent's owner. When a person starts the work, in a chat or with a manual run, the agents it consults, transfers to and delegates to count on that person's quota. When nobody starts it, a schedule, a webhook or an event, they count on the quota of the first agent's owner, or of the person an administrator moved that quota to. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
+
 ## Read the map
 
 Open :menu[Orchestration > Agentic Flow]. The page opens on the **Agent-to-agent map**, in its **Graph** view; **Schedule**, next to it, is the [other view](#read-the-schedule). The **i** next to the title, **About Agentic Flow**, says what the page is for.

@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [ai-builder, admin]
 owner: docs-xtm-one
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-31
 migrated_from:
   - xtm-one:/usage/resources/browser-profiles/
 ---
@@ -69,7 +69,7 @@ On the agent's page, open **Configuration**, then the **Tooling** section. With 
 
 - Turn on **Read-only** for the binding when the agent only needs to read: it can open pages, read their text and take screenshots, never click, type or run a script. A page reached by a link can still change something in an application that acts on a simple visit, so give such applications to agents you trust.
 - A run opens a profile only for a person who may use it: its owner, the people and groups it is shared with, or everyone for a company-wide profile. An administrator's role does not widen that, and a run that acts for nobody opens none. See [Share agents and resources](/xtm-one/build/sharing/).
-- When the agent's session closes, or after five idle minutes, XTM One saves the refreshed session if it still opens the application.
+- When the agent's session closes, or after five idle minutes, XTM One saves the refreshed session if it still opens the application, or unchecked when the application does not answer. A session saved meanwhile, by a new sign-in, the keep-alive or another agent, is never overwritten.
 
 Every time an agent opens a profile, the audit log records it with the agent and the person it acted for. Your own General Assistant uses the profiles you choose under **General Assistant Tools** in **My Profile** (the user menu), once its **Web** tool is on.
 

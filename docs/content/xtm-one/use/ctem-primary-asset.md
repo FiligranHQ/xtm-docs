@@ -5,7 +5,7 @@ doc_type: how-to
 products: [xtm-one]
 personas: [executive, soc-manager]
 owner: docs-xtm-one
-last_reviewed: 2026-12-30
+last_reviewed: 2026-12-31
 ---
 
 A primary asset is what your business cannot lose, such as a booking platform or the guest data. Its page lists the assets of the inventory linked to it directly, the members of the asset groups linked to it, and the open cases that reach it. An asset that joins a group only by its membership rule is not listed. Read it to see what an exposure puts at risk, or what a fix protects.
@@ -71,6 +71,7 @@ Renaming a primary asset on the **Business** tab keeps it the same primary asset
 - A primary asset renamed to a name the list already holds becomes that primary asset, and its links go to it.
 - A primary asset you remove loses its links.
 - Each link moved or deleted is an entry of the change log.
+- The [tracked organizations](/xtm-one/administer/tracked-organizations/) that name it among the primary assets that depend on them follow too: they read the new name, or the primary asset it became. A primary asset you remove leaves them.
 
 The name of a row that a platform brings never renames a primary asset. A save through the API that names no rename counts as one only when exactly one name is gone and one is new. Both must come from the same source, with every other field equal. Otherwise, XTM One removes the old primary asset and creates the new one. Names compare whatever their case, so `Straße` and `STRASSE` are one name.
 
@@ -82,7 +83,7 @@ The section opens on the open cases: its **State** filter keeps **New**, **Analy
 
 Each row gives the **Case**, its **State**, **Priority** and **Due** date, the highest priority first, 25 per page. Click a header to sort on it. Type in **Search fix, product or version** to find a case, then click a row to open it. The filter, the search, the sort and the page stay in the address of the page: Back, a reload or a link you share opens the list as you left it. The CSV export holds every case the filters keep, not only the page.
 
-A case opened from a signal reaches the primary assets that its decision recorded. A case that holds an issue of OpenCTI or OpenAEV reaches every primary asset that the inventory links reach from the issue's product or assets. A match by name, Common Platform Enumeration (CPE) or operating system family counts too: a case listed here can be a possible exposure, not a proven one.
+A case opened from a signal reaches the primary assets that its decision recorded. A case that holds an issue of OpenCTI or OpenAEV reaches every primary asset that the inventory links reach from the issue's product or assets. A match by name, Common Platform Enumeration (CPE) or operating system family counts too: a case listed here can be a possible exposure, not a proven one. When the vulnerability gives several affected ranges for one product, often one per release branch, an installed version is judged on all of them, and a preview build such as `7.6:preview4` comes before version 7.6. The name of a language package matches whole: `validator` is not `Nu.Validator`.
 
 With no case, or none open while the filter keeps the open states, the section says "No open case reaches this primary asset." With another filter or a search and nothing left, it says "No case matches these filters". To see how a case ties a signal to the primary assets, see [How cases are built](/xtm-one/use/ctem-cases/#how-cases-are-built).
 

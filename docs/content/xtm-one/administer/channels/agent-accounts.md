@@ -63,7 +63,7 @@ In that account's replies the agent works as the service account:
 - The agent is told who wrote, as Microsoft reports it, not that it talks to you. Your personal memory and your default knowledge bases and MCP servers are left out.
 - Two agent accounts never answer each other, so two of your accounts cannot reply to each other in a loop.
 
-Every turn of the agent counts against the agentic quota of its owner: yours for your own agent, its owner's for a company-managed agent or one someone shared with you. A built-in agent has no owner, so its turns count against yours. When an administrator charged the agent, or its fleet, to someone in **Quota and cost charged to**, that person's quota counts instead. Its tools run with your permissions.
+A turn that answers someone else counts against the agentic quota of the agent's owner: yours for your own agent, its owner's for a company-managed agent or one someone shared with you. A built-in agent has no owner, so those turns count against yours. When an administrator charged the agent, or its fleet, to someone in **Cost charged to** with **Also move the quota of runs nobody starts** on, that person's quota counts instead. A turn that answers what you wrote yourself, on Teams, where XTM One knows the sender, or as an [@me instruction](#instruct-the-agent-with-me), counts against your own quota. The agent's tools run with your permissions. See [Whose quota a run counts against](/xtm-one/use/run-budgets/#whose-quota-a-run-counts-against).
 
 ## Rules
 
@@ -185,7 +185,7 @@ The account card says how many conversations it cannot hear (**Not listening to 
 | The account's integration cannot be used | Sign the integration in again as the account, or pick another one |
 | Microsoft Teams rejected the integration's sign-in | The sign-in expired or was revoked: sign the integration in again |
 | Microsoft Teams refused to notify the account | Get the permission the card names granted in Entra ID (`Chat.Read` for chats, `ChannelMessage.Read.All` for channels), or add the account back to the conversation, then synchronize |
-| Another agent account already follows it | Microsoft allows one subscription per application and conversation: remove the conversation from one account's rules, or connect one of them through another Microsoft application |
+| Your agent account … already follows it, or Another user's agent account already follows it | Microsoft allows one subscription per application and conversation: remove the conversation from one account's rules, or connect one of them through another Microsoft application |
 | Microsoft Teams could not reach the platform to confirm the subscription | Make `BASE_URL/api/v1/agent-accounts/notifications/microsoft_teams` reachable from the internet over HTTPS |
 | Channels cannot be heard without a public HTTPS address | Set `BASE_URL` to a public HTTPS address (see the [configuration reference](/reference/xtm-one/configuration/#urls)) |
 | The conversation no longer exists, or the account left it | Remove it from the rules, or add the account back |
